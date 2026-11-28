@@ -37,8 +37,9 @@ export class Undo {
 		let shouldAddState = true
 		if (Undo.states.length > 0) {
 			let compareState = Undo.states.at(Undo.currentIndex)
-			if (JSON.stringify(compareState) == JSON.stringify(currentState)) {
-				// This and the last state are identical -> no new state
+			if (Undo.contentJson(compareState) == Undo.contentJson(currentState)) {
+				// Nothing changed since the last state -> no new state. A different selection doesn't count: it
+				// would be an undo step without a visible change and discard the redo history.
 				// sometimes needed for more complicated scenarios
 				shouldAddState = false
 			}
@@ -50,6 +51,13 @@ export class Undo {
 			Undo.states.push(currentState)
 			Undo.currentIndex = Undo.states.length - 1
 		}
+	}
+
+	/** the state without the selection, for comparisons */
+	private static contentJson(state: SaveFileFormat): string {
+		// JSON.stringify leaves out undefined values
+		const components = state.components.map((component) => ({ ...component, selected: undefined }))
+		return JSON.stringify({ ...state, components })
 	}
 
 	public static getCurrentState() {
