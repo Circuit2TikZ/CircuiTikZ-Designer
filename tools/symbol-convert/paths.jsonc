@@ -32,6 +32,13 @@
 			"fillable": true
 		},
 		{
+			"displayName": "Sine generic bipole",
+			"groupName": "Resistive bipoles",
+			"class": "resistors",
+			"drawName": "singeneric",
+			"fillable": true
+		},
+		{
 			"displayName": "Generic asymmetric bipole",
 			"groupName": "Resistive bipoles",
 			"class": "resistors",
@@ -817,6 +824,34 @@
 			"pins": ["gate"],
 			"stroke": true
 		},
+		{
+			"displayName": "Empty IGCT",
+			"groupName": "Diodes",
+			"class": "diodes",
+			"fillable": true,
+			"drawName": "empty igct",
+			"aliases": ["IGCTo"],
+			"pins": ["gate"]
+		},
+		{
+			"displayName": "Full IGCT",
+			"groupName": "Diodes",
+			"class": "diodes",
+			"drawName": "full igct",
+			"aliases": ["IGCT*"],
+			"pins": ["gate"]
+		},
+		{
+			"displayName": "Stroke IGCT",
+			"groupName": "Diodes",
+			"class": "diodes",
+			"fillable": true,
+			"drawName": "stroke igct",
+			"aliases": ["IGCT-"],
+			"pins": ["gate"],
+			"shapeName": "emptyigctshape",
+			"stroke": true
+		},
 
 		// 4.5 Sources and generators - done
 		// 4.5.1 Batteries
@@ -1122,12 +1157,20 @@
 			"shapeName": "oosourceshape"
 		},
 		{
-			"displayName": "Auto-transformer source",
+			"displayName": "Transformer source",
 			"groupName": "Sources and generators",
 			"class": "sources",
 			"fillable": true,
 			"source": "isVoltage",
 			"drawName": "oosourcetrans"
+		},
+		{
+			"displayName": "Auto-transformer source",
+			"groupName": "Sources and generators",
+			"class": "sources",
+			"fillable": true,
+			"source": "isVoltage",
+			"drawName": "oosourceatrans"
 		},
 		{
 			"displayName": "Transformer with three windings",
@@ -1545,6 +1588,54 @@
 			"groupName": "Block diagram",
 			"class": "blocks",
 			"fillable": true
+		},
+		{
+			"displayName": "Lowpass (plot)",
+			"drawName": "lowpassp",
+			"groupName": "Block diagram",
+			"class": "blocks",
+			"fillable": true,
+			"options": [{ "name": "ideal filter" }]
+		},
+		{
+			"displayName": "Highpass (plot)",
+			"drawName": "highpassp",
+			"groupName": "Block diagram",
+			"class": "blocks",
+			"fillable": true,
+			"options": [{ "name": "ideal filter" }]
+		},
+		{
+			"displayName": "Bandpass (plot)",
+			"drawName": "bandpassp",
+			"groupName": "Block diagram",
+			"class": "blocks",
+			"fillable": true,
+			"options": [{ "name": "ideal filter" }]
+		},
+		{
+			"displayName": "Bandstop (plot)",
+			"drawName": "bandstopp",
+			"groupName": "Block diagram",
+			"class": "blocks",
+			"fillable": true,
+			"options": [{ "name": "ideal filter" }]
+		},
+		{
+			"displayName": "Resonant (plot)",
+			"drawName": "resonantp",
+			"groupName": "Block diagram",
+			"class": "blocks",
+			"fillable": true,
+			"options": [{ "name": "ideal filter" }]
+		},
+		{
+			"displayName": "Notch (plot)",
+			"drawName": "notchp",
+			"groupName": "Block diagram",
+			"class": "blocks",
+			"fillable": true,
+			"options": [{ "name": "ideal filter" }]
 		},
 		{
 			"displayName": "Block generator",

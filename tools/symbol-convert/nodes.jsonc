@@ -1051,6 +1051,20 @@
 			"options": [{ "name": "circuitikz/quadpoles style=inline", "displayName": "inline" }],
 			"pins": ["A1", "A2", "B1", "B2"]
 		},
+		{
+			"displayName": "DC symbol",
+			"name": "dc symbol",
+			"groupName": "Miscellaneous",
+			"class": "misc",
+			"pins": ["center"]
+		},
+		{
+			"displayName": "AC symbol",
+			"name": "ac symbol",
+			"groupName": "Miscellaneous",
+			"class": "misc",
+			"pins": ["center"]
+		},
 
 		// 4.20 Amplifiers
 		{

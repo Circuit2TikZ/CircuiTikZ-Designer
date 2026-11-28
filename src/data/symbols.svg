@@ -14370,6 +14370,16 @@
 				<path fill="none" stroke-width=".53134" d="M8.46839.26569v18.51953m0 42.33064v18.51953m31.74816-79.3697v23.81077m0 31.74816v23.81077"/>
 			</g>
 		</symbol>
+		<symbol id="node_dc-symbol">
+			<g fill="none" stroke="#000" stroke-miterlimit="10" stroke-width=".4">
+				<path stroke-width="1.06267" d="M.53135 12.20413h15.87407m-15.87407 7.93664h5.29136m5.29135 0h5.29136"/>
+			</g>
+		</symbol>
+		<symbol id="node_ac-symbol">
+			<g fill="none" stroke="#000" stroke-miterlimit="10" stroke-width=".4">
+				<path stroke-width="1.06267" d="M.53135 16.17245c1.29375-2.03175 2.5319-3.96832 3.96852-3.96832 1.43659 0 2.67477 1.93655 3.96852 3.96832 1.29373 2.03176 2.5319 3.96832 3.96851 3.96832 1.4366 0 2.67476-1.93655 3.96852-3.96832"/>
+			</g>
+		</symbol>
 		<symbol xmlns:ns0="http://www.w3.org/1999/xlink" id="node_op-amp">
 			<defs>
 				<path id="node_op-amp_a" d="M7.4919-2.19178c.14946 0 .44833 0 .44833-.29888-.00001-.30884-.28892-.30884-.44832-.30884h-6.08718c-.14943 0-.44832 0-.44832.29888 0 .30884.28892.30884.44832.30884z"/>
@@ -15574,6 +15584,14 @@
 				</g>
 			</g>
 		</symbol>
+		<symbol id="path_singeneric">
+			<g stroke="#000" stroke-miterlimit="10" stroke-width=".4">
+				<g fill="none" stroke-width="1.06267" class="fillable">
+					<path d="M.53135.53135h42.33062v15.87407h-42.33062Z"/>
+					<path fill="none" d="M4.76436 8.46838c2.75994-2.03184 5.40129-3.96851 8.466-3.96851 3.06466 0 5.70604 1.93663 8.46599 3.96851 2.75992 2.03185 5.40128 3.96852 8.46598 3.96852 3.06469 0 5.70605-1.93664 8.46601-3.96852"/>
+				</g>
+			</g>
+		</symbol>
 		<symbol id="path_ageneric">
 			<g stroke="#000" stroke-miterlimit="10" stroke-width=".4">
 				<path fill="none" stroke-width="1.06267" d="M.53135.53135h42.33062v15.87407h-42.33062Z" class="fillable"/>
@@ -16358,6 +16376,33 @@
 				<path fill="none" stroke-width=".53134" d="m21.43103 29.36805-15.8741-14.55119v-14.55116m5.29123 7.27559h-10.58248m21.16535 21.82676h-15.8741m34.39359 0h18.51953m-52.91313 0h52.91314"/>
 			</g>
 		</symbol>
+		<symbol id="path_empty-igct">
+			<g stroke="#000" stroke-miterlimit="10" stroke-width=".4">
+				<g fill="none" stroke-width="1.06267" class="fillable">
+					<path d="m34.6593 29.36805-18.5195-13.22828v26.45657z"/>
+					<path fill="none" stroke-linejoin="round" d="M34.6593 16.13977v26.45657l-6.25584-8.75975"/>
+				</g>
+				<path fill="none" stroke-width=".53134" d="m34.6593 29.36805 18.51951-14.55119v-14.55116m-5.29124 7.27559h10.5825m-42.33027 21.82676h-15.87411m34.3936 0h18.51953"/>
+			</g>
+		</symbol>
+		<symbol id="path_full-igct">
+			<g stroke="#000" stroke-miterlimit="10" stroke-width=".4">
+				<g stroke-width="1.06267">
+					<path d="m34.6593 29.36805-18.5195-13.22828v26.45657z"/>
+					<path fill="none" stroke-linejoin="round" d="M34.6593 16.13977v26.45657l-6.25584-8.75975"/>
+				</g>
+				<path fill="none" stroke-width=".53134" d="m34.6593 29.36805 18.51951-14.55119v-14.55116m-5.29124 7.27559h10.5825m-42.33027 21.82676h-15.87411m34.3936 0h18.51953"/>
+			</g>
+		</symbol>
+		<symbol id="path_stroke-igct">
+			<g stroke="#000" stroke-miterlimit="10" stroke-width=".4">
+				<g fill="none" stroke-width="1.06267" class="fillable">
+					<path d="m34.6593 29.36805-18.5195-13.22828v26.45657z"/>
+					<path fill="none" stroke-linejoin="round" d="M34.6593 16.13977v26.45657l-6.25584-8.75975"/>
+				</g>
+				<path fill="none" stroke-width=".53134" d="m34.6593 29.36805 18.51951-14.55119v-14.55116m-5.29124 7.27559h10.5825m-42.33027 21.82676h-15.87411m34.3936 0h18.51953m-52.91313 0h52.91313"/>
+			</g>
+		</symbol>
 		<symbol id="path_battery">
 			<g fill="none" stroke="#000" stroke-miterlimit="10" stroke-width=".4">
 				<path stroke-width="1.06267" d="M.53135.53136v31.74816m5.29136-23.81111v15.87406m5.29135-23.81111v31.74816m5.29136-23.81111v15.87406"/>
@@ -16619,6 +16664,14 @@
 					<path d="M19.58008 10.0557c0-5.2602-4.26414-9.52434-9.52436-9.52434s-9.52436 4.26413-9.52436 9.52434 4.26414 9.52437 9.52436 9.52437 9.52436-4.26414 9.52436-9.52437m-9.52436 0" stroke="none"/>
 					<path stroke-width="1.06267" d="M32.27952 10.0557c0-5.2602-4.26414-9.52434-9.52436-9.52434s-9.52436 4.26413-9.52436 9.52434 4.26414 9.52437 9.52436 9.52437 9.52436-4.26414 9.52436-9.52437Zm-9.52436 0"/>
 					<path fill="none" stroke-width="1.06267" d="M19.58008 10.0557c0-5.2602-4.26414-9.52434-9.52436-9.52434s-9.52436 4.26413-9.52436 9.52434 4.26414 9.52437 9.52436 9.52437 9.52436-4.26414 9.52436-9.52437Zm-9.52436 0"/>
+				</g>
+			</g>
+		</symbol>
+		<symbol id="path_oosourceatrans">
+			<g stroke="#000" stroke-miterlimit="10" stroke-width=".4">
+				<g fill="none" stroke-width="1.06267" class="fillable">
+					<path d="M26.98792 10.0557c0-5.2602-4.26414-9.52434-9.52436-9.52434s-9.52436 4.26413-9.52436 9.52434 4.26414 9.52437 9.52436 9.52437 9.52436-4.26414 9.52436-9.52437Zm-9.52436 0"/>
+					<path fill="none" d="M17.46356.53135c-7.67244 0-10.31805 0-16.9322 9.52435"/>
 				</g>
 			</g>
 		</symbol>
@@ -17121,6 +17174,90 @@
 				<path fill="none" stroke-width="1.06267" d="M.53135.53135h37.03903v37.03903h-37.03903Z" class="fillable"/>
 				<path fill="none" stroke-width=".53134" d="M9.79112 9.79112c1.50935-2.37046 2.95385-4.62987 4.62988-4.62987 1.676 0 3.1205 2.25938 4.62987 4.62987 1.50936 2.37047 2.95386 4.62987 4.62988 4.62987 1.676.00001 3.1205-2.25939 4.62988-4.62987m-18.51951 9.25975c1.50935-2.37047 2.95385-4.62987 4.62988-4.62987 1.676 0 3.1205 2.2594 4.62987 4.62987 1.50936 2.37047 2.95386 4.62988 4.62988 4.62988 1.676 0 3.1205-2.2594 4.62988-4.62988m-18.51951 9.25975c1.50935-2.37047 2.95385-4.62987 4.62988-4.62987 1.676 0 3.1205 2.2594 4.62987 4.62987 1.50936 2.37046 2.95386 4.62988 4.62988 4.62988 1.676-.00001 3.1205-2.2594 4.62988-4.62988m-22.22335 0 22.42308-20.82166"/>
 				<path d="M32.01444 4.23522c-1.21904.76942-3.44848 1.75202-5.24919 2.15528l2.71146 2.92006c.53537-1.76594 1.68022-3.91656 2.53773-5.07534" stroke="none"/>
+			</g>
+		</symbol>
+		<symbol id="path_lowpassp">
+			<g stroke="#000" stroke-miterlimit="10" stroke-width=".4">
+				<path fill="none" stroke-width="1.06267" d="M.53135.53135h37.03903v37.03903h-37.03903Z" class="fillable"/>
+				<path fill="none" stroke-dasharray="1.5115427485,1.5115427485" stroke-opacity=".3" stroke-width=".26567" d="M4.23538 33.86636h29.63098m-29.63098-7.40788h29.63098m-29.63098-7.4076h29.63098m-29.63098-7.40762h29.63098m-29.63098-7.40788h29.63098m-29.63098 29.63098v-29.63098m9.25966 29.63098v-29.63098m3.7038 29.63098v-29.63098m1.85203 29.63098v-29.63098m9.25965 29.63098v-29.63098m3.7038 29.63098v-29.63098m1.85204 29.63098v-29.63098"/>
+				<path fill="none" stroke-width="1.06267" d="M6.08728 7.93906h10.18578c1.53414 0 3.4044 1.0742 4.17735 2.39929l11.56406 19.82433"/>
+			</g>
+		</symbol>
+		<symbol id="path_lowpassp_ideal-filter">
+			<g stroke="#000" stroke-miterlimit="10" stroke-width=".4">
+				<path fill="none" stroke-width="1.06267" d="M.53135.53135h37.03903v37.03903h-37.03903Z" class="fillable"/>
+				<path fill="none" stroke-dasharray="1.5115427485,1.5115427485" stroke-opacity=".3" stroke-width=".26567" d="M6.08742 30.16256h25.9269m-25.9269-5.55586h25.9269m-25.9269-5.55583h25.9269m-25.9269-5.55583h25.9269m-25.9269-5.55586h25.9269m-25.9269 22.22338v-22.22338m6.48173 22.22338v-22.22338m6.48172 22.22338v-22.22338m6.48173 22.22338v-22.22338m6.48172 22.22338v-22.22338"/>
+				<path fill="none" stroke-width="1.06267" d="M6.08728 7.93906h12.9636v22.22362h12.96358"/>
+			</g>
+		</symbol>
+		<symbol id="path_highpassp">
+			<g stroke="#000" stroke-miterlimit="10" stroke-width=".4">
+				<path fill="none" stroke-width="1.06267" d="M.53135.53135h37.03903v37.03903h-37.03903Z" class="fillable"/>
+				<path fill="none" stroke-dasharray="1.5115427485,1.5115427485" stroke-opacity=".3" stroke-width=".26567" d="M4.23538 33.86636h29.63098m-29.63098-7.40788h29.63098m-29.63098-7.4076h29.63098m-29.63098-7.40762h29.63098m-29.63098-7.40788h29.63098m-29.63098 29.63098v-29.63098m9.25966 29.63098v-29.63098m3.7038 29.63098v-29.63098m1.85203 29.63098v-29.63098m9.25965 29.63098v-29.63098m3.7038 29.63098v-29.63098m1.85204 29.63098v-29.63098"/>
+				<path fill="none" stroke-width="1.06267" d="m6.08728 30.16268 11.56405-19.82433c.77295-1.32509 2.64321-2.39929 4.17735-2.39929h10.18579"/>
+			</g>
+		</symbol>
+		<symbol id="path_highpassp_ideal-filter">
+			<g stroke="#000" stroke-miterlimit="10" stroke-width=".4">
+				<path fill="none" stroke-width="1.06267" d="M.53135.53135h37.03903v37.03903h-37.03903Z" class="fillable"/>
+				<path fill="none" stroke-dasharray="1.5115427485,1.5115427485" stroke-opacity=".3" stroke-width=".26567" d="M6.08742 30.16256h25.9269m-25.9269-5.55586h25.9269m-25.9269-5.55583h25.9269m-25.9269-5.55583h25.9269m-25.9269-5.55586h25.9269m-25.9269 22.22338v-22.22338m6.48173 22.22338v-22.22338m6.48172 22.22338v-22.22338m6.48173 22.22338v-22.22338m6.48172 22.22338v-22.22338"/>
+				<path fill="none" stroke-width="1.06267" d="M6.08728 30.16268h12.9636v-22.22362h12.96358"/>
+			</g>
+		</symbol>
+		<symbol id="path_bandpassp">
+			<g stroke="#000" stroke-miterlimit="10" stroke-width=".4">
+				<path fill="none" stroke-width="1.06267" d="M.53135.53135h37.03903v37.03903h-37.03903Z" class="fillable"/>
+				<path fill="none" stroke-dasharray="1.5115427485,1.5115427485" stroke-opacity=".3" stroke-width=".26567" d="M4.23538 33.86636h29.63098m-29.63098-7.40788h29.63098m-29.63098-7.4076h29.63098m-29.63098-7.40762h29.63098m-29.63098-7.40788h29.63098m-29.63098 29.63098v-29.63098m9.25966 29.63098v-29.63098m3.7038 29.63098v-29.63098m1.85203 29.63098v-29.63098m9.25965 29.63098v-29.63098m3.7038 29.63098v-29.63098m1.85204 29.63098v-29.63098"/>
+				<path fill="none" stroke-width="1.06267" d="m6.08728 30.16268 4.88229-19.52878c.37201-1.48832 1.91729-2.69484 3.45143-2.69484h9.25975c1.53414 0 3.07941 1.20652 3.45143 2.69484l4.88229 19.52878"/>
+			</g>
+		</symbol>
+		<symbol id="path_bandpassp_ideal-filter">
+			<g stroke="#000" stroke-miterlimit="10" stroke-width=".4">
+				<path fill="none" stroke-width="1.06267" d="M.53135.53135h37.03903v37.03903h-37.03903Z" class="fillable"/>
+				<path fill="none" stroke-dasharray="1.5115427485,1.5115427485" stroke-opacity=".3" stroke-width=".26567" d="M6.08742 30.16256h25.9269m-25.9269-5.55586h25.9269m-25.9269-5.55583h25.9269m-25.9269-5.55583h25.9269m-25.9269-5.55586h25.9269m-25.9269 22.22338v-22.22338m6.48173 22.22338v-22.22338m6.48172 22.22338v-22.22338m6.48173 22.22338v-22.22338m6.48172 22.22338v-22.22338"/>
+				<path fill="none" stroke-width="1.06267" d="M6.08728 30.16268h6.48166v-22.22362h12.96386v22.22362h6.48167"/>
+			</g>
+		</symbol>
+		<symbol id="path_bandstopp">
+			<g stroke="#000" stroke-miterlimit="10" stroke-width=".4">
+				<path fill="none" stroke-width="1.06267" d="M.53135.53135h37.03903v37.03903h-37.03903Z" class="fillable"/>
+				<path fill="none" stroke-dasharray="1.5115427485,1.5115427485" stroke-opacity=".3" stroke-width=".26567" d="M4.23538 33.86636h29.63098m-29.63098-7.40788h29.63098m-29.63098-7.4076h29.63098m-29.63098-7.40762h29.63098m-29.63098-7.40788h29.63098m-29.63098 29.63098v-29.63098m9.25966 29.63098v-29.63098m3.7038 29.63098v-29.63098m1.85203 29.63098v-29.63098m9.25965 29.63098v-29.63098m3.7038 29.63098v-29.63098m1.85204 29.63098v-29.63098"/>
+				<path fill="none" stroke-width="1.06267" d="m6.08728 7.93906 4.88229 19.52878c.37201 1.48832 1.91729 2.69484 3.45143 2.69484h9.25975c1.53414 0 3.07941-1.20652 3.45143-2.69484l4.88229-19.52878"/>
+			</g>
+		</symbol>
+		<symbol id="path_bandstopp_ideal-filter">
+			<g stroke="#000" stroke-miterlimit="10" stroke-width=".4">
+				<path fill="none" stroke-width="1.06267" d="M.53135.53135h37.03903v37.03903h-37.03903Z" class="fillable"/>
+				<path fill="none" stroke-dasharray="1.5115427485,1.5115427485" stroke-opacity=".3" stroke-width=".26567" d="M6.08742 30.16256h25.9269m-25.9269-5.55586h25.9269m-25.9269-5.55583h25.9269m-25.9269-5.55583h25.9269m-25.9269-5.55586h25.9269m-25.9269 22.22338v-22.22338m6.48173 22.22338v-22.22338m6.48172 22.22338v-22.22338m6.48173 22.22338v-22.22338m6.48172 22.22338v-22.22338"/>
+				<path fill="none" stroke-width="1.06267" d="M6.08728 7.93906h6.48166v22.22362h12.96386v-22.22362h6.48167"/>
+			</g>
+		</symbol>
+		<symbol id="path_resonantp">
+			<g stroke="#000" stroke-miterlimit="10" stroke-width=".4">
+				<path fill="none" stroke-width="1.06267" d="M.53135.53135h37.03903v37.03903h-37.03903Z" class="fillable"/>
+				<path fill="none" stroke-dasharray="1.5115427485,1.5115427485" stroke-opacity=".3" stroke-width=".26567" d="M4.23538 33.86636h29.63098m-29.63098-7.40788h29.63098m-29.63098-7.4076h29.63098m-29.63098-7.40762h29.63098m-29.63098-7.40788h29.63098m-29.63098 29.63098v-29.63098m9.25966 29.63098v-29.63098m3.7038 29.63098v-29.63098m1.85203 29.63098v-29.63098m9.25965 29.63098v-29.63098m3.7038 29.63098v-29.63098m1.85204 29.63098v-29.63098"/>
+				<path fill="none" stroke-width="1.06267" d="M6.08728 30.16268h7.40797c1.53415 0 2.92032-1.2354 3.09611-2.75936l2.14121-18.55667c.1758-1.52397.4608-1.52397.6366 0l2.14121 18.55667c.1758 1.52398 1.56197 2.75936 3.09612 2.75936h7.40797"/>
+			</g>
+		</symbol>
+		<symbol id="path_resonantp_ideal-filter">
+			<g stroke="#000" stroke-miterlimit="10" stroke-width=".4">
+				<path fill="none" stroke-width="1.06267" d="M.53135.53135h37.03903v37.03903h-37.03903Z" class="fillable"/>
+				<path fill="none" stroke-dasharray="1.5115427485,1.5115427485" stroke-opacity=".3" stroke-width=".26567" d="M6.08742 30.16256h25.9269m-25.9269-5.55586h25.9269m-25.9269-5.55583h25.9269m-25.9269-5.55583h25.9269m-25.9269-5.55586h25.9269m-25.9269 22.22338v-22.22338m6.48173 22.22338v-22.22338m6.48172 22.22338v-22.22338m6.48173 22.22338v-22.22338m6.48172 22.22338v-22.22338"/>
+				<path fill="none" stroke-width="1.06267" d="M6.08728 30.16268h12.9636v-22.22362 22.22362h12.96358"/>
+			</g>
+		</symbol>
+		<symbol id="path_notchp">
+			<g stroke="#000" stroke-miterlimit="10" stroke-width=".4">
+				<path fill="none" stroke-width="1.06267" d="M.53135.53135h37.03903v37.03903h-37.03903Z" class="fillable"/>
+				<path fill="none" stroke-dasharray="1.5115427485,1.5115427485" stroke-opacity=".3" stroke-width=".26567" d="M4.23538 33.86636h29.63098m-29.63098-7.40788h29.63098m-29.63098-7.4076h29.63098m-29.63098-7.40762h29.63098m-29.63098-7.40788h29.63098m-29.63098 29.63098v-29.63098m9.25966 29.63098v-29.63098m3.7038 29.63098v-29.63098m1.85203 29.63098v-29.63098m9.25965 29.63098v-29.63098m3.7038 29.63098v-29.63098m1.85204 29.63098v-29.63098"/>
+				<path fill="none" stroke-width="1.06267" d="M6.08728 7.93906h7.40797c1.53415 0 2.92032 1.2354 3.09611 2.75936l2.14121 18.55668c.1758 1.52396.4608 1.52396.6366 0l2.14121-18.55668c.1758-1.52396 1.56197-2.75936 3.09612-2.75936h7.40797"/>
+			</g>
+		</symbol>
+		<symbol id="path_notchp_ideal-filter">
+			<g stroke="#000" stroke-miterlimit="10" stroke-width=".4">
+				<path fill="none" stroke-width="1.06267" d="M.53135.53135h37.03903v37.03903h-37.03903Z" class="fillable"/>
+				<path fill="none" stroke-dasharray="1.5115427485,1.5115427485" stroke-opacity=".3" stroke-width=".26567" d="M6.08742 30.16256h25.9269m-25.9269-5.55586h25.9269m-25.9269-5.55583h25.9269m-25.9269-5.55583h25.9269m-25.9269-5.55586h25.9269m-25.9269 22.22338v-22.22338m6.48173 22.22338v-22.22338m6.48172 22.22338v-22.22338m6.48173 22.22338v-22.22338m6.48172 22.22338v-22.22338"/>
+				<path fill="none" stroke-width="1.06267" d="M6.08728 7.93906h12.9636v22.22362-22.22362h12.96358"/>
 			</g>
 		</symbol>
 		<symbol id="path_bgenerator">
@@ -29876,6 +30013,18 @@
 				<textpos x="0.00000" y="-39.68485"/>
 			</variant>
 		</component>
+		<component type="node" display="DC symbol" tikz="dc symbol" group="Miscellaneous" class="misc">
+			<variant x="8.46839" y="16.17245" viewBox="0 0 16.93673 20.67208" for="node_dc-symbol">
+				<pin name="center" isDefault="true"/>
+				<textpos x="0.00000" y="-15.90675"/>
+			</variant>
+		</component>
+		<component type="node" display="AC symbol" tikz="ac symbol" group="Miscellaneous" class="misc">
+			<variant x="8.46839" y="16.17245" viewBox="0 0 16.93673 20.67208" for="node_ac-symbol">
+				<pin name="center" isDefault="true"/>
+				<textpos x="0.00000" y="-15.90675"/>
+			</variant>
+		</component>
 		<component type="node" display="Operational amplifier" tikz="op amp" group="Amplifiers" class="amplifiers" fillable="True">
 			<variant x="45.24177" y="37.5704" viewBox="0 0 90.48353 75.14076" for="node_op-amp">
 				<pin name="+" x="-44.97607" y="18.51952"/>
@@ -30517,6 +30666,12 @@
 				<pin name="END" x="21.16532"/>
 			</variant>
 		</component>
+		<component type="path" display="Sine generic bipole" tikz="singeneric" group="Resistive bipoles" shape="singenericshape" class="resistors" fillable="True">
+			<variant x="21.69667" y="8.46838" viewBox="0 0 43.3933 16.93673" for="path_singeneric">
+				<pin name="START" x="-21.16532"/>
+				<pin name="END" x="21.16532"/>
+			</variant>
+		</component>
 		<component type="path" display="Generic asymmetric bipole" tikz="ageneric" group="Resistive bipoles" shape="agenericshape" class="resistors" fillable="True">
 			<variant x="21.69667" y="8.46838" viewBox="0 0 43.3933 16.93673" for="path_ageneric">
 				<pin name="START" x="-21.16532"/>
@@ -31084,6 +31239,27 @@
 				<pin name="gate" x="-26.45657" y="-29.10235"/>
 			</variant>
 		</component>
+		<component type="path" display="Empty IGCT" tikz="empty igct" group="Diodes" shape="emptyigctshape" class="diodes" fillable="True">
+			<variant x="26.72226" y="29.36805" viewBox="0 0 58.73571 43.12766" for="path_empty-igct">
+				<pin name="START" x="-26.45657"/>
+				<pin name="END" x="26.45656"/>
+				<pin name="gate" x="26.45656" y="-29.10235"/>
+			</variant>
+		</component>
+		<component type="path" display="Full IGCT" tikz="full igct" group="Diodes" shape="fulligctshape" class="diodes">
+			<variant x="26.72226" y="29.36805" viewBox="0 0 58.73571 43.12766" for="path_full-igct">
+				<pin name="START" x="-26.45657"/>
+				<pin name="END" x="26.45656"/>
+				<pin name="gate" x="26.45656" y="-29.10235"/>
+			</variant>
+		</component>
+		<component type="path" display="Stroke IGCT" tikz="stroke igct" group="Diodes" shape="emptyigctshape" class="diodes" fillable="True">
+			<variant x="26.72226" y="29.36805" viewBox="0 0 58.73571 43.12766" for="path_stroke-igct">
+				<pin name="START" x="-26.45657"/>
+				<pin name="END" x="26.45656"/>
+				<pin name="gate" x="26.45656" y="-29.10235"/>
+			</variant>
+		</component>
 		<component type="path" display="Battery" tikz="battery" group="Sources and generators" shape="batteryshape" class="batteries" source="isVoltage">
 			<variant x="8.46839" y="16.40544" viewBox="0 0 16.93673 32.81084" for="path_battery">
 				<pin name="START" x="-7.93704"/>
@@ -31270,10 +31446,16 @@
 				<pin name="END" x="15.87408"/>
 			</variant>
 		</component>
-		<component type="path" display="Auto-transformer source" tikz="oosourcetrans" group="Sources and generators" shape="oosourcetransshape" class="sources" fillable="True" source="isVoltage">
+		<component type="path" display="Transformer source" tikz="oosourcetrans" group="Sources and generators" shape="oosourcetransshape" class="sources" fillable="True" source="isVoltage">
 			<variant x="16.40544" y="10.0557" viewBox="0 0 32.81084 20.11138" for="path_oosourcetrans">
 				<pin name="START" x="-15.87408"/>
 				<pin name="END" x="15.87408"/>
+			</variant>
+		</component>
+		<component type="path" display="Auto-transformer source" tikz="oosourceatrans" group="Sources and generators" shape="oosourceatransshape" class="sources" fillable="True" source="isVoltage">
+			<variant x="13.75964" y="10.0557" viewBox="0 0 27.51924 20.11138" for="path_oosourceatrans">
+				<pin name="START" x="-13.22828"/>
+				<pin name="END" x="13.22828"/>
 			</variant>
 		</component>
 		<component type="path" display="Transformer with three windings" tikz="ooosource" group="Sources and generators" shape="ooosourceshape" class="sources" fillable="True" source="isVoltage">
@@ -31674,6 +31856,90 @@
 		</component>
 		<component type="path" display="Variable allpass" tikz="vallpass" group="Block diagram" shape="vallpassshape" class="blocks" fillable="True">
 			<variant x="19.05087" y="19.05087" viewBox="0 0 38.10171 38.10171" for="path_vallpass">
+				<pin name="START" x="-18.51952"/>
+				<pin name="END" x="18.51953"/>
+			</variant>
+		</component>
+		<component type="path" display="Lowpass (plot)" tikz="lowpassp" group="Block diagram" shape="lowpasspshape" class="blocks" fillable="True">
+			<options>
+				<option name="ideal filter"/>
+			</options>
+			<variant x="19.05087" y="19.05087" viewBox="0 0 38.10171 38.10171" for="path_lowpassp">
+				<pin name="START" x="-18.51952"/>
+				<pin name="END" x="18.51953"/>
+			</variant>
+			<variant x="19.05087" y="19.05087" viewBox="0 0 38.10171 38.10171" for="path_lowpassp_ideal-filter">
+				<option name="ideal filter"/>
+				<pin name="START" x="-18.51952"/>
+				<pin name="END" x="18.51953"/>
+			</variant>
+		</component>
+		<component type="path" display="Highpass (plot)" tikz="highpassp" group="Block diagram" shape="highpasspshape" class="blocks" fillable="True">
+			<options>
+				<option name="ideal filter"/>
+			</options>
+			<variant x="19.05087" y="19.05087" viewBox="0 0 38.10171 38.10171" for="path_highpassp">
+				<pin name="START" x="-18.51952"/>
+				<pin name="END" x="18.51953"/>
+			</variant>
+			<variant x="19.05087" y="19.05087" viewBox="0 0 38.10171 38.10171" for="path_highpassp_ideal-filter">
+				<option name="ideal filter"/>
+				<pin name="START" x="-18.51952"/>
+				<pin name="END" x="18.51953"/>
+			</variant>
+		</component>
+		<component type="path" display="Bandpass (plot)" tikz="bandpassp" group="Block diagram" shape="bandpasspshape" class="blocks" fillable="True">
+			<options>
+				<option name="ideal filter"/>
+			</options>
+			<variant x="19.05087" y="19.05087" viewBox="0 0 38.10171 38.10171" for="path_bandpassp">
+				<pin name="START" x="-18.51952"/>
+				<pin name="END" x="18.51953"/>
+			</variant>
+			<variant x="19.05087" y="19.05087" viewBox="0 0 38.10171 38.10171" for="path_bandpassp_ideal-filter">
+				<option name="ideal filter"/>
+				<pin name="START" x="-18.51952"/>
+				<pin name="END" x="18.51953"/>
+			</variant>
+		</component>
+		<component type="path" display="Bandstop (plot)" tikz="bandstopp" group="Block diagram" shape="bandstoppshape" class="blocks" fillable="True">
+			<options>
+				<option name="ideal filter"/>
+			</options>
+			<variant x="19.05087" y="19.05087" viewBox="0 0 38.10171 38.10171" for="path_bandstopp">
+				<pin name="START" x="-18.51952"/>
+				<pin name="END" x="18.51953"/>
+			</variant>
+			<variant x="19.05087" y="19.05087" viewBox="0 0 38.10171 38.10171" for="path_bandstopp_ideal-filter">
+				<option name="ideal filter"/>
+				<pin name="START" x="-18.51952"/>
+				<pin name="END" x="18.51953"/>
+			</variant>
+		</component>
+		<component type="path" display="Resonant (plot)" tikz="resonantp" group="Block diagram" shape="resonantpshape" class="blocks" fillable="True">
+			<options>
+				<option name="ideal filter"/>
+			</options>
+			<variant x="19.05087" y="19.05087" viewBox="0 0 38.10171 38.10171" for="path_resonantp">
+				<pin name="START" x="-18.51952"/>
+				<pin name="END" x="18.51953"/>
+			</variant>
+			<variant x="19.05087" y="19.05087" viewBox="0 0 38.10171 38.10171" for="path_resonantp_ideal-filter">
+				<option name="ideal filter"/>
+				<pin name="START" x="-18.51952"/>
+				<pin name="END" x="18.51953"/>
+			</variant>
+		</component>
+		<component type="path" display="Notch (plot)" tikz="notchp" group="Block diagram" shape="notchpshape" class="blocks" fillable="True">
+			<options>
+				<option name="ideal filter"/>
+			</options>
+			<variant x="19.05087" y="19.05087" viewBox="0 0 38.10171 38.10171" for="path_notchp">
+				<pin name="START" x="-18.51952"/>
+				<pin name="END" x="18.51953"/>
+			</variant>
+			<variant x="19.05087" y="19.05087" viewBox="0 0 38.10171 38.10171" for="path_notchp_ideal-filter">
+				<option name="ideal filter"/>
 				<pin name="START" x="-18.51952"/>
 				<pin name="END" x="18.51953"/>
 			</variant>
