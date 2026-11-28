@@ -20,9 +20,9 @@ REPO_ROOT = CONVERTER_DIR.parents[1]
 NODE_BIN_DIR = REPO_ROOT / "node_modules" / ".bin"
 
 # CircuiTikZ is installed for the converter only (npm run symbols:setup). Other versions draw some symbols differently.
-CIRCUITIKZ_VERSION = "1.8.5"
+CIRCUITIKZ_VERSION = "1.8.7"
 # checksum of the files in the tex/ folder of the release, see directory_checksum
-CIRCUITIKZ_CHECKSUM = "5fb5dc01947c29a2780d50acc6bb26cd7122982017245b3c480e8220ee71c459"
+CIRCUITIKZ_CHECKSUM = "413226e2698f6d0cae83a276cbfaba3ed41fa327e08f8dce1ef43becd19535c5"
 CIRCUITIKZ_DIR = CONVERTER_DIR / ".circuitikz" / CIRCUITIKZ_VERSION
 
 # versions which are known to reproduce the committed symbols.svg. Others only cause a warning.
