@@ -379,7 +379,8 @@
 				{ "name": "photo", "addPins": ["arrows"], "subPins": ["B"] },
 				{ "name": "bodydiode", "addPins": ["body C out", "body E out"] },
 				{ "name": "nobase", "addPins": ["nobase"], "subPins": ["B"] },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["B", "C", "E"]
 		},
@@ -393,7 +394,8 @@
 				{ "name": "photo", "addPins": ["arrows"], "subPins": ["B"] },
 				{ "name": "bodydiode", "addPins": ["body C out", "body E out"] },
 				{ "name": "nobase", "addPins": ["nobase"], "subPins": ["B"] },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["B", "C", "E"]
 		},
@@ -405,7 +407,8 @@
 			"options": [
 				{ "name": "bodydiode", "addPins": ["body C out", "body E out"] },
 				{ "name": "nobase", "addPins": ["nobase"], "subPins": ["B"] },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["B", "C", "E"]
 		},
@@ -417,7 +420,8 @@
 			"options": [
 				{ "name": "bodydiode", "addPins": ["body C out", "body E out"] },
 				{ "name": "nobase", "addPins": ["nobase"], "subPins": ["B"] },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["B", "C", "E"]
 		},
@@ -429,7 +433,8 @@
 			"options": [
 				{ "name": "bodydiode", "addPins": ["body C out", "body E out"] },
 				{ "name": "nobase", "addPins": ["nobase"], "subPins": ["B"] },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["B", "C", "E"]
 		},
@@ -441,7 +446,8 @@
 			"options": [
 				{ "name": "bodydiode", "addPins": ["body C out", "body E out"] },
 				{ "name": "nobase", "addPins": ["nobase"], "subPins": ["B"] },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["B", "C", "E"]
 		},
@@ -460,7 +466,8 @@
 				{ "name": "arrowmos" },
 				{ "name": "bulk", "addPins": ["bulk"] },
 				{ "name": "ferroel gate" },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["D", "G", "S"]
 		},
@@ -476,7 +483,8 @@
 				{ "name": "bulk", "addPins": ["bulk"] },
 				{ "enumOptions": [{ "name": "nocircle" }, { "name": "emptycircle" }], "displayName": "Circle" },
 				{ "name": "ferroel gate" },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["D", "G", "S"]
 		},
@@ -491,7 +499,8 @@
 				{ "name": "arrowmos" },
 				{ "name": "bulk", "addPins": ["bulk"] },
 				{ "name": "ferroel gate" },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["D", "G", "S"]
 		},
@@ -507,7 +516,8 @@
 				{ "name": "bulk", "addPins": ["bulk"] },
 				{ "enumOptions": [{ "name": "nocircle" }, { "name": "emptycircle" }], "displayName": "Circle" },
 				{ "name": "ferroel gate" },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["D", "G", "S"]
 		},
@@ -527,7 +537,8 @@
 					],
 					"displayName": "Source arrow"
 				},
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["D", "G", "S"]
 		},
@@ -539,7 +550,8 @@
 			"options": [
 				{ "name": "bodydiode", "addPins": ["body C out", "body E out"] },
 				{ "name": "nogate", "addPins": ["nogate"], "subPins": ["G"] },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["D", "G", "S"]
 		},
@@ -553,7 +565,8 @@
 				{ "name": "bodydiode", "addPins": ["body C out", "body E out"] },
 				{ "name": "nogate", "addPins": ["nogate"], "subPins": ["G"] },
 				{ "name": "ferroel gate" },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["D", "G", "center", "S"] // bulk = center
 		},
@@ -566,7 +579,8 @@
 				{ "name": "bodydiode", "addPins": ["body C out", "body E out"] },
 				{ "name": "nogate", "addPins": ["nogate"], "subPins": ["G"] },
 				{ "name": "ferroel gate" },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["D", "G", "center", "S"] // bulk = center
 		},
@@ -586,7 +600,8 @@
 				},
 				{ "name": "ferroel gate" },
 				{ "name": "solderdot" },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["D", "G", "S"]
 		},
@@ -606,7 +621,8 @@
 				},
 				{ "name": "ferroel gate" },
 				{ "name": "solderdot" },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["D", "G", "center", "S"] // bulk = center
 		},
@@ -626,7 +642,8 @@
 				},
 				{ "name": "ferroel gate" },
 				{ "name": "solderdot" },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["D", "G", "S"]
 		},
@@ -639,7 +656,8 @@
 				{ "name": "bodydiode", "addPins": ["body C out", "body E out"] },
 				{ "name": "nogate", "addPins": ["nogate"], "subPins": ["G"] },
 				{ "name": "ferroel gate" },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["D", "G", "center", "S"] // bulk = center
 		},
@@ -652,7 +670,8 @@
 				{ "name": "bodydiode", "addPins": ["body C out", "body E out"] },
 				{ "name": "nogate", "addPins": ["nogate"], "subPins": ["G"] },
 				{ "name": "ferroel gate" },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["D", "G", "center", "S"] // bulk = center
 		},
@@ -672,7 +691,8 @@
 				},
 				{ "name": "ferroel gate" },
 				{ "name": "solderdot" },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["D", "G", "S"]
 		},
@@ -692,7 +712,8 @@
 				},
 				{ "name": "ferroel gate" },
 				{ "name": "solderdot" },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["D", "G", "center", "S"] // bulk = center
 		},
@@ -712,7 +733,8 @@
 				},
 				{ "name": "ferroel gate" },
 				{ "name": "solderdot" },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["D", "G", "S"]
 		},
@@ -722,7 +744,11 @@
 			"name": "njfet",
 			"groupName": "Transistors",
 			"class": "transistors",
-			"options": [{ "name": "bodydiode", "addPins": ["body C out", "body E out"] }, { "name": "tr circle" }],
+			"options": [
+				{ "name": "bodydiode", "addPins": ["body C out", "body E out"] },
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
+			],
 			"pins": ["D", "G", "S"]
 		},
 		{
@@ -730,7 +756,11 @@
 			"name": "pjfet",
 			"groupName": "Transistors",
 			"class": "transistors",
-			"options": [{ "name": "bodydiode", "addPins": ["body C out", "body E out"] }, { "name": "tr circle" }],
+			"options": [
+				{ "name": "bodydiode", "addPins": ["body C out", "body E out"] },
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
+			],
 			"pins": ["D", "G", "S"]
 		},
 		{
@@ -741,7 +771,8 @@
 			"options": [
 				{ "name": "bodydiode", "addPins": ["body C out", "body E out"] },
 				{ "name": "nogate", "subPins": ["G"] },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["B1", "G", "B2", "kink"]
 		},
@@ -753,7 +784,8 @@
 			"options": [
 				{ "name": "bodydiode", "addPins": ["body C out", "body E out"] },
 				{ "name": "nogate", "subPins": ["G"] },
-				{ "name": "tr circle" }
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["B1", "G", "B2", "kink"]
 		},
@@ -762,7 +794,11 @@
 			"name": "isfet",
 			"groupName": "Transistors",
 			"class": "transistors",
-			"options": [{ "name": "bodydiode", "addPins": ["body C out", "body E out"] }, { "name": "tr circle" }],
+			"options": [
+				{ "name": "bodydiode", "addPins": ["body C out", "body E out"] },
+				{ "name": "tr circle" },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
+			],
 			"pins": ["D", "S"]
 		},
 		{
@@ -771,7 +807,10 @@
 			"groupName": "Transistors",
 			"class": "transistors",
 			"fillable": true,
-			"options": [{ "name": "bodydiode", "addPins": ["body C out", "body E out"] }],
+			"options": [
+				{ "name": "bodydiode", "addPins": ["body C out", "body E out"] },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
+			],
 			"pins": ["D", "G", "S"]
 		},
 		{
@@ -780,7 +819,10 @@
 			"groupName": "Transistors",
 			"class": "transistors",
 			"fillable": true,
-			"options": [{ "name": "bodydiode", "addPins": ["body C out", "body E out"] }],
+			"options": [
+				{ "name": "bodydiode", "addPins": ["body C out", "body E out"] },
+				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
+			],
 			"pins": ["D", "G", "S"]
 		},
 
