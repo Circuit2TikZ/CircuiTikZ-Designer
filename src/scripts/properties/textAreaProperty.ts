@@ -30,7 +30,7 @@ export class TextAreaProperty extends EditableProperty<string> {
 		})
 
 		this.input.addEventListener("focusout", (ev) => {
-			if (this.value && previousState !== this.value) {
+			if (previousState !== this.value) {
 				Undo.addState()
 			}
 		})
