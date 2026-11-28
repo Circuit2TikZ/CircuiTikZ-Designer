@@ -563,17 +563,6 @@
 								<span>CircuiTi<em>k</em>Z-Designer</span>
 							</a>
 						</div>
-						<div class="col-sm-4 w-auto">
-							<a
-								class="icon-link"
-								href="https://github.com/Circuit2TikZ/CircuiTikZ-Designer/tree/main/tools/symbol-convert"
-								target="_blank">
-								<svg class="bi" width="40" height="40" fill="currentColor">
-									<use xlink:href="../icons/bootstrap-icons.svg#github" />
-								</svg>
-								SymbolConvert
-							</a>
-						</div>
 					</div>
 				</div>
 			</div>
@@ -665,7 +654,7 @@
 							<tbody class="table-group-divider">
 								<tr>
 									<td class="table-active">Move <b>canvas</b></td>
-									<td>Hold right click and drag</td>
+									<td>Hold right click and drag, or arrow keys with nothing selected</td>
 									<td>Move with two touches</td>
 								</tr>
 								<tr>
@@ -715,8 +704,8 @@
 									<td>Release touch</td>
 								</tr>
 								<tr>
-									<td rowspan="2" class="align-middle table-active">Finish <b>wire</b></td>
-									<td colspan="2" class="text-center">Click same wire point twice</td>
+									<td rowspan="2" class="align-middle table-active">Finish <b>wire/polygon</b></td>
+									<td colspan="2" class="text-center">Click same point twice</td>
 								</tr>
 								<tr>
 									<td>Press Enter</td>
@@ -728,9 +717,19 @@
 									<td>-</td>
 								</tr>
 								<tr>
-									<td class="table-active">Cancel <b>wire</b></td>
+									<td class="table-active">Cancel <b>wire/polygon</b></td>
 									<td>Press Esc</td>
 									<td>Click move tool</td>
+								</tr>
+								<tr>
+									<td class="table-active">Diagonal <b>polygon</b> segment</td>
+									<td>Hold Ctrl</td>
+									<td>-</td>
+								</tr>
+								<tr>
+									<td class="table-active">Square <b>rectangle</b>/circular <b>ellipse</b></td>
+									<td>Hold Ctrl while drawing or resizing</td>
+									<td>-</td>
 								</tr>
 							</tbody>
 							<tbody class="table-group-divider">
@@ -744,7 +743,7 @@
 								</tr>
 								<tr>
 									<td class="table-active">Move <b>component</b></td>
-									<td>Hold left click and drag component</td>
+									<td>Hold left click and drag component, or arrow keys for the selection</td>
 									<td>Drag component with one touch</td>
 								</tr>
 								<tr>
@@ -830,8 +829,8 @@
 								</tr>
 								<tr>
 									<td></td>
-									<td>R</td>
-									<td>Place resistor</td>
+									<td>(Alt/⌥ +) R</td>
+									<td>Place american (or european) resistor</td>
 								</tr>
 								<tr>
 									<td></td>
@@ -919,6 +918,11 @@
 									<td></td>
 									<td>Shift + Y</td>
 									<td>Flip at y-axis</td>
+								</tr>
+								<tr>
+									<td></td>
+									<td>Arrow keys</td>
+									<td>Move selection (canvas if nothing is selected)</td>
 								</tr>
 							</tbody>
 						</table>
