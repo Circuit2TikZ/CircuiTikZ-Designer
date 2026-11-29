@@ -1,11 +1,11 @@
 name: CI
 
 on:
-    # every branch push (but not tags, the release workflow handles those)
-    push:
-        branches: ["**"]
-    # PRs from forks don't trigger a push run in this repo
+    # No push trigger: it would run every job a second time for branches with a PR, and runs on dev would also
+    # show up on the draft release PR. The release workflow builds main itself.
     pull_request:
+        # ready_for_review isn't a default type, it starts the jobs which are skipped for the draft release PR
+        types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
     contents: read
@@ -28,6 +28,9 @@ jobs:
 
     check:
         name: check
+        # Not for the draft release PR (the only kind of PR into main), it changes with every merge into dev.
+        # GitHub treats skipped required checks as passed, but a draft can't be merged.
+        if: github.base_ref != 'main' || !github.event.pull_request.draft
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v7
@@ -43,11 +46,8 @@ jobs:
 
     build:
         name: build
-        # only build for main and dev: on pushes to them and on pull requests targeting them
-        if: >-
-            (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')) ||
-            (github.event_name == 'pull_request' && (github.base_ref == 'main' || github.base_ref == 'dev'))
-        needs: check
+        # only for pull requests targeting main or dev, and like check not for the draft release PR
+        if: github.base_ref == 'dev' || (github.base_ref == 'main' && !github.event.pull_request.draft)
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v7
