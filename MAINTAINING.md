@@ -38,7 +38,7 @@ Because the version and the notes are derived from the squash commit, a wrong ti
 
 Everything except the final merge and the website deployment is automatic.
 
-1. Whenever `dev` contains a releasable change (`feat`, `fix`, `perf` or a breaking change since the last release), the `Release preview` workflow opens a **draft** pull request `chore(release): next release` from `dev` to `main`. On every further push to `dev` it updates the description with the next version and the notes. With only `chore`, `ci`, `docs`, `refactor`, `test` or `build` changes, no PR is opened.
+1. Whenever `dev` contains a releasable change (`feat`, `fix`, `perf` or a breaking change since the last release), the `Release preview` workflow opens a **draft** pull request `chore(release): vX.Y.Z` from `dev` to `main`. On every further push to `dev` it updates the title with the next version and the description with the version and the notes. With only `chore`, `ci`, `docs`, `refactor`, `test` or `build` changes, no PR is opened.
 2. When you want to release, review the version and notes in the description, mark the PR **Ready for review** (this starts `check` and `build`), wait for the checks and merge it with a **merge commit**.
 3. The `Release` workflow runs on the push to `main`. It computes the version and the notes again, builds the website and the desktop app, and only when every build succeeded creates the tag and the GitHub release (with the notes and all files). If a build fails, nothing is released: fix the cause, or re-run the failed jobs from the Actions tab, and the release follows.
 4. Deploy the website manually: download the zip from the release and upload it to the server.
@@ -77,7 +77,7 @@ Other types never release. A release is only created if at least one `feat`, `fi
 
 ### Going to 1.0 (or overriding a version)
 
-Add a label named `release-as:X.Y.Z` (for example `release-as:1.0.0`) to the release PR **before merging**. The description updates to the new version and the release uses it. The version must be greater than the latest release, otherwise the workflow fails with an error and nothing is released. The label can be created on the fly in the PR sidebar.
+Add a label named `release-as:X.Y.Z` (for example `release-as:1.0.0`) to the release PR **before merging**. The title and description update to the new version and the release uses it. The version must be greater than the latest release, otherwise the workflow fails with an error and nothing is released. The label can be created on the fly in the PR sidebar.
 
 ### Fixing a release PR
 

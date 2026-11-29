@@ -2,7 +2,7 @@ name: Release preview
 
 # Maintains the dev -> main release pull request:
 #  - opens it as a draft as soon as dev contains something releasable (feat/fix/perf/breaking)
-#  - keeps its description up to date with the next version and the notes merging it would release
+#  - keeps its title (next version) and description (version and notes merging it would release) up to date
 # The PR is the "unreleased" view. Mark it ready for review and merge it (merge commit) to release.
 #
 # PRs opened with the default GITHUB_TOKEN don't trigger the pull_request workflows (pr-title,
@@ -72,8 +72,13 @@ jobs:
                   RELEASE_AS: ${{ steps.pr.outputs.release_as }}
               run: node scripts/release.mjs --ref origin/dev --preview --release-as "$RELEASE_AS" --notes-file preview.md
 
-            - name: Write PR description
+            - name: Write PR title and description
+              id: text
+              env:
+                  # empty if there is nothing to release (anymore)
+                  TAG: ${{ steps.release.outputs.tag }}
               run: |
+                  echo "title=chore(release): ${TAG:-next release}" >> "$GITHUB_OUTPUT"
                   {
                     cat preview.md
                     echo
@@ -81,16 +86,18 @@ jobs:
                     echo "_Generated from the PR titles on dev. Add a \`release-as:X.Y.Z\` label to override the version (e.g. \`release-as:1.0.0\`)._"
                   } > body.md
 
-            - name: Update PR description
+            - name: Update PR title and description
               if: steps.pr.outputs.number
               env:
                   GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
-              run: gh pr edit "${{ steps.pr.outputs.number }}" --body-file body.md
+                  TITLE: ${{ steps.text.outputs.title }}
+              run: gh pr edit "${{ steps.pr.outputs.number }}" --title "$TITLE" --body-file body.md
 
             - name: Open release PR
               if: steps.pr.outputs.number == '' && steps.release.outputs.release == 'true'
               env:
                   GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
+                  TITLE: ${{ steps.text.outputs.title }}
               run: |
                   gh pr create --draft --base main --head dev \
-                    --title "chore(release): next release" --body-file body.md
+                    --title "$TITLE" --body-file body.md
