@@ -69,6 +69,33 @@ The result overwrites `src/data/symbols.svg`, and its checksums are saved in `ch
 
 Every run starts by deleting `build/` and creates all symbols again. The intermediate files of the last run stay in `build/`, e.g. to debug a failed one.
 
+### Compact variants
+
+Every variant has its drawing and metadata, so an on/off option doubles the variants of its components. For options which hardly change the drawing, this mostly adds duplicates. List such an option in `DERIVED_OPTIONS` in [`settings.py`](settings.py), currently only rounded caps. The component files, symbol IDs and exported code stay the same. The converter still creates every variant, then [`compaction.py`](compaction.py) removes what the app can rebuild from the base variant, which has the same options without the derived one. The base variant gets a `<derived>` element instead:
+
+```xml
+<variant for="node_nmos" viewBox="...">
+	<pin name="G" x="..." />
+	<derived option="circuitikz/transistors/rounded caps" for="node_nmos_rounded-caps" roundCaps="1" />
+</variant>
+```
+
+| Attribute   | Meaning                                                                                                                                                            |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `option`    | the option which the rebuilt variant has in addition to those of the base variant                                                                                  |
+| `for`       | the symbol ID of the rebuilt variant                                                                                                                               |
+| `roundCaps` | the elements of the base drawing which get `stroke-linecap="round"`: positions in document order below the `<symbol>`, starting at 0. Separated by spaces, if many |
+
+The converter compares every variant with its base variant:
+
+- **Equal metadata, and the drawing only adds rounded caps:** only the `<derived>` element is stored.
+- **Equal metadata, but another difference in the drawing:** there is no `roundCaps`, and the drawing stays as its own `<symbol>`.
+- **Different metadata, or no base variant:** the variant is kept in full.
+
+Before writing `symbols.svg`, it expands the result again and stops if this doesn't give the original symbols. It also stops if no drawing of a derived option can be rebuilt. Every run prints how many variants were compacted and how many weren't, check these numbers after a CircuiTikZ update.
+
+The app expands the symbols while loading, see `expandDerivedVariants()` in [`mainController.ts`](../../src/scripts/controllers/mainController.ts). The converter only verifies its own Python version of that step, so test the app if you change the format.
+
 ### Is `symbols.svg` up to date?
 
 ```bash

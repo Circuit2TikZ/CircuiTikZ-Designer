@@ -12,6 +12,7 @@ import traceback
 
 from dataclasses import dataclass
 from svgelements import Color, Path, Point
+from compaction import compact_symbols
 from errors import ConverterError, Failure, raise_failures
 from toolchain import find_tool
 from utils import (
@@ -563,6 +564,7 @@ def combine_SVGs_to_symbol():
 	svg_content = out.decode()
 	if p.returncode != 0:
 		raise ConverterError(f"svgo failed while combining the symbols:\n{err.decode().strip()}")
+	svg_content = compact_symbols(svg_content)
 
 	with open(OUTPUT_FILE, "w", newline="\n") as f:
 		f.write(svg_content)
