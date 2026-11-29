@@ -478,6 +478,11 @@ export class RectangleComponent extends Roundable(ShapeComponent) {
 			options.push(`text width=${roundTikz(textWidth.value)}cm`)
 			options.push(`inner sep=${innerSep.toString()}`)
 
+			// set the size as a node option: a size command inside the node text keeps the surrounding line spacing
+			if (this.textFontSize.value.key !== defaultFontSize.key) {
+				options.push(`font=\\${this.textFontSize.value.key}`)
+			}
+
 			// rectangle rotation
 			if (this.rotationDeg != 0) {
 				options.push("rotate=" + this.rotationDeg)
@@ -516,12 +521,10 @@ export class RectangleComponent extends Roundable(ShapeComponent) {
 			}
 			let escapedText = lineSections.join("\\\\")
 
-			let fontStr = this.textFontSize.value.key == defaultFontSize.key ? "" : `\\${this.textFontSize.value.name} `
-			let latexStr = `${fontStr}${escapedText}`
-			latexStr =
+			const latexStr =
 				this.textColor.value ?
-					"\\textcolor" + this.textColor.value.toTikzString() + "{" + latexStr + "}"
-				:	latexStr
+					"\\textcolor" + this.textColor.value.toTikzString() + "{" + escapedText + "}"
+				:	escapedText
 
 			command.additionalNodes.push({ options: options, position: pos, content: latexStr, additionalNodes: [] })
 		}
