@@ -15,6 +15,8 @@ import {
 	SnapPoint,
 	Strokable,
 	StrokeInfo,
+	Roundable,
+	RoundableSaveObject,
 	PositionLabelable,
 	bboxFromPoints,
 	closestBasicDirection,
@@ -23,22 +25,24 @@ import {
 	SaveController,
 } from "../internal"
 import { lineRectIntersection, selectedBoxWidth } from "../utils/selectionHelper"
+import { roundedPath } from "../utils/roundedPath"
 
-export type PolygonSaveObject = PathSaveObject & {
-	fill?: FillInfo
-	stroke?: StrokeInfo
-	name?: string
-	label?: PositionedLabel
-}
+export type PolygonSaveObject = PathSaveObject &
+	RoundableSaveObject & {
+		fill?: FillInfo
+		stroke?: StrokeInfo
+		name?: string
+		label?: PositionedLabel
+	}
 
-export class PolygonComponent extends PositionLabelable(Strokable(Fillable(PathComponent))) {
+export class PolygonComponent extends PositionLabelable(Roundable(Strokable(Fillable(PathComponent)))) {
 	private static jsonID = "polygon"
 	static {
 		CircuitComponent.jsonSaveMap.set(PolygonComponent.jsonID, PolygonComponent)
 	}
 
-	declare public componentVisualization: SVG.Polygon
-	declare protected dragElement: SVG.Polygon
+	declare public componentVisualization: SVG.Path
+	declare protected dragElement: SVG.Path
 
 	public constructor() {
 		super()
@@ -48,9 +52,9 @@ export class PolygonComponent extends PositionLabelable(Strokable(Fillable(PathC
 		this.displayName = "Polygon"
 		this.position = new SVG.Point()
 
-		this.componentVisualization = CanvasController.instance.canvas.polygon()
+		this.componentVisualization = CanvasController.instance.canvas.path()
 
-		this.dragElement = CanvasController.instance.canvas.polygon()
+		this.dragElement = CanvasController.instance.canvas.path()
 		this.dragElement.attr({
 			fill: "transparent",
 			stroke: "none",
@@ -203,16 +207,15 @@ export class PolygonComponent extends PositionLabelable(Strokable(Fillable(PathC
 
 	private size: SVG.Point
 	public update(): void {
-		let pointsArray: [number, number][] = this.referencePoints.map((point) => point.toArray())
-
 		const bbox = bboxFromPoints(this.referencePoints)
 		this._bbox = bbox
 
 		this.size = new SVG.Point(bbox.w, bbox.h)
 		this.position = new SVG.Point(bbox.cx, bbox.cy)
 
-		this.dragElement.plot(pointsArray)
-		this.componentVisualization.plot(pointsArray)
+		const pathData = roundedPath(this.referencePoints, this.roundedCornersPx, true).toPathData()
+		this.dragElement.plot(pathData)
+		this.componentVisualization.plot(pathData)
 		this.referencePosition = this.position.sub(new SVG.Point(this.bbox.x, this.bbox.y))
 
 		this.recalculateSelectionVisuals()
