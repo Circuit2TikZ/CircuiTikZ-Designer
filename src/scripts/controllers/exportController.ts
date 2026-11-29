@@ -13,6 +13,29 @@ import * as prettier from "prettier"
 import * as SVG from "@svgdotjs/svg.js"
 const parserXML = require("@prettier/plugin-xml").default
 
+type SVGExportMode = "light" | "dark"
+
+/** colors which replace the theme dependent CSS variables in the exported SVG */
+const svgExportColors: Record<SVGExportMode, { stroke: string; fill: string }> = {
+	light: { stroke: "#000", fill: "#ffffff" },
+	dark: { stroke: "#fff", fill: "#000000" },
+}
+
+/**
+ * Parses a hex color code ("#rgb" or "#rrggbb", the "#" is optional)
+ * @returns the color in the form "#rrggbb" or null if the input is invalid
+ */
+function parseHexColor(input: string): string | null {
+	const digits = input
+		.trim()
+		.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i)?.[1]
+		.toLowerCase()
+	if (!digits) {
+		return null
+	}
+	return "#" + (digits.length == 3 ? digits.replace(/./g, "$&$&") : digits)
+}
+
 /**
  * Contains export functions and controls the "exportModal" (~dialog).
  * @class
@@ -37,6 +60,22 @@ export class ExportController {
 	private saveButton: HTMLButtonElement
 
 	private copyTooltip: Tooltip
+
+	private svgOptions: HTMLDivElement
+	private svgModeInputs: HTMLInputElement[]
+	private svgBackgroundSwitch: HTMLInputElement
+	private svgBackgroundColor: HTMLInputElement
+	private svgBackgroundHex: HTMLInputElement
+	/** the background color is remembered per mode, so switching modes never carries a light color into dark mode */
+	private svgBackgroundColors: Record<SVGExportMode, string> = {
+		light: svgExportColors.light.fill,
+		dark: svgExportColors.dark.fill,
+	}
+	/** the SVG markup of the current export, still containing the theme dependent CSS variables */
+	private svgTemplate = ""
+	private svgViewBox: SVG.Box
+	/** formatting is asynchronous, this is used to discard outdated results */
+	private svgRenderID = 0
 
 	private defaultDisplay: string
 
@@ -83,6 +122,35 @@ export class ExportController {
 
 		this.defaultDisplay = this.exportedContent.parentElement.style.display
 
+		this.svgOptions = document.getElementById("exportSVGOptions") as HTMLDivElement
+		this.svgModeInputs = Array.from(this.svgOptions.querySelectorAll('input[name="exportSVGMode"]'))
+		this.svgBackgroundSwitch = document.getElementById("exportSVGBackgroundSwitch") as HTMLInputElement
+		this.svgBackgroundColor = document.getElementById("exportSVGBackgroundColor") as HTMLInputElement
+		this.svgBackgroundHex = document.getElementById("exportSVGBackgroundHex") as HTMLInputElement
+
+		for (const modeInput of this.svgModeInputs) {
+			modeInput.addEventListener("change", () => {
+				this.setSVGBackgroundColor(this.svgBackgroundColors[this.svgMode])
+			})
+		}
+		this.svgBackgroundSwitch.addEventListener("change", () => this.renderSVG())
+		this.svgBackgroundColor.addEventListener("input", () => {
+			this.setSVGBackgroundColor(this.svgBackgroundColor.value)
+		})
+		// while typing only complete 6 digit codes are applied, otherwise "#123456" would already be expanded at "#123"
+		this.svgBackgroundHex.addEventListener("input", () => {
+			const color = parseHexColor(this.svgBackgroundHex.value)
+			if (color && this.svgBackgroundHex.value.replace("#", "").trim().length == 6) {
+				this.setSVGBackgroundColor(color, false)
+			}
+		})
+		// on enter/focus loss the short form is accepted too and invalid input is reset to the current color
+		this.svgBackgroundHex.addEventListener("change", () => {
+			this.setSVGBackgroundColor(
+				parseHexColor(this.svgBackgroundHex.value) ?? this.svgBackgroundColors[this.svgMode]
+			)
+		})
+
 		let copyButtonDefaultTooltipText = "Copy to clipboard!"
 		this.copyButton.addEventListener("hidden.bs.tooltip", (evt) => {
 			this.copyButton.setAttribute("data-bs-title", copyButtonDefaultTooltipText)
@@ -98,6 +166,7 @@ export class ExportController {
 
 	exportJSON(text: string) {
 		this.heading.textContent = "Save JSON"
+		this.showSVGOptions(false)
 
 		// create extension select list
 		const extensions = [".json", ".txt"]
@@ -113,6 +182,7 @@ export class ExportController {
 	 */
 	exportCircuiTikZ() {
 		this.heading.innerHTML = "Export CircuiTi<i>k</i>Z code"
+		this.showSVGOptions(false)
 		this.exportedContent.parentElement.style.display = this.defaultDisplay
 		// create extension select list
 		const extensions = [".tikz", ".tex", ".pgf"]
@@ -162,6 +232,7 @@ export class ExportController {
 	 */
 	exportSVG() {
 		this.heading.textContent = "Export SVG"
+		this.showSVGOptions(true)
 		this.exportedContent.parentElement.style.display = this.defaultDisplay
 		// prepare selection and bounding box
 		SelectionController.instance.selectAll()
@@ -175,6 +246,8 @@ export class ExportController {
 		let svgObj = new SVG.Svg()
 		svgObj.node.style.fontSize = "10pt"
 		svgObj.node.style.overflow = "visible"
+		// everything which inherits "currentColor" has to follow the export mode instead of defaulting to black
+		svgObj.node.style.color = defaultStroke
 
 		// get all used node/symbol names
 		let defsMap: Map<string, SVG.Element> = new Map<string, SVG.Element>()
@@ -218,28 +291,75 @@ export class ExportController {
 			svgObj.viewbox(bbox)
 		}
 
-		// convert to text and make pretty
+		this.svgViewBox = bbox
+
+		// the colors are only filled in by renderSVG, so changing the export options doesn't require a rebuild
 		let tempDiv = document.createElement("div")
 		tempDiv.appendChild(svgObj.node)
-		tempDiv.innerHTML = tempDiv.innerHTML.replaceAll(defaultStroke, "#000").replaceAll(defaultFill, "#fff")
-		prettier
-			.format(tempDiv.innerHTML.replaceAll("<br>", "<br/>"), {
-				parser: "xml",
-				plugins: [parserXML],
-				tabWidth: 4,
-				singleAttributePerLine: true,
-				xmlWhitespaceSensitivity: "preserve",
-			})
-			.then((textContent) => {
-				this.exportedContent.rows = textContent.split("\n").length
-				this.exportedContent.value = textContent
-				const extensions = [".svg", ".txt"]
-				this.export(extensions)
-				SelectionController.instance.activateSelection()
-				tempDiv.remove()
-			})
+		this.svgTemplate = tempDiv.innerHTML.replaceAll("<br>", "<br/>")
+
 		MainController.instance.darkMode = colorTheme
 		MainController.instance.updateTheme()
+
+		this.renderSVG().then(() => {
+			this.export([".svg", ".txt"])
+			SelectionController.instance.activateSelection()
+		})
+	}
+
+	private get svgMode(): SVGExportMode {
+		return this.svgModeInputs.find((input) => input.checked).value as SVGExportMode
+	}
+
+	/**
+	 * Sets the background color of the current export mode and synchronizes both color inputs
+	 * @param color the color in the form "#rrggbb"
+	 * @param updateHexInput false while the user is typing, so their input isn't overwritten
+	 */
+	private setSVGBackgroundColor(color: string, updateHexInput = true) {
+		this.svgBackgroundColors[this.svgMode] = color
+		this.svgBackgroundColor.value = color
+		if (updateHexInput) {
+			this.svgBackgroundHex.value = color
+		}
+		this.renderSVG()
+	}
+
+	private showSVGOptions(show: boolean) {
+		this.svgOptions.classList.toggle("d-none", !show)
+		this.svgOptions.classList.toggle("d-flex", show)
+	}
+
+	/**
+	 * Applies the selected export options to the SVG template and writes the result into the export textarea
+	 */
+	private async renderSVG() {
+		const renderID = ++this.svgRenderID
+		// defaultFill marks areas which look like the background (e.g. the center of ocirc). It is also applied
+		// without a solid background, to match whatever the transparent SVG is going to be placed on
+		const fill = this.svgBackgroundColors[this.svgMode]
+
+		let markup = this.svgTemplate
+			.replaceAll(defaultStroke, svgExportColors[this.svgMode].stroke)
+			.replaceAll(defaultFill, fill)
+		if (this.svgBackgroundSwitch.checked) {
+			const { x, y, width, height } = this.svgViewBox
+			const background = `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}"></rect>`
+			// insert as the first child of the root element, so it is drawn behind everything else
+			markup = markup.replace(/^<svg[^>]*>/, (rootTag) => rootTag + background)
+		}
+
+		const textContent = await prettier.format(markup, {
+			parser: "xml",
+			plugins: [parserXML],
+			tabWidth: 4,
+			singleAttributePerLine: true,
+			xmlWhitespaceSensitivity: "preserve",
+		})
+		if (renderID === this.svgRenderID) {
+			this.exportedContent.rows = textContent.split("\n").length
+			this.exportedContent.value = textContent
+		}
 	}
 
 	private export(extensions: string[]) {
