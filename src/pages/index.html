@@ -449,14 +449,59 @@
 						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 					</div>
 					<div class="modal-body">
-						<div
-							id="copyExportedContent"
-							class="copyContentIcon material-symbols-outlined"
-							aria-label="Copy to clipboard"
-							role="button">
-							content_copy
+						<!-- only shown for the SVG export -->
+						<div id="exportSVGOptions" class="d-none flex-wrap align-items-center gap-3 mb-3">
+							<div class="btn-group" role="group" aria-label="Color mode">
+								<input
+									type="radio"
+									class="btn-check"
+									name="exportSVGMode"
+									id="exportSVGModeLight"
+									value="light"
+									autocomplete="off"
+									checked />
+								<label class="btn btn-outline-secondary" for="exportSVGModeLight">Light</label>
+								<input
+									type="radio"
+									class="btn-check"
+									name="exportSVGMode"
+									id="exportSVGModeDark"
+									value="dark"
+									autocomplete="off" />
+								<label class="btn btn-outline-secondary" for="exportSVGModeDark">Dark</label>
+							</div>
+							<div class="input-group w-auto">
+								<label class="input-group-text" for="exportSVGBackgroundColor">Background color</label>
+								<input
+									type="color"
+									class="form-control form-control-color"
+									id="exportSVGBackgroundColor"
+									value="#ffffff" />
+								<input
+									type="text"
+									class="form-control"
+									id="exportSVGBackgroundHex"
+									aria-label="Background color as hex code"
+									value="#ffffff"
+									maxlength="7"
+									spellcheck="false"
+									autocomplete="off" />
+							</div>
+							<div class="form-check form-switch m-0">
+								<input class="form-check-input" type="checkbox" id="exportSVGBackgroundSwitch" />
+								<label class="form-check-label" for="exportSVGBackgroundSwitch">Solid background</label>
+							</div>
 						</div>
-						<textarea id="exportedContent" spellcheck="false"></textarea>
+						<div class="position-relative">
+							<div
+								id="copyExportedContent"
+								class="copyContentIcon material-symbols-outlined"
+								aria-label="Copy to clipboard"
+								role="button">
+								content_copy
+							</div>
+							<textarea id="exportedContent" spellcheck="false"></textarea>
+						</div>
 					</div>
 					<div class="modal-footer">
 						<div class="input-group w-px-200 flex-grow-1">
