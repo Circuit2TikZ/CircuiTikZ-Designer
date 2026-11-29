@@ -21,12 +21,15 @@ import {
 	textToSVG,
 	TikzNodeCommand,
 	RadioButtonProperty,
+	Roundable,
+	RoundableSaveObject,
 } from "../internal"
 import { rectRectIntersection, roundTikz } from "../utils/selectionHelper"
 
-export type RectangleSaveObject = ShapeSaveObject & {
-	text?: Text
-}
+export type RectangleSaveObject = ShapeSaveObject &
+	RoundableSaveObject & {
+		text?: Text
+	}
 
 export type FontSize = ChoiceEntry & {
 	size: number
@@ -101,7 +104,7 @@ export enum TextJustify {
 	END = 1,
 }
 
-export class RectangleComponent extends ShapeComponent {
+export class RectangleComponent extends Roundable(ShapeComponent) {
 	private static jsonID = "rect"
 	static {
 		CircuitComponent.jsonSaveMap.set(RectangleComponent.jsonID, RectangleComponent)
@@ -291,7 +294,19 @@ export class RectangleComponent extends ShapeComponent {
 
 	public update(): void {
 		super.update()
+		const radius = this.roundedCornersPx
+		this.componentVisualization.attr({ rx: radius || null, ry: radius || null })
 		this.updateText()
+	}
+
+	/**
+	 * limited to half of the shorter side of the drawn rectangle: beyond that, TikZ produces a distorted shape (and SVG
+	 * would limit rx and ry independently). The property keeps its value, so it applies again after enlarging.
+	 */
+	protected override get roundedCornersPx(): number {
+		const strokeWidth = this.strokeInfo.width.convertToUnit("px").value
+		const shorterSide = Math.min(this.size.x, this.size.y) - strokeWidth
+		return Math.max(0, Math.min(super.roundedCornersPx, shorterSide / 2))
 	}
 
 	public toJson(): RectangleSaveObject {
