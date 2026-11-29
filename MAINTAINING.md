@@ -19,11 +19,10 @@ Both branches are protected by rulesets: no direct pushes, no force pushes, no d
 | `pr-title`      | `pr-title.yml`      | `dev`, `main` |
 | `source-branch` | `source-branch.yml` | `main`        |
 
-- `check` runs the type check and the formatting check on every push and pull request. `build` runs the production build, the [third-party notices](#third-party-notices) check and a desktop packaging test for `main`, `dev` and pull requests targeting them.
-- `symbols (informative)` (`ci.yml`) is **not** a required check. It fails if `src/data/symbols.svg` or the symbol converter changed since the last recorded converter run, see [tools/symbol-convert](tools/symbol-convert/README.md#is-symbolssvg-up-to-date). Check its result on `dev` before a release.
+- `check` runs the type check and the formatting check on every pull request. `build` runs the production build, the [third-party notices](#third-party-notices) check and a desktop packaging test for pull requests targeting `main` or `dev`. Neither runs for the release PR while it is a draft. Nothing runs on pushes, so a branch without a pull request is not checked.
+- `symbols (informative)` (`ci.yml`) is **not** a required check. It fails if `src/data/symbols.svg` or the symbol converter changed since the last recorded converter run, see [tools/symbol-convert](tools/symbol-convert/README.md#is-symbolssvg-up-to-date). It also runs on the draft release PR, check its result there before a release.
 - `pr-title` validates that the PR title is a conventional commit.
 - `source-branch` fails for pull requests into `main` that don't come from `dev` of this repository.
-- Require the `(pull_request)` runs, not the `(push)` runs, where a check exists for both.
 - Do not enable "Require branches to be up to date" for `main`. After a release, `dev` is one merge commit behind `main`, and that setting would force a back-merge each time.
 
 ## Reviewing and merging a pull request
@@ -40,7 +39,7 @@ Because the version and the notes are derived from the squash commit, a wrong ti
 Everything except the final merge and the website deployment is automatic.
 
 1. Whenever `dev` contains a releasable change (`feat`, `fix`, `perf` or a breaking change since the last release), the `Release preview` workflow opens a **draft** pull request `chore(release): next release` from `dev` to `main`. On every further push to `dev` it updates the description with the next version and the notes. With only `chore`, `ci`, `docs`, `refactor`, `test` or `build` changes, no PR is opened.
-2. When you want to release, review the version and notes in the description, mark the PR **Ready for review**, wait for the checks and merge it with a **merge commit**.
+2. When you want to release, review the version and notes in the description, mark the PR **Ready for review** (this starts `check` and `build`), wait for the checks and merge it with a **merge commit**.
 3. The `Release` workflow runs on the push to `main`. It computes the version and the notes again, builds the website and the desktop app, and only when every build succeeded creates the tag and the GitHub release (with the notes and all files). If a build fails, nothing is released: fix the cause, or re-run the failed jobs from the Actions tab, and the release follows.
 4. Deploy the website manually: download the zip from the release and upload it to the server.
 
@@ -117,7 +116,7 @@ Every build ships `src/licenses/THIRD-PARTY-NOTICES.txt` (linked from the About 
 
 | File                    | Trigger                          | Purpose                                                    |
 | ----------------------- | -------------------------------- | ---------------------------------------------------------- |
-| `ci.yml`                | every push, pull requests        | type check, formatting, symbol check, build `main`/`dev`   |
+| `ci.yml`                | pull requests                    | type check, formatting, symbol check, build                |
 | `pr-title.yml`          | pull requests                    | conventional commit check for the PR title                 |
 | `source-branch.yml`     | pull requests into `main`        | only `dev` may be merged into `main`                       |
 | `release-preview.yml`   | push to `dev`, release PR events | opens/updates the draft release PR                         |
