@@ -1,3 +1,7 @@
+# On/off options which hardly change the drawing. Their variants are stored compactly and rebuilt by the app, see
+# compaction.py. This has to be listed explicitly, it can't be detected safely from the generated symbols.
+DERIVED_OPTIONS = ["circuitikz/transistors/rounded caps"]
+
 SVGO_BASE_CONFIG = {
 	"multipass": True,
 	"floatPrecision": 5,

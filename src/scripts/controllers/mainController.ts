@@ -883,11 +883,66 @@ export class MainController {
 
 		// Extract symbols
 		this.symbolsSVG = new SVG.Svg(symbolsSVGSVGElement)
+		this.expandDerivedVariants(symbolsSVGSVGElement)
 		const componentsMetadata = Array.from(this.symbolsSVG.node.getElementsByTagName("component"))
 
 		this.symbols = componentsMetadata.flatMap((componentMetadata) => {
 			return new ComponentSymbol(componentMetadata)
 		})
+	}
+
+	/**
+	 * Rebuilds the variants which the symbol converter stores compactly to keep the symbol database small, see
+	 * tools/symbol-convert/compaction.py. Has to run before the component metadata is read.
+	 *
+	 * Each <derived> element belongs to the <variant> which contains it (the base variant) and describes one more
+	 * variant: the same metadata with one more option. If it has "roundCaps", the drawing is a copy of the base
+	 * drawing, with rounded line caps on the listed elements. Else the drawing is stored as its own <symbol>.
+	 */
+	private expandDerivedVariants(symbolDB: SVGSVGElement) {
+		const symbols = new Map(Array.from(symbolDB.getElementsByTagName("symbol"), (symbol) => [symbol.id, symbol]))
+
+		for (const entry of Array.from(symbolDB.getElementsByTagName("derived"))) {
+			const baseVariant = entry.parentElement
+			const symbolID = entry.getAttribute("for")
+
+			if (entry.hasAttribute("roundCaps")) {
+				const baseID = baseVariant.getAttribute("for")
+				const baseSymbol = symbols.get(baseID)
+				if (!baseSymbol) {
+					throw new Error(`Symbol database: "${symbolID}" can't be rebuilt, "${baseID}" is missing`)
+				}
+				const symbol = baseSymbol.cloneNode(true) as SVGSymbolElement
+				symbol.id = symbolID
+				// the positions count all elements below the symbol in document order
+				const elements = symbol.getElementsByTagName("*")
+				for (const position of entry.getAttribute("roundCaps").split(" ")) {
+					const element = elements[Number(position)]
+					if (!element) {
+						throw new Error(
+							`Symbol database: "${symbolID}" can't be rebuilt, "${baseID}" has no element ${position}`
+						)
+					}
+					element.setAttribute("stroke-linecap", "round")
+				}
+				baseSymbol.after(symbol)
+				symbols.set(symbolID, symbol)
+			} else if (!symbols.has(symbolID)) {
+				throw new Error(`Symbol database: the drawing "${symbolID}" is missing`)
+			}
+
+			const variant = baseVariant.cloneNode(true) as Element
+			for (const child of Array.from(variant.getElementsByTagName("derived"))) {
+				child.remove()
+			}
+			variant.setAttribute("for", symbolID)
+			const option = symbolDB.ownerDocument.createElementNS(baseVariant.namespaceURI, "option")
+			option.setAttribute("name", entry.getAttribute("option"))
+			variant.prepend(option)
+			// after the base variant, because the first variant of a component is its default one
+			baseVariant.after(variant)
+			entry.remove()
+		}
 	}
 
 	/**
