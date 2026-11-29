@@ -57,6 +57,15 @@ npm run symbols:setup
 
 This downloads the release, verifies its files with a checksum and puts them into `tools/symbol-convert/.circuitikz/`. Only the converter uses this copy, it doesn't change your TeX installation or other documents. It takes priority over the CircuiTikZ of your TeX distribution and of your personal TeX folder. The converter stops before the conversion if TeX doesn't use this copy.
 
+#### Updating CircuiTikZ
+
+Dependabot can't update CircuiTikZ. Instead, the [`CircuiTikZ update`](../../.github/workflows/circuitikz-update.yml) workflow checks monthly for a newer release and opens an issue. You can also start it by hand in the Actions tab. It reports each version once, closing the issue skips that version.
+
+1. Set `CIRCUITIKZ_VERSION` in [`toolchain.py`](toolchain.py) to the new version.
+2. Run `npm run symbols:setup`. It fails because of the old checksum, and prints the checksum of the download as `found`. Set `CIRCUITIKZ_CHECKSUM` to it and run the command again.
+3. Run `npm run symbols`. Check the changes of the symbols, also in the app, and the numbers of [compacted variants](#compact-variants).
+4. Look through the release notes for new components and options which you may want to add.
+
 ## Usage
 
 In the repository root, run:

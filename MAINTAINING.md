@@ -111,17 +111,18 @@ Every build ships `src/licenses/THIRD-PARTY-NOTICES.txt` (linked from the About 
 
 - **Default branch** is `dev`, so new pull requests target it by default.
 - **Merge settings:** allow squash merging (default message: the PR title) and merge commits. Rebase merging can stay disabled.
-- **Dependabot** (`.github/dependabot.yml`) opens monthly updates against `dev`, for npm packages (grouped) and GitHub Actions. All updates of `svgo` and major updates of `typescript`, `hotkeys-js`, `electron` and `mathjax` are ignored and have to be done manually; the reasons are in the file. The Python packages of the symbol converter are not covered.
+- **Dependabot** (`.github/dependabot.yml`) opens monthly updates against `dev`, for npm packages (grouped) and GitHub Actions. All updates of `svgo` and major updates of `typescript`, `hotkeys-js`, `electron` and `mathjax` are ignored and have to be done manually; the reasons are in the file. The Python packages of the symbol converter are not covered. CircuiTikZ is not covered either, `circuitikz-update.yml` reports new releases.
 
 ## Workflows
 
-| File                  | Trigger                          | Purpose                                                    |
-| --------------------- | -------------------------------- | ---------------------------------------------------------- |
-| `ci.yml`              | every push, pull requests        | type check, formatting, symbol check, build `main`/`dev`   |
-| `pr-title.yml`        | pull requests                    | conventional commit check for the PR title                 |
-| `source-branch.yml`   | pull requests into `main`        | only `dev` may be merged into `main`                       |
-| `release-preview.yml` | push to `dev`, release PR events | opens/updates the draft release PR                         |
-| `release.yml`         | push to `main`                   | version, tag, GitHub release, website zip and desktop apps |
+| File                    | Trigger                          | Purpose                                                    |
+| ----------------------- | -------------------------------- | ---------------------------------------------------------- |
+| `ci.yml`                | every push, pull requests        | type check, formatting, symbol check, build `main`/`dev`   |
+| `pr-title.yml`          | pull requests                    | conventional commit check for the PR title                 |
+| `source-branch.yml`     | pull requests into `main`        | only `dev` may be merged into `main`                       |
+| `release-preview.yml`   | push to `dev`, release PR events | opens/updates the draft release PR                         |
+| `release.yml`           | push to `main`                   | version, tag, GitHub release, website zip and desktop apps |
+| `circuitikz-update.yml` | monthly, manual                  | opens an issue for a new CircuiTikZ release                |
 
 When changing the release logic, `scripts/release.mjs` can be run locally:
 `node scripts/release.mjs --ref origin/dev --preview` prints the next version and the notes without changing anything.
