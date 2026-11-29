@@ -1,0 +1,67 @@
+name: CircuiTikZ update
+
+# Opens an issue when there is a newer CircuiTikZ release than the one of the symbol converter.
+# Dependabot can't do this, the version is only a constant in tools/symbol-convert/toolchain.py.
+# Only a notification: the update needs TeX and a visual check of the symbols.
+on:
+    schedule:
+        # monthly, like the Dependabot updates
+        - cron: "17 6 1 * *"
+    workflow_dispatch:
+
+permissions:
+    contents: read
+    issues: write
+
+concurrency:
+    group: circuitikz-update
+
+jobs:
+    check:
+        name: circuitikz-update
+        # forks don't need these issues
+        if: github.repository == 'Circuit2TikZ/CircuiTikZ-Designer' || github.event_name == 'workflow_dispatch'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  # updates are made on dev
+                  ref: dev
+
+            - name: Compare with the latest release
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                  CURRENT=$(sed -n 's/^CIRCUITIKZ_VERSION = "\(.*\)"$/\1/p' tools/symbol-convert/toolchain.py)
+                  # the latest release without drafts and pre-releases
+                  TAG=$(gh api repos/circuitikz/circuitikz/releases/latest --jq .tag_name)
+                  LATEST="${TAG#v}"
+                  # fail visibly if one of the formats changes, instead of never reporting an update
+                  for VERSION in "$CURRENT" "$LATEST"; do
+                    if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+                      echo "::error::Unexpected CircuiTikZ version '$VERSION' (current: '$CURRENT', latest tag: '$TAG')"
+                      exit 1
+                    fi
+                  done
+                  if [ "$(printf '%s\n' "$CURRENT" "$LATEST" | sort -V | tail -n 1)" = "$CURRENT" ]; then
+                    echo "CircuiTikZ $CURRENT is up to date, the latest release is $LATEST."
+                    exit 0
+                  fi
+
+                  TITLE="Update CircuiTikZ to $LATEST"
+                  # closed issues count too, so a skipped version isn't reported again
+                  EXISTING=$(gh issue list --repo "$GITHUB_REPOSITORY" --state all --search "in:title \"$TITLE\"" \
+                    --json number,title --jq "[.[] | select(.title == \"$TITLE\")][0].number // empty")
+                  if [ -n "$EXISTING" ]; then
+                    echo "CircuiTikZ $LATEST is already reported in issue #$EXISTING."
+                    exit 0
+                  fi
+
+                  cat > body.md <<EOF
+                  CircuiTikZ [$LATEST](https://github.com/circuitikz/circuitikz/releases/tag/$TAG) is available, the symbol converter uses $CURRENT.
+
+                  To update, see the [symbol converter README]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/dev/tools/symbol-convert/README.md#updating-circuitikz).
+
+                  Close this issue to skip this version.
+                  EOF
+                  gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file body.md
