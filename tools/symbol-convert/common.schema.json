@@ -28,6 +28,11 @@
 		"symbolBase": {
 			"type": "object",
 			"properties": {
+				"requiredTikzOptions": {
+					"title": "TikZ options the app always exports with the component, e.g. to make the output look like the symbol",
+					"type": "array",
+					"items": { "type": "string", "minLength": 1 }
+				},
 				"displayName": {
 					"title": "The name to show in the UI",
 					"type": "string",

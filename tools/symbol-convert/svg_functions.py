@@ -126,6 +126,19 @@ def mark_body_diodes(svg_doc: ET.Element) -> list[ET.Element]:
 	return body_diodes
 
 
+def fix_clip_rules(element: ET.Element, even_odd=False):
+	"""
+	dvisvgm writes the even-odd rule of a clipping path as "fill-rule" on a surrounding group. Clipping paths ignore it,
+	they need "clip-rule". Without it, the holes of a clipping path are not cut out (e.g. the circle of elmech).
+	"""
+	even_odd = element.get("fill-rule", "evenodd" if even_odd else "nonzero") == "evenodd"
+	if even_odd and element.tag == "clipPath":
+		for child in element:
+			child.set("clip-rule", "evenodd")
+	for child in element:
+		fix_clip_rules(child, even_odd)
+
+
 @dataclass
 class Pin_Anchor:
 	anchor_name: str
@@ -139,6 +152,7 @@ def _convert_SVG_to_symbol_worker(svg_content: str, index, is_node, node_descrip
 	# replace the body diode marker color (see stencil_pgf_node.tex) with a fill, which can be set by CircuiTikZ-Designer.
 	# This has to happen before extracting the metadata lines, which are not filled.
 	body_diodes = mark_body_diodes(svg_doc)
+	fix_clip_rules(svg_doc)
 
 	parent_map = {c: p for p in svg_doc.iter() for c in p}
 	# extract colored, non-filled metadata lines
@@ -259,6 +273,8 @@ def _convert_SVG_to_symbol_worker(svg_content: str, index, is_node, node_descrip
 		componentInfo.set("fillable", str(node_description["fillable"]))
 	if "source" in node_description:
 		componentInfo.set("source", node_description["source"])
+	if "requiredTikzOptions" in node_description:
+		componentInfo.set("requiredTikzOptions", ", ".join(node_description["requiredTikzOptions"]))
 	componentInfo.set("refX", f"{ref_point.x:.5f}")
 	componentInfo.set("refY", f"{ref_point.y:.5f}")
 	componentInfo.set("viewBox", svg_doc.get("viewBox"))
@@ -270,7 +286,8 @@ def _convert_SVG_to_symbol_worker(svg_content: str, index, is_node, node_descrip
 			if "enumOptions" in option:
 				enum: ET.Element = svg_doc.makeelement("enumopt", {})
 				if "selectNone" in option:
-					enum.set("selectNone", str(option["selectNone"]))
+					# lowercase, as the app compares with "true"
+					enum.set("selectNone", str(option["selectNone"]).lower())
 				if "displayName" in option:
 					enum.set("name", option["displayName"])
 
@@ -507,6 +524,8 @@ def combine_SVGs_to_symbol():
 			component.setAttribute("fillable", firstComponentInfo.getAttribute("fillable"))
 		if firstComponentInfo.hasAttribute("source"):
 			component.setAttribute("source", firstComponentInfo.getAttribute("source"))
+		if firstComponentInfo.hasAttribute("requiredTikzOptions"):
+			component.setAttribute("requiredTikzOptions", firstComponentInfo.getAttribute("requiredTikzOptions"))
 
 		tikz_options = firstSymbol.getElementsByTagName("options")
 		if len(tikz_options) > 0 and tikz_options[0].hasChildNodes():

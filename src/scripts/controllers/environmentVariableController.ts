@@ -104,7 +104,7 @@ const voltageConventionOption: GlobalOption = {
 		{ key: "old", name: "Old Voltage Direction Convention", tikz: "voltage dir=old" },
 		{ key: "RP", name: "RP Voltage Direction Convention", tikz: "voltage dir=RP" },
 		{ key: "EF", name: "EF Voltage Direction Convention", tikz: "voltage dir=EF" },
-		{ key: "noold", name: "No Old Voltage Direction Convention", tikz: "voltage dir=nold" },
+		{ key: "noold", name: "No Old Voltage Direction Convention", tikz: "voltage dir=noold" },
 	],
 }
 

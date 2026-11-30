@@ -727,6 +727,9 @@ export class PathSymbolComponent extends Currentable(
 		super.buildTikzCommand(command)
 		let options: string[] = [this.referenceSymbol.tikzName]
 		options.push(...this.referenceSymbol.optionsToStringArray(this.optionsFromProperties()))
+		if (this.referenceSymbol.requiredTikzOptions) {
+			options.push(this.referenceSymbol.requiredTikzOptions)
+		}
 		// pushed onto the symbol's own to[...] options rather than the enclosing \draw command's options,
 		// since the latter would also color the straight wire leads connecting to the symbol; "color" (not
 		// "draw") is the key that actually colors the symbol's outline in this scope, see symbolColorTikzOptions

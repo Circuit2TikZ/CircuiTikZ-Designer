@@ -1,16 +1,16 @@
 # Written by every successful run of `npm run symbols`, don't edit. Commit it together with symbols.svg.
 # Only informative, see `npm run symbols:check` and README.md.
-8d6884af7d6dfc7b276885ed84b8cdb1bf675983be6378ee825fe6799d0c4ccf  src/data/symbols.svg
+0a716ae92a26d372c0f30b70ab37705af2bb6b0d9669c09fe5a40b68663e05de  src/data/symbols.svg
 4.0.1  svgo
 7b55f8e67b5623c4bef3fa691288da9437d79d3aba156de48d481db32ac7d16d  tools/symbol-convert/.python-version
 43cd63b6473fb3d935f3fe368b77b303439adb75e91b90efc28d7e38ae099f50  tools/symbol-convert/compaction.py
 0269f1da98870a022ce38cdcc9e055348f28f3acaae897bb1e871170867df0c3  tools/symbol-convert/convert.py
-6af30d228234571d50f129430781c3e4cc2f6af144982c923bec0d5fb8162cc9  tools/symbol-convert/nodes.jsonc
-c6ea9dc384ff2b0b4cce3db846c8737ce6327fc401b4b46cc9003ca93f71bfef  tools/symbol-convert/paths.jsonc
+b17151f9447a8584d7a3696468d166cd75a6983b739b0dcaa16c8f25c469290d  tools/symbol-convert/nodes.jsonc
+9c47ec2bc0943c4340e459e840702805136a68c738f911342542607d50068a74  tools/symbol-convert/paths.jsonc
 b72a1ed78739ded6c542e64257b65994f1f54d326998db51dc77d092b63855bf  tools/symbol-convert/settings.py
 ba69472e6839c01bc3db9a6ac0cf1f66b7ddcf72d76cbb865172e8d1e62298a6  tools/symbol-convert/stencil_pgf_node.tex
 00f30560586374ef647b922ad776bd5d2812dad253607d7e7bbb4a490105cad5  tools/symbol-convert/stencil_pgf_path.tex
-73abc66e24817f6d4fae15885754f1c0c05ec94012e3042adad8b34fe544852c  tools/symbol-convert/svg_functions.py
+2b5d545bf8df5911f1dc915cb6915eed6a957f54b2953e783f2b2cd7daef6059  tools/symbol-convert/svg_functions.py
 e15cf3fd00c790bc80b99ffe677fc61c12c021b208d2924745288cf7f9554728  tools/symbol-convert/tex_functions.py
 6825bc425113bdcdc555f55d0a8ad69c1293992f4c7a18531df883279ab7ffd6  tools/symbol-convert/toolchain.py
 2c0288ec48cf01752bbd6ac044f1d3114f30c97c1d531e9b21b6e5f144aa267d  tools/symbol-convert/utils.py
