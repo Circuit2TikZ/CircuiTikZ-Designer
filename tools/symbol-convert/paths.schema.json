@@ -51,6 +51,7 @@
 						"shapeName",
 						"stroke",
 						"source",
+						"requiredTikzOptions",
 						"start",
 						"end"
 					]

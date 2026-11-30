@@ -352,7 +352,8 @@
 			"displayName": "Choke",
 			"groupName": "Inductors",
 			"class": "inductors",
-			"drawName": "cute choke"
+			"drawName": "cute choke",
+			"options": [{ "name": "twolineschoke", "displayName": "two lines" }]
 		},
 
 		// 4.4 Diodes and such - done
@@ -390,7 +391,8 @@
 			"fillable": true,
 			"drawName": "empty ZZener diode",
 			"aliases": ["zzDo"],
-			"shapeName": "emptyzzdiodeshape"
+			"shapeName": "emptyzzdiodeshape",
+			"options": [{ "name": "diode straight whiskers", "displayName": "straight whiskers" }]
 		},
 		{
 			"displayName": "Empty tunnel diode",
@@ -408,7 +410,8 @@
 			"fillable": true,
 			"drawName": "empty photodiode",
 			"aliases": ["pDo"],
-			"shapeName": "emptypdiodeshape"
+			"shapeName": "emptypdiodeshape",
+			"options": [{ "name": "pd arrows to cathode" }]
 		},
 		{
 			"displayName": "Empty LED",
@@ -417,7 +420,8 @@
 			"fillable": true,
 			"drawName": "empty led",
 			"aliases": ["leDo"],
-			"shapeName": "emptylediodeshape"
+			"shapeName": "emptylediodeshape",
+			"options": [{ "name": "led arrows from cathode" }]
 		},
 		{
 			"displayName": "Empty laser diode",
@@ -444,7 +448,8 @@
 			"fillable": true,
 			"drawName": "empty TVS diode",
 			"aliases": ["tvsDo"],
-			"shapeName": "emptytvsdiodeshape"
+			"shapeName": "emptytvsdiodeshape",
+			"options": [{ "name": "diode straight whiskers", "displayName": "straight whiskers" }]
 		},
 		{
 			"displayName": "Empty Shockley diode",
@@ -494,7 +499,8 @@
 			"class": "diodes",
 			"drawName": "full ZZener diode",
 			"aliases": ["zzD*"],
-			"shapeName": "fullzzdiodeshape"
+			"shapeName": "fullzzdiodeshape",
+			"options": [{ "name": "diode straight whiskers", "displayName": "straight whiskers" }]
 		},
 		{
 			"displayName": "Full tunnel diode",
@@ -510,7 +516,8 @@
 			"class": "diodes",
 			"drawName": "full photodiode",
 			"aliases": ["pD*"],
-			"shapeName": "fullpdiodeshape"
+			"shapeName": "fullpdiodeshape",
+			"options": [{ "name": "pd arrows to cathode" }]
 		},
 		{
 			"displayName": "Full LED",
@@ -518,7 +525,8 @@
 			"class": "diodes",
 			"drawName": "full led",
 			"aliases": ["leD*"],
-			"shapeName": "fulllediodeshape"
+			"shapeName": "fulllediodeshape",
+			"options": [{ "name": "led arrows from cathode" }]
 		},
 		{
 			"displayName": "Full laser diode",
@@ -542,7 +550,8 @@
 			"class": "diodes",
 			"drawName": "full TVS diode",
 			"aliases": ["tvsD*"],
-			"shapeName": "fulltvsdiodeshape"
+			"shapeName": "fulltvsdiodeshape",
+			"options": [{ "name": "diode straight whiskers", "displayName": "straight whiskers" }]
 		},
 		{
 			"displayName": "Full Shockley diode",
@@ -599,7 +608,8 @@
 			"drawName": "stroke ZZener diode",
 			"aliases": ["zzD-"],
 			"shapeName": "emptyzzdiodeshape",
-			"stroke": true
+			"stroke": true,
+			"options": [{ "name": "diode straight whiskers", "displayName": "straight whiskers" }]
 		},
 		{
 			"displayName": "Stroke tunnel diode",
@@ -619,7 +629,8 @@
 			"drawName": "stroke photodiode",
 			"aliases": ["pD-"],
 			"shapeName": "emptypdiodeshape",
-			"stroke": true
+			"stroke": true,
+			"options": [{ "name": "pd arrows to cathode" }]
 		},
 		{
 			"displayName": "Stroke LED",
@@ -629,7 +640,8 @@
 			"drawName": "stroke led",
 			"aliases": ["leD-"],
 			"shapeName": "emptylediodeshape",
-			"stroke": true
+			"stroke": true,
+			"options": [{ "name": "led arrows from cathode" }]
 		},
 		{
 			"displayName": "Stroke laser diode",
@@ -651,6 +663,17 @@
 			"shapeName": "emptyvarcapshape",
 			"stroke": true
 		},
+		{
+			"displayName": "Stroke TVS diode",
+			"groupName": "Diodes",
+			"class": "diodes",
+			"fillable": true,
+			"drawName": "stroke TVS diode",
+			"aliases": ["tvsD-"],
+			"shapeName": "emptytvsdiodeshape",
+			"stroke": true,
+			"options": [{ "name": "diode straight whiskers", "displayName": "straight whiskers" }]
+		},
 
 		// 4.4.1 Tripole-like diodes
 		//empty
@@ -661,7 +684,8 @@
 			"fillable": true,
 			"drawName": "empty triac",
 			"aliases": ["Tro"],
-			"pins": ["gate"]
+			"pins": ["gate"],
+			"options": [{ "name": "thyristor style=compact", "displayName": "compact style" }]
 		},
 		{
 			"displayName": "Empty thyristor",
@@ -670,7 +694,8 @@
 			"fillable": true,
 			"drawName": "empty thyristor",
 			"aliases": ["Tyo"],
-			"pins": ["gate"]
+			"pins": ["gate"],
+			"options": [{ "name": "thyristor style=compact", "displayName": "compact style" }]
 		},
 		{
 			"displayName": "Empty PUT",
@@ -679,7 +704,8 @@
 			"fillable": true,
 			"drawName": "empty put",
 			"aliases": ["PUTo"],
-			"pins": ["gate"]
+			"pins": ["gate"],
+			"options": [{ "name": "thyristor style=compact", "displayName": "compact style" }]
 		},
 		{
 			"displayName": "Empty GTO",
@@ -688,7 +714,11 @@
 			"fillable": true,
 			"drawName": "empty gto",
 			"aliases": ["GTOo"],
-			"pins": ["gate"]
+			"pins": ["gate"],
+			"options": [
+				{ "name": "thyristor style=compact", "displayName": "compact style" },
+				{ "name": "gto gate end arrow=latexslim", "displayName": "gate end arrow" }
+			]
 		},
 		{
 			"displayName": "Empty GTO (bar-type)",
@@ -697,7 +727,8 @@
 			"fillable": true,
 			"drawName": "empty gtobar",
 			"aliases": ["GTObo"],
-			"pins": ["gate"]
+			"pins": ["gate"],
+			"options": [{ "name": "thyristor style=compact", "displayName": "compact style" }]
 		},
 		{
 			"displayName": "Empty GTO (bar-type on anode)",
@@ -706,7 +737,8 @@
 			"fillable": true,
 			"drawName": "empty agtobar",
 			"aliases": ["aGTObo"],
-			"pins": ["gate"]
+			"pins": ["gate"],
+			"options": [{ "name": "thyristor style=compact", "displayName": "compact style" }]
 		},
 		//full
 		{
@@ -715,7 +747,8 @@
 			"class": "diodes",
 			"drawName": "full triac",
 			"aliases": ["Tr*"],
-			"pins": ["gate"]
+			"pins": ["gate"],
+			"options": [{ "name": "thyristor style=compact", "displayName": "compact style" }]
 		},
 		{
 			"displayName": "Full thyristor",
@@ -723,7 +756,8 @@
 			"class": "diodes",
 			"drawName": "full thyristor",
 			"aliases": ["Ty*"],
-			"pins": ["gate"]
+			"pins": ["gate"],
+			"options": [{ "name": "thyristor style=compact", "displayName": "compact style" }]
 		},
 		{
 			"displayName": "Full PUT",
@@ -731,7 +765,8 @@
 			"class": "diodes",
 			"drawName": "full put",
 			"aliases": ["PUT*"],
-			"pins": ["gate"]
+			"pins": ["gate"],
+			"options": [{ "name": "thyristor style=compact", "displayName": "compact style" }]
 		},
 		{
 			"displayName": "Full GTO",
@@ -739,7 +774,11 @@
 			"class": "diodes",
 			"drawName": "full gto",
 			"aliases": ["GTO*"],
-			"pins": ["gate"]
+			"pins": ["gate"],
+			"options": [
+				{ "name": "thyristor style=compact", "displayName": "compact style" },
+				{ "name": "gto gate end arrow=latexslim", "displayName": "gate end arrow" }
+			]
 		},
 		{
 			"displayName": "Full GTO (bar-type)",
@@ -747,7 +786,8 @@
 			"class": "diodes",
 			"drawName": "full gtobar",
 			"aliases": ["GTOb*"],
-			"pins": ["gate"]
+			"pins": ["gate"],
+			"options": [{ "name": "thyristor style=compact", "displayName": "compact style" }]
 		},
 		{
 			"displayName": "Full GTO  (bar-type on anode)",
@@ -755,7 +795,8 @@
 			"class": "diodes",
 			"drawName": "full agtobar",
 			"aliases": ["aGTOb*"],
-			"pins": ["gate"]
+			"pins": ["gate"],
+			"options": [{ "name": "thyristor style=compact", "displayName": "compact style" }]
 		},
 		//stroke
 		{
@@ -767,7 +808,8 @@
 			"aliases": ["Tr-"],
 			"shapeName": "emptytriacshape",
 			"pins": ["gate"],
-			"stroke": true
+			"stroke": true,
+			"options": [{ "name": "thyristor style=compact", "displayName": "compact style" }]
 		},
 		{
 			"displayName": "Stroke thyristor",
@@ -778,7 +820,8 @@
 			"aliases": ["Ty-"],
 			"shapeName": "emptythyristorshape",
 			"pins": ["gate"],
-			"stroke": true
+			"stroke": true,
+			"options": [{ "name": "thyristor style=compact", "displayName": "compact style" }]
 		},
 		{
 			"displayName": "Stroke PUT",
@@ -789,7 +832,8 @@
 			"aliases": ["PUT-"],
 			"shapeName": "emptyputshape",
 			"pins": ["gate"],
-			"stroke": true
+			"stroke": true,
+			"options": [{ "name": "thyristor style=compact", "displayName": "compact style" }]
 		},
 		{
 			"displayName": "Stroke GTO",
@@ -800,7 +844,11 @@
 			"aliases": ["GTO-"],
 			"shapeName": "emptygtoshape",
 			"pins": ["gate"],
-			"stroke": true
+			"stroke": true,
+			"options": [
+				{ "name": "thyristor style=compact", "displayName": "compact style" },
+				{ "name": "gto gate end arrow=latexslim", "displayName": "gate end arrow" }
+			]
 		},
 		{
 			"displayName": "Stroke GTO (bar-type)",
@@ -811,7 +859,8 @@
 			"aliases": ["GTOb-"],
 			"shapeName": "emptygtobarshape",
 			"pins": ["gate"],
-			"stroke": true
+			"stroke": true,
+			"options": [{ "name": "thyristor style=compact", "displayName": "compact style" }]
 		},
 		{
 			"displayName": "Stroke GTO  (bar-type on anode)",
@@ -822,7 +871,8 @@
 			"aliases": ["aGTOb-"],
 			"shapeName": "emptyagtobarshape",
 			"pins": ["gate"],
-			"stroke": true
+			"stroke": true,
+			"options": [{ "name": "thyristor style=compact", "displayName": "compact style" }]
 		},
 		{
 			"displayName": "Empty IGCT",
@@ -831,7 +881,8 @@
 			"fillable": true,
 			"drawName": "empty igct",
 			"aliases": ["IGCTo"],
-			"pins": ["gate"]
+			"pins": ["gate"],
+			"options": [{ "name": "thyristor style=compact", "displayName": "compact style" }]
 		},
 		{
 			"displayName": "Full IGCT",
@@ -839,7 +890,8 @@
 			"class": "diodes",
 			"drawName": "full igct",
 			"aliases": ["IGCT*"],
-			"pins": ["gate"]
+			"pins": ["gate"],
+			"options": [{ "name": "thyristor style=compact", "displayName": "compact style" }]
 		},
 		{
 			"displayName": "Stroke IGCT",
@@ -850,7 +902,8 @@
 			"aliases": ["IGCT-"],
 			"pins": ["gate"],
 			"shapeName": "emptyigctshape",
-			"stroke": true
+			"stroke": true,
+			"options": [{ "name": "thyristor style=compact", "displayName": "compact style" }]
 		},
 
 		// 4.5 Sources and generators - done
@@ -881,7 +934,8 @@
 			"groupName": "Sources and generators",
 			"class": "batteries",
 			"source": "isVoltage",
-			"drawName": "solar"
+			"drawName": "solar",
+			"options": [{ "name": "pd arrows to cathode" }]
 		},
 		{
 			"displayName": "Randall Munroe's baertty",
@@ -1216,7 +1270,8 @@
 		},
 
 		// 4.6 Instruments - done
-		// "rotated instruments" necessary to make standard behaviour in svg and circuitikz equal
+		// By default, CircuiTikZ keeps the inside of some instruments (graph, arrow, scale or text) horizontal. The app
+		// rotates the whole symbol, so these always need "rotated instruments".
 		{
 			"displayName": "Ampere meter",
 			"groupName": "Instruments",
@@ -1245,7 +1300,7 @@
 			"class": "instruments",
 			"fillable": true,
 			"drawName": "rmeter",
-			"options": [{ "name": "rotated instruments" }]
+			"requiredTikzOptions": ["rotated instruments"]
 		},
 		{
 			"displayName": "Generic round meter with arrow",
@@ -1253,7 +1308,7 @@
 			"class": "instruments",
 			"fillable": true,
 			"drawName": "rmeterwa",
-			"options": [{ "name": "rotated instruments" }]
+			"requiredTikzOptions": ["rotated instruments"]
 		},
 
 		{
@@ -1263,7 +1318,7 @@
 			"fillable": true,
 			"pins": ["in 1", "in 2"],
 			"drawName": "smeter",
-			"options": [{ "name": "rotated instruments" }]
+			"requiredTikzOptions": ["rotated instruments"]
 		},
 		{
 			"displayName": "QUCS-style current probe",
@@ -1295,7 +1350,20 @@
 			"fillable": true,
 			"pins": ["in 1", "in 2"],
 			"drawName": "oscope",
-			"options": [{ "name": "rotated instruments" }]
+			"requiredTikzOptions": ["rotated instruments"],
+			"options": [
+				{
+					"enumOptions": [
+						{ "name": "bipoles/oscope/waveform=sin", "displayName": "sin" },
+						{ "name": "bipoles/oscope/waveform=square", "displayName": "square" },
+						{ "name": "bipoles/oscope/waveform=triangle", "displayName": "triangle" },
+						{ "name": "bipoles/oscope/waveform=zero", "displayName": "zero" },
+						{ "name": "bipoles/oscope/waveform=lissajous", "displayName": "lissajous" },
+						{ "name": "bipoles/oscope/waveform=none", "displayName": "none" }
+					],
+					"displayName": "Waveform"
+				}
+			]
 		},
 
 		{
@@ -1317,7 +1385,8 @@
 			"groupName": "Instruments",
 			"class": "instruments",
 			"pins": ["tap"],
-			"drawName": "currtap"
+			"drawName": "currtap",
+			"options": [{ "name": "bipoles/currtap/fill=none", "displayName": "no fill" }]
 		},
 
 		// 4.7 Mechanical Analogy - done
@@ -1382,7 +1451,8 @@
 			"displayName": "Fuse (wiggly)",
 			"groupName": "Miscellaneous",
 			"class": "misc",
-			"drawName": "wfuse"
+			"drawName": "wfuse",
+			"options": [{ "name": "bipoles/wfuse/dots=false", "displayName": "no dots" }]
 		},
 		{
 			"displayName": "Relais",
@@ -1442,6 +1512,13 @@
 			"drawName": "bulb"
 		},
 		{
+			"displayName": "Wiggly bulb",
+			"groupName": "Miscellaneous",
+			"class": "misc",
+			"fillable": true,
+			"drawName": "wbulb"
+		},
+		{
 			"displayName": "Neon lamp (double cathode style),",
 			"groupName": "Miscellaneous",
 			"class": "misc",
@@ -1459,7 +1536,11 @@
 			"displayName": "Spark gap (unenclosed)",
 			"groupName": "Miscellaneous",
 			"class": "misc",
-			"drawName": "sparkgap"
+			"drawName": "sparkgap",
+			"options": [
+				{ "name": "sparkgap/circle", "displayName": "circle" },
+				{ "name": "sparkgap/dot", "displayName": "dot" }
+			]
 		},
 		{
 			"displayName": "Loudspeaker",
@@ -1713,7 +1794,8 @@
 			"groupName": "Block diagram",
 			"class": "blocks",
 			"fillable": true,
-			"pins": ["up", "down"]
+			"pins": ["up", "down"],
+			"options": [{ "name": "boxed" }]
 		},
 		{
 			"displayName": "Instrumentation amplifier",
@@ -1721,14 +1803,16 @@
 			"groupName": "Block diagram",
 			"class": "blocks",
 			"fillable": true,
-			"pins": ["up", "down"]
+			"pins": ["up", "down"],
+			"options": [{ "name": "boxed" }]
 		},
 		{
 			"displayName": "VGA",
 			"drawName": "vamp",
 			"groupName": "Block diagram",
 			"class": "blocks",
-			"fillable": true
+			"fillable": true,
+			"options": [{ "name": "boxed" }]
 		},
 		{
 			"displayName": "PI attenuator",
@@ -1936,7 +2020,8 @@
 			"groupName": "RF components",
 			"class": "RF",
 			"fillable": true,
-			"aliases": ["TL", "transmission line"]
+			"aliases": ["TL", "transmission line"],
+			"options": [{ "name": "bipoles/tline/bare", "displayName": "bare" }]
 		},
 		// 4.21 Switches, Buttons and jumpers
 		// 4.21.1 Traditional switches

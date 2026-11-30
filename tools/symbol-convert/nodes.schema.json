@@ -18,7 +18,16 @@
 				},
 				"required": ["name"],
 				"propertyNames": {
-					"enum": ["name", "displayName", "groupName", "class", "fillable", "options", "pins"]
+					"enum": [
+						"name",
+						"displayName",
+						"groupName",
+						"class",
+						"fillable",
+						"options",
+						"pins",
+						"requiredTikzOptions"
+					]
 				}
 			}
 		}

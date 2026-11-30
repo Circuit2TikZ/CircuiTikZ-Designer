@@ -325,6 +325,9 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 
 	protected buildTikzCommand(command: TikzNodeCommand): void {
 		command.options.push(...this.referenceSymbol.optionsToStringArray(this.optionsFromProperties()))
+		if (this.referenceSymbol.requiredTikzOptions) {
+			command.options.push(this.referenceSymbol.requiredTikzOptions)
+		}
 		if (this.bodyDiodeSolid && this.bodyDiodeOptionProperty?.value) {
 			command.options.push("circuitikz/diode/full")
 		}

@@ -877,7 +877,10 @@ export class MainController {
 		const symbolsSVGSVGElement: SVGSVGElement = document.adoptNode(
 			symbolsDocument.firstElementChild as SVGSVGElement
 		)
-		symbolsSVGSVGElement.style.display = "none"
+		// not "display: none", browsers then ignore the clipping paths of the symbols. "visibility: hidden" would be
+		// inherited by the clipping paths, which then clip everything away
+		Object.assign(symbolsSVGSVGElement.style, { position: "absolute", width: "0", height: "0", overflow: "hidden" })
+		symbolsSVGSVGElement.setAttribute("aria-hidden", "true")
 		symbolsSVGSVGElement.setAttribute("id", "symbolDB")
 		document.body.appendChild(symbolsSVGSVGElement)
 

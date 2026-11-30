@@ -797,6 +797,7 @@
 			"options": [
 				{ "name": "bodydiode", "addPins": ["body C out", "body E out"] },
 				{ "name": "tr circle" },
+				{ "name": "solderdot" },
 				{ "name": "circuitikz/transistors/rounded caps", "displayName": "rounded caps" }
 			],
 			"pins": ["D", "S"]
@@ -1043,7 +1044,14 @@
 		},
 
 		// 4.18 Electro-Mechanical Devices
-		// TODO
+		{
+			"displayName": "Electro-mechanical device",
+			"name": "elmech",
+			"groupName": "Mechanical",
+			"class": "electromechanicals",
+			"fillable": true,
+			"pins": ["left", "right", "top", "bottom"]
+		},
 
 		// 4.19 Transformers
 		{
@@ -1090,7 +1098,11 @@
 			"name": "double bipole",
 			"groupName": "Miscellaneous",
 			"class": "misc",
-			"options": [{ "name": "circuitikz/quadpoles style=inline", "displayName": "inline" }],
+			"options": [
+				{ "name": "circuitikz/quadpoles style=inline", "displayName": "inline" },
+				{ "name": "circuitikz/double bipole L invert", "displayName": "invert left" },
+				{ "name": "circuitikz/double bipole R invert", "displayName": "invert right" }
+			],
 			"pins": ["A1", "A2", "B1", "B2"]
 		},
 		{
@@ -1115,7 +1127,8 @@
 			"groupName": "Amplifiers",
 			"class": "amplifiers",
 			"fillable": true,
-			"pins": ["+", "-", "out", "up", "down"]
+			"pins": ["+", "-", "out", "up", "down"],
+			"options": [{ "name": "noinv input up" }]
 		},
 		{
 			"displayName": "Operational amplifier compliant to DIN/EN 60617",
@@ -1123,7 +1136,8 @@
 			"groupName": "Amplifiers",
 			"class": "amplifiers",
 			"fillable": true,
-			"pins": ["+", "-", "out", "up", "down"]
+			"pins": ["+", "-", "out", "up", "down"],
+			"options": [{ "name": "noinv input up" }, { "name": "en amp text A" }]
 		},
 		{
 			"displayName": "Fully differential operational amplifier",
@@ -1131,7 +1145,8 @@
 			"groupName": "Amplifiers",
 			"class": "amplifiers",
 			"fillable": true,
-			"pins": ["+", "-", "out +", "out -", "up", "down"]
+			"pins": ["+", "-", "out +", "out -", "up", "down"],
+			"options": [{ "name": "noinv input up" }, { "name": "noinv output down" }]
 		},
 		{
 			"displayName": "Transconductance amplifier",
@@ -1139,7 +1154,8 @@
 			"groupName": "Amplifiers",
 			"class": "amplifiers",
 			"fillable": true,
-			"pins": ["+", "-", "out", "up", "down"]
+			"pins": ["+", "-", "out", "up", "down"],
+			"options": [{ "name": "noinv input up" }]
 		},
 		{
 			"displayName": "Plain instrumentation amplifier",
@@ -1147,7 +1163,8 @@
 			"groupName": "Amplifiers",
 			"class": "amplifiers",
 			"fillable": true,
-			"pins": ["+", "-", "out", "up", "down", "refv up", "refv down"]
+			"pins": ["+", "-", "out", "up", "down", "refv up", "refv down"],
+			"options": [{ "name": "noinv input up" }]
 		},
 		{
 			"displayName": "Fully differential instrumentation amplifier",
@@ -1155,7 +1172,8 @@
 			"groupName": "Amplifiers",
 			"class": "amplifiers",
 			"fillable": true,
-			"pins": ["+", "-", "out +", "out -", "up", "down", "refv up", "refv down"]
+			"pins": ["+", "-", "out +", "out -", "up", "down", "refv up", "refv down"],
+			"options": [{ "name": "noinv input up" }, { "name": "noinv output down" }]
 		},
 		{
 			"displayName": "Instrumentation amplifier with amplification resistance terminals",
@@ -1163,7 +1181,8 @@
 			"groupName": "Amplifiers",
 			"class": "amplifiers",
 			"fillable": true,
-			"pins": ["+", "-", "out", "up", "down", "refv up", "refv down", "ra+", "ra-"]
+			"pins": ["+", "-", "out", "up", "down", "refv up", "refv down", "ra+", "ra-"],
+			"options": [{ "name": "noinv input up" }]
 		},
 		{
 			"displayName": "Plain amplifier (two inputs)",
@@ -1184,6 +1203,14 @@
 		{
 			"displayName": "Buffer",
 			"name": "buffer",
+			"groupName": "Amplifiers",
+			"class": "amplifiers",
+			"fillable": true,
+			"pins": ["in", "out"]
+		},
+		{
+			"displayName": "Plain transconductance amplifier (one input)",
+			"name": "plain gm mono amp",
 			"groupName": "Amplifiers",
 			"class": "amplifiers",
 			"fillable": true,
@@ -1263,7 +1290,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "in 2", "out"]
+			"pins": ["in 1", "in 2", "out"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		{
 			"displayName": "OR gate (american)",
@@ -1271,7 +1299,12 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "in 2", "out"]
+			"pins": ["in 1", "in 2", "out"],
+			"options": [
+				{ "name": "no input leads" },
+				{ "name": "no output leads" },
+				{ "name": "circuitikz/american or shape=roundy", "displayName": "roundy shape" }
+			]
 		},
 		{
 			"displayName": "NAND gate (american)",
@@ -1279,7 +1312,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "in 2", "out"]
+			"pins": ["in 1", "in 2", "out"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		{
 			"displayName": "NOR gate (american)",
@@ -1287,7 +1321,12 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "in 2", "out"]
+			"pins": ["in 1", "in 2", "out"],
+			"options": [
+				{ "name": "no input leads" },
+				{ "name": "no output leads" },
+				{ "name": "circuitikz/american or shape=roundy", "displayName": "roundy shape" }
+			]
 		},
 		{
 			"displayName": "XOR gate (american)",
@@ -1295,7 +1334,12 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "in 2", "out"]
+			"pins": ["in 1", "in 2", "out"],
+			"options": [
+				{ "name": "no input leads" },
+				{ "name": "no output leads" },
+				{ "name": "circuitikz/american or shape=roundy", "displayName": "roundy shape" }
+			]
 		},
 		{
 			"displayName": "XNOR gate (american)",
@@ -1303,7 +1347,12 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "in 2", "out"]
+			"pins": ["in 1", "in 2", "out"],
+			"options": [
+				{ "name": "no input leads" },
+				{ "name": "no output leads" },
+				{ "name": "circuitikz/american or shape=roundy", "displayName": "roundy shape" }
+			]
 		},
 		{
 			"displayName": "Buffer port (american)",
@@ -1311,7 +1360,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "out"]
+			"pins": ["in 1", "out"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		{
 			"displayName": "NOT gate (american)",
@@ -1319,7 +1369,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "out"]
+			"pins": ["in 1", "out"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		// 4.22.2 IEEE logic gates
 		{
@@ -1328,7 +1379,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "bin 1", "in 2", "bin 2", "out", "bout"]
+			"pins": ["in 1", "bin 1", "in 2", "bin 2", "out", "bout"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		{
 			"displayName": "OR gate (IEEE)",
@@ -1336,7 +1388,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "bin 1", "in 2", "bin 2", "out", "bout"]
+			"pins": ["in 1", "bin 1", "in 2", "bin 2", "out", "bout"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		{
 			"displayName": "NAND gate (IEEE)",
@@ -1344,7 +1397,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "bin 1", "in 2", "bin 2", "out", "bout"]
+			"pins": ["in 1", "bin 1", "in 2", "bin 2", "out", "bout"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		{
 			"displayName": "NOR gate (IEEE)",
@@ -1352,7 +1406,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "bin 1", "in 2", "bin 2", "out", "bout"]
+			"pins": ["in 1", "bin 1", "in 2", "bin 2", "out", "bout"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		{
 			"displayName": "XOR gate (IEEE)",
@@ -1360,7 +1415,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "bin 1", "in 2", "bin 2", "out", "bout"]
+			"pins": ["in 1", "bin 1", "in 2", "bin 2", "out", "bout"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		{
 			"displayName": "XNOR gate (IEEE)",
@@ -1368,7 +1424,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "bin 1", "in 2", "bin 2", "out", "bout"]
+			"pins": ["in 1", "bin 1", "in 2", "bin 2", "out", "bout"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		{
 			"displayName": "Buffer port (IEEE)",
@@ -1376,7 +1433,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in", "bin", "out", "up", "down"]
+			"pins": ["in", "bin", "out", "up", "down"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		{
 			"displayName": "NOT gate (IEEE)",
@@ -1384,7 +1442,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in", "bin", "out", "bout"]
+			"pins": ["in", "bin", "out", "bout"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		{
 			"displayName": "Transmission gate (IEEE)",
@@ -1392,7 +1451,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in", "bin", "out", "bout", "gate", "notgate"]
+			"pins": ["in", "bin", "out", "bout", "gate", "notgate"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		{
 			"displayName": "Double Transmission gate (IEEE)",
@@ -1400,7 +1460,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in", "bin", "out", "bout", "gate", "notgate"]
+			"pins": ["in", "bin", "out", "bout", "gate", "notgate"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		{
 			"displayName": "Inverting dot for IEEE ports",
@@ -1425,7 +1486,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "in 2", "out"]
+			"pins": ["in 1", "in 2", "out"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		{
 			"displayName": "OR gate (european)",
@@ -1433,7 +1495,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "in 2", "out"]
+			"pins": ["in 1", "in 2", "out"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		{
 			"displayName": "NAND gate (european)",
@@ -1441,7 +1504,18 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "in 2", "out"]
+			"pins": ["in 1", "in 2", "out"],
+			"options": [
+				{ "name": "no input leads" },
+				{ "name": "no output leads" },
+				{
+					"enumOptions": [
+						{ "name": "circuitikz/tripoles/european not symbol=circle", "displayName": "circle" },
+						{ "name": "circuitikz/tripoles/european not symbol=ieee circle", "displayName": "IEEE circle" }
+					],
+					"displayName": "Not symbol"
+				}
+			]
 		},
 		{
 			"displayName": "NOR gate (european)",
@@ -1449,7 +1523,18 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "in 2", "out"]
+			"pins": ["in 1", "in 2", "out"],
+			"options": [
+				{ "name": "no input leads" },
+				{ "name": "no output leads" },
+				{
+					"enumOptions": [
+						{ "name": "circuitikz/tripoles/european not symbol=circle", "displayName": "circle" },
+						{ "name": "circuitikz/tripoles/european not symbol=ieee circle", "displayName": "IEEE circle" }
+					],
+					"displayName": "Not symbol"
+				}
+			]
 		},
 		{
 			"displayName": "XOR gate (european)",
@@ -1457,7 +1542,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "in 2", "out"]
+			"pins": ["in 1", "in 2", "out"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		{
 			"displayName": "XNOR gate (european)",
@@ -1465,7 +1551,19 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "in 2", "out"]
+			"pins": ["in 1", "in 2", "out"],
+			"options": [
+				{ "name": "no input leads" },
+				{ "name": "no output leads" },
+				{
+					"enumOptions": [
+						{ "name": "circuitikz/tripoles/european not symbol=circle", "displayName": "circle" },
+						{ "name": "circuitikz/tripoles/european not symbol=ieee circle", "displayName": "IEEE circle" }
+					],
+					"displayName": "Not symbol"
+				},
+				{ "name": "circuitikz/european xnor style=direct", "displayName": "direct style" }
+			]
 		},
 		{
 			"displayName": "Buffer port (european)",
@@ -1473,7 +1571,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "out"]
+			"pins": ["in 1", "out"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		{
 			"displayName": "NOT gate (european)",
@@ -1481,7 +1580,18 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "out"]
+			"pins": ["in 1", "out"],
+			"options": [
+				{ "name": "no input leads" },
+				{ "name": "no output leads" },
+				{
+					"enumOptions": [
+						{ "name": "circuitikz/tripoles/european not symbol=circle", "displayName": "circle" },
+						{ "name": "circuitikz/tripoles/european not symbol=ieee circle", "displayName": "IEEE circle" }
+					],
+					"displayName": "Not symbol"
+				}
+			]
 		},
 		{
 			"displayName": "Blank port (european)",
@@ -1489,7 +1599,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "out"]
+			"pins": ["in 1", "out"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		{
 			"displayName": "Blank not port (european)",
@@ -1497,7 +1608,18 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in 1", "out"]
+			"pins": ["in 1", "out"],
+			"options": [
+				{ "name": "no input leads" },
+				{ "name": "no output leads" },
+				{
+					"enumOptions": [
+						{ "name": "circuitikz/tripoles/european not symbol=circle", "displayName": "circle" },
+						{ "name": "circuitikz/tripoles/european not symbol=ieee circle", "displayName": "IEEE circle" }
+					],
+					"displayName": "Not symbol"
+				}
+			]
 		},
 
 		// Schmitt triggers
@@ -1507,7 +1629,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in", "out"]
+			"pins": ["in", "out"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		{
 			"displayName": "Inverting Schmitt trigger",
@@ -1515,7 +1638,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in", "out"]
+			"pins": ["in", "out"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		{
 			"displayName": "Non-Inverting Schmitt trigger (IEEE)",
@@ -1523,7 +1647,8 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in", "bin", "out", "bout"]
+			"pins": ["in", "bin", "out", "bout"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 		{
 			"displayName": "Inverting Schmitt trigger (IEEE)",
@@ -1531,10 +1656,13 @@
 			"groupName": "Logic gates",
 			"class": "logic ports",
 			"fillable": true,
-			"pins": ["in", "bin", "out", "bout"]
+			"pins": ["in", "bin", "out", "bout"],
+			"options": [{ "name": "no input leads" }, { "name": "no output leads" }]
 		},
 
 		// 4.23 Flip Flops
+		// By default, CircuiTikZ keeps the pin labels upright. The app rotates and mirrors the whole symbol, so these
+		// always need "rotated numbers".
 		{
 			"displayName": "D-type latch",
 			"name": "latch",
@@ -1542,6 +1670,7 @@
 			"class": "flipflops",
 			"fillable": true,
 			"pins": ["pin 1", "pin 3", "pin 4", "pin 6"],
+			"requiredTikzOptions": ["rotated numbers"],
 			"options": [
 				{ "name": "dot on notQ", "displayName": "Dot on not Q" },
 				{ "name": "add async SR", "displayName": "Add async SR", "addPins": ["up", "down"] }
@@ -1554,6 +1683,7 @@
 			"class": "flipflops",
 			"fillable": true,
 			"pins": ["pin 1", "pin 3", "pin 4", "pin 6"],
+			"requiredTikzOptions": ["rotated numbers"],
 			"options": [
 				{ "name": "dot on notQ", "displayName": "Dot on not Q" },
 				{ "name": "add async SR", "displayName": "Add async SR", "addPins": ["up", "down"] }
@@ -1566,6 +1696,7 @@
 			"class": "flipflops",
 			"fillable": true,
 			"pins": ["pin 1", "pin 3", "pin 4", "pin 6"],
+			"requiredTikzOptions": ["rotated numbers"],
 			"options": [
 				{ "name": "dot on notQ", "displayName": "Dot on not Q" },
 				{ "name": "add async SR", "displayName": "Add async SR", "addPins": ["up", "down"] }
@@ -1578,6 +1709,7 @@
 			"class": "flipflops",
 			"fillable": true,
 			"pins": ["pin 1", "pin 3", "pin 4", "pin 6"],
+			"requiredTikzOptions": ["rotated numbers"],
 			"options": [
 				{ "name": "dot on notQ", "displayName": "Dot on not Q" },
 				{ "name": "add async SR", "displayName": "Add async SR", "addPins": ["up", "down"] }
@@ -1590,10 +1722,19 @@
 			"class": "flipflops",
 			"fillable": true,
 			"pins": ["pin 1", "pin 2", "pin 3", "pin 4", "pin 6"],
+			"requiredTikzOptions": ["rotated numbers"],
 			"options": [
 				{ "name": "dot on notQ", "displayName": "Dot on not Q" },
 				{ "name": "add async SR", "displayName": "Add async SR", "addPins": ["up", "down"] }
 			]
+		},
+		{
+			"displayName": "Clock wedge",
+			"name": "clockwedge",
+			"groupName": "Flipflops",
+			"class": "flipflops",
+			"fillable": true,
+			"pins": ["nw", "sw", "right"]
 		}
 
 		// 4.24 Multiplexer and de-multiplexer
