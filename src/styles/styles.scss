@@ -24,6 +24,18 @@ $danger: #c50f3c;
 // override some bootstrap classes
 @import "dropdown_classes.scss";
 
+// The colors of the symbols on the canvas. symbols.svg draws with these variables, SymbolColorable overrides them per
+// component, and the SVG export replaces them with real colors (see exportController.ts). The defaults follow the theme
+// (the dark theme sets data-bs-theme on <html>, which is :root)
+:root {
+	--default-stroke-color: var(--bs-emphasis-color);
+	--default-background-color: var(--bs-body-bg);
+	--stroke-color: var(--default-stroke-color);
+	--fill-color: none;
+	--background-color: var(--default-background-color);
+	--bodydiode-fill: none;
+}
+
 // additional bootstrap compatible classes:
 // material-alike button with symbol on left side
 .btn.icon-button {

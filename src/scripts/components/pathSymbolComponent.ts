@@ -474,6 +474,11 @@ export class PathSymbolComponent extends Currentable(
 		}
 
 		this.updatePolePositions()
+		this.updateSymbolColors()
+	}
+
+	protected poleElements(): SVG.Element[] {
+		return [this.poleStartElement, this.poleEndElement].filter((pole) => pole)
 	}
 	private updatePolePositions() {
 		if (this.poleStartElement) {

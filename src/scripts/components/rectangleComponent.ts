@@ -9,6 +9,7 @@ import {
 	ColorProperty,
 	convertTextToNativeSVGText,
 	defaultBasicDirection,
+	defaultStroke,
 	MathjaxParser,
 	PropertyCategories,
 	SectionHeaderProperty,
@@ -582,7 +583,7 @@ export class RectangleComponent extends Roundable(ShapeComponent) {
 			textData.justify = this.textAreaJustify.value.numberID ?? TextJustify.START
 			textData.fontSize = this.textFontSize.value.key
 
-			textData.color = this.textColor.value?.toString() || "var(--bs-emphasis-color)"
+			textData.color = this.textColor.value?.toString() || defaultStroke
 
 			const innerSep = this.textInnerSep.value.convertToUnit("px").value
 			let strokeWidth = this.strokeInfo.width.convertToUnit("px").value
