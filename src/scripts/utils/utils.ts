@@ -5,8 +5,9 @@ export type AbstractConstructor<T = {}> = abstract new (...args: any[]) => T
 
 // utility values
 
-export const defaultStroke = "var(--bs-emphasis-color)"
-export const defaultFill = "var(--bs-body-bg)"
+// the theme colors, see :root in styles.scss. The SVG export replaces these strings with the colors of the export mode
+export const defaultStroke = "var(--default-stroke-color)"
+export const defaultFill = "var(--default-background-color)"
 
 // Utility functions for components
 

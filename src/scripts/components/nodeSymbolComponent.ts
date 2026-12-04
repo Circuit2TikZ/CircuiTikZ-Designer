@@ -183,14 +183,14 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 
 	/**
 	 * Applies bodyDiodeSolid to the componentVisualization. The symbol's body-diode shape (where tagged in
-	 * symbols.svg) references a --bodydiode-fill custom property; setting it to currentColor fills the diode
+	 * symbols.svg) references a --bodydiode-fill custom property; setting it to the stroke color fills the diode
 	 * solid in the same color as the rest of the symbol, matching CircuiTikZ's `diode/full` style.
 	 */
 	private updateBodyDiodeStyle(): void {
 		if (this.bodyDiodeSolidProperty) {
 			this.componentVisualization.node.style.setProperty(
 				"--bodydiode-fill",
-				this.bodyDiodeSolid ? "currentColor" : "none"
+				this.bodyDiodeSolid ? "var(--stroke-color)" : "none"
 			)
 		}
 	}

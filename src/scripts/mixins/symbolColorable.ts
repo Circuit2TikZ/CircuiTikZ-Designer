@@ -4,7 +4,6 @@ import {
 	CircuitComponent,
 	ColorProperty,
 	ComponentSaveObject,
-	defaultStroke,
 	PropertyCategories,
 	SectionHeaderProperty,
 } from "../internal"
@@ -19,9 +18,9 @@ export type SymbolColorInfo = {
  *
  * Unlike {@link Fillable}/{@link Strokable}, this does not touch the rendered element directly, since the
  * component's visualization is a `<use>` referencing a symbol shared by every instance of that component
- * type. Instead, `updateSymbolColors` sets the `color` CSS property (which the shared symbol's paths use via
- * `currentColor` for their stroke, so it only affects this one `<use>` instance) and, if fill is enabled, the
- * `--component-fill-color` custom property (which fillable areas of the symbol reference the same way).
+ * type. The symbols draw with CSS variables instead (written by the symbol converter, root defaults in
+ * styles.scss), which `updateSymbolColors` sets on this one `<use>`: `--stroke-color` for the drawing and
+ * `--fill-color` for the fillable parts. A default color removes the variable, so the root default applies.
  */
 export interface SymbolColorable {
 	drawColorInfo: SymbolColorInfo
@@ -82,15 +81,26 @@ export function SymbolColorable<TBase extends AbstractConstructor<CircuitCompone
 		 * after construction, once componentVisualization exists.
 		 */
 		protected updateSymbolColors() {
-			this.componentVisualization.node.style.color =
-				this.drawColorInfo.color === "default" ? defaultStroke : this.drawColorInfo.color
+			const drawColor = this.drawColorInfo.color === "default" ? null : this.drawColorInfo.color
+			const fillColor =
+				this.fillColorEnabled && this.fillColorInfo.color !== "default" ? this.fillColorInfo.color : null
 
-			if (this.fillColorEnabled) {
-				this.componentVisualization.node.style.setProperty(
-					"--component-fill-color",
-					this.fillColorInfo.color === "default" ? "none" : this.fillColorInfo.color
-				)
+			setColorVariable(this.componentVisualization, "--stroke-color", drawColor)
+			setColorVariable(this.componentVisualization, "--fill-color", fillColor)
+
+			// CircuiTikZ draws the poles of a path with the path's color, and fills open poles with its fill color
+			// instead of the background, if one is set
+			for (const pole of this.poleElements()) {
+				setColorVariable(pole, "--stroke-color", drawColor)
+				setColorVariable(pole, "--background-color", fillColor)
 			}
+		}
+
+		/**
+		 * The `<use>` elements of the poles of a path component, which follow its colors, see updateSymbolColors.
+		 */
+		protected poleElements(): SVG.Element[] {
+			return []
 		}
 
 		public toJson(): ComponentSaveObject {
@@ -140,4 +150,15 @@ export function SymbolColorable<TBase extends AbstractConstructor<CircuitCompone
 		}
 	}
 	return SymbolColorable
+}
+
+/**
+ * Sets a color variable of a symbol `<use>` element, or removes it for null, so the default from styles.scss applies.
+ */
+function setColorVariable(element: SVG.Element, variable: string, color: string | null) {
+	if (color === null) {
+		element.node.style.removeProperty(variable)
+	} else {
+		element.node.style.setProperty(variable, color)
+	}
 }

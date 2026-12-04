@@ -216,11 +216,6 @@ export class MainController {
 
 			this.addSaveStateManagement()
 
-			// prepare symbolDB for colorTheme
-			for (const g of this.symbolsSVG.defs().node.querySelectorAll("symbol>g")) {
-				this.preprocessSymbolColors(g)
-			}
-
 			const htmlElement = document.documentElement
 			const switchElement = document.getElementById("darkModeSwitch") as HTMLInputElement
 			switchElement.addEventListener("change", function () {
@@ -1420,7 +1415,7 @@ export class MainController {
 
 				let use = svgIcon.use(symbol.symbolElement.id())
 				use.width(symbol.viewBox.width).height(symbol.viewBox.height) // use should have original size values
-				use.stroke(defaultStroke).fill(defaultFill).node.style.color = defaultStroke
+				use.stroke(defaultStroke).fill(defaultFill)
 			}
 		}
 	}
@@ -1549,70 +1544,6 @@ export class MainController {
 		}
 
 		this.darkModeLast = this.darkMode
-	}
-
-	/**
-	 * add missing fill attributes to all symbol db entries where fill is undefined --> needs explicit setting, otherwise the color theme change does strange things.
-	 * called once on initialization
-	 * @param {Element} node
-	 */
-	private preprocessSymbolColors(node: Element) {
-		// exchange all explicit blacks with currentColor (so each placed component instance can be recolored
-		// individually via the "color" CSS property on its own <use> element, see SymbolColorable) and all
-		// explicit whites with defaultFill (these are canvas-background-colored gaps, not part of the component's
-		// own color)
-		node.querySelectorAll("[fill]").forEach((elem) => {
-			if (elem.getAttribute("fill") == "#000") {
-				elem.setAttribute("fill", "currentColor")
-			} else if (elem.getAttribute("fill") == "#fff") {
-				elem.setAttribute("fill", defaultFill)
-			}
-		})
-		node.querySelectorAll("[stroke]").forEach((elem) => {
-			if (elem.getAttribute("stroke") == "#000") {
-				elem.setAttribute("stroke", "currentColor")
-			} else if (elem.getAttribute("stroke") == "#fff") {
-				elem.setAttribute("stroke", defaultFill)
-			}
-		})
-
-		// elements marked as fillable (e.g. the body of a European resistor) reference a custom property instead,
-		// since they need to be colored independently of the stroke/outline color
-		node.querySelectorAll(".fillable").forEach((elem) => {
-			if (elem.getAttribute("fill") == "none") {
-				elem.setAttribute("fill", "var(--component-fill-color, none)")
-			}
-		})
-
-		if (node.getAttribute("fill") == "#000") {
-			node.setAttribute("fill", "currentColor")
-		} else if (node.getAttribute("fill") == "#fff") {
-			node.setAttribute("fill", defaultFill)
-		}
-
-		if (node.getAttribute("stroke") == "#000") {
-			node.setAttribute("stroke", "currentColor")
-		} else if (node.getAttribute("stroke") == "#fff") {
-			node.setAttribute("stroke", defaultFill)
-		}
-
-		this.addFill(node)
-	}
-
-	private addFill(node: Element) {
-		let hasFill = node.getAttribute("fill") !== null
-		if (hasFill) {
-			return
-		}
-		for (const element of node.children) {
-			if (element.nodeName === "g") {
-				this.addFill(element)
-			} else {
-				if (!element.getAttribute("fill")) {
-					element.setAttribute("fill", "currentColor")
-				}
-			}
-		}
 	}
 
 	/**
