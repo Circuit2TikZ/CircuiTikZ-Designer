@@ -55,4 +55,5 @@ export * from "./snapDrag/snapPoint"
 // other
 export * from "./utils/textHelper"
 export * from "./utils/utils"
+export * from "./utils/symbolColorExport"
 export * from "./utils/tikzBuilder"

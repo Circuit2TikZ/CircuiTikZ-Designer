@@ -7,6 +7,7 @@ import {
 	TextProperty,
 	EnvironmentVariableController,
 	getBaseFontSize,
+	resolveSymbolColors,
 } from "../internal"
 import FileSaver from "file-saver"
 import * as prettier from "prettier"
@@ -246,7 +247,7 @@ export class ExportController {
 		let svgObj = new SVG.Svg()
 		svgObj.node.style.fontSize = "10pt"
 		svgObj.node.style.overflow = "visible"
-		// everything which inherits "currentColor" has to follow the export mode instead of defaulting to black
+		// the labels (MathJax) inherit "currentColor", which has to follow the export mode instead of defaulting to black
 		svgObj.node.style.color = defaultStroke
 
 		// get all used node/symbol names
@@ -255,6 +256,7 @@ export class ExportController {
 		for (const instance of MainController.instance.circuitComponents) {
 			components.push(instance.toSVG(defsMap))
 		}
+		resolveSymbolColors(components, defsMap)
 
 		// add to defs
 		if (defsMap.size > 0) {
@@ -280,8 +282,14 @@ export class ExportController {
 			removeClass.removeClass("draggable")
 		}
 
-		// bounding box to include all elements
+		// bounding box to include all elements. Measured in the document: svg.js measures a detached element as a clone
+		// with new ids, in which the <use> elements wouldn't find the copies of the symbols (see resolveSymbolColors)
+		const measureContainer = document.createElement("div")
+		measureContainer.style.cssText = "position: absolute; left: -100%; top: -100%; opacity: 0; overflow: hidden"
+		measureContainer.appendChild(svgObj.node)
+		document.body.appendChild(measureContainer)
 		let bbox = svgObj.bbox()
+		measureContainer.remove()
 		if (bbox) {
 			//make bbox 2px larger in every direction to not cut of tiny bits of some objects
 			bbox.x -= 2
@@ -342,6 +350,10 @@ export class ExportController {
 		let markup = this.svgTemplate
 			.replaceAll(defaultStroke, svgExportColors[this.svgMode].stroke)
 			.replaceAll(defaultFill, fill)
+		// many programs don't support CSS variables, see resolveSymbolColors
+		if (markup.includes("var(")) {
+			console.warn("The SVG export still contains CSS variables")
+		}
 		if (this.svgBackgroundSwitch.checked) {
 			const { x, y, width, height } = this.svgViewBox
 			const background = `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}"></rect>`
