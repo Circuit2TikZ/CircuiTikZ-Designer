@@ -4,6 +4,9 @@ import "../utils/impSVGNumber"
 import { waitForElementLoaded } from "../utils/domWatcher"
 import hotkeys from "hotkeys-js"
 import { version } from "../../../package.json"
+// MathJax is bundled with the app. This is the variant with all TeX extensions included: the synchronous
+// tex2svg() used for the labels can't wait for the lazily loaded extensions of the plain tex-svg.js.
+import mathJaxUrl from "url:mathjax/es5/tex-svg-full.js"
 
 import {
 	CanvasController,
@@ -213,11 +216,6 @@ export class MainController {
 
 			this.addSaveStateManagement()
 
-			// prepare symbolDB for colorTheme
-			for (const g of this.symbolsSVG.defs().node.querySelectorAll("symbol>g")) {
-				this.preprocessSymbolColors(g)
-			}
-
 			const htmlElement = document.documentElement
 			const switchElement = document.getElementById("darkModeSwitch") as HTMLInputElement
 			switchElement.addEventListener("change", function () {
@@ -266,7 +264,7 @@ export class MainController {
 	}
 
 	private async loadMathJax() {
-		var promise = new Promise((resolve) => {
+		var promise = new Promise((resolve, reject) => {
 			if (!("MathJax" in window)) {
 				;(window as any).MathJax = {
 					tex: {
@@ -275,13 +273,20 @@ export class MainController {
 				}
 			}
 			var script = document.createElement("script")
-			script.src = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"
+			script.src = mathJaxUrl
 			document.head.appendChild(script)
 
 			script.addEventListener(
 				"load",
 				function () {
 					resolve("")
+				},
+				false
+			)
+			script.addEventListener(
+				"error",
+				function () {
+					reject(new Error("MathJax could not be loaded"))
 				},
 				false
 			)
@@ -867,17 +872,75 @@ export class MainController {
 		const symbolsSVGSVGElement: SVGSVGElement = document.adoptNode(
 			symbolsDocument.firstElementChild as SVGSVGElement
 		)
-		symbolsSVGSVGElement.style.display = "none"
+		// not "display: none", browsers then ignore the clipping paths of the symbols. "visibility: hidden" would be
+		// inherited by the clipping paths, which then clip everything away
+		Object.assign(symbolsSVGSVGElement.style, { position: "absolute", width: "0", height: "0", overflow: "hidden" })
+		symbolsSVGSVGElement.setAttribute("aria-hidden", "true")
 		symbolsSVGSVGElement.setAttribute("id", "symbolDB")
 		document.body.appendChild(symbolsSVGSVGElement)
 
 		// Extract symbols
 		this.symbolsSVG = new SVG.Svg(symbolsSVGSVGElement)
+		this.expandDerivedVariants(symbolsSVGSVGElement)
 		const componentsMetadata = Array.from(this.symbolsSVG.node.getElementsByTagName("component"))
 
 		this.symbols = componentsMetadata.flatMap((componentMetadata) => {
 			return new ComponentSymbol(componentMetadata)
 		})
+	}
+
+	/**
+	 * Rebuilds the variants which the symbol converter stores compactly to keep the symbol database small, see
+	 * tools/symbol-convert/compaction.py. Has to run before the component metadata is read.
+	 *
+	 * Each <derived> element belongs to the <variant> which contains it (the base variant) and describes one more
+	 * variant: the same metadata with one more option. If it has "roundCaps", the drawing is a copy of the base
+	 * drawing, with rounded line caps on the listed elements. Else the drawing is stored as its own <symbol>.
+	 */
+	private expandDerivedVariants(symbolDB: SVGSVGElement) {
+		const symbols = new Map(Array.from(symbolDB.getElementsByTagName("symbol"), (symbol) => [symbol.id, symbol]))
+
+		for (const entry of Array.from(symbolDB.getElementsByTagName("derived"))) {
+			const baseVariant = entry.parentElement
+			const symbolID = entry.getAttribute("for")
+
+			if (entry.hasAttribute("roundCaps")) {
+				const baseID = baseVariant.getAttribute("for")
+				const baseSymbol = symbols.get(baseID)
+				if (!baseSymbol) {
+					throw new Error(`Symbol database: "${symbolID}" can't be rebuilt, "${baseID}" is missing`)
+				}
+				const symbol = baseSymbol.cloneNode(true) as SVGSymbolElement
+				symbol.id = symbolID
+				// the positions count all elements below the symbol in document order
+				const elements = symbol.getElementsByTagName("*")
+				for (const position of entry.getAttribute("roundCaps").split(" ")) {
+					const element = elements[Number(position)]
+					if (!element) {
+						throw new Error(
+							`Symbol database: "${symbolID}" can't be rebuilt, "${baseID}" has no element ${position}`
+						)
+					}
+					element.setAttribute("stroke-linecap", "round")
+				}
+				baseSymbol.after(symbol)
+				symbols.set(symbolID, symbol)
+			} else if (!symbols.has(symbolID)) {
+				throw new Error(`Symbol database: the drawing "${symbolID}" is missing`)
+			}
+
+			const variant = baseVariant.cloneNode(true) as Element
+			for (const child of Array.from(variant.getElementsByTagName("derived"))) {
+				child.remove()
+			}
+			variant.setAttribute("for", symbolID)
+			const option = symbolDB.ownerDocument.createElementNS(baseVariant.namespaceURI, "option")
+			option.setAttribute("name", entry.getAttribute("option"))
+			variant.prepend(option)
+			// after the base variant, because the first variant of a component is its default one
+			baseVariant.after(variant)
+			entry.remove()
+		}
 	}
 
 	/**
@@ -1352,7 +1415,7 @@ export class MainController {
 
 				let use = svgIcon.use(symbol.symbolElement.id())
 				use.width(symbol.viewBox.width).height(symbol.viewBox.height) // use should have original size values
-				use.stroke(defaultStroke).fill(defaultFill).node.style.color = defaultStroke
+				use.stroke(defaultStroke).fill(defaultFill)
 			}
 		}
 	}
@@ -1481,65 +1544,6 @@ export class MainController {
 		}
 
 		this.darkModeLast = this.darkMode
-	}
-
-	/**
-	 * add missing fill attributes to all symbol db entries where fill is undefined --> needs explicit setting, otherwise the color theme change does strange things.
-	 * called once on initialization
-	 * @param {Element} node
-	 */
-	private preprocessSymbolColors(node: Element) {
-		//exchange all explicit blacks with defaultStroke and all explicit whites with defaultFill
-		node.querySelectorAll("[fill]").forEach((elem) => {
-			if (elem.getAttribute("fill") == "#000") {
-				elem.setAttribute("fill", defaultStroke)
-			} else if (elem.getAttribute("fill") == "#fff") {
-				elem.setAttribute("fill", defaultFill)
-			}
-		})
-		node.querySelectorAll("[stroke]").forEach((elem) => {
-			if (elem.getAttribute("stroke") == "#000") {
-				elem.setAttribute("stroke", defaultStroke)
-			} else if (elem.getAttribute("stroke") == "#fff") {
-				elem.setAttribute("stroke", defaultFill)
-			}
-		})
-
-		node.querySelectorAll(".fillable").forEach((elem) => {
-			if (elem.getAttribute("fill") == "none") {
-				elem.setAttribute("fill", "currentFill")
-			}
-		})
-
-		if (node.getAttribute("fill") == "#000") {
-			node.setAttribute("fill", defaultStroke)
-		} else if (node.getAttribute("fill") == "#fff") {
-			node.setAttribute("fill", defaultFill)
-		}
-
-		if (node.getAttribute("stroke") == "#000") {
-			node.setAttribute("stroke", defaultStroke)
-		} else if (node.getAttribute("stroke") == "#fff") {
-			node.setAttribute("stroke", defaultFill)
-		}
-
-		this.addFill(node)
-	}
-
-	private addFill(node: Element) {
-		let hasFill = node.getAttribute("fill") !== null
-		if (hasFill) {
-			return
-		}
-		for (const element of node.children) {
-			if (element.nodeName === "g") {
-				this.addFill(element)
-			} else {
-				if (!element.getAttribute("fill")) {
-					element.setAttribute("fill", "currentColor")
-				}
-			}
-		}
 	}
 
 	/**

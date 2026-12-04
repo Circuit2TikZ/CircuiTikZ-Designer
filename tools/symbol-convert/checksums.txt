@@ -1,0 +1,18 @@
+# Written by every successful run of `npm run symbols`, don't edit. Commit it together with symbols.svg.
+# Only informative, see `npm run symbols:check` and README.md.
+b0f12d670e776102acccfd951c8768476dda6a9afb454ca4099fc040f91f7131  src/data/symbols.svg
+4.0.1  svgo
+7b55f8e67b5623c4bef3fa691288da9437d79d3aba156de48d481db32ac7d16d  tools/symbol-convert/.python-version
+43cd63b6473fb3d935f3fe368b77b303439adb75e91b90efc28d7e38ae099f50  tools/symbol-convert/compaction.py
+0269f1da98870a022ce38cdcc9e055348f28f3acaae897bb1e871170867df0c3  tools/symbol-convert/convert.py
+b17151f9447a8584d7a3696468d166cd75a6983b739b0dcaa16c8f25c469290d  tools/symbol-convert/nodes.jsonc
+9c47ec2bc0943c4340e459e840702805136a68c738f911342542607d50068a74  tools/symbol-convert/paths.jsonc
+b72a1ed78739ded6c542e64257b65994f1f54d326998db51dc77d092b63855bf  tools/symbol-convert/settings.py
+ba69472e6839c01bc3db9a6ac0cf1f66b7ddcf72d76cbb865172e8d1e62298a6  tools/symbol-convert/stencil_pgf_node.tex
+00f30560586374ef647b922ad776bd5d2812dad253607d7e7bbb4a490105cad5  tools/symbol-convert/stencil_pgf_path.tex
+3d79868147353f16f8a76cf820a02ddc258dfcf708a87256411969e398164a26  tools/symbol-convert/svg_functions.py
+e15cf3fd00c790bc80b99ffe677fc61c12c021b208d2924745288cf7f9554728  tools/symbol-convert/tex_functions.py
+6825bc425113bdcdc555f55d0a8ad69c1293992f4c7a18531df883279ab7ffd6  tools/symbol-convert/toolchain.py
+2c0288ec48cf01752bbd6ac044f1d3114f30c97c1d531e9b21b6e5f144aa267d  tools/symbol-convert/utils.py
+1563aee7a67b6d44c26f54fc0dc3e66bf02a3bcb87d5446c8c9433f3e3f3c135  tools/symbol-convert/uv.lock
+42b25c651e745c91a6c81177d21a8209b1b087560008245d8f89a475620bc487  tools/symbol-convert/validation.py

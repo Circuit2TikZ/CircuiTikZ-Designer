@@ -48,6 +48,11 @@ export class ComponentSymbol extends SVG.Symbol {
 	source: "isVoltage" | "isCurrent" | false
 	componentClass: string
 	fillable: boolean
+	/**
+	 * TikZ options which are always exported, independent of the selected options. Comma separated, null if there are
+	 * none
+	 */
+	requiredTikzOptions: string | null
 
 	/**
 	 * what the component is called
@@ -86,6 +91,7 @@ export class ComponentSymbol extends SVG.Symbol {
 		this.componentClass = componentMetadata?.getAttribute("class") ?? ""
 		this.fillable = componentMetadata?.getAttribute("fillable") == "True" || false
 		this.source = (componentMetadata?.getAttribute("source") as "isVoltage" | "isCurrent") ?? false
+		this.requiredTikzOptions = componentMetadata?.getAttribute("requiredTikzOptions") ?? null
 
 		const tikzOptions = componentMetadata.getElementsByTagName("options")[0]
 		if (tikzOptions) {

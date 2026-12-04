@@ -9,6 +9,7 @@ import {
 	ColorProperty,
 	convertTextToNativeSVGText,
 	defaultBasicDirection,
+	defaultStroke,
 	MathjaxParser,
 	PropertyCategories,
 	SectionHeaderProperty,
@@ -21,29 +22,64 @@ import {
 	textToSVG,
 	TikzNodeCommand,
 	RadioButtonProperty,
+	Roundable,
+	RoundableSaveObject,
 } from "../internal"
 import { rectRectIntersection, roundTikz } from "../utils/selectionHelper"
 
-export type RectangleSaveObject = ShapeSaveObject & {
-	text?: Text
-}
+export type RectangleSaveObject = ShapeSaveObject &
+	RoundableSaveObject & {
+		text?: Text
+	}
 
 export type FontSize = ChoiceEntry & {
 	size: number
 }
-export const fontSizes: FontSize[] = [
-	{ key: "tiny", name: "tiny", size: 5 },
-	{ key: "scriptsize", name: "scriptsize", size: 7 },
-	{ key: "footnotesize", name: "footnotesize", size: 8 },
-	{ key: "small", name: "small", size: 9 },
-	{ key: "normalsize", name: "normalsize", size: 10 },
-	{ key: "large", name: "large", size: 12 },
-	{ key: "Large", name: "Large", size: 14.4 },
-	{ key: "LARGE", name: "LARGE", size: 17.28 },
-	{ key: "huge", name: "huge", size: 20.74 },
-	{ key: "Huge", name: "Huge", size: 24.88 },
+
+// pt sizes for \tiny .. \Huge, taken from size10.clo/size11.clo/size12.clo of LaTeX's standard classes - this is how
+// the relative size commands resolve for a given document base font size (\documentclass[10pt|11pt|12pt]).
+// exported tikz code uses the relative commands (e.g. \footnotesize) instead of absolute sizes, so text only
+// comes out at the intended size if the including document's base font size matches what the diagram was
+// designed for. see setBaseFontSize/getBaseFontSize below.
+const fontSizeTablePt: Record<DocumentBaseFontSize, number[]> = {
+	10: [5, 7, 8, 9, 10, 12, 14.4, 17.28, 20.74, 24.88],
+	11: [6, 8, 9, 10, 10.95, 12, 14.4, 17.28, 20.74, 24.88],
+	12: [6, 8, 10, 10.95, 12, 14.4, 17.28, 20.74, 24.88, 24.88],
+}
+const fontSizeKeys = [
+	"tiny",
+	"scriptsize",
+	"footnotesize",
+	"small",
+	"normalsize",
+	"large",
+	"Large",
+	"LARGE",
+	"huge",
+	"Huge",
 ]
+export const fontSizes: FontSize[] = fontSizeKeys.map((key, index) => ({
+	key,
+	name: key,
+	size: fontSizeTablePt[10][index],
+}))
 export const defaultFontSize = fontSizes[4]
+
+export type DocumentBaseFontSize = 10 | 11 | 12
+let currentBaseFontSize: DocumentBaseFontSize = 10
+export function getBaseFontSize(): DocumentBaseFontSize {
+	return currentBaseFontSize
+}
+// updates the pt sizes backing \tiny .. \Huge for the given base font size. mutates the existing fontSizes
+// entries in place instead of replacing the array, so FontSize references already picked (e.g. text.fontSize
+// on individual text components) pick up the new size automatically.
+export function setBaseFontSize(base: DocumentBaseFontSize) {
+	currentBaseFontSize = base
+	const table = fontSizeTablePt[base]
+	fontSizes.forEach((fontSize, index) => {
+		fontSize.size = table[index]
+	})
+}
 
 export type Text = {
 	text: string
@@ -69,7 +105,7 @@ export enum TextJustify {
 	END = 1,
 }
 
-export class RectangleComponent extends ShapeComponent {
+export class RectangleComponent extends Roundable(ShapeComponent) {
 	private static jsonID = "rect"
 	static {
 		CircuitComponent.jsonSaveMap.set(RectangleComponent.jsonID, RectangleComponent)
@@ -259,7 +295,19 @@ export class RectangleComponent extends ShapeComponent {
 
 	public update(): void {
 		super.update()
+		const radius = this.roundedCornersPx
+		this.componentVisualization.attr({ rx: radius || null, ry: radius || null })
 		this.updateText()
+	}
+
+	/**
+	 * limited to half of the shorter side of the drawn rectangle: beyond that, TikZ produces a distorted shape (and SVG
+	 * would limit rx and ry independently). The property keeps its value, so it applies again after enlarging.
+	 */
+	protected override get roundedCornersPx(): number {
+		const strokeWidth = this.strokeInfo.width.convertToUnit("px").value
+		const shorterSide = Math.min(this.size.x, this.size.y) - strokeWidth
+		return Math.max(0, Math.min(super.roundedCornersPx, shorterSide / 2))
 	}
 
 	public toJson(): RectangleSaveObject {
@@ -431,6 +479,11 @@ export class RectangleComponent extends ShapeComponent {
 			options.push(`text width=${roundTikz(textWidth.value)}cm`)
 			options.push(`inner sep=${innerSep.toString()}`)
 
+			// set the size as a node option: a size command inside the node text keeps the surrounding line spacing
+			if (this.textFontSize.value.key !== defaultFontSize.key) {
+				options.push(`font=\\${this.textFontSize.value.key}`)
+			}
+
 			// rectangle rotation
 			if (this.rotationDeg != 0) {
 				options.push("rotate=" + this.rotationDeg)
@@ -469,12 +522,10 @@ export class RectangleComponent extends ShapeComponent {
 			}
 			let escapedText = lineSections.join("\\\\")
 
-			let fontStr = this.textFontSize.value.key == defaultFontSize.key ? "" : `\\${this.textFontSize.value.name} `
-			let latexStr = `${fontStr}${escapedText}`
-			latexStr =
+			const latexStr =
 				this.textColor.value ?
-					"\\textcolor" + this.textColor.value.toTikzString() + "{" + latexStr + "}"
-				:	latexStr
+					"\\textcolor" + this.textColor.value.toTikzString() + "{" + escapedText + "}"
+				:	escapedText
 
 			command.additionalNodes.push({ options: options, position: pos, content: latexStr, additionalNodes: [] })
 		}
@@ -532,7 +583,7 @@ export class RectangleComponent extends ShapeComponent {
 			textData.justify = this.textAreaJustify.value.numberID ?? TextJustify.START
 			textData.fontSize = this.textFontSize.value.key
 
-			textData.color = this.textColor.value?.toString() || "var(--bs-emphasis-color)"
+			textData.color = this.textColor.value?.toString() || defaultStroke
 
 			const innerSep = this.textInnerSep.value.convertToUnit("px").value
 			let strokeWidth = this.strokeInfo.width.convertToUnit("px").value
