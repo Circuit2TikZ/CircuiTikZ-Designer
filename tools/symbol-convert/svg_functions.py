@@ -34,6 +34,17 @@ from settings import SVGO_BASE_CONFIG, SVGO_CONFIG
 BODY_DIODE_MARKER = "#f0f"
 BODY_DIODE_FILL = "var(--bodydiode-fill, none)"
 
+# The colors of the symbols are CSS variables, which CircuiTikZ-Designer sets per component (see SymbolColorable and the
+# root defaults in styles.scss). The fallbacks keep symbols.svg readable on its own. Black is the drawing color, white
+# the background (e.g. the inside of ocirc), the fill color is only used for the fillable parts.
+STROKE_COLOR = "var(--stroke-color, #000)"
+FILL_COLOR = "var(--fill-color, none)"
+BACKGROUND_COLOR = "var(--background-color, #fff)"
+THEME_COLORS = {"#000": STROKE_COLOR, "#fff": BACKGROUND_COLOR}
+
+# the SVG export names its copies of a symbol "<symbol id>_group<n>", see exportController.ts
+EXPORT_COPY_SUFFIX = re.compile(r"_group\d+$")
+
 
 def _compile_DVI_to_SVG_worker(path: pathlib.Path, translateX=0, translateY=0, scale=1):
 	command = [
@@ -126,6 +137,20 @@ def mark_body_diodes(svg_doc: ET.Element) -> list[ET.Element]:
 	return body_diodes
 
 
+def add_default_fill(element: ET.Element):
+	"""
+	SVG fills elements without a fill in black, which dvisvgm relies on (e.g. for text glyphs). They get the stroke color
+	explicitly, so they follow the color of the component.
+	"""
+	if element.get("fill") is not None:
+		return
+	for child in element:
+		if child.tag == "g":
+			add_default_fill(child)
+		elif child.get("fill") is None:
+			child.set("fill", STROKE_COLOR)
+
+
 def fix_clip_rules(element: ET.Element, even_odd=False):
 	"""
 	dvisvgm writes the even-odd rule of a clipping path as "fill-rule" on a surrounding group. Clipping paths ignore it,
@@ -183,8 +208,7 @@ def _convert_SVG_to_symbol_worker(svg_content: str, index, is_node, node_descrip
 
 	# extract the fill color for fillable components
 	for element in svg_doc.findall(".//*[@fill='#0f0']"):
-		element.set("class", "fillable")
-		element.set("fill", "none")
+		element.set("fill", FILL_COLOR)
 
 	# all lines which are not text or zero lines
 	pin_lines = [
@@ -231,6 +255,17 @@ def _convert_SVG_to_symbol_worker(svg_content: str, index, is_node, node_descrip
 
 	if problems:
 		raise ConverterError("\n".join(problems))
+
+	# the first svgo pass writes black and white as "#000" and "#fff". Other colors are drawn by CircuiTikZ itself
+	# (e.g. the gray of the noise sources) and stay as they are
+	for element in svg_doc.iter():
+		for attribute in ("fill", "stroke"):
+			color = element.get(attribute)
+			if color in THEME_COLORS:
+				element.set(attribute, THEME_COLORS[color])
+	# only the drawing, the <defs> of a symbol are filled where they are used
+	for child in svg_doc.findall("g"):
+		add_default_fill(child)
 
 	# add center anchor back as pin, if indicated by nodeDescription
 	if "pins" in node_description and "center" in node_description["pins"]:
@@ -338,6 +373,9 @@ def _convert_SVG_to_symbol_worker(svg_content: str, index, is_node, node_descrip
 			is_node,
 			node_description["options"],
 		)
+
+	if EXPORT_COPY_SUFFIX.search(ID):
+		raise ConverterError(f'the symbol id "{ID}" ends like the copies of the SVG export ("_group<n>")')
 
 	svg_symbol: ET.Element = svg_doc.makeelement("symbol", {})
 	svg_symbol.set("id", ID)
