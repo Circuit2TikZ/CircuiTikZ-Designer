@@ -37,7 +37,8 @@
 		"standalone": "electron-forge start",
 		"electron": "npm run build && electron .",
 		"package": "npm run build && electron-forge package",
-		"make": "npm run build && electron-forge make"
+		"make": "npm run build && electron-forge make",
+		"test:import": "node --experimental-transform-types --import ./tests/import/register.mjs tests/import/run-import-tests.mjs"
 	},
 	"browserslist": "> 0.5%, last 2 versions, not dead",
 	"dependencies": {

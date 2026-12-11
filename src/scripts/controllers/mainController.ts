@@ -13,6 +13,8 @@ import {
 	ExportController,
 	SelectionController,
 	SaveController,
+	ImportController,
+	ImportReportController,
 	Undo,
 	CopyPaste,
 	PropertyController,
@@ -197,6 +199,11 @@ export class MainController {
 		loadButton.addEventListener("click", SaveController.instance.load.bind(SaveController.instance), {
 			passive: true,
 		})
+
+		// Construct the import controllers now so the Load modal and the report are wired before
+		// the first import.
+		ImportController.instance
+		ImportReportController.instance
 
 		canvasPromise.then(() => {
 			EraseController.instance
@@ -773,6 +780,10 @@ export class MainController {
 		})
 		hotkeys("ctrl+o,command+o", () => {
 			SaveController.instance.load()
+			return false
+		})
+		hotkeys("ctrl+shift+o,command+shift+o", () => {
+			ImportController.instance.open("paste")
 			return false
 		})
 		hotkeys("ctrl+e,command+e", () => {
