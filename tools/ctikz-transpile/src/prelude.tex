@@ -1,0 +1,178 @@
+% Prelude of the CircuiTikZ transpiler: the small part of plain TeX, LaTeX, pgfutil and TikZ that
+% the CircuiTikZ source relies on. Written for this transpiler; PGF itself (drawing, pgfkeys,
+% pgfmath, shapes) is implemented natively in TypeScript.
+%
+% registers of PGF
+\newdimen\pgf@x \newdimen\pgf@y
+\newdimen\pgf@xa \newdimen\pgf@ya \newdimen\pgf@xb \newdimen\pgf@yb \newdimen\pgf@xc \newdimen\pgf@yc
+\newdimen\pgfutil@tempdima \newdimen\pgfutil@tempdimb
+\newdimen\pgflinewidth
+\newdimen\pgf@picminx \newdimen\pgf@picmaxx \newdimen\pgf@picminy \newdimen\pgf@picmaxy
+\newcount\c@pgf@counta \newcount\c@pgf@countb \newcount\c@pgf@countc \newcount\c@pgf@countd
+\newcount\c@pgfmath@counta \newcount\c@pgfmath@countb
+\newdimen\@tempdima \newdimen\@tempdimb
+\newcount\@tempcnta \newcount\@tempcntb
+\newtoks\pgfutil@toks@ \newtoks\@temptokena
+\newbox\pgfnodeparttextbox
+% transformation matrix and path state of the native PGF layer
+\newdimen\ctz@cm@a \newdimen\ctz@cm@b \newdimen\ctz@cm@c \newdimen\ctz@cm@d \newdimen\ctz@cm@tx \newdimen\ctz@cm@ty
+\ctz@cm@a=1pt \ctz@cm@d=1pt
+%
+% plain TeX / LaTeX
+\let\bgroup={ \let\egroup=}
+\def\space{ }
+\def\empty{}
+\let\@empty\empty
+\def\@ne{1}
+\long\def\@firstoftwo#1#2{#1}
+\long\def\@secondoftwo#1#2{#2}
+\long\def\@gobble#1{}
+\long\def\@firstofone#1{#1}
+\def\makeatletter{\catcode`\@=11\relax}
+\def\makeatother{\catcode`\@=12\relax}
+\let\repeat=\fi
+\let\repeatpgfmathloop=\fi
+\def\typeout#1{}
+\def\PackageWarning#1#2{}
+\def\PackageWarningNoLine#1#2{}
+\def\PackageInfo#1#2{}
+\def\PackageError#1#2#3{\errmessage{#1: #2}}
+\def\MessageBreak{}
+\def\ProvidesFile#1{}
+\def\NeedsTeXFormat#1{}
+\def\RequirePackage#1{}
+\def\AtEndOfPackage#1{}
+%
+% pgfutil
+\let\pgfutil@empty\empty
+\long\def\pgfutil@firstoftwo#1#2{#1}
+\long\def\pgfutil@secondoftwo#1#2{#2}
+\long\def\pgfutil@firstofone#1{#1}
+\long\def\pgfutil@gobble#1{}
+\long\def\pgfutil@gobbletwo#1#2{}
+\let\pgfutil@protected\protected
+\let\pgfutil@sptoken= \space
+\def\pgfutil@packagewarning#1#2{}
+\def\pgfutil@packageerror#1#2#3{\errmessage{#1: #2}}
+\long\def\pgfutil@ifundefined#1{%
+  \ifcsname #1\endcsname
+    \expandafter\ifx\csname #1\endcsname\relax
+      \expandafter\expandafter\expandafter\pgfutil@firstoftwo
+    \else
+      \expandafter\expandafter\expandafter\pgfutil@secondoftwo
+    \fi
+  \else
+    \expandafter\pgfutil@firstoftwo
+  \fi}
+\long\def\pgfutil@g@addto@macro#1#2{\begingroup\pgfutil@toks@\expandafter{#1#2}\xdef#1{\the\pgfutil@toks@}\endgroup}
+\long\def\pgfutil@addto@macro#1#2{\pgfutil@toks@\expandafter{#1#2}\edef#1{\the\pgfutil@toks@}}
+\let\pgfutil@g@addto@macro@ctz\pgfutil@g@addto@macro
+\newif\ifpgfutil@format@is@latex \pgfutil@format@is@latextrue
+\newif\ifpgfutil@format@is@plain
+\newif\ifpgfutil@format@is@context
+\def\pgfrevisiondate{2025/08/29}
+\def\pgf@nonetext{none}
+\def\pgfkeysnovalue{\pgfkeysnovalue}
+\def\pgfkeysnovalue@text{\pgfkeysnovalue}
+\def\pgfkeysvalueof#1{\csname pgfk@#1\endcsname}
+\long\def\pgfkeysifdefined#1{%
+  \ifcsname pgfk@#1\endcsname
+    \expandafter\pgfutil@firstoftwo
+  \else
+    \expandafter\pgfutil@secondoftwo
+  \fi}
+\def\pgfutil@in@#1#2{\ctz@in@{#1}{#2}}
+\newif\ifpgfutil@in@
+%
+% PGF points and adjustments that are simple macros
+\newif\ifpgfslopedattime
+\newif\ifpgfallowupsidedownattime
+\newif\ifpgfresetnontranslationattime
+\def\pgfqpoint#1#2{\pgf@x=#1\relax\pgf@y=#2\relax}
+\def\pgfpointorigin{\pgf@x=0pt\relax\pgf@y=0pt\relax}
+\def\pgfhorizontaltransformationadjustment{1}
+\def\pgfverticaltransformationadjustment{1}
+%
+% TikZ
+\def\tikzset{\pgfqkeys{/tikz}}
+\def\usetikzlibrary#1{}
+\newif\iftikz@fullytransformed
+\let\tikz@fillcolor\pgfutil@empty
+\let\tikz@strokecolor\pgfutil@empty
+\let\tikz@textcolor\pgfutil@empty
+\def\pgfdeclarearrow#1{}
+\def\pgfarrowsdeclare#1#2#3#4{}
+\def\pgfarrowsdeclarereversed#1#2#3#4{}
+\def\pgfdeclarepatternformonly#1#2#3#4#5{}
+\def\pgfdeclarepatterninherentlycolored#1#2#3#4#5{}
+\def\pgfdeclaredecoration#1#2#3{}
+\def\pgfdeclareshading#1#2{}
+\def\pgfdeclarehorizontalshading#1#2#3{}
+\def\pgfdeclareverticalshading#1#2#3{}
+\def\pgfdeclareradialshading#1#2#3{}
+\def\pgfdeclarelayer#1{}
+\def\pgfsetlayers#1{}
+% \pgfpathgrid, transcribed from pgfcorepathconstruct.code.tex (moveto/lineto of \pgfqpoint
+% apply the transformation like \pgf@pos@transform does)
+\pgfkeys{/pgf/stepx/.initial=1cm,/pgf/stepy/.initial=1cm}
+% (\pgfpathgrid itself is native: it reads the optional argument)
+\def\pgf@process#1{{#1\global\pgf@x=\pgf@x\global\pgf@y=\pgf@y}}
+\def\pgf@pathgrid#1#2#3{%
+  \pgfkeys{/pgf/.cd,#1}%
+  \pgfmathsetlength\pgf@xc{\pgfkeysvalueof{/pgf/stepx}}%
+  \pgfmathsetlength\pgf@yc{\pgfkeysvalueof{/pgf/stepy}}%
+  \pgf@process{#3}\pgf@xb=\pgf@x \pgf@yb=\pgf@y
+  \pgf@process{#2}\pgf@xa=\pgf@x \pgf@ya=\pgf@y
+  \ifdim\pgf@xa>\pgf@xb \pgf@x=\pgf@xb \pgf@xb=\pgf@xa \pgf@xa=\pgf@x \fi
+  \ifdim\pgf@ya>\pgf@yb \pgf@y=\pgf@yb \pgf@yb=\pgf@ya \pgf@ya=\pgf@y \fi
+  \ifdim\pgf@yc>.01pt\relax
+    \c@pgf@counta=\pgf@ya\relax \c@pgf@countb=\pgf@yc\relax
+    \divide\c@pgf@counta by\c@pgf@countb\relax
+    \pgfutil@tempdima=\c@pgf@counta\pgf@yc\relax
+    \ifdim\pgfutil@tempdima<\pgf@ya \advance\pgfutil@tempdima by\pgf@yc \fi
+    \pgfutil@tempdimb\pgf@x
+    \loop
+      \pgfpathmoveto{\pgfqpoint{\pgfutil@tempdimb}{\pgfutil@tempdima}}%
+      \pgfpathlineto{\pgfqpoint{\pgf@xb}{\pgfutil@tempdima}}%
+      \advance\pgfutil@tempdima by\pgf@yc
+    \ifdim\pgfutil@tempdima<\pgf@yb
+    \repeat
+    \advance\pgfutil@tempdima by-0.01pt\relax
+    \ifdim\pgfutil@tempdima<\pgf@yb
+      \pgfpathmoveto{\pgfqpoint{\pgfutil@tempdimb}{\pgfutil@tempdima}}%
+      \pgfpathlineto{\pgfqpoint{\pgf@xb}{\pgfutil@tempdima}}%
+    \fi
+  \fi
+  \ifdim\pgf@xc>.01pt\relax
+    \c@pgf@counta=\pgf@xa\relax \c@pgf@countb=\pgf@xc\relax
+    \divide\c@pgf@counta by\c@pgf@countb\relax
+    \pgfutil@tempdimb=\c@pgf@counta\pgf@xc\relax
+    \ifdim\pgfutil@tempdimb<\pgf@xa \advance\pgfutil@tempdimb by\pgf@xc \fi
+    \loop
+      \pgfpathmoveto{\pgfqpoint{\pgfutil@tempdimb}{\pgf@ya}}%
+      \pgfpathlineto{\pgfqpoint{\pgfutil@tempdimb}{\pgf@yb}}%
+      \advance\pgfutil@tempdimb by\pgf@xc
+    \ifdim\pgfutil@tempdimb<\pgf@xb
+    \repeat
+    \advance\pgfutil@tempdimb by-0.01pt\relax
+    \ifdim\pgfutil@tempdimb<\pgf@xb
+      \pgfpathmoveto{\pgfqpoint{\pgfutil@tempdimb}{\pgf@ya}}%
+      \pgfpathlineto{\pgfqpoint{\pgfutil@tempdimb}{\pgf@yb}}%
+    \fi
+  \fi
+  \pgfpathmoveto{#3}}
+% \ctz@ifknown{code}: run code if its first control sequence is defined (package defaults)
+% (\relax keeps the delimited #2 from losing the braces of a single group)
+\def\ctz@ifknown#1{\ctz@ifknown@#1\relax\ctz@end}
+\def\ctz@ifknown@#1#2\ctz@end{\ifx#1\undefined\else#1#2\fi}
+% \pgfpointlineattime as in pgfcorepoints.code.tex: #3 is processed first and sets \pgf@xa,
+% which #2 may use (the border anchors of fd op amp do)
+\def\pgfpointlineattime#1#2#3{%
+  \pgf@process{#3}%
+  \pgf@xa\pgf@x \pgf@ya\pgf@y \pgf@xc\pgf@x \pgf@yc\pgf@y
+  \pgf@process{#2}%
+  \pgf@xb\pgf@x \pgf@yb\pgf@y
+  \pgfmathsetmacro\pgf@temp{#1}%
+  \advance\pgf@xa by-\pgf@x \advance\pgf@ya by-\pgf@y
+  \global\advance\pgf@x by\pgf@temp\pgf@xa
+  \global\advance\pgf@y by\pgf@temp\pgf@ya}
