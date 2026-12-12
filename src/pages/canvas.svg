@@ -19,7 +19,7 @@
 			<path d="M 37.79528 0 L 0 0 0 37.79528" fill="none" stroke="var(--bs-secondary-text-emphasis)" stroke-width="0.2pt" />
 		</pattern>
 		<symbol id="snapCursor" viewBox="0 0 14 14">
-			<circle cx="7" cy="7" fill="none" stroke="var(--bs-emphasis-color)" stroke-width="1.5" r="6" />
+			<circle cx="7" cy="7" fill="none" stroke="var(--default-stroke-color)" stroke-width="1.5" r="6" />
 		</symbol>
 		<symbol id="latex">
 			<path stroke="none" d="M 0 0.125 C 0.375 0.375 1 0.5 1 0.5 C 1 0.5 0.375 0.625 0 0.875 z" />

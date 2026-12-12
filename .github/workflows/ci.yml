@@ -1,0 +1,67 @@
+name: CI
+
+on:
+    # No push trigger: it would run every job a second time for branches with a PR, and runs on dev would also
+    # show up on the draft release PR. The release workflow builds main itself.
+    pull_request:
+        # ready_for_review isn't a default type, it starts the jobs which are skipped for the draft release PR
+        types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ci-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    # Only informative: fails if symbols.svg or the symbol converter changed since the last recorded converter run
+    # (tools/symbol-convert/checksums.py). Don't add it to the required checks of the branch rulesets.
+    symbols:
+        name: symbols (informative)
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            # only needs Python's standard library and Git
+            - name: Compare the checksums of the symbol converter
+              run: python3 tools/symbol-convert/checksums.py
+
+    check:
+        name: check
+        # Not for the draft release PR (the only kind of PR into main), it changes with every merge into dev.
+        # GitHub treats skipped required checks as passed, but a draft can't be merged.
+        if: github.base_ref != 'main' || !github.event.pull_request.draft
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+            - run: npm ci
+            - name: Type check
+              run: npx tsc --noEmit
+            - name: Check formatting
+              run: npx prettier --check .
+
+    build:
+        name: build
+        # only for pull requests targeting main or dev, and like check not for the draft release PR
+        if: github.base_ref == 'dev' || (github.base_ref == 'main' && !github.event.pull_request.draft)
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+            - run: npm ci
+            - name: Build
+              run: npm run build
+            # every package in the bundles has to be in src/licenses/THIRD-PARTY-NOTICES.txt
+            - name: Check third-party notices
+              run: npm run notices:check
+            # catches desktop packaging problems before a release; the installers themselves
+            # are only built by the release workflow
+            - name: Package desktop app (smoke test)
+              run: npx electron-forge package

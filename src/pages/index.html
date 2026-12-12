@@ -1,15 +1,21 @@
 <!doctype html>
 <html lang="en-US" data-bs-theme="dark">
 	<head>
-		<!-- Google tag (gtag.js) -->
-		<script async src="https://www.googletagmanager.com/gtag/js?id=G-SN05E6G25Q"></script>
+		<!-- Google tag (gtag.js), only on the website: the desktop apps are loaded from file:// and send nothing -->
 		<script>
-			window.dataLayer = window.dataLayer || []
-			function gtag() {
-				dataLayer.push(arguments)
+			if (location.protocol === "https:" || location.protocol === "http:") {
+				var gtagScript = document.createElement("script")
+				gtagScript.async = true
+				gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-SN05E6G25Q"
+				document.head.appendChild(gtagScript)
+
+				window.dataLayer = window.dataLayer || []
+				window.gtag = function () {
+					window.dataLayer.push(arguments)
+				}
+				window.gtag("js", new Date())
+				window.gtag("config", "G-SN05E6G25Q", { cookie_flags: "max-age=7200;secure;samesite=strict" })
 			}
-			gtag("js", new Date())
-			gtag("config", "G-SN05E6G25Q", { cookie_flags: "max-age=7200;secure;samesite=strict" })
 		</script>
 		<title>CircuiTikZ Designer</title>
 		<meta name="title" property="og:title" content="CircuiTikZ Designer" />
@@ -34,9 +40,6 @@
 		<meta charset="UTF-8" />
 
 		<link rel="stylesheet" href="../styles/styles.scss" />
-		<link
-			rel="stylesheet"
-			href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
 		<link
 			rel="preload"
 			href="../data/symbols.svg"
@@ -104,7 +107,7 @@
 									id="loadButton"
 									data-bs-toggle="tooltip"
 									data-bs-placement="bottom"
-									data-bs-title="Load a circuit (part) from a JSON file (Ctrl/⌘ + O)">
+									data-bs-title="Load a JSON save file or CircuiTikZ code (Ctrl/⌘ + O, paste code: Ctrl/⌘ + Shift + O)">
 									<span class="material-symbols-outlined toolbarButton">file_open</span>
 									<span class="d-md-none fs-4"> Load </span>
 								</button>
@@ -348,14 +351,6 @@
 				</div>
 			</div>
 		</div>
-		<div class="fixed-action-btn" id="floatingActionButtonContainer" style="display: none">
-			<a class="btn btn-floating" id="mainFAB">
-				<span class="material-symbols-outlined">done</span>
-			</a>
-
-			<ul class="list-unstyled" id="subFloatingActionButtonContainer"></ul>
-		</div>
-
 		<!-- Left offcanvas (symbol DB) -->
 		<div id="leftOffcanvas" class="offcanvas offcanvas-start" tabindex="-1">
 			<div class="offcanvas-header flex-column gap-3">
@@ -391,7 +386,7 @@
 			</div>
 		</div>
 
-		<!-- Modal (load json) -->
+		<!-- Modal (import: JSON or CircuiTikZ) -->
 		<div
 			class="modal fade"
 			id="loadModal"
@@ -399,29 +394,224 @@
 			aria-hidden="true"
 			tabindex="-1"
 			role="dialog">
-			<div class="modal-dialog">
+			<div class="modal-dialog modal-lg">
 				<div class="modal-content">
 					<div class="modal-header">
-						<h1 class="modal-title fs-3">Load JSON</h1>
+						<div>
+							<h1 class="modal-title fs-3" id="loadModalLabel">Load</h1>
+							<span class="text-body-secondary">JSON save file or CircuiTi<i>k</i>Z code</span>
+						</div>
 						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 					</div>
 					<div class="modal-body d-flex flex-column gap-3">
-						<div class="position-relative p-0 border-dashed border-primary border-1 rounded-2">
+						<ul class="nav nav-tabs" id="importTabs" role="tablist">
+							<li class="nav-item" role="presentation">
+								<button
+									class="nav-link active"
+									id="importTabUpload"
+									data-bs-toggle="tab"
+									data-bs-target="#importPaneUpload"
+									type="button"
+									role="tab"
+									aria-controls="importPaneUpload"
+									aria-selected="true">
+									<span class="material-symbols-outlined align-middle me-1" style="font-size: 18px"
+										>upload_file</span
+									>Upload file
+								</button>
+							</li>
+							<li class="nav-item" role="presentation">
+								<button
+									class="nav-link"
+									id="importTabPaste"
+									data-bs-toggle="tab"
+									data-bs-target="#importPanePaste"
+									type="button"
+									role="tab"
+									aria-controls="importPanePaste"
+									aria-selected="false">
+									<span class="material-symbols-outlined align-middle me-1" style="font-size: 18px"
+										>content_paste</span
+									>Paste code
+								</button>
+							</li>
+							<li class="nav-item ms-auto" role="presentation">
+								<button
+									class="nav-link"
+									id="importTabHelp"
+									data-bs-toggle="tab"
+									data-bs-target="#importPaneHelp"
+									type="button"
+									role="tab"
+									aria-controls="importPaneHelp"
+									aria-selected="false"
+									data-bs-toggle-tooltip="tooltip"
+									data-bs-title="What can I import?">
+									<span class="material-symbols-outlined align-middle">help</span>
+								</button>
+							</li>
+						</ul>
+						<div class="tab-content">
+							<!-- Upload tab: keeps all legacy IDs (#dragdroparea, #file-input, #load-message) -->
 							<div
-								id="dragdroparea"
-								class="d-flex gap-3 flex-column justify-content-center align-items-center w-100 h-auto py-5 px-4">
-								<div
-									id="dragdropbackground"
-									class="position-absolute top-0 start-0 w-100 h-100 bg-secondary"
-									style="opacity: 0"></div>
-								<span class="material-symbols-outlined" style="font-size: 50px">place_item</span>
-								<span class="fs-4">Drag&Drop here</span>
-								<span class="fs-6">or</span>
-								<button class="btn btn-primary">Browse file</button>
-								<input id="file-input" type="file" accept=".json,.txt" />
+								class="tab-pane fade show active"
+								id="importPaneUpload"
+								role="tabpanel"
+								aria-labelledby="importTabUpload">
+								<div class="position-relative p-0 border-dashed border-primary border-1 rounded-2">
+									<div
+										id="dragdroparea"
+										class="d-flex gap-3 flex-column justify-content-center align-items-center w-100 h-auto py-5 px-4">
+										<div
+											id="dragdropbackground"
+											class="position-absolute top-0 start-0 w-100 h-100 bg-secondary"
+											style="opacity: 0"></div>
+										<span class="material-symbols-outlined" style="font-size: 50px"
+											>place_item</span
+										>
+										<span class="fs-4">Drag &amp; Drop here</span>
+										<span class="fs-6">or</span>
+										<button class="btn btn-primary">Browse file</button>
+										<input id="file-input" type="file" accept=".json,.txt,.tex,.tikz,.pgf" />
+									</div>
+								</div>
+								<span id="load-message" class="mt-2 d-block">No file selected</span>
+							</div>
+							<!-- Paste tab -->
+							<div
+								class="tab-pane fade"
+								id="importPanePaste"
+								role="tabpanel"
+								aria-labelledby="importTabPaste">
+								<div class="mb-2 d-flex gap-3 align-items-center flex-wrap">
+									<label class="form-label m-0 fs-6">Format:</label>
+									<div class="btn-group btn-group-sm" role="group" aria-label="Paste format">
+										<input
+											type="radio"
+											class="btn-check"
+											name="pasteFormat"
+											id="pasteFormatAuto"
+											value="auto"
+											autocomplete="off"
+											checked />
+										<label class="btn btn-outline-primary" for="pasteFormatAuto">Auto-detect</label>
+										<input
+											type="radio"
+											class="btn-check"
+											name="pasteFormat"
+											id="pasteFormatJSON"
+											value="json"
+											autocomplete="off" />
+										<label class="btn btn-outline-primary" for="pasteFormatJSON">JSON</label>
+										<input
+											type="radio"
+											class="btn-check"
+											name="pasteFormat"
+											id="pasteFormatTikZ"
+											value="tikz"
+											autocomplete="off" />
+										<label class="btn btn-outline-primary" for="pasteFormatTikZ"
+											>CircuiTi<i>k</i>Z</label
+										>
+									</div>
+									<span id="pasteDetectionHint" class="text-muted small ms-auto"></span>
+								</div>
+								<textarea
+									id="pasteTextArea"
+									class="form-control font-monospace"
+									rows="14"
+									spellcheck="false"
+									placeholder="Paste your JSON save file or CircuiTikZ code here.
+
+Example (CircuiTikZ):
+\begin{tikzpicture}
+  \draw (0,0) to[R, l=$R_1$] (2,0);
+\end{tikzpicture}"></textarea>
+							</div>
+							<!-- Help tab -->
+							<div
+								class="tab-pane fade"
+								id="importPaneHelp"
+								role="tabpanel"
+								aria-labelledby="importTabHelp">
+								<h5 class="mb-2">What can I paste here?</h5>
+								<p class="mb-2">
+									Two formats are supported. The importer figures out which one you have automatically
+									&mdash; you don't need to pick.
+								</p>
+								<ul class="mb-3">
+									<li class="mb-1">
+										<strong>JSON save file</strong> &mdash; anything the <em>Save</em> button
+										produced, including legacy files from older versions of this app.
+									</li>
+									<li class="mb-1">
+										<strong>CircuiTi<i>k</i>Z code</strong> &mdash; a
+										<code>\begin{tikzpicture}&hellip;\end{tikzpicture}</code> block, or just a
+										handful of <code>\draw</code> / <code>\node</code> lines on their own.
+									</li>
+								</ul>
+
+								<h6 class="mt-4 mb-2">CircuiTi<i>k</i>Z examples that work</h6>
+								<p class="small text-muted mb-2">
+									Copy any of these snippets and paste them into the <em>Paste code</em> tab.
+								</p>
+
+								<div class="mb-3">
+									<div class="small fw-semibold mb-1">A simple voltage divider</div>
+									<pre class="bg-body-tertiary p-2 small mb-0" style="white-space: pre-wrap">
+\begin{tikzpicture}
+  \draw (0,0) to[V=$V_\text{in}$] (0,3)
+              to[R=$R_1$]         (2,3)
+              to[R=$R_2$]         (2,0) -- (0,0);
+\end{tikzpicture}</pre>
+								</div>
+
+								<div class="mb-3">
+									<div class="small fw-semibold mb-1">Named points you can reuse</div>
+									<pre class="bg-body-tertiary p-2 small mb-0" style="white-space: pre-wrap">
+\coordinate (A) at (0,0);
+\coordinate (B) at (3,0);
+\draw (A) to[R=1k] (B);</pre>
+								</div>
+
+								<div class="mb-3">
+									<div class="small fw-semibold mb-1">Transistors and other node symbols</div>
+									<pre class="bg-body-tertiary p-2 small mb-0" style="white-space: pre-wrap">
+\node [nmos] (M1) at (0,0) {};
+\node [pnp]  (Q1) at (3,0) {};</pre>
+								</div>
+
+								<div class="mb-3">
+									<div class="small fw-semibold mb-1">Plain wires with bends</div>
+									<pre class="bg-body-tertiary p-2 small mb-0" style="white-space: pre-wrap">
+\draw (0,0) -- (2,0) -| (4,2) |- (6,4);</pre>
+								</div>
+
+								<h6 class="mt-4 mb-2">What happens if something goes wrong</h6>
+								<p class="small mb-2">
+									If a line can't be understood, the importer will
+									<strong>skip just that line</strong> and keep going. When it's finished, an
+									<em>Import report</em> opens showing a summary and a list of every warning,
+									including the exact line number and a plain-English explanation. Clicking a warning
+									highlights the offending line in your source so you can find it instantly.
+								</p>
+
+								<h6 class="mt-4 mb-2">Known limits</h6>
+								<p class="small text-muted mb-2">
+									CircuiTi<i>k</i>Z code exported by the Designer comes back exactly as it was. Simple
+									<code>\newcommand</code> and <code>\def</code> macros are expanded, and anchors like
+									<code>(R1.north)</code> or <code>(Q1.B)</code> land on the exact point. Conditionals
+									(<code>\if</code>/<code>\else</code>), the positioning library (<code
+										>right=of A</code
+									>) and TikZ drawing beyond CircuiTi<i>k</i>Z (<code>plot</code>, <code>arc</code>,
+									curves) are not supported: the import report lists every line it could not import.
+								</p>
+								<p class="small text-muted mb-0">
+									Tip: you can paste a whole LaTeX file. The preamble is skipped, and the options of
+									<code>\usepackage[european]{circuitikz}</code> are applied.
+								</p>
 							</div>
 						</div>
-						<span id="load-message">No file selected</span>
 					</div>
 					<div class="modal-footer justify-content-between">
 						<div
@@ -434,6 +624,70 @@
 						<button type="button" class="btn btn-primary icon-button" id="loadJSONButton">
 							<span class="material-symbols-outlined">file_open</span>Load
 						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Modal (import report) -->
+		<div
+			class="modal fade"
+			id="importReportModal"
+			aria-labelledby="importReportModalLabel"
+			aria-hidden="true"
+			tabindex="-1"
+			role="dialog">
+			<div class="modal-dialog modal-xl modal-dialog-scrollable">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h1 class="modal-title fs-3" id="importReportModalLabel">Import report</h1>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<div class="modal-body">
+						<div id="importReportSummary" class="alert mb-3" role="alert"></div>
+						<div class="row g-3">
+							<div class="col-12 col-lg-6">
+								<h5 class="mb-2">Issues</h5>
+								<div
+									id="importReportDiagnostics"
+									class="list-group"
+									style="max-height: 420px; overflow-y: auto"></div>
+							</div>
+							<div class="col-12 col-lg-6">
+								<div class="d-flex justify-content-between align-items-center mb-2">
+									<h5 class="m-0">Source</h5>
+									<small class="text-muted">Click any issue to jump to its line</small>
+								</div>
+								<textarea
+									id="importReportSource"
+									class="form-control font-monospace"
+									rows="18"
+									spellcheck="false"
+									readonly></textarea>
+							</div>
+						</div>
+					</div>
+					<div class="modal-footer justify-content-between flex-wrap gap-2">
+						<div class="d-flex gap-2">
+							<button type="button" class="btn btn-outline-secondary" id="importReportCopy">
+								<span class="material-symbols-outlined align-middle me-1" style="font-size: 18px"
+									>content_copy</span
+								>Copy log
+							</button>
+							<button type="button" class="btn btn-outline-secondary" id="importReportDownload">
+								<span class="material-symbols-outlined align-middle me-1" style="font-size: 18px"
+									>download</span
+								>Download log
+							</button>
+						</div>
+						<div class="d-flex gap-2">
+							<button type="button" class="btn btn-outline-primary" id="importReportRetry">
+								<span class="material-symbols-outlined align-middle me-1" style="font-size: 18px"
+									>edit</span
+								>Fix and retry
+							</button>
+							<button type="button" class="btn btn-primary" data-bs-dismiss="modal">Done</button>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -454,14 +708,59 @@
 						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 					</div>
 					<div class="modal-body">
-						<div
-							id="copyExportedContent"
-							class="copyContentIcon material-symbols-outlined"
-							aria-label="Copy to clipboard"
-							role="button">
-							content_copy
+						<!-- only shown for the SVG export -->
+						<div id="exportSVGOptions" class="d-none flex-wrap align-items-center gap-3 mb-3">
+							<div class="btn-group" role="group" aria-label="Color mode">
+								<input
+									type="radio"
+									class="btn-check"
+									name="exportSVGMode"
+									id="exportSVGModeLight"
+									value="light"
+									autocomplete="off"
+									checked />
+								<label class="btn btn-outline-secondary" for="exportSVGModeLight">Light</label>
+								<input
+									type="radio"
+									class="btn-check"
+									name="exportSVGMode"
+									id="exportSVGModeDark"
+									value="dark"
+									autocomplete="off" />
+								<label class="btn btn-outline-secondary" for="exportSVGModeDark">Dark</label>
+							</div>
+							<div class="input-group w-auto">
+								<label class="input-group-text" for="exportSVGBackgroundColor">Background color</label>
+								<input
+									type="color"
+									class="form-control form-control-color"
+									id="exportSVGBackgroundColor"
+									value="#ffffff" />
+								<input
+									type="text"
+									class="form-control"
+									id="exportSVGBackgroundHex"
+									aria-label="Background color as hex code"
+									value="#ffffff"
+									maxlength="7"
+									spellcheck="false"
+									autocomplete="off" />
+							</div>
+							<div class="form-check form-switch m-0">
+								<input class="form-check-input" type="checkbox" id="exportSVGBackgroundSwitch" />
+								<label class="form-check-label" for="exportSVGBackgroundSwitch">Solid background</label>
+							</div>
 						</div>
-						<textarea id="exportedContent" spellcheck="false"></textarea>
+						<div class="position-relative">
+							<div
+								id="copyExportedContent"
+								class="copyContentIcon material-symbols-outlined"
+								aria-label="Copy to clipboard"
+								role="button">
+								content_copy
+							</div>
+							<textarea id="exportedContent" spellcheck="false"></textarea>
+						</div>
 					</div>
 					<div class="modal-footer">
 						<div class="input-group w-px-200 flex-grow-1">
@@ -523,7 +822,30 @@
 							If you find bugs or have suggestions, please feel free to contact us, preferably on
 							<a href="https://github.com/Circuit2TikZ/CircuiTikZ-Designer" target="_blank">Github</a>.
 						</p>
-						<p>&copy; 2025 Philipp Wiedemann, Manuel Kirzinger, Christof Pfannenm&uuml;ller</p>
+						<p>
+							Fonts: the text on the canvas uses CMU Serif (<a
+								href="../fonts/LICENSE-cmu-serif.txt"
+								target="_blank"
+								>SIL Open Font License 1.1</a
+							>), the icons are Material Symbols by Google (<a
+								href="../fonts/LICENSE-material-symbols.txt"
+								target="_blank"
+								>Apache License 2.0</a
+							>).
+						</p>
+						<p>
+							Formulas are rendered with
+							<a href="https://www.mathjax.org/" target="_blank">MathJax</a> (<a
+								href="../licenses/LICENSE-mathjax.txt"
+								target="_blank"
+								>Apache License 2.0</a
+							>).
+						</p>
+						<p>
+							The licenses of all third-party components are listed in the
+							<a href="../licenses/THIRD-PARTY-NOTICES.txt" target="_blank">third-party notices</a>.
+						</p>
+						<p>&copy; 2023-2026 Philipp Wiedemann, Manuel Kirzinger, Christof Pfannenm&uuml;ller</p>
 					</div>
 					<div class="modal-footer justify-content-between align-items-baseline">
 						<div class="col-sm-4 w-auto">
@@ -543,14 +865,6 @@
 									<use xlink:href="../icons/bootstrap-icons.svg#github" />
 								</svg>
 								<span>CircuiTi<em>k</em>Z-Designer</span>
-							</a>
-						</div>
-						<div class="col-sm-4 w-auto">
-							<a class="icon-link" href="https://github.com/Circuit2TikZ/SymbolConvert" target="_blank">
-								<svg class="bi" width="40" height="40" fill="currentColor">
-									<use xlink:href="../icons/bootstrap-icons.svg#github" />
-								</svg>
-								SymbolConvert
 							</a>
 						</div>
 					</div>
@@ -644,7 +958,7 @@
 							<tbody class="table-group-divider">
 								<tr>
 									<td class="table-active">Move <b>canvas</b></td>
-									<td>Hold right click and drag</td>
+									<td>Hold right click and drag, or arrow keys with nothing selected</td>
 									<td>Move with two touches</td>
 								</tr>
 								<tr>
@@ -694,8 +1008,8 @@
 									<td>Release touch</td>
 								</tr>
 								<tr>
-									<td rowspan="2" class="align-middle table-active">Finish <b>wire</b></td>
-									<td colspan="2" class="text-center">Click same wire point twice</td>
+									<td rowspan="2" class="align-middle table-active">Finish <b>wire/polygon</b></td>
+									<td colspan="2" class="text-center">Click same point twice</td>
 								</tr>
 								<tr>
 									<td>Press Enter</td>
@@ -707,9 +1021,19 @@
 									<td>-</td>
 								</tr>
 								<tr>
-									<td class="table-active">Cancel <b>wire</b></td>
+									<td class="table-active">Cancel <b>wire/polygon</b></td>
 									<td>Press Esc</td>
 									<td>Click move tool</td>
+								</tr>
+								<tr>
+									<td class="table-active">Diagonal <b>polygon</b> segment</td>
+									<td>Hold Ctrl</td>
+									<td>-</td>
+								</tr>
+								<tr>
+									<td class="table-active">Square <b>rectangle</b>/circular <b>ellipse</b></td>
+									<td>Hold Ctrl while drawing or resizing</td>
+									<td>-</td>
 								</tr>
 							</tbody>
 							<tbody class="table-group-divider">
@@ -723,7 +1047,7 @@
 								</tr>
 								<tr>
 									<td class="table-active">Move <b>component</b></td>
-									<td>Hold left click and drag component</td>
+									<td>Hold left click and drag component, or arrow keys for the selection</td>
 									<td>Drag component with one touch</td>
 								</tr>
 								<tr>
@@ -788,7 +1112,12 @@
 								<tr>
 									<td></td>
 									<td>Ctrl/⌘ + O</td>
-									<td>Load from JSON</td>
+									<td>Load a JSON save file or CircuiTi<i>k</i>Z code</td>
+								</tr>
+								<tr>
+									<td></td>
+									<td>Ctrl/⌘ + Shift + O</td>
+									<td>Paste CircuiTi<i>k</i>Z code</td>
 								</tr>
 								<tr>
 									<td></td>
@@ -809,8 +1138,8 @@
 								</tr>
 								<tr>
 									<td></td>
-									<td>R</td>
-									<td>Place resistor</td>
+									<td>(Alt/⌥ +) R</td>
+									<td>Place american (or european) resistor</td>
 								</tr>
 								<tr>
 									<td></td>
@@ -898,6 +1227,11 @@
 									<td></td>
 									<td>Shift + Y</td>
 									<td>Flip at y-axis</td>
+								</tr>
+								<tr>
+									<td></td>
+									<td>Arrow keys</td>
+									<td>Move selection (canvas if nothing is selected)</td>
 								</tr>
 							</tbody>
 						</table>
