@@ -174,7 +174,9 @@ export function applyOptions(
 						evalExpr(t.expr, v, before)
 					:	convert(param, typeof t === "boolean" ? t : t.replaceAll("#1", v))
 			for (const [k, r] of Object.entries(h.restyle ?? {})) over.set(k, r)
-			if (h.tikz || h.other) res.ignored.push(full)
+			// a redefined key (pgfk@<key>/.@cmd) that `restyle` models is not ignored
+			const other = (h.other ?? []).filter((m) => !(m.replace(/^pgfk@(.*)\/\.@cmd$/, "$1") in (h.restyle ?? {})))
+			if (h.tikz || other.length) res.ignored.push(full)
 			return
 		}
 		// a value key: /tikz/circuitikz/<param>
