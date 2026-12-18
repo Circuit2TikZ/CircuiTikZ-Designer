@@ -1,6 +1,6 @@
 import { isNum, type Expr, type Stmt, type V } from "./ir.ts"
 import { INDEX } from "./pgf/shapes.ts"
-import { ANCHOR_ALIASES } from "./runtime.ts"
+import { ANCHOR_ALIASES } from "../../../src/scripts/ctikz/runtime.ts"
 import { cseMulti, mergeTails, optimize, simplify } from "./opt.ts"
 
 // TypeScript code generation from the IR. Angles are in degrees (pgfmath), so trigonometry goes
@@ -250,11 +250,15 @@ export function header(version: { version: string; date: string }): string[] {
 	]
 }
 
-export function generate(components: ComponentCode[], version: { version: string; date: string }): string {
+export function generate(
+	components: ComponentCode[],
+	version: { version: string; date: string },
+	runtime = "../../../src/scripts/ctikz/runtime.ts"
+): string {
 	const out: string[] = [
 		...header(version),
-		'import type { Runtime } from "../src/runtime.ts"',
-		'import * as m from "../src/runtime.ts"',
+		`import type { Runtime } from "${runtime}"`,
+		`import * as m from "${runtime}"`,
 		"",
 		"type P = Record<string, any>",
 		"",

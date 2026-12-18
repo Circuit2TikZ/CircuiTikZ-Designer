@@ -1,9 +1,30 @@
 // Runtime of the generated drawing code: the part of PGF's system layer that the code calls.
 // Coordinates are in pt with y up, as in PGF. This file is hand-written (not generated).
 
+import { toPt } from "./optstore.ts"
+
 export interface Point {
 	x: number
 	y: number
+}
+
+/**
+ * The colors, dashes etc. of a path use. Colors are xcolor expressions or CSS colors; `.` is the
+ * color that the component is drawn with, `initial` the fill color that TikZ sets before it draws
+ * the node: the component's fill color, or black (also for a component drawn in another color).
+ */
+export interface Style {
+	stroke: string
+	fill: string
+	strokeOpacity: number
+	fillOpacity: number
+	/** in pt, empty = solid */
+	dash: number[]
+	dashPhase: number
+	miter: number
+	evenodd: boolean
+	/** indices of the `use` operations whose paths clip this one */
+	clip: number[]
 }
 
 /** One drawing operation, in the same form as the LaTeX oracle traces. */
@@ -11,18 +32,20 @@ export type Op =
 	| { op: "M" | "L"; p: number[] }
 	| { op: "C"; p: number[] }
 	| { op: "Z" }
-	| { op: "use"; mode: string; lw: number; cap: string; join: string }
+	| ({ op: "use"; mode: string; lw: number; cap: string; join: string } & Style)
 
-interface GState {
+interface GState extends Style {
 	lw: number
 	cap: string
 	join: string
-	dash: number[]
-	dashPhase: number
-	stroke: string
-	fill: string
 	/** radii of \pgfsetcornersarced (0, 0 = sharp corners) */
 	round: [number, number]
+	/**
+	 * the colors set last, for arrow tips (\pgf@strokecolor@global, \pgf@fillcolor@global). Not the
+	 * same as stroke and fill: TikZ sets both to black for the node's text, after `draw=` and `fill=`.
+	 */
+	lastStroke: string
+	lastFill: string
 }
 
 /** A path element while the path is built: an Op, or a rounded-corner mark before L, C or Z. */
@@ -422,19 +445,24 @@ export class Runtime {
 	private result: Point = { x: 0, y: 0 }
 	/** length of the outer transformation's unit vector (1 for an untransformed node) */
 	adjust = 1
-	/** finished SVG elements */
-	svg: string[] = []
 
 	constructor(lineWidth = 0.4) {
 		this.gs = {
 			lw: lineWidth,
 			cap: "butt",
 			join: "miter",
+			stroke: ".",
+			fill: "initial",
+			strokeOpacity: 1,
+			fillOpacity: 1,
 			dash: [],
 			dashPhase: 0,
-			stroke: "black",
-			fill: "black",
+			miter: 10,
+			evenodd: false,
+			clip: [],
 			round: [0, 0],
+			lastStroke: "black",
+			lastFill: "black",
 		}
 	}
 
@@ -591,14 +619,10 @@ export class Runtime {
 			tips = this.prepareTips(start, end, shortenStart, shortenEnd)
 		if (modes.length && this.path.length) {
 			this.ops.push(...path)
-			this.ops.push({
-				op: "use",
-				mode: modes.sort().join(","),
-				lw: this.gs.lw,
-				cap: this.gs.cap,
-				join: this.gs.join,
-			})
-			this.svg.push(this.svgPath(modes))
+			const { round: _r, lastStroke: _s, lastFill: _f, ...style } = this.gs
+			this.ops.push({ op: "use", mode: modes.sort().join(","), ...style })
+			// the state is shared with the ops and the saved states: replace the array, don't change it
+			if (modes.includes("clip")) this.gs.clip = [...this.gs.clip, this.ops.length - 1]
 		}
 		this.path = []
 		for (const t of tips) t()
@@ -700,36 +724,15 @@ export class Runtime {
 		this.path = tip.path.map((o) =>
 			o.op === "Z" ? o : { op: o.op, p: o.p.flatMap((_, i) => (i % 2 ? [] : tr(o.p[i], o.p[i + 1]))) }
 		)
-		const { fill, lw, join } = this.gs
-		this.gs.fill = this.gs.stroke
+		const { fill, lw, join, dash } = this.gs
+		// \pgf@arrows@color@setup
+		if (this.gs.lastStroke !== this.gs.lastFill) this.gs.fill = this.gs.lastStroke
+		this.gs.dash = []
 		if (tip.lw !== undefined) this.gs.lw = tip.lw
 		if (tip.join) this.gs.join = tip.join
 		this.usePath(tip.mode)
-		Object.assign(this.gs, { fill, lw, join })
+		Object.assign(this.gs, { fill, lw, join, dash })
 		this.path = saved
-	}
-
-	private svgPath(modes: string[]): string {
-		const f = (n: number) => String(Math.round(n * 1000) / 1000)
-		const d = this.path
-			.map((o) => {
-				if (o.op === "Z") return "Z"
-				if (o.op === "use") return ""
-				const pts: string[] = []
-				for (let i = 0; i < o.p.length; i += 2) pts.push(`${f(o.p[i])} ${f(-o.p[i + 1])}`)
-				return `${o.op}${pts.join(" ")}`
-			})
-			.join("")
-		const g = this.gs
-		const fill = modes.includes("fill") ? g.fill : "none"
-		const stroke = modes.includes("stroke") ? ` stroke="${g.stroke}" stroke-width="${f(g.lw)}"` : ""
-		const cap = g.cap === "rect" ? "square" : g.cap
-		const extra =
-			stroke ?
-				`${cap !== "butt" ? ` stroke-linecap="${cap}"` : ""}${g.join !== "miter" ? ` stroke-linejoin="${g.join}"` : ""}`
-			:	""
-		const dash = stroke && g.dash.length ? ` stroke-dasharray="${g.dash.map(f).join(" ")}"` : ""
-		return `<path d="${d}" fill="${fill}"${stroke}${extra}${dash}/>`
 	}
 
 	// ------------------------------------------------------------------ state
@@ -743,34 +746,43 @@ export class Runtime {
 	setJoin(j: string): void {
 		this.gs.join = j
 	}
-	setMiterLimit(_m: number): void {}
-	setFillRule(_r: string): void {}
+	setMiterLimit(m: number): void {
+		this.gs.miter = m
+	}
+	setFillRule(r: string): void {
+		this.gs.evenodd = r === "evenodd"
+	}
 	setDash(phase: number, ...pattern: number[]): void {
 		this.gs.dash = pattern
 		this.gs.dashPhase = phase
 	}
-	/** a dash pattern given as PGF text, e.g. "{2pt}{1pt}" */
+	/** a dash pattern given as PGF text, e.g. "{2pt}{0.1cm}" (without a unit: pt) */
 	setDashSpec(phase: number, spec: string): void {
-		this.setDash(phase, ...[...spec.matchAll(/\{\s*([-\d.]+)\s*(pt)?\s*\}/g)].map((m) => Number(m[1])))
+		const length = (t: string) => (/^\s*[-+]?[\d.]+\s*$/.test(t) ? Number(t) : toPt(t))
+		this.setDash(phase, ...[...spec.matchAll(/\{([^{}]*)\}/g)].map((m) => length(m[1])))
 	}
 	setColor(c: string): void {
-		this.gs.stroke = this.gs.fill = c
+		this.gs.stroke = this.gs.fill = this.gs.lastStroke = this.gs.lastFill = c
 	}
 	setStrokeColor(c: string): void {
-		this.gs.stroke = c
+		this.gs.stroke = this.gs.lastStroke = c
 	}
 	setFillColor(c: string): void {
-		this.gs.fill = c
+		this.gs.fill = this.gs.lastFill = c
 	}
-	setFillOpacity(_o: number): void {}
-	setStrokeOpacity(_o: number): void {}
+	setFillOpacity(o: number): void {
+		this.gs.fillOpacity = o
+	}
+	setStrokeOpacity(o: number): void {
+		this.gs.strokeOpacity = o
+	}
 	setCornersArced(x: number, y: number): void {
 		this.gs.round = [x, y]
 	}
 	/** \pgfscope; like PGF, it starts with an empty path */
 	save(): void {
 		this.path = []
-		this.stack.push({ ...this.gs, dash: [...this.gs.dash] })
+		this.stack.push({ ...this.gs })
 	}
 	restore(): void {
 		const s = this.stack.pop()
@@ -796,9 +808,5 @@ export class Runtime {
 	}
 	takeResult(): Point {
 		return this.result
-	}
-
-	toSvg(): string {
-		return this.svg.join("\n")
 	}
 }

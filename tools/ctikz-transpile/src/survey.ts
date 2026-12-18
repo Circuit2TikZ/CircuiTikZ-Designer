@@ -6,7 +6,7 @@ import { ctikzVersion, load } from "./load.ts"
 import { transpile, type ComponentSpec } from "./transpile.ts"
 import { generate, schema, type ComponentCode } from "./codegen.ts"
 import { compare, runGenerated, runOracle, type Case } from "./oracle.ts"
-import { Runtime } from "./runtime.ts"
+import { Runtime } from "../../../src/scripts/ctikz/runtime.ts"
 
 // Survey: transpile every loaded shape and compare all of them with LaTeX.
 //   FREE=all     every numeric or length option is a parameter (default: only length and line width)

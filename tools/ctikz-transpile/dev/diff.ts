@@ -7,7 +7,7 @@ import { transpile } from "../src/transpile.ts"
 import { runOracle, runGenerated } from "../src/oracle.ts"
 const shape = process.argv[2]
 const { code, components } = transpile([{ shape, keys: process.env.FREE === "all" ? "all" : [] }])
-// next to src/: the generated code imports ../src/runtime.ts
+// next to src/: the generated code imports ../../../src/scripts/ctikz/runtime.ts
 const dir = join(import.meta.dirname, "../out-x")
 mkdirSync(dir, { recursive: true })
 const f = join(dir, "gen-diff.ts")
@@ -31,7 +31,7 @@ for (const a of c.anchors.keys()) {
 	const want = t.anchors.get(a)
 	let got: any
 	try {
-		got = anchorFn(new (await import("../src/runtime.ts")).Runtime(0.4), c.params, a)
+		got = anchorFn(new (await import("../../../src/scripts/ctikz/runtime.ts")).Runtime(0.4), c.params, a)
 	} catch (err) {
 		got = String(err)
 	}

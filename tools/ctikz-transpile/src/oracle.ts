@@ -2,7 +2,8 @@ import { execFileSync } from "node:child_process"
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { Runtime, type Op } from "./runtime.ts"
+import { Runtime, type Op } from "../../../src/scripts/ctikz/runtime.ts"
+import { toRgb } from "../../../src/scripts/ctikz/color.ts"
 import { CTIKZ_DIR } from "./load.ts"
 
 // The oracle: draws the same shapes with real LaTeX, with PGF's system layer redefined to write
@@ -47,11 +48,11 @@ const PREAMBLE = String.raw`\documentclass{article}
   \def\pgfsys@curveto#1#2#3#4#5#6{\ctz@w{C #1 #2 #3 #4 #5 #6}}%
   \def\pgfsys@rect#1#2#3#4{\ctz@w{R #1 #2 #3 #4}}%
   \def\pgfsys@closepath{\ctz@w{Z}}%
-  \def\pgfsys@stroke{\ctz@w{use stroke}}%
-  \def\pgfsys@fill{\ctz@w{use fill}}%
-  \def\pgfsys@fillstroke{\ctz@w{use fill,stroke}}%
+  \def\pgfsys@stroke{\ctz@w{use stroke \ifpgfsys@eorule eo\fi}}%
+  \def\pgfsys@fill{\ctz@w{use fill \ifpgfsys@eorule eo\fi}}%
+  \def\pgfsys@fillstroke{\ctz@w{use fill,stroke \ifpgfsys@eorule eo\fi}}%
   \def\pgfsys@discardpath{\ctz@w{use discard}}%
-  \def\pgfsys@clipnext{\ctz@w{clipnext}}%
+  \def\pgfsys@clipnext{\ctz@w{clipnext \ifpgfsys@eorule eo\fi}}%
   \def\pgfsys@setlinewidth#1{\ctz@w{W #1}}%
   \def\pgfsys@transformcm#1#2#3#4#5#6{\ctz@w{T #1 #2 #3 #4 \the\dimexpr#5\relax\space\the\dimexpr#6\relax}}%
   % no arrow tip caching: a cached tip is replayed as recorded low-level output, past these hooks
@@ -64,6 +65,24 @@ const PREAMBLE = String.raw`\documentclass{article}
   \def\pgfsys@miterjoin{\ctz@w{join miter}}%
   \def\pgfsys@roundjoin{\ctz@w{join round}}%
   \def\pgfsys@beveljoin{\ctz@w{join bevel}}%
+  \def\pgfsys@setmiterlimit#1{\ctz@w{miter #1}}%
+  \def\pgfsys@setdash#1#2{\ctz@w{dash \the\dimexpr#2\relax\space #1}}%
+  \def\pgfsys@stroke@opacity#1{\ctz@w{opacity stroke #1}}%
+  \def\pgfsys@fill@opacity#1{\ctz@w{opacity fill #1}}%
+  \def\ctz@color#1#2{% model, number of components: one line "color <stroke|fill> <model> <values>"
+    \expandafter\ctz@color@\csname pgfsys@color@#1@stroke\endcsname{stroke #1}{#2}%
+    \expandafter\ctz@color@\csname pgfsys@color@#1@fill\endcsname{fill #1}{#2}%
+    \expandafter\ctz@color@\csname pgfsys@color@#1\endcsname{both #1}{#2}}%
+  \def\ctz@color@#1#2#3{%
+    \ifcase#3\or\def#1##1{\ctz@w{color #2 ##1}}\or\or\def#1##1##2##3{\ctz@w{color #2 ##1 ##2 ##3}}%
+    \or\def#1##1##2##3##4{\ctz@w{color #2 ##1 ##2 ##3 ##4}}\fi}%
+  % TikZ sets the color inside the node's (empty) text box: a scope, as it ends with the box
+  \def\pgfsys@begin@text{\ctz@w{q}}%
+  \def\pgfsys@end@text{\ctz@w{Q}}%
+  % \color (powershape): pdfTeX's color operators, e.g. "1 0 0 rg 1 0 0 RG"
+  \let\ctz@set@color\set@color
+  \def\set@color{\ctz@w{pdfcolor \current@color}\ctz@set@color}%
+  \ctz@color{gray}{1}\ctz@color{rgb}{3}\ctz@color{cmy}{3}\ctz@color{cmyk}{4}%
 }
 \makeatother
 \begin{document}
@@ -86,7 +105,8 @@ function caseTex(c: Case, i: number): string {
 		const fk = c.flagKeys?.[k]
 		if (fk) {
 			// the flag itself where known: the keys may switch other flags too (component text/down)
-			if (v !== c.defaults?.[k] && fk.flag) flags.push(`\\csname ${fk.flag}${v ? "true" : "false"}\\endcsname`)
+			// and always, since a value key can switch a flag (`color=red`)
+			if (fk.flag) flags.push(`\\csname ${fk.flag}${v ? "true" : "false"}\\endcsname`)
 			else if (v !== c.defaults?.[k]) switches.push(v ? fk.on : fk.off)
 		} else if (typeof v === "string") keys.push(`${k}={${v}}`)
 		else keys.push(`${k}=${fmt(v)}${c.lengthKeys?.includes(k) ? "pt" : ""}`)
@@ -155,14 +175,38 @@ export function runOracle(cases: Case[]): Trace[] {
 	return traces
 }
 
+/** Color values as "r,g,b", converted like xcolor does. */
+function rgbOf(model: string, v: number[]): string {
+	if (model === "gray") return [v[0], v[0], v[0]].join()
+	if (model === "rgb") return v.join()
+	return v
+		.slice(0, 3)
+		.map((x) => 1 - Math.min(1, x + (v[3] ?? 0)))
+		.join()
+}
+
 function parseTrace(text: string, n: number): Trace[] {
 	const traces: Trace[] = Array.from({ length: n }, () => ({ ops: [], anchors: new Map() }))
 	let cur: Op[] | undefined
 	let trace: Trace | undefined
 	let path: Op[] = []
 	let clip = false
+	let clipEvenodd = false
 	// cm: the low-level transformation (\pgfsys@transformcm, e.g. for arrow tips), applied here
-	const initial = () => ({ lw: 0.4, cap: "butt", join: "miter", cm: [1, 0, 0, 1, 0, 0] })
+	const initial = () => ({
+		lw: 0.4,
+		cap: "butt",
+		join: "miter",
+		stroke: "0,0,0",
+		fill: "0,0,0",
+		strokeOpacity: 1,
+		fillOpacity: 1,
+		dash: [] as number[],
+		dashPhase: 0,
+		miter: 10,
+		clip: [] as number[],
+		cm: [1, 0, 0, 1, 0, 0],
+	})
 	let gs = initial()
 	const stack: (typeof gs)[] = []
 	const pt = (s: string) => parseFloat(s.replace("pt", ""))
@@ -224,26 +268,48 @@ function parseTrace(text: string, n: number): Trace[] {
 				break
 			case "clipnext":
 				clip = true
+				clipEvenodd = a[0] === "eo"
 				break
 			case "use": {
 				const modes = a[0].split(",").filter((m) => m !== "discard")
+				const evenodd = clip ? clipEvenodd : a[1] === "eo"
 				if (clip) modes.push("clip")
-				clip = false
 				if (modes.length && path.length) {
-					cur.push(...path, {
-						op: "use",
-						mode: modes.sort().join(","),
-						lw: gs.lw,
-						cap: gs.cap,
-						join: gs.join,
-					})
+					const { cm: _, ...style } = gs
+					cur.push(...path, { op: "use", mode: modes.sort().join(","), ...style, evenodd })
+					if (clip) gs.clip = [...gs.clip, cur.length - 1]
 				}
+				clip = false
 				path = []
 				break
 			}
 			case "W":
 				gs.lw = pt(a[0])
 				break
+			case "miter":
+				gs.miter = Number(a[0])
+				break
+			case "dash":
+				gs.dashPhase = pt(a[0])
+				gs.dash = a.slice(1).join("").split(",").filter(Boolean).map(pt)
+				break
+			case "opacity":
+				gs[a[0] === "fill" ? "fillOpacity" : "strokeOpacity"] = Number(a[1])
+				break
+			case "pdfcolor": {
+				// gray (g), rgb (rg) or cmyk (k) for filling, the same again for stroking
+				const n = a.findIndex((x) => /^(g|rg|k)$/.test(x))
+				if (n > 0)
+					gs.stroke = gs.fill = rgbOf({ g: "gray", rg: "rgb", k: "cmyk" }[a[n]]!, a.slice(0, n).map(Number))
+				break
+			}
+			case "color": {
+				const v = a.slice(2).map(Number)
+				const rgb = rgbOf(a[1], v)
+				if (a[0] !== "fill") gs.stroke = rgb
+				if (a[0] !== "stroke") gs.fill = rgb
+				break
+			}
 			case "cap":
 				gs.cap = a[0]
 				break
@@ -277,8 +343,43 @@ export function compare(a: Op[], b: Op[], tol = 0.01): string | undefined {
 			if (Math.abs(x.lw - y.lw) > tol) return `op ${i}: line width ${x.lw} vs ${y.lw}`
 			if (x.cap !== y.cap || x.join !== y.join)
 				return `op ${i}: cap/join ${x.cap}/${x.join} vs ${y.cap}/${y.join}`
+			const style = compareStyle(x, y, tol)
+			if (style) return `op ${i}: ${style}`
 		}
 	}
+	return undefined
+}
+
+type Use = Extract<Op, { op: "use" }>
+
+/** The style of a path use, as far as its mode needs it; `a` has the traced colors (r,g,b). */
+function compareStyle(a: Use, b: Use, tol: number): string | undefined {
+	const modes = a.mode.split(",")
+	const color = (k: "stroke" | "fill") => {
+		const x = a[k].split(",").map(Number),
+			y = toRgb(b[k], [0, 0, 0])
+		// xcolor calculates with five decimals
+		return x.some((v, i) => Math.abs(v - y[i]) > 0.001) ? `${k} color ${x} vs ${y} (${b[k]})` : undefined
+	}
+	if (modes.includes("stroke")) {
+		const c = color("stroke")
+		if (c) return c
+		if (Math.abs(a.strokeOpacity - b.strokeOpacity) > 0.001)
+			return `stroke opacity ${a.strokeOpacity} vs ${b.strokeOpacity}`
+		if (a.dash.length !== b.dash.length || a.dash.some((v, i) => Math.abs(v - b.dash[i]) > tol))
+			return `dash ${a.dash} vs ${b.dash}`
+		if (a.dash.length && Math.abs(a.dashPhase - b.dashPhase) > tol)
+			return `dash phase ${a.dashPhase} vs ${b.dashPhase}`
+		if (a.join === "miter" && a.miter !== b.miter) return `miter limit ${a.miter} vs ${b.miter}`
+	}
+	if (modes.includes("fill")) {
+		const c = color("fill")
+		if (c) return c
+		if (Math.abs(a.fillOpacity - b.fillOpacity) > 0.001) return `fill opacity ${a.fillOpacity} vs ${b.fillOpacity}`
+	}
+	if ((modes.includes("fill") || modes.includes("clip")) && a.evenodd !== b.evenodd)
+		return `even-odd rule ${a.evenodd} vs ${b.evenodd}`
+	if (a.clip.join() !== b.clip.join()) return `clips ${a.clip} vs ${b.clip}`
 	return undefined
 }
 
@@ -288,5 +389,8 @@ export function runGenerated(
 ): Op[] {
 	const rt = new Runtime(typeof params.lineWidth === "number" ? params.lineWidth : 0.4)
 	draw(rt, params)
+	// `color=<color>` (CircuiTikZ's key) also sets the color that `.` stands for in fills
+	if (typeof params.color === "string" && params.color !== "black")
+		for (const o of rt.ops) if (o.op === "use" && o.fill === ".") o.fill = params.color
 	return rt.ops
 }

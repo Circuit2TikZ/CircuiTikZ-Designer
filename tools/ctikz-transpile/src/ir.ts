@@ -1,4 +1,4 @@
-import { borderRect, inList } from "./runtime.ts"
+import { borderRect, inList } from "../../../src/scripts/ctikz/runtime.ts"
 
 // Intermediate representation of the transpiler: symbolic values and the statements of the
 // generated drawing code. Values are plain numbers when they are known at build time, else Expr.

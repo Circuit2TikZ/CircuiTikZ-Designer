@@ -3,7 +3,7 @@ import { dirname, join } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { SPIKE, transpile } from "./transpile.ts"
 import { compare, runGenerated, runOracle, type Case } from "./oracle.ts"
-import { Runtime } from "./runtime.ts"
+import { Runtime } from "../../../src/scripts/ctikz/runtime.ts"
 
 // Phase 0 spike: transpile the spike shapes, then compare them with LaTeX for the defaults and
 // random option values.

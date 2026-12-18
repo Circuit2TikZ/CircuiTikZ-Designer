@@ -190,3 +190,14 @@ export function applyOptions(
 	for (const [key, value] of splitOptions(options)) apply(key.startsWith("/") ? key : `${path}/${key}`, value)
 	return res
 }
+
+/**
+ * The fill color of a component (`fill=<color>` on a node) as parameters, changed in place: it wins
+ * over the class fills (`transistors/fill`) and over the other fills that ask for the node's color
+ * first (\tikz@fillcolor in CircuiTikZ's code).
+ */
+export function setComponentFill(p: Record<string, unknown>, color: string): void {
+	for (const k of Object.keys(p))
+		if (/^[^/]+\/fill$/.test(k) || /^tripoles\/\w+\/depletion color$/.test(k) || k === "open poles fill")
+			p[k] = color
+}

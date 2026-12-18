@@ -9,6 +9,7 @@
 /src/icons/
 # generated/vendored data and images
 /src/data/symbols.svg
+/src/generated/
 /marketing/
 
 # legal text, kept byte-identical to main

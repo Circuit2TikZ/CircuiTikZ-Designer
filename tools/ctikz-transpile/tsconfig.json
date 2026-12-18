@@ -7,9 +7,9 @@
 		"noEmit": true,
 		"allowImportingTsExtensions": true,
 		"erasableSyntaxOnly": true,
-		"verbatimModuleSyntax": true,
+		"isolatedModules": true,
 		"skipLibCheck": true,
 		"types": ["node"]
 	},
-	"include": ["src/**/*.ts", "out/*.ts"]
+	"include": ["src/**/*.ts", "dev/**/*.ts"]
 }

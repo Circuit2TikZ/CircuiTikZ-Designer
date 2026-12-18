@@ -7,6 +7,7 @@ import {
 	ChoiceProperty,
 	CircuitComponent,
 	ComponentSymbol,
+	defaultStroke,
 	EnumOption,
 	InfoProperty,
 	MainController,
@@ -20,12 +21,19 @@ import {
 	SnapPoint,
 	SymbolColorable,
 	SymbolOption,
+	TikZAnchor,
 	TikzNodeCommand,
 	Variant,
 } from "../internal"
+import { drawNode, NodeDrawing } from "../ctikz/nodeDrawing"
+import { measure, SvgElement, toSvg } from "../ctikz/svg"
 import { selectedBoxWidth } from "../utils/selectionHelper"
 
-// TODO don't use <use> element as the component visualisation, but directly the symbol's children
+/**
+ * Developer switch: localStorage.setItem("circuitikz-designer-nodes", "symbols") and a reload draw all nodes with
+ * symbols.svg instead of the code generated from CircuiTikZ, to compare both. Remove the item to switch back.
+ */
+const useGeneratedNodes = localStorage.getItem("circuitikz-designer-nodes") !== "symbols"
 
 export type NodeSymbolSaveObject = NodeSaveObject & {
 	id: string
@@ -38,6 +46,7 @@ export type NodeSymbolSaveObject = NodeSaveObject & {
  */
 export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	private static jsonID = "node"
+	private static drawingCount = 0
 	static {
 		CircuitComponent.jsonSaveMap.set(NodeSymbolComponent.jsonID, NodeSymbolComponent)
 	}
@@ -48,7 +57,15 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 
 	protected optionProperties: Map<BooleanProperty, SymbolOption>
 	protected optionEnumProperties: Map<ChoiceProperty<ChoiceEntry>, EnumOption>
+	/**
+	 * The geometry and pins of the current options. Either of the generated drawing or, for nodes without one, the
+	 * variant of the symbol in symbols.svg
+	 */
 	protected componentVariant: Variant
+	/** What the visualization was drawn from, to draw it again only if that changed */
+	private drawnKey: string
+	/** Prefix of the ids in the drawing (clipping paths), unique in the document */
+	private readonly idPrefix = `node-drawing-${NodeSymbolComponent.drawingCount++}-`
 
 	protected scaleProperty: SliderProperty
 
@@ -123,7 +140,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 				this.bodyDiodeSolidProperty.disabled = true
 				this.bodyDiodeSolidProperty.addChangeListener((ev) => {
 					this.bodyDiodeSolid = ev.value
-					this.updateBodyDiodeStyle()
+					this.updateTheme()
 				})
 				this.bodyDiodeOptionProperty.addChangeListener((ev) => {
 					this.bodyDiodeSolidProperty.disabled = !ev.value
@@ -151,38 +168,33 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 			}
 		}
 
-		this.componentVariant = symbol.getVariant(this.optionsFromProperties())
-		this.size = new SVG.Point(this.componentVariant.viewBox.w, this.componentVariant.viewBox.h)
-		this.defaultTextPosition = this.componentVariant.textPosition.point.add(this.componentVariant.mid)
-
-		this.componentVisualization = CanvasController.instance.canvas.use(this.componentVariant.symbol)
-		this.componentVisualization.fill("none")
+		// contains either the generated drawing or a <use> of the symbol, see draw
+		this.componentVisualization = CanvasController.instance.canvas.group()
 		if (symbol.fillable) {
 			this.enableFillColor()
 		}
+		this.draw()
 		this.updateSymbolColors()
 		this.updateBodyDiodeStyle()
-		this.referencePosition = this.componentVariant.mid
 		this.visualization.add(this.componentVisualization)
 		this.dragElement = this.componentVisualization
 
 		this.addInfo()
-
-		this.snappingPoints = this.componentVariant.pins.map(
-			(pin) => new SnapPoint(this, pin.name, pin.point.add(this.componentVariant.mid))
-		)
 	}
 
 	public resizable(resize: boolean): void {}
 
 	public updateTheme(): void {
 		super.updateTheme()
+		if (this.draw()) {
+			this.update()
+		}
 		this.updateSymbolColors()
 		this.updateBodyDiodeStyle()
 	}
 
 	/**
-	 * Applies bodyDiodeSolid to the componentVisualization. The symbol's body-diode shape (where tagged in
+	 * Applies bodyDiodeSolid to a node drawn with its symbol. The symbol's body-diode shape (where tagged in
 	 * symbols.svg) references a --bodydiode-fill custom property; setting it to the stroke color fills the diode
 	 * solid in the same color as the rest of the symbol, matching CircuiTikZ's `diode/full` style.
 	 */
@@ -245,16 +257,96 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	}
 
 	protected updateOptions() {
-		this.componentVariant = this.referenceSymbol.getVariant(this.optionsFromProperties())
-		this.referencePosition = this.componentVariant.mid
-		this.componentVisualization.node.setAttribute("href", "#" + this.componentVariant.symbol.id())
-		this.size = new SVG.Point(this.componentVariant.viewBox.w, this.componentVariant.viewBox.h)
-		this.defaultTextPosition = this.componentVariant.textPosition.point.add(this.componentVariant.mid)
-
-		this.snappingPoints = this.componentVariant.pins.map(
-			(pin) => new SnapPoint(this, pin.name, pin.point.add(this.componentVariant.mid))
-		)
+		this.draw()
 		this.update()
+	}
+
+	/**
+	 * Draws the node with the current options and fill color, if they changed since the last time, and updates the
+	 * geometry. Returns whether it was drawn again.
+	 */
+	private draw(): boolean {
+		const options = this.optionsFromProperties()
+		const tikzOptions = this.referenceSymbol.optionsToStringArray(options)
+		if (this.referenceSymbol.requiredTikzOptions) {
+			tikzOptions.push(this.referenceSymbol.requiredTikzOptions)
+		}
+		if (this.bodyDiodeSolid && this.bodyDiodeOptionProperty?.value) {
+			tikzOptions.push("circuitikz/diode/full")
+		}
+		// the drawing only needs to know if there is a fill color, updateSymbolColors sets the variable
+		const fill = this.symbolFillColor === null ? null : "var(--fill-color)"
+
+		const key = JSON.stringify([tikzOptions, fill])
+		if (key === this.drawnKey) {
+			return false
+		}
+		this.drawnKey = key
+
+		const symbolVariant = this.referenceSymbol.getVariant(options)
+		const drawing = useGeneratedNodes ? drawNode(this.referenceSymbol.tikzName, tikzOptions, fill) : null
+
+		this.componentVisualization.node.replaceChildren()
+		if (drawing) {
+			this.componentVariant = this.variantOfDrawing(drawing, symbolVariant)
+			const palette = {
+				current: "var(--stroke-color)",
+				initial: fill ?? defaultStroke,
+				black: defaultStroke,
+				white: "var(--background-color)",
+			}
+			const elements = toSvg(drawing.ops, palette, this.componentVariant.mid, this.idPrefix)
+			this.componentVisualization.node.append(...elements.map(createSvgElement))
+			// makes the whole area of the node clickable, like in the symbols
+			const { x, y, w, h } = this.componentVariant.viewBox
+			const background = new SVG.Rect().size(w, h).move(x, y).fill("transparent").stroke("none")
+			this.componentVisualization.add(background.addClass("clickBackground"))
+		} else {
+			this.componentVariant = symbolVariant
+			this.componentVisualization.add(new SVG.Use().use(symbolVariant.symbol.id()).fill("none"))
+		}
+
+		const { mid, viewBox, textPosition, pins } = this.componentVariant
+		this.referencePosition = mid
+		this.size = new SVG.Point(viewBox.w, viewBox.h)
+		this.defaultTextPosition = textPosition.point.add(mid)
+		this.snappingPoints = pins.map((pin) => new SnapPoint(this, pin.name, pin.point.add(mid)))
+		return true
+	}
+
+	/**
+	 * The geometry of a generated drawing, in the form of a symbol variant: the box starts at (0,0). Which anchors are
+	 * offered as pins comes from the symbol, their positions from the generated code.
+	 */
+	private variantOfDrawing(drawing: NodeDrawing, symbolVariant: Variant): Variant {
+		const { bounds, maxStroke } = measure(drawing.ops)
+		const anchorOf = (anchor: TikZAnchor): TikZAnchor => {
+			const point = drawing.anchor(anchor.name)
+			if (!point) {
+				return anchor
+			}
+			return { ...anchor, x: new SVG.Number(point.x), y: new SVG.Number(point.y), point: new SVG.Point(point) }
+		}
+		return {
+			...symbolVariant,
+			mid: new SVG.Point(-bounds.x1, -bounds.y1),
+			viewBox: new SVG.Box(0, 0, bounds.x2 - bounds.x1, bounds.y2 - bounds.y1),
+			pins: symbolVariant.pins.map(anchorOf),
+			textPosition: anchorOf(symbolVariant.textPosition),
+			defaultAnchor: anchorOf(symbolVariant.defaultAnchor),
+			maxStroke,
+		}
+	}
+
+	public toSVG(defs: Map<string, SVG.Element>): SVG.Element {
+		const copy = super.toSVG(defs)
+		// svg.js gives the copied elements new ids, but the references to the clipping paths still have the old ones.
+		// The old ids are unique in the export, since every component has its own
+		const clipPaths = this.visualization.node.querySelectorAll("clipPath")
+		copy.node.querySelectorAll("clipPath").forEach((clipPath, index) => {
+			clipPath.id = clipPaths[index].id
+		})
+		return copy
 	}
 
 	public getSnappingInfo(): SnappingInfo {
@@ -378,4 +470,13 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		newComponent.scaleState = new SVG.Point(this.scaleState)
 		return newComponent
 	}
+}
+
+function createSvgElement(element: SvgElement): SVGElement {
+	const node = document.createElementNS(SVG.namespaces.svg, element.tag)
+	for (const [name, value] of Object.entries(element.attrs)) {
+		node.setAttribute(name, value)
+	}
+	node.append(...(element.children ?? []).map(createSvgElement))
+	return node
 }

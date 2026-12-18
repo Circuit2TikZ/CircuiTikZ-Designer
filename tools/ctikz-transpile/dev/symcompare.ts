@@ -14,8 +14,8 @@
 import { readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
-import { applyOptions, type OptionTable } from "../src/optstore.ts"
-import { Runtime } from "../src/runtime.ts"
+import { applyOptions, type OptionTable } from "../../../src/scripts/ctikz/optstore.ts"
+import { Runtime } from "../../../src/scripts/ctikz/runtime.ts"
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, "../../..")

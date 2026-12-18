@@ -76,14 +76,18 @@ export function SymbolColorable<TBase extends AbstractConstructor<CircuitCompone
 			this.properties.add(PropertyCategories.fill, this.fillColorProperty)
 		}
 
+		/** The fill color as a CSS color, null if the component has none. */
+		protected get symbolFillColor(): string | null {
+			return this.fillColorEnabled && this.fillColorInfo.color !== "default" ? this.fillColorInfo.color : null
+		}
+
 		/**
 		 * Applies drawColorInfo/fillColorInfo to componentVisualization. Call this from updateTheme() and
 		 * after construction, once componentVisualization exists.
 		 */
 		protected updateSymbolColors() {
 			const drawColor = this.drawColorInfo.color === "default" ? null : this.drawColorInfo.color
-			const fillColor =
-				this.fillColorEnabled && this.fillColorInfo.color !== "default" ? this.fillColorInfo.color : null
+			const fillColor = this.symbolFillColor
 
 			setColorVariable(this.componentVisualization, "--stroke-color", drawColor)
 			setColorVariable(this.componentVisualization, "--fill-color", fillColor)

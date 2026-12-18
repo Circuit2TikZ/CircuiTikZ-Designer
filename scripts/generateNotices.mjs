@@ -187,7 +187,8 @@ ${THIN}
   shortened copy, MIT license, copyright The Bootstrap Authors, see the license text below.
 - Circuit symbols: src/data/symbols.svg contains symbols converted from the CircuiTikZ LaTeX package
   (https://github.com/circuitikz/circuitikz, copyright Romano Giannetti and contributors), which may be
-  distributed under the LaTeX Project Public License and/or the GNU General Public License.
+  distributed under the LaTeX Project Public License and/or the GNU General Public License. The code in
+  src/generated/ctikz/ was generated from the source code of CircuiTikZ, see the headers of these files.
 
 Some of the npm packages below contain the code of their own dependencies in their published files and
 the licenses of those are published by the respective projects. Examples are MathJax (it bundles

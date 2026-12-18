@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url"
 import { generate } from "../src/codegen.ts"
 import { ctikzVersion } from "../src/load.ts"
 import { compare, runGenerated, runOracle, type Case } from "../src/oracle.ts"
-import { Runtime } from "../src/runtime.ts"
+import { Runtime } from "../../../src/scripts/ctikz/runtime.ts"
 import { transpile } from "../src/transpile.ts"
 
 const [c] = transpile([{ shape: process.argv[2], keys: "all" }]).components

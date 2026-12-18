@@ -5,6 +5,7 @@
 		"module": "NodeNext",
 		"target": "ESNext",
 		"noEmit": true,
+		"allowImportingTsExtensions": true,
 		"strictNullChecks": false,
 		"resolveJsonModule": true,
 		"skipLibCheck": true

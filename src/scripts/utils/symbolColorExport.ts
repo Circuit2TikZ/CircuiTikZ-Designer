@@ -103,11 +103,42 @@ export function resolveSymbolColors(elements: SVG.Element[], defs: Map<string, S
 }
 
 /**
- * The value of a color variable at a `<use>`: set on itself or inherited from an exported ancestor, else the default.
+ * Replaces the color variables of drawings which are part of the component itself instead of a symbol (nodes drawn with
+ * the generated code). Has to run after resolveSymbolColors, as it removes the variables from all elements.
+ */
+export function resolveDrawingColors(elements: SVG.Element[]) {
+	for (const element of elements) {
+		for (const path of Array.from(element.node.querySelectorAll<SVGElement>("path"))) {
+			for (const attribute of ["fill", "stroke"]) {
+				const value = path.getAttribute(attribute)
+				if (value?.includes("var(")) {
+					path.setAttribute(
+						attribute,
+						value.replace(variablePattern, (match, name: string) =>
+							name in symbolColorDefaults ? resolveVariable(path, name) : match
+						)
+					)
+				}
+			}
+		}
+
+		for (const styled of Array.from(element.node.querySelectorAll<SVGElement>("[style]"))) {
+			for (const variable of Object.keys(symbolColorDefaults)) {
+				styled.style.removeProperty(variable)
+			}
+			if (!styled.getAttribute("style")) {
+				styled.removeAttribute("style")
+			}
+		}
+	}
+}
+
+/**
+ * The value of a color variable at a `<use>` or a path: set on itself or inherited from an exported ancestor, else the default.
  * A value which references another variable (e.g. a solid body diode, which is filled with the stroke color) is
  * resolved at the same `<use>`.
  */
-function resolveVariable(use: SVGUseElement, variable: string): string {
+function resolveVariable(use: SVGElement, variable: string): string {
 	let value: string = null
 	for (let element: Element = use; element && !value; element = element.parentElement) {
 		if (element instanceof SVGElement || element instanceof HTMLElement) {

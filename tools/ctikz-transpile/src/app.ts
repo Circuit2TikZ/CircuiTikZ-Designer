@@ -1,0 +1,88 @@
+// usage: node src/app.ts
+// Generates the drawing code of the app's node components (tools/symbol-convert/nodes.jsonc) with all
+// options free: src/generated/ctikz/components.ts, and the handlers of the options in options.ts.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { gzipSync } from "node:zlib"
+import { join } from "node:path"
+import type { OptionHandler } from "../../../src/scripts/ctikz/optstore.ts"
+import { generate, header, type ComponentCode } from "./codegen.ts"
+import { ctikzVersion, load } from "./load.ts"
+import { analyzeOptions } from "./options.ts"
+import { transpile } from "./transpile.ts"
+
+const root = join(import.meta.dirname, "../../..")
+const RUNTIME = "../../scripts/ctikz"
+
+const jsonc = readFileSync(join(root, "tools/symbol-convert/nodes.jsonc"), "utf8")
+const { nodes } = JSON.parse(
+	// comments (the file has no "//" inside strings) and trailing commas
+	jsonc.replace(/\/\/.*$/gm, "").replace(/,(\s*[}\]])/g, "$1")
+) as { nodes: { name: string }[] }
+
+const { params, handlers } = analyzeOptions()
+const { shapes } = load()
+const names = new Set<string>()
+for (const { name } of nodes) {
+	if (shapes.shapes.has(name)) {
+		names.add(name)
+		continue
+	}
+	// a TikZ style over a shape (`GaN hemt` is `hemt` with options)
+	const base = handlers[`/tikz/${name}`]?.tikz?.[0].replace(/^\/tikz\//, "")
+	if (base && shapes.shapes.has(base)) names.add(base)
+	else console.log(`no shape for ${name}`)
+}
+
+const components: ComponentCode[] = []
+for (const shape of names)
+	try {
+		components.push(...transpile([{ shape, keys: "all" }]).components)
+	} catch (err) {
+		// the app draws these with symbols.svg
+		console.log(`${shape}: ${(err as Error).message.slice(0, 100)}`)
+	}
+
+// only the options of these shapes
+const used = new Set(components.flatMap((c) => Object.keys(c.params)))
+const pick = (all: Record<string, OptionHandler>): Record<string, OptionHandler> =>
+	Object.fromEntries(
+		Object.entries(all).flatMap(([key, h]) => {
+			const set = h.set && Object.fromEntries(Object.entries(h.set).filter(([k]) => used.has(k)))
+			const restyle = h.restyle && pick(h.restyle)
+			// what a handler changes beyond the parameters stays (the app then uses symbols.svg)
+			const keep = h.tikz || h.other || h.choice || (h.flag && used.has(h.flag))
+			const some = (x?: object) => x && Object.keys(x).length > 0
+			return keep || some(set) || some(restyle) ?
+					[[key, { ...h, ...(set ? { set } : {}), ...(restyle ? { restyle } : {}) }]]
+				:	[]
+		})
+	)
+// computed values can read parameters that no shape reads: keep all kinds
+const table = { params, handlers: pick(handlers) }
+
+const out = join(root, "src/generated/ctikz")
+mkdirSync(out, { recursive: true })
+const version = ctikzVersion()
+const write = (file: string, code: string) => {
+	writeFileSync(join(out, file), code)
+	console.log(
+		`${file}: ${(code.length / 1024).toFixed(0)} KiB (${(gzipSync(code).length / 1024).toFixed(0)} KiB gzipped)`
+	)
+}
+write("components.ts", generate(components, version, `${RUNTIME}/runtime.ts`))
+write(
+	"options.ts",
+	[
+		...header(version),
+		`import type { OptionTable } from "${RUNTIME}/optstore.ts"`,
+		"",
+		// one handler per line, for readable diffs
+		"export const OPTIONS: OptionTable = {",
+		`\tparams: ${JSON.stringify(table.params)},`,
+		"\thandlers: {",
+		...Object.entries(table.handlers).map(([k, h]) => `\t\t${JSON.stringify(k)}: ${JSON.stringify(h)},`),
+		"\t},",
+		"}",
+		"",
+	].join("\n")
+)

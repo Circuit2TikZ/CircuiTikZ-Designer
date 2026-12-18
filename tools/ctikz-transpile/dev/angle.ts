@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url"
 import { generate } from "../src/codegen.ts"
 import { ctikzVersion } from "../src/load.ts"
 import { runOracle } from "../src/oracle.ts"
-import { Runtime } from "../src/runtime.ts"
+import { Runtime } from "../../../src/scripts/ctikz/runtime.ts"
 import { transpile } from "../src/transpile.ts"
 
 const [shape, ...angles] = process.argv.slice(2)

@@ -7,6 +7,7 @@ import {
 	TextProperty,
 	EnvironmentVariableController,
 	getBaseFontSize,
+	resolveDrawingColors,
 	resolveSymbolColors,
 } from "../internal"
 import FileSaver from "file-saver"
@@ -257,6 +258,7 @@ export class ExportController {
 			components.push(instance.toSVG(defsMap))
 		}
 		resolveSymbolColors(components, defsMap)
+		resolveDrawingColors(components)
 
 		// add to defs
 		if (defsMap.size > 0) {
