@@ -1670,7 +1670,8 @@
 			"pins": ["pin 1", "pin 3", "pin 4", "pin 6"],
 			"options": [
 				{ "name": "dot on notQ", "displayName": "Dot on not Q" },
-				{ "name": "add async SR", "displayName": "Add async SR", "addPins": ["up", "down"] }
+				{ "name": "add async SR", "displayName": "Add async SR", "addPins": ["up", "down"] },
+				{ "name": "rotated numbers", "displayName": "Rotated numbers" }
 			]
 		},
 		{
@@ -1682,7 +1683,8 @@
 			"pins": ["pin 1", "pin 3", "pin 4", "pin 6"],
 			"options": [
 				{ "name": "dot on notQ", "displayName": "Dot on not Q" },
-				{ "name": "add async SR", "displayName": "Add async SR", "addPins": ["up", "down"] }
+				{ "name": "add async SR", "displayName": "Add async SR", "addPins": ["up", "down"] },
+				{ "name": "rotated numbers", "displayName": "Rotated numbers" }
 			]
 		},
 		{
@@ -1694,7 +1696,8 @@
 			"pins": ["pin 1", "pin 3", "pin 4", "pin 6"],
 			"options": [
 				{ "name": "dot on notQ", "displayName": "Dot on not Q" },
-				{ "name": "add async SR", "displayName": "Add async SR", "addPins": ["up", "down"] }
+				{ "name": "add async SR", "displayName": "Add async SR", "addPins": ["up", "down"] },
+				{ "name": "rotated numbers", "displayName": "Rotated numbers" }
 			]
 		},
 		{
@@ -1706,7 +1709,8 @@
 			"pins": ["pin 1", "pin 3", "pin 4", "pin 6"],
 			"options": [
 				{ "name": "dot on notQ", "displayName": "Dot on not Q" },
-				{ "name": "add async SR", "displayName": "Add async SR", "addPins": ["up", "down"] }
+				{ "name": "add async SR", "displayName": "Add async SR", "addPins": ["up", "down"] },
+				{ "name": "rotated numbers", "displayName": "Rotated numbers" }
 			]
 		},
 		{
@@ -1718,7 +1722,8 @@
 			"pins": ["pin 1", "pin 2", "pin 3", "pin 4", "pin 6"],
 			"options": [
 				{ "name": "dot on notQ", "displayName": "Dot on not Q" },
-				{ "name": "add async SR", "displayName": "Add async SR", "addPins": ["up", "down"] }
+				{ "name": "add async SR", "displayName": "Add async SR", "addPins": ["up", "down"] },
+				{ "name": "rotated numbers", "displayName": "Rotated numbers" }
 			]
 		},
 		{

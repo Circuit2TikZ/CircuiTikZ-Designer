@@ -35943,6 +35943,7 @@
 			<options>
 				<option display="Dot on not Q" name="dot on notQ"/>
 				<option display="Add async SR" name="add async SR"/>
+				<option display="Rotated numbers" name="rotated numbers"/>
 			</options>
 			<variant x="42.59595" y="48.15364" viewBox="0 0 85.19188 96.30726" for="node_latch">
 				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
@@ -35976,11 +35977,48 @@
 				<pin name="up" y="-58.20476"/>
 				<pin name="down" y="58.20475"/>
 			</variant>
+			<variant x="42.59595" y="48.15364" viewBox="0 0 85.19188 96.30726" for="node_latch">
+				<option name="rotated numbers"/>
+				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
+				<pin name="pin 3" x="-42.33025" y="31.74816"/>
+				<pin name="pin 4" x="42.33027" y="31.74820"/>
+				<pin name="pin 6" x="42.33027" y="-31.74816"/>
+			</variant>
+			<variant x="42.59595" y="58.47045" viewBox="0 0 85.19188 116.94087" for="node_latch_Add-async-SR">
+				<option name="add async SR"/>
+				<option name="rotated numbers"/>
+				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
+				<pin name="pin 3" x="-42.33025" y="31.74815"/>
+				<pin name="pin 4" x="42.33027" y="31.74820"/>
+				<pin name="pin 6" x="42.33027" y="-31.74816"/>
+				<pin name="up" y="-58.20476"/>
+				<pin name="down" y="58.20475"/>
+			</variant>
+			<variant x="42.59595" y="48.15364" viewBox="0 0 85.19188 96.30726" for="node_latch_Dot-on-not-Q">
+				<option name="dot on notQ"/>
+				<option name="rotated numbers"/>
+				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
+				<pin name="pin 3" x="-42.33025" y="31.74816"/>
+				<pin name="pin 4" x="42.33027" y="31.74820"/>
+				<pin name="pin 6" x="42.33027" y="-31.74816"/>
+			</variant>
+			<variant x="42.59595" y="58.47045" viewBox="0 0 85.19188 116.94087" for="node_latch_Dot-on-not-Q_Add-async-SR">
+				<option name="dot on notQ"/>
+				<option name="add async SR"/>
+				<option name="rotated numbers"/>
+				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
+				<pin name="pin 3" x="-42.33025" y="31.74815"/>
+				<pin name="pin 4" x="42.33027" y="31.74820"/>
+				<pin name="pin 6" x="42.33027" y="-31.74816"/>
+				<pin name="up" y="-58.20476"/>
+				<pin name="down" y="58.20475"/>
+			</variant>
 		</component>
 		<component type="node" display="Flip-flop SR" tikz="flipflop SR" group="Flipflops" class="flipflops" fillable="True">
 			<options>
 				<option display="Dot on not Q" name="dot on notQ"/>
 				<option display="Add async SR" name="add async SR"/>
+				<option display="Rotated numbers" name="rotated numbers"/>
 			</options>
 			<variant x="42.59595" y="48.15364" viewBox="0 0 85.19188 96.30726" for="node_flipflop-SR">
 				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
@@ -36014,11 +36052,48 @@
 				<pin name="up" y="-58.20476"/>
 				<pin name="down" y="58.20475"/>
 			</variant>
+			<variant x="42.59595" y="48.15364" viewBox="0 0 85.19188 96.30726" for="node_flipflop-SR">
+				<option name="rotated numbers"/>
+				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
+				<pin name="pin 3" x="-42.33025" y="31.74816"/>
+				<pin name="pin 4" x="42.33027" y="31.74820"/>
+				<pin name="pin 6" x="42.33027" y="-31.74816"/>
+			</variant>
+			<variant x="42.59595" y="58.47045" viewBox="0 0 85.19188 116.94087" for="node_flipflop-SR_Add-async-SR">
+				<option name="add async SR"/>
+				<option name="rotated numbers"/>
+				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
+				<pin name="pin 3" x="-42.33025" y="31.74815"/>
+				<pin name="pin 4" x="42.33027" y="31.74820"/>
+				<pin name="pin 6" x="42.33027" y="-31.74816"/>
+				<pin name="up" y="-58.20476"/>
+				<pin name="down" y="58.20475"/>
+			</variant>
+			<variant x="42.59595" y="48.15364" viewBox="0 0 85.19188 96.30726" for="node_flipflop-SR_Dot-on-not-Q">
+				<option name="dot on notQ"/>
+				<option name="rotated numbers"/>
+				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
+				<pin name="pin 3" x="-42.33025" y="31.74816"/>
+				<pin name="pin 4" x="42.33027" y="31.74820"/>
+				<pin name="pin 6" x="42.33027" y="-31.74816"/>
+			</variant>
+			<variant x="42.59595" y="58.47045" viewBox="0 0 85.19188 116.94087" for="node_flipflop-SR_Dot-on-not-Q_Add-async-SR">
+				<option name="dot on notQ"/>
+				<option name="add async SR"/>
+				<option name="rotated numbers"/>
+				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
+				<pin name="pin 3" x="-42.33025" y="31.74815"/>
+				<pin name="pin 4" x="42.33027" y="31.74820"/>
+				<pin name="pin 6" x="42.33027" y="-31.74816"/>
+				<pin name="up" y="-58.20476"/>
+				<pin name="down" y="58.20475"/>
+			</variant>
 		</component>
 		<component type="node" display="Edge-triggered synchronous flip-flop D" tikz="flipflop D" group="Flipflops" class="flipflops" fillable="True">
 			<options>
 				<option display="Dot on not Q" name="dot on notQ"/>
 				<option display="Add async SR" name="add async SR"/>
+				<option display="Rotated numbers" name="rotated numbers"/>
 			</options>
 			<variant x="42.59595" y="48.15364" viewBox="0 0 85.19188 96.30726" for="node_flipflop-D">
 				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
@@ -36052,11 +36127,48 @@
 				<pin name="up" y="-58.20476"/>
 				<pin name="down" y="58.20475"/>
 			</variant>
+			<variant x="42.59595" y="48.15364" viewBox="0 0 85.19188 96.30726" for="node_flipflop-D">
+				<option name="rotated numbers"/>
+				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
+				<pin name="pin 3" x="-42.33025" y="31.74816"/>
+				<pin name="pin 4" x="42.33027" y="31.74820"/>
+				<pin name="pin 6" x="42.33027" y="-31.74816"/>
+			</variant>
+			<variant x="42.59595" y="58.47045" viewBox="0 0 85.19188 116.94087" for="node_flipflop-D_Add-async-SR">
+				<option name="add async SR"/>
+				<option name="rotated numbers"/>
+				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
+				<pin name="pin 3" x="-42.33025" y="31.74815"/>
+				<pin name="pin 4" x="42.33027" y="31.74820"/>
+				<pin name="pin 6" x="42.33027" y="-31.74816"/>
+				<pin name="up" y="-58.20476"/>
+				<pin name="down" y="58.20475"/>
+			</variant>
+			<variant x="42.59595" y="48.15364" viewBox="0 0 85.19188 96.30726" for="node_flipflop-D_Dot-on-not-Q">
+				<option name="dot on notQ"/>
+				<option name="rotated numbers"/>
+				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
+				<pin name="pin 3" x="-42.33025" y="31.74816"/>
+				<pin name="pin 4" x="42.33027" y="31.74820"/>
+				<pin name="pin 6" x="42.33027" y="-31.74816"/>
+			</variant>
+			<variant x="42.59595" y="58.47045" viewBox="0 0 85.19188 116.94087" for="node_flipflop-D_Dot-on-not-Q_Add-async-SR">
+				<option name="dot on notQ"/>
+				<option name="add async SR"/>
+				<option name="rotated numbers"/>
+				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
+				<pin name="pin 3" x="-42.33025" y="31.74815"/>
+				<pin name="pin 4" x="42.33027" y="31.74820"/>
+				<pin name="pin 6" x="42.33027" y="-31.74816"/>
+				<pin name="up" y="-58.20476"/>
+				<pin name="down" y="58.20475"/>
+			</variant>
 		</component>
 		<component type="node" display="Edge-triggered synchronous flip-flop T" tikz="flipflop T" group="Flipflops" class="flipflops" fillable="True">
 			<options>
 				<option display="Dot on not Q" name="dot on notQ"/>
 				<option display="Add async SR" name="add async SR"/>
+				<option display="Rotated numbers" name="rotated numbers"/>
 			</options>
 			<variant x="42.59595" y="48.15364" viewBox="0 0 85.19188 96.30726" for="node_flipflop-T">
 				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
@@ -36090,11 +36202,48 @@
 				<pin name="up" y="-58.20476"/>
 				<pin name="down" y="58.20475"/>
 			</variant>
+			<variant x="42.59595" y="48.15364" viewBox="0 0 85.19188 96.30726" for="node_flipflop-T">
+				<option name="rotated numbers"/>
+				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
+				<pin name="pin 3" x="-42.33025" y="31.74816"/>
+				<pin name="pin 4" x="42.33027" y="31.74820"/>
+				<pin name="pin 6" x="42.33027" y="-31.74816"/>
+			</variant>
+			<variant x="42.59595" y="58.47045" viewBox="0 0 85.19188 116.94087" for="node_flipflop-T_Add-async-SR">
+				<option name="add async SR"/>
+				<option name="rotated numbers"/>
+				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
+				<pin name="pin 3" x="-42.33025" y="31.74815"/>
+				<pin name="pin 4" x="42.33027" y="31.74820"/>
+				<pin name="pin 6" x="42.33027" y="-31.74816"/>
+				<pin name="up" y="-58.20476"/>
+				<pin name="down" y="58.20475"/>
+			</variant>
+			<variant x="42.59595" y="48.15364" viewBox="0 0 85.19188 96.30726" for="node_flipflop-T_Dot-on-not-Q">
+				<option name="dot on notQ"/>
+				<option name="rotated numbers"/>
+				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
+				<pin name="pin 3" x="-42.33025" y="31.74816"/>
+				<pin name="pin 4" x="42.33027" y="31.74820"/>
+				<pin name="pin 6" x="42.33027" y="-31.74816"/>
+			</variant>
+			<variant x="42.59595" y="58.47045" viewBox="0 0 85.19188 116.94087" for="node_flipflop-T_Dot-on-not-Q_Add-async-SR">
+				<option name="dot on notQ"/>
+				<option name="add async SR"/>
+				<option name="rotated numbers"/>
+				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
+				<pin name="pin 3" x="-42.33025" y="31.74815"/>
+				<pin name="pin 4" x="42.33027" y="31.74820"/>
+				<pin name="pin 6" x="42.33027" y="-31.74816"/>
+				<pin name="up" y="-58.20476"/>
+				<pin name="down" y="58.20475"/>
+			</variant>
 		</component>
 		<component type="node" display="Edge-triggered synchronous flip-flop JK" tikz="flipflop JK" group="Flipflops" class="flipflops" fillable="True">
 			<options>
 				<option display="Dot on not Q" name="dot on notQ"/>
 				<option display="Add async SR" name="add async SR"/>
+				<option display="Rotated numbers" name="rotated numbers"/>
 			</options>
 			<variant x="42.59595" y="48.15364" viewBox="0 0 85.19188 96.30726" for="node_flipflop-JK">
 				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
@@ -36124,6 +36273,46 @@
 			<variant x="42.59595" y="58.47045" viewBox="0 0 85.19188 116.94087" for="node_flipflop-JK_Dot-on-not-Q_Add-async-SR">
 				<option name="dot on notQ"/>
 				<option name="add async SR"/>
+				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
+				<pin name="pin 2" x="-42.33025" y="-0.00003"/>
+				<pin name="pin 3" x="-42.33025" y="31.74815"/>
+				<pin name="pin 4" x="42.33027" y="31.74820"/>
+				<pin name="pin 6" x="42.33027" y="-31.74816"/>
+				<pin name="up" y="-58.20476"/>
+				<pin name="down" y="58.20475"/>
+			</variant>
+			<variant x="42.59595" y="48.15364" viewBox="0 0 85.19188 96.30726" for="node_flipflop-JK">
+				<option name="rotated numbers"/>
+				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
+				<pin name="pin 2" x="-42.33025" y="-0.00002"/>
+				<pin name="pin 3" x="-42.33025" y="31.74816"/>
+				<pin name="pin 4" x="42.33027" y="31.74820"/>
+				<pin name="pin 6" x="42.33027" y="-31.74816"/>
+			</variant>
+			<variant x="42.59595" y="58.47045" viewBox="0 0 85.19188 116.94087" for="node_flipflop-JK_Add-async-SR">
+				<option name="add async SR"/>
+				<option name="rotated numbers"/>
+				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
+				<pin name="pin 2" x="-42.33025" y="-0.00003"/>
+				<pin name="pin 3" x="-42.33025" y="31.74815"/>
+				<pin name="pin 4" x="42.33027" y="31.74820"/>
+				<pin name="pin 6" x="42.33027" y="-31.74816"/>
+				<pin name="up" y="-58.20476"/>
+				<pin name="down" y="58.20475"/>
+			</variant>
+			<variant x="42.59595" y="48.15364" viewBox="0 0 85.19188 96.30726" for="node_flipflop-JK_Dot-on-not-Q">
+				<option name="dot on notQ"/>
+				<option name="rotated numbers"/>
+				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
+				<pin name="pin 2" x="-42.33025" y="-0.00002"/>
+				<pin name="pin 3" x="-42.33025" y="31.74816"/>
+				<pin name="pin 4" x="42.33027" y="31.74820"/>
+				<pin name="pin 6" x="42.33027" y="-31.74816"/>
+			</variant>
+			<variant x="42.59595" y="58.47045" viewBox="0 0 85.19188 116.94087" for="node_flipflop-JK_Dot-on-not-Q_Add-async-SR">
+				<option name="dot on notQ"/>
+				<option name="add async SR"/>
+				<option name="rotated numbers"/>
 				<pin name="pin 1" x="-42.33025" y="-31.74820"/>
 				<pin name="pin 2" x="-42.33025" y="-0.00003"/>
 				<pin name="pin 3" x="-42.33025" y="31.74815"/>
