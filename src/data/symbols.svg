@@ -35939,7 +35939,7 @@
 				<pin name="bout" x="24.84851"/>
 			</variant>
 		</component>
-		<component type="node" display="D-type latch" tikz="latch" group="Flipflops" class="flipflops" fillable="True" requiredTikzOptions="rotated numbers">
+		<component type="node" display="D-type latch" tikz="latch" group="Flipflops" class="flipflops" fillable="True">
 			<options>
 				<option display="Dot on not Q" name="dot on notQ"/>
 				<option display="Add async SR" name="add async SR"/>
@@ -35977,7 +35977,7 @@
 				<pin name="down" y="58.20475"/>
 			</variant>
 		</component>
-		<component type="node" display="Flip-flop SR" tikz="flipflop SR" group="Flipflops" class="flipflops" fillable="True" requiredTikzOptions="rotated numbers">
+		<component type="node" display="Flip-flop SR" tikz="flipflop SR" group="Flipflops" class="flipflops" fillable="True">
 			<options>
 				<option display="Dot on not Q" name="dot on notQ"/>
 				<option display="Add async SR" name="add async SR"/>
@@ -36015,7 +36015,7 @@
 				<pin name="down" y="58.20475"/>
 			</variant>
 		</component>
-		<component type="node" display="Edge-triggered synchronous flip-flop D" tikz="flipflop D" group="Flipflops" class="flipflops" fillable="True" requiredTikzOptions="rotated numbers">
+		<component type="node" display="Edge-triggered synchronous flip-flop D" tikz="flipflop D" group="Flipflops" class="flipflops" fillable="True">
 			<options>
 				<option display="Dot on not Q" name="dot on notQ"/>
 				<option display="Add async SR" name="add async SR"/>
@@ -36053,7 +36053,7 @@
 				<pin name="down" y="58.20475"/>
 			</variant>
 		</component>
-		<component type="node" display="Edge-triggered synchronous flip-flop T" tikz="flipflop T" group="Flipflops" class="flipflops" fillable="True" requiredTikzOptions="rotated numbers">
+		<component type="node" display="Edge-triggered synchronous flip-flop T" tikz="flipflop T" group="Flipflops" class="flipflops" fillable="True">
 			<options>
 				<option display="Dot on not Q" name="dot on notQ"/>
 				<option display="Add async SR" name="add async SR"/>
@@ -36091,7 +36091,7 @@
 				<pin name="down" y="58.20475"/>
 			</variant>
 		</component>
-		<component type="node" display="Edge-triggered synchronous flip-flop JK" tikz="flipflop JK" group="Flipflops" class="flipflops" fillable="True" requiredTikzOptions="rotated numbers">
+		<component type="node" display="Edge-triggered synchronous flip-flop JK" tikz="flipflop JK" group="Flipflops" class="flipflops" fillable="True">
 			<options>
 				<option display="Dot on not Q" name="dot on notQ"/>
 				<option display="Add async SR" name="add async SR"/>

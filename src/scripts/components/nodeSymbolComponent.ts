@@ -64,6 +64,8 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	protected componentVariant: Variant
 	/** What the visualization was drawn from, to draw it again only if that changed */
 	private drawnKey: string
+	/** Whether the drawing depends on the orientation, e.g. because the text in it is always upright */
+	private isOriented = false
 	/** Prefix of the ids in the drawing (clipping paths), unique in the document */
 	private readonly idPrefix = `node-drawing-${NodeSymbolComponent.drawingCount++}-`
 
@@ -277,14 +279,21 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		// the drawing only needs to know if there is a fill color, updateSymbolColors sets the variable
 		const fill = this.symbolFillColor === null ? null : "var(--fill-color)"
 
-		const key = JSON.stringify([tikzOptions, fill])
+		const orientation = { rotation: this.rotationDeg, scaleX: this.scaleState.x, scaleY: this.scaleState.y }
+		const key = JSON.stringify([tikzOptions, fill, this.isOriented ? orientation : null])
 		if (key === this.drawnKey) {
 			return false
 		}
 		this.drawnKey = key
 
 		const symbolVariant = this.referenceSymbol.getVariant(options)
-		const drawing = useGeneratedNodes ? drawNode(this.referenceSymbol.tikzName, tikzOptions, fill) : null
+		const drawing =
+			useGeneratedNodes ? drawNode(this.referenceSymbol.tikzName, tikzOptions, fill, orientation) : null
+		const wasOriented = this.isOriented
+		this.isOriented = drawing?.oriented ?? false
+		if (this.isOriented !== wasOriented) {
+			this.drawnKey = JSON.stringify([tikzOptions, fill, this.isOriented ? orientation : null])
+		}
 
 		this.componentVisualization.node.replaceChildren()
 		if (drawing) {
@@ -357,6 +366,9 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	}
 
 	public update() {
+		if (this.isOriented) {
+			this.draw()
+		}
 		let m = this.getTransformMatrix()
 		this.componentVisualization.transform(m)
 		this._bbox = this.componentVariant.viewBox.transform(m)

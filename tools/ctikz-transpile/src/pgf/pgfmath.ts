@@ -1,4 +1,4 @@
-import { isNum, numeric, op, type Op, type V } from "../ir.ts"
+import { isNum, numeric, op, str, type Op, type V } from "../ir.ts"
 import { formatNum, TexError, valueToks, type Engine } from "../tex/engine.ts"
 import { CAT, toksToString, type Tok } from "../tex/tokens.ts"
 
@@ -126,6 +126,22 @@ function lex(e: Engine, input: Tok[]): Item[] {
 			while (isCh(toks[i], /[0-9]/) && toks[i + 1]?.k === "ch" && (toks[i + 1] as { c: string }).c === "(")
 				id += (toks[i++] as { c: string }).c
 			out.push({ t: "id", s: id })
+			continue
+		}
+		// height("<text>")
+		if (t.c === '"') {
+			const end = toks.findIndex((x, j) => j > i && isCh(x, /"/))
+			if (end < 0) throw new TexError(`pgfmath: unclosed string at ${e.where()}`)
+			const parts: V[] = []
+			for (const x of toks.slice(i + 1, end)) {
+				const last = parts.at(-1)
+				if (x.k === "sym") parts.push(x.v)
+				else if (last !== undefined && !isNum(last) && last.k === "str")
+					parts[parts.length - 1] = str(last.v + toksToString([x]))
+				else parts.push(str(toksToString([x])))
+			}
+			i = end + 1
+			out.push({ t: "num", v: op("textheight", ...parts) })
 			continue
 		}
 		i++
@@ -339,6 +355,8 @@ class Parser {
 			if (name === "sign") return op("?:", op("<", args[0], 0), -1, op("?:", op(">", args[0], 0), 1, 0))
 			if (name === "deg") return op("*", args[0], 180 / Math.PI)
 			if (name === "rad") return op("*", args[0], Math.PI / 180)
+			// its argument is the height already (see lex)
+			if (name === "height") return args[0]
 			const f = FUNCS[name]
 			if (!f) throw new TexError(`pgfmath: unknown function ${name}`)
 			return op(f, ...args)

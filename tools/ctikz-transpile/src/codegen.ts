@@ -1,4 +1,4 @@
-import { isNum, type Expr, type Stmt, type V } from "./ir.ts"
+import { isNum, OUTER, type Expr, type Stmt, type V } from "./ir.ts"
 import { INDEX } from "./pgf/shapes.ts"
 import { ANCHOR_ALIASES } from "../../../src/scripts/ctikz/runtime.ts"
 import { cseMulti, mergeTails, optimize, simplify } from "./opt.ts"
@@ -83,6 +83,7 @@ function js(v: V, prec = 0, asBool = false): string {
 	} else if (e.op === "inlist") s = `m.inList(String(${js(a[0])}), ${js(a[1])})`
 	else if (e.op === "char") s = `String(${js(a[0], 7)}).charAt(${js(a[1])})`
 	else if (e.op === "substr") s = `String(${js(a[0], 7)}).slice(${js(a[1])})`
+	else if (e.op === "textheight") s = `rt.textHeight(${a.map((x) => js(x)).join(", ")})`
 	else if (e.op === "num") s = `Number(${js(a[0])})`
 	else if (e.op === "brx" || e.op === "bry")
 		s = `m.borderRect(${a.map((x) => js(x)).join(", ")}).${e.op === "brx" ? "x" : "y"}`
@@ -268,6 +269,12 @@ export function generate(
 	const defaults: Record<string, unknown> = {}
 	for (const c of components) for (const [k, v] of Object.entries(c.params)) if (!(k in defaults)) defaults[k] = v
 	out.push(`export const DEFAULTS: P = ${JSON.stringify(defaults)}`, "")
+	const oriented = components.filter((c) => OUTER[0] in c.params).map((c) => c.name)
+	out.push(
+		"/** The shapes whose drawing depends on the node's rotation and mirroring (the parameters `outer a` … `outer d`) */",
+		`export const ORIENTED = new Set(${JSON.stringify(oriented)})`,
+		""
+	)
 	// the functions, collected so that shareFunctions can generate alike ones once
 	const fns: Fn[] = []
 	for (const c of components) {

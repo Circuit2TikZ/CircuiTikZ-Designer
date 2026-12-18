@@ -57,6 +57,11 @@ export type Op =
 	| "num"
 	// CircuiTikZ's pin list membership (pgf/lists.ts): inlist(list, n), 1 or 0
 	| "inlist"
+	// pgfmath's height("…"): the height of a typeset text, from the runtime's text table
+	| "textheight"
+
+/** The inputs with the linear part a, b, c, d of the node's transformation (its rotation and mirroring). */
+export const OUTER = ["outer a", "outer b", "outer c", "outer d"]
 
 export const isNum = (v: V): v is number => typeof v === "number"
 
@@ -93,9 +98,10 @@ export function evalOp(op: Op, a: number[]): number {
 		case "pow":
 			return Math.pow(x, y)
 		case "sin":
-			return Math.sin(x * DEG)
+			// exact at multiples of 90° (no 6e-17 terms in the generated code)
+			return x % 90 === 0 ? [0, 1, 0, -1][(((x / 90) % 4) + 4) % 4] : Math.sin(x * DEG)
 		case "cos":
-			return Math.cos(x * DEG)
+			return x % 90 === 0 ? [1, 0, -1, 0][(((x / 90) % 4) + 4) % 4] : Math.cos(x * DEG)
 		case "tan":
 			return Math.tan(x * DEG)
 		case "asin":
@@ -138,6 +144,7 @@ export function evalOp(op: Op, a: number[]): number {
 			return x
 		case "char":
 		case "substr":
+		case "textheight":
 			throw new Error(`internal: ${op} on numbers gives a string (see op)`)
 		case "inlist":
 			return +inList(String(x), y)
@@ -154,6 +161,7 @@ function asOp(v: V, o: Op): OpExpr | undefined {
 /** Build an operation; folds constants and drops neutral elements. */
 export function op(o: Op, ...a: V[]): V {
 	if (o === "char" || o === "substr" || o === "num") return textOp(o, a[0], a[1])
+	if (o === "textheight") return { k: "op", op: o, a }
 	if (o === "inlist")
 		return isConst(a[0]) && isNum(a[1]) ? +inList(String(constValue(a[0])), a[1]) : { k: "op", op: o, a }
 	if (a.every(isNum)) return evalOp(o, a as number[])

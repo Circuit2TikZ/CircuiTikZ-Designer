@@ -3,8 +3,8 @@ import { input } from "../src/ir.ts"
 import { load } from "../src/load.ts"
 import { freeParams } from "../src/transpile.ts"
 import { ch, cs, strToks, toksToString } from "../src/tex/tokens.ts"
-const { e } = load()
-freeParams(e, "all")
+const { e, pgf } = load()
+freeParams(e, pgf, "all")
 const [key, value] = process.argv.slice(2)
 const arg = [...strToks(key), ch("="), ...(value ? strToks(value) : [{ k: "sym" as const, v: input("@value") }])]
 // DEBUG=1: log every 200000th executed token (finds loops that never end)

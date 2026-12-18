@@ -2434,6 +2434,11 @@ function ifxCond(e: Engine, a: Tok, b: Tok): V {
 }
 
 function symbolicEq(e: Engine, x: Tok[], y: Tok[]): V | undefined {
+	// `x<option>` compared with `x` (the test for an empty option)
+	while (x.length > 1 && y.length && x[0].k === "ch" && sameTok(x[0], y[0])) {
+		x = x.slice(1)
+		y = y.slice(1)
+	}
 	if (x.length !== 1 || x[0].k !== "sym" || y.some((t) => t.k !== "ch")) return undefined
 	const text = toksToString(y)
 	const v = x[0].v

@@ -1661,8 +1661,6 @@
 		},
 
 		// 4.23 Flip Flops
-		// By default, CircuiTikZ keeps the pin labels upright. The app rotates and mirrors the whole symbol, so these
-		// always need "rotated numbers".
 		{
 			"displayName": "D-type latch",
 			"name": "latch",
@@ -1670,7 +1668,6 @@
 			"class": "flipflops",
 			"fillable": true,
 			"pins": ["pin 1", "pin 3", "pin 4", "pin 6"],
-			"requiredTikzOptions": ["rotated numbers"],
 			"options": [
 				{ "name": "dot on notQ", "displayName": "Dot on not Q" },
 				{ "name": "add async SR", "displayName": "Add async SR", "addPins": ["up", "down"] }
@@ -1683,7 +1680,6 @@
 			"class": "flipflops",
 			"fillable": true,
 			"pins": ["pin 1", "pin 3", "pin 4", "pin 6"],
-			"requiredTikzOptions": ["rotated numbers"],
 			"options": [
 				{ "name": "dot on notQ", "displayName": "Dot on not Q" },
 				{ "name": "add async SR", "displayName": "Add async SR", "addPins": ["up", "down"] }
@@ -1696,7 +1692,6 @@
 			"class": "flipflops",
 			"fillable": true,
 			"pins": ["pin 1", "pin 3", "pin 4", "pin 6"],
-			"requiredTikzOptions": ["rotated numbers"],
 			"options": [
 				{ "name": "dot on notQ", "displayName": "Dot on not Q" },
 				{ "name": "add async SR", "displayName": "Add async SR", "addPins": ["up", "down"] }
@@ -1709,7 +1704,6 @@
 			"class": "flipflops",
 			"fillable": true,
 			"pins": ["pin 1", "pin 3", "pin 4", "pin 6"],
-			"requiredTikzOptions": ["rotated numbers"],
 			"options": [
 				{ "name": "dot on notQ", "displayName": "Dot on not Q" },
 				{ "name": "add async SR", "displayName": "Add async SR", "addPins": ["up", "down"] }
@@ -1722,7 +1716,6 @@
 			"class": "flipflops",
 			"fillable": true,
 			"pins": ["pin 1", "pin 2", "pin 3", "pin 4", "pin 6"],
-			"requiredTikzOptions": ["rotated numbers"],
 			"options": [
 				{ "name": "dot on notQ", "displayName": "Dot on not Q" },
 				{ "name": "add async SR", "displayName": "Add async SR", "addPins": ["up", "down"] }

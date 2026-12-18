@@ -134,6 +134,54 @@ export class Pgf {
 		}
 	}
 
+	/**
+	 * The linear part [a, b, c, d] of the transformation that the node is drawn in, e.g. its rotation. Paths are
+	 * emitted in the node's own coordinates; only code that asks for the transformation sees it, such as
+	 * instruments with upright text. Inputs of the generated code, or the identity.
+	 */
+	outer: [V, V, V, V] = [1, 0, 0, 1]
+
+	/** Makes the linear part the identity, together with the outer transformation. */
+	private resetNontranslations(): void {
+		const m = this.cm()
+		const [a, b, c, d] = this.outer
+		const det = op("-", op("*", a, d), op("*", b, c))
+		const div = (x: V) => op("/", x, det)
+		this.setCm({ ...m, a: div(d), b: div(op("neg", b)), c: div(op("neg", c)), d: div(a) })
+	}
+
+	private rotate(angle: V): void {
+		const c = op("cos", angle)
+		const s = op("sin", angle)
+		this.concat(c, s, op("neg", s), c, 0, 0)
+	}
+
+	/**
+	 * Emits a text at the origin of the current transformation. Its LaTeX code is expanded as far as CircuiTikZ's
+	 * macros go; what is left is typeset later (see textTable.ts). Option values in it become arguments of their own,
+	 * which the runtime joins.
+	 */
+	text(toks: Tok[], h: string, v: string): void {
+		const e = this.e
+		const parts: (string | V)[] = []
+		let cur = ""
+		let prev: Tok | undefined
+		for (const t of e.expandFully(toks)) {
+			if (t.k === "sym") {
+				if (cur) parts.push(cur)
+				cur = ""
+				parts.push(t.v)
+			} else if (isSpace(t) && (!prev || prev.k === "cs" || prev.k === "sym" || isSpace(prev))) {
+				// TeX would skip this space when it reads the code again
+				cur += "\\space "
+			} else cur += toksToString([t])
+			prev = t
+		}
+		if (cur) parts.push(cur)
+		const m = this.cm()
+		e.emit({ k: "call", fn: "text", args: [h, v, m.a, m.b, m.c, m.d, m.tx, m.ty, ...parts] })
+	}
+
 	private isIdentity(): boolean {
 		const m = this.cm()
 		// \ifpgf@pt@identity: only the linear part counts, translations are allowed
@@ -521,12 +569,7 @@ export class Pgf {
 		})
 		N("pgftransformxscale", () => this.concat(this.math(arg()), 0, 0, 1, 0, 0))
 		N("pgftransformyscale", () => this.concat(1, 0, 0, this.math(arg()), 0, 0))
-		N("pgftransformrotate", () => {
-			const a = this.math(arg())
-			const c = op("cos", a)
-			const s = op("sin", a)
-			this.concat(c, s, op("neg", s), c, 0, 0)
-		})
+		N("pgftransformrotate", () => this.rotate(this.math(arg())))
 		N("pgftransformcm", () => {
 			const a = this.math(arg())
 			const b = this.math(arg())
@@ -535,18 +578,48 @@ export class Pgf {
 			const p = point()
 			this.concat(a, b, c, d, p.x, p.y)
 		})
+		// the complete transformation, with the one that the node is drawn in (its rotation)
 		N("pgfgettransformentries", () => {
-			const m = this.cm()
+			const l = this.cm()
+			const [a, b, c, d] = this.outer
+			const dot = (p: V, q: V, r: V, s: V) => op("+", op("*", p, q), op("*", r, s))
+			const m = {
+				a: dot(a, l.a, c, l.b),
+				b: dot(b, l.a, d, l.b),
+				c: dot(a, l.c, c, l.d),
+				d: dot(b, l.c, d, l.d),
+				tx: dot(a, l.tx, c, l.ty),
+				ty: dot(b, l.tx, d, l.ty),
+			}
 			const vals = [m.a, m.b, m.c, m.d]
 			for (const v of vals) e.setMeaningTok(arg()[0] as never, { t: "macro", params: [], body: valueToks(v, "") })
 			for (const v of [m.tx, m.ty])
 				e.setMeaningTok(arg()[0] as never, { t: "macro", params: [], body: valueToks(v, "pt") })
 		})
-		// text is not part of the drawing; the generated code reports it to the runtime
+		// the options in their order, as they change the transformation (/pgf/text in pgfcorescopes)
 		N("pgftext", () => {
-			const opt = e.readOptArg()
-			const text = toksToString(arg())
-			e.emit({ k: "call", fn: "text", args: [text, opt ? toksToString(opt) : ""] })
+			const opt = e.readOptArg() ?? []
+			const text = arg()
+			e.beginGroup("native")
+			let h = "center",
+				v = "center"
+			for (const item of splitTop(opt, ",")) {
+				const t = trim(item)
+				const eq = t.findIndex((x) => x.k === "ch" && x.c === "=")
+				const key = toksToString(eq < 0 ? t : t.slice(0, eq)).trim()
+				const value = eq < 0 ? [] : trim(t.slice(eq + 1))
+				if (key === "left" || key === "right") h = key
+				else if (key === "top" || key === "bottom" || key === "base") v = key
+				else if (key === "at") {
+					const p = this.evalPoint(value[0]?.k === "ch" && value[0].c === "{" ? value.slice(1, -1) : value)
+					this.concat(1, 0, 0, 1, p.x, p.y)
+				} else if (key === "x") this.concat(1, 0, 0, 1, this.math(value), 0)
+				else if (key === "y") this.concat(1, 0, 0, 1, 0, this.math(value))
+				else if (key === "rotate") this.rotate(this.math(value))
+				else if (key && key !== "center") throw new TexError(`\\pgftext option ${key} at ${e.where()}`)
+			}
+			this.text(text, h, v)
+			e.endGroup("native")
 		})
 		// \pgftransformlineattime{t}{a}{b}: move to the point at time t, optionally along the line
 		N("pgftransformlineattime", () => {
@@ -565,10 +638,7 @@ export class Pgf {
 				const m = e.meaning(name)
 				return m?.t === "prim" && m.name === "iftrue"
 			}
-			if (flag("ifpgfresetnontranslationattime")) {
-				const m = this.cm()
-				this.setCm({ ...m, a: 1, b: 0, c: 0, d: 1 })
-			}
+			if (flag("ifpgfresetnontranslationattime")) this.resetNontranslations()
 			if (flag("ifpgfslopedattime")) {
 				let dx = op("-", b.x, a.x),
 					dy = op("-", b.y, a.y)
@@ -582,10 +652,7 @@ export class Pgf {
 				this.concat(c, s, op("neg", s), c, 0, 0)
 			}
 		})
-		N("pgftransformresetnontranslations", () => {
-			const m = this.cm()
-			this.setCm({ ...m, a: 1, b: 0, c: 0, d: 1 })
-		})
+		N("pgftransformresetnontranslations", () => this.resetNontranslations())
 		N("pgftransformationadjustments", () => {
 			// length of the transformed unit vectors; the outer transformation (placement of the
 			// component in CTD) is a runtime input

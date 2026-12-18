@@ -158,7 +158,12 @@ export class Shapes {
 				name = ""
 			}
 			const usage = e.readArg()
-			if (toksToString(text).trim()) e.emit({ k: "call", fn: "text", args: [toksToString(text), "node"] })
+			if (toksToString(text).trim()) {
+				if (!BUILTIN.has(shapeName) || anchor !== "center")
+					throw new TexError(`text in a node of shape ${shapeName}, anchor ${anchor} at ${e.where()}`)
+				// centered, as the node's margins are the same on both sides
+				this.pgf.text(text, "center", "center")
+			}
 			// PGF's own shapes are only used without a path (text only, centered): nothing to draw
 			if (BUILTIN.has(shapeName) && !toksToString(usage).trim() && !name && anchor === "center") return
 			this.drawNode(this.get(shapeName), anchor, usage, name)

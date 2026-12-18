@@ -2,9 +2,12 @@ import { execFileSync } from "node:child_process"
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { Runtime, type Op } from "../../../src/scripts/ctikz/runtime.ts"
+import { Runtime, type Op, type TextMetrics, type TextOp } from "../../../src/scripts/ctikz/runtime.ts"
+import { textMatrix } from "../../../src/scripts/ctikz/texts.ts"
 import { toRgb } from "../../../src/scripts/ctikz/color.ts"
 import { CTIKZ_DIR } from "./load.ts"
+import { OUTER } from "./ir.ts"
+import { typeset } from "./typeset.ts"
 
 // The oracle: draws the same shapes with real LaTeX, with PGF's system layer redefined to write
 // every path operation to a trace file, and compares the trace with the generated code.
@@ -79,6 +82,10 @@ const PREAMBLE = String.raw`\documentclass{article}
   % TikZ sets the color inside the node's (empty) text box: a scope, as it ends with the box
   \def\pgfsys@begin@text{\ctz@w{q}}%
   \def\pgfsys@end@text{\ctz@w{Q}}%
+  % a text: the transformation of its box's baseline start, and its size (its glyphs are not traced)
+  \def\pgfqboxsynced#1{%
+    \ctz@w{text \pgf@pt@aa\space\pgf@pt@ab\space\pgf@pt@ba\space\pgf@pt@bb\space
+      \the\pgf@pt@x\space\the\pgf@pt@y\space\the\wd#1\space\the\ht#1\space\the\dp#1}}%
   % \color (powershape): pdfTeX's color operators, e.g. "1 0 0 rg 1 0 0 RG"
   \let\ctz@set@color\set@color
   \def\set@color{\ctz@w{pdfcolor \current@color}\ctz@set@color}%
@@ -101,7 +108,7 @@ function caseTex(c: Case, i: number): string {
 	const switches: string[] = []
 	const flags: string[] = []
 	for (const [k, v] of Object.entries(c.params)) {
-		if (k === "lineWidth" || k === "bipoles/length") continue
+		if (k === "lineWidth" || k === "bipoles/length" || OUTER.includes(k)) continue
 		const fk = c.flagKeys?.[k]
 		if (fk) {
 			// the flag itself where known: the keys may switch other flags too (component text/down)
@@ -118,7 +125,8 @@ function caseTex(c: Case, i: number): string {
 		"\\begingroup",
 		`\\pgfkeys{/tikz/circuitikz/.cd, ${keys.join(", ")}}`,
 		...(flags.length ? [`\\makeatletter${flags.join("")}\\makeatother`] : []),
-		`\\begin{tikzpicture}[line width=${fmt(c.params.lineWidth ?? 0.4)}pt]`,
+		// as in the app's export
+		`\\begin{tikzpicture}[transform shape, line width=${fmt(c.params.lineWidth ?? 0.4)}pt]`,
 		`\\node[shape=${c.shape}${c.options ? `, ${c.options}` : ""}] (n) at (0,0) {};`,
 		...(c.anchors ?? []).map(
 			(a) =>
@@ -270,6 +278,23 @@ function parseTrace(text: string, n: number): Trace[] {
 				clip = true
 				clipEvenodd = a[0] === "eo"
 				break
+			// without empty boxes, like the node's own text
+			case "text": {
+				const [w, h, d] = a.slice(6).map(pt)
+				if (w || h || d)
+					cur.push({
+						op: "text",
+						text: "",
+						h: "left",
+						v: "base",
+						m: a.slice(0, 6).map(pt),
+						fill: gs.fill,
+						fillOpacity: gs.fillOpacity,
+						clip: [...gs.clip],
+						size: { w, h, d },
+					} as TracedText)
+				break
+			}
 			case "use": {
 				const modes = a[0].split(",").filter((m) => m !== "discard")
 				const evenodd = clip ? clipEvenodd : a[1] === "eo"
@@ -338,6 +363,10 @@ export function compare(a: Op[], b: Op[], tol = 0.01): string | undefined {
 			for (let j = 0; j < x.p.length; j++)
 				if (Math.abs(x.p[j] - y.p[j]) > tol) return `op ${i} (${x.op}) coord ${j}: ${x.p[j]} vs ${y.p[j]}`
 		}
+		if (x.op === "text" && y.op === "text") {
+			const diff = compareText(x as TracedText, y, tol)
+			if (diff) return `op ${i}: ${diff}`
+		}
 		if (x.op === "use" && y.op === "use") {
 			if (x.mode !== y.mode) return `op ${i}: mode ${x.mode} vs ${y.mode}`
 			if (Math.abs(x.lw - y.lw) > tol) return `op ${i}: line width ${x.lw} vs ${y.lw}`
@@ -347,6 +376,30 @@ export function compare(a: Op[], b: Op[], tol = 0.01): string | undefined {
 			if (style) return `op ${i}: ${style}`
 		}
 	}
+	return undefined
+}
+
+/** A text in LaTeX's trace: the size of its box instead of its code */
+type TracedText = TextOp & { size: TextMetrics }
+
+/** Position (the corners of the box, with the generated text's alignment), color and clips of a text */
+function compareText(a: TracedText, b: TextOp, tol: number): string | undefined {
+	const p = textMatrix({ ...b }, a.size)
+	const q = textMatrix(a, a.size)
+	const { w, h, d } = a.size
+	const at = (m: number[], x: number, y: number) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]
+	for (const [x, y] of [
+		[0, d],
+		[w, d],
+		[0, -h],
+	]) {
+		const [u, v] = [at(q, x, y), at(p, x, y)]
+		if (Math.hypot(u[0] - v[0], u[1] - v[1]) > tol) return `text at ${u} vs ${v} (${b.text})`
+	}
+	const x = a.fill.split(",").map(Number)
+	const y = toRgb(b.fill, [0, 0, 0])
+	if (x.some((v, i) => Math.abs(v - y[i]) > 0.001)) return `text color ${x} vs ${y} (${b.fill})`
+	if (a.clip.join() !== b.clip.join()) return `text clips ${a.clip} vs ${b.clip}`
 	return undefined
 }
 
@@ -383,14 +436,43 @@ function compareStyle(a: Use, b: Use, tol: number): string | undefined {
 	return undefined
 }
 
+/** From the node's coordinates to the canvas, as LaTeX traces them */
+function turn(o: Op, outer: number[]): void {
+	const points = "p" in o ? o.p : undefined
+	if (points)
+		for (let i = 0; i < points.length; i += 2)
+			[points[i], points[i + 1]] = turnPoint(outer, points[i], points[i + 1])
+	if (o.op === "text") {
+		const [a, b, c, d, x, y] = o.m
+		o.m = [...turnPoint(outer, a, b), ...turnPoint(outer, c, d), ...turnPoint(outer, x, y)]
+	}
+}
+export function turnPoint([a, b, c, d]: number[], x: number, y: number): [number, number] {
+	return [a * x + c * y, b * x + d * y]
+}
+
+/** Sizes of the texts that a drawing depends on, typeset when they are needed */
+const sizes = new Map<string, TextMetrics>()
+function textSize(text: string): TextMetrics {
+	let size = sizes.get(text)
+	if (!size) sizes.set(text, (size = typeset([text])[text]))
+	return size
+}
+
 export function runGenerated(
 	draw: (rt: Runtime, p: Record<string, Value>) => void,
 	params: Record<string, Value>
 ): Op[] {
 	const rt = new Runtime(typeof params.lineWidth === "number" ? params.lineWidth : 0.4)
+	rt.keepBlankTexts = true
+	rt.metrics = (text) => textSize(text)
+	const outer = OUTER.map((k) => params[k] as number)
+	const turned = outer[0] !== undefined && outer.join() !== "1,0,0,1"
+	rt.transformed = turned
 	draw(rt, params)
+	if (turned) for (const o of rt.ops) turn(o, outer)
 	// `color=<color>` (CircuiTikZ's key) also sets the color that `.` stands for in fills
 	if (typeof params.color === "string" && params.color !== "black")
-		for (const o of rt.ops) if (o.op === "use" && o.fill === ".") o.fill = params.color
+		for (const o of rt.ops) if ((o.op === "use" || o.op === "text") && o.fill === ".") o.fill = params.color
 	return rt.ops
 }

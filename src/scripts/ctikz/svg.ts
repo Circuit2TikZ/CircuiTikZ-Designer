@@ -1,7 +1,7 @@
 // SVG output of the runtime (hand-written): turns drawing operations (pt, y up) into path elements
 // (CSS px, y down, the node's origin at 0,0).
 import { toRgb } from "./color.ts"
-import type { Op, Point } from "./runtime.ts"
+import type { PathOp, Point } from "./runtime.ts"
 
 /** CSS px per TeX pt */
 export const PX = 96 / 72.27
@@ -62,7 +62,7 @@ function curveExtent(a: number, b: number, c: number, d: number): number[] {
 }
 
 /** The current point and the points of an operation in px with y down; a line without a current point is a move. */
-function walk(ops: Op[], visit: (o: Op, i: number, cmd: string, p: number[], cur: Point) => void): void {
+function walk(ops: PathOp[], visit: (o: PathOp, i: number, cmd: string, p: number[], cur: Point) => void): void {
 	let cur: Point = { x: 0, y: 0 }
 	let start = cur
 	let open = false
@@ -86,7 +86,7 @@ function walk(ops: Op[], visit: (o: Op, i: number, cmd: string, p: number[], cur
 const emptyBounds = (): Bounds => ({ x1: Infinity, y1: Infinity, x2: -Infinity, y2: -Infinity })
 
 /** The box of the visible path geometry in px, without the line widths (like getBBox), and the widest line. */
-export function measure(ops: Op[]): { bounds: Bounds; maxStroke: number } {
+export function measure(ops: PathOp[]): { bounds: Bounds; maxStroke: number } {
 	const all = emptyBounds()
 	let path = emptyBounds()
 	// the area which each clip leaves visible
@@ -124,7 +124,7 @@ export function measure(ops: Op[]): { bounds: Bounds; maxStroke: number } {
  * @param origin where the node's origin goes, in px
  * @param idPrefix the clip paths get the ids `<idPrefix>0`, `<idPrefix>1`, …: it must be unique in the document
  */
-export function toSvg(ops: Op[], palette: Palette, origin: Point, idPrefix: string): SvgElement[] {
+export function toSvg(ops: PathOp[], palette: Palette, origin: Point, idPrefix: string): SvgElement[] {
 	const elements: SvgElement[] = []
 	const clipIds = new Map<number, string>()
 	let d = ""

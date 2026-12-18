@@ -27,12 +27,31 @@ export interface Style {
 	clip: number[]
 }
 
-/** One drawing operation, in the same form as the LaTeX oracle traces. */
-export type Op =
+/** An operation of a path: its construction, or its use */
+export type PathOp =
 	| { op: "M" | "L"; p: number[] }
 	| { op: "C"; p: number[] }
 	| { op: "Z" }
 	| ({ op: "use"; mode: string; lw: number; cap: string; join: string } & Style)
+
+/** One drawing operation, in the same form as the LaTeX oracle traces. */
+export type Op = PathOp | TextOp
+
+/**
+ * A text (\pgftext). Its box is placed at the origin of the transformation `m` (a, b, c, d, tx, ty), shifted by
+ * the alignment, which needs the size of the typeset text. See texts.ts.
+ */
+export interface TextOp {
+	op: "text"
+	/** LaTeX code with font commands, e.g. `\tiny $+$` */
+	text: string
+	h: "left" | "center" | "right"
+	v: "top" | "center" | "bottom" | "base"
+	m: number[]
+	fill: string
+	fillOpacity: number
+	clip: number[]
+}
 
 interface GState extends Style {
 	lw: number
@@ -49,7 +68,36 @@ interface GState extends Style {
 }
 
 /** A path element while the path is built: an Op, or a rounded-corner mark before L, C or Z. */
-type PathOp = Op | { op: "R"; p: number[] }
+type BuildOp = PathOp | { op: "R"; p: number[] }
+
+/** The size of a typeset text in pt. */
+export interface TextMetrics {
+	w: number
+	h: number
+	d: number
+}
+
+/** Joins LaTeX code; a space keeps a command at the end of a part (`\\tiny`) apart from the next letter. */
+function joinText(parts: (string | number)[]): string {
+	let out = ""
+	for (const part of parts) {
+		const s = String(part)
+		out += /\\[a-zA-Z@]+$/.test(out) && /^[a-zA-Z@]/.test(s) ? " " + s : s
+	}
+	return out
+}
+
+/** The text; "" if only font commands, spaces or struts are left (if `keepBlank`: only font commands). */
+function normalizeText(text: string, keepBlank: boolean): string {
+	let visible = text
+		.replace(/\\fontsize\s*\{[^}]*\}\{[^}]*\}/g, "")
+		.replace(/\\(tiny|small|selectfont|boldmath)(?![a-zA-Z@])/g, "")
+	if (!keepBlank)
+		visible = visible
+			.replace(/\\vrule width 0pt height \S+ depth \S+?\\relax/g, "")
+			.replace(/\\(space|relax)(?![a-zA-Z@])/g, "")
+	return /^[\s{}]*$/.test(visible) ? "" : text
+}
 
 const rad = Math.PI / 180
 
@@ -149,8 +197,8 @@ export function borderRect(dx: number, dy: number, xb: number, yb: number): Poin
  * the two cut points are joined by a curve. Ported on PGF's token model, where a curve is three
  * tokens and a closepath carries the start point of its subpath.
  */
-function processRound(path: PathOp[]): Op[] {
-	if (!path.some((o) => o.op === "R")) return path as Op[]
+function processRound(path: BuildOp[]): PathOp[] {
+	if (!path.some((o) => o.op === "R")) return path as PathOp[]
 	type K = "M" | "L" | "CA" | "CB" | "CT" | "Z" | "R"
 	interface T {
 		k: K
@@ -260,7 +308,7 @@ function processRound(path: PathOp[]): Op[] {
 		i++
 	}
 	flush()
-	const ops: Op[] = []
+	const ops: PathOp[] = []
 	for (let j = 0; j < out.length; j++) {
 		const t = out[j]
 		if (t.k === "CA") {
@@ -437,7 +485,7 @@ const sinExact = (d: number): number => cosExact(d - 90)
 
 export class Runtime {
 	ops: Op[] = []
-	private path: PathOp[] = []
+	private path: BuildOp[] = []
 	private cur: Point = { x: 0, y: 0 }
 	private start: Point = { x: 0, y: 0 }
 	private gs: GState
@@ -493,6 +541,16 @@ export class Runtime {
 		this.cur = this.start
 	}
 	rect(x: number, y: number, w: number, h: number): void {
+		if (this.transformed) {
+			// \pgf@specialrect
+			this.moveto(x + w, y + h)
+			this.lineto(x, y + h)
+			this.lineto(x, y)
+			this.lineto(x + w, y)
+			this.closepath()
+			this.moveto(x, y)
+			return
+		}
 		this.moveto(x, y)
 		this.lineto(x + w, y)
 		this.lineto(x + w, y + h)
@@ -790,10 +848,36 @@ export class Runtime {
 		this.gs = s
 	}
 
-	/** text drawn by the shape (\pgftext or a sub-node); not rendered by the spike */
-	texts: string[] = []
-	text(t: string, _opts: string): void {
-		this.texts.push(t)
+	/** Only for the comparison with LaTeX: keep texts with nothing but spaces. */
+	keepBlankTexts = false
+	/** Only for the comparison with LaTeX: the node is rotated, PGF then draws rectangles in another order. */
+	transformed = false
+
+	/** The sizes of typeset texts, for drawings that depend on them (set by the caller). */
+	metrics: (text: string) => TextMetrics | undefined = () => undefined
+
+	/** pgfmath's height("…"), in the document's font */
+	textHeight(...parts: (string | number)[]): number {
+		const size = this.metrics(joinText(parts))
+		if (!size) throw new Error(`no size of the text ${joinText(parts)}`)
+		return size.h
+	}
+
+	/** \pgftext; the parts are LaTeX code and option values. An empty text draws nothing. */
+	text(
+		h: TextOp["h"],
+		v: TextOp["v"],
+		a: number,
+		b: number,
+		c: number,
+		d: number,
+		tx: number,
+		ty: number,
+		...parts: (string | number)[]
+	): void {
+		const { fill, fillOpacity, clip } = this.gs
+		const text = normalizeText(joinText(parts), this.keepBlankTexts)
+		if (text) this.ops.push({ op: "text", text, h, v, m: [a, b, c, d, tx, ty], fill, fillOpacity, clip: [...clip] })
 	}
 
 	// ------------------------------------------------------------------ anchors

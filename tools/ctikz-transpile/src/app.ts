@@ -4,22 +4,28 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { gzipSync } from "node:zlib"
 import { join } from "node:path"
-import type { OptionHandler } from "../../../src/scripts/ctikz/optstore.ts"
+import type { OptionHandler, OptionTable } from "../../../src/scripts/ctikz/optstore.ts"
 import { generate, header, type ComponentCode } from "./codegen.ts"
 import { ctikzVersion, load } from "./load.ts"
 import { analyzeOptions } from "./options.ts"
 import { transpile } from "./transpile.ts"
+import { typeset } from "./typeset.ts"
+import type { TypesetText } from "../../../src/scripts/ctikz/texts.ts"
 
 const root = join(import.meta.dirname, "../../..")
 const RUNTIME = "../../scripts/ctikz"
 
 const jsonc = readFileSync(join(root, "tools/symbol-convert/nodes.jsonc"), "utf8")
+interface Option {
+	name: string
+	enumOptions?: Option[]
+}
 const { nodes } = JSON.parse(
 	// comments (the file has no "//" inside strings) and trailing commas
 	jsonc.replace(/\/\/.*$/gm, "").replace(/,(\s*[}\]])/g, "$1")
-) as { nodes: { name: string }[] }
+) as { nodes: { name: string; requiredTikzOptions?: string[]; options?: Option[] }[] }
 
-const { params, handlers } = analyzeOptions()
+const { params, handlers }: OptionTable = analyzeOptions()
 const { shapes } = load()
 const names = new Set<string>()
 for (const { name } of nodes) {
@@ -42,6 +48,18 @@ for (const shape of names)
 		console.log(`${shape}: ${(err as Error).message.slice(0, 100)}`)
 	}
 
+// Options that declare a shape again, with other code: each gets its own generated shape
+const REDECLARED = [
+	{ shape: "european xnor port", key: "european xnor style", value: "default", as: "european xnor port" },
+	{ shape: "european xnor port", key: "european xnor style", value: "direct", as: "european xnor port direct" },
+]
+for (const { shape, key, value, as } of REDECLARED) {
+	handlers[`/tikz/circuitikz/${key}/${value}`] = { shapes: { [shape]: as } }
+	if (as === shape) continue
+	const [c] = transpile([{ shape, keys: "all", setup: `${key}=${value}` }]).components
+	components.push({ ...c, name: as, source: `\\ctikzset{${key}=${value}}` })
+}
+
 // only the options of these shapes
 const used = new Set(components.flatMap((c) => Object.keys(c.params)))
 const pick = (all: Record<string, OptionHandler>): Record<string, OptionHandler> =>
@@ -50,7 +68,7 @@ const pick = (all: Record<string, OptionHandler>): Record<string, OptionHandler>
 			const set = h.set && Object.fromEntries(Object.entries(h.set).filter(([k]) => used.has(k)))
 			const restyle = h.restyle && pick(h.restyle)
 			// what a handler changes beyond the parameters stays (the app then uses symbols.svg)
-			const keep = h.tikz || h.other || h.choice || (h.flag && used.has(h.flag))
+			const keep = h.tikz || h.other || h.shapes || h.choice || (h.flag && used.has(h.flag))
 			const some = (x?: object) => x && Object.keys(x).length > 0
 			return keep || some(set) || some(restyle) ?
 					[[key, { ...h, ...(set ? { set } : {}), ...(restyle ? { restyle } : {}) }]]
@@ -86,3 +104,35 @@ write(
 		"",
 	].join("\n")
 )
+
+// The texts in the symbols, typeset with LaTeX. The generated code, with each option on its own, tells which there are.
+const writeTexts = (table: Record<string, TypesetText>) =>
+	write(
+		"texts.ts",
+		[
+			...header(version),
+			`import type { TypesetText } from "${RUNTIME}/texts.ts"`,
+			"",
+			"/** The texts in the symbols by their LaTeX code: the box in pt and the outlines, typeset with Computer Modern */",
+			"export const TEXTS: Record<string, TypesetText> = {",
+			...Object.entries(table).map(([k, v]) => `\t${JSON.stringify(k)}: ${JSON.stringify(v)},`),
+			"}",
+			"",
+		].join("\n")
+	)
+// nodeDrawing.ts imports the table
+writeTexts({})
+const { textsOfNode } = await import("../../../src/scripts/ctikz/nodeDrawing.ts")
+const texts = new Set<string>()
+for (const node of nodes) {
+	const required = node.requiredTikzOptions ?? []
+	const options = (node.options ?? []).flatMap((o) => (o.enumOptions ?? [o]).map((x) => x.name))
+	for (const list of [[], ...options.map((o) => [o])])
+		try {
+			for (const text of textsOfNode(node.name, [...required, ...list])) texts.add(text)
+		} catch (err) {
+			console.log(`${node.name} [${list}]: ${(err as Error).message.slice(0, 100)}`)
+		}
+}
+writeTexts(typeset([...texts].sort()))
+console.log(`${texts.size} texts`)

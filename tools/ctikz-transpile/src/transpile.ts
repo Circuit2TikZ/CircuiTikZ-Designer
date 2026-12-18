@@ -1,10 +1,11 @@
 import { writeFileSync, mkdirSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { input, op, type Stmt } from "./ir.ts"
+import { input, op, OUTER, type Stmt } from "./ir.ts"
 import { ctikzVersion, load } from "./load.ts"
 import { UNIT_PT } from "../../../src/scripts/ctikz/optstore.ts"
 import { ANGLE, generate, schema, type ComponentCode } from "./codegen.ts"
+import type { Pgf } from "./pgf/pgf.ts"
 import { TexError, type Engine } from "./tex/engine.ts"
 import { strToks, toksToString, type Tok } from "./tex/tokens.ts"
 
@@ -23,6 +24,9 @@ export interface ComponentSpec {
 /** Lengths that are not keys: the bipole length and the TikZ line width (in pt). */
 const RLEN = "bipoles/length"
 const LINE_WIDTH = "lineWidth"
+/** Options with LaTeX code that is typeset */
+export const TEXT_KEYS =
+	/(^amplifiers\/(plus|minus)|\/inner (plus|minus)|\/(border |inner |outer )?(label )?font(2|ud)?|^european ports font|\/text( in| out)?|\/flipflop\/t[1-6ud])$/
 
 export const SPIKE: ComponentSpec[] = [
 	{
@@ -225,7 +229,7 @@ export interface FreeParams {
  * Make options symbolic inputs in the engine's current state: the given numeric keys, or with
  * "all" every number, length, string and flag option. Returns their defaults.
  */
-export function freeParams(e: Engine, keys: ComponentSpec["keys"], fixed = new Set<string>()): FreeParams {
+export function freeParams(e: Engine, pgf: Pgf, keys: ComponentSpec["keys"], fixed = new Set<string>()): FreeParams {
 	const reg = (name: string) => {
 		const m = e.meaning(name)
 		if (!m || m.t !== "reg") throw new TexError(`no register \\${name}`)
@@ -238,6 +242,11 @@ export function freeParams(e: Engine, keys: ComponentSpec["keys"], fixed = new S
 	const flagKeys: Record<string, FlagKeys> = {}
 	if (keys === "all") {
 		freeFlags(e, params, flagKeys, fixed)
+		// the linear part of the transformation that the node is drawn in (see Pgf.outer)
+		if (!fixed.has(OUTER[0])) {
+			OUTER.forEach((k, i) => (params[k] = i === 0 || i === 3 ? 1 : 0))
+			pgf.outer = OUTER.map((k) => input(k)) as typeof pgf.outer
+		} else pgf.outer = [1, 0, 0, 1]
 		// the color that `color=<color>` stores (the key has no initial value)
 		if (!e.isDefined("pgfk@/tikz/circuitikz/color"))
 			e.defMacro("pgfk@/tikz/circuitikz/color", strToks("black"), true)
@@ -261,7 +270,14 @@ export function freeParams(e: Engine, keys: ComponentSpec["keys"], fixed = new S
 				e.defMacro(name, [{ k: "sym", v: input(key) }, ...strToks("pt")], true)
 				continue
 			}
-			// other plain text values are string (choice) options; text to typeset ($+$) stays fixed
+			// LaTeX code to typeset, and the font commands before it
+			if (TEXT_KEYS.test(key)) {
+				// expanded: the parameter holds `\\tiny`, not CircuiTikZ's macro for it
+				params[key] = toksToString(e.expandFully(m.body))
+				e.defMacro(name, [{ k: "sym", v: input(key) }], true)
+				continue
+			}
+			// other plain text values are string (choice) options
 			if (text && !text.includes("$") && m.body.every((t) => t.k === "ch")) {
 				params[key] = text
 				e.defMacro(name, [{ k: "sym", v: input(key) }], true)
@@ -287,7 +303,7 @@ export function freeParams(e: Engine, keys: ComponentSpec["keys"], fixed = new S
 }
 
 export function transpile(specs: ComponentSpec[]): { code: string; components: ComponentCode[]; stats: string[] } {
-	const { e, shapes } = load()
+	const { e, pgf, shapes } = load()
 	if (process.env.JOINS) e.joinAborts = new Map()
 	const stats: string[] = []
 	const base = e.snapshot()
@@ -347,7 +363,7 @@ export function transpile(specs: ComponentSpec[]): { code: string; components: C
 	function one(spec: ComponentSpec, fixed: Set<string>, why: Map<string, string>, t0: number): ComponentCode {
 		// the anchors a node defines when it is created (chip pins, gate inputs), at the defaults
 		const nodeAnchors = shapes.anchorFamilies(shapes.get(spec.shape))
-		const { params, lengthKeys, flagKeys } = freeParams(e, spec.keys, fixed)
+		const { params, lengthKeys, flagKeys } = freeParams(e, pgf, spec.keys, fixed)
 		if (spec.setup)
 			e.execToks([
 				{ k: "cs", name: "ctikzset" },
@@ -427,6 +443,7 @@ export function transpile(specs: ComponentSpec[]): { code: string; components: C
 			...families.map((f) => f.stmts),
 			...(border ? [border] : []),
 		])
+		if (OUTER.some((k) => used.has(k))) for (const k of OUTER) used.add(k)
 		for (const k of Object.keys(params)) if (!used.has(k)) delete params[k]
 		const c: ComponentCode = {
 			name: spec.shape,

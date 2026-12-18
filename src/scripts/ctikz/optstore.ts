@@ -20,6 +20,8 @@ export interface OptionHandler {
 	length?: true
 	choice?: true
 	flag?: string
+	/** shapes that the option declares again (by name) and the generated shapes to draw instead */
+	shapes?: Record<string, string>
 	tikz?: string[]
 	other?: string[]
 }
@@ -122,6 +124,8 @@ export interface ApplyResult {
 	unknown: string[]
 	/** keys that act on TikZ state or on fixed macros, which the generated shapes don't model */
 	ignored: string[]
+	/** shapes that were declared again, see OptionHandler.shapes */
+	shapes: Record<string, string>
 }
 
 /**
@@ -134,7 +138,7 @@ export function applyOptions(
 	table: OptionTable,
 	path = "/tikz"
 ): ApplyResult {
-	const res: ApplyResult = { unknown: [], ignored: [] }
+	const res: ApplyResult = { unknown: [], ignored: [], shapes: {} }
 	// handlers redefined by keys earlier in the list (restyle)
 	const over = new Map<string, OptionHandler>()
 	const convert = (param: string, v: string | boolean): unknown => {
@@ -172,7 +176,8 @@ export function applyOptions(
 				p[param] =
 					typeof t === "object" ?
 						evalExpr(t.expr, v, before)
-					:	convert(param, typeof t === "boolean" ? t : t.replaceAll("#1", v))
+					:	convert(param, typeof t === "boolean" ? t : t.replaceAll("#1", () => v))
+			Object.assign(res.shapes, h.shapes)
 			for (const [k, r] of Object.entries(h.restyle ?? {})) over.set(k, r)
 			// a redefined key (pgfk@<key>/.@cmd) that `restyle` models is not ignored
 			const other = (h.other ?? []).filter((m) => !(m.replace(/^pgfk@(.*)\/\.@cmd$/, "$1") in (h.restyle ?? {})))

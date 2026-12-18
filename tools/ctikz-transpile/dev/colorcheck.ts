@@ -32,8 +32,8 @@ cases.forEach((c, i) => {
 	if (!diff) {
 		const ops = runGenerated(gen[`${c.id}_draw`], p)
 		for (const o of ops)
-			if (o.op === "use") {
-				if (c.kind !== "fill" && o.stroke === ".") o.stroke = "blue"
+			if (o.op === "use" || o.op === "text") {
+				if (c.kind !== "fill" && o.op === "use" && o.stroke === ".") o.stroke = "blue"
 				if (c.kind !== "fill" && o.fill === ".") o.fill = "blue"
 				if (c.kind !== "draw" && o.fill === "initial") o.fill = "red"
 			}

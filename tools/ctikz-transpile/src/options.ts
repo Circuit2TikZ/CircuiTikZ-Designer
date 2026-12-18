@@ -2,10 +2,10 @@ import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { header } from "./codegen.ts"
-import { input, type V } from "./ir.ts"
+import { input, type V, OUTER } from "./ir.ts"
 import { ctikzVersion, load } from "./load.ts"
 import type { OptionTable, ParamKind, ValueExpr } from "../../../src/scripts/ctikz/optstore.ts"
-import { freeParams } from "./transpile.ts"
+import { freeParams, TEXT_KEYS } from "./transpile.ts"
 import type { Engine, Snapshot } from "./tex/engine.ts"
 import { ch, cs, strToks, toksToString, type Tok } from "./tex/tokens.ts"
 
@@ -62,7 +62,14 @@ const exprOk = (v: V): boolean =>
  * \pgfmathsetmacro set, stored by name like `piezoelectric/width=\pgfcirc@@double`) is read as
  * TeX reads it later, its meaning now, and becomes an expression. Undefined if it is neither.
  */
-function template(e: Engine, body0: Tok[]): string | { expr: ValueExpr } | undefined {
+function template(e: Engine, body0: Tok[], isText = false): string | { expr: ValueExpr } | undefined {
+	// LaTeX code to typeset stays as it is, so that `\\ctikztextnot{Q}` remains readable in the table
+	if (isText) {
+		const known = body0.every(
+			(t) => t.k !== "sym" || (typeof t.v === "object" && t.v.k === "in" && t.v.name === VALUE)
+		)
+		return known ? body0.map((t) => (t.k === "sym" ? "#1" : toksToString([t]))).join("") : undefined
+	}
 	// macros without parameters stand for their meaning
 	let body = body0
 	for (let depth = 0; depth < 4 && body.some((t) => t.k === "cs"); depth++)
@@ -98,8 +105,8 @@ function codeKeys(e: Engine): string[] {
 
 export function analyzeOptions(): OptionsResult {
 	const loaded = load()
-	const { e, keys } = loaded
-	const { params, lengthKeys } = freeParams(e, "all")
+	const { e, pgf, keys } = loaded
+	const { params, lengthKeys } = freeParams(e, pgf, "all")
 	const flags = new Map(e.flagParams) // \iffoo -> parameter
 	// the symbolic body of each value parameter, to see whether a key changed it
 	const valueBody = new Map<string, string>()
@@ -171,7 +178,7 @@ export function analyzeOptions(): OptionsResult {
 							JSON.stringify(m.body) === JSON.stringify(before.body)
 						)
 							continue
-						const t = template(e, m.body)
+						const t = template(e, m.body, TEXT_KEYS.test(k))
 						if (t === undefined)
 							throw new Error(`${k} gets a value that is not text: ${toksToString(m.body)}`)
 						set[k] = t
@@ -266,6 +273,8 @@ export function analyzeOptions(): OptionsResult {
 				:	"string"
 			: lengthKeys.includes(k) || k === "bipoles/length" || k === "lineWidth" ? "length"
 			: "number"
+	// not an option, the app sets it
+	for (const k of OUTER) delete kinds[k]
 	return { params: kinds, handlers, failed }
 }
 

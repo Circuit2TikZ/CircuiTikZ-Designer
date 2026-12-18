@@ -3,9 +3,10 @@ import { gzipSync } from "node:zlib"
 import { dirname, join } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { ctikzVersion, load } from "./load.ts"
-import { transpile, type ComponentSpec } from "./transpile.ts"
+import { TEXT_KEYS, transpile, type ComponentSpec } from "./transpile.ts"
 import { generate, schema, type ComponentCode } from "./codegen.ts"
-import { compare, runGenerated, runOracle, type Case } from "./oracle.ts"
+import { OUTER } from "./ir.ts"
+import { compare, runGenerated, turnPoint, runOracle, type Case } from "./oracle.ts"
 import { Runtime } from "../../../src/scripts/ctikz/runtime.ts"
 
 // Survey: transpile every loaded shape and compare all of them with LaTeX.
@@ -80,6 +81,7 @@ const vary = (k: string, v: number | string | boolean, domain?: string[]): numbe
 	if (typeof v === "string") {
 		if (domain) return domain[Math.floor(rnd() * domain.length)]
 		const pick = (a: string, b: string) => (rnd() < 0.5 ? a : b)
+		if (TEXT_KEYS.test(k)) return /font(2|ud)?$/.test(k) ? pick(v, "\\small ") : pick(v, "$x_1$")
 		// "none" only where it is the default (elsewhere the key needs a real value)
 		if (k.endsWith("/thickness")) return pick(v, "1.5")
 		if (k.endsWith("fill")) return pick(v, "red")
@@ -98,6 +100,16 @@ const vary = (k: string, v: number | string | boolean, domain?: string[]): numbe
 	}
 	return Number.isInteger(v) ? v + (rnd() < 0.5 ? 0 : 1) : Math.round(v * (0.8 + rnd() * 0.45) * 10000) / 10000
 }
+const cos = (a: number) => Math.cos((a * Math.PI) / 180)
+const TURNS: [string, number[]][] = [
+	["", [1, 0, 0, 1]],
+	...[90, 180, -90, 37, 120].map((a): [string, number[]] => [
+		`rotate=${a}`,
+		[cos(a), cos(a - 90), -cos(a - 90), cos(a)],
+	]),
+	["xscale=-1", [-1, 0, 0, 1]],
+	["rotate=90, yscale=-1", [0, 1, 1, 0]],
+]
 const cases: Case[] = []
 for (const c of components) {
 	const base = {
@@ -113,11 +125,16 @@ for (const c of components) {
 		defaults: c.params,
 	}
 	cases.push({ ...base, params: c.params })
-	for (let i = 0; i < VARIANTS; i++)
-		cases.push({
-			...base,
-			params: Object.fromEntries(Object.entries(c.params).map(([k, v]) => [k, vary(k, v, c.domains?.[k])])),
-		})
+	for (let i = 0; i < VARIANTS; i++) {
+		const params = Object.fromEntries(
+			Object.entries(c.params).map(([k, v]) => [k, OUTER.includes(k) ? v : vary(k, v, c.domains?.[k])])
+		)
+		// a drawing that depends on the node's rotation: turn or mirror the node
+		const turned = OUTER[0] in params
+		const [options, outer] = TURNS[Math.floor(rnd() * TURNS.length)]
+		if (turned) OUTER.forEach((k, j) => (params[k] = outer[j]))
+		cases.push({ ...base, params, options: turned ? options : undefined })
+	}
 }
 const traces = runOracle(cases)
 const fails = new Map<string, string[]>()
@@ -136,6 +153,12 @@ cases.forEach((c, i) => {
 					c.params,
 					a
 				)
+				if (c.options)
+					[got.x, got.y] = turnPoint(
+						OUTER.map((k) => c.params[k] as number),
+						got.x,
+						got.y
+					)
 				if (want && (Math.abs(want.x - got.x) > 0.01 || Math.abs(want.y - got.y) > 0.01)) diff ??= `anchor ${a}`
 			}
 		} catch (err) {

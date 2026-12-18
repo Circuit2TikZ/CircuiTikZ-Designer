@@ -3,9 +3,9 @@
 import { load } from "../src/load.ts"
 import { freeParams } from "../src/transpile.ts"
 import { toksToString, type Tok } from "../src/tex/tokens.ts"
-const { e, shapes } = load()
+const { e, pgf, shapes } = load()
 // FIXED=a,b: options to keep at their defaults (as the retry in transpile does)
-freeParams(e, "all", new Set(process.env.FIXED ? process.env.FIXED.split(",") : []))
+freeParams(e, pgf, "all", new Set(process.env.FIXED ? process.env.FIXED.split(",") : []))
 const ring: string[] = []
 const keep = (s: string) => {
 	ring.push(s)
