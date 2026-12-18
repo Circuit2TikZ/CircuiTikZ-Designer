@@ -1,13 +1,28 @@
 import * as SVG from "@svgdotjs/svg.js"
 import type { TikZAnchor, Variant } from "../components/componentSymbol"
-import type { NodeDrawing } from "../ctikz/nodeDrawing"
-import { measure, type Palette, type SvgElement, toSvg } from "../ctikz/svg"
+import { CanvasController, defaultStroke, getBaseFontSize, defaultFontSize } from "../internal"
+import type { Annotation, LabelFont, TextPlacement } from "../ctikz/annotations"
+import { drawPole, type NodeDrawing } from "../ctikz/nodeDrawing"
+import { outlineTexts } from "../ctikz/texts"
+import { TEXTS } from "../../generated/ctikz/texts"
+import { measure, type Palette, PX, type SvgElement, toSvg } from "../ctikz/svg"
 
 /**
  * Developer switch to compare the generated drawings with symbols.svg: "symbols" in this local storage item draws all
  * components with their symbols.
  */
 export const useGeneratedDrawings = localStorage.getItem("circuitikz-designer-nodes") !== "symbols"
+
+/**
+ * The colors of a generated drawing on a path. The color of a component in `to[…]` applies to everything which has no
+ * color of its own. Its fill color is only for the parts which ask for it (unlike in a node).
+ */
+export const pathPalette: Palette = {
+	current: "var(--stroke-color)",
+	initial: "var(--stroke-color)",
+	black: "var(--stroke-color)",
+	white: "var(--background-color)",
+}
 
 let drawingCount = 0
 
@@ -81,4 +96,66 @@ function createSvgElement(element: SvgElement): SVGElement {
 	}
 	node.append(...(element.children ?? []).map(createSvgElement))
 	return node
+}
+
+/** The lines, arrows and signs of a voltage or current. The path starts at `start`. */
+export function renderAnnotation(annotation: Annotation, start: SVG.Point): SVG.G {
+	const group = new SVG.G()
+	// the color of a component only applies to the arrow tips of its annotations, not to their lines and signs
+	const palette = { ...pathPalette, black: defaultStroke }
+	const ops = outlineTexts(annotation.ops, TEXTS)
+	if (typeof ops !== "string") {
+		group.node.append(...toSvg(ops, palette, start, "").map(createSvgElement))
+	}
+	return group
+}
+
+/** Moves a label, whose baseline starts at its origin, to its place on a path which starts at `start` */
+export function moveLabel(label: SVG.Element, placement: TextPlacement, start: SVG.Point) {
+	label.transform(
+		new SVG.Matrix({
+			rotate: -placement.rotation,
+			origin: [0, 0],
+			translate: [start.x + placement.x * PX, start.y - placement.y * PX],
+		})
+	)
+}
+
+/** From the first to the second of two points on the canvas, in pt with y up */
+export function toTikzVector([from, to]: SVG.Point[]) {
+	// without the rounding errors of moving, see createPathPlacer
+	const round = (length: number) => Math.round(length * 1e6) / 1e6
+	return { x: round((to.x - from.x) / PX), y: round((from.y - to.y) / PX) }
+}
+
+/** The font of labels: \normalsize of the document class */
+export function labelFont(): LabelFont {
+	return { size: defaultFontSize.size, baselineskip: { 10: 12, 11: 13.6, 12: 14.5 }[getBaseFontSize()] }
+}
+
+/** A pole of a path component, see movePole */
+export function createPole(name: string, scale: number): SVG.Element {
+	const drawing = useGeneratedDrawings ? drawPole(name, null, scale) : null
+	if (!drawing) {
+		return CanvasController.instance.canvas.use("node_" + name)
+	}
+	// around the origin
+	const { x1, y1, x2, y2 } = measure(drawing.ops).bounds
+	const box = new SVG.Box(x1, y1, x2 - x1, y2 - y1)
+	const pole = CanvasController.instance.canvas.group()
+	renderDrawing(pole, drawing, pathPalette, new SVG.Point(), box, createDrawingIdPrefix())
+	return pole
+}
+
+export function movePole(pole: SVG.Element, position: SVG.Point, scale: number) {
+	if (pole instanceof SVG.G) {
+		pole.transform(new SVG.Matrix({ translate: position }))
+		return
+	}
+	// a symbol
+	const bbox = pole.bbox()
+	const point = new SVG.Point(bbox.w / 2, bbox.h / 2)
+	pole.transform(
+		new SVG.Matrix({ scale, translate: point.mul(-1), origin: point }).lmultiply({ translate: position })
+	)
 }

@@ -102,6 +102,11 @@ export function preparePole(name: string, fill: string | null, scale: number): P
 	return prepareShape(name, name, [], "/tikz", fill, UPRIGHT, poleParameters(scale))
 }
 
+/** The arrow tip of voltages and currents. The scale is the one of the component. */
+export function prepareArrow(scale: number): PreparedShape {
+	return prepareShape("currarrow", "currarrow", [], "/tikz", null, UPRIGHT, poleParameters(scale))!
+}
+
 const UPRIGHT: Orientation = { rotation: 0, scaleX: 1, scaleY: 1 }
 const poleParameters = (scale: number): Params => ({ "bipoles/length": BIPOLE_LENGTH * scale })
 
@@ -217,6 +222,8 @@ export function preparePathSymbol(
 export interface PreparedShape {
 	/** the name of its generated functions, without the ending */
 	id: string
+	/** CircuiTikZ's name of the shape */
+	shape: string
 	params: Params
 	oriented: boolean
 	pathAnchors: [string, string]
@@ -296,6 +303,7 @@ function prepareShape(
 	}
 	return {
 		id: functionName(shape, "").slice(0, -1),
+		shape,
 		params,
 		oriented,
 		// as in \pgf@circ@bipole@path@base

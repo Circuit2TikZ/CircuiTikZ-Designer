@@ -32,13 +32,17 @@ import {
 	EnvironmentVariableController,
 	SymbolColorable,
 } from "../internal"
-import { drawPathSymbol, drawPole } from "../ctikz/nodeDrawing"
-import { measure, type Palette } from "../ctikz/svg"
+import { createPathPlacer, type PlacedPath } from "../ctikz/annotations"
+import { drawPathSymbol } from "../ctikz/nodeDrawing"
 import { lineRectIntersection, pointInsideRect, selectedBoxWidth, selectionSize } from "../utils/selectionHelper"
 import {
 	createDrawingIdPrefix,
+	createPole,
 	keepClipPathIds,
+	movePole,
+	pathPalette,
 	renderDrawing,
+	toTikzVector,
 	useGeneratedDrawings,
 	variantOfDrawing,
 } from "../utils/symbolDrawing"
@@ -54,17 +58,6 @@ export const poleChoices: PoleEntry[] = [
 	{ key: "squarepole", name: "square", shortcut: null },
 	{ key: "osquarepole", name: "osquare", shortcut: null },
 ]
-
-/**
- * The colors of a generated drawing. The color of a component in `to[…]` applies to everything which has no color of its
- * own. Its fill color is only for the parts which ask for it (unlike in a node).
- */
-const drawingPalette: Palette = {
-	current: "var(--stroke-color)",
-	initial: "var(--stroke-color)",
-	black: "var(--stroke-color)",
-	white: "var(--background-color)",
-}
 
 export type Pole = {
 	start?: string
@@ -142,8 +135,6 @@ export class PathSymbolComponent extends Currentable(
 	private drawnKey: string
 	private readonly idPrefix = createDrawingIdPrefix()
 
-	private isBattery: boolean = false
-
 	constructor(symbol: ComponentSymbol) {
 		super()
 		this.scaleState = new SVG.Point(1, 1)
@@ -169,10 +160,6 @@ export class PathSymbolComponent extends Currentable(
 
 		this.optionProperties = new Map()
 		this.optionEnumProperties = new Map()
-
-		if (symbol.componentClass == "batteries") {
-			this.isBattery = true
-		}
 
 		this.properties.add(
 			PropertyCategories.options,
@@ -341,7 +328,7 @@ export class PathSymbolComponent extends Currentable(
 		if (drawing) {
 			this.componentVariant = variantOfDrawing(drawing, symbolVariant)
 			const { mid, viewBox } = this.componentVariant
-			renderDrawing(this.componentVisualization, drawing, drawingPalette, mid, viewBox, this.idPrefix)
+			renderDrawing(this.componentVisualization, drawing, pathPalette, mid, viewBox, this.idPrefix)
 		} else {
 			this.componentVariant = symbolVariant
 			const use = new SVG.Use().use(symbolVariant.symbol.id()).fill("none")
@@ -383,72 +370,6 @@ export class PathSymbolComponent extends Currentable(
 			}
 		}
 		return voltageConventionInvert
-	}
-
-	/** The top left and bottom right corner of the symbol relative to its origin, without the scale of the component */
-	private unscaledCorners(): [SVG.Point, SVG.Point] {
-		const { mid, viewBox } = this.componentVariant
-		return [mid.div(-this.drawnScale), new SVG.Point(viewBox.x2, viewBox.y2).sub(mid).div(this.drawnScale)]
-	}
-
-	protected updateVoltageRender() {
-		this.voltageArrowRendering?.remove()
-
-		if (this.voltageLabel.value != "") {
-			let onlyLabel =
-				this.referenceSymbol.tikzName == "american voltage source" ||
-				this.referenceSymbol.tikzName == "american controlled voltage source"
-			let isEuropean = this.referenceSymbol.tikzName.includes("european")
-			let isAmerican = this.referenceSymbol.tikzName.includes("american")
-			let voltageArrow = this.generateVoltageArrow(
-				this.referencePoints[0],
-				this.referencePoints[1],
-				...this.unscaledCorners(),
-				this.scaleState,
-				{
-					isOpen: false,
-					sourceType: this.isBattery ? "isBattery" : this.referenceSymbol.source,
-					componentStyle:
-						onlyLabel ? "onlyLabel"
-						: isEuropean ? "european"
-						: isAmerican ? "american"
-						: undefined,
-				}
-			)
-			this.voltageArrowRendering = voltageArrow.arrow
-			this.voltageRendering.add(this.voltageArrowRendering)
-
-			const voltageLabelBbox = this.voltageLabelRendering.bbox()
-			const voltageLabelReference = new SVG.Point(voltageLabelBbox.cx, voltageLabelBbox.cy).add(
-				new SVG.Point(voltageLabelBbox.w / 2, voltageLabelBbox.h / 2).mul(voltageArrow.labelAnchorDir)
-			)
-			this.voltageLabelRendering.transform(
-				new SVG.Matrix({ translate: voltageArrow.labelPos.sub(voltageLabelReference) })
-			)
-		}
-	}
-
-	protected updateCurrentRender(): void {
-		this.currentArrowRendering?.remove()
-		if (this.currentLabel.value != "") {
-			let currentArrow = this.generateCurrentArrow(
-				this.referencePoints[0],
-				this.referencePoints[1],
-				...this.unscaledCorners(),
-				this.scaleState,
-				{ isVoltageSource: this.referenceSymbol.source === "isVoltage" }
-			)
-			this.currentArrowRendering = currentArrow.arrow
-			this.currentRendering.add(this.currentArrowRendering)
-
-			const currentLabelBbox = this.currentLabelRendering.bbox()
-			const currentLabelReference = new SVG.Point(currentLabelBbox.cx, currentLabelBbox.cy).add(
-				new SVG.Point(currentLabelBbox.w / 2, currentLabelBbox.h / 2).mul(currentArrow.labelAnchorDir)
-			)
-			this.currentLabelRendering.transform(
-				new SVG.Matrix({ translate: currentArrow.labelPos.sub(currentLabelReference) })
-			)
-		}
 	}
 
 	protected addInfo() {
@@ -541,6 +462,21 @@ export class PathSymbolComponent extends Currentable(
 		return copy
 	}
 
+	private readonly placePath = createPathPlacer()
+
+	protected placedPath(): PlacedPath | null {
+		const options = this.referenceSymbol.optionsToStringArray(this.optionsFromProperties())
+		if (this.referenceSymbol.requiredTikzOptions) {
+			options.push(this.referenceSymbol.requiredTikzOptions)
+		}
+		return this.placePath(this.referenceSymbol.tikzName, options, toTikzVector(this.referencePoints), {
+			mirror: this.mirror.value,
+			invert: this.invert.value,
+			scale: Math.abs(this.scaleState.x),
+			voltageConvention: EnvironmentVariableController.instance.getGlobalSettings().voltageConvention,
+		})
+	}
+
 	private updatePoles() {
 		this.poleStartElement?.remove()
 		this.poleEndElement?.remove()
@@ -555,48 +491,31 @@ export class PathSymbolComponent extends Currentable(
 	}
 
 	protected poleElements(): SVG.Element[] {
-		return [this.poleStartElement, this.poleEndElement].filter((pole) => pole)
+		return [
+			this.poleStartElement,
+			this.poleEndElement,
+			// their arrow tips have the color of the component
+			this.voltageRendering,
+			this.currentRendering,
+		].filter((element) => element)
 	}
 
 	private createPole(name: string): SVG.Element | null {
 		if (name == "none") {
 			return null
 		}
-		const scale = Math.abs(this.scaleState.x)
-		const drawing = useGeneratedDrawings ? drawPole(name, null, scale) : null
-		let pole: SVG.Element
-		if (drawing) {
-			// around the origin
-			const { x1, y1, x2, y2 } = measure(drawing.ops).bounds
-			const box = new SVG.Box(x1, y1, x2 - x1, y2 - y1)
-			pole = CanvasController.instance.canvas.group()
-			renderDrawing(pole, drawing, drawingPalette, new SVG.Point(), box, createDrawingIdPrefix())
-		} else {
-			pole = CanvasController.instance.canvas.use("node_" + name)
-		}
+		const pole = createPole(name, Math.abs(this.scaleState.x))
 		this.visualization.add(pole)
 		return pole
 	}
 
 	private updatePolePositions() {
-		const poles: [SVG.Element | null, SVG.Point][] = [
-			[this.poleStartElement, this.referencePoints[0]],
-			[this.poleEndElement, this.referencePoints[1]],
-		]
-		for (const [pole, position] of poles) {
-			if (pole instanceof SVG.G) {
-				pole.transform(new SVG.Matrix({ translate: position }))
-			} else if (pole) {
-				const bbox = pole.bbox()
-				const point = new SVG.Point(bbox.w / 2, bbox.h / 2)
-				pole.transform(
-					new SVG.Matrix({
-						scale: Math.abs(this.scaleState.x),
-						translate: point.mul(-1),
-						origin: point,
-					}).lmultiply({ translate: position })
-				)
-			}
+		const scale = Math.abs(this.scaleState.x)
+		if (this.poleStartElement) {
+			movePole(this.poleStartElement, this.referencePoints[0], scale)
+		}
+		if (this.poleEndElement) {
+			movePole(this.poleEndElement, this.referencePoints[1], scale)
 		}
 	}
 
@@ -932,117 +851,5 @@ export class PathSymbolComponent extends Currentable(
 			console.error("no path symbol found for saveObject: " + JSON.stringify(saveObject))
 			return null
 		}
-	}
-
-	public updatePathLabel(): void {
-		if (!this.mathJaxLabel || !this.labelRendering) {
-			return
-		}
-		let labelSVG = this.labelRendering
-		// breaking points where the label is parallel to the path or to the x axis. in degrees
-		let breakVertical = 70
-		let breakHorizontal = 21
-
-		const globalSettings = EnvironmentVariableController.instance.getGlobalSettings().labelOrientation
-
-		let pathDiff = this.referencePoints[1].sub(this.referencePoints[0])
-
-		// the bounding boxes for the label and the symbol
-		let labelBBox = labelSVG.bbox()
-
-		if (labelBBox.w === 0 && labelBBox.h === 0) {
-			// In Firefox, a freshly inserted label (glyphs referenced via <use> from shared
-			// <defs>) can briefly report a zero bbox before layout catches up, e.g. right after
-			// bulk component recreation on undo/redo or loading a save file. Retry once the
-			// browser has settled rather than positioning the label from bogus geometry.
-			requestAnimationFrame(() => this.updatePathLabel())
-			return
-		}
-
-		let labelHalfSize = new SVG.Point(labelBBox.w, labelBBox.h).div(2)
-		// the box of the group would include what the clipping paths hide
-		let symbolBBox = this.isGenerated ? this.componentVariant.viewBox : this.componentVisualization.bbox()
-		let symbolHalfSize = new SVG.Point(symbolBBox.w, symbolBBox.h).div(2)
-
-		// the nominal reference point of the label (bottom center)
-		let labelRef = new SVG.Point(labelBBox.cx, labelBBox.y2)
-		// the rotation angle of the label (not always identical to the path rotation angle)
-		let rotAngle = this.rotationDeg
-		if (rotAngle > 90 || rotAngle < -90) {
-			// left halfplane -> don't show label upside down -> rotate the label by additional 180 deg
-			rotAngle += 180
-			// the dafault label reference point should now be the top center
-			labelRef.y = labelBBox.y
-		}
-
-		// mirroring the symbol should not impact the label except from shifting its position to stay close to the symbol (only relevant for asymetric symbols)
-		const scaleY = this.drawingTransformScale().y
-		let referenceoffsetY =
-			this.scaleState.y < 0 ? this.componentVariant.mid.y - symbolBBox.h : -this.componentVariant.mid.y
-		referenceoffsetY *= Math.abs(scaleY)
-
-		// nominally the reference point of the symbol is its center (w.r.t. the x coordinate for a path which is horizontal)
-		let referenceOffsetX = 0
-
-		let other = this.labelSide.value ? -1 : 1
-		if (other < 0) {
-			labelRef.y = labelBBox.y - labelRef.y
-			referenceoffsetY += symbolBBox.h * Math.abs(scaleY)
-		}
-
-		if (globalSettings != "rotate") {
-			if (globalSettings == "straight") {
-				breakHorizontal = 46
-				breakVertical = 46
-			}
-
-			// if the path is close to horizontal or vertical according to the break points
-			let nearHorizontal =
-				Math.abs(this.rotationDeg) < breakHorizontal || Math.abs(this.rotationDeg) > 180 - breakHorizontal
-			let nearVertical =
-				Math.abs(this.rotationDeg) > breakVertical && Math.abs(this.rotationDeg) < 180 - breakVertical
-
-			if (nearHorizontal) {
-				// the label should not be rotated w.r.t. the x axis
-				rotAngle = 0
-				let right = Math.sign(pathDiff.x)
-				let up = Math.sign(this.rotationDeg)
-				//the offset where the rotation pivot point should lie (for both label and symbol)
-				let horizontalOffset = Math.min(labelHalfSize.x, symbolHalfSize.x) * up
-				referenceOffsetX = horizontalOffset * right * other
-				labelRef.x += horizontalOffset * other
-			} else if (nearVertical) {
-				// the label should not be rotated w.r.t. the x axis
-				rotAngle = 0
-				let right = Math.sign(pathDiff.x)
-				let up = Math.sign(this.rotationDeg)
-				//the offset where the rotation pivot point should lie (for both label and symbol)
-				let verticalOffset = Math.min(labelHalfSize.y, symbolHalfSize.x) * right * other
-
-				referenceOffsetX = -verticalOffset * up
-
-				labelRef.y = labelBBox.cy + verticalOffset
-				labelRef.x += labelHalfSize.x * (up * other)
-			}
-		}
-
-		referenceoffsetY -= other * (this.labelDistance.value ? this.labelDistance.value.convertToUnit("px").value : 0)
-
-		// where the anchor point of the symbol is located relative to the midAbs point
-		let referenceOffset = new SVG.Point(referenceOffsetX, referenceoffsetY).transform(
-			new SVG.Matrix({
-				rotate: -this.rotationDeg,
-			})
-		)
-
-		// actually move and rotate the label to the correct position
-		let compRef = this.position.add(referenceOffset)
-		let movePos = compRef.sub(labelRef)
-		labelSVG.transform({
-			rotate: -rotAngle,
-			ox: labelRef.x,
-			oy: labelRef.y,
-			translate: [movePos.x, movePos.y],
-		})
 	}
 }

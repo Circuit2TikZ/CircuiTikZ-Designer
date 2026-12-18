@@ -13,7 +13,10 @@ import {
 	ComponentSaveObject,
 	defaultBasicDirection,
 	DirectionInfo,
+	EnvironmentVariableController,
 	MathJaxProperty,
+	PathComponent,
+	PathSaveObject,
 	PropertyCategories,
 	renderMathJax,
 	SaveController,
@@ -21,7 +24,12 @@ import {
 	SliderProperty,
 	TikzNodeCommand,
 } from "../internal"
+import { type LabelOptions, placeLabel } from "../ctikz/annotations"
+import { UNIT_PT } from "../ctikz/optstore"
+import type { TextMetrics } from "../ctikz/runtime"
+import { PX } from "../ctikz/svg"
 import { roundTikz } from "../utils/selectionHelper"
+import { labelFont, moveLabel } from "../utils/symbolDrawing"
 
 /**
  * A type encompassing all information needed for the label
@@ -249,7 +257,7 @@ export function PositionLabelable<TBase extends AbstractConstructor<CircuitCompo
 	return PositionLabelable
 }
 
-export function PathLabelable<TBase extends AbstractConstructor<CircuitComponent>>(Base: TBase) {
+export function PathLabelable<TBase extends AbstractConstructor<PathComponent>>(Base: TBase) {
 	abstract class PathLabelable extends Base {
 		protected mathJaxLabel: MathJaxProperty
 		protected labelRendering: SVG.Element
@@ -292,8 +300,8 @@ export function PathLabelable<TBase extends AbstractConstructor<CircuitComponent
 			this.properties.add(PropertyCategories.label, this.labelSide)
 		}
 
-		public toJson(): ComponentSaveObject {
-			const data = super.toJson() as ComponentSaveObject & { label?: PathLabel }
+		public toJson(): PathSaveObject {
+			const data = super.toJson() as PathSaveObject & { label?: PathLabel }
 
 			if (this.mathJaxLabel.value) {
 				let label: PathLabel = {
@@ -308,7 +316,7 @@ export function PathLabelable<TBase extends AbstractConstructor<CircuitComponent
 			return data
 		}
 
-		protected applyJson(saveObject: ComponentSaveObject & { label?: PathLabel }): void {
+		protected applyJson(saveObject: PathSaveObject & { label?: PathLabel }): void {
 			super.applyJson(saveObject)
 
 			if (saveObject.label) {
@@ -370,9 +378,34 @@ export function PathLabelable<TBase extends AbstractConstructor<CircuitComponent
 			}
 		}
 
-		protected abstract updatePathLabel(): void
+		protected updatePathLabel(): void {
+			const path = this.placedPath()
+			if (!this.mathJaxLabel.value || !this.labelRendering || !path) {
+				return
+			}
+			const placement = placeLabel(
+				path,
+				{
+					align: EnvironmentVariableController.instance.getGlobalSettings()
+						.labelOrientation as LabelOptions["align"],
+					below: this.labelSide.value,
+					// the gap includes the default distance, see buildTikzPathLabel
+					distance: this.labelDistance.value.convertToUnit("cm").minus(0.12).value * UNIT_PT.cm,
+				},
+				labelMetrics(this.labelRendering),
+				labelFont()
+			)
+			moveLabel(this.labelRendering, placement, this.referencePoints[0])
+		}
 	}
 	return PathLabelable
+}
+
+const metricsOfLabels = new WeakMap<SVG.Element, TextMetrics>()
+
+/** The size of the box which LaTeX typesets for a label, in pt. The origin of the label is the start of its baseline. */
+export function labelMetrics(labelRendering: SVG.Element): TextMetrics {
+	return metricsOfLabels.get(labelRendering)
 }
 
 export function generateLabelRender(labelRendering: SVG.Element, mathJaxLabel: MathJaxProperty): SVG.Element {
@@ -394,5 +427,10 @@ export function generateLabelRender(labelRendering: SVG.Element, mathJaxLabel: M
 	labelRendering = new SVG.G()
 	labelRendering.addClass("pointerNone")
 	labelRendering.add(transformGroup.element)
+	metricsOfLabels.set(labelRendering, {
+		w: transformGroup.width / PX,
+		h: (transformGroup.height * (1 + transformGroup.baselineAlignmentRatio)) / PX,
+		d: (-transformGroup.height * transformGroup.baselineAlignmentRatio) / PX,
+	})
 	return labelRendering
 }

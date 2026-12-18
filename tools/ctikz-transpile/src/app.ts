@@ -6,8 +6,9 @@ import { gzipSync } from "node:zlib"
 import { join } from "node:path"
 import type { OptionHandler, OptionTable } from "../../../src/scripts/ctikz/optstore.ts"
 import { generate, header, type ComponentCode } from "./codegen.ts"
-import { ctikzVersion, load } from "./load.ts"
+import { CTIKZ_DIR, ctikzVersion, load } from "./load.ts"
 import { analyzeOptions } from "./options.ts"
+import { toksToString } from "./tex/tokens.ts"
 import { transpile } from "./transpile.ts"
 import { typeset } from "./typeset.ts"
 import type { TypesetText } from "../../../src/scripts/ctikz/texts.ts"
@@ -34,7 +35,7 @@ const { nodes } = readJsonc("nodes.jsonc") as { nodes: (Entry & { name: string }
 const { paths } = readJsonc("paths.jsonc") as { paths: (Entry & { drawName: string })[] }
 
 const { params, handlers }: OptionTable = analyzeOptions()
-const { shapes } = load()
+const { shapes, e: engine } = load()
 const names = new Set<string>()
 for (const { name } of nodes) {
 	if (shapes.shapes.has(name)) {
@@ -51,6 +52,8 @@ for (const { drawName } of paths) {
 	if (shape) names.add(shape)
 	else console.log(`no shape for ${drawName}`)
 }
+// not in the component list: the path components "open" and "short", and the arrow of voltages and currents
+for (const shape of ["openshape", "shortshape", "currarrow"]) names.add(shape)
 
 const components: ComponentCode[] = []
 for (const shape of names)
@@ -75,6 +78,9 @@ for (const { shape, key, value, as } of REDECLARED) {
 
 // only the options of these shapes
 const used = new Set(components.flatMap((c) => Object.keys(c.params)))
+// what annotations.ts reads
+for (const k of Object.keys(params))
+	if (/^bipole\/is (voltage|current|voltageoutsideofsymbol)$|^voltage\/|^current\/distance$/.test(k)) used.add(k)
 const pick = (all: Record<string, OptionHandler>): Record<string, OptionHandler> =>
 	Object.fromEntries(
 		Object.entries(all).flatMap(([key, h]) => {
@@ -90,6 +96,26 @@ const pick = (all: Record<string, OptionHandler>): Record<string, OptionHandler>
 	)
 // computed values can read parameters that no shape reads: keep all kinds
 const table = { params, handlers: pick(handlers) }
+
+// The settings of the annotations (voltage, current, label), which no shape reads: the global ones and those of each
+// kind of path component. The kind is the name of the shape without the ending.
+const annotationSettings: Record<string, number> = {}
+const kindsOfPaths = [...names].filter((n) => n.endsWith("shape")).map((n) => n.slice(0, -"shape".length))
+const isAnnotationSetting = (key: string) =>
+	/^(voltage\/[^/]+|current\/distance|current arrow scale)$/.test(key) ||
+	kindsOfPaths.some((kind) => key === `bipoles/${kind}/height` || key.startsWith(`bipoles/${kind}/voltage/`))
+const addSetting = (key: string, value: string) => {
+	if (isAnnotationSetting(key) && value.trim() !== "" && Number.isFinite(Number(value)))
+		annotationSettings[key] = Number(value)
+}
+for (const name of engine.st.meanings.keys()) {
+	const m = engine.meaning(name)
+	if (name.startsWith("pgfk@/tikz/circuitikz/") && m?.t === "macro")
+		addSetting(name.slice("pgfk@/tikz/circuitikz/".length), toksToString(m.body))
+}
+// the engine doesn't load this file, but its settings win since circuitikz.sty loads it last
+const voltageFile = readFileSync(join(CTIKZ_DIR, "pgfcircvoltage.tex"), "utf8").replace(/(^|[^\\])%.*$/gm, "$1")
+for (const [, key, value] of voltageFile.matchAll(/\\ctikzset\{([^{}]+)\/\.initial=([^{}]+)\}/g)) addSetting(key, value)
 
 const out = join(root, "src/generated/ctikz")
 mkdirSync(out, { recursive: true })
@@ -115,6 +141,9 @@ write(
 		"\t},",
 		"}",
 		"",
+		"/** The defaults of the settings for voltages, currents and labels */",
+		`export const ANNOTATION_SETTINGS: Record<string, number> = ${JSON.stringify(annotationSettings)}`,
+		"",
 	].join("\n")
 )
 
@@ -135,8 +164,9 @@ const writeTexts = (table: Record<string, TypesetText>) =>
 	)
 // nodeDrawing.ts imports the table
 writeTexts({})
+const { SIGNS } = await import("../../../src/scripts/ctikz/annotations.ts")
 const { textsOf } = await import("../../../src/scripts/ctikz/nodeDrawing.ts")
-const texts = new Set<string>()
+const texts = new Set<string>(Object.values(SIGNS))
 const entries = [
 	...nodes.map((n) => ({ ...n, type: "node" as const })),
 	...paths.map((p) => ({ ...p, type: "path" as const, name: p.drawName })),
