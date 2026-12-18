@@ -21,19 +21,18 @@ import {
 	SnapPoint,
 	SymbolColorable,
 	SymbolOption,
-	TikZAnchor,
 	TikzNodeCommand,
 	Variant,
 } from "../internal"
-import { drawNode, NodeDrawing } from "../ctikz/nodeDrawing"
-import { measure, SvgElement, toSvg } from "../ctikz/svg"
+import { drawNode } from "../ctikz/nodeDrawing"
 import { selectedBoxWidth } from "../utils/selectionHelper"
-
-/**
- * Developer switch: localStorage.setItem("circuitikz-designer-nodes", "symbols") and a reload draw all nodes with
- * symbols.svg instead of the code generated from CircuiTikZ, to compare both. Remove the item to switch back.
- */
-const useGeneratedNodes = localStorage.getItem("circuitikz-designer-nodes") !== "symbols"
+import {
+	createDrawingIdPrefix,
+	keepClipPathIds,
+	renderDrawing,
+	useGeneratedDrawings,
+	variantOfDrawing,
+} from "../utils/symbolDrawing"
 
 export type NodeSymbolSaveObject = NodeSaveObject & {
 	id: string
@@ -46,7 +45,6 @@ export type NodeSymbolSaveObject = NodeSaveObject & {
  */
 export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	private static jsonID = "node"
-	private static drawingCount = 0
 	static {
 		CircuitComponent.jsonSaveMap.set(NodeSymbolComponent.jsonID, NodeSymbolComponent)
 	}
@@ -67,7 +65,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	/** Whether the drawing depends on the orientation, e.g. because the text in it is always upright */
 	private isOriented = false
 	/** Prefix of the ids in the drawing (clipping paths), unique in the document */
-	private readonly idPrefix = `node-drawing-${NodeSymbolComponent.drawingCount++}-`
+	private readonly idPrefix = createDrawingIdPrefix()
 
 	protected scaleProperty: SliderProperty
 
@@ -288,7 +286,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 
 		const symbolVariant = this.referenceSymbol.getVariant(options)
 		const drawing =
-			useGeneratedNodes ? drawNode(this.referenceSymbol.tikzName, tikzOptions, fill, orientation) : null
+			useGeneratedDrawings ? drawNode(this.referenceSymbol.tikzName, tikzOptions, fill, orientation) : null
 		const wasOriented = this.isOriented
 		this.isOriented = drawing?.oriented ?? false
 		if (this.isOriented !== wasOriented) {
@@ -297,19 +295,15 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 
 		this.componentVisualization.node.replaceChildren()
 		if (drawing) {
-			this.componentVariant = this.variantOfDrawing(drawing, symbolVariant)
+			this.componentVariant = variantOfDrawing(drawing, symbolVariant)
 			const palette = {
 				current: "var(--stroke-color)",
 				initial: fill ?? defaultStroke,
 				black: defaultStroke,
 				white: "var(--background-color)",
 			}
-			const elements = toSvg(drawing.ops, palette, this.componentVariant.mid, this.idPrefix)
-			this.componentVisualization.node.append(...elements.map(createSvgElement))
-			// makes the whole area of the node clickable, like in the symbols
-			const { x, y, w, h } = this.componentVariant.viewBox
-			const background = new SVG.Rect().size(w, h).move(x, y).fill("transparent").stroke("none")
-			this.componentVisualization.add(background.addClass("clickBackground"))
+			const { mid, viewBox } = this.componentVariant
+			renderDrawing(this.componentVisualization, drawing, palette, mid, viewBox, this.idPrefix)
 		} else {
 			this.componentVariant = symbolVariant
 			this.componentVisualization.add(new SVG.Use().use(symbolVariant.symbol.id()).fill("none"))
@@ -323,38 +317,9 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		return true
 	}
 
-	/**
-	 * The geometry of a generated drawing, in the form of a symbol variant: the box starts at (0,0). Which anchors are
-	 * offered as pins comes from the symbol, their positions from the generated code.
-	 */
-	private variantOfDrawing(drawing: NodeDrawing, symbolVariant: Variant): Variant {
-		const { bounds, maxStroke } = measure(drawing.ops)
-		const anchorOf = (anchor: TikZAnchor): TikZAnchor => {
-			const point = drawing.anchor(anchor.name)
-			if (!point) {
-				return anchor
-			}
-			return { ...anchor, x: new SVG.Number(point.x), y: new SVG.Number(point.y), point: new SVG.Point(point) }
-		}
-		return {
-			...symbolVariant,
-			mid: new SVG.Point(-bounds.x1, -bounds.y1),
-			viewBox: new SVG.Box(0, 0, bounds.x2 - bounds.x1, bounds.y2 - bounds.y1),
-			pins: symbolVariant.pins.map(anchorOf),
-			textPosition: anchorOf(symbolVariant.textPosition),
-			defaultAnchor: anchorOf(symbolVariant.defaultAnchor),
-			maxStroke,
-		}
-	}
-
 	public toSVG(defs: Map<string, SVG.Element>): SVG.Element {
 		const copy = super.toSVG(defs)
-		// svg.js gives the copied elements new ids, but the references to the clipping paths still have the old ones.
-		// The old ids are unique in the export, since every component has its own
-		const clipPaths = this.visualization.node.querySelectorAll("clipPath")
-		copy.node.querySelectorAll("clipPath").forEach((clipPath, index) => {
-			clipPath.id = clipPaths[index].id
-		})
+		keepClipPathIds(this.visualization, copy)
 		return copy
 	}
 
@@ -482,13 +447,4 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		newComponent.scaleState = new SVG.Point(this.scaleState)
 		return newComponent
 	}
-}
-
-function createSvgElement(element: SvgElement): SVGElement {
-	const node = document.createElementNS(SVG.namespaces.svg, element.tag)
-	for (const [name, value] of Object.entries(element.attrs)) {
-		node.setAttribute(name, value)
-	}
-	node.append(...(element.children ?? []).map(createSvgElement))
-	return node
 }

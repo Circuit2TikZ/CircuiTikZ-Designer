@@ -32,7 +32,16 @@ import {
 	EnvironmentVariableController,
 	SymbolColorable,
 } from "../internal"
+import { drawPathSymbol, drawPole } from "../ctikz/nodeDrawing"
+import { measure, type Palette } from "../ctikz/svg"
 import { lineRectIntersection, pointInsideRect, selectedBoxWidth, selectionSize } from "../utils/selectionHelper"
+import {
+	createDrawingIdPrefix,
+	keepClipPathIds,
+	renderDrawing,
+	useGeneratedDrawings,
+	variantOfDrawing,
+} from "../utils/symbolDrawing"
 
 //TODO: add "line join" to poles, i.e. dot (.): this is essentially just a square with side length = line width (chapter 6.4 in documentation)
 export type PoleEntry = { key: string; name: string; shortcut: string }
@@ -45,6 +54,17 @@ export const poleChoices: PoleEntry[] = [
 	{ key: "squarepole", name: "square", shortcut: null },
 	{ key: "osquarepole", name: "osquare", shortcut: null },
 ]
+
+/**
+ * The colors of a generated drawing. The color of a component in `to[…]` applies to everything which has no color of its
+ * own. Its fill color is only for the parts which ask for it (unlike in a node).
+ */
+const drawingPalette: Palette = {
+	current: "var(--stroke-color)",
+	initial: "var(--stroke-color)",
+	black: "var(--stroke-color)",
+	white: "var(--background-color)",
+}
 
 export type Pole = {
 	start?: string
@@ -104,7 +124,23 @@ export class PathSymbolComponent extends Currentable(
 
 	protected optionProperties: Map<BooleanProperty, SymbolOption>
 	protected optionEnumProperties: Map<ChoiceProperty<ChoiceEntry>, EnumOption>
+	/**
+	 * The geometry and pins of the current options. Either of the generated drawing or, for components without one, the
+	 * variant of the symbol in symbols.svg
+	 */
 	protected componentVariant: Variant
+	/**
+	 * The scale which is already part of the drawing and its geometry: like in CircuiTikZ, a generated drawing is drawn
+	 * larger instead of being scaled, so the lines keep their width. 1 for symbols
+	 */
+	private drawnScale = 1
+	/** Whether the component is drawn by the generated code */
+	private isGenerated = false
+	/** Whether the drawing depends on the direction of the path, e.g. because the text in it is always upright */
+	private isOriented = false
+	/** What the visualization was drawn from, to draw it again only if that changed */
+	private drawnKey: string
+	private readonly idPrefix = createDrawingIdPrefix()
 
 	private isBattery: boolean = false
 
@@ -199,24 +235,15 @@ export class PathSymbolComponent extends Currentable(
 			}
 		}
 
-		this.componentVariant = symbol.getVariant(this.optionsFromProperties())
-
-		this.componentVisualization = CanvasController.instance.canvas.use(this.componentVariant.symbol)
-		this.componentVisualization.fill("none")
+		// contains either the generated drawing or a <use> of the symbol, see draw
+		this.componentVisualization = CanvasController.instance.canvas.group()
 		if (symbol.fillable) {
 			this.enableFillColor()
 		}
-		this.updateSymbolColors()
 
 		this.displayName = symbol.displayName
 		this.referenceSymbol = symbol
 		this.scaleState = new SVG.Point(1, 1)
-
-		let startPinIndex = this.componentVariant.pins.findIndex((value) => value.name === "START")
-		let endPinIndex = this.componentVariant.pins.findIndex((value) => value.name === "END")
-
-		this.relSymbolStart = this.componentVariant.pins.at(startPinIndex).point
-		this.relSymbolEnd = this.componentVariant.pins.at(endPinIndex).point
 
 		this.startLine = CanvasController.instance.canvas
 			.line()
@@ -272,17 +299,79 @@ export class PathSymbolComponent extends Currentable(
 
 		this.addInfo()
 
+		this.draw()
+		this.updateSymbolColors()
+	}
+
+	/**
+	 * Draws the symbol, if anything it depends on changed since the last time, and updates the geometry. Returns whether
+	 * it was drawn again.
+	 */
+	private draw(): boolean {
+		const options = this.optionsFromProperties()
+		const tikzOptions = this.referenceSymbol.optionsToStringArray(options)
+		if (this.referenceSymbol.requiredTikzOptions) {
+			tikzOptions.push(this.referenceSymbol.requiredTikzOptions)
+		}
+		// the drawing only needs to know if there is a fill color, updateSymbolColors sets the variable
+		const fill = this.symbolFillColor === null ? null : "var(--fill-color)"
+		const placement = {
+			direction: this.rotationDeg,
+			mirror: this.mirror.value,
+			invert: this.invert.value,
+			scale: Math.abs(this.scaleState.x),
+			voltageConvention: EnvironmentVariableController.instance.getGlobalSettings().voltageConvention,
+		}
+		const currentKey = () => {
+			const { direction, mirror, ...always } = placement
+			return JSON.stringify([tikzOptions, fill, always, this.isOriented ? [direction, mirror] : null])
+		}
+		if (currentKey() === this.drawnKey) {
+			return false
+		}
+
+		const symbolVariant = this.referenceSymbol.getVariant(options)
+		const drawing =
+			useGeneratedDrawings ? drawPathSymbol(this.referenceSymbol.tikzName, tikzOptions, fill, placement) : null
+		this.isGenerated = drawing !== null
+		this.isOriented = drawing?.oriented ?? false
+		this.drawnScale = drawing ? placement.scale : 1
+		this.drawnKey = currentKey()
+
+		if (drawing) {
+			this.componentVariant = variantOfDrawing(drawing, symbolVariant)
+			const { mid, viewBox } = this.componentVariant
+			renderDrawing(this.componentVisualization, drawing, drawingPalette, mid, viewBox, this.idPrefix)
+		} else {
+			this.componentVariant = symbolVariant
+			const use = new SVG.Use().use(symbolVariant.symbol.id()).fill("none")
+			this.componentVisualization.node.replaceChildren(use.node)
+		}
+
+		const { mid, pins } = this.componentVariant
+		this.relSymbolStart = pins.find((pin) => pin.name === "START").point
+		this.relSymbolEnd = pins.find((pin) => pin.name === "END").point
 		this.snappingPoints = [
 			new SnapPoint(this, null, new SVG.Point(0, 0)),
 			new SnapPoint(this, null, new SVG.Point(0, 0)),
-			...this.componentVariant.pins
-				.filter((_, index) => !(index == startPinIndex || index == endPinIndex))
-				.map((pin) => new SnapPoint(this, pin.name, pin.point.add(this.componentVariant.mid))),
+			...pins
+				.filter((pin) => pin.name !== "START" && pin.name !== "END")
+				.map((pin) => new SnapPoint(this, pin.name, pin.point.add(mid))),
 		]
+		return true
+	}
+
+	/** How much the drawing has to be scaled, including mirroring and inverting */
+	private drawingTransformScale(): SVG.Point {
+		return this.scaleState.div(this.drawnScale)
 	}
 
 	private voltageConventionInvert() {
 		let voltageConventionInvert = 1
+		// the generated drawing swaps the signs itself
+		if (this.isGenerated) {
+			return voltageConventionInvert
+		}
 		if (
 			this.referenceSymbol.tikzName == "american voltage source" ||
 			this.referenceSymbol.tikzName == "american controlled voltage source"
@@ -294,6 +383,12 @@ export class PathSymbolComponent extends Currentable(
 			}
 		}
 		return voltageConventionInvert
+	}
+
+	/** The top left and bottom right corner of the symbol relative to its origin, without the scale of the component */
+	private unscaledCorners(): [SVG.Point, SVG.Point] {
+		const { mid, viewBox } = this.componentVariant
+		return [mid.div(-this.drawnScale), new SVG.Point(viewBox.x2, viewBox.y2).sub(mid).div(this.drawnScale)]
 	}
 
 	protected updateVoltageRender() {
@@ -308,10 +403,7 @@ export class PathSymbolComponent extends Currentable(
 			let voltageArrow = this.generateVoltageArrow(
 				this.referencePoints[0],
 				this.referencePoints[1],
-				this.componentVariant.mid.mul(-1),
-				new SVG.Point(this.componentVariant.viewBox.x2, this.componentVariant.viewBox.y2).sub(
-					this.componentVariant.mid
-				),
+				...this.unscaledCorners(),
 				this.scaleState,
 				{
 					isOpen: false,
@@ -342,10 +434,7 @@ export class PathSymbolComponent extends Currentable(
 			let currentArrow = this.generateCurrentArrow(
 				this.referencePoints[0],
 				this.referencePoints[1],
-				this.componentVariant.mid.mul(-1),
-				new SVG.Point(this.componentVariant.viewBox.x2, this.componentVariant.viewBox.y2).sub(
-					this.componentVariant.mid
-				),
+				...this.unscaledCorners(),
 				this.scaleState,
 				{ isVoltageSource: this.referenceSymbol.source === "isVoltage" }
 			)
@@ -443,35 +532,23 @@ export class PathSymbolComponent extends Currentable(
 	}
 
 	protected updateOptions(): void {
-		this.componentVariant = this.referenceSymbol.getVariant(this.optionsFromProperties())
-		this.componentVisualization.node.setAttribute("href", "#" + this.componentVariant.symbol.id())
-
-		let startPinIndex = this.componentVariant.pins.findIndex((value) => value.name === "START")
-		let endPinIndex = this.componentVariant.pins.findIndex((value) => value.name === "END")
-		this.snappingPoints = [
-			new SnapPoint(this, null, new SVG.Point(0, 0)),
-			new SnapPoint(this, null, new SVG.Point(0, 0)),
-			...this.componentVariant.pins
-				.filter((_, index) => !(index == startPinIndex || index == endPinIndex))
-				.map((pin) => new SnapPoint(this, pin.name, pin.point.add(this.componentVariant.mid))),
-		]
 		this.update()
 	}
+
+	public toSVG(defs: Map<string, SVG.Element>): SVG.Element {
+		const copy = super.toSVG(defs)
+		keepClipPathIds(this.visualization, copy)
+		return copy
+	}
+
 	private updatePoles() {
 		this.poleStartElement?.remove()
 		this.poleEndElement?.remove()
 		this.poleStartElement = null
 		this.poleEndElement = null
 
-		if (this.poleStart.value.key != "none") {
-			this.poleStartElement = CanvasController.instance.canvas.use("node_" + this.poleStart.value.key)
-			this.visualization.add(this.poleStartElement)
-		}
-
-		if (this.poleEnd.value.key != "none") {
-			this.poleEndElement = CanvasController.instance.canvas.use("node_" + this.poleEnd.value.key)
-			this.visualization.add(this.poleEndElement)
-		}
+		this.poleStartElement = this.createPole(this.poleStart.value.key)
+		this.poleEndElement = this.createPole(this.poleEnd.value.key)
 
 		this.updatePolePositions()
 		this.updateSymbolColors()
@@ -480,28 +557,46 @@ export class PathSymbolComponent extends Currentable(
 	protected poleElements(): SVG.Element[] {
 		return [this.poleStartElement, this.poleEndElement].filter((pole) => pole)
 	}
-	private updatePolePositions() {
-		if (this.poleStartElement) {
-			const bbox = this.poleStartElement.bbox()
-			const point = new SVG.Point(bbox.w / 2, bbox.h / 2)
-			this.poleStartElement.transform(
-				new SVG.Matrix({
-					scale: Math.abs(this.scaleState.x),
-					translate: point.mul(-1),
-					origin: point,
-				}).lmultiply({ translate: this.referencePoints[0] })
-			)
+
+	private createPole(name: string): SVG.Element | null {
+		if (name == "none") {
+			return null
 		}
-		if (this.poleEndElement) {
-			const bbox = this.poleEndElement.bbox()
-			const point = new SVG.Point(bbox.w / 2, bbox.h / 2)
-			this.poleEndElement.transform(
-				new SVG.Matrix({
-					scale: Math.abs(this.scaleState.x),
-					translate: point.mul(-1),
-					origin: point,
-				}).lmultiply({ translate: this.referencePoints[1] })
-			)
+		const scale = Math.abs(this.scaleState.x)
+		const drawing = useGeneratedDrawings ? drawPole(name, null, scale) : null
+		let pole: SVG.Element
+		if (drawing) {
+			// around the origin
+			const { x1, y1, x2, y2 } = measure(drawing.ops).bounds
+			const box = new SVG.Box(x1, y1, x2 - x1, y2 - y1)
+			pole = CanvasController.instance.canvas.group()
+			renderDrawing(pole, drawing, drawingPalette, new SVG.Point(), box, createDrawingIdPrefix())
+		} else {
+			pole = CanvasController.instance.canvas.use("node_" + name)
+		}
+		this.visualization.add(pole)
+		return pole
+	}
+
+	private updatePolePositions() {
+		const poles: [SVG.Element | null, SVG.Point][] = [
+			[this.poleStartElement, this.referencePoints[0]],
+			[this.poleEndElement, this.referencePoints[1]],
+		]
+		for (const [pole, position] of poles) {
+			if (pole instanceof SVG.G) {
+				pole.transform(new SVG.Matrix({ translate: position }))
+			} else if (pole) {
+				const bbox = pole.bbox()
+				const point = new SVG.Point(bbox.w / 2, bbox.h / 2)
+				pole.transform(
+					new SVG.Matrix({
+						scale: Math.abs(this.scaleState.x),
+						translate: point.mul(-1),
+						origin: point,
+					}).lmultiply({ translate: position })
+				)
+			}
 		}
 	}
 
@@ -532,6 +627,7 @@ export class PathSymbolComponent extends Currentable(
 		let voltageConventionInvert = this.voltageConventionInvert() < 0
 		this.scaleState.x = Math.abs(this.scaleState.x) * (this.invert.value != voltageConventionInvert ? -1 : 1)
 
+		this.draw()
 		let m = this.getTransformMatrix()
 		this.componentVisualization.transform(m)
 
@@ -615,9 +711,10 @@ export class PathSymbolComponent extends Currentable(
 	 */
 	public getTransformMatrix(): SVG.Matrix {
 		const symbolRel = this.componentVariant.mid
+		const scale = this.drawingTransformScale()
 		return new SVG.Matrix({
-			scaleX: this.scaleState.x,
-			scaleY: this.scaleState.y,
+			scaleX: scale.x,
+			scaleY: scale.y,
 			translate: [-symbolRel.x, -symbolRel.y],
 			origin: [symbolRel.x, symbolRel.y],
 		}).lmultiply(
@@ -634,6 +731,9 @@ export class PathSymbolComponent extends Currentable(
 			labelColor = this.labelColor.value.toString()
 		}
 		this.labelRendering?.fill(labelColor)
+		if (this.draw() && this.referencePoints.length >= 2) {
+			this.update()
+		}
 		this.updateSymbolColors()
 	}
 
@@ -860,7 +960,8 @@ export class PathSymbolComponent extends Currentable(
 		}
 
 		let labelHalfSize = new SVG.Point(labelBBox.w, labelBBox.h).div(2)
-		let symbolBBox = this.componentVisualization.bbox()
+		// the box of the group would include what the clipping paths hide
+		let symbolBBox = this.isGenerated ? this.componentVariant.viewBox : this.componentVisualization.bbox()
 		let symbolHalfSize = new SVG.Point(symbolBBox.w, symbolBBox.h).div(2)
 
 		// the nominal reference point of the label (bottom center)
@@ -875,9 +976,10 @@ export class PathSymbolComponent extends Currentable(
 		}
 
 		// mirroring the symbol should not impact the label except from shifting its position to stay close to the symbol (only relevant for asymetric symbols)
+		const scaleY = this.drawingTransformScale().y
 		let referenceoffsetY =
 			this.scaleState.y < 0 ? this.componentVariant.mid.y - symbolBBox.h : -this.componentVariant.mid.y
-		referenceoffsetY *= Math.abs(this.scaleState.y)
+		referenceoffsetY *= Math.abs(scaleY)
 
 		// nominally the reference point of the symbol is its center (w.r.t. the x coordinate for a path which is horizontal)
 		let referenceOffsetX = 0
@@ -885,7 +987,7 @@ export class PathSymbolComponent extends Currentable(
 		let other = this.labelSide.value ? -1 : 1
 		if (other < 0) {
 			labelRef.y = labelBBox.y - labelRef.y
-			referenceoffsetY += symbolBBox.h * Math.abs(this.scaleState.y)
+			referenceoffsetY += symbolBBox.h * Math.abs(scaleY)
 		}
 
 		if (globalSettings != "rotate") {

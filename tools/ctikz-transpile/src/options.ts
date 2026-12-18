@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { header } from "./codegen.ts"
-import { input, type V, OUTER } from "./ir.ts"
+import { DIRECTION, input, type V, OUTER } from "./ir.ts"
 import { ctikzVersion, load } from "./load.ts"
 import type { OptionTable, ParamKind, ValueExpr } from "../../../src/scripts/ctikz/optstore.ts"
 import { freeParams, TEXT_KEYS } from "./transpile.ts"
@@ -37,6 +37,8 @@ export interface Handler {
 	/** `.is if`: the flag parameter, true unless the value is `false` */
 	flag?: string
 	tikz?: string[]
+	/** a path style: the shape on the path */
+	path?: string
 }
 
 export interface OptionsResult {
@@ -101,6 +103,20 @@ function codeKeys(e: Engine): string[] {
 	for (const n of e.st.meanings.keys())
 		if (n.startsWith("pgfk@/tikz/") && n.endsWith("/.@cmd")) out.push(n.slice("pgfk@".length, -"/.@cmd".length))
 	return out.sort()
+}
+
+/** The shape that a path style (`to path=\\csname pgf@circ@…@path\\endcsname`) puts in the middle of the path */
+function pathShape(e: Engine, h: Handler): string | undefined {
+	const toPath = h.tikz?.find((t) => t.startsWith("/tikz/to path="))
+	if (!toPath) return undefined
+	const find = (code: string) =>
+		/\\pgf@circ@bipole@path \{([^}]*)\}/.exec(code)?.[1].concat("shape") ??
+		/\\pgf@circ@bipole@path@base \{\}\{[^}]*\}\{([^}]*)\}/.exec(code)?.[1]
+	const direct = find(toPath)
+	if (direct) return direct
+	const name = /pgf@circ@.*@path(?![A-Za-z@])/.exec(toPath)?.[0]
+	const m = name ? e.meaning(name) : undefined
+	return m?.t === "macro" ? find(toksToString(m.body)) : undefined
 }
 
 export function analyzeOptions(): OptionsResult {
@@ -224,6 +240,8 @@ export function analyzeOptions(): OptionsResult {
 	}
 	for (const key of codeKeys(e)) {
 		const r = analyze(key, base)
+		const path = r.h && pathShape(e, r.h)
+		if (path) r.h!.path = path
 		if (r.h) handlers[key] = r.h
 		else if (r.fail) failed[key] = r.fail
 	}
@@ -274,7 +292,7 @@ export function analyzeOptions(): OptionsResult {
 			: lengthKeys.includes(k) || k === "bipoles/length" || k === "lineWidth" ? "length"
 			: "number"
 	// not an option, the app sets it
-	for (const k of OUTER) delete kinds[k]
+	for (const k of [...OUTER, DIRECTION]) delete kinds[k]
 	return { params: kinds, handlers, failed }
 }
 

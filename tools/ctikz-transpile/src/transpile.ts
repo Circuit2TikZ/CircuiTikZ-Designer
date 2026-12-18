@@ -1,7 +1,7 @@
 import { writeFileSync, mkdirSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { input, op, OUTER, type Stmt } from "./ir.ts"
+import { DIRECTION, input, op, OUTER, type Stmt } from "./ir.ts"
 import { ctikzVersion, load } from "./load.ts"
 import { UNIT_PT } from "../../../src/scripts/ctikz/optstore.ts"
 import { ANGLE, generate, schema, type ComponentCode } from "./codegen.ts"
@@ -247,6 +247,8 @@ export function freeParams(e: Engine, pgf: Pgf, keys: ComponentSpec["keys"], fix
 			OUTER.forEach((k, i) => (params[k] = i === 0 || i === 3 ? 1 : 0))
 			pgf.outer = OUTER.map((k) => input(k)) as typeof pgf.outer
 		} else pgf.outer = [1, 0, 0, 1]
+		params[DIRECTION] = 0
+		e.defMacro("pgf@circ@direction", [{ k: "sym", v: input(DIRECTION) }, ...strToks(".0")], true)
 		// the color that `color=<color>` stores (the key has no initial value)
 		if (!e.isDefined("pgfk@/tikz/circuitikz/color"))
 			e.defMacro("pgfk@/tikz/circuitikz/color", strToks("black"), true)

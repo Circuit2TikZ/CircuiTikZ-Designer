@@ -6,7 +6,7 @@ import { Runtime, type Op, type TextMetrics, type TextOp } from "../../../src/sc
 import { textMatrix } from "../../../src/scripts/ctikz/texts.ts"
 import { toRgb } from "../../../src/scripts/ctikz/color.ts"
 import { CTIKZ_DIR } from "./load.ts"
-import { OUTER } from "./ir.ts"
+import { DIRECTION, OUTER } from "./ir.ts"
 import { typeset } from "./typeset.ts"
 
 // The oracle: draws the same shapes with real LaTeX, with PGF's system layer redefined to write
@@ -17,6 +17,8 @@ const here = dirname(fileURLToPath(import.meta.url))
 type Value = number | string | boolean
 
 export interface Case {
+	/** TikZ code instead of a node with the shape */
+	code?: string
 	shape: string
 	params: Record<string, Value>
 	/** default values (boolean options are only switched when they differ) */
@@ -108,7 +110,7 @@ function caseTex(c: Case, i: number): string {
 	const switches: string[] = []
 	const flags: string[] = []
 	for (const [k, v] of Object.entries(c.params)) {
-		if (k === "lineWidth" || k === "bipoles/length" || OUTER.includes(k)) continue
+		if (k === "lineWidth" || k === "bipoles/length" || OUTER.includes(k) || k === DIRECTION) continue
 		const fk = c.flagKeys?.[k]
 		if (fk) {
 			// the flag itself where known: the keys may switch other flags too (component text/down)
@@ -125,9 +127,12 @@ function caseTex(c: Case, i: number): string {
 		"\\begingroup",
 		`\\pgfkeys{/tikz/circuitikz/.cd, ${keys.join(", ")}}`,
 		...(flags.length ? [`\\makeatletter${flags.join("")}\\makeatother`] : []),
+		...(c.params[DIRECTION] !== undefined ?
+			[`\\makeatletter\\def\\pgf@circ@direction{${c.params[DIRECTION]}.0}\\makeatother`]
+		:	[]),
 		// as in the app's export
 		`\\begin{tikzpicture}[transform shape, line width=${fmt(c.params.lineWidth ?? 0.4)}pt]`,
-		`\\node[shape=${c.shape}${c.options ? `, ${c.options}` : ""}] (n) at (0,0) {};`,
+		c.code ?? `\\node[shape=${c.shape}${c.options ? `, ${c.options}` : ""}] (n) at (0,0) {};`,
 		...(c.anchors ?? []).map(
 			(a) =>
 				`\\makeatletter\\pgfpointanchor{n}{${a}}\\ctz@w{A \\the\\pgf@x\\space\\the\\pgf@y\\space ${a}}\\makeatother`

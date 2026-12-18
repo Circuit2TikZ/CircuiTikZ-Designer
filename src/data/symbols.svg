@@ -37543,20 +37543,46 @@
 				<pin name="END" x="15.87408"/>
 			</variant>
 		</component>
-		<component type="path" display="Generic round meter" tikz="rmeter" group="Instruments" shape="rmetershape" class="instruments" fillable="True" requiredTikzOptions="rotated instruments">
+		<component type="path" display="Generic round meter" tikz="rmeter" group="Instruments" shape="rmetershape" class="instruments" fillable="True">
+			<options>
+				<option display="Rotated instruments" name="rotated instruments"/>
+			</options>
 			<variant x="16.40544" y="16.40544" viewBox="0 0 32.81084 32.81084" for="path_rmeter">
 				<pin name="START" x="-15.87408"/>
 				<pin name="END" x="15.87408"/>
 			</variant>
+			<variant x="16.40544" y="16.40544" viewBox="0 0 32.81084 32.81084" for="path_rmeter">
+				<option name="rotated instruments"/>
+				<pin name="START" x="-15.87408"/>
+				<pin name="END" x="15.87408"/>
+			</variant>
 		</component>
-		<component type="path" display="Generic round meter with arrow" tikz="rmeterwa" group="Instruments" shape="rmeterwashape" class="instruments" fillable="True" requiredTikzOptions="rotated instruments">
+		<component type="path" display="Generic round meter with arrow" tikz="rmeterwa" group="Instruments" shape="rmeterwashape" class="instruments" fillable="True">
+			<options>
+				<option display="Rotated instruments" name="rotated instruments"/>
+			</options>
 			<variant x="31.74819" y="31.74819" viewBox="0 0 63.49634 63.49634" for="path_rmeterwa">
 				<pin name="START" x="-15.87409"/>
 				<pin name="END" x="15.87408"/>
 			</variant>
+			<variant x="31.74819" y="31.74819" viewBox="0 0 63.49634 63.49634" for="path_rmeterwa">
+				<option name="rotated instruments"/>
+				<pin name="START" x="-15.87409"/>
+				<pin name="END" x="15.87408"/>
+			</variant>
 		</component>
-		<component type="path" display="Generic square meter" tikz="smeter" group="Instruments" shape="smetershape" class="instruments" fillable="True" requiredTikzOptions="rotated instruments">
+		<component type="path" display="Generic square meter" tikz="smeter" group="Instruments" shape="smetershape" class="instruments" fillable="True">
+			<options>
+				<option display="Rotated instruments" name="rotated instruments"/>
+			</options>
 			<variant x="16.40544" y="16.40544" viewBox="0 0 32.81084 32.81084" for="path_smeter">
+				<pin name="START" x="-15.87408"/>
+				<pin name="END" x="15.87408"/>
+				<pin name="in 1" x="-6.34952" y="11.90555"/>
+				<pin name="in 2" x="6.34952" y="11.90555"/>
+			</variant>
+			<variant x="16.40544" y="16.40544" viewBox="0 0 32.81084 32.81084" for="path_smeter">
+				<option name="rotated instruments"/>
 				<pin name="START" x="-15.87408"/>
 				<pin name="END" x="15.87408"/>
 				<pin name="in 1" x="-6.34952" y="11.90555"/>
@@ -37583,7 +37609,7 @@
 				<pin name="v-" x="9.52455" y="10.58246"/>
 			</variant>
 		</component>
-		<component type="path" display="Oscilloscope" tikz="oscope" group="Instruments" shape="oscopeshape" class="instruments" fillable="True" requiredTikzOptions="rotated instruments">
+		<component type="path" display="Oscilloscope" tikz="oscope" group="Instruments" shape="oscopeshape" class="instruments" fillable="True">
 			<options>
 				<enumopt name="Waveform">
 					<option display="sin" name="bipoles/oscope/waveform=sin"/>
@@ -37593,6 +37619,7 @@
 					<option display="lissajous" name="bipoles/oscope/waveform=lissajous"/>
 					<option display="none" name="bipoles/oscope/waveform=none"/>
 				</enumopt>
+				<option display="Rotated instruments" name="rotated instruments"/>
 			</options>
 			<variant x="16.40544" y="16.40544" viewBox="0 0 32.81084 32.81084" for="path_oscope">
 				<pin name="START" x="-15.87408"/>
@@ -37637,6 +37664,61 @@
 			</variant>
 			<variant x="16.40544" y="16.40544" viewBox="0 0 32.81084 32.81084" for="path_oscope_zero">
 				<option name="bipoles/oscope/waveform=zero"/>
+				<pin name="START" x="-15.87408"/>
+				<pin name="END" x="15.87408"/>
+				<pin name="in 1" x="-6.34952" y="11.90555"/>
+				<pin name="in 2" x="6.34952" y="11.90555"/>
+			</variant>
+			<variant x="16.40544" y="16.40544" viewBox="0 0 32.81084 32.81084" for="path_oscope">
+				<option name="rotated instruments"/>
+				<pin name="START" x="-15.87408"/>
+				<pin name="END" x="15.87408"/>
+				<pin name="in 1" x="-6.34952" y="11.90555"/>
+				<pin name="in 2" x="6.34952" y="11.90555"/>
+			</variant>
+			<variant x="16.40544" y="16.40544" viewBox="0 0 32.81084 32.81084" for="path_oscope_lissajous">
+				<option name="bipoles/oscope/waveform=lissajous"/>
+				<option name="rotated instruments"/>
+				<pin name="START" x="-15.87408"/>
+				<pin name="END" x="15.87408"/>
+				<pin name="in 1" x="-6.34952" y="11.90555"/>
+				<pin name="in 2" x="6.34952" y="11.90555"/>
+			</variant>
+			<variant x="16.40544" y="16.40544" viewBox="0 0 32.81084 32.81084" for="path_oscope_none">
+				<option name="bipoles/oscope/waveform=none"/>
+				<option name="rotated instruments"/>
+				<pin name="START" x="-15.87408"/>
+				<pin name="END" x="15.87408"/>
+				<pin name="in 1" x="-6.34952" y="11.90555"/>
+				<pin name="in 2" x="6.34952" y="11.90555"/>
+			</variant>
+			<variant x="16.40544" y="16.40544" viewBox="0 0 32.81084 32.81084" for="path_oscope_sin">
+				<option name="bipoles/oscope/waveform=sin"/>
+				<option name="rotated instruments"/>
+				<pin name="START" x="-15.87408"/>
+				<pin name="END" x="15.87408"/>
+				<pin name="in 1" x="-6.34952" y="11.90555"/>
+				<pin name="in 2" x="6.34952" y="11.90555"/>
+			</variant>
+			<variant x="16.40544" y="16.40544" viewBox="0 0 32.81084 32.81084" for="path_oscope_square">
+				<option name="bipoles/oscope/waveform=square"/>
+				<option name="rotated instruments"/>
+				<pin name="START" x="-15.87408"/>
+				<pin name="END" x="15.87408"/>
+				<pin name="in 1" x="-6.34952" y="11.90555"/>
+				<pin name="in 2" x="6.34952" y="11.90555"/>
+			</variant>
+			<variant x="16.40544" y="16.40544" viewBox="0 0 32.81084 32.81084" for="path_oscope_triangle">
+				<option name="bipoles/oscope/waveform=triangle"/>
+				<option name="rotated instruments"/>
+				<pin name="START" x="-15.87408"/>
+				<pin name="END" x="15.87408"/>
+				<pin name="in 1" x="-6.34952" y="11.90555"/>
+				<pin name="in 2" x="6.34952" y="11.90555"/>
+			</variant>
+			<variant x="16.40544" y="16.40544" viewBox="0 0 32.81084 32.81084" for="path_oscope_zero">
+				<option name="bipoles/oscope/waveform=zero"/>
+				<option name="rotated instruments"/>
 				<pin name="START" x="-15.87408"/>
 				<pin name="END" x="15.87408"/>
 				<pin name="in 1" x="-6.34952" y="11.90555"/>

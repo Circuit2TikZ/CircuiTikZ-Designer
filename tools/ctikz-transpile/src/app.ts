@@ -1,5 +1,5 @@
 // usage: node src/app.ts
-// Generates the drawing code of the app's node components (tools/symbol-convert/nodes.jsonc) with all
+// Generates the drawing code of the app's components (tools/symbol-convert/nodes.jsonc and paths.jsonc) with all
 // options free: src/generated/ctikz/components.ts, and the handlers of the options in options.ts.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { gzipSync } from "node:zlib"
@@ -15,15 +15,23 @@ import type { TypesetText } from "../../../src/scripts/ctikz/texts.ts"
 const root = join(import.meta.dirname, "../../..")
 const RUNTIME = "../../scripts/ctikz"
 
-const jsonc = readFileSync(join(root, "tools/symbol-convert/nodes.jsonc"), "utf8")
 interface Option {
 	name: string
 	enumOptions?: Option[]
 }
-const { nodes } = JSON.parse(
-	// comments (the file has no "//" inside strings) and trailing commas
-	jsonc.replace(/\/\/.*$/gm, "").replace(/,(\s*[}\]])/g, "$1")
-) as { nodes: { name: string; requiredTikzOptions?: string[]; options?: Option[] }[] }
+interface Entry {
+	requiredTikzOptions?: string[]
+	options?: Option[]
+}
+const readJsonc = (file: string) =>
+	JSON.parse(
+		// comments (the files have no "//" inside strings) and trailing commas
+		readFileSync(join(root, "tools/symbol-convert", file), "utf8")
+			.replace(/\/\/.*$/gm, "")
+			.replace(/,(\s*[}\]])/g, "$1")
+	)
+const { nodes } = readJsonc("nodes.jsonc") as { nodes: (Entry & { name: string })[] }
+const { paths } = readJsonc("paths.jsonc") as { paths: (Entry & { drawName: string })[] }
 
 const { params, handlers }: OptionTable = analyzeOptions()
 const { shapes } = load()
@@ -37,6 +45,11 @@ for (const { name } of nodes) {
 	const base = handlers[`/tikz/${name}`]?.tikz?.[0].replace(/^\/tikz\//, "")
 	if (base && shapes.shapes.has(base)) names.add(base)
 	else console.log(`no shape for ${name}`)
+}
+for (const { drawName } of paths) {
+	const shape = handlers[`/tikz/${drawName}`]?.path
+	if (shape) names.add(shape)
+	else console.log(`no shape for ${drawName}`)
 }
 
 const components: ComponentCode[] = []
@@ -122,16 +135,20 @@ const writeTexts = (table: Record<string, TypesetText>) =>
 	)
 // nodeDrawing.ts imports the table
 writeTexts({})
-const { textsOfNode } = await import("../../../src/scripts/ctikz/nodeDrawing.ts")
+const { textsOf } = await import("../../../src/scripts/ctikz/nodeDrawing.ts")
 const texts = new Set<string>()
-for (const node of nodes) {
-	const required = node.requiredTikzOptions ?? []
-	const options = (node.options ?? []).flatMap((o) => (o.enumOptions ?? [o]).map((x) => x.name))
+const entries = [
+	...nodes.map((n) => ({ ...n, type: "node" as const })),
+	...paths.map((p) => ({ ...p, type: "path" as const, name: p.drawName })),
+]
+for (const entry of entries) {
+	const required = entry.requiredTikzOptions ?? []
+	const options = (entry.options ?? []).flatMap((o) => (o.enumOptions ?? [o]).map((x) => x.name))
 	for (const list of [[], ...options.map((o) => [o])])
 		try {
-			for (const text of textsOfNode(node.name, [...required, ...list])) texts.add(text)
+			for (const text of textsOf(entry.type, entry.name, [...required, ...list])) texts.add(text)
 		} catch (err) {
-			console.log(`${node.name} [${list}]: ${(err as Error).message.slice(0, 100)}`)
+			console.log(`${entry.name} [${list}]: ${(err as Error).message.slice(0, 100)}`)
 		}
 }
 writeTexts(typeset([...texts].sort()))

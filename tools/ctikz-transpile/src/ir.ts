@@ -63,6 +63,9 @@ export type Op =
 /** The inputs with the linear part a, b, c, d of the node's transformation (its rotation and mirroring). */
 export const OUTER = ["outer a", "outer b", "outer c", "outer d"]
 
+/** The input with the angle of the path (\pgf@circ@direction), in whole degrees: all shapes cut off the decimals. */
+export const DIRECTION = "direction"
+
 export const isNum = (v: V): v is number => typeof v === "number"
 
 const DEG = Math.PI / 180

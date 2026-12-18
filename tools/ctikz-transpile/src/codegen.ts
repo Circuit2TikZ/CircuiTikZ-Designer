@@ -1,4 +1,4 @@
-import { isNum, OUTER, type Expr, type Stmt, type V } from "./ir.ts"
+import { DIRECTION, isNum, OUTER, type Expr, type Stmt, type V } from "./ir.ts"
 import { INDEX } from "./pgf/shapes.ts"
 import { ANCHOR_ALIASES } from "../../../src/scripts/ctikz/runtime.ts"
 import { cseMulti, mergeTails, optimize, simplify } from "./opt.ts"
@@ -269,9 +269,9 @@ export function generate(
 	const defaults: Record<string, unknown> = {}
 	for (const c of components) for (const [k, v] of Object.entries(c.params)) if (!(k in defaults)) defaults[k] = v
 	out.push(`export const DEFAULTS: P = ${JSON.stringify(defaults)}`, "")
-	const oriented = components.filter((c) => OUTER[0] in c.params).map((c) => c.name)
+	const oriented = components.filter((c) => OUTER[0] in c.params || DIRECTION in c.params).map((c) => c.name)
 	out.push(
-		"/** The shapes whose drawing depends on the node's rotation and mirroring (the parameters `outer a` … `outer d`) */",
+		"/** The shapes whose drawing depends on the node's rotation and mirroring (the parameters `outer a` … `outer d` and `direction`) */",
 		`export const ORIENTED = new Set(${JSON.stringify(oriented)})`,
 		""
 	)

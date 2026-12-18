@@ -33,6 +33,9 @@ export interface NodeDrawing {
 	ops: PathOp[]
 	/** Whether the drawing depends on the orientation of the node, e.g. because its text is always upright */
 	oriented: boolean
+	/** The anchors where the leads of a path component end */
+	start: string
+	end: string
 	/** An anchor relative to the node's origin, in px with y down. Null if the shape doesn't have it. */
 	anchor(name: string): Point | null
 }
@@ -51,9 +54,58 @@ export function drawNode(
 	name: string,
 	options: string[],
 	fill: string | null,
-	orientation: Orientation = { rotation: 0, scaleX: 1, scaleY: 1 }
+	orientation: Orientation = UPRIGHT
 ): NodeDrawing | null {
-	const node = prepareNode(name, options, fill, orientation)
+	return drawPrepared(prepareNode(name, options, fill, orientation))
+}
+
+/** How a path component is placed, see drawPathSymbol */
+export interface PathPlacement {
+	/** the angle of the path in degrees, counterclockwise */
+	direction: number
+	mirror: boolean
+	invert: boolean
+	/** the scale of the component: exported as the key `bipoles/length`, so the lines keep their width */
+	scale: number
+	voltageConvention: string
+}
+
+/** CircuiTikZ's default of `bipoles/length` (1.4cm) in pt */
+const BIPOLE_LENGTH = (1.4 * 72.27) / 2.54
+
+/**
+ * Draws the symbol of a path component with the generated code, like drawNode. The origin is the middle of the path.
+ *
+ * @param name the path style, e.g. "american resistor"
+ * @param options the options after it in `to[…]`
+ * @param fill the fill color, if the component has one
+ */
+export function drawPathSymbol(
+	name: string,
+	options: string[],
+	fill: string | null,
+	placement: PathPlacement
+): NodeDrawing | null {
+	return drawPrepared(preparePathSymbol(name, options, fill, placement))
+}
+
+/**
+ * Draws a pole of a path component, e.g. "ocirc"
+ *
+ * @param scale the scale of the component
+ */
+export function drawPole(name: string, fill: string | null, scale: number): NodeDrawing | null {
+	return drawPrepared(preparePole(name, fill, scale))
+}
+
+export function preparePole(name: string, fill: string | null, scale: number): PreparedShape | null {
+	return prepareShape(name, name, [], "/tikz", fill, UPRIGHT, poleParameters(scale))
+}
+
+const UPRIGHT: Orientation = { rotation: 0, scaleX: 1, scaleY: 1 }
+const poleParameters = (scale: number): Params => ({ "bipoles/length": BIPOLE_LENGTH * scale })
+
+function drawPrepared(node: PreparedShape | null): NodeDrawing | null {
 	if (!node) {
 		return null
 	}
@@ -72,6 +124,8 @@ export function drawNode(
 	return {
 		ops,
 		oriented: node.oriented,
+		start: node.pathAnchors[0],
+		end: node.pathAnchors[1],
 		anchor(anchorName: string) {
 			try {
 				const point = node.anchor(metrics, anchorName)
@@ -83,10 +137,19 @@ export function drawNode(
 	}
 }
 
-/** The texts (LaTeX code) in the drawing of a node, also those which are not in the text table */
-export function textsOfNode(name: string, options: string[]): string[] {
+/** The texts (LaTeX code) in the drawing of a node or a path component, also those which are not in the text table */
+export function textsOf(type: "node" | "path", name: string, options: string[]): string[] {
 	const texts = new Set<string>()
-	const node = prepareNode(name, options, null, { rotation: 0, scaleX: 1, scaleY: 1 })
+	const node =
+		type === "node" ?
+			prepareNode(name, options, null, UPRIGHT)
+		:	preparePathSymbol(name, options, null, {
+				direction: 0,
+				mirror: false,
+				invert: false,
+				scale: 1,
+				voltageConvention: "noold",
+			})
 	const ops = node?.draw((text) => {
 		texts.add(text)
 		return { w: 0, h: 0, d: 0 }
@@ -102,7 +165,12 @@ export function textsOfNode(name: string, options: string[]): string[] {
 type Metrics = (text: string) => TextMetrics | undefined
 
 /** Finds the generated functions of a node and applies its options. Null if it isn't modelled. */
-function prepareNode(name: string, options: string[], fill: string | null, orientation: Orientation) {
+function prepareNode(
+	name: string,
+	options: string[],
+	fill: string | null,
+	orientation: Orientation
+): PreparedShape | null {
 	let shape = name
 	let nodeOptions = options
 	if (!(functionName(shape, "draw") in functions)) {
@@ -114,6 +182,64 @@ function prepareNode(name: string, options: string[], fill: string | null, orien
 		shape = style.tikz[0].replace(/^\/tikz\//, "")
 		nodeOptions = [name, ...options]
 	}
+	return prepareShape(shape, name, nodeOptions, "/tikz", fill, orientation, {})
+}
+
+export function preparePathSymbol(
+	name: string,
+	options: string[],
+	fill: string | null,
+	{ direction, mirror, invert, scale, voltageConvention }: PathPlacement
+): PreparedShape | null {
+	const style = OPTIONS.handlers[`/tikz/${name}`]
+	if (!style?.path) {
+		return null
+	}
+	return prepareShape(
+		style.path,
+		name,
+		// the style changes the path, so the options after it are relative to /tikz/circuitikz (they are also searched in /tikz)
+		[`/tikz/${name}`, ...options],
+		"/tikz/circuitikz",
+		fill,
+		{ rotation: direction, scaleX: invert ? -1 : 1, scaleY: mirror ? -1 : 1 },
+		{
+			...poleParameters(scale),
+			"bipole/inverted": invert,
+			// the shapes cut off the decimals. The small offset is for the rounding errors of multiples of 45 degrees
+			"direction": Math.floor((((direction + 1e-6) % 360) + 360) % 360),
+		},
+		`voltage dir=${voltageConvention}`
+	)
+}
+
+/** A shape with its parameters, ready to be drawn */
+export interface PreparedShape {
+	/** the name of its generated functions, without the ending */
+	id: string
+	params: Params
+	oriented: boolean
+	pathAnchors: [string, string]
+	draw(metrics: Metrics): Op[]
+	anchor(metrics: Metrics, name: string): Point
+}
+
+/**
+ * @param name the key which selects the shape, it has no other effect
+ * @param path where the options are searched first
+ * @param own parameters which are not options
+ * @param settings options of the whole document
+ */
+function prepareShape(
+	shape: string,
+	name: string,
+	options: string[],
+	path: string,
+	fill: string | null,
+	orientation: Orientation,
+	own: Params,
+	settings = ""
+): PreparedShape | null {
 	if (!(functionName(shape, "draw") in functions)) {
 		return null
 	}
@@ -122,11 +248,11 @@ function prepareNode(name: string, options: string[], fill: string | null, orien
 		...generated.DEFAULTS,
 		...(functions[functionName(shape, "defaults")] as Params | undefined),
 	}
-	for (const list of [documentOptions.package, documentOptions.preset, documentOptions.defaults]) {
+	for (const list of [documentOptions.package, documentOptions.preset, documentOptions.defaults, settings]) {
 		// options which don't belong to the generated shapes are no reason for the fallback here
 		applyOptions(params, list, OPTIONS, "/tikz/circuitikz")
 	}
-	const applied = applyOptions(params, nodeOptions.join(", "), OPTIONS)
+	const applied = applyOptions(params, options.join(", "), OPTIONS, path)
 	if (applied.unknown.length > 0 || applied.ignored.some((key) => key !== `/tikz/${name}`)) {
 		return null
 	}
@@ -136,6 +262,8 @@ function prepareNode(name: string, options: string[], fill: string | null, orien
 
 	shape = applied.shapes[shape] ?? shape
 	const draw = functions[functionName(shape, "draw")] as DrawFunction
+
+	Object.assign(params, own)
 
 	const oriented = generated.ORIENTED.has(shape)
 	if (oriented) {
@@ -154,8 +282,24 @@ function prepareNode(name: string, options: string[], fill: string | null, orien
 		runtime.metrics = metrics
 		return runtime
 	}
+	const hasAnchor = (anchorName: string) => {
+		try {
+			anchor(
+				createRuntime(() => ({ w: 0, h: 0, d: 0 })),
+				params,
+				anchorName
+			)
+			return true
+		} catch {
+			return false
+		}
+	}
 	return {
+		id: functionName(shape, "").slice(0, -1),
+		params,
 		oriented,
+		// as in \pgf@circ@bipole@path@base
+		pathAnchors: hasAnchor("pathstart") ? ["pathstart", "pathend"] : ["left", "right"],
 		draw(metrics: Metrics): Op[] {
 			const runtime = createRuntime(metrics)
 			draw(runtime, params)

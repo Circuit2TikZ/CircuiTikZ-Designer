@@ -23,6 +23,8 @@ export interface OptionHandler {
 	/** shapes that the option declares again (by name) and the generated shapes to draw instead */
 	shapes?: Record<string, string>
 	tikz?: string[]
+	/** a path style: the shape on the path */
+	path?: string
 	other?: string[]
 }
 
@@ -190,6 +192,9 @@ export function applyOptions(
 			p[param] = convert(param, value)
 			return
 		}
+		// \pgfkeys{/tikz/circuitikz/.search also=/tikz}
+		const tikz = full.replace(/^\/tikz\/circuitikz\//, "/tikz/")
+		if (tikz !== full && table.handlers[tikz]) return apply(tikz, value)
 		res.unknown.push(full)
 	}
 	for (const [key, value] of splitOptions(options)) apply(key.startsWith("/") ? key : `${path}/${key}`, value)

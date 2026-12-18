@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 import { ctikzVersion, load } from "./load.ts"
 import { TEXT_KEYS, transpile, type ComponentSpec } from "./transpile.ts"
 import { generate, schema, type ComponentCode } from "./codegen.ts"
-import { OUTER } from "./ir.ts"
+import { DIRECTION, OUTER } from "./ir.ts"
 import { compare, runGenerated, turnPoint, runOracle, type Case } from "./oracle.ts"
 import { Runtime } from "../../../src/scripts/ctikz/runtime.ts"
 
@@ -129,6 +129,7 @@ for (const c of components) {
 		const params = Object.fromEntries(
 			Object.entries(c.params).map(([k, v]) => [k, OUTER.includes(k) ? v : vary(k, v, c.domains?.[k])])
 		)
+		if (DIRECTION in params) params[DIRECTION] = Math.floor(rnd() * 360)
 		// a drawing that depends on the node's rotation: turn or mirror the node
 		const turned = OUTER[0] in params
 		const [options, outer] = TURNS[Math.floor(rnd() * TURNS.length)]
