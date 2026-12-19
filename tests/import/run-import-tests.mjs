@@ -779,7 +779,11 @@ summary("Transformer: anchors of named nodes")
 		\\draw (D.S) -- (9,0);
 		\\draw (A.G |- A.S) -- (9,0);
 		\\coordinate (P) at (1,1);
-		\\draw (P.north) -- (9,0);`)
+		\\draw (P.north) -- (9,0);
+		\\node[transformer, circuitikz/quadpoles style=inline] (E) at (0,0) {};
+		\\draw (E.A1) -- (9,0);
+		\\node[nmos, bodydiode] (F) at (0,0) {};
+		\\draw (F.bodyCout) -- (9,0);`)
 	const starts = components.filter((c) => c.type === "wire").map((c) => c.points[0])
 	const cm = 96 / 2.54
 	const expected = [
@@ -789,6 +793,8 @@ summary("Transformer: anchors of named nodes")
 		["a pin of a node placed with anchor=G", 37.039, 29.102],
 		["an intersection of two pins", -37.039, 29.102],
 		["an anchor of a coordinate", cm, -cm],
+		["a pin which an option moves", -15.874, -39.685],
+		["an anchor which an option adds, without its spaces", 11.112, -17.461],
 	]
 	assert(starts.length === expected.length, "each wire is imported", `got ${starts.length}`)
 	expected.forEach(([label, x, y], i) => {

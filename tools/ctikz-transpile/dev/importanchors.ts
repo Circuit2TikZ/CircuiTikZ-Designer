@@ -23,10 +23,9 @@ interface Option {
 interface ImportSymbol {
 	tikzName: string
 	isNodeSymbol: boolean
-	requiredTikzOptions: string | null
 	possibleOptions: Option[]
 	possibleEnumOptions: { options: Option[] }[]
-	getVariant(options: Option[]): { pins: { name?: string }[] } | undefined
+	pinNames(options: Option[]): string[]
 }
 
 const COMPASS = ["north", "south", "east", "west", "north east", "north west", "south east", "south west"]
@@ -38,12 +37,9 @@ for (const symbol of MainController.instance.symbols) {
 	if (!symbol.isNodeSymbol || (only && !only.test(symbol.tikzName))) continue
 	const single = [...symbol.possibleOptions, ...symbol.possibleEnumOptions.flatMap((e) => e.options)]
 	for (const options of [[], ...single.map((o) => [o])]) {
-		const variant = symbol.getVariant(options)
-		// the option needs another one
-		if (!variant) continue
-		const pins = [...new Set(variant.pins.flatMap((p) => p.name ?? []))]
+		const pins = symbol.pinNames(options)
 		for (const turn of TURNS) {
-			const keys = [symbol.tikzName, symbol.requiredTikzOptions, ...options.map((o) => o.name), turn]
+			const keys = [symbol.tikzName, ...options.map((o) => o.name), turn]
 			const label = keys.filter(Boolean).join(", ")
 			cases.push({
 				shape: "",
