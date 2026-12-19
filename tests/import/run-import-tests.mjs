@@ -762,6 +762,41 @@ summary("Styles: colours, text colour, math, escapes, dash patterns")
 	assert(Math.abs(style.convertDimension({ value: 1, unit: "cm" }, "pt") - 28.3465) < 1e-3, "cm to pt")
 }
 
+// --- Transformer: anchors of nodes ------------------------------------------------------- //
+
+// All nodes are compared with LaTeX by tools/ctikz-transpile/dev/importanchors.ts, the numbers here are LaTeX's, too.
+summary("Transformer: anchors of named nodes")
+{
+	const { transformTikz } = await import(`${rootSrc}/import/tikzTransformer.ts`)
+	const { components } = transformTikz(`
+		\\node[nmos] (A) at (0,0) {};
+		\\draw (A.D) -- (9,0);
+		\\node[nmos, rotate=90] (B) at (1,0) {};
+		\\draw (B.D) -- (9,0);
+		\\node[nmos, xscale=-2, yscale=2] (C) at (0,0) {};
+		\\draw (C.G) -- (9,0);
+		\\node[nmos, anchor=G] (D) at (0,0) {};
+		\\draw (D.S) -- (9,0);
+		\\draw (A.G |- A.S) -- (9,0);
+		\\coordinate (P) at (1,1);
+		\\draw (P.north) -- (9,0);`)
+	const starts = components.filter((c) => c.type === "wire").map((c) => c.points[0])
+	const cm = 96 / 2.54
+	const expected = [
+		["a pin", 0, -29.102],
+		["a pin of a rotated node", cm - 29.102, 0],
+		["a pin of a mirrored and scaled node", 74.078, 0],
+		["a pin of a node placed with anchor=G", 37.039, 29.102],
+		["an intersection of two pins", -37.039, 29.102],
+		["an anchor of a coordinate", cm, -cm],
+	]
+	assert(starts.length === expected.length, "each wire is imported", `got ${starts.length}`)
+	expected.forEach(([label, x, y], i) => {
+		const p = starts[i]
+		assert(p && Math.hypot(p.x - x, p.y - y) < 0.01, label, `got ${JSON.stringify(p)}, expected ${x}, ${y}`)
+	})
+}
+
 // --- Done -------------------------------------------------------------------------------- //
 
 console.log(`\n${passes} passed, ${failures} failed`)
