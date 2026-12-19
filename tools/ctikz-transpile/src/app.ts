@@ -1,12 +1,13 @@
 // usage: node src/app.ts
-// Generates the drawing code of the app's components (tools/symbol-convert/nodes.jsonc and paths.jsonc) with all
-// options free: src/generated/ctikz/components.ts, and the handlers of the options in options.ts.
+// Generates src/generated/ctikz: the drawing code of the app's components with all options free (components.ts), the handlers
+// of the options (options.ts), the component list (library.ts, see src/library.ts) and the texts in the symbols (texts.ts).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { gzipSync } from "node:zlib"
 import { join } from "node:path"
 import type { OptionHandler, OptionTable } from "../../../src/scripts/ctikz/optstore.ts"
 import { generate, header, type ComponentCode } from "./codegen.ts"
 import { CTIKZ_DIR, ctikzVersion, load } from "./load.ts"
+import { buildLibrary, libraryCode, listComponents } from "./library.ts"
 import { analyzeOptions } from "./options.ts"
 import { toksToString } from "./tex/tokens.ts"
 import { transpile } from "./transpile.ts"
@@ -16,28 +17,14 @@ import type { TypesetText } from "../../../src/scripts/ctikz/texts.ts"
 const root = join(import.meta.dirname, "../../..")
 const RUNTIME = "../../scripts/ctikz"
 
-interface Option {
-	name: string
-	enumOptions?: Option[]
-}
-interface Entry {
-	requiredTikzOptions?: string[]
-	options?: Option[]
-}
-const readJsonc = (file: string) =>
-	JSON.parse(
-		// comments (the files have no "//" inside strings) and trailing commas
-		readFileSync(join(root, "tools/symbol-convert", file), "utf8")
-			.replace(/\/\/.*$/gm, "")
-			.replace(/,(\s*[}\]])/g, "$1")
-	)
-const { nodes } = readJsonc("nodes.jsonc") as { nodes: (Entry & { name: string })[] }
-const { paths } = readJsonc("paths.jsonc") as { paths: (Entry & { drawName: string })[] }
+const listed = listComponents()
+const nodes = listed.filter((c) => c.type === "node").map((c) => c.id)
+const paths = listed.filter((c) => c.type === "path").map((c) => c.id)
 
 const { params, handlers }: OptionTable = analyzeOptions()
 const { shapes, e: engine } = load()
 const names = new Set<string>()
-for (const { name } of nodes) {
+for (const name of nodes) {
 	if (shapes.shapes.has(name)) {
 		names.add(name)
 		continue
@@ -47,22 +34,25 @@ for (const { name } of nodes) {
 	if (base && shapes.shapes.has(base)) names.add(base)
 	else console.log(`no shape for ${name}`)
 }
-for (const { drawName } of paths) {
-	const shape = handlers[`/tikz/${drawName}`]?.path
+for (const name of paths) {
+	const shape = handlers[`/tikz/${name}`]?.path
 	if (shape) names.add(shape)
-	else console.log(`no shape for ${drawName}`)
+	else console.log(`no shape for ${name}`)
 }
 // not in the component list: the path components "open" and "short", and the arrow of voltages and currents
 for (const shape of ["openshape", "shortshape", "currarrow"]) names.add(shape)
 
 const components: ComponentCode[] = []
-for (const shape of names)
+// in the order of their declaration, so the order of the library doesn't matter for the file
+for (const shape of shapes.shapes.keys()) {
+	if (!names.has(shape)) continue
 	try {
 		components.push(...transpile([{ shape, keys: "all" }]).components)
 	} catch (err) {
 		// the app draws these with symbols.svg
 		console.log(`${shape}: ${(err as Error).message.slice(0, 100)}`)
 	}
+}
 
 // Options that declare a shape again, with other code: each gets its own generated shape
 const REDECLARED = [
@@ -164,21 +154,18 @@ const writeTexts = (table: Record<string, TypesetText>) =>
 	)
 // nodeDrawing.ts imports the table
 writeTexts({})
+const library = await buildLibrary()
+write("library.ts", libraryCode(library))
 const { SIGNS } = await import("../../../src/scripts/ctikz/annotations.ts")
 const { textsOf } = await import("../../../src/scripts/ctikz/nodeDrawing.ts")
 const texts = new Set<string>(Object.values(SIGNS))
-const entries = [
-	...nodes.map((n) => ({ ...n, type: "node" as const })),
-	...paths.map((p) => ({ ...p, type: "path" as const, name: p.drawName })),
-]
-for (const entry of entries) {
-	const required = entry.requiredTikzOptions ?? []
-	const options = (entry.options ?? []).flatMap((o) => (o.enumOptions ?? [o]).map((x) => x.name))
-	for (const list of [[], ...options.map((o) => [o])])
+for (const { type, id, options, choices } of library) {
+	const names = [...options, ...choices.flatMap((choice) => choice.options)].map((option) => option.name)
+	for (const list of [[], ...names.map((name) => [name])])
 		try {
-			for (const text of textsOf(entry.type, entry.name, [...required, ...list])) texts.add(text)
+			for (const text of textsOf(type, id, list)) texts.add(text)
 		} catch (err) {
-			console.log(`${entry.name} [${list}]: ${(err as Error).message.slice(0, 100)}`)
+			console.log(`${id} [${list}]: ${(err as Error).message.slice(0, 100)}`)
 		}
 }
 writeTexts(typeset([...texts].sort()))

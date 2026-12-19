@@ -26,6 +26,8 @@ const isKnown = (key) =>
 // --- Components and options of the releases
 const saved = JSON.parse(readFileSync(new URL("./saved-options-0.1.json", import.meta.url), "utf8"))
 const symbols = new Map(MainController.instance.symbols.map((symbol) => [symbol.tikzName, symbol]))
+// CircuiTikZ draws these like without the option, so the app doesn't offer them anymore
+const NO_EFFECT = new Set(["pigfetebulk: solderdot"])
 for (const [id, options] of Object.entries(saved)) {
 	const symbol = symbols.get(id)
 	check(symbol, `component ${id} exists`)
@@ -36,6 +38,7 @@ for (const [id, options] of Object.entries(saved)) {
 		const option = legacyOption(id, name)
 		check(same(option, expected), `${id}: "${name}" is ${JSON.stringify(option)}, not ${JSON.stringify(expected)}`)
 		check(isKnown(option[0]), `${id}: CircuiTikZ has no key "${option[0]}"`)
+		if (NO_EFFECT.has(`${id}: ${name}`)) continue
 		check(
 			offered.some((o) => same(parseOption(o.name), option)),
 			`${id}: the app has no option for "${name}"`

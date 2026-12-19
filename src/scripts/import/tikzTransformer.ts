@@ -2650,7 +2650,7 @@ function textFromNode(el: TikzPathEmbeddedNode, strokeWidthPt: number): any | un
 
 /**
  * A symbol's own options as the Designer names them (`bodydiode`, `inline` for
- * `circuitikz/quadpoles style=inline`, ...). The symbol's required options are consumed too.
+ * `circuitikz/quadpoles style=inline`, ...).
  */
 function symbolOptionsFromEntries(
 	symbol: ComponentSymbol,
@@ -2672,9 +2672,6 @@ function symbolOptionsFromEntries(
 		if (!opt) continue
 		out.push(opt.displayName ?? opt.name)
 		consumed.add(e.key)
-	}
-	for (const part of symbol.requiredTikzOptions?.split(",") ?? []) {
-		for (const e of entries) if (text(e) === norm(part)) consumed.add(e.key)
 	}
 	return out
 }

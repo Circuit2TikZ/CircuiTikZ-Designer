@@ -14,6 +14,7 @@ import { installLists } from "./pgf/lists.ts"
 
 const here = dirname(fileURLToPath(import.meta.url))
 export const CTIKZ_DIR = join(here, "../../symbol-convert/.circuitikz/1.8.7")
+export const MANUAL_FILE = join(here, "../../symbol-convert/.circuitikz/1.8.7-manual/circuitikzmanual.tex")
 
 export const CTIKZ_FILES = [
 	"pgfcirc.defines.tex",

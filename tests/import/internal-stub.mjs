@@ -1,8 +1,9 @@
 /**
  * Stands in for src/scripts/internal.ts (see ts-resolver.mjs), which needs a browser: it has only what
- * the import uses. The component list comes from symbols.svg, like in the app.
+ * the import uses. The component list is the one of the app, the drawings come from symbols.svg.
  */
 import { readFileSync } from "node:fs"
+import { LIBRARY } from "../../src/generated/ctikz/library.ts"
 
 export { DiagnosticsCollector } from "../../src/scripts/import/diagnostics.ts"
 export { parseTikz } from "../../src/scripts/import/tikzParser.ts"
@@ -32,16 +33,13 @@ export const strokeStyleChoices = []
 const attribute = (tag, name) => new RegExp(`\\b${name}="([^"]*)"`).exec(tag)?.[1]
 const number = (tag, name) => Number(attribute(tag, name) ?? 0)
 const tags = (text, name) => Array.from(text.matchAll(new RegExp(`<${name} ([^>]*)/>`, "g")), (match) => match[1])
-const option = (tag) => ({ name: attribute(tag, "name"), displayName: attribute(tag, "display") })
 const key = (names) => [...names].sort().join(", ")
 
 /**
  * The part of ComponentSymbol that the import uses. The app measures `viewBox` in the browser, here it is the one in
- * the file, so north, south west etc. can be slightly different.
+ * symbols.svg, so north, south west etc. can be slightly different.
  */
-function readSymbol([, head, body]) {
-	const optionsText = /<options>([\s\S]*?)<\/options>/.exec(body)?.[1] ?? ""
-	const enums = Array.from(optionsText.matchAll(/<enumopt[^>]*>([\s\S]*?)<\/enumopt>/g), (match) => match[1])
+function createSymbol(component, body) {
 	const variants = new Map()
 	for (const [, variantHead, content = ""] of body.matchAll(/<variant ([^>]*?)(?:\/>|>([\s\S]*?)<\/variant>)/g)) {
 		const [x, y, w, h] = attribute(variantHead, "viewBox")
@@ -62,20 +60,23 @@ function readSymbol([, head, body]) {
 		}
 	}
 	return {
-		tikzName: attribute(head, "tikz"),
-		isNodeSymbol: attribute(head, "type") === "node",
-		fillable: attribute(head, "fillable") === "True",
-		requiredTikzOptions: attribute(head, "requiredTikzOptions") ?? null,
-		possibleOptions: tags(optionsText.replace(/<enumopt[\s\S]*?<\/enumopt>/g, ""), "option").map(option),
-		possibleEnumOptions: enums.map((text) => ({ options: tags(text, "option").map(option) })),
+		tikzName: component.id,
+		isNodeSymbol: component.type === "node",
+		fillable: component.fillable,
+		possibleOptions: component.options,
+		possibleEnumOptions: component.choices,
 		_mapping: variants,
 		getVariant: (options) => variants.get(key(options.map((o) => o.name))),
 	}
 }
 
 const symbolsFile = readFileSync(new URL("../../src/data/symbols.svg", import.meta.url), "utf8")
+const drawings = new Map(
+	Array.from(symbolsFile.matchAll(/<component ([^>]*)>([\s\S]*?)<\/component>/g), ([, head, body]) => [
+		attribute(head, "tikz"),
+		body,
+	])
+)
 export const MainController = {
-	instance: {
-		symbols: Array.from(symbolsFile.matchAll(/<component ([^>]*)>([\s\S]*?)<\/component>/g), readSymbol),
-	},
+	instance: { symbols: LIBRARY.map((component) => createSymbol(component, drawings.get(component.id))) },
 }

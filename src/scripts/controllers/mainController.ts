@@ -3,6 +3,7 @@ import { Button as _bootstrapButton, Collapse as _bootstrapCollapse, Offcanvas, 
 import "../utils/impSVGNumber"
 import { waitForElementLoaded } from "../utils/domWatcher"
 import hotkeys from "hotkeys-js"
+import { LIBRARY } from "../../generated/ctikz/library"
 import { version } from "../../../package.json"
 // MathJax is bundled with the app. This is the variant with all TeX extensions included: the synchronous
 // tex2svg() used for the labels can't wait for the lazily loaded extensions of the plain tex-svg.js.
@@ -903,11 +904,16 @@ export class MainController {
 		// Extract symbols
 		this.symbolsSVG = new SVG.Svg(symbolsSVGSVGElement)
 		this.expandDerivedVariants(symbolsSVGSVGElement)
-		const componentsMetadata = Array.from(this.symbolsSVG.node.getElementsByTagName("component"))
-
-		this.symbols = componentsMetadata.flatMap((componentMetadata) => {
-			return new ComponentSymbol(componentMetadata)
-		})
+		// the drawings of each component, by its type and id
+		const drawings = new Map(
+			Array.from(this.symbolsSVG.node.getElementsByTagName("component"), (element) => [
+				element.getAttribute("type") + " " + element.getAttribute("tikz"),
+				element,
+			])
+		)
+		this.symbols = LIBRARY.map(
+			(component) => new ComponentSymbol(component, drawings.get(component.type + " " + component.id))
+		)
 	}
 
 	/**

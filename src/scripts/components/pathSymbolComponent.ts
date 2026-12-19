@@ -17,7 +17,6 @@ import {
 	EnumOption,
 	PathSaveObject,
 	SymbolOption,
-	Variant,
 	PathLabelable,
 	InfoProperty,
 	CircuitComponent,
@@ -43,7 +42,8 @@ import {
 	renderDrawing,
 	toTikzVector,
 	useGeneratedDrawings,
-	variantOfDrawing,
+	geometryOfPathDrawing,
+	type SymbolGeometry,
 } from "../utils/symbolDrawing"
 
 //TODO: add "line join" to poles, i.e. dot (.): this is essentially just a square with side length = line width (chapter 6.4 in documentation)
@@ -120,7 +120,10 @@ export class PathSymbolComponent extends Currentable(
 	 * The geometry and pins of the current options. Either of the generated drawing or, for components without one, the
 	 * variant of the symbol in symbols.svg
 	 */
-	protected componentVariant: Variant
+	/** the geometry of the current drawing */
+	protected componentVariant: SymbolGeometry
+	/** the selected options */
+	protected selectedOptions: SymbolOption[] = []
 	/**
 	 * The scale which is already part of the drawing and its geometry: like in CircuiTikZ, a generated drawing is drawn
 	 * larger instead of being scaled, so the lines keep their width. 1 for symbols
@@ -296,9 +299,6 @@ export class PathSymbolComponent extends Currentable(
 	private draw(): boolean {
 		const options = this.optionsFromProperties()
 		const tikzOptions = this.referenceSymbol.optionsToStringArray(options)
-		if (this.referenceSymbol.requiredTikzOptions) {
-			tikzOptions.push(this.referenceSymbol.requiredTikzOptions)
-		}
 		// the drawing only needs to know if there is a fill color, updateSymbolColors sets the variable
 		const fill = this.symbolFillColor === null ? null : "var(--fill-color)"
 		const placement = {
@@ -316,7 +316,7 @@ export class PathSymbolComponent extends Currentable(
 			return false
 		}
 
-		const symbolVariant = this.referenceSymbol.getVariant(options)
+		this.selectedOptions = options
 		const drawing =
 			useGeneratedDrawings ? drawPathSymbol(this.referenceSymbol.tikzName, tikzOptions, fill, placement) : null
 		this.isGenerated = drawing !== null
@@ -325,10 +325,11 @@ export class PathSymbolComponent extends Currentable(
 		this.drawnKey = currentKey()
 
 		if (drawing) {
-			this.componentVariant = variantOfDrawing(drawing, symbolVariant)
+			this.componentVariant = geometryOfPathDrawing(drawing, this.referenceSymbol.pinNames(options))
 			const { mid, viewBox } = this.componentVariant
 			renderDrawing(this.componentVisualization, drawing, pathPalette, mid, viewBox, this.idPrefix)
 		} else {
+			const symbolVariant = this.referenceSymbol.getVariant(options)
 			this.componentVariant = symbolVariant
 			const use = new SVG.Use().use(symbolVariant.symbol.id()).fill("none")
 			this.componentVisualization.node.replaceChildren(use.node)
@@ -465,9 +466,6 @@ export class PathSymbolComponent extends Currentable(
 
 	protected placedPath(): PlacedPath | null {
 		const options = this.referenceSymbol.optionsToStringArray(this.optionsFromProperties())
-		if (this.referenceSymbol.requiredTikzOptions) {
-			options.push(this.referenceSymbol.requiredTikzOptions)
-		}
 		return this.placePath(this.referenceSymbol.tikzName, options, toTikzVector(this.referencePoints), {
 			mirror: this.mirror.value,
 			invert: this.invert.value,
@@ -712,8 +710,8 @@ export class PathSymbolComponent extends Currentable(
 		data.type = PathSymbolComponent.jsonID
 		data.id = this.referenceSymbol.tikzName
 
-		if (this.componentVariant.options.length > 0) {
-			data.options = this.componentVariant.options.map((option) => option.displayName ?? option.name)
+		if (this.selectedOptions.length > 0) {
+			data.options = this.selectedOptions.map((option) => option.displayName ?? option.name)
 		}
 
 		if (this.scaleState) {
@@ -750,9 +748,6 @@ export class PathSymbolComponent extends Currentable(
 		super.buildTikzCommand(command)
 		let options: string[] = [this.referenceSymbol.tikzName]
 		options.push(...this.referenceSymbol.optionsToStringArray(this.optionsFromProperties()))
-		if (this.referenceSymbol.requiredTikzOptions) {
-			options.push(this.referenceSymbol.requiredTikzOptions)
-		}
 		// pushed onto the symbol's own to[...] options rather than the enclosing \draw command's options,
 		// since the latter would also color the straight wire leads connecting to the symbol; "color" (not
 		// "draw") is the key that actually colors the symbol's outline in this scope, see symbolColorTikzOptions

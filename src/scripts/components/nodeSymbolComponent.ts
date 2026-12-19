@@ -21,7 +21,6 @@ import {
 	SymbolColorable,
 	SymbolOption,
 	TikzNodeCommand,
-	Variant,
 } from "../internal"
 import { drawNode } from "../ctikz/nodeDrawing"
 import { selectedBoxWidth } from "../utils/selectionHelper"
@@ -30,7 +29,8 @@ import {
 	keepClipPathIds,
 	renderDrawing,
 	useGeneratedDrawings,
-	variantOfDrawing,
+	geometryOfDrawing,
+	type SymbolGeometry,
 } from "../utils/symbolDrawing"
 
 export type NodeSymbolSaveObject = NodeSaveObject & {
@@ -58,7 +58,10 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	 * The geometry and pins of the current options. Either of the generated drawing or, for nodes without one, the
 	 * variant of the symbol in symbols.svg
 	 */
-	protected componentVariant: Variant
+	/** the geometry of the current drawing */
+	protected componentVariant: SymbolGeometry
+	/** the selected options */
+	protected selectedOptions: SymbolOption[] = []
 	/** What the visualization was drawn from, to draw it again only if that changed */
 	private drawnKey: string
 	/** Whether the drawing depends on the orientation, e.g. because the text in it is always upright */
@@ -272,9 +275,6 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	private draw(): boolean {
 		const options = this.optionsFromProperties()
 		const tikzOptions = this.referenceSymbol.optionsToStringArray(options)
-		if (this.referenceSymbol.requiredTikzOptions) {
-			tikzOptions.push(this.referenceSymbol.requiredTikzOptions)
-		}
 		if (this.bodyDiodeSolid && this.bodyDiodeOptionProperty?.value) {
 			tikzOptions.push("circuitikz/diode/full")
 		}
@@ -289,7 +289,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 			return false
 		}
 
-		const symbolVariant = this.referenceSymbol.getVariant(options)
+		this.selectedOptions = options
 		const drawing =
 			useGeneratedDrawings ? drawNode(this.referenceSymbol.tikzName, tikzOptions, fill, orientation) : null
 		this.isOriented = drawing?.oriented ?? false
@@ -298,7 +298,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 
 		this.componentVisualization.node.replaceChildren()
 		if (drawing) {
-			this.componentVariant = variantOfDrawing(drawing, symbolVariant)
+			this.componentVariant = geometryOfDrawing(drawing, this.referenceSymbol.pinNames(options))
 			const palette = {
 				current: "var(--stroke-color)",
 				initial: fill ?? defaultStroke,
@@ -308,6 +308,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 			const { mid, viewBox } = this.componentVariant
 			renderDrawing(this.componentVisualization, drawing, palette, mid, viewBox, this.idPrefix)
 		} else {
+			const symbolVariant = this.referenceSymbol.getVariant(options)
 			this.componentVariant = symbolVariant
 			this.componentVisualization.add(new SVG.Use().use(symbolVariant.symbol.id()).fill("none"))
 		}
@@ -377,8 +378,8 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		data.type = NodeSymbolComponent.jsonID
 		data.id = this.referenceSymbol.tikzName
 
-		if (this.componentVariant.options.length > 0) {
-			data.options = this.componentVariant.options.map((option) => option.displayName ?? option.name)
+		if (this.selectedOptions.length > 0) {
+			data.options = this.selectedOptions.map((option) => option.displayName ?? option.name)
 		}
 		if (this.name.value) {
 			data.name = this.name.value
@@ -401,9 +402,6 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 
 	protected buildTikzCommand(command: TikzNodeCommand): void {
 		command.options.push(...this.referenceSymbol.optionsToStringArray(this.optionsFromProperties()))
-		if (this.referenceSymbol.requiredTikzOptions) {
-			command.options.push(this.referenceSymbol.requiredTikzOptions)
-		}
 		if (this.bodyDiodeSolid && this.bodyDiodeOptionProperty?.value) {
 			command.options.push("circuitikz/diode/full")
 		}

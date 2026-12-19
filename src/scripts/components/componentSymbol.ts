@@ -1,5 +1,7 @@
 import * as SVG from "@svgdotjs/svg.js"
 import { ensureInPx } from "../utils/impSVGNumber"
+import type { LibraryComponent } from "../ctikz/library"
+import { pinsOf } from "../ctikz/library"
 import { CanvasController, legacyOption, parseOption } from "../internal"
 
 /**
@@ -32,27 +34,19 @@ export type Variant = {
 	symbol: SVG.Symbol
 	pins: TikZAnchor[]
 	textPosition: TikZAnchor
-	defaultAnchor: TikZAnchor
 	maxStroke: number
 }
 
 /**
- * Representation of a symbol and its metadata
+ * A component of the library. What it is called and which options and pins it has comes from the generated component list,
+ * the drawings (variants) from symbols.svg.
  */
 export class ComponentSymbol extends SVG.Symbol {
 	_mapping: Map<string, Variant>
 
 	possibleOptions: SymbolOption[]
 	possibleEnumOptions: EnumOption[]
-
-	source: "isVoltage" | "isCurrent" | false
-	componentClass: string
 	fillable: boolean
-	/**
-	 * TikZ options which are always exported, independent of the selected options. Comma separated, null if there are
-	 * none
-	 */
-	requiredTikzOptions: string | null
 
 	/**
 	 * what the component is called
@@ -65,7 +59,7 @@ export class ComponentSymbol extends SVG.Symbol {
 	/**
 	 * in which group the symbol is located
 	 */
-	groupName: string | null
+	groupName: string
 
 	viewBox: SVG.Box | null
 	isNodeSymbol: boolean
@@ -78,46 +72,27 @@ export class ComponentSymbol extends SVG.Symbol {
 
 	maxStroke: number = 0
 
-	constructor(componentMetadata: Element) {
+	constructor(
+		private component: LibraryComponent,
+		componentMetadata: Element
+	) {
 		const variants = componentMetadata.getElementsByTagName("variant")
 
 		const firstSymbol = componentMetadata.ownerDocument.getElementById(variants[0].getAttribute("for"))
 		super(firstSymbol)
-		this.isNodeSymbol = componentMetadata.getAttribute("type") == "node"
+		this.isNodeSymbol = component.type == "node"
+		this.tikzName = component.id
+		this.displayName = component.name
+		this.groupName = component.group
+		this.fillable = component.fillable
 
-		this.tikzName = componentMetadata?.getAttribute("tikz") ?? null
-		this.displayName = componentMetadata?.getAttribute("display") ?? this.tikzName
-		this.groupName = componentMetadata?.getAttribute("group") ?? null
-		this.componentClass = componentMetadata?.getAttribute("class") ?? ""
-		this.fillable = componentMetadata?.getAttribute("fillable") == "True" || false
-		this.source = (componentMetadata?.getAttribute("source") as "isVoltage" | "isCurrent") ?? false
-		this.requiredTikzOptions = componentMetadata?.getAttribute("requiredTikzOptions") ?? null
-
-		const tikzOptions = componentMetadata.getElementsByTagName("options")[0]
-		if (tikzOptions) {
-			this.possibleEnumOptions = Array.from(tikzOptions.getElementsByTagName("enumopt")).map<EnumOption>(
-				(enumOption) => {
-					return {
-						options: Array.from(enumOption.getElementsByTagName("option")).map(
-							this.optionMetadataToSymbolOption
-						),
-						selectNone:
-							enumOption.hasAttribute("selectNone") ?
-								enumOption.getAttribute("selectNone") == "true"
-							:	true,
-						displayName: enumOption.getAttribute("name") ?? "Choose an option",
-					}
-				}
-			)
-			this.possibleOptions = Array.from(tikzOptions.getElementsByTagName("option"))
-				.filter((option) => {
-					return option.parentElement.tagName == "options"
-				})
-				.map<SymbolOption>((option) => this.optionMetadataToSymbolOption(option))
-		} else {
-			this.possibleOptions = []
-			this.possibleEnumOptions = []
-		}
+		const toSymbolOption = ({ name, displayName }: SymbolOption): SymbolOption => ({ name, displayName })
+		this.possibleOptions = component.options.map(toSymbolOption)
+		this.possibleEnumOptions = component.choices.map(({ displayName, selectNone, options }) => ({
+			displayName,
+			selectNone,
+			options: options.map(toSymbolOption),
+		}))
 
 		this.viewBox = new SVG.Box(variants[0].getAttribute("viewBox"))
 		this._mapping = new Map<string, Variant>()
@@ -150,21 +125,19 @@ export class ComponentSymbol extends SVG.Symbol {
 
 			let pinArray = Array.from(variant.getElementsByTagName("pin")) ?? []
 			const pins = pinArray.map(this.parseAnchor, this)
-			const defaultAnchor = pins.find((pin) => pin.isDefault) || {
-				name: "center",
-				x: new SVG.Number(),
-				y: new SVG.Number(),
-				isDefault: true,
-				point: new SVG.Point(0, 0),
-			}
-
 			const textPositionElement = variant.getElementsByTagName("textpos")[0]
 			let textAnchor: TikZAnchor
 			if (textPositionElement) {
 				textAnchor = this.parseAnchor(textPositionElement)
 				textAnchor.name = "text"
 			} else {
-				textAnchor = defaultAnchor
+				textAnchor = {
+					name: "text",
+					x: new SVG.Number(),
+					y: new SVG.Number(),
+					isDefault: false,
+					point: new SVG.Point(0, 0),
+				}
 			}
 
 			var variantObject: Variant = {
@@ -176,7 +149,6 @@ export class ComponentSymbol extends SVG.Symbol {
 				symbol: new SVG.Symbol(componentMetadata.ownerDocument.getElementById(symbolID)),
 				pins: pins,
 				textPosition: textAnchor,
-				defaultAnchor: defaultAnchor,
 				options: symbolOptions,
 				maxStroke: maxStroke,
 			}
@@ -196,11 +168,12 @@ export class ComponentSymbol extends SVG.Symbol {
 		this.maxStroke = first.maxStroke
 	}
 
-	private optionMetadataToSymbolOption(option: Element): SymbolOption {
-		return {
-			name: option.getAttribute("name"),
-			displayName: option.getAttribute("display") ?? undefined,
-		}
+	/** The names of the anchors which are offered as pins with the given options */
+	public pinNames(options: SymbolOption[]): string[] {
+		return pinsOf(
+			this.component,
+			options.map((option) => option.name)
+		)
 	}
 
 	public optionsToStringArray(options: SymbolOption[]) {

@@ -31,32 +31,39 @@ export function createDrawingIdPrefix(): string {
 	return `node-drawing-${drawingCount++}-`
 }
 
+/** The geometry of a component */
+export type SymbolGeometry = Pick<Variant, "mid" | "viewBox" | "pins" | "textPosition" | "maxStroke">
+
 /**
- * The geometry of a generated drawing, in the form of a symbol variant: the box starts at (0,0). Which anchors are
- * offered as pins comes from the symbol, their positions from the generated code.
+ * The geometry of a generated drawing: the box starts at (0,0).
+ *
+ * @param pinNames the anchors which are offered as pins
  */
-export function variantOfDrawing(drawing: NodeDrawing, symbolVariant: Variant): Variant {
+export function geometryOfDrawing(drawing: NodeDrawing, pinNames: string[]): SymbolGeometry {
 	const { bounds, maxStroke } = measure(drawing.ops)
-	const anchorOf = (anchor: TikZAnchor): TikZAnchor => {
-		const name =
-			anchor.name === "START" ? drawing.start
-			: anchor.name === "END" ? drawing.end
-			: anchor.name
-		const point = drawing.anchor(name)
+	const createAnchor = (name: string, anchorName = name): TikZAnchor[] => {
+		const point = drawing.anchor(anchorName)
 		if (!point) {
-			return anchor
+			return []
 		}
-		return { ...anchor, x: new SVG.Number(point.x), y: new SVG.Number(point.y), point: new SVG.Point(point) }
+		const { x, y } = point
+		return [{ name, x: new SVG.Number(x), y: new SVG.Number(y), point: new SVG.Point(x, y), isDefault: false }]
 	}
 	return {
-		...symbolVariant,
 		mid: new SVG.Point(-bounds.x1, -bounds.y1),
 		viewBox: new SVG.Box(0, 0, bounds.x2 - bounds.x1, bounds.y2 - bounds.y1),
-		pins: symbolVariant.pins.map(anchorOf),
-		textPosition: anchorOf(symbolVariant.textPosition),
-		defaultAnchor: anchorOf(symbolVariant.defaultAnchor),
+		pins: pinNames.flatMap((name) => createAnchor(name)),
+		textPosition: createAnchor("text")[0] ?? createAnchor("center")[0],
 		maxStroke,
 	}
+}
+
+/** The same for a path component, whose ends are the pins START and END */
+export function geometryOfPathDrawing(drawing: NodeDrawing, pinNames: string[]): SymbolGeometry {
+	const geometry = geometryOfDrawing(drawing, [drawing.start, drawing.end, ...pinNames])
+	geometry.pins[0].name = "START"
+	geometry.pins[1].name = "END"
+	return geometry
 }
 
 /**
