@@ -4,6 +4,7 @@ import "../utils/impSVGNumber"
 import { waitForElementLoaded } from "../utils/domWatcher"
 import hotkeys from "hotkeys-js"
 import { LIBRARY } from "../../generated/ctikz/library"
+import { createThumbnail } from "../utils/symbolDrawing"
 import { version } from "../../../package.json"
 // MathJax is bundled with the app. This is the variant with all TeX extensions included: the synchronous
 // tex2svg() used for the labels can't wait for the lazily loaded extensions of the plain tex-svg.js.
@@ -30,7 +31,6 @@ import {
 	RectangleComponent,
 	EllipseComponent,
 	defaultStroke,
-	defaultFill,
 	PolygonComponent,
 	GroupSaveObject,
 	memorySizeOf,
@@ -1427,22 +1427,7 @@ export class MainController {
 				addButton.addEventListener("mouseup", listener)
 				addButton.addEventListener("touchstart", listener, { passive: false })
 
-				let svgIcon = SVG.SVG().addTo(addButton)
-
-				let viewBox = new SVG.Box(symbol._mapping.values().toArray()[0].viewBox)
-
-				//oversize viewbox due to stroke widths
-				viewBox.width += symbol.maxStroke
-				viewBox.height += symbol.maxStroke
-				viewBox.x -= symbol.maxStroke / 2
-				viewBox.y -= symbol.maxStroke / 2
-
-				// svg icon should have new size
-				svgIcon.viewbox(viewBox).width(viewBox.width).height(viewBox.height)
-
-				let use = svgIcon.use(symbol.symbolElement.id())
-				use.width(symbol.viewBox.width).height(symbol.viewBox.height) // use should have original size values
-				use.stroke(defaultStroke).fill(defaultFill)
+				createThumbnail(symbol).addTo(addButton)
 			}
 		}
 	}

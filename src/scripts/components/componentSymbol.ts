@@ -61,16 +61,7 @@ export class ComponentSymbol extends SVG.Symbol {
 	 */
 	groupName: string
 
-	viewBox: SVG.Box | null
 	isNodeSymbol: boolean
-	symbolElement: SVG.Symbol
-
-	/**
-	 * which tikz options where used for this symbol
-	 */
-	_tikzOptions: SymbolOption[]
-
-	maxStroke: number = 0
 
 	constructor(
 		private component: LibraryComponent,
@@ -94,7 +85,6 @@ export class ComponentSymbol extends SVG.Symbol {
 			options: options.map(toSymbolOption),
 		}))
 
-		this.viewBox = new SVG.Box(variants[0].getAttribute("viewBox"))
 		this._mapping = new Map<string, Variant>()
 		for (const variant of variants) {
 			// get options
@@ -162,10 +152,11 @@ export class ComponentSymbol extends SVG.Symbol {
 
 			this._mapping.set(this.optionsToStringArray(symbolOptions).join(", "), variantObject)
 		}
+	}
 
-		const first = this._mapping.values().toArray()[0]
-		this.symbolElement = first.symbol
-		this.maxStroke = first.maxStroke
+	/** The options of a new component: the first one of each choice that can't be empty */
+	public get defaultOptions(): SymbolOption[] {
+		return this.possibleEnumOptions.filter((choice) => !choice.selectNone).map((choice) => choice.options[0])
 	}
 
 	/** The names of the anchors which are offered as pins with the given options */

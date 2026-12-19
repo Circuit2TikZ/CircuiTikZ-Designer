@@ -172,9 +172,10 @@ export function applyOptions(
 				value === undefined ? ""
 				: h.length ? String(toPt(value))
 				: value
-			// computed values read the parameters as they were before this key
-			const before = { ...p }
-			for (const [param, t] of Object.entries(h.set ?? {}))
+			const set = Object.entries(h.set ?? {})
+			// Computed values read the parameters as they were before this key. Copied only for them: there are over 1000.
+			const before = set.some(([, t]) => typeof t === "object") ? { ...p } : p
+			for (const [param, t] of set)
 				p[param] =
 					typeof t === "object" ?
 						evalExpr(t.expr, v, before)

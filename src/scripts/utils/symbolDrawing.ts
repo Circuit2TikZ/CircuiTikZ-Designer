@@ -1,8 +1,8 @@
 import * as SVG from "@svgdotjs/svg.js"
-import type { TikZAnchor, Variant } from "../components/componentSymbol"
-import { CanvasController, defaultStroke, getBaseFontSize, defaultFontSize } from "../internal"
+import type { ComponentSymbol, TikZAnchor, Variant } from "../components/componentSymbol"
+import { CanvasController, defaultFill, defaultStroke, getBaseFontSize, defaultFontSize } from "../internal"
 import type { Annotation, LabelFont, TextPlacement } from "../ctikz/annotations"
-import { drawPole, type NodeDrawing } from "../ctikz/nodeDrawing"
+import { drawNode, drawPathSymbol, drawPole, type NodeDrawing } from "../ctikz/nodeDrawing"
 import { outlineTexts } from "../ctikz/texts"
 import { TEXTS } from "../../generated/ctikz/texts"
 import { measure, type Palette, PX, type SvgElement, toSvg } from "../ctikz/svg"
@@ -83,6 +83,32 @@ export function renderDrawing(
 	group.node.replaceChildren(...toSvg(drawing.ops, palette, origin, idPrefix).map(createSvgElement))
 	const background = new SVG.Rect().size(box.w, box.h).move(box.x, box.y).fill("transparent").stroke("none")
 	group.add(background.addClass("clickBackground"))
+}
+
+/** The drawing of a new component in the default colors, for the library */
+export function createThumbnail(symbol: ComponentSymbol): SVG.Svg {
+	const options = symbol.defaultOptions.map((option) => option.name)
+	const drawing =
+		symbol.isNodeSymbol ?
+			drawNode(symbol.tikzName, options, null)
+		:	drawPathSymbol(symbol.tikzName, options, null, {
+				direction: 0,
+				mirror: false,
+				invert: false,
+				scale: 1,
+				voltageConvention: "noold",
+			})
+	const svg = new SVG.Svg()
+	if (!drawing) {
+		return svg
+	}
+	const palette = { current: defaultStroke, initial: defaultStroke, black: defaultStroke, white: defaultFill }
+	svg.node.append(...toSvg(drawing.ops, palette, { x: 0, y: 0 }, createDrawingIdPrefix()).map(createSvgElement))
+	// the bounds are without the width of the lines
+	const { bounds, maxStroke } = measure(drawing.ops)
+	const width = bounds.x2 - bounds.x1 + maxStroke
+	const height = bounds.y2 - bounds.y1 + maxStroke
+	return svg.viewbox(bounds.x1 - maxStroke / 2, bounds.y1 - maxStroke / 2, width, height).size(width, height)
 }
 
 /**
