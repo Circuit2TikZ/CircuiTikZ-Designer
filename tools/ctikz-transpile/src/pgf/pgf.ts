@@ -654,15 +654,26 @@ export class Pgf {
 		})
 		N("pgftransformresetnontranslations", () => this.resetNontranslations())
 		N("pgftransformationadjustments", () => {
-			// length of the transformed unit vectors; the outer transformation (placement of the
-			// component in CTD) is a runtime input
-			const name = e.newVar("adjust")
-			e.emit({ k: "query", name, fn: "transformAdjust" })
+			// of the transformed unit vectors; the size of the node is only known at runtime
 			const h = this.transformVec({ x: 1, y: 0 })
 			const v = this.transformVec({ x: 0, y: 1 })
-			const len = (p: Pt) => op("sqrt", op("+", op("*", p.x, p.x), op("*", p.y, p.y)))
-			e.defMacro("pgfhorizontaltransformationadjustment", [{ k: "sym", v: op("/", variable(name), len(h)) }])
-			e.defMacro("pgfverticaltransformationadjustment", [{ k: "sym", v: op("/", variable(name), len(v)) }])
+			e.defMacro("pgfhorizontaltransformationadjustment", [{ k: "sym", v: op("adjust", h.x, h.y) }])
+			e.defMacro("pgfverticaltransformationadjustment", [{ k: "sym", v: op("adjust", v.x, v.y) }])
+		})
+	}
+
+	/**
+	 * Replaces CircuiTikZ's \pgf@circ@find@linescale (after loading): how much a line width in coordinates has to change,
+	 * since it doesn't scale with the node. The app exports `transform shape`, so it is always active.
+	 */
+	installLineScale(): void {
+		const name = "pgf@circ@find@linescale"
+		if (!this.e.isDefined(name)) throw new TexError(`\\${name} is not defined (CircuiTikZ changed?)`)
+		this.e.defineNative(name, () => {
+			const h = this.transformVec({ x: 1, y: 0 })
+			const v = this.transformVec({ x: 0, y: 1 })
+			const determinant = op("-", op("*", h.x, v.y), op("*", h.y, v.x))
+			this.e.defMacro("@@factor", [{ k: "sym", v: op("linescale", determinant) }])
 		})
 	}
 

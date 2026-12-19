@@ -384,6 +384,25 @@ export function compare(a: Op[], b: Op[], tol = 0.01): string | undefined {
 	return undefined
 }
 
+/** Each path with sorted points: mirrored arrow tips and rotated rectangles run the other way round */
+export function unordered(ops: Op[]): Op[] {
+	const out: Op[] = []
+	let points = new Map<string, number[]>()
+	for (const o of ops) {
+		if ("p" in o)
+			for (let i = 0; i < o.p.length; i += 2) {
+				const p = [o.p[i], o.p[i + 1]]
+				points.set(p.map((v) => Math.round(v * 5) + 0).join(), p)
+			}
+		else if (o.op === "use") {
+			const sorted = [...points.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, p]) => p)
+			out.push({ op: "M", p: sorted.flat() }, o)
+			points = new Map()
+		}
+	}
+	return out
+}
+
 /** A text in LaTeX's trace: the size of its box instead of its code */
 type TracedText = TextOp & { size: TextMetrics }
 
@@ -464,18 +483,24 @@ function textSize(text: string): TextMetrics {
 	return size
 }
 
+/**
+ * @param scale the size of the node, if the runtime applies it (as in the app). It is also part of the outer
+ *   transformation in `params`.
+ */
 export function runGenerated(
 	draw: (rt: Runtime, p: Record<string, Value>) => void,
-	params: Record<string, Value>
+	params: Record<string, Value>,
+	scale: [number, number] = [1, 1]
 ): Op[] {
-	const rt = new Runtime(typeof params.lineWidth === "number" ? params.lineWidth : 0.4)
+	const rt = new Runtime(typeof params.lineWidth === "number" ? params.lineWidth : 0.4, ...scale)
 	rt.keepBlankTexts = true
 	rt.metrics = (text) => textSize(text)
 	const outer = OUTER.map((k) => params[k] as number)
 	const turned = outer[0] !== undefined && outer.join() !== "1,0,0,1"
 	rt.transformed = turned
 	draw(rt, params)
-	if (turned) for (const o of rt.ops) turn(o, outer)
+	const rest = outer.map((v, i) => v / scale[i < 2 ? 0 : 1])
+	if (turned) for (const o of rt.ops) turn(o, rest)
 	// `color=<color>` (CircuiTikZ's key) also sets the color that `.` stands for in fills
 	if (typeof params.color === "string" && params.color !== "black")
 		for (const o of rt.ops) if ((o.op === "use" || o.op === "text") && o.fill === ".") o.fill = params.color

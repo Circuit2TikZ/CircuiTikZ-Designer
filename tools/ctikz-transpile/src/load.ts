@@ -89,6 +89,7 @@ export function load(files = CTIKZ_FILES): Loaded {
 	const shapes = new Shapes(e, pgf)
 	for (const f of files) e.loadFile(f)
 	if (files.includes("pgfcircutils.tex")) installLists(e)
+	if (files.includes("pgfcircshapes.tex")) pgf.installLineScale()
 	e.loadFile("ctz-package-defaults")
 	return { e, keys, pgf, shapes }
 }

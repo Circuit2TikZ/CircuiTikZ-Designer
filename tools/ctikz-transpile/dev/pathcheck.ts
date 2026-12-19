@@ -8,7 +8,7 @@ import * as generated from "../../../src/generated/ctikz/components.ts"
 import { documentOptions, preparePathSymbol, preparePole } from "../../../src/scripts/ctikz/nodeDrawing.ts"
 import { Runtime, type Op } from "../../../src/scripts/ctikz/runtime.ts"
 import { OUTER } from "../src/ir.ts"
-import { compare, runGenerated, runOracle, type Case } from "../src/oracle.ts"
+import { compare, runGenerated, runOracle, unordered, type Case } from "../src/oracle.ts"
 
 interface Option {
 	name: string
@@ -162,25 +162,6 @@ function draw(name: string, options: string[], fill: string | null, t: Placement
 /** Without texts, and without the moves of \drawpoles, which draw nothing */
 const traced = (ops: Op[]) =>
 	ops.filter((o, i) => o.op !== "text" && !(o.op === "M" && ops[i + 1]?.op === "M" && i > ops.length - 9))
-
-/** Each path with sorted points: mirrored arrow tips and rotated rectangles run the other way round */
-function unordered(ops: Op[]): Op[] {
-	const out: Op[] = []
-	let points = new Map<string, number[]>()
-	for (const o of ops) {
-		if ("p" in o)
-			for (let i = 0; i < o.p.length; i += 2) {
-				const p = [o.p[i], o.p[i + 1]]
-				points.set(p.map((v) => Math.round(v * 5) + 0).join(), p)
-			}
-		else if (o.op === "use") {
-			const sorted = [...points.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, p]) => p)
-			out.push({ op: "M", p: sorted.flat() }, o)
-			points = new Map()
-		}
-	}
-	return out
-}
 
 const traces = runOracle(cases)
 const fails = new Map<string, string[]>()

@@ -59,6 +59,10 @@ export type Op =
 	| "inlist"
 	// pgfmath's height("…"): the height of a typeset text, from the runtime's text table
 	| "textheight"
+	// depend on the size of the node (runtime.ts): adjust(x, y), 1 / length of a transformed vector, and
+	// linescale(determinant of the inner transformation), CircuiTikZ's factor for line widths
+	| "adjust"
+	| "linescale"
 
 /** The inputs with the linear part a, b, c, d of the node's transformation (its rotation and mirroring). */
 export const OUTER = ["outer a", "outer b", "outer c", "outer d"]
@@ -148,7 +152,9 @@ export function evalOp(op: Op, a: number[]): number {
 		case "char":
 		case "substr":
 		case "textheight":
-			throw new Error(`internal: ${op} on numbers gives a string (see op)`)
+		case "adjust":
+		case "linescale":
+			throw new Error(`internal: ${op} on numbers is not a constant (see op)`)
 		case "inlist":
 			return +inList(String(x), y)
 	}
@@ -164,7 +170,7 @@ function asOp(v: V, o: Op): OpExpr | undefined {
 /** Build an operation; folds constants and drops neutral elements. */
 export function op(o: Op, ...a: V[]): V {
 	if (o === "char" || o === "substr" || o === "num") return textOp(o, a[0], a[1])
-	if (o === "textheight") return { k: "op", op: o, a }
+	if (o === "textheight" || o === "adjust" || o === "linescale") return { k: "op", op: o, a }
 	if (o === "inlist")
 		return isConst(a[0]) && isNum(a[1]) ? +inList(String(constValue(a[0])), a[1]) : { k: "op", op: o, a }
 	if (a.every(isNum)) return evalOp(o, a as number[])
@@ -256,7 +262,7 @@ export const variable = (name: string): Expr => ({ k: "var", name })
 /** Statements of the generated code. Path and state operations are calls into the runtime. */
 export type Stmt =
 	| { k: "call"; fn: string; args: (V | string)[] }
-	// `const name = <runtime query>` (e.g. the transformation adjustments)
+	// `const name = <runtime query>` (the current point)
 	| { k: "query"; name: string; fn: string; field?: string }
 	| { k: "let"; name: string; v: V; const?: boolean } // a local variable (const: never reassigned)
 	| { k: "set"; name: string; v: V }

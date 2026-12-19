@@ -84,6 +84,8 @@ function js(v: V, prec = 0, asBool = false): string {
 	else if (e.op === "char") s = `String(${js(a[0], 7)}).charAt(${js(a[1])})`
 	else if (e.op === "substr") s = `String(${js(a[0], 7)}).slice(${js(a[1])})`
 	else if (e.op === "textheight") s = `rt.textHeight(${a.map((x) => js(x)).join(", ")})`
+	else if (e.op === "adjust") s = `rt.transformAdjust(${a.map((x) => js(x)).join(", ")})`
+	else if (e.op === "linescale") s = `rt.lineScale(${js(a[0])})`
 	else if (e.op === "num") s = `Number(${js(a[0])})`
 	else if (e.op === "brx" || e.op === "bry")
 		s = `m.borderRect(${a.map((x) => js(x)).join(", ")}).${e.op === "brx" ? "x" : "y"}`

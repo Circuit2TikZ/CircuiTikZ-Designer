@@ -36,7 +36,10 @@ export interface NodeDrawing {
 	/** The anchors where the leads of a path component end */
 	start: string
 	end: string
-	/** An anchor relative to the node's origin, in px with y down. Null if the shape doesn't have it. */
+	/**
+	 * An anchor relative to the node's origin, in px with y down. Null if the shape doesn't have it. As the `ops`, it is
+	 * scaled, but not yet mirrored and rotated.
+	 */
 	anchor(name: string): Point | null
 }
 
@@ -48,7 +51,8 @@ export interface NodeDrawing {
  * @param name the first TikZ option of the node, e.g. "nmos"
  * @param options the other TikZ options, e.g. "bodydiode"
  * @param fill the fill color, if the node has one
- * @param orientation the rotation and the scale of the node
+ * @param orientation the rotation and the scale of the node. The drawing already has its size, since the lines keep
+ *   their width. The caller still has to mirror it (if a scale is negative) and then to rotate it.
  */
 export function drawNode(
 	name: string,
@@ -170,7 +174,7 @@ export function textsOf(type: "node" | "path", name: string, options: string[]):
 type Metrics = (text: string) => TextMetrics | undefined
 
 /** Finds the generated functions of a node and applies its options. Null if it isn't modelled. */
-function prepareNode(
+export function prepareNode(
 	name: string,
 	options: string[],
 	fill: string | null,
@@ -284,8 +288,9 @@ function prepareShape(
 	}
 
 	const anchor = functions[functionName(shape, "anchor")] as AnchorFunction
+	const [scaleX, scaleY] = [Math.abs(orientation.scaleX), Math.abs(orientation.scaleY)]
 	const createRuntime = (metrics: Metrics) => {
-		const runtime = new Runtime()
+		const runtime = new Runtime(undefined, scaleX, scaleY)
 		runtime.metrics = metrics
 		return runtime
 	}
@@ -313,7 +318,10 @@ function prepareShape(
 			draw(runtime, params)
 			return runtime.ops
 		},
-		anchor: (metrics: Metrics, anchorName: string): Point => anchor(createRuntime(metrics), params, anchorName),
+		anchor(metrics: Metrics, anchorName: string): Point {
+			const point = anchor(createRuntime(metrics), params, anchorName)
+			return { x: point.x * scaleX, y: point.y * scaleY }
+		},
 	}
 }
 

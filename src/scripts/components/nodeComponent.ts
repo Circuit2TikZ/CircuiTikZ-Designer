@@ -110,10 +110,16 @@ export abstract class NodeComponent extends PositionLabelable(Nameable(CircuitCo
 		this.moveTo(this.position.add(delta))
 	}
 
+	/** How much the drawing has to be scaled, including mirroring */
+	protected drawingTransformScale(): SVG.Point {
+		return this.scaleState
+	}
+
 	public getTransformMatrix(): SVG.Matrix {
+		const scale = this.drawingTransformScale()
 		return new SVG.Matrix({
-			scaleX: this.scaleState.x,
-			scaleY: this.scaleState.y,
+			scaleX: scale.x,
+			scaleY: scale.y,
 			translate: [-this.referencePosition.x, -this.referencePosition.y],
 			origin: [this.referencePosition.x, this.referencePosition.y],
 		}).lmultiply(

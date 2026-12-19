@@ -1194,17 +1194,20 @@ export function inputarrow_anchor(rt: Runtime, p: P, name: string): { x: number;
 export function trarrow_draw(rt: Runtime, p: P): void {
 	const c0 = p["bipoles/length"] / p["current arrow scale"]
 	const c1 = (-0.7) * c0
-	const c2 = 0.5 * p["lineWidth"]
-	const c3 = c1 - c2
-	const c4 = 0.8 * c0
-	const c5 = 0.7593 * p["lineWidth"]
-	const c6 = c4 + c5
+	const c2 = rt.lineScale(1)
+	const c3 = 0.5 * c2
+	const c4 = c3 * p["lineWidth"]
+	const c5 = c1 - c4
+	const c6 = 0.8 * c0
+	const c7 = 0.7593 * c2
+	const c8 = c7 * p["lineWidth"]
+	const c9 = c6 + c8
 	rt.save()
 	rt.setCornersArced(0, 0)
-	rt.moveto(c3, 0)
-	rt.lineto(c3, c6)
-	rt.lineto(c0 + 1.743 * p["lineWidth"], 0)
-	rt.lineto(c3, -c6)
+	rt.moveto(c5, 0)
+	rt.lineto(c5, c9)
+	rt.lineto(c0 + 1.743 * c2 * p["lineWidth"], 0)
+	rt.lineto(c5, -c9)
 	rt.closepath()
 	rt.setFillColor(".")
 	rt.usePath("fill")
@@ -1214,28 +1217,32 @@ export function trarrow_draw(rt: Runtime, p: P): void {
 export function trarrow_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
 	const a0 = p["bipoles/length"] / p["current arrow scale"]
 	const a1 = 0.8 * a0
-	const a2 = 0.7593 * p["lineWidth"]
-	const a3 = a1 + a2
-	const a4 = 0.7 * a0
-	const a5 = 0.5 * p["lineWidth"]
-	const a6 = a4 + a5
-	const a7 = -a3
-	const a8 = -a6
-	const a9 = 1.743 * p["lineWidth"]
-	const a10 = a0 + a9
+	const a2 = rt.lineScale(1)
+	const a3 = 0.7593 * a2
+	const a4 = a3 * p["lineWidth"]
+	const a5 = a1 + a4
+	const a6 = 0.7 * a0
+	const a7 = 0.5 * a2
+	const a8 = a7 * p["lineWidth"]
+	const a9 = a6 + a8
+	const a10 = -a5
+	const a11 = -a9
+	const a12 = 1.743 * a2
+	const a13 = a12 * p["lineWidth"]
+	const a14 = a0 + a13
 	switch (name) {
 		case "text":
 		case "center": return { x: 0, y: 0 }
-		case "north": return { x: 0, y: a3 }
-		case "east": return { x: a6, y: 0 }
-		case "south": return { x: 0, y: a7 }
-		case "west": return { x: a8, y: 0 }
-		case "north east": return { x: a6, y: a3 }
-		case "north west": return { x: a8, y: a3 }
-		case "south east": return { x: a6, y: a7 }
-		case "south west": return { x: a8, y: a7 }
-		case "tip": return { x: a10, y: 0 }
-		case "btip": return { x: a10 + (-0.5) * p["lineWidth"], y: 0 }
+		case "north": return { x: 0, y: a5 }
+		case "east": return { x: a9, y: 0 }
+		case "south": return { x: 0, y: a10 }
+		case "west": return { x: a11, y: 0 }
+		case "north east": return { x: a9, y: a5 }
+		case "north west": return { x: a11, y: a5 }
+		case "south east": return { x: a9, y: a10 }
+		case "south west": return { x: a11, y: a10 }
+		case "tip": return { x: a14, y: 0 }
+		case "btip": return { x: a14 + (-0.5) * (a2 * p["lineWidth"]), y: 0 }
 	}
 	throw new Error(`unknown anchor ${name}`)
 }
@@ -2524,8 +2531,8 @@ export function wilkinson_draw(rt: Runtime, p: P): void {
 	const c39 = c38 / 2
 	const c40 = p["bipoles/resistor/width"] * c18
 	const c41 = (-0.5) * c40
-	const c42 = c39 * c39
-	const c43 = Math.sqrt(c42)
+	const c42 = rt.transformAdjust(0, c39)
+	const c43 = 0.5 * c42
 	const c44 = p["resistors/zigzag stub"] * c40
 	const c45 = +(c44 > 0)
 	const c46 = c41 + c44
@@ -2638,33 +2645,32 @@ export function wilkinson_draw(rt: Runtime, p: P): void {
 			rt.setLineWidth(c37)
 			j_1 = c37
 		}
-		const adjust_2 = rt.transformAdjust()
-		rt.moveto(c12, c39 * (c41 - 0.5 * (adjust_2 / c43) * j_1))
+		rt.moveto(c12, c39 * (c41 - c43 * j_1))
 		if (c45 !== 0) {
-			rt.lineto(c12, c39 * (c46 - 0.5 * (adjust_2 / c43) * j_1))
+			rt.lineto(c12, c39 * (c46 - c43 * j_1))
 		}
 		rt.lineto(c51, c39 * c56)
-		let n_4 = p["resistors/zigs"]
-		let d_5 = c56
+		let n_3 = p["resistors/zigs"]
+		let d_4 = c56
 		for (;;) {
-			let t_6 = n_4 - 1
-			if (t_6 > 0) {
-				let t_7 = d_5 + c57
-				rt.lineto(c60, c39 * t_7)
-				let t_8 = t_7 + c57
-				rt.lineto(c51, c39 * t_8)
-				n_4 = t_6
-				d_5 = t_8
+			let t_5 = n_3 - 1
+			if (t_5 > 0) {
+				let t_6 = d_4 + c57
+				rt.lineto(c60, c39 * t_6)
+				let t_7 = t_6 + c57
+				rt.lineto(c51, c39 * t_7)
+				n_3 = t_5
+				d_4 = t_7
 				continue
 			} else {
-				n_4 = t_6
+				n_3 = t_5
 				break
 			}
 		}
-		rt.lineto(c60, c39 * (d_5 + c57))
-		rt.lineto(c12, c39 * (d_5 + c57 + c55 + 0.5 * (adjust_2 / c43) * j_1))
+		rt.lineto(c60, c39 * (d_4 + c57))
+		rt.lineto(c12, c39 * (d_4 + c57 + c55 + c43 * j_1))
 		if (c45 !== 0) {
-			rt.lineto(c12, c39 * (d_5 + c57 + c55 + c44 + 0.5 * (adjust_2 / c43) * j_1))
+			rt.lineto(c12, c39 * (d_4 + c57 + c55 + c44 + c43 * j_1))
 		}
 		rt.setJoin("bevel")
 		rt.usePath("stroke")
@@ -2747,8 +2753,8 @@ export function splitter_draw(rt: Runtime, p: P): void {
 	const c64 = c63 / 2
 	const c65 = p["bipoles/resistor/width"] * c18
 	const c66 = (-0.5) * c65
-	const c67 = c64 * c64
-	const c68 = Math.sqrt(c67)
+	const c67 = rt.transformAdjust(0, c64)
+	const c68 = 0.5 * c67
 	const c69 = p["resistors/zigzag stub"] * c65
 	const c70 = +(c69 > 0)
 	const c71 = c66 + c69
@@ -2768,24 +2774,21 @@ export function splitter_draw(rt: Runtime, p: P): void {
 	const c85 = c84 + c12
 	const c86 = 0.5 * c65
 	const c87 = 0.906307787037 * c64
-	const c88 = c87 * c87
-	const c89 = 0.422618261741 * c64
-	const c90 = c89 * c89
-	const c91 = c88 + c90
-	const c92 = Math.sqrt(c91)
-	const c93 = c87 * c81
-	const c94 = (-0.422618261741) * c64
-	const c95 = c94 * c74
-	const c96 = c87 * c74
-	const c97 = c94 * c83
-	const c98 = c87 * c83
-	const c99 = c87 * c86
-	const c100 = c87 * c66
-	const c101 = c94 * c94
-	const c102 = c88 + c101
-	const c103 = Math.sqrt(c102)
-	const c104 = c89 * c74
-	const c105 = c89 * c83
+	const c88 = 0.422618261741 * c64
+	const c89 = rt.transformAdjust(c87, c88)
+	const c90 = 0.5 * c89
+	const c91 = c87 * c81
+	const c92 = (-0.422618261741) * c64
+	const c93 = c92 * c74
+	const c94 = c87 * c74
+	const c95 = c92 * c83
+	const c96 = c87 * c83
+	const c97 = c87 * c86
+	const c98 = c87 * c66
+	const c99 = rt.transformAdjust(c87, c92)
+	const c100 = 0.5 * c99
+	const c101 = c88 * c74
+	const c102 = c88 * c83
 	rt.save()
 	rt.setCornersArced(0, 0)
 	if (p["color:pgf@circ@setcolor"]) {
@@ -2939,33 +2942,32 @@ export function splitter_draw(rt: Runtime, p: P): void {
 			rt.setLineWidth(c37)
 			j_1 = c37
 		}
-		const adjust_2 = rt.transformAdjust()
-		rt.moveto(c12, c64 * (c66 - 0.5 * (adjust_2 / c68) * j_1))
+		rt.moveto(c12, c64 * (c66 - c68 * j_1))
 		if (c70 !== 0) {
-			rt.lineto(c12, c64 * (c71 - 0.5 * (adjust_2 / c68) * j_1))
+			rt.lineto(c12, c64 * (c71 - c68 * j_1))
 		}
 		rt.lineto(c76, c64 * c81)
-		let n_4 = p["resistors/zigs"]
-		let d_5 = c81
+		let n_3 = p["resistors/zigs"]
+		let d_4 = c81
 		for (;;) {
-			let t_6 = n_4 - 1
-			if (t_6 > 0) {
-				let t_7 = d_5 + c82
-				rt.lineto(c85, c64 * t_7)
-				let t_8 = t_7 + c82
-				rt.lineto(c76, c64 * t_8)
-				n_4 = t_6
-				d_5 = t_8
+			let t_5 = n_3 - 1
+			if (t_5 > 0) {
+				let t_6 = d_4 + c82
+				rt.lineto(c85, c64 * t_6)
+				let t_7 = t_6 + c82
+				rt.lineto(c76, c64 * t_7)
+				n_3 = t_5
+				d_4 = t_7
 				continue
 			} else {
-				n_4 = t_6
+				n_3 = t_5
 				break
 			}
 		}
-		rt.lineto(c85, c64 * (d_5 + c82))
-		rt.lineto(c12, c64 * (d_5 + c82 + c80 + 0.5 * (adjust_2 / c68) * j_1))
+		rt.lineto(c85, c64 * (d_4 + c82))
+		rt.lineto(c12, c64 * (d_4 + c82 + c80 + c68 * j_1))
 		if (c70 !== 0) {
-			rt.lineto(c12, c64 * (d_5 + c82 + c80 + c69 + 0.5 * (adjust_2 / c68) * j_1))
+			rt.lineto(c12, c64 * (d_4 + c82 + c80 + c69 + c68 * j_1))
 		}
 		rt.setJoin("bevel")
 		rt.usePath("stroke")
@@ -2981,49 +2983,48 @@ export function splitter_draw(rt: Runtime, p: P): void {
 		if (p["color:pgf@circ@setcolor"]) {
 			rt.setColor(p["color"])
 		}
-		let j_6 = 0
+		let j_5 = 0
 		if (c35 !== 0) {
 			rt.setLineWidth(c36)
-			j_6 = c36
+			j_5 = c36
 		} else {
 			rt.setLineWidth(c37)
-			j_6 = c37
+			j_5 = c37
 		}
-		const adjust_7 = rt.transformAdjust()
-		rt.moveto(c87 * (c66 - 0.5 * (adjust_7 / c92) * j_6), c89 * (c66 - 0.5 * (adjust_7 / c92) * j_6) + c46)
+		rt.moveto(c87 * (c66 - c90 * j_5), c88 * (c66 - c90 * j_5) + c46)
 		if (c70 !== 0) {
-			rt.lineto(c87 * (c71 - 0.5 * (adjust_7 / c92) * j_6), c89 * (c71 - 0.5 * (adjust_7 / c92) * j_6) + c46)
+			rt.lineto(c87 * (c71 - c90 * j_5), c88 * (c71 - c90 * j_5) + c46)
 		}
-		rt.lineto(c93 + c95, c89 * c81 + c96 + c46)
-		let n_9 = p["resistors/zigs"]
-		let d_10 = c81
+		rt.lineto(c91 + c93, c88 * c81 + c94 + c46)
+		let n_7 = p["resistors/zigs"]
+		let d_8 = c81
 		for (;;) {
-			let t_11 = n_9 - 1
-			if (t_11 > 0) {
-				let t_12 = d_10 + c82
-				rt.lineto(c87 * t_12 + c97, c89 * t_12 + c98 + c46)
-				let t_13 = t_12 + c82
-				rt.lineto(c87 * t_13 + c95, c89 * t_13 + c96 + c46)
-				n_9 = t_11
-				d_10 = t_13
+			let t_9 = n_7 - 1
+			if (t_9 > 0) {
+				let t_10 = d_8 + c82
+				rt.lineto(c87 * t_10 + c95, c88 * t_10 + c96 + c46)
+				let t_11 = t_10 + c82
+				rt.lineto(c87 * t_11 + c93, c88 * t_11 + c94 + c46)
+				n_7 = t_9
+				d_8 = t_11
 				continue
 			} else {
-				n_9 = t_11
+				n_7 = t_9
 				break
 			}
 		}
-		rt.lineto(c87 * (d_10 + c82) + c97, c89 * (d_10 + c82) + c98 + c46)
-		rt.lineto(c87 * (d_10 + c82 + c80 + 0.5 * (adjust_7 / c92) * j_6), c89 * (d_10 + c82 + c80 + 0.5 * (adjust_7 / c92) * j_6) + c46)
+		rt.lineto(c87 * (d_8 + c82) + c95, c88 * (d_8 + c82) + c96 + c46)
+		rt.lineto(c87 * (d_8 + c82 + c80 + c90 * j_5), c88 * (d_8 + c82 + c80 + c90 * j_5) + c46)
 		if (c70 !== 0) {
-			rt.lineto(c87 * (d_10 + c82 + c80 + c69 + 0.5 * (adjust_7 / c92) * j_6), c89 * (d_10 + c82 + c80 + c69 + 0.5 * (adjust_7 / c92) * j_6) + c46)
+			rt.lineto(c87 * (d_8 + c82 + c80 + c69 + c90 * j_5), c88 * (d_8 + c82 + c80 + c69 + c90 * j_5) + c46)
 		}
 		rt.setJoin("bevel")
 		rt.usePath("stroke")
 		rt.setLineWidth(c9)
 		rt.restore()
 		rt.moveto(c12, c11)
-		rt.lineto(c99, c89 * c86 + c46)
-		rt.moveto(c100, c89 * c66 + c46)
+		rt.lineto(c97, c88 * c86 + c46)
+		rt.moveto(c98, c88 * c66 + c46)
 		rt.lineto(c10, 0)
 		rt.usePath("stroke")
 		rt.save()
@@ -3031,49 +3032,48 @@ export function splitter_draw(rt: Runtime, p: P): void {
 		if (p["color:pgf@circ@setcolor"]) {
 			rt.setColor(p["color"])
 		}
-		let j_11 = 0
+		let j_9 = 0
 		if (c35 !== 0) {
 			rt.setLineWidth(c36)
-			j_11 = c36
+			j_9 = c36
 		} else {
 			rt.setLineWidth(c37)
-			j_11 = c37
+			j_9 = c37
 		}
-		const adjust_12 = rt.transformAdjust()
-		rt.moveto(c87 * (c66 - 0.5 * (adjust_12 / c103) * j_11), c94 * (c66 - 0.5 * (adjust_12 / c103) * j_11) + c57)
+		rt.moveto(c87 * (c66 - c100 * j_9), c92 * (c66 - c100 * j_9) + c57)
 		if (c70 !== 0) {
-			rt.lineto(c87 * (c71 - 0.5 * (adjust_12 / c103) * j_11), c94 * (c71 - 0.5 * (adjust_12 / c103) * j_11) + c57)
+			rt.lineto(c87 * (c71 - c100 * j_9), c92 * (c71 - c100 * j_9) + c57)
 		}
-		rt.lineto(c93 + c104, c94 * c81 + c96 + c57)
-		let n_14 = p["resistors/zigs"]
-		let d_15 = c81
+		rt.lineto(c91 + c101, c92 * c81 + c94 + c57)
+		let n_11 = p["resistors/zigs"]
+		let d_12 = c81
 		for (;;) {
-			let t_16 = n_14 - 1
-			if (t_16 > 0) {
-				let t_17 = d_15 + c82
-				rt.lineto(c87 * t_17 + c105, c94 * t_17 + c98 + c57)
-				let t_18 = t_17 + c82
-				rt.lineto(c87 * t_18 + c104, c94 * t_18 + c96 + c57)
-				n_14 = t_16
-				d_15 = t_18
+			let t_13 = n_11 - 1
+			if (t_13 > 0) {
+				let t_14 = d_12 + c82
+				rt.lineto(c87 * t_14 + c102, c92 * t_14 + c96 + c57)
+				let t_15 = t_14 + c82
+				rt.lineto(c87 * t_15 + c101, c92 * t_15 + c94 + c57)
+				n_11 = t_13
+				d_12 = t_15
 				continue
 			} else {
-				n_14 = t_16
+				n_11 = t_13
 				break
 			}
 		}
-		rt.lineto(c87 * (d_15 + c82) + c105, c94 * (d_15 + c82) + c98 + c57)
-		rt.lineto(c87 * (d_15 + c82 + c80 + 0.5 * (adjust_12 / c103) * j_11), c94 * (d_15 + c82 + c80 + 0.5 * (adjust_12 / c103) * j_11) + c57)
+		rt.lineto(c87 * (d_12 + c82) + c102, c92 * (d_12 + c82) + c96 + c57)
+		rt.lineto(c87 * (d_12 + c82 + c80 + c100 * j_9), c92 * (d_12 + c82 + c80 + c100 * j_9) + c57)
 		if (c70 !== 0) {
-			rt.lineto(c87 * (d_15 + c82 + c80 + c69 + 0.5 * (adjust_12 / c103) * j_11), c94 * (d_15 + c82 + c80 + c69 + 0.5 * (adjust_12 / c103) * j_11) + c57)
+			rt.lineto(c87 * (d_12 + c82 + c80 + c69 + c100 * j_9), c92 * (d_12 + c82 + c80 + c69 + c100 * j_9) + c57)
 		}
 		rt.setJoin("bevel")
 		rt.usePath("stroke")
 		rt.setLineWidth(c9)
 		rt.restore()
 		rt.moveto(c12, c13)
-		rt.lineto(c99, c94 * c86 + c57)
-		rt.moveto(c100, c94 * c66 + c57)
+		rt.lineto(c97, c92 * c86 + c57)
+		rt.moveto(c98, c92 * c66 + c57)
 	}
 	rt.lineto(c10, 0)
 	rt.usePath("stroke")
@@ -3692,133 +3692,144 @@ export function nmos_draw(rt: Runtime, p: P): void {
 	const c20 = p["tripoles/nmos/gate width"] * c5
 	const c21 = p["tripoles/nmos/gate height"] * c8
 	const c22 = p["tripoles/nmos/base width"] * c5
-	const c23 = (-0.5) * c7
-	const c24 = p["tripoles/nmos/gate height"] * c23
-	const c25 = p["bipoles/length"] / p["current arrow scale"]
-	const c26 = (-0.7) * c25
-	const c27 = 0.5 * p["lineWidth"]
-	const c28 = c26 - c27
-	const c29 = 1.743 * p["lineWidth"]
-	const c30 = c25 + c29
-	const c31 = (-0.5) * p["lineWidth"]
-	const c32 = c30 + c31
-	const c33 = c28 - c32
-	const c34 = 0.8 * c25
-	const c35 = 0.7593 * p["lineWidth"]
-	const c36 = c34 + c35
-	const c37 = c24 - c24
-	const c38 = -c20
-	const c39 = m.atan2(c37, c38)
-	const c40 = m.cos(c39)
-	const c41 = c40 * c26
-	const c42 = p["tripoles/nmos/arrow pos"] * c38
-	const c43 = c20 + c42
-	const c44 = m.sin(c39)
-	const c45 = c44 * c26
-	const c46 = p["tripoles/nmos/arrow pos"] * c37
-	const c47 = c24 + c46
-	const c48 = -c44
-	const c49 = (-0.8) * c25
-	const c50 = c8 + c23
-	const c51 = 0.4 * p["tripoles/nmos/base width"]
-	const c52 = c51 * c5
-	const c53 = 0.4 * c22
-	const c54 = p["nodes width"] * p["bipoles/length"]
-	const c55 = c53 + c54
-	const c56 = 0.55228475 * c54
-	const c57 = c50 + c56
-	const c58 = c53 + c56
-	const c59 = c50 + c54
-	const c60 = (-0.55228475) * c54
-	const c61 = c53 + c60
-	const c62 = c53 - c54
-	const c63 = c50 + c60
-	const c64 = c50 - c54
-	const c65 = 0.6 * c7
-	const c66 = c65 + c23
-	const c67 = (-0.6) * c7
-	const c68 = c8 + c67
-	const c69 = p["tripoles/nmos/gate width"] - p["tripoles/nmos/base width"]
-	const c70 = Math.abs(c69)
-	const c71 = 1.2 * c70
-	const c72 = c71 * c5
-	const c73 = (-0.2) * c72
-	const c74 = p["tripoles/nmos/gate width"] + p["tripoles/nmos/base width"]
-	const c75 = 0.5 * c74
-	const c76 = c75 * c5
-	const c77 = c76 + c72
-	const c78 = 1.1 * p["tripoles/nmos/base height"]
-	const c79 = c78 * c8
-	const c80 = 0.5 * p["tripoles/nmos/base height"]
-	const c81 = c80 * c8
-	const c82 = c76 - c72
-	const c83 = c80 * c23
-	const c84 = c78 * c23
-	const c85 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
-	const c86 = +(p["transistor bodydiode/color"] === "default")
-	const c87 = +(p["transistor bodydiode/dash"] === "default")
-	const c88 = +(p["transistor bodydiode/dash"] === "none")
-	const c89 = +(p["transistor bodydiode/color"] === "none")
-	const c90 = +(p["diodes/thickness"] === "none")
-	const c91 = p["bipoles/thickness"] * c85
-	const c92 = p["diodes/thickness"] * c85
-	const c93 = p["tripoles/nmos/bodydiode distance"] * c5
-	const c94 = -c93
-	const c95 = p["tripoles/nmos/bodydiode scale"] * p["transistors/scale"]
-	const c96 = c95 / p["diodes/scale"]
-	const c97 = p["diodes/scale"] * p["bipoles/length"]
-	const c98 = p["bipoles/diode/width"] * c97
-	const c99 = 0.5 * c98
-	const c100 = (-0.5) * c98
-	const c101 = c99 - c100
-	const c102 = c96 * c101
-	const c103 = c96 * c100
-	const c104 = c103 + c50
-	const c105 = c102 + c104
-	const c106 = -c96
-	const c107 = p["bipoles/diode/height"] * c97
-	const c108 = 0.5 * c107
-	const c109 = c106 * c108
-	const c110 = c109 - c93
-	const c111 = (-0.5) * c107
-	const c112 = c106 * c111
-	const c113 = c112 - c93
-	const c114 = +(p["diodes/fill"] === "none")
-	const c115 = c96 * c99
-	const c116 = c115 + c50
-	const c117 = +(p["transistor bodydiode/dot scale"] > 0)
-	const c118 = p["transistor bodydiode/dot scale"] * c54
-	const c119 = p["transistor bodydiode/dot scale"] * c56
-	const c120 = c119 + c9
-	const c121 = c118 + c9
-	const c122 = p["transistor bodydiode/dot scale"] * c60
-	const c123 = -c54
-	const c124 = p["transistor bodydiode/dot scale"] * c123
-	const c125 = c122 + c9
-	const c126 = c124 + c9
-	const c127 = p["tripoles/nmos/bodydiode conn"] * c23
-	const c128 = c119 + c127
-	const c129 = c118 + c127
-	const c130 = c122 + c127
-	const c131 = c124 + c127
+	const c23 = rt.transformAdjust(0, 1)
+	const c24 = 0.5 * c23
+	const c25 = c24 * p["lineWidth"]
+	const c26 = (-0.5) * c7
+	const c27 = p["tripoles/nmos/gate height"] * c26
+	const c28 = p["bipoles/length"] / p["current arrow scale"]
+	const c29 = (-0.7) * c28
+	const c30 = rt.lineScale(1)
+	const c31 = 0.5 * c30
+	const c32 = c31 * p["lineWidth"]
+	const c33 = c29 - c32
+	const c34 = 1.743 * c30
+	const c35 = c34 * p["lineWidth"]
+	const c36 = c28 + c35
+	const c37 = c30 * p["lineWidth"]
+	const c38 = (-0.5) * c37
+	const c39 = c36 + c38
+	const c40 = c33 - c39
+	const c41 = 0.8 * c28
+	const c42 = 0.7593 * c30
+	const c43 = c42 * p["lineWidth"]
+	const c44 = c41 + c43
+	const c45 = c27 - c27
+	const c46 = -c20
+	const c47 = m.atan2(c45, c46)
+	const c48 = m.cos(c47)
+	const c49 = c48 * c29
+	const c50 = p["tripoles/nmos/arrow pos"] * c46
+	const c51 = c20 + c50
+	const c52 = m.sin(c47)
+	const c53 = c52 * c29
+	const c54 = p["tripoles/nmos/arrow pos"] * c45
+	const c55 = c27 + c54
+	const c56 = -c52
+	const c57 = (-0.8) * c28
+	const c58 = c8 + c26
+	const c59 = rt.transformAdjust(1, 0)
+	const c60 = 0.5 * c59
+	const c61 = c60 * p["lineWidth"]
+	const c62 = c5 - c61
+	const c63 = 0.4 * p["tripoles/nmos/base width"]
+	const c64 = c63 * c5
+	const c65 = 0.4 * c22
+	const c66 = p["nodes width"] * p["bipoles/length"]
+	const c67 = c65 + c66
+	const c68 = 0.55228475 * c66
+	const c69 = c58 + c68
+	const c70 = c65 + c68
+	const c71 = c58 + c66
+	const c72 = (-0.55228475) * c66
+	const c73 = c65 + c72
+	const c74 = c65 - c66
+	const c75 = c58 + c72
+	const c76 = c58 - c66
+	const c77 = 0.6 * c7
+	const c78 = c77 + c26
+	const c79 = (-0.6) * c7
+	const c80 = c8 + c79
+	const c81 = p["tripoles/nmos/gate width"] - p["tripoles/nmos/base width"]
+	const c82 = Math.abs(c81)
+	const c83 = 1.2 * c82
+	const c84 = c83 * c5
+	const c85 = (-0.2) * c84
+	const c86 = p["tripoles/nmos/gate width"] + p["tripoles/nmos/base width"]
+	const c87 = 0.5 * c86
+	const c88 = c87 * c5
+	const c89 = c88 + c84
+	const c90 = 1.1 * p["tripoles/nmos/base height"]
+	const c91 = c90 * c8
+	const c92 = 0.5 * p["tripoles/nmos/base height"]
+	const c93 = c92 * c8
+	const c94 = c88 - c84
+	const c95 = c92 * c26
+	const c96 = c90 * c26
+	const c97 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
+	const c98 = +(p["transistor bodydiode/color"] === "default")
+	const c99 = +(p["transistor bodydiode/dash"] === "default")
+	const c100 = +(p["transistor bodydiode/dash"] === "none")
+	const c101 = +(p["transistor bodydiode/color"] === "none")
+	const c102 = +(p["diodes/thickness"] === "none")
+	const c103 = p["bipoles/thickness"] * c97
+	const c104 = p["diodes/thickness"] * c97
+	const c105 = p["tripoles/nmos/bodydiode distance"] * c5
+	const c106 = -c105
+	const c107 = p["tripoles/nmos/bodydiode scale"] * p["transistors/scale"]
+	const c108 = c107 / p["diodes/scale"]
+	const c109 = p["diodes/scale"] * p["bipoles/length"]
+	const c110 = p["bipoles/diode/width"] * c109
+	const c111 = 0.5 * c110
+	const c112 = (-0.5) * c110
+	const c113 = c111 - c112
+	const c114 = c108 * c113
+	const c115 = c108 * c112
+	const c116 = c115 + c58
+	const c117 = c114 + c116
+	const c118 = -c108
+	const c119 = p["bipoles/diode/height"] * c109
+	const c120 = 0.5 * c119
+	const c121 = c118 * c120
+	const c122 = c121 - c105
+	const c123 = (-0.5) * c119
+	const c124 = c118 * c123
+	const c125 = c124 - c105
+	const c126 = +(p["diodes/fill"] === "none")
+	const c127 = c108 * c111
+	const c128 = c127 + c58
+	const c129 = +(p["transistor bodydiode/dot scale"] > 0)
+	const c130 = p["transistor bodydiode/dot scale"] * c66
+	const c131 = p["transistor bodydiode/dot scale"] * c68
+	const c132 = c131 + c9
+	const c133 = c130 + c9
+	const c134 = p["transistor bodydiode/dot scale"] * c72
+	const c135 = -c66
+	const c136 = p["transistor bodydiode/dot scale"] * c135
+	const c137 = c134 + c9
+	const c138 = c136 + c9
+	const c139 = p["tripoles/nmos/bodydiode conn"] * c26
+	const c140 = c131 + c139
+	const c141 = c130 + c139
+	const c142 = c134 + c139
+	const c143 = c136 + c139
 	const j_20 = p["bodydiode"] ? (p["tripoles/nmos/bodydiode distance"] * p["tripoles/nmos/width"] + p["tripoles/nmos/bodydiode scale"] * p["bipoles/diode/height"] / 2) * c0 : 0
 	rt.save()
 	rt.setCornersArced(0, 0)
-	const adjust_40 = rt.transformAdjust()
 	if (p["color:pgf@circ@setcolor"]) {
 		rt.setColor(p["color"])
 	}
 	if (p["tr circle"]) {
 		rt.save()
-		let j_41 = 0
+		let j_40 = 0
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
-			j_41 = c2
+			j_40 = c2
 		} else {
 			rt.setLineWidth(c3)
-			j_41 = c3
+			j_40 = c3
 		}
-		rt.setLineWidth(p["transistor circle/relative thickness"] * j_41)
+		rt.setLineWidth(p["transistor circle/relative thickness"] * j_40)
 		if (!(p["transistor circle/color"] === "default")) {
 			rt.setColor(p["transistor circle/color"])
 		}
@@ -3852,8 +3863,8 @@ export function nmos_draw(rt: Runtime, p: P): void {
 			}
 			rt.save()
 			rt.moveto(c6 + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
-			const cp_42 = rt.currentPoint()
-			rt.curveto(cp_42.x + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y, cp_42.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_41 = rt.currentPoint()
+			rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_41.y, cp_41.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_41.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c13 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -3869,8 +3880,8 @@ export function nmos_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.save()
 			rt.moveto(c6 + 2 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), 0)
-			const cp_43 = rt.currentPoint()
-			rt.curveto(cp_43.x, cp_43.y + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_42 = rt.currentPoint()
+			rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c15 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -3886,8 +3897,8 @@ export function nmos_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.save()
 			rt.moveto(c6 + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], -((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]))
-			const cp_44 = rt.currentPoint()
-			rt.curveto(cp_44.x + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y, cp_44.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_43 = rt.currentPoint()
+			rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c17 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -3903,8 +3914,8 @@ export function nmos_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.save()
 			rt.moveto(c6, 0)
-			const cp_45 = rt.currentPoint()
-			rt.curveto(cp_45.x, cp_45.y + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_45.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_45.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_45.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_44 = rt.currentPoint()
+			rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c19 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -3929,32 +3940,32 @@ export function nmos_draw(rt: Runtime, p: P): void {
 		rt.usePath("fill,stroke")
 		rt.restore()
 	}
-	rt.moveto(0, c8 + 0.5 * adjust_40 * p["lineWidth"])
+	rt.moveto(0, c8 + c25)
 	rt.lineto(0, c21)
 	rt.lineto(c22, c21)
-	rt.moveto(c22, c24)
-	rt.lineto(0, c24)
-	rt.lineto(0, c23 - 0.5 * adjust_40 * p["lineWidth"])
+	rt.moveto(c22, c27)
+	rt.lineto(0, c27)
+	rt.lineto(0, c26 - c25)
 	rt.usePath("stroke")
 	rt.save()
-	let j_46 = 0
+	let j_45 = 0
 	if (c1 !== 0) {
 		rt.setLineWidth(c2)
-		j_46 = c2
+		j_45 = c2
 	} else {
 		rt.setLineWidth(c3)
-		j_46 = c3
+		j_45 = c3
 	}
 	if (p["transistors/rounded caps"]) {
 		rt.setCap("round")
 	}
 	rt.moveto(c22, p["tripoles/nmos/base height"] * c8)
-	rt.lineto(c22, p["tripoles/nmos/base height"] * c23)
+	rt.lineto(c22, p["tripoles/nmos/base height"] * c26)
 	rt.usePath("stroke")
 	rt.save()
-	rt.setLineWidth(p["transistors/gate thickness"] * j_46)
+	rt.setLineWidth(p["transistors/gate thickness"] * j_45)
 	rt.moveto(c20, c21)
-	rt.lineto(c20, c24)
+	rt.lineto(c20, c27)
 	rt.usePath("stroke")
 	rt.restore()
 	rt.restore()
@@ -3963,10 +3974,10 @@ export function nmos_draw(rt: Runtime, p: P): void {
 		if (p["transistors/arrow pos/end"]) {
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c33, c24)
-			rt.lineto(c33, c36 + c24)
-			rt.lineto(c30 - c32, c24)
-			rt.lineto(c33, -c36 + c24)
+			rt.moveto(c40, c27)
+			rt.lineto(c40, c44 + c27)
+			rt.lineto(c36 - c39, c27)
+			rt.lineto(c40, -c44 + c27)
 			rt.closepath()
 			rt.setFillColor(".")
 			rt.usePath("fill")
@@ -3975,10 +3986,10 @@ export function nmos_draw(rt: Runtime, p: P): void {
 			rt.setCornersArced(0, 0)
 			if (p["normal@currarrow"]) {
 				rt.setCornersArced(0, 0)
-				rt.moveto(c41 + c43, c45 + c47)
-				rt.lineto(c41 + c48 * c49 + c43, c45 + c40 * c49 + c47)
-				rt.lineto(c40 * c25 + c43, c44 * c25 + c47)
-				rt.lineto(c41 + c48 * c34 + c43, c45 + c40 * c34 + c47)
+				rt.moveto(c49 + c51, c53 + c55)
+				rt.lineto(c49 + c56 * c57 + c51, c53 + c48 * c57 + c55)
+				rt.lineto(c48 * c28 + c51, c52 * c28 + c55)
+				rt.lineto(c49 + c56 * c41 + c51, c53 + c48 * c41 + c55)
 				rt.closepath()
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
@@ -3990,234 +4001,39 @@ export function nmos_draw(rt: Runtime, p: P): void {
 		rt.restore()
 		rt.restore()
 		if (p["pgf@circuit@bpt@drawgate"]) {
-			rt.moveto(c20, c50)
-			rt.lineto(c5 - 0.5 * adjust_40 * p["lineWidth"], c50)
+			rt.moveto(c20, c58)
+			rt.lineto(c62, c58)
 			rt.usePath("stroke")
 		}
 		if (p["bulk"]) {
 			if (p["transistors/fdsoi"]) {
-				rt.moveto(c52, c50)
+				rt.moveto(c64, c58)
 			} else {
-				rt.moveto(c22, c50)
+				rt.moveto(c22, c58)
 			}
-			rt.lineto(0.5 * adjust_40 * p["lineWidth"], c50)
+			rt.lineto(c61, c58)
 			rt.usePath("stroke")
 			if (p["transistors/fdsoi"]) {
 				if (p["fdsoidot"]) {
-					rt.moveto(c55, c50)
-					rt.curveto(c55, c57, c58, c59, c53, c59)
-					rt.curveto(c61, c59, c62, c57, c62, c50)
-					rt.curveto(c62, c63, c61, c64, c53, c64)
-					rt.curveto(c58, c64, c55, c63, c55, c50)
+					rt.moveto(c67, c58)
+					rt.curveto(c67, c69, c70, c71, c65, c71)
+					rt.curveto(c73, c71, c74, c69, c74, c58)
+					rt.curveto(c74, c75, c73, c76, c65, c76)
+					rt.curveto(c70, c76, c67, c75, c67, c58)
 					rt.closepath()
-					rt.moveto(c53, c50)
+					rt.moveto(c65, c58)
 					rt.usePath("fill,stroke")
 				} else {
 					rt.save()
-					rt.moveto(c52, c66)
-					rt.lineto(c52, c68)
-					let j_48 = 0
+					rt.moveto(c64, c78)
+					rt.lineto(c64, c80)
+					let j_47 = 0
 					if (c1 !== 0) {
 						rt.setLineWidth(c2)
-						j_48 = c2
+						j_47 = c2
 					} else {
 						rt.setLineWidth(c3)
-						j_48 = c3
-					}
-					rt.usePath("stroke")
-					rt.restore()
-				}
-			}
-		}
-		if (p["ferroel gate"]) {
-			rt.save()
-			let j_49 = 0
-			if (c1 !== 0) {
-				rt.setLineWidth(c2)
-				j_49 = c2
-			} else {
-				rt.setLineWidth(c3)
-				j_49 = c3
-			}
-			rt.setLineWidth(p["transistors/modifier thickness"] * j_49)
-			rt.setCornersArced(c73, c73)
-			rt.moveto(c77, c79)
-			rt.lineto(c77, c81)
-			rt.lineto(c82, c83)
-			rt.lineto(c82, c84)
-			rt.usePath("stroke")
-			rt.restore()
-		}
-		if (p["bodydiode"]) {
-			rt.setLineWidth(c85)
-			if (c86 === 0) {
-				rt.setColor(p["transistor bodydiode/color"])
-			}
-			if (c87 === 0) {
-				if (c88 !== 0) {
-					rt.setDash(0)
-				} else {
-					rt.setDashSpec(0, p["transistor bodydiode/dash"])
-				}
-			}
-			rt.save()
-			if (p["diode/full"]) {
-				if (c86 === 0) {
-					if (c89 === 0) {
-						rt.setColor(p["transistor bodydiode/color"])
-					}
-				}
-				rt.save()
-				rt.setCornersArced(0, 0)
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				if (c90 !== 0) {
-					rt.setLineWidth(c91)
-				} else {
-					rt.setLineWidth(c92)
-				}
-				rt.save()
-				rt.moveto(c94, c105)
-				rt.lineto(c110, c104)
-				rt.lineto(c113, c104)
-				rt.lineto(c94, c105)
-				rt.setFillColor(".")
-				rt.usePath("fill,stroke")
-			} else {
-				rt.save()
-				rt.setCornersArced(0, 0)
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				if (c90 !== 0) {
-					rt.setLineWidth(c91)
-				} else {
-					rt.setLineWidth(c92)
-				}
-				rt.save()
-				rt.moveto(c94, c105)
-				rt.lineto(c110, c104)
-				rt.lineto(c113, c104)
-				rt.closepath()
-				if (c114 !== 0) {
-					rt.usePath("stroke")
-				} else {
-					rt.setFillColor(p["diodes/fill"])
-					rt.usePath("fill,stroke")
-				}
-				rt.save()
-				rt.setLineWidth(c85)
-				if (p["bipole/is strokedsymbol"]) {
-					rt.moveto(c94, c105)
-					rt.lineto(c94, c104)
-					rt.usePath("stroke")
-				}
-				rt.restore()
-			}
-			rt.restore()
-			rt.moveto(c113, c116)
-			rt.lineto(c110, c116)
-			rt.usePath("stroke")
-			rt.setLineWidth(c85)
-			rt.restore()
-			rt.restore()
-			if (p["diode/stroke"]) {
-				rt.moveto(c94, c104)
-				rt.lineto(c94, c116)
-				rt.usePath("stroke")
-			}
-			rt.moveto(0, c9)
-			rt.lineto(c94, c9)
-			rt.lineto(c94, c116)
-			rt.usePath("stroke")
-			if (c117 !== 0) {
-				rt.save()
-				if (c86 === 0) {
-					if (c89 === 0) {
-						rt.setColor(p["transistor bodydiode/color"])
-					}
-				}
-				rt.save()
-				rt.setCornersArced(0, 0)
-				rt.moveto(c118, c9)
-				rt.curveto(c118, c120, c119, c121, 0, c121)
-				rt.curveto(c122, c121, c124, c120, c124, c9)
-				rt.curveto(c124, c125, c122, c126, 0, c126)
-				rt.curveto(c119, c126, c118, c125, c118, c9)
-				rt.closepath()
-				rt.moveto(0, c9)
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				rt.setFillColor(".")
-				rt.setFillOpacity(p["poles/full fill opacity"])
-				rt.usePath("fill,stroke")
-				rt.restore()
-				rt.restore()
-			}
-			rt.moveto(0, c127)
-			rt.lineto(c94, c127)
-			rt.lineto(c94, c104)
-			rt.usePath("stroke")
-			if (c117 !== 0) {
-				rt.save()
-				if (c86 === 0) {
-					if (c89 === 0) {
-						rt.setColor(p["transistor bodydiode/color"])
-					}
-				}
-				rt.save()
-				rt.setCornersArced(0, 0)
-				rt.moveto(c118, c127)
-				rt.curveto(c118, c128, c119, c129, 0, c129)
-				rt.curveto(c122, c129, c124, c128, c124, c127)
-				rt.curveto(c124, c130, c122, c131, 0, c131)
-				rt.curveto(c119, c131, c118, c130, c118, c127)
-				rt.closepath()
-				rt.moveto(0, c127)
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				rt.setFillColor(".")
-				rt.setFillOpacity(p["poles/full fill opacity"])
-				rt.usePath("fill,stroke")
-				rt.restore()
-				rt.restore()
-			}
-		}
-	} else {
-		if (p["pgf@circuit@bpt@drawgate"]) {
-			rt.moveto(c20, c50)
-			rt.lineto(c5 - 0.5 * adjust_40 * p["lineWidth"], c50)
-			rt.usePath("stroke")
-		}
-		if (p["bulk"]) {
-			if (p["transistors/fdsoi"]) {
-				rt.moveto(c52, c50)
-			} else {
-				rt.moveto(c22, c50)
-			}
-			rt.lineto(0.5 * adjust_40 * p["lineWidth"], c50)
-			rt.usePath("stroke")
-			if (p["transistors/fdsoi"]) {
-				if (p["fdsoidot"]) {
-					rt.moveto(c55, c50)
-					rt.curveto(c55, c57, c58, c59, c53, c59)
-					rt.curveto(c61, c59, c62, c57, c62, c50)
-					rt.curveto(c62, c63, c61, c64, c53, c64)
-					rt.curveto(c58, c64, c55, c63, c55, c50)
-					rt.closepath()
-					rt.moveto(c53, c50)
-					rt.usePath("fill,stroke")
-				} else {
-					rt.save()
-					rt.moveto(c52, c66)
-					rt.lineto(c52, c68)
-					if (c1 !== 0) {
-						rt.setLineWidth(c2)
-					} else {
-						rt.setLineWidth(c3)
+						j_47 = c3
 					}
 					rt.usePath("stroke")
 					rt.restore()
@@ -4235,21 +4051,21 @@ export function nmos_draw(rt: Runtime, p: P): void {
 				j_48 = c3
 			}
 			rt.setLineWidth(p["transistors/modifier thickness"] * j_48)
-			rt.setCornersArced(c73, c73)
-			rt.moveto(c77, c79)
-			rt.lineto(c77, c81)
-			rt.lineto(c82, c83)
-			rt.lineto(c82, c84)
+			rt.setCornersArced(c85, c85)
+			rt.moveto(c89, c91)
+			rt.lineto(c89, c93)
+			rt.lineto(c94, c95)
+			rt.lineto(c94, c96)
 			rt.usePath("stroke")
 			rt.restore()
 		}
 		if (p["bodydiode"]) {
-			rt.setLineWidth(c85)
-			if (c86 === 0) {
+			rt.setLineWidth(c97)
+			if (c98 === 0) {
 				rt.setColor(p["transistor bodydiode/color"])
 			}
-			if (c87 === 0) {
-				if (c88 !== 0) {
+			if (c99 === 0) {
+				if (c100 !== 0) {
 					rt.setDash(0)
 				} else {
 					rt.setDashSpec(0, p["transistor bodydiode/dash"])
@@ -4257,8 +4073,8 @@ export function nmos_draw(rt: Runtime, p: P): void {
 			}
 			rt.save()
 			if (p["diode/full"]) {
-				if (c86 === 0) {
-					if (c89 === 0) {
+				if (c98 === 0) {
+					if (c101 === 0) {
 						rt.setColor(p["transistor bodydiode/color"])
 					}
 				}
@@ -4267,19 +4083,16 @@ export function nmos_draw(rt: Runtime, p: P): void {
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
-				let j_49 = 0
-				if (c90 !== 0) {
-					rt.setLineWidth(c91)
-					j_49 = c91
+				if (c102 !== 0) {
+					rt.setLineWidth(c103)
 				} else {
-					rt.setLineWidth(c92)
-					j_49 = c92
+					rt.setLineWidth(c104)
 				}
 				rt.save()
-				rt.moveto(c94, c105)
-				rt.lineto(c110, c104)
-				rt.lineto(c113, c104)
-				rt.lineto(c94, c105)
+				rt.moveto(c106, c117)
+				rt.lineto(c122, c116)
+				rt.lineto(c125, c116)
+				rt.lineto(c106, c117)
 				rt.setFillColor(".")
 				rt.usePath("fill,stroke")
 			} else {
@@ -4288,64 +4101,61 @@ export function nmos_draw(rt: Runtime, p: P): void {
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
-				let j_49 = 0
-				if (c90 !== 0) {
-					rt.setLineWidth(c91)
-					j_49 = c91
+				if (c102 !== 0) {
+					rt.setLineWidth(c103)
 				} else {
-					rt.setLineWidth(c92)
-					j_49 = c92
+					rt.setLineWidth(c104)
 				}
 				rt.save()
-				rt.moveto(c94, c105)
-				rt.lineto(c110, c104)
-				rt.lineto(c113, c104)
+				rt.moveto(c106, c117)
+				rt.lineto(c122, c116)
+				rt.lineto(c125, c116)
 				rt.closepath()
-				if (c114 !== 0) {
+				if (c126 !== 0) {
 					rt.usePath("stroke")
 				} else {
 					rt.setFillColor(p["diodes/fill"])
 					rt.usePath("fill,stroke")
 				}
 				rt.save()
-				rt.setLineWidth(c85)
+				rt.setLineWidth(c97)
 				if (p["bipole/is strokedsymbol"]) {
-					rt.moveto(c94, c105)
-					rt.lineto(c94, c104)
+					rt.moveto(c106, c117)
+					rt.lineto(c106, c116)
 					rt.usePath("stroke")
 				}
 				rt.restore()
 			}
 			rt.restore()
-			rt.moveto(c113, c116)
-			rt.lineto(c110, c116)
+			rt.moveto(c125, c128)
+			rt.lineto(c122, c128)
 			rt.usePath("stroke")
-			rt.setLineWidth(c85)
+			rt.setLineWidth(c97)
 			rt.restore()
 			rt.restore()
 			if (p["diode/stroke"]) {
-				rt.moveto(c94, c104)
-				rt.lineto(c94, c116)
+				rt.moveto(c106, c116)
+				rt.lineto(c106, c128)
 				rt.usePath("stroke")
 			}
 			rt.moveto(0, c9)
-			rt.lineto(c94, c9)
-			rt.lineto(c94, c116)
+			rt.lineto(c106, c9)
+			rt.lineto(c106, c128)
 			rt.usePath("stroke")
-			if (c117 !== 0) {
+			if (c129 !== 0) {
 				rt.save()
-				if (c86 === 0) {
-					if (c89 === 0) {
+				if (c98 === 0) {
+					if (c101 === 0) {
 						rt.setColor(p["transistor bodydiode/color"])
 					}
 				}
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c118, c9)
-				rt.curveto(c118, c120, c119, c121, 0, c121)
-				rt.curveto(c122, c121, c124, c120, c124, c9)
-				rt.curveto(c124, c125, c122, c126, 0, c126)
-				rt.curveto(c119, c126, c118, c125, c118, c9)
+				rt.moveto(c130, c9)
+				rt.curveto(c130, c132, c131, c133, 0, c133)
+				rt.curveto(c134, c133, c136, c132, c136, c9)
+				rt.curveto(c136, c137, c134, c138, 0, c138)
+				rt.curveto(c131, c138, c130, c137, c130, c9)
 				rt.closepath()
 				rt.moveto(0, c9)
 				if (p["color:pgf@circ@setcolor"]) {
@@ -4357,26 +4167,227 @@ export function nmos_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.restore()
 			}
-			rt.moveto(0, c127)
-			rt.lineto(c94, c127)
-			rt.lineto(c94, c104)
+			rt.moveto(0, c139)
+			rt.lineto(c106, c139)
+			rt.lineto(c106, c116)
 			rt.usePath("stroke")
-			if (c117 !== 0) {
+			if (c129 !== 0) {
 				rt.save()
-				if (c86 === 0) {
-					if (c89 === 0) {
+				if (c98 === 0) {
+					if (c101 === 0) {
 						rt.setColor(p["transistor bodydiode/color"])
 					}
 				}
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c118, c127)
-				rt.curveto(c118, c128, c119, c129, 0, c129)
-				rt.curveto(c122, c129, c124, c128, c124, c127)
-				rt.curveto(c124, c130, c122, c131, 0, c131)
-				rt.curveto(c119, c131, c118, c130, c118, c127)
+				rt.moveto(c130, c139)
+				rt.curveto(c130, c140, c131, c141, 0, c141)
+				rt.curveto(c134, c141, c136, c140, c136, c139)
+				rt.curveto(c136, c142, c134, c143, 0, c143)
+				rt.curveto(c131, c143, c130, c142, c130, c139)
 				rt.closepath()
-				rt.moveto(0, c127)
+				rt.moveto(0, c139)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				rt.setFillColor(".")
+				rt.setFillOpacity(p["poles/full fill opacity"])
+				rt.usePath("fill,stroke")
+				rt.restore()
+				rt.restore()
+			}
+		}
+	} else {
+		if (p["pgf@circuit@bpt@drawgate"]) {
+			rt.moveto(c20, c58)
+			rt.lineto(c62, c58)
+			rt.usePath("stroke")
+		}
+		if (p["bulk"]) {
+			if (p["transistors/fdsoi"]) {
+				rt.moveto(c64, c58)
+			} else {
+				rt.moveto(c22, c58)
+			}
+			rt.lineto(c61, c58)
+			rt.usePath("stroke")
+			if (p["transistors/fdsoi"]) {
+				if (p["fdsoidot"]) {
+					rt.moveto(c67, c58)
+					rt.curveto(c67, c69, c70, c71, c65, c71)
+					rt.curveto(c73, c71, c74, c69, c74, c58)
+					rt.curveto(c74, c75, c73, c76, c65, c76)
+					rt.curveto(c70, c76, c67, c75, c67, c58)
+					rt.closepath()
+					rt.moveto(c65, c58)
+					rt.usePath("fill,stroke")
+				} else {
+					rt.save()
+					rt.moveto(c64, c78)
+					rt.lineto(c64, c80)
+					if (c1 !== 0) {
+						rt.setLineWidth(c2)
+					} else {
+						rt.setLineWidth(c3)
+					}
+					rt.usePath("stroke")
+					rt.restore()
+				}
+			}
+		}
+		if (p["ferroel gate"]) {
+			rt.save()
+			let j_47 = 0
+			if (c1 !== 0) {
+				rt.setLineWidth(c2)
+				j_47 = c2
+			} else {
+				rt.setLineWidth(c3)
+				j_47 = c3
+			}
+			rt.setLineWidth(p["transistors/modifier thickness"] * j_47)
+			rt.setCornersArced(c85, c85)
+			rt.moveto(c89, c91)
+			rt.lineto(c89, c93)
+			rt.lineto(c94, c95)
+			rt.lineto(c94, c96)
+			rt.usePath("stroke")
+			rt.restore()
+		}
+		if (p["bodydiode"]) {
+			rt.setLineWidth(c97)
+			if (c98 === 0) {
+				rt.setColor(p["transistor bodydiode/color"])
+			}
+			if (c99 === 0) {
+				if (c100 !== 0) {
+					rt.setDash(0)
+				} else {
+					rt.setDashSpec(0, p["transistor bodydiode/dash"])
+				}
+			}
+			rt.save()
+			if (p["diode/full"]) {
+				if (c98 === 0) {
+					if (c101 === 0) {
+						rt.setColor(p["transistor bodydiode/color"])
+					}
+				}
+				rt.save()
+				rt.setCornersArced(0, 0)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				let j_48 = 0
+				if (c102 !== 0) {
+					rt.setLineWidth(c103)
+					j_48 = c103
+				} else {
+					rt.setLineWidth(c104)
+					j_48 = c104
+				}
+				rt.save()
+				rt.moveto(c106, c117)
+				rt.lineto(c122, c116)
+				rt.lineto(c125, c116)
+				rt.lineto(c106, c117)
+				rt.setFillColor(".")
+				rt.usePath("fill,stroke")
+			} else {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				let j_48 = 0
+				if (c102 !== 0) {
+					rt.setLineWidth(c103)
+					j_48 = c103
+				} else {
+					rt.setLineWidth(c104)
+					j_48 = c104
+				}
+				rt.save()
+				rt.moveto(c106, c117)
+				rt.lineto(c122, c116)
+				rt.lineto(c125, c116)
+				rt.closepath()
+				if (c126 !== 0) {
+					rt.usePath("stroke")
+				} else {
+					rt.setFillColor(p["diodes/fill"])
+					rt.usePath("fill,stroke")
+				}
+				rt.save()
+				rt.setLineWidth(c97)
+				if (p["bipole/is strokedsymbol"]) {
+					rt.moveto(c106, c117)
+					rt.lineto(c106, c116)
+					rt.usePath("stroke")
+				}
+				rt.restore()
+			}
+			rt.restore()
+			rt.moveto(c125, c128)
+			rt.lineto(c122, c128)
+			rt.usePath("stroke")
+			rt.setLineWidth(c97)
+			rt.restore()
+			rt.restore()
+			if (p["diode/stroke"]) {
+				rt.moveto(c106, c116)
+				rt.lineto(c106, c128)
+				rt.usePath("stroke")
+			}
+			rt.moveto(0, c9)
+			rt.lineto(c106, c9)
+			rt.lineto(c106, c128)
+			rt.usePath("stroke")
+			if (c129 !== 0) {
+				rt.save()
+				if (c98 === 0) {
+					if (c101 === 0) {
+						rt.setColor(p["transistor bodydiode/color"])
+					}
+				}
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.moveto(c130, c9)
+				rt.curveto(c130, c132, c131, c133, 0, c133)
+				rt.curveto(c134, c133, c136, c132, c136, c9)
+				rt.curveto(c136, c137, c134, c138, 0, c138)
+				rt.curveto(c131, c138, c130, c137, c130, c9)
+				rt.closepath()
+				rt.moveto(0, c9)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				rt.setFillColor(".")
+				rt.setFillOpacity(p["poles/full fill opacity"])
+				rt.usePath("fill,stroke")
+				rt.restore()
+				rt.restore()
+			}
+			rt.moveto(0, c139)
+			rt.lineto(c106, c139)
+			rt.lineto(c106, c116)
+			rt.usePath("stroke")
+			if (c129 !== 0) {
+				rt.save()
+				if (c98 === 0) {
+					if (c101 === 0) {
+						rt.setColor(p["transistor bodydiode/color"])
+					}
+				}
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.moveto(c130, c139)
+				rt.curveto(c130, c140, c131, c141, 0, c141)
+				rt.curveto(c134, c141, c136, c140, c136, c139)
+				rt.curveto(c136, c142, c134, c143, 0, c143)
+				rt.curveto(c131, c143, c130, c142, c130, c139)
+				rt.closepath()
+				rt.moveto(0, c139)
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
@@ -4414,140 +4425,151 @@ export function pmos_draw(rt: Runtime, p: P): void {
 	const c19 = Number(c18)
 	const c20 = p["tripoles/nmos/gate width"] * c5
 	const c21 = p["tripoles/nmos/gate height"] * c8
-	const c22 = p["tripoles/pmos/gate height"] * c8
-	const c23 = p["tripoles/pmos/base width"] * c5
-	const c24 = 0.5 * p["lineWidth"]
-	const c25 = p["bipoles/length"] / p["current arrow scale"]
-	const c26 = (-0.7) * c25
-	const c27 = c24 - c26
-	const c28 = 1.743 * p["lineWidth"]
-	const c29 = c25 + c28
-	const c30 = c29 + c23
-	const c31 = c27 + c30
-	const c32 = 0.8 * c25
-	const c33 = 0.7593 * p["lineWidth"]
-	const c34 = c32 + c33
-	const c35 = c22 - c22
-	const c36 = p["tripoles/pmos/gate width"] * c5
-	const c37 = m.atan2(c35, c36)
-	const c38 = m.cos(c37)
-	const c39 = c38 * c26
-	const c40 = p["tripoles/pmos/arrow pos"] * c36
-	const c41 = m.sin(c37)
-	const c42 = c41 * c26
-	const c43 = p["tripoles/pmos/arrow pos"] * c35
-	const c44 = c22 + c43
-	const c45 = -c41
-	const c46 = (-0.8) * c25
-	const c47 = p["tripoles/pmos/base height"] * c8
-	const c48 = (-0.5) * c7
-	const c49 = p["tripoles/pmos/base height"] * c48
-	const c50 = p["tripoles/pmos/gate height"] * c48
-	const c51 = c8 + c48
-	const c52 = p["nodes width"] * p["bipoles/length"]
-	const c53 = c36 - c52
-	const c54 = c53 + c52
-	const c55 = 0.55228475 * c52
-	const c56 = c51 + c55
-	const c57 = c53 + c55
-	const c58 = c51 + c52
-	const c59 = (-0.55228475) * c52
-	const c60 = c53 + c59
-	const c61 = c53 - c52
-	const c62 = c51 + c59
-	const c63 = c51 - c52
-	const c64 = 0.4 * p["tripoles/pmos/base width"]
-	const c65 = c64 * c5
-	const c66 = 0.4 * c23
-	const c67 = c66 + c52
-	const c68 = c66 + c55
-	const c69 = c66 + c59
-	const c70 = c66 - c52
-	const c71 = 0.6 * c7
-	const c72 = c71 + c48
-	const c73 = (-0.6) * c7
-	const c74 = c8 + c73
-	const c75 = p["tripoles/pmos/gate width"] - p["tripoles/pmos/base width"]
-	const c76 = Math.abs(c75)
-	const c77 = 1.2 * c76
-	const c78 = c77 * c5
-	const c79 = (-0.2) * c78
-	const c80 = p["tripoles/pmos/gate width"] + p["tripoles/pmos/base width"]
-	const c81 = 0.5 * c80
-	const c82 = c81 * c5
-	const c83 = c82 + c78
-	const c84 = 1.1 * p["tripoles/pmos/base height"]
-	const c85 = c84 * c8
-	const c86 = 0.5 * p["tripoles/pmos/base height"]
-	const c87 = c86 * c8
-	const c88 = c82 - c78
-	const c89 = c86 * c48
-	const c90 = c84 * c48
-	const c91 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
-	const c92 = +(p["transistor bodydiode/color"] === "default")
-	const c93 = +(p["transistor bodydiode/dash"] === "default")
-	const c94 = +(p["transistor bodydiode/dash"] === "none")
-	const c95 = +(p["transistor bodydiode/color"] === "none")
-	const c96 = +(p["diodes/thickness"] === "none")
-	const c97 = p["bipoles/thickness"] * c91
-	const c98 = p["diodes/thickness"] * c91
-	const c99 = p["tripoles/pmos/bodydiode distance"] * c5
-	const c100 = -c99
-	const c101 = p["tripoles/pmos/bodydiode scale"] * p["transistors/scale"]
-	const c102 = c101 / p["diodes/scale"]
-	const c103 = p["diodes/scale"] * p["bipoles/length"]
-	const c104 = p["bipoles/diode/width"] * c103
-	const c105 = 0.5 * c104
-	const c106 = (-0.5) * c104
-	const c107 = c105 - c106
-	const c108 = c102 * c107
-	const c109 = c102 * c106
-	const c110 = c109 + c51
-	const c111 = c108 + c110
-	const c112 = -c102
-	const c113 = p["bipoles/diode/height"] * c103
-	const c114 = 0.5 * c113
-	const c115 = c112 * c114
-	const c116 = c115 - c99
-	const c117 = (-0.5) * c113
-	const c118 = c112 * c117
-	const c119 = c118 - c99
-	const c120 = +(p["diodes/fill"] === "none")
-	const c121 = c102 * c105
-	const c122 = c121 + c51
-	const c123 = +(p["transistor bodydiode/dot scale"] > 0)
-	const c124 = p["transistor bodydiode/dot scale"] * c52
-	const c125 = p["transistor bodydiode/dot scale"] * c55
-	const c126 = c125 + c9
-	const c127 = c124 + c9
-	const c128 = p["transistor bodydiode/dot scale"] * c59
-	const c129 = -c52
-	const c130 = p["transistor bodydiode/dot scale"] * c129
-	const c131 = c128 + c9
-	const c132 = c130 + c9
-	const c133 = p["tripoles/pmos/bodydiode conn"] * c48
-	const c134 = c125 + c133
-	const c135 = c124 + c133
-	const c136 = c128 + c133
-	const c137 = c130 + c133
+	const c22 = rt.transformAdjust(0, 1)
+	const c23 = 0.5 * c22
+	const c24 = c23 * p["lineWidth"]
+	const c25 = p["tripoles/pmos/gate height"] * c8
+	const c26 = p["tripoles/pmos/base width"] * c5
+	const c27 = rt.lineScale(1)
+	const c28 = 0.5 * c27
+	const c29 = c28 * p["lineWidth"]
+	const c30 = p["bipoles/length"] / p["current arrow scale"]
+	const c31 = (-0.7) * c30
+	const c32 = c29 - c31
+	const c33 = 1.743 * c27
+	const c34 = c33 * p["lineWidth"]
+	const c35 = c30 + c34
+	const c36 = c35 + c26
+	const c37 = c32 + c36
+	const c38 = 0.8 * c30
+	const c39 = 0.7593 * c27
+	const c40 = c39 * p["lineWidth"]
+	const c41 = c38 + c40
+	const c42 = c25 - c25
+	const c43 = p["tripoles/pmos/gate width"] * c5
+	const c44 = m.atan2(c42, c43)
+	const c45 = m.cos(c44)
+	const c46 = c45 * c31
+	const c47 = p["tripoles/pmos/arrow pos"] * c43
+	const c48 = m.sin(c44)
+	const c49 = c48 * c31
+	const c50 = p["tripoles/pmos/arrow pos"] * c42
+	const c51 = c25 + c50
+	const c52 = -c48
+	const c53 = (-0.8) * c30
+	const c54 = p["tripoles/pmos/base height"] * c8
+	const c55 = (-0.5) * c7
+	const c56 = p["tripoles/pmos/base height"] * c55
+	const c57 = p["tripoles/pmos/gate height"] * c55
+	const c58 = c55 - c24
+	const c59 = c8 + c55
+	const c60 = rt.transformAdjust(1, 0)
+	const c61 = 0.5 * c60
+	const c62 = c61 * p["lineWidth"]
+	const c63 = c5 - c62
+	const c64 = p["nodes width"] * p["bipoles/length"]
+	const c65 = c43 - c64
+	const c66 = c65 + c64
+	const c67 = 0.55228475 * c64
+	const c68 = c59 + c67
+	const c69 = c65 + c67
+	const c70 = c59 + c64
+	const c71 = (-0.55228475) * c64
+	const c72 = c65 + c71
+	const c73 = c65 - c64
+	const c74 = c59 + c71
+	const c75 = c59 - c64
+	const c76 = 0.4 * p["tripoles/pmos/base width"]
+	const c77 = c76 * c5
+	const c78 = 0.4 * c26
+	const c79 = c78 + c64
+	const c80 = c78 + c67
+	const c81 = c78 + c71
+	const c82 = c78 - c64
+	const c83 = 0.6 * c7
+	const c84 = c83 + c55
+	const c85 = (-0.6) * c7
+	const c86 = c8 + c85
+	const c87 = p["tripoles/pmos/gate width"] - p["tripoles/pmos/base width"]
+	const c88 = Math.abs(c87)
+	const c89 = 1.2 * c88
+	const c90 = c89 * c5
+	const c91 = (-0.2) * c90
+	const c92 = p["tripoles/pmos/gate width"] + p["tripoles/pmos/base width"]
+	const c93 = 0.5 * c92
+	const c94 = c93 * c5
+	const c95 = c94 + c90
+	const c96 = 1.1 * p["tripoles/pmos/base height"]
+	const c97 = c96 * c8
+	const c98 = 0.5 * p["tripoles/pmos/base height"]
+	const c99 = c98 * c8
+	const c100 = c94 - c90
+	const c101 = c98 * c55
+	const c102 = c96 * c55
+	const c103 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
+	const c104 = +(p["transistor bodydiode/color"] === "default")
+	const c105 = +(p["transistor bodydiode/dash"] === "default")
+	const c106 = +(p["transistor bodydiode/dash"] === "none")
+	const c107 = +(p["transistor bodydiode/color"] === "none")
+	const c108 = +(p["diodes/thickness"] === "none")
+	const c109 = p["bipoles/thickness"] * c103
+	const c110 = p["diodes/thickness"] * c103
+	const c111 = p["tripoles/pmos/bodydiode distance"] * c5
+	const c112 = -c111
+	const c113 = p["tripoles/pmos/bodydiode scale"] * p["transistors/scale"]
+	const c114 = c113 / p["diodes/scale"]
+	const c115 = p["diodes/scale"] * p["bipoles/length"]
+	const c116 = p["bipoles/diode/width"] * c115
+	const c117 = 0.5 * c116
+	const c118 = (-0.5) * c116
+	const c119 = c117 - c118
+	const c120 = c114 * c119
+	const c121 = c114 * c118
+	const c122 = c121 + c59
+	const c123 = c120 + c122
+	const c124 = -c114
+	const c125 = p["bipoles/diode/height"] * c115
+	const c126 = 0.5 * c125
+	const c127 = c124 * c126
+	const c128 = c127 - c111
+	const c129 = (-0.5) * c125
+	const c130 = c124 * c129
+	const c131 = c130 - c111
+	const c132 = +(p["diodes/fill"] === "none")
+	const c133 = c114 * c117
+	const c134 = c133 + c59
+	const c135 = +(p["transistor bodydiode/dot scale"] > 0)
+	const c136 = p["transistor bodydiode/dot scale"] * c64
+	const c137 = p["transistor bodydiode/dot scale"] * c67
+	const c138 = c137 + c9
+	const c139 = c136 + c9
+	const c140 = p["transistor bodydiode/dot scale"] * c71
+	const c141 = -c64
+	const c142 = p["transistor bodydiode/dot scale"] * c141
+	const c143 = c140 + c9
+	const c144 = c142 + c9
+	const c145 = p["tripoles/pmos/bodydiode conn"] * c55
+	const c146 = c137 + c145
+	const c147 = c136 + c145
+	const c148 = c140 + c145
+	const c149 = c142 + c145
 	const j_20 = p["bodydiode"] ? (p["tripoles/pmos/bodydiode distance"] * p["tripoles/pmos/width"] + p["tripoles/pmos/bodydiode scale"] * p["bipoles/diode/height"] / 2) * c0 : 0
 	rt.save()
 	rt.setCornersArced(0, 0)
-	const adjust_40 = rt.transformAdjust()
 	if (p["color:pgf@circ@setcolor"]) {
 		rt.setColor(p["color"])
 	}
 	if (p["tr circle"]) {
 		rt.save()
-		let j_41 = 0
+		let j_40 = 0
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
-			j_41 = c2
+			j_40 = c2
 		} else {
 			rt.setLineWidth(c3)
-			j_41 = c3
+			j_40 = c3
 		}
-		rt.setLineWidth(p["transistor circle/relative thickness"] * j_41)
+		rt.setLineWidth(p["transistor circle/relative thickness"] * j_40)
 		if (!(p["transistor circle/color"] === "default")) {
 			rt.setColor(p["transistor circle/color"])
 		}
@@ -4581,8 +4603,8 @@ export function pmos_draw(rt: Runtime, p: P): void {
 			}
 			rt.save()
 			rt.moveto(c6 + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
-			const cp_42 = rt.currentPoint()
-			rt.curveto(cp_42.x + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y, cp_42.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_41 = rt.currentPoint()
+			rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_41.y, cp_41.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_41.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c13 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -4598,8 +4620,8 @@ export function pmos_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.save()
 			rt.moveto(c6 + 2 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), 0)
-			const cp_43 = rt.currentPoint()
-			rt.curveto(cp_43.x, cp_43.y + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_42 = rt.currentPoint()
+			rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c15 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -4615,8 +4637,8 @@ export function pmos_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.save()
 			rt.moveto(c6 + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], -((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]))
-			const cp_44 = rt.currentPoint()
-			rt.curveto(cp_44.x + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y, cp_44.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_43 = rt.currentPoint()
+			rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c17 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -4632,8 +4654,8 @@ export function pmos_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.save()
 			rt.moveto(c6, 0)
-			const cp_45 = rt.currentPoint()
-			rt.curveto(cp_45.x, cp_45.y + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_45.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_45.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_45.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_44 = rt.currentPoint()
+			rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c19 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -4658,282 +4680,45 @@ export function pmos_draw(rt: Runtime, p: P): void {
 		rt.usePath("fill,stroke")
 		rt.restore()
 	}
-	rt.moveto(0, c8 + 0.5 * adjust_40 * p["lineWidth"])
-	rt.lineto(0, c22)
-	rt.lineto(c23, c22)
+	rt.moveto(0, c8 + c24)
+	rt.lineto(0, c25)
+	rt.lineto(c26, c25)
 	rt.usePath("stroke")
 	if (p["arrowmos"]) {
 		rt.save()
 		if (p["transistors/arrow pos/end"]) {
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c31, c22)
-			rt.lineto(c31, -c34 + c22)
-			rt.lineto(-c29 + c30, c22)
-			rt.lineto(c31, c34 + c22)
+			rt.moveto(c37, c25)
+			rt.lineto(c37, -c41 + c25)
+			rt.lineto(-c35 + c36, c25)
+			rt.lineto(c37, c41 + c25)
 			rt.closepath()
 			rt.setFillColor(".")
 			rt.usePath("fill")
 		} else {
 			rt.save()
 			rt.setCornersArced(0, 0)
-			let j_46 = 0
+			let j_45 = 0
 			if (p["normal@currarrow"]) {
 				rt.setCornersArced(0, 0)
-				rt.moveto(c39 + c40, c42 + c44)
-				rt.lineto(c39 + c45 * c46 + c40, c42 + c38 * c46 + c44)
-				rt.lineto(c38 * c25 + c40, c41 * c25 + c44)
-				rt.lineto(c39 + c45 * c32 + c40, c42 + c38 * c32 + c44)
+				rt.moveto(c46 + c47, c49 + c51)
+				rt.lineto(c46 + c52 * c53 + c47, c49 + c45 * c53 + c51)
+				rt.lineto(c45 * c30 + c47, c48 * c30 + c51)
+				rt.lineto(c46 + c52 * c38 + c47, c49 + c45 * c38 + c51)
 				rt.closepath()
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
 				rt.setFillColor(".")
 				rt.usePath("fill,stroke")
-				j_46 = c25
+				j_45 = c30
 			} else {
-				j_46 = 0
+				j_45 = 0
 			}
 		}
 		rt.restore()
 		rt.restore()
-		rt.save()
-		let j_47 = 0
-		if (c1 !== 0) {
-			rt.setLineWidth(c2)
-			j_47 = c2
-		} else {
-			rt.setLineWidth(c3)
-			j_47 = c3
-		}
-		if (p["transistors/rounded caps"]) {
-			rt.setCap("round")
-		}
-		rt.moveto(c23, c47)
-		rt.lineto(c23, c49)
-		rt.usePath("stroke")
-		rt.save()
-		rt.setLineWidth(p["transistors/gate thickness"] * j_47)
-		rt.moveto(c36, c22)
-		rt.lineto(c36, c50)
-		rt.usePath("stroke")
-		rt.restore()
-		rt.restore()
-		rt.moveto(c23, c50)
-		rt.lineto(0, c50)
-		rt.lineto(0, c48 - 0.5 * adjust_40 * p["lineWidth"])
-		rt.usePath("stroke")
-		if (p["pgf@circuit@bpt@drawgate"]) {
-			rt.moveto(c36, c51)
-			rt.lineto(c5 - 0.5 * adjust_40 * p["lineWidth"], c51)
-			rt.usePath("stroke")
-		}
-		if (!(p["nocircle"])) {
-			rt.moveto(c54, c51)
-			rt.curveto(c54, c56, c57, c58, c53, c58)
-			rt.curveto(c60, c58, c61, c56, c61, c51)
-			rt.curveto(c61, c62, c60, c63, c53, c63)
-			rt.curveto(c57, c63, c54, c62, c54, c51)
-			rt.closepath()
-			rt.moveto(c53, c51)
-			if (p["emptycircle"]) {
-				rt.setFillColor("white")
-			}
-			rt.usePath("fill,stroke")
-		}
-		if (p["bulk"]) {
-			if (p["transistors/fdsoi"]) {
-				rt.moveto(c65, c51)
-			} else {
-				rt.moveto(c23, c51)
-			}
-			rt.lineto(0.5 * adjust_40 * p["lineWidth"], c51)
-			rt.usePath("stroke")
-			if (p["transistors/fdsoi"]) {
-				if (p["fdsoidot"]) {
-					rt.moveto(c67, c51)
-					rt.curveto(c67, c56, c68, c58, c66, c58)
-					rt.curveto(c69, c58, c70, c56, c70, c51)
-					rt.curveto(c70, c62, c69, c63, c66, c63)
-					rt.curveto(c68, c63, c67, c62, c67, c51)
-					rt.closepath()
-					rt.moveto(c66, c51)
-					rt.usePath("fill,stroke")
-				} else {
-					rt.save()
-					rt.moveto(c65, c72)
-					rt.lineto(c65, c74)
-					let j_48 = 0
-					if (c1 !== 0) {
-						rt.setLineWidth(c2)
-						j_48 = c2
-					} else {
-						rt.setLineWidth(c3)
-						j_48 = c3
-					}
-					rt.usePath("stroke")
-					rt.restore()
-				}
-			}
-		}
-		if (p["ferroel gate"]) {
-			rt.save()
-			let j_49 = 0
-			if (c1 !== 0) {
-				rt.setLineWidth(c2)
-				j_49 = c2
-			} else {
-				rt.setLineWidth(c3)
-				j_49 = c3
-			}
-			rt.setLineWidth(p["transistors/modifier thickness"] * j_49)
-			rt.setCornersArced(c79, c79)
-			rt.moveto(c83, c85)
-			rt.lineto(c83, c87)
-			rt.lineto(c88, c89)
-			rt.lineto(c88, c90)
-			rt.usePath("stroke")
-			rt.restore()
-		}
-		if (p["bodydiode"]) {
-			rt.setLineWidth(c91)
-			if (c92 === 0) {
-				rt.setColor(p["transistor bodydiode/color"])
-			}
-			if (c93 === 0) {
-				if (c94 !== 0) {
-					rt.setDash(0)
-				} else {
-					rt.setDashSpec(0, p["transistor bodydiode/dash"])
-				}
-			}
-			rt.save()
-			if (p["diode/full"]) {
-				if (c92 === 0) {
-					if (c95 === 0) {
-						rt.setColor(p["transistor bodydiode/color"])
-					}
-				}
-				rt.save()
-				rt.setCornersArced(0, 0)
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				if (c96 !== 0) {
-					rt.setLineWidth(c97)
-				} else {
-					rt.setLineWidth(c98)
-				}
-				rt.save()
-				rt.moveto(c100, c111)
-				rt.lineto(c116, c110)
-				rt.lineto(c119, c110)
-				rt.lineto(c100, c111)
-				rt.setFillColor(".")
-				rt.usePath("fill,stroke")
-			} else {
-				rt.save()
-				rt.setCornersArced(0, 0)
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				if (c96 !== 0) {
-					rt.setLineWidth(c97)
-				} else {
-					rt.setLineWidth(c98)
-				}
-				rt.save()
-				rt.moveto(c100, c111)
-				rt.lineto(c116, c110)
-				rt.lineto(c119, c110)
-				rt.closepath()
-				if (c120 !== 0) {
-					rt.usePath("stroke")
-				} else {
-					rt.setFillColor(p["diodes/fill"])
-					rt.usePath("fill,stroke")
-				}
-				rt.save()
-				rt.setLineWidth(c91)
-				if (p["bipole/is strokedsymbol"]) {
-					rt.moveto(c100, c111)
-					rt.lineto(c100, c110)
-					rt.usePath("stroke")
-				}
-				rt.restore()
-			}
-			rt.restore()
-			rt.moveto(c119, c122)
-			rt.lineto(c116, c122)
-			rt.usePath("stroke")
-			rt.setLineWidth(c91)
-			rt.restore()
-			rt.restore()
-			if (p["diode/stroke"]) {
-				rt.moveto(c100, c110)
-				rt.lineto(c100, c122)
-				rt.usePath("stroke")
-			}
-			rt.moveto(0, c9)
-			rt.lineto(c100, c9)
-			rt.lineto(c100, c122)
-			rt.usePath("stroke")
-			if (c123 !== 0) {
-				rt.save()
-				if (c92 === 0) {
-					if (c95 === 0) {
-						rt.setColor(p["transistor bodydiode/color"])
-					}
-				}
-				rt.save()
-				rt.setCornersArced(0, 0)
-				rt.moveto(c124, c9)
-				rt.curveto(c124, c126, c125, c127, 0, c127)
-				rt.curveto(c128, c127, c130, c126, c130, c9)
-				rt.curveto(c130, c131, c128, c132, 0, c132)
-				rt.curveto(c125, c132, c124, c131, c124, c9)
-				rt.closepath()
-				rt.moveto(0, c9)
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				rt.setFillColor(".")
-				rt.setFillOpacity(p["poles/full fill opacity"])
-				rt.usePath("fill,stroke")
-				rt.restore()
-				rt.restore()
-			}
-			rt.moveto(0, c133)
-			rt.lineto(c100, c133)
-			rt.lineto(c100, c110)
-			rt.usePath("stroke")
-			if (c123 !== 0) {
-				rt.save()
-				if (c92 === 0) {
-					if (c95 === 0) {
-						rt.setColor(p["transistor bodydiode/color"])
-					}
-				}
-				rt.save()
-				rt.setCornersArced(0, 0)
-				rt.moveto(c124, c133)
-				rt.curveto(c124, c134, c125, c135, 0, c135)
-				rt.curveto(c128, c135, c130, c134, c130, c133)
-				rt.curveto(c130, c136, c128, c137, 0, c137)
-				rt.curveto(c125, c137, c124, c136, c124, c133)
-				rt.closepath()
-				rt.moveto(0, c133)
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				rt.setFillColor(".")
-				rt.setFillOpacity(p["poles/full fill opacity"])
-				rt.usePath("fill,stroke")
-				rt.restore()
-				rt.restore()
-			}
-		}
-	} else {
 		rt.save()
 		let j_46 = 0
 		if (c1 !== 0) {
@@ -4946,33 +4731,33 @@ export function pmos_draw(rt: Runtime, p: P): void {
 		if (p["transistors/rounded caps"]) {
 			rt.setCap("round")
 		}
-		rt.moveto(c23, c47)
-		rt.lineto(c23, c49)
+		rt.moveto(c26, c54)
+		rt.lineto(c26, c56)
 		rt.usePath("stroke")
 		rt.save()
 		rt.setLineWidth(p["transistors/gate thickness"] * j_46)
-		rt.moveto(c36, c22)
-		rt.lineto(c36, c50)
+		rt.moveto(c43, c25)
+		rt.lineto(c43, c57)
 		rt.usePath("stroke")
 		rt.restore()
 		rt.restore()
-		rt.moveto(c23, c50)
-		rt.lineto(0, c50)
-		rt.lineto(0, c48 - 0.5 * adjust_40 * p["lineWidth"])
+		rt.moveto(c26, c57)
+		rt.lineto(0, c57)
+		rt.lineto(0, c58)
 		rt.usePath("stroke")
 		if (p["pgf@circuit@bpt@drawgate"]) {
-			rt.moveto(c36, c51)
-			rt.lineto(c5 - 0.5 * adjust_40 * p["lineWidth"], c51)
+			rt.moveto(c43, c59)
+			rt.lineto(c63, c59)
 			rt.usePath("stroke")
 		}
 		if (!(p["nocircle"])) {
-			rt.moveto(c54, c51)
-			rt.curveto(c54, c56, c57, c58, c53, c58)
-			rt.curveto(c60, c58, c61, c56, c61, c51)
-			rt.curveto(c61, c62, c60, c63, c53, c63)
-			rt.curveto(c57, c63, c54, c62, c54, c51)
+			rt.moveto(c66, c59)
+			rt.curveto(c66, c68, c69, c70, c65, c70)
+			rt.curveto(c72, c70, c73, c68, c73, c59)
+			rt.curveto(c73, c74, c72, c75, c65, c75)
+			rt.curveto(c69, c75, c66, c74, c66, c59)
 			rt.closepath()
-			rt.moveto(c53, c51)
+			rt.moveto(c65, c59)
 			if (p["emptycircle"]) {
 				rt.setFillColor("white")
 			}
@@ -4980,26 +4765,26 @@ export function pmos_draw(rt: Runtime, p: P): void {
 		}
 		if (p["bulk"]) {
 			if (p["transistors/fdsoi"]) {
-				rt.moveto(c65, c51)
+				rt.moveto(c77, c59)
 			} else {
-				rt.moveto(c23, c51)
+				rt.moveto(c26, c59)
 			}
-			rt.lineto(0.5 * adjust_40 * p["lineWidth"], c51)
+			rt.lineto(c62, c59)
 			rt.usePath("stroke")
 			if (p["transistors/fdsoi"]) {
 				if (p["fdsoidot"]) {
-					rt.moveto(c67, c51)
-					rt.curveto(c67, c56, c68, c58, c66, c58)
-					rt.curveto(c69, c58, c70, c56, c70, c51)
-					rt.curveto(c70, c62, c69, c63, c66, c63)
-					rt.curveto(c68, c63, c67, c62, c67, c51)
+					rt.moveto(c79, c59)
+					rt.curveto(c79, c68, c80, c70, c78, c70)
+					rt.curveto(c81, c70, c82, c68, c82, c59)
+					rt.curveto(c82, c74, c81, c75, c78, c75)
+					rt.curveto(c80, c75, c79, c74, c79, c59)
 					rt.closepath()
-					rt.moveto(c66, c51)
+					rt.moveto(c78, c59)
 					rt.usePath("fill,stroke")
 				} else {
 					rt.save()
-					rt.moveto(c65, c72)
-					rt.lineto(c65, c74)
+					rt.moveto(c77, c84)
+					rt.lineto(c77, c86)
 					let j_47 = 0
 					if (c1 !== 0) {
 						rt.setLineWidth(c2)
@@ -5024,21 +4809,21 @@ export function pmos_draw(rt: Runtime, p: P): void {
 				j_48 = c3
 			}
 			rt.setLineWidth(p["transistors/modifier thickness"] * j_48)
-			rt.setCornersArced(c79, c79)
-			rt.moveto(c83, c85)
-			rt.lineto(c83, c87)
-			rt.lineto(c88, c89)
-			rt.lineto(c88, c90)
+			rt.setCornersArced(c91, c91)
+			rt.moveto(c95, c97)
+			rt.lineto(c95, c99)
+			rt.lineto(c100, c101)
+			rt.lineto(c100, c102)
 			rt.usePath("stroke")
 			rt.restore()
 		}
 		if (p["bodydiode"]) {
-			rt.setLineWidth(c91)
-			if (c92 === 0) {
+			rt.setLineWidth(c103)
+			if (c104 === 0) {
 				rt.setColor(p["transistor bodydiode/color"])
 			}
-			if (c93 === 0) {
-				if (c94 !== 0) {
+			if (c105 === 0) {
+				if (c106 !== 0) {
 					rt.setDash(0)
 				} else {
 					rt.setDashSpec(0, p["transistor bodydiode/dash"])
@@ -5046,8 +4831,8 @@ export function pmos_draw(rt: Runtime, p: P): void {
 			}
 			rt.save()
 			if (p["diode/full"]) {
-				if (c92 === 0) {
-					if (c95 === 0) {
+				if (c104 === 0) {
+					if (c107 === 0) {
 						rt.setColor(p["transistor bodydiode/color"])
 					}
 				}
@@ -5056,19 +4841,16 @@ export function pmos_draw(rt: Runtime, p: P): void {
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
-				let j_49 = 0
-				if (c96 !== 0) {
-					rt.setLineWidth(c97)
-					j_49 = c97
+				if (c108 !== 0) {
+					rt.setLineWidth(c109)
 				} else {
-					rt.setLineWidth(c98)
-					j_49 = c98
+					rt.setLineWidth(c110)
 				}
 				rt.save()
-				rt.moveto(c100, c111)
-				rt.lineto(c116, c110)
-				rt.lineto(c119, c110)
-				rt.lineto(c100, c111)
+				rt.moveto(c112, c123)
+				rt.lineto(c128, c122)
+				rt.lineto(c131, c122)
+				rt.lineto(c112, c123)
 				rt.setFillColor(".")
 				rt.usePath("fill,stroke")
 			} else {
@@ -5077,64 +4859,61 @@ export function pmos_draw(rt: Runtime, p: P): void {
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
-				let j_49 = 0
-				if (c96 !== 0) {
-					rt.setLineWidth(c97)
-					j_49 = c97
+				if (c108 !== 0) {
+					rt.setLineWidth(c109)
 				} else {
-					rt.setLineWidth(c98)
-					j_49 = c98
+					rt.setLineWidth(c110)
 				}
 				rt.save()
-				rt.moveto(c100, c111)
-				rt.lineto(c116, c110)
-				rt.lineto(c119, c110)
+				rt.moveto(c112, c123)
+				rt.lineto(c128, c122)
+				rt.lineto(c131, c122)
 				rt.closepath()
-				if (c120 !== 0) {
+				if (c132 !== 0) {
 					rt.usePath("stroke")
 				} else {
 					rt.setFillColor(p["diodes/fill"])
 					rt.usePath("fill,stroke")
 				}
 				rt.save()
-				rt.setLineWidth(c91)
+				rt.setLineWidth(c103)
 				if (p["bipole/is strokedsymbol"]) {
-					rt.moveto(c100, c111)
-					rt.lineto(c100, c110)
+					rt.moveto(c112, c123)
+					rt.lineto(c112, c122)
 					rt.usePath("stroke")
 				}
 				rt.restore()
 			}
 			rt.restore()
-			rt.moveto(c119, c122)
-			rt.lineto(c116, c122)
+			rt.moveto(c131, c134)
+			rt.lineto(c128, c134)
 			rt.usePath("stroke")
-			rt.setLineWidth(c91)
+			rt.setLineWidth(c103)
 			rt.restore()
 			rt.restore()
 			if (p["diode/stroke"]) {
-				rt.moveto(c100, c110)
-				rt.lineto(c100, c122)
+				rt.moveto(c112, c122)
+				rt.lineto(c112, c134)
 				rt.usePath("stroke")
 			}
 			rt.moveto(0, c9)
-			rt.lineto(c100, c9)
-			rt.lineto(c100, c122)
+			rt.lineto(c112, c9)
+			rt.lineto(c112, c134)
 			rt.usePath("stroke")
-			if (c123 !== 0) {
+			if (c135 !== 0) {
 				rt.save()
-				if (c92 === 0) {
-					if (c95 === 0) {
+				if (c104 === 0) {
+					if (c107 === 0) {
 						rt.setColor(p["transistor bodydiode/color"])
 					}
 				}
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c124, c9)
-				rt.curveto(c124, c126, c125, c127, 0, c127)
-				rt.curveto(c128, c127, c130, c126, c130, c9)
-				rt.curveto(c130, c131, c128, c132, 0, c132)
-				rt.curveto(c125, c132, c124, c131, c124, c9)
+				rt.moveto(c136, c9)
+				rt.curveto(c136, c138, c137, c139, 0, c139)
+				rt.curveto(c140, c139, c142, c138, c142, c9)
+				rt.curveto(c142, c143, c140, c144, 0, c144)
+				rt.curveto(c137, c144, c136, c143, c136, c9)
 				rt.closepath()
 				rt.moveto(0, c9)
 				if (p["color:pgf@circ@setcolor"]) {
@@ -5146,26 +4925,269 @@ export function pmos_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.restore()
 			}
-			rt.moveto(0, c133)
-			rt.lineto(c100, c133)
-			rt.lineto(c100, c110)
+			rt.moveto(0, c145)
+			rt.lineto(c112, c145)
+			rt.lineto(c112, c122)
 			rt.usePath("stroke")
-			if (c123 !== 0) {
+			if (c135 !== 0) {
 				rt.save()
-				if (c92 === 0) {
-					if (c95 === 0) {
+				if (c104 === 0) {
+					if (c107 === 0) {
 						rt.setColor(p["transistor bodydiode/color"])
 					}
 				}
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c124, c133)
-				rt.curveto(c124, c134, c125, c135, 0, c135)
-				rt.curveto(c128, c135, c130, c134, c130, c133)
-				rt.curveto(c130, c136, c128, c137, 0, c137)
-				rt.curveto(c125, c137, c124, c136, c124, c133)
+				rt.moveto(c136, c145)
+				rt.curveto(c136, c146, c137, c147, 0, c147)
+				rt.curveto(c140, c147, c142, c146, c142, c145)
+				rt.curveto(c142, c148, c140, c149, 0, c149)
+				rt.curveto(c137, c149, c136, c148, c136, c145)
 				rt.closepath()
-				rt.moveto(0, c133)
+				rt.moveto(0, c145)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				rt.setFillColor(".")
+				rt.setFillOpacity(p["poles/full fill opacity"])
+				rt.usePath("fill,stroke")
+				rt.restore()
+				rt.restore()
+			}
+		}
+	} else {
+		rt.save()
+		let j_45 = 0
+		if (c1 !== 0) {
+			rt.setLineWidth(c2)
+			j_45 = c2
+		} else {
+			rt.setLineWidth(c3)
+			j_45 = c3
+		}
+		if (p["transistors/rounded caps"]) {
+			rt.setCap("round")
+		}
+		rt.moveto(c26, c54)
+		rt.lineto(c26, c56)
+		rt.usePath("stroke")
+		rt.save()
+		rt.setLineWidth(p["transistors/gate thickness"] * j_45)
+		rt.moveto(c43, c25)
+		rt.lineto(c43, c57)
+		rt.usePath("stroke")
+		rt.restore()
+		rt.restore()
+		rt.moveto(c26, c57)
+		rt.lineto(0, c57)
+		rt.lineto(0, c58)
+		rt.usePath("stroke")
+		if (p["pgf@circuit@bpt@drawgate"]) {
+			rt.moveto(c43, c59)
+			rt.lineto(c63, c59)
+			rt.usePath("stroke")
+		}
+		if (!(p["nocircle"])) {
+			rt.moveto(c66, c59)
+			rt.curveto(c66, c68, c69, c70, c65, c70)
+			rt.curveto(c72, c70, c73, c68, c73, c59)
+			rt.curveto(c73, c74, c72, c75, c65, c75)
+			rt.curveto(c69, c75, c66, c74, c66, c59)
+			rt.closepath()
+			rt.moveto(c65, c59)
+			if (p["emptycircle"]) {
+				rt.setFillColor("white")
+			}
+			rt.usePath("fill,stroke")
+		}
+		if (p["bulk"]) {
+			if (p["transistors/fdsoi"]) {
+				rt.moveto(c77, c59)
+			} else {
+				rt.moveto(c26, c59)
+			}
+			rt.lineto(c62, c59)
+			rt.usePath("stroke")
+			if (p["transistors/fdsoi"]) {
+				if (p["fdsoidot"]) {
+					rt.moveto(c79, c59)
+					rt.curveto(c79, c68, c80, c70, c78, c70)
+					rt.curveto(c81, c70, c82, c68, c82, c59)
+					rt.curveto(c82, c74, c81, c75, c78, c75)
+					rt.curveto(c80, c75, c79, c74, c79, c59)
+					rt.closepath()
+					rt.moveto(c78, c59)
+					rt.usePath("fill,stroke")
+				} else {
+					rt.save()
+					rt.moveto(c77, c84)
+					rt.lineto(c77, c86)
+					let j_46 = 0
+					if (c1 !== 0) {
+						rt.setLineWidth(c2)
+						j_46 = c2
+					} else {
+						rt.setLineWidth(c3)
+						j_46 = c3
+					}
+					rt.usePath("stroke")
+					rt.restore()
+				}
+			}
+		}
+		if (p["ferroel gate"]) {
+			rt.save()
+			let j_47 = 0
+			if (c1 !== 0) {
+				rt.setLineWidth(c2)
+				j_47 = c2
+			} else {
+				rt.setLineWidth(c3)
+				j_47 = c3
+			}
+			rt.setLineWidth(p["transistors/modifier thickness"] * j_47)
+			rt.setCornersArced(c91, c91)
+			rt.moveto(c95, c97)
+			rt.lineto(c95, c99)
+			rt.lineto(c100, c101)
+			rt.lineto(c100, c102)
+			rt.usePath("stroke")
+			rt.restore()
+		}
+		if (p["bodydiode"]) {
+			rt.setLineWidth(c103)
+			if (c104 === 0) {
+				rt.setColor(p["transistor bodydiode/color"])
+			}
+			if (c105 === 0) {
+				if (c106 !== 0) {
+					rt.setDash(0)
+				} else {
+					rt.setDashSpec(0, p["transistor bodydiode/dash"])
+				}
+			}
+			rt.save()
+			if (p["diode/full"]) {
+				if (c104 === 0) {
+					if (c107 === 0) {
+						rt.setColor(p["transistor bodydiode/color"])
+					}
+				}
+				rt.save()
+				rt.setCornersArced(0, 0)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				let j_48 = 0
+				if (c108 !== 0) {
+					rt.setLineWidth(c109)
+					j_48 = c109
+				} else {
+					rt.setLineWidth(c110)
+					j_48 = c110
+				}
+				rt.save()
+				rt.moveto(c112, c123)
+				rt.lineto(c128, c122)
+				rt.lineto(c131, c122)
+				rt.lineto(c112, c123)
+				rt.setFillColor(".")
+				rt.usePath("fill,stroke")
+			} else {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				let j_48 = 0
+				if (c108 !== 0) {
+					rt.setLineWidth(c109)
+					j_48 = c109
+				} else {
+					rt.setLineWidth(c110)
+					j_48 = c110
+				}
+				rt.save()
+				rt.moveto(c112, c123)
+				rt.lineto(c128, c122)
+				rt.lineto(c131, c122)
+				rt.closepath()
+				if (c132 !== 0) {
+					rt.usePath("stroke")
+				} else {
+					rt.setFillColor(p["diodes/fill"])
+					rt.usePath("fill,stroke")
+				}
+				rt.save()
+				rt.setLineWidth(c103)
+				if (p["bipole/is strokedsymbol"]) {
+					rt.moveto(c112, c123)
+					rt.lineto(c112, c122)
+					rt.usePath("stroke")
+				}
+				rt.restore()
+			}
+			rt.restore()
+			rt.moveto(c131, c134)
+			rt.lineto(c128, c134)
+			rt.usePath("stroke")
+			rt.setLineWidth(c103)
+			rt.restore()
+			rt.restore()
+			if (p["diode/stroke"]) {
+				rt.moveto(c112, c122)
+				rt.lineto(c112, c134)
+				rt.usePath("stroke")
+			}
+			rt.moveto(0, c9)
+			rt.lineto(c112, c9)
+			rt.lineto(c112, c134)
+			rt.usePath("stroke")
+			if (c135 !== 0) {
+				rt.save()
+				if (c104 === 0) {
+					if (c107 === 0) {
+						rt.setColor(p["transistor bodydiode/color"])
+					}
+				}
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.moveto(c136, c9)
+				rt.curveto(c136, c138, c137, c139, 0, c139)
+				rt.curveto(c140, c139, c142, c138, c142, c9)
+				rt.curveto(c142, c143, c140, c144, 0, c144)
+				rt.curveto(c137, c144, c136, c143, c136, c9)
+				rt.closepath()
+				rt.moveto(0, c9)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				rt.setFillColor(".")
+				rt.setFillOpacity(p["poles/full fill opacity"])
+				rt.usePath("fill,stroke")
+				rt.restore()
+				rt.restore()
+			}
+			rt.moveto(0, c145)
+			rt.lineto(c112, c145)
+			rt.lineto(c112, c122)
+			rt.usePath("stroke")
+			if (c135 !== 0) {
+				rt.save()
+				if (c104 === 0) {
+					if (c107 === 0) {
+						rt.setColor(p["transistor bodydiode/color"])
+					}
+				}
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.moveto(c136, c145)
+				rt.curveto(c136, c146, c137, c147, 0, c147)
+				rt.curveto(c140, c147, c142, c146, c142, c145)
+				rt.curveto(c142, c148, c140, c149, 0, c149)
+				rt.curveto(c137, c149, c136, c148, c136, c145)
+				rt.closepath()
+				rt.moveto(0, c145)
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
@@ -5205,140 +5227,151 @@ export function nmosd_draw(rt: Runtime, p: P): void {
 	const c21 = p["tripoles/nmos/gate height"] * c8
 	const c22 = p["tripoles/nmosd/base width"] * c5
 	const c23 = p["tripoles/nmosd/gate height"] * c8
-	const c24 = (-0.5) * c7
-	const c25 = p["tripoles/nmosd/gate height"] * c24
-	const c26 = p["tripoles/nmosd/gate width"] * c5
-	const c27 = p["bipoles/length"] / p["current arrow scale"]
-	const c28 = (-0.7) * c27
-	const c29 = 0.5 * p["lineWidth"]
-	const c30 = c28 - c29
-	const c31 = 1.743 * p["lineWidth"]
-	const c32 = c27 + c31
-	const c33 = (-0.5) * p["lineWidth"]
-	const c34 = c32 + c33
-	const c35 = c30 - c34
-	const c36 = p["tripoles/pmosd/gate height"] * c24
-	const c37 = 0.8 * c27
-	const c38 = 0.7593 * p["lineWidth"]
-	const c39 = c37 + c38
-	const c40 = c25 - c25
-	const c41 = p["tripoles/nmosd/depletion width"] * c5
-	const c42 = -c41
-	const c43 = c42 - c26
-	const c44 = m.atan2(c40, c43)
-	const c45 = m.cos(c44)
-	const c46 = c45 * c28
-	const c47 = p["tripoles/nmosd/arrow pos"] * c43
-	const c48 = c26 + c47
-	const c49 = m.sin(c44)
-	const c50 = c49 * c28
-	const c51 = p["tripoles/nmosd/arrow pos"] * c40
-	const c52 = c25 + c51
-	const c53 = -c49
-	const c54 = (-0.8) * c27
-	const c55 = c8 + c24
-	const c56 = 0.4 * p["tripoles/nmosd/base width"]
-	const c57 = c56 * c5
-	const c58 = 0.4 * c22
-	const c59 = p["nodes width"] * p["bipoles/length"]
-	const c60 = c58 + c59
-	const c61 = 0.55228475 * c59
-	const c62 = c55 + c61
-	const c63 = c58 + c61
-	const c64 = c55 + c59
-	const c65 = (-0.55228475) * c59
-	const c66 = c58 + c65
-	const c67 = c58 - c59
-	const c68 = c55 + c65
-	const c69 = c55 - c59
-	const c70 = 0.6 * c7
-	const c71 = c70 + c24
-	const c72 = (-0.6) * c7
-	const c73 = c8 + c72
-	const c74 = p["tripoles/nmosd/gate width"] - p["tripoles/nmosd/base width"]
-	const c75 = 0.5 * p["tripoles/nmosd/depletion width"]
-	const c76 = c74 + c75
-	const c77 = Math.abs(c76)
-	const c78 = 1.2 * c77
-	const c79 = c78 * c5
-	const c80 = (-0.2) * c79
-	const c81 = p["tripoles/nmosd/gate width"] + p["tripoles/nmosd/base width"]
-	const c82 = c81 - p["tripoles/nmosd/depletion width"]
-	const c83 = 0.5 * c82
-	const c84 = c83 * c5
-	const c85 = c84 + c79
-	const c86 = 1.1 * p["tripoles/nmosd/base height"]
-	const c87 = c86 * c8
-	const c88 = 0.5 * p["tripoles/nmosd/base height"]
-	const c89 = c88 * c8
-	const c90 = c84 - c79
-	const c91 = c88 * c24
-	const c92 = c86 * c24
-	const c93 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
-	const c94 = +(p["transistor bodydiode/color"] === "default")
-	const c95 = +(p["transistor bodydiode/dash"] === "default")
-	const c96 = +(p["transistor bodydiode/dash"] === "none")
-	const c97 = +(p["transistor bodydiode/color"] === "none")
-	const c98 = +(p["diodes/thickness"] === "none")
-	const c99 = p["bipoles/thickness"] * c93
-	const c100 = p["diodes/thickness"] * c93
-	const c101 = p["tripoles/nmosd/bodydiode distance"] * c5
-	const c102 = -c101
-	const c103 = p["tripoles/nmosd/bodydiode scale"] * p["transistors/scale"]
-	const c104 = c103 / p["diodes/scale"]
-	const c105 = p["diodes/scale"] * p["bipoles/length"]
-	const c106 = p["bipoles/diode/width"] * c105
-	const c107 = 0.5 * c106
-	const c108 = (-0.5) * c106
-	const c109 = c107 - c108
-	const c110 = c104 * c109
-	const c111 = c104 * c108
-	const c112 = c111 + c55
-	const c113 = c110 + c112
-	const c114 = -c104
-	const c115 = p["bipoles/diode/height"] * c105
-	const c116 = 0.5 * c115
-	const c117 = c114 * c116
-	const c118 = c117 - c101
-	const c119 = (-0.5) * c115
-	const c120 = c114 * c119
-	const c121 = c120 - c101
-	const c122 = +(p["diodes/fill"] === "none")
-	const c123 = c104 * c107
-	const c124 = c123 + c55
-	const c125 = +(p["transistor bodydiode/dot scale"] > 0)
-	const c126 = p["transistor bodydiode/dot scale"] * c59
-	const c127 = p["transistor bodydiode/dot scale"] * c61
-	const c128 = c127 + c9
-	const c129 = c126 + c9
-	const c130 = p["transistor bodydiode/dot scale"] * c65
-	const c131 = -c59
-	const c132 = p["transistor bodydiode/dot scale"] * c131
-	const c133 = c130 + c9
-	const c134 = c132 + c9
-	const c135 = p["tripoles/nmosd/bodydiode conn"] * c24
-	const c136 = c127 + c135
-	const c137 = c126 + c135
-	const c138 = c130 + c135
-	const c139 = c132 + c135
+	const c24 = rt.transformAdjust(0, 1)
+	const c25 = 0.5 * c24
+	const c26 = c25 * p["lineWidth"]
+	const c27 = (-0.5) * c7
+	const c28 = p["tripoles/nmosd/gate height"] * c27
+	const c29 = p["tripoles/nmosd/gate width"] * c5
+	const c30 = p["bipoles/length"] / p["current arrow scale"]
+	const c31 = (-0.7) * c30
+	const c32 = rt.lineScale(1)
+	const c33 = 0.5 * c32
+	const c34 = c33 * p["lineWidth"]
+	const c35 = c31 - c34
+	const c36 = 1.743 * c32
+	const c37 = c36 * p["lineWidth"]
+	const c38 = c30 + c37
+	const c39 = c32 * p["lineWidth"]
+	const c40 = (-0.5) * c39
+	const c41 = c38 + c40
+	const c42 = c35 - c41
+	const c43 = p["tripoles/pmosd/gate height"] * c27
+	const c44 = 0.8 * c30
+	const c45 = 0.7593 * c32
+	const c46 = c45 * p["lineWidth"]
+	const c47 = c44 + c46
+	const c48 = c28 - c28
+	const c49 = p["tripoles/nmosd/depletion width"] * c5
+	const c50 = -c49
+	const c51 = c50 - c29
+	const c52 = m.atan2(c48, c51)
+	const c53 = m.cos(c52)
+	const c54 = c53 * c31
+	const c55 = p["tripoles/nmosd/arrow pos"] * c51
+	const c56 = c29 + c55
+	const c57 = m.sin(c52)
+	const c58 = c57 * c31
+	const c59 = p["tripoles/nmosd/arrow pos"] * c48
+	const c60 = c28 + c59
+	const c61 = -c57
+	const c62 = (-0.8) * c30
+	const c63 = c8 + c27
+	const c64 = rt.transformAdjust(1, 0)
+	const c65 = 0.5 * c64
+	const c66 = c65 * p["lineWidth"]
+	const c67 = c5 - c66
+	const c68 = 0.4 * p["tripoles/nmosd/base width"]
+	const c69 = c68 * c5
+	const c70 = 0.4 * c22
+	const c71 = p["nodes width"] * p["bipoles/length"]
+	const c72 = c70 + c71
+	const c73 = 0.55228475 * c71
+	const c74 = c63 + c73
+	const c75 = c70 + c73
+	const c76 = c63 + c71
+	const c77 = (-0.55228475) * c71
+	const c78 = c70 + c77
+	const c79 = c70 - c71
+	const c80 = c63 + c77
+	const c81 = c63 - c71
+	const c82 = 0.6 * c7
+	const c83 = c82 + c27
+	const c84 = (-0.6) * c7
+	const c85 = c8 + c84
+	const c86 = p["tripoles/nmosd/gate width"] - p["tripoles/nmosd/base width"]
+	const c87 = 0.5 * p["tripoles/nmosd/depletion width"]
+	const c88 = c86 + c87
+	const c89 = Math.abs(c88)
+	const c90 = 1.2 * c89
+	const c91 = c90 * c5
+	const c92 = (-0.2) * c91
+	const c93 = p["tripoles/nmosd/gate width"] + p["tripoles/nmosd/base width"]
+	const c94 = c93 - p["tripoles/nmosd/depletion width"]
+	const c95 = 0.5 * c94
+	const c96 = c95 * c5
+	const c97 = c96 + c91
+	const c98 = 1.1 * p["tripoles/nmosd/base height"]
+	const c99 = c98 * c8
+	const c100 = 0.5 * p["tripoles/nmosd/base height"]
+	const c101 = c100 * c8
+	const c102 = c96 - c91
+	const c103 = c100 * c27
+	const c104 = c98 * c27
+	const c105 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
+	const c106 = +(p["transistor bodydiode/color"] === "default")
+	const c107 = +(p["transistor bodydiode/dash"] === "default")
+	const c108 = +(p["transistor bodydiode/dash"] === "none")
+	const c109 = +(p["transistor bodydiode/color"] === "none")
+	const c110 = +(p["diodes/thickness"] === "none")
+	const c111 = p["bipoles/thickness"] * c105
+	const c112 = p["diodes/thickness"] * c105
+	const c113 = p["tripoles/nmosd/bodydiode distance"] * c5
+	const c114 = -c113
+	const c115 = p["tripoles/nmosd/bodydiode scale"] * p["transistors/scale"]
+	const c116 = c115 / p["diodes/scale"]
+	const c117 = p["diodes/scale"] * p["bipoles/length"]
+	const c118 = p["bipoles/diode/width"] * c117
+	const c119 = 0.5 * c118
+	const c120 = (-0.5) * c118
+	const c121 = c119 - c120
+	const c122 = c116 * c121
+	const c123 = c116 * c120
+	const c124 = c123 + c63
+	const c125 = c122 + c124
+	const c126 = -c116
+	const c127 = p["bipoles/diode/height"] * c117
+	const c128 = 0.5 * c127
+	const c129 = c126 * c128
+	const c130 = c129 - c113
+	const c131 = (-0.5) * c127
+	const c132 = c126 * c131
+	const c133 = c132 - c113
+	const c134 = +(p["diodes/fill"] === "none")
+	const c135 = c116 * c119
+	const c136 = c135 + c63
+	const c137 = +(p["transistor bodydiode/dot scale"] > 0)
+	const c138 = p["transistor bodydiode/dot scale"] * c71
+	const c139 = p["transistor bodydiode/dot scale"] * c73
+	const c140 = c139 + c9
+	const c141 = c138 + c9
+	const c142 = p["transistor bodydiode/dot scale"] * c77
+	const c143 = -c71
+	const c144 = p["transistor bodydiode/dot scale"] * c143
+	const c145 = c142 + c9
+	const c146 = c144 + c9
+	const c147 = p["tripoles/nmosd/bodydiode conn"] * c27
+	const c148 = c139 + c147
+	const c149 = c138 + c147
+	const c150 = c142 + c147
+	const c151 = c144 + c147
 	const j_20 = p["bodydiode"] ? (p["tripoles/nmosd/bodydiode distance"] * p["tripoles/nmosd/width"] + p["tripoles/nmosd/bodydiode scale"] * p["bipoles/diode/height"] / 2) * c0 : 0
 	rt.save()
 	rt.setCornersArced(0, 0)
-	const adjust_40 = rt.transformAdjust()
 	if (p["color:pgf@circ@setcolor"]) {
 		rt.setColor(p["color"])
 	}
 	if (p["tr circle"]) {
 		rt.save()
-		let j_41 = 0
+		let j_40 = 0
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
-			j_41 = c2
+			j_40 = c2
 		} else {
 			rt.setLineWidth(c3)
-			j_41 = c3
+			j_40 = c3
 		}
-		rt.setLineWidth(p["transistor circle/relative thickness"] * j_41)
+		rt.setLineWidth(p["transistor circle/relative thickness"] * j_40)
 		if (!(p["transistor circle/color"] === "default")) {
 			rt.setColor(p["transistor circle/color"])
 		}
@@ -5372,8 +5405,8 @@ export function nmosd_draw(rt: Runtime, p: P): void {
 			}
 			rt.save()
 			rt.moveto(c6 + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
-			const cp_42 = rt.currentPoint()
-			rt.curveto(cp_42.x + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y, cp_42.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_41 = rt.currentPoint()
+			rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_41.y, cp_41.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_41.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c13 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -5389,8 +5422,8 @@ export function nmosd_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.save()
 			rt.moveto(c6 + 2 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), 0)
-			const cp_43 = rt.currentPoint()
-			rt.curveto(cp_43.x, cp_43.y + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_42 = rt.currentPoint()
+			rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c15 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -5406,8 +5439,8 @@ export function nmosd_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.save()
 			rt.moveto(c6 + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], -((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]))
-			const cp_44 = rt.currentPoint()
-			rt.curveto(cp_44.x + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y, cp_44.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_43 = rt.currentPoint()
+			rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c17 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -5423,8 +5456,8 @@ export function nmosd_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.save()
 			rt.moveto(c6, 0)
-			const cp_45 = rt.currentPoint()
-			rt.curveto(cp_45.x, cp_45.y + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_45.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_45.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_45.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_44 = rt.currentPoint()
+			rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c19 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -5462,32 +5495,32 @@ export function nmosd_draw(rt: Runtime, p: P): void {
 		rt.usePath("fill,stroke")
 	}
 	rt.restore()
-	rt.moveto(0, c8 + 0.5 * adjust_40 * p["lineWidth"])
+	rt.moveto(0, c8 + c26)
 	rt.lineto(0, c23)
 	rt.lineto(c22, c23)
-	rt.moveto(c22, c25)
-	rt.lineto(0, c25)
-	rt.lineto(0, c24 - 0.5 * adjust_40 * p["lineWidth"])
+	rt.moveto(c22, c28)
+	rt.lineto(0, c28)
+	rt.lineto(0, c27 - c26)
 	rt.usePath("stroke")
 	rt.save()
-	let j_46 = 0
+	let j_45 = 0
 	if (c1 !== 0) {
 		rt.setLineWidth(c2)
-		j_46 = c2
+		j_45 = c2
 	} else {
 		rt.setLineWidth(c3)
-		j_46 = c3
+		j_45 = c3
 	}
 	if (p["transistors/rounded caps"]) {
 		rt.setCap("round")
 	}
 	rt.moveto(c22, p["tripoles/nmosd/base height"] * c8)
-	rt.lineto(c22, p["tripoles/nmosd/base height"] * c24)
+	rt.lineto(c22, p["tripoles/nmosd/base height"] * c27)
 	rt.usePath("stroke")
 	rt.save()
-	rt.setLineWidth(p["transistors/gate thickness"] * j_46)
-	rt.moveto(c26, c23)
-	rt.lineto(c26, c25)
+	rt.setLineWidth(p["transistors/gate thickness"] * j_45)
+	rt.moveto(c29, c23)
+	rt.lineto(c29, c28)
 	rt.usePath("stroke")
 	rt.restore()
 	rt.restore()
@@ -5496,10 +5529,10 @@ export function nmosd_draw(rt: Runtime, p: P): void {
 		if (p["transistors/arrow pos/end"]) {
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c35, c36)
-			rt.lineto(c35, c39 + c36)
-			rt.lineto(c32 - c34, c36)
-			rt.lineto(c35, -c39 + c36)
+			rt.moveto(c42, c43)
+			rt.lineto(c42, c47 + c43)
+			rt.lineto(c38 - c41, c43)
+			rt.lineto(c42, -c47 + c43)
 			rt.closepath()
 			rt.setFillColor(".")
 			rt.usePath("fill")
@@ -5508,10 +5541,10 @@ export function nmosd_draw(rt: Runtime, p: P): void {
 			rt.setCornersArced(0, 0)
 			if (p["normal@currarrow"]) {
 				rt.setCornersArced(0, 0)
-				rt.moveto(c46 + c48, c50 + c52)
-				rt.lineto(c46 + c53 * c54 + c48, c50 + c45 * c54 + c52)
-				rt.lineto(c45 * c27 + c48, c49 * c27 + c52)
-				rt.lineto(c46 + c53 * c37 + c48, c50 + c45 * c37 + c52)
+				rt.moveto(c54 + c56, c58 + c60)
+				rt.lineto(c54 + c61 * c62 + c56, c58 + c53 * c62 + c60)
+				rt.lineto(c53 * c30 + c56, c57 * c30 + c60)
+				rt.lineto(c54 + c61 * c44 + c56, c58 + c53 * c44 + c60)
 				rt.closepath()
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
@@ -5523,234 +5556,39 @@ export function nmosd_draw(rt: Runtime, p: P): void {
 		rt.restore()
 		rt.restore()
 		if (p["pgf@circuit@bpt@drawgate"]) {
-			rt.moveto(c26, c55)
-			rt.lineto(c5 - 0.5 * adjust_40 * p["lineWidth"], c55)
+			rt.moveto(c29, c63)
+			rt.lineto(c67, c63)
 			rt.usePath("stroke")
 		}
 		if (p["bulk"]) {
 			if (p["transistors/fdsoi"]) {
-				rt.moveto(c57, c55)
+				rt.moveto(c69, c63)
 			} else {
-				rt.moveto(c22, c55)
+				rt.moveto(c22, c63)
 			}
-			rt.lineto(0.5 * adjust_40 * p["lineWidth"], c55)
+			rt.lineto(c66, c63)
 			rt.usePath("stroke")
 			if (p["transistors/fdsoi"]) {
 				if (p["fdsoidot"]) {
-					rt.moveto(c60, c55)
-					rt.curveto(c60, c62, c63, c64, c58, c64)
-					rt.curveto(c66, c64, c67, c62, c67, c55)
-					rt.curveto(c67, c68, c66, c69, c58, c69)
-					rt.curveto(c63, c69, c60, c68, c60, c55)
+					rt.moveto(c72, c63)
+					rt.curveto(c72, c74, c75, c76, c70, c76)
+					rt.curveto(c78, c76, c79, c74, c79, c63)
+					rt.curveto(c79, c80, c78, c81, c70, c81)
+					rt.curveto(c75, c81, c72, c80, c72, c63)
 					rt.closepath()
-					rt.moveto(c58, c55)
+					rt.moveto(c70, c63)
 					rt.usePath("fill,stroke")
 				} else {
 					rt.save()
-					rt.moveto(c57, c71)
-					rt.lineto(c57, c73)
-					let j_48 = 0
+					rt.moveto(c69, c83)
+					rt.lineto(c69, c85)
+					let j_47 = 0
 					if (c1 !== 0) {
 						rt.setLineWidth(c2)
-						j_48 = c2
+						j_47 = c2
 					} else {
 						rt.setLineWidth(c3)
-						j_48 = c3
-					}
-					rt.usePath("stroke")
-					rt.restore()
-				}
-			}
-		}
-		if (p["ferroel gate"]) {
-			rt.save()
-			let j_49 = 0
-			if (c1 !== 0) {
-				rt.setLineWidth(c2)
-				j_49 = c2
-			} else {
-				rt.setLineWidth(c3)
-				j_49 = c3
-			}
-			rt.setLineWidth(p["transistors/modifier thickness"] * j_49)
-			rt.setCornersArced(c80, c80)
-			rt.moveto(c85, c87)
-			rt.lineto(c85, c89)
-			rt.lineto(c90, c91)
-			rt.lineto(c90, c92)
-			rt.usePath("stroke")
-			rt.restore()
-		}
-		if (p["bodydiode"]) {
-			rt.setLineWidth(c93)
-			if (c94 === 0) {
-				rt.setColor(p["transistor bodydiode/color"])
-			}
-			if (c95 === 0) {
-				if (c96 !== 0) {
-					rt.setDash(0)
-				} else {
-					rt.setDashSpec(0, p["transistor bodydiode/dash"])
-				}
-			}
-			rt.save()
-			if (p["diode/full"]) {
-				if (c94 === 0) {
-					if (c97 === 0) {
-						rt.setColor(p["transistor bodydiode/color"])
-					}
-				}
-				rt.save()
-				rt.setCornersArced(0, 0)
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				if (c98 !== 0) {
-					rt.setLineWidth(c99)
-				} else {
-					rt.setLineWidth(c100)
-				}
-				rt.save()
-				rt.moveto(c102, c113)
-				rt.lineto(c118, c112)
-				rt.lineto(c121, c112)
-				rt.lineto(c102, c113)
-				rt.setFillColor(".")
-				rt.usePath("fill,stroke")
-			} else {
-				rt.save()
-				rt.setCornersArced(0, 0)
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				if (c98 !== 0) {
-					rt.setLineWidth(c99)
-				} else {
-					rt.setLineWidth(c100)
-				}
-				rt.save()
-				rt.moveto(c102, c113)
-				rt.lineto(c118, c112)
-				rt.lineto(c121, c112)
-				rt.closepath()
-				if (c122 !== 0) {
-					rt.usePath("stroke")
-				} else {
-					rt.setFillColor(p["diodes/fill"])
-					rt.usePath("fill,stroke")
-				}
-				rt.save()
-				rt.setLineWidth(c93)
-				if (p["bipole/is strokedsymbol"]) {
-					rt.moveto(c102, c113)
-					rt.lineto(c102, c112)
-					rt.usePath("stroke")
-				}
-				rt.restore()
-			}
-			rt.restore()
-			rt.moveto(c121, c124)
-			rt.lineto(c118, c124)
-			rt.usePath("stroke")
-			rt.setLineWidth(c93)
-			rt.restore()
-			rt.restore()
-			if (p["diode/stroke"]) {
-				rt.moveto(c102, c112)
-				rt.lineto(c102, c124)
-				rt.usePath("stroke")
-			}
-			rt.moveto(0, c9)
-			rt.lineto(c102, c9)
-			rt.lineto(c102, c124)
-			rt.usePath("stroke")
-			if (c125 !== 0) {
-				rt.save()
-				if (c94 === 0) {
-					if (c97 === 0) {
-						rt.setColor(p["transistor bodydiode/color"])
-					}
-				}
-				rt.save()
-				rt.setCornersArced(0, 0)
-				rt.moveto(c126, c9)
-				rt.curveto(c126, c128, c127, c129, 0, c129)
-				rt.curveto(c130, c129, c132, c128, c132, c9)
-				rt.curveto(c132, c133, c130, c134, 0, c134)
-				rt.curveto(c127, c134, c126, c133, c126, c9)
-				rt.closepath()
-				rt.moveto(0, c9)
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				rt.setFillColor(".")
-				rt.setFillOpacity(p["poles/full fill opacity"])
-				rt.usePath("fill,stroke")
-				rt.restore()
-				rt.restore()
-			}
-			rt.moveto(0, c135)
-			rt.lineto(c102, c135)
-			rt.lineto(c102, c112)
-			rt.usePath("stroke")
-			if (c125 !== 0) {
-				rt.save()
-				if (c94 === 0) {
-					if (c97 === 0) {
-						rt.setColor(p["transistor bodydiode/color"])
-					}
-				}
-				rt.save()
-				rt.setCornersArced(0, 0)
-				rt.moveto(c126, c135)
-				rt.curveto(c126, c136, c127, c137, 0, c137)
-				rt.curveto(c130, c137, c132, c136, c132, c135)
-				rt.curveto(c132, c138, c130, c139, 0, c139)
-				rt.curveto(c127, c139, c126, c138, c126, c135)
-				rt.closepath()
-				rt.moveto(0, c135)
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				rt.setFillColor(".")
-				rt.setFillOpacity(p["poles/full fill opacity"])
-				rt.usePath("fill,stroke")
-				rt.restore()
-				rt.restore()
-			}
-		}
-	} else {
-		if (p["pgf@circuit@bpt@drawgate"]) {
-			rt.moveto(c26, c55)
-			rt.lineto(c5 - 0.5 * adjust_40 * p["lineWidth"], c55)
-			rt.usePath("stroke")
-		}
-		if (p["bulk"]) {
-			if (p["transistors/fdsoi"]) {
-				rt.moveto(c57, c55)
-			} else {
-				rt.moveto(c22, c55)
-			}
-			rt.lineto(0.5 * adjust_40 * p["lineWidth"], c55)
-			rt.usePath("stroke")
-			if (p["transistors/fdsoi"]) {
-				if (p["fdsoidot"]) {
-					rt.moveto(c60, c55)
-					rt.curveto(c60, c62, c63, c64, c58, c64)
-					rt.curveto(c66, c64, c67, c62, c67, c55)
-					rt.curveto(c67, c68, c66, c69, c58, c69)
-					rt.curveto(c63, c69, c60, c68, c60, c55)
-					rt.closepath()
-					rt.moveto(c58, c55)
-					rt.usePath("fill,stroke")
-				} else {
-					rt.save()
-					rt.moveto(c57, c71)
-					rt.lineto(c57, c73)
-					if (c1 !== 0) {
-						rt.setLineWidth(c2)
-					} else {
-						rt.setLineWidth(c3)
+						j_47 = c3
 					}
 					rt.usePath("stroke")
 					rt.restore()
@@ -5768,21 +5606,21 @@ export function nmosd_draw(rt: Runtime, p: P): void {
 				j_48 = c3
 			}
 			rt.setLineWidth(p["transistors/modifier thickness"] * j_48)
-			rt.setCornersArced(c80, c80)
-			rt.moveto(c85, c87)
-			rt.lineto(c85, c89)
-			rt.lineto(c90, c91)
-			rt.lineto(c90, c92)
+			rt.setCornersArced(c92, c92)
+			rt.moveto(c97, c99)
+			rt.lineto(c97, c101)
+			rt.lineto(c102, c103)
+			rt.lineto(c102, c104)
 			rt.usePath("stroke")
 			rt.restore()
 		}
 		if (p["bodydiode"]) {
-			rt.setLineWidth(c93)
-			if (c94 === 0) {
+			rt.setLineWidth(c105)
+			if (c106 === 0) {
 				rt.setColor(p["transistor bodydiode/color"])
 			}
-			if (c95 === 0) {
-				if (c96 !== 0) {
+			if (c107 === 0) {
+				if (c108 !== 0) {
 					rt.setDash(0)
 				} else {
 					rt.setDashSpec(0, p["transistor bodydiode/dash"])
@@ -5790,8 +5628,8 @@ export function nmosd_draw(rt: Runtime, p: P): void {
 			}
 			rt.save()
 			if (p["diode/full"]) {
-				if (c94 === 0) {
-					if (c97 === 0) {
+				if (c106 === 0) {
+					if (c109 === 0) {
 						rt.setColor(p["transistor bodydiode/color"])
 					}
 				}
@@ -5800,19 +5638,16 @@ export function nmosd_draw(rt: Runtime, p: P): void {
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
-				let j_49 = 0
-				if (c98 !== 0) {
-					rt.setLineWidth(c99)
-					j_49 = c99
+				if (c110 !== 0) {
+					rt.setLineWidth(c111)
 				} else {
-					rt.setLineWidth(c100)
-					j_49 = c100
+					rt.setLineWidth(c112)
 				}
 				rt.save()
-				rt.moveto(c102, c113)
-				rt.lineto(c118, c112)
-				rt.lineto(c121, c112)
-				rt.lineto(c102, c113)
+				rt.moveto(c114, c125)
+				rt.lineto(c130, c124)
+				rt.lineto(c133, c124)
+				rt.lineto(c114, c125)
 				rt.setFillColor(".")
 				rt.usePath("fill,stroke")
 			} else {
@@ -5821,64 +5656,61 @@ export function nmosd_draw(rt: Runtime, p: P): void {
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
-				let j_49 = 0
-				if (c98 !== 0) {
-					rt.setLineWidth(c99)
-					j_49 = c99
+				if (c110 !== 0) {
+					rt.setLineWidth(c111)
 				} else {
-					rt.setLineWidth(c100)
-					j_49 = c100
+					rt.setLineWidth(c112)
 				}
 				rt.save()
-				rt.moveto(c102, c113)
-				rt.lineto(c118, c112)
-				rt.lineto(c121, c112)
+				rt.moveto(c114, c125)
+				rt.lineto(c130, c124)
+				rt.lineto(c133, c124)
 				rt.closepath()
-				if (c122 !== 0) {
+				if (c134 !== 0) {
 					rt.usePath("stroke")
 				} else {
 					rt.setFillColor(p["diodes/fill"])
 					rt.usePath("fill,stroke")
 				}
 				rt.save()
-				rt.setLineWidth(c93)
+				rt.setLineWidth(c105)
 				if (p["bipole/is strokedsymbol"]) {
-					rt.moveto(c102, c113)
-					rt.lineto(c102, c112)
+					rt.moveto(c114, c125)
+					rt.lineto(c114, c124)
 					rt.usePath("stroke")
 				}
 				rt.restore()
 			}
 			rt.restore()
-			rt.moveto(c121, c124)
-			rt.lineto(c118, c124)
+			rt.moveto(c133, c136)
+			rt.lineto(c130, c136)
 			rt.usePath("stroke")
-			rt.setLineWidth(c93)
+			rt.setLineWidth(c105)
 			rt.restore()
 			rt.restore()
 			if (p["diode/stroke"]) {
-				rt.moveto(c102, c112)
-				rt.lineto(c102, c124)
+				rt.moveto(c114, c124)
+				rt.lineto(c114, c136)
 				rt.usePath("stroke")
 			}
 			rt.moveto(0, c9)
-			rt.lineto(c102, c9)
-			rt.lineto(c102, c124)
+			rt.lineto(c114, c9)
+			rt.lineto(c114, c136)
 			rt.usePath("stroke")
-			if (c125 !== 0) {
+			if (c137 !== 0) {
 				rt.save()
-				if (c94 === 0) {
-					if (c97 === 0) {
+				if (c106 === 0) {
+					if (c109 === 0) {
 						rt.setColor(p["transistor bodydiode/color"])
 					}
 				}
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c126, c9)
-				rt.curveto(c126, c128, c127, c129, 0, c129)
-				rt.curveto(c130, c129, c132, c128, c132, c9)
-				rt.curveto(c132, c133, c130, c134, 0, c134)
-				rt.curveto(c127, c134, c126, c133, c126, c9)
+				rt.moveto(c138, c9)
+				rt.curveto(c138, c140, c139, c141, 0, c141)
+				rt.curveto(c142, c141, c144, c140, c144, c9)
+				rt.curveto(c144, c145, c142, c146, 0, c146)
+				rt.curveto(c139, c146, c138, c145, c138, c9)
 				rt.closepath()
 				rt.moveto(0, c9)
 				if (p["color:pgf@circ@setcolor"]) {
@@ -5890,26 +5722,227 @@ export function nmosd_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.restore()
 			}
-			rt.moveto(0, c135)
-			rt.lineto(c102, c135)
-			rt.lineto(c102, c112)
+			rt.moveto(0, c147)
+			rt.lineto(c114, c147)
+			rt.lineto(c114, c124)
 			rt.usePath("stroke")
-			if (c125 !== 0) {
+			if (c137 !== 0) {
 				rt.save()
-				if (c94 === 0) {
-					if (c97 === 0) {
+				if (c106 === 0) {
+					if (c109 === 0) {
 						rt.setColor(p["transistor bodydiode/color"])
 					}
 				}
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c126, c135)
-				rt.curveto(c126, c136, c127, c137, 0, c137)
-				rt.curveto(c130, c137, c132, c136, c132, c135)
-				rt.curveto(c132, c138, c130, c139, 0, c139)
-				rt.curveto(c127, c139, c126, c138, c126, c135)
+				rt.moveto(c138, c147)
+				rt.curveto(c138, c148, c139, c149, 0, c149)
+				rt.curveto(c142, c149, c144, c148, c144, c147)
+				rt.curveto(c144, c150, c142, c151, 0, c151)
+				rt.curveto(c139, c151, c138, c150, c138, c147)
 				rt.closepath()
-				rt.moveto(0, c135)
+				rt.moveto(0, c147)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				rt.setFillColor(".")
+				rt.setFillOpacity(p["poles/full fill opacity"])
+				rt.usePath("fill,stroke")
+				rt.restore()
+				rt.restore()
+			}
+		}
+	} else {
+		if (p["pgf@circuit@bpt@drawgate"]) {
+			rt.moveto(c29, c63)
+			rt.lineto(c67, c63)
+			rt.usePath("stroke")
+		}
+		if (p["bulk"]) {
+			if (p["transistors/fdsoi"]) {
+				rt.moveto(c69, c63)
+			} else {
+				rt.moveto(c22, c63)
+			}
+			rt.lineto(c66, c63)
+			rt.usePath("stroke")
+			if (p["transistors/fdsoi"]) {
+				if (p["fdsoidot"]) {
+					rt.moveto(c72, c63)
+					rt.curveto(c72, c74, c75, c76, c70, c76)
+					rt.curveto(c78, c76, c79, c74, c79, c63)
+					rt.curveto(c79, c80, c78, c81, c70, c81)
+					rt.curveto(c75, c81, c72, c80, c72, c63)
+					rt.closepath()
+					rt.moveto(c70, c63)
+					rt.usePath("fill,stroke")
+				} else {
+					rt.save()
+					rt.moveto(c69, c83)
+					rt.lineto(c69, c85)
+					if (c1 !== 0) {
+						rt.setLineWidth(c2)
+					} else {
+						rt.setLineWidth(c3)
+					}
+					rt.usePath("stroke")
+					rt.restore()
+				}
+			}
+		}
+		if (p["ferroel gate"]) {
+			rt.save()
+			let j_47 = 0
+			if (c1 !== 0) {
+				rt.setLineWidth(c2)
+				j_47 = c2
+			} else {
+				rt.setLineWidth(c3)
+				j_47 = c3
+			}
+			rt.setLineWidth(p["transistors/modifier thickness"] * j_47)
+			rt.setCornersArced(c92, c92)
+			rt.moveto(c97, c99)
+			rt.lineto(c97, c101)
+			rt.lineto(c102, c103)
+			rt.lineto(c102, c104)
+			rt.usePath("stroke")
+			rt.restore()
+		}
+		if (p["bodydiode"]) {
+			rt.setLineWidth(c105)
+			if (c106 === 0) {
+				rt.setColor(p["transistor bodydiode/color"])
+			}
+			if (c107 === 0) {
+				if (c108 !== 0) {
+					rt.setDash(0)
+				} else {
+					rt.setDashSpec(0, p["transistor bodydiode/dash"])
+				}
+			}
+			rt.save()
+			if (p["diode/full"]) {
+				if (c106 === 0) {
+					if (c109 === 0) {
+						rt.setColor(p["transistor bodydiode/color"])
+					}
+				}
+				rt.save()
+				rt.setCornersArced(0, 0)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				let j_48 = 0
+				if (c110 !== 0) {
+					rt.setLineWidth(c111)
+					j_48 = c111
+				} else {
+					rt.setLineWidth(c112)
+					j_48 = c112
+				}
+				rt.save()
+				rt.moveto(c114, c125)
+				rt.lineto(c130, c124)
+				rt.lineto(c133, c124)
+				rt.lineto(c114, c125)
+				rt.setFillColor(".")
+				rt.usePath("fill,stroke")
+			} else {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				let j_48 = 0
+				if (c110 !== 0) {
+					rt.setLineWidth(c111)
+					j_48 = c111
+				} else {
+					rt.setLineWidth(c112)
+					j_48 = c112
+				}
+				rt.save()
+				rt.moveto(c114, c125)
+				rt.lineto(c130, c124)
+				rt.lineto(c133, c124)
+				rt.closepath()
+				if (c134 !== 0) {
+					rt.usePath("stroke")
+				} else {
+					rt.setFillColor(p["diodes/fill"])
+					rt.usePath("fill,stroke")
+				}
+				rt.save()
+				rt.setLineWidth(c105)
+				if (p["bipole/is strokedsymbol"]) {
+					rt.moveto(c114, c125)
+					rt.lineto(c114, c124)
+					rt.usePath("stroke")
+				}
+				rt.restore()
+			}
+			rt.restore()
+			rt.moveto(c133, c136)
+			rt.lineto(c130, c136)
+			rt.usePath("stroke")
+			rt.setLineWidth(c105)
+			rt.restore()
+			rt.restore()
+			if (p["diode/stroke"]) {
+				rt.moveto(c114, c124)
+				rt.lineto(c114, c136)
+				rt.usePath("stroke")
+			}
+			rt.moveto(0, c9)
+			rt.lineto(c114, c9)
+			rt.lineto(c114, c136)
+			rt.usePath("stroke")
+			if (c137 !== 0) {
+				rt.save()
+				if (c106 === 0) {
+					if (c109 === 0) {
+						rt.setColor(p["transistor bodydiode/color"])
+					}
+				}
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.moveto(c138, c9)
+				rt.curveto(c138, c140, c139, c141, 0, c141)
+				rt.curveto(c142, c141, c144, c140, c144, c9)
+				rt.curveto(c144, c145, c142, c146, 0, c146)
+				rt.curveto(c139, c146, c138, c145, c138, c9)
+				rt.closepath()
+				rt.moveto(0, c9)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				rt.setFillColor(".")
+				rt.setFillOpacity(p["poles/full fill opacity"])
+				rt.usePath("fill,stroke")
+				rt.restore()
+				rt.restore()
+			}
+			rt.moveto(0, c147)
+			rt.lineto(c114, c147)
+			rt.lineto(c114, c124)
+			rt.usePath("stroke")
+			if (c137 !== 0) {
+				rt.save()
+				if (c106 === 0) {
+					if (c109 === 0) {
+						rt.setColor(p["transistor bodydiode/color"])
+					}
+				}
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.moveto(c138, c147)
+				rt.curveto(c138, c148, c139, c149, 0, c149)
+				rt.curveto(c142, c149, c144, c148, c144, c147)
+				rt.curveto(c144, c150, c142, c151, 0, c151)
+				rt.curveto(c139, c151, c138, c150, c138, c147)
+				rt.closepath()
+				rt.moveto(0, c147)
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
@@ -5949,146 +5982,157 @@ export function pmosd_draw(rt: Runtime, p: P): void {
 	const c21 = p["tripoles/nmos/gate height"] * c8
 	const c22 = p["tripoles/pmosd/base width"] * c5
 	const c23 = p["tripoles/pmosd/gate height"] * c8
-	const c24 = 0.5 * p["lineWidth"]
-	const c25 = p["bipoles/length"] / p["current arrow scale"]
-	const c26 = (-0.7) * c25
-	const c27 = c24 - c26
-	const c28 = 1.743 * p["lineWidth"]
-	const c29 = c25 + c28
-	const c30 = p["tripoles/nmosd/depletion width"] * c5
-	const c31 = c22 - c30
-	const c32 = c29 + c31
-	const c33 = c27 + c32
-	const c34 = 0.8 * c25
-	const c35 = 0.7593 * p["lineWidth"]
-	const c36 = c34 + c35
-	const c37 = c23 - c23
-	const c38 = p["tripoles/pmosd/gate width"] * c5
-	const c39 = c38 + c30
-	const c40 = m.atan2(c37, c39)
-	const c41 = m.cos(c40)
-	const c42 = c41 * c26
-	const c43 = -c30
-	const c44 = p["tripoles/pmosd/arrow pos"] * c39
-	const c45 = c43 + c44
-	const c46 = m.sin(c40)
-	const c47 = c46 * c26
-	const c48 = p["tripoles/pmosd/arrow pos"] * c37
-	const c49 = c23 + c48
-	const c50 = -c46
-	const c51 = (-0.8) * c25
-	const c52 = p["tripoles/pmosd/base height"] * c8
-	const c53 = (-0.5) * c7
-	const c54 = p["tripoles/pmosd/base height"] * c53
-	const c55 = p["tripoles/pmosd/gate height"] * c53
-	const c56 = c8 + c53
-	const c57 = p["nodes width"] * p["bipoles/length"]
-	const c58 = c38 - c57
-	const c59 = c58 + c57
-	const c60 = 0.55228475 * c57
-	const c61 = c56 + c60
-	const c62 = c58 + c60
-	const c63 = c56 + c57
-	const c64 = (-0.55228475) * c57
-	const c65 = c58 + c64
-	const c66 = c58 - c57
-	const c67 = c56 + c64
-	const c68 = c56 - c57
-	const c69 = 0.4 * p["tripoles/pmosd/base width"]
-	const c70 = c69 * c5
-	const c71 = 0.4 * c22
-	const c72 = c71 + c57
-	const c73 = c71 + c60
-	const c74 = c71 + c64
-	const c75 = c71 - c57
-	const c76 = 0.6 * c7
-	const c77 = c76 + c53
-	const c78 = (-0.6) * c7
-	const c79 = c8 + c78
-	const c80 = p["tripoles/pmosd/gate width"] - p["tripoles/pmosd/base width"]
-	const c81 = 0.5 * p["tripoles/pmosd/depletion width"]
-	const c82 = c80 + c81
-	const c83 = Math.abs(c82)
-	const c84 = 1.2 * c83
-	const c85 = c84 * c5
-	const c86 = (-0.2) * c85
-	const c87 = p["tripoles/pmosd/gate width"] + p["tripoles/pmosd/base width"]
-	const c88 = c87 - p["tripoles/pmosd/depletion width"]
-	const c89 = 0.5 * c88
-	const c90 = c89 * c5
-	const c91 = c90 + c85
-	const c92 = 1.1 * p["tripoles/pmosd/base height"]
-	const c93 = c92 * c8
-	const c94 = 0.5 * p["tripoles/pmosd/base height"]
-	const c95 = c94 * c8
-	const c96 = c90 - c85
-	const c97 = c94 * c53
-	const c98 = c92 * c53
-	const c99 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
-	const c100 = +(p["transistor bodydiode/color"] === "default")
-	const c101 = +(p["transistor bodydiode/dash"] === "default")
-	const c102 = +(p["transistor bodydiode/dash"] === "none")
-	const c103 = +(p["transistor bodydiode/color"] === "none")
-	const c104 = +(p["diodes/thickness"] === "none")
-	const c105 = p["bipoles/thickness"] * c99
-	const c106 = p["diodes/thickness"] * c99
-	const c107 = p["tripoles/pmosd/bodydiode distance"] * c5
-	const c108 = -c107
-	const c109 = p["tripoles/pmosd/bodydiode scale"] * p["transistors/scale"]
-	const c110 = c109 / p["diodes/scale"]
-	const c111 = p["diodes/scale"] * p["bipoles/length"]
-	const c112 = p["bipoles/diode/width"] * c111
-	const c113 = 0.5 * c112
-	const c114 = (-0.5) * c112
-	const c115 = c113 - c114
-	const c116 = c110 * c115
-	const c117 = c110 * c114
-	const c118 = c117 + c56
-	const c119 = c116 + c118
-	const c120 = -c110
-	const c121 = p["bipoles/diode/height"] * c111
-	const c122 = 0.5 * c121
-	const c123 = c120 * c122
-	const c124 = c123 - c107
-	const c125 = (-0.5) * c121
-	const c126 = c120 * c125
-	const c127 = c126 - c107
-	const c128 = +(p["diodes/fill"] === "none")
-	const c129 = c110 * c113
-	const c130 = c129 + c56
-	const c131 = +(p["transistor bodydiode/dot scale"] > 0)
-	const c132 = p["transistor bodydiode/dot scale"] * c57
-	const c133 = p["transistor bodydiode/dot scale"] * c60
-	const c134 = c133 + c9
-	const c135 = c132 + c9
-	const c136 = p["transistor bodydiode/dot scale"] * c64
-	const c137 = -c57
-	const c138 = p["transistor bodydiode/dot scale"] * c137
-	const c139 = c136 + c9
-	const c140 = c138 + c9
-	const c141 = p["tripoles/pmosd/bodydiode conn"] * c53
-	const c142 = c133 + c141
-	const c143 = c132 + c141
-	const c144 = c136 + c141
-	const c145 = c138 + c141
+	const c24 = rt.transformAdjust(0, 1)
+	const c25 = 0.5 * c24
+	const c26 = c25 * p["lineWidth"]
+	const c27 = rt.lineScale(1)
+	const c28 = 0.5 * c27
+	const c29 = c28 * p["lineWidth"]
+	const c30 = p["bipoles/length"] / p["current arrow scale"]
+	const c31 = (-0.7) * c30
+	const c32 = c29 - c31
+	const c33 = 1.743 * c27
+	const c34 = c33 * p["lineWidth"]
+	const c35 = c30 + c34
+	const c36 = p["tripoles/nmosd/depletion width"] * c5
+	const c37 = c22 - c36
+	const c38 = c35 + c37
+	const c39 = c32 + c38
+	const c40 = 0.8 * c30
+	const c41 = 0.7593 * c27
+	const c42 = c41 * p["lineWidth"]
+	const c43 = c40 + c42
+	const c44 = c23 - c23
+	const c45 = p["tripoles/pmosd/gate width"] * c5
+	const c46 = c45 + c36
+	const c47 = m.atan2(c44, c46)
+	const c48 = m.cos(c47)
+	const c49 = c48 * c31
+	const c50 = -c36
+	const c51 = p["tripoles/pmosd/arrow pos"] * c46
+	const c52 = c50 + c51
+	const c53 = m.sin(c47)
+	const c54 = c53 * c31
+	const c55 = p["tripoles/pmosd/arrow pos"] * c44
+	const c56 = c23 + c55
+	const c57 = -c53
+	const c58 = (-0.8) * c30
+	const c59 = p["tripoles/pmosd/base height"] * c8
+	const c60 = (-0.5) * c7
+	const c61 = p["tripoles/pmosd/base height"] * c60
+	const c62 = p["tripoles/pmosd/gate height"] * c60
+	const c63 = c60 - c26
+	const c64 = c8 + c60
+	const c65 = rt.transformAdjust(1, 0)
+	const c66 = 0.5 * c65
+	const c67 = c66 * p["lineWidth"]
+	const c68 = c5 - c67
+	const c69 = p["nodes width"] * p["bipoles/length"]
+	const c70 = c45 - c69
+	const c71 = c70 + c69
+	const c72 = 0.55228475 * c69
+	const c73 = c64 + c72
+	const c74 = c70 + c72
+	const c75 = c64 + c69
+	const c76 = (-0.55228475) * c69
+	const c77 = c70 + c76
+	const c78 = c70 - c69
+	const c79 = c64 + c76
+	const c80 = c64 - c69
+	const c81 = 0.4 * p["tripoles/pmosd/base width"]
+	const c82 = c81 * c5
+	const c83 = 0.4 * c22
+	const c84 = c83 + c69
+	const c85 = c83 + c72
+	const c86 = c83 + c76
+	const c87 = c83 - c69
+	const c88 = 0.6 * c7
+	const c89 = c88 + c60
+	const c90 = (-0.6) * c7
+	const c91 = c8 + c90
+	const c92 = p["tripoles/pmosd/gate width"] - p["tripoles/pmosd/base width"]
+	const c93 = 0.5 * p["tripoles/pmosd/depletion width"]
+	const c94 = c92 + c93
+	const c95 = Math.abs(c94)
+	const c96 = 1.2 * c95
+	const c97 = c96 * c5
+	const c98 = (-0.2) * c97
+	const c99 = p["tripoles/pmosd/gate width"] + p["tripoles/pmosd/base width"]
+	const c100 = c99 - p["tripoles/pmosd/depletion width"]
+	const c101 = 0.5 * c100
+	const c102 = c101 * c5
+	const c103 = c102 + c97
+	const c104 = 1.1 * p["tripoles/pmosd/base height"]
+	const c105 = c104 * c8
+	const c106 = 0.5 * p["tripoles/pmosd/base height"]
+	const c107 = c106 * c8
+	const c108 = c102 - c97
+	const c109 = c106 * c60
+	const c110 = c104 * c60
+	const c111 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
+	const c112 = +(p["transistor bodydiode/color"] === "default")
+	const c113 = +(p["transistor bodydiode/dash"] === "default")
+	const c114 = +(p["transistor bodydiode/dash"] === "none")
+	const c115 = +(p["transistor bodydiode/color"] === "none")
+	const c116 = +(p["diodes/thickness"] === "none")
+	const c117 = p["bipoles/thickness"] * c111
+	const c118 = p["diodes/thickness"] * c111
+	const c119 = p["tripoles/pmosd/bodydiode distance"] * c5
+	const c120 = -c119
+	const c121 = p["tripoles/pmosd/bodydiode scale"] * p["transistors/scale"]
+	const c122 = c121 / p["diodes/scale"]
+	const c123 = p["diodes/scale"] * p["bipoles/length"]
+	const c124 = p["bipoles/diode/width"] * c123
+	const c125 = 0.5 * c124
+	const c126 = (-0.5) * c124
+	const c127 = c125 - c126
+	const c128 = c122 * c127
+	const c129 = c122 * c126
+	const c130 = c129 + c64
+	const c131 = c128 + c130
+	const c132 = -c122
+	const c133 = p["bipoles/diode/height"] * c123
+	const c134 = 0.5 * c133
+	const c135 = c132 * c134
+	const c136 = c135 - c119
+	const c137 = (-0.5) * c133
+	const c138 = c132 * c137
+	const c139 = c138 - c119
+	const c140 = +(p["diodes/fill"] === "none")
+	const c141 = c122 * c125
+	const c142 = c141 + c64
+	const c143 = +(p["transistor bodydiode/dot scale"] > 0)
+	const c144 = p["transistor bodydiode/dot scale"] * c69
+	const c145 = p["transistor bodydiode/dot scale"] * c72
+	const c146 = c145 + c9
+	const c147 = c144 + c9
+	const c148 = p["transistor bodydiode/dot scale"] * c76
+	const c149 = -c69
+	const c150 = p["transistor bodydiode/dot scale"] * c149
+	const c151 = c148 + c9
+	const c152 = c150 + c9
+	const c153 = p["tripoles/pmosd/bodydiode conn"] * c60
+	const c154 = c145 + c153
+	const c155 = c144 + c153
+	const c156 = c148 + c153
+	const c157 = c150 + c153
 	const j_20 = p["bodydiode"] ? (p["tripoles/pmosd/bodydiode distance"] * p["tripoles/pmosd/width"] + p["tripoles/pmosd/bodydiode scale"] * p["bipoles/diode/height"] / 2) * c0 : 0
 	rt.save()
 	rt.setCornersArced(0, 0)
-	const adjust_40 = rt.transformAdjust()
 	if (p["color:pgf@circ@setcolor"]) {
 		rt.setColor(p["color"])
 	}
 	if (p["tr circle"]) {
 		rt.save()
-		let j_41 = 0
+		let j_40 = 0
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
-			j_41 = c2
+			j_40 = c2
 		} else {
 			rt.setLineWidth(c3)
-			j_41 = c3
+			j_40 = c3
 		}
-		rt.setLineWidth(p["transistor circle/relative thickness"] * j_41)
+		rt.setLineWidth(p["transistor circle/relative thickness"] * j_40)
 		if (!(p["transistor circle/color"] === "default")) {
 			rt.setColor(p["transistor circle/color"])
 		}
@@ -6122,8 +6166,8 @@ export function pmosd_draw(rt: Runtime, p: P): void {
 			}
 			rt.save()
 			rt.moveto(c6 + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
-			const cp_42 = rt.currentPoint()
-			rt.curveto(cp_42.x + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y, cp_42.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_41 = rt.currentPoint()
+			rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_41.y, cp_41.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_41.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c13 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -6139,8 +6183,8 @@ export function pmosd_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.save()
 			rt.moveto(c6 + 2 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), 0)
-			const cp_43 = rt.currentPoint()
-			rt.curveto(cp_43.x, cp_43.y + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_42 = rt.currentPoint()
+			rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c15 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -6156,8 +6200,8 @@ export function pmosd_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.save()
 			rt.moveto(c6 + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], -((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]))
-			const cp_44 = rt.currentPoint()
-			rt.curveto(cp_44.x + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y, cp_44.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_43 = rt.currentPoint()
+			rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c17 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -6173,8 +6217,8 @@ export function pmosd_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.save()
 			rt.moveto(c6, 0)
-			const cp_45 = rt.currentPoint()
-			rt.curveto(cp_45.x, cp_45.y + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_45.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_45.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_45.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_44 = rt.currentPoint()
+			rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c19 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -6212,7 +6256,7 @@ export function pmosd_draw(rt: Runtime, p: P): void {
 		rt.usePath("fill,stroke")
 	}
 	rt.restore()
-	rt.moveto(0, c8 + 0.5 * adjust_40 * p["lineWidth"])
+	rt.moveto(0, c8 + c26)
 	rt.lineto(0, c23)
 	rt.lineto(c22, c23)
 	rt.usePath("stroke")
@@ -6221,273 +6265,36 @@ export function pmosd_draw(rt: Runtime, p: P): void {
 		if (p["transistors/arrow pos/end"]) {
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c33, c23)
-			rt.lineto(c33, -c36 + c23)
-			rt.lineto(-c29 + c32, c23)
-			rt.lineto(c33, c36 + c23)
+			rt.moveto(c39, c23)
+			rt.lineto(c39, -c43 + c23)
+			rt.lineto(-c35 + c38, c23)
+			rt.lineto(c39, c43 + c23)
 			rt.closepath()
 			rt.setFillColor(".")
 			rt.usePath("fill")
 		} else {
 			rt.save()
 			rt.setCornersArced(0, 0)
-			let j_46 = 0
+			let j_45 = 0
 			if (p["normal@currarrow"]) {
 				rt.setCornersArced(0, 0)
-				rt.moveto(c42 + c45, c47 + c49)
-				rt.lineto(c42 + c50 * c51 + c45, c47 + c41 * c51 + c49)
-				rt.lineto(c41 * c25 + c45, c46 * c25 + c49)
-				rt.lineto(c42 + c50 * c34 + c45, c47 + c41 * c34 + c49)
+				rt.moveto(c49 + c52, c54 + c56)
+				rt.lineto(c49 + c57 * c58 + c52, c54 + c48 * c58 + c56)
+				rt.lineto(c48 * c30 + c52, c53 * c30 + c56)
+				rt.lineto(c49 + c57 * c40 + c52, c54 + c48 * c40 + c56)
 				rt.closepath()
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
 				rt.setFillColor(".")
 				rt.usePath("fill,stroke")
-				j_46 = c25
+				j_45 = c30
 			} else {
-				j_46 = 0
+				j_45 = 0
 			}
 		}
 		rt.restore()
 		rt.restore()
-		rt.save()
-		let j_47 = 0
-		if (c1 !== 0) {
-			rt.setLineWidth(c2)
-			j_47 = c2
-		} else {
-			rt.setLineWidth(c3)
-			j_47 = c3
-		}
-		if (p["transistors/rounded caps"]) {
-			rt.setCap("round")
-		}
-		rt.moveto(c22, c52)
-		rt.lineto(c22, c54)
-		rt.usePath("stroke")
-		rt.save()
-		rt.setLineWidth(p["transistors/gate thickness"] * j_47)
-		rt.moveto(c38, c23)
-		rt.lineto(c38, c55)
-		rt.usePath("stroke")
-		rt.restore()
-		rt.restore()
-		rt.moveto(c22, c55)
-		rt.lineto(0, c55)
-		rt.lineto(0, c53 - 0.5 * adjust_40 * p["lineWidth"])
-		rt.usePath("stroke")
-		if (p["pgf@circuit@bpt@drawgate"]) {
-			rt.moveto(c38, c56)
-			rt.lineto(c5 - 0.5 * adjust_40 * p["lineWidth"], c56)
-			rt.usePath("stroke")
-		}
-		if (!(p["nocircle"])) {
-			rt.moveto(c59, c56)
-			rt.curveto(c59, c61, c62, c63, c58, c63)
-			rt.curveto(c65, c63, c66, c61, c66, c56)
-			rt.curveto(c66, c67, c65, c68, c58, c68)
-			rt.curveto(c62, c68, c59, c67, c59, c56)
-			rt.closepath()
-			rt.moveto(c58, c56)
-			if (p["emptycircle"]) {
-				rt.setFillColor("white")
-			}
-			rt.usePath("fill,stroke")
-		}
-		if (p["bulk"]) {
-			if (p["transistors/fdsoi"]) {
-				rt.moveto(c70, c56)
-			} else {
-				rt.moveto(c22, c56)
-			}
-			rt.lineto(0.5 * adjust_40 * p["lineWidth"], c56)
-			rt.usePath("stroke")
-			if (p["transistors/fdsoi"]) {
-				if (p["fdsoidot"]) {
-					rt.moveto(c72, c56)
-					rt.curveto(c72, c61, c73, c63, c71, c63)
-					rt.curveto(c74, c63, c75, c61, c75, c56)
-					rt.curveto(c75, c67, c74, c68, c71, c68)
-					rt.curveto(c73, c68, c72, c67, c72, c56)
-					rt.closepath()
-					rt.moveto(c71, c56)
-					rt.usePath("fill,stroke")
-				} else {
-					rt.save()
-					rt.moveto(c70, c77)
-					rt.lineto(c70, c79)
-					let j_48 = 0
-					if (c1 !== 0) {
-						rt.setLineWidth(c2)
-						j_48 = c2
-					} else {
-						rt.setLineWidth(c3)
-						j_48 = c3
-					}
-					rt.usePath("stroke")
-					rt.restore()
-				}
-			}
-		}
-		if (p["ferroel gate"]) {
-			rt.save()
-			let j_49 = 0
-			if (c1 !== 0) {
-				rt.setLineWidth(c2)
-				j_49 = c2
-			} else {
-				rt.setLineWidth(c3)
-				j_49 = c3
-			}
-			rt.setLineWidth(p["transistors/modifier thickness"] * j_49)
-			rt.setCornersArced(c86, c86)
-			rt.moveto(c91, c93)
-			rt.lineto(c91, c95)
-			rt.lineto(c96, c97)
-			rt.lineto(c96, c98)
-			rt.usePath("stroke")
-			rt.restore()
-		}
-		if (p["bodydiode"]) {
-			rt.setLineWidth(c99)
-			if (c100 === 0) {
-				rt.setColor(p["transistor bodydiode/color"])
-			}
-			if (c101 === 0) {
-				if (c102 !== 0) {
-					rt.setDash(0)
-				} else {
-					rt.setDashSpec(0, p["transistor bodydiode/dash"])
-				}
-			}
-			rt.save()
-			if (p["diode/full"]) {
-				if (c100 === 0) {
-					if (c103 === 0) {
-						rt.setColor(p["transistor bodydiode/color"])
-					}
-				}
-				rt.save()
-				rt.setCornersArced(0, 0)
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				if (c104 !== 0) {
-					rt.setLineWidth(c105)
-				} else {
-					rt.setLineWidth(c106)
-				}
-				rt.save()
-				rt.moveto(c108, c119)
-				rt.lineto(c124, c118)
-				rt.lineto(c127, c118)
-				rt.lineto(c108, c119)
-				rt.setFillColor(".")
-				rt.usePath("fill,stroke")
-			} else {
-				rt.save()
-				rt.setCornersArced(0, 0)
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				if (c104 !== 0) {
-					rt.setLineWidth(c105)
-				} else {
-					rt.setLineWidth(c106)
-				}
-				rt.save()
-				rt.moveto(c108, c119)
-				rt.lineto(c124, c118)
-				rt.lineto(c127, c118)
-				rt.closepath()
-				if (c128 !== 0) {
-					rt.usePath("stroke")
-				} else {
-					rt.setFillColor(p["diodes/fill"])
-					rt.usePath("fill,stroke")
-				}
-				rt.save()
-				rt.setLineWidth(c99)
-				if (p["bipole/is strokedsymbol"]) {
-					rt.moveto(c108, c119)
-					rt.lineto(c108, c118)
-					rt.usePath("stroke")
-				}
-				rt.restore()
-			}
-			rt.restore()
-			rt.moveto(c127, c130)
-			rt.lineto(c124, c130)
-			rt.usePath("stroke")
-			rt.setLineWidth(c99)
-			rt.restore()
-			rt.restore()
-			if (p["diode/stroke"]) {
-				rt.moveto(c108, c118)
-				rt.lineto(c108, c130)
-				rt.usePath("stroke")
-			}
-			rt.moveto(0, c9)
-			rt.lineto(c108, c9)
-			rt.lineto(c108, c130)
-			rt.usePath("stroke")
-			if (c131 !== 0) {
-				rt.save()
-				if (c100 === 0) {
-					if (c103 === 0) {
-						rt.setColor(p["transistor bodydiode/color"])
-					}
-				}
-				rt.save()
-				rt.setCornersArced(0, 0)
-				rt.moveto(c132, c9)
-				rt.curveto(c132, c134, c133, c135, 0, c135)
-				rt.curveto(c136, c135, c138, c134, c138, c9)
-				rt.curveto(c138, c139, c136, c140, 0, c140)
-				rt.curveto(c133, c140, c132, c139, c132, c9)
-				rt.closepath()
-				rt.moveto(0, c9)
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				rt.setFillColor(".")
-				rt.setFillOpacity(p["poles/full fill opacity"])
-				rt.usePath("fill,stroke")
-				rt.restore()
-				rt.restore()
-			}
-			rt.moveto(0, c141)
-			rt.lineto(c108, c141)
-			rt.lineto(c108, c118)
-			rt.usePath("stroke")
-			if (c131 !== 0) {
-				rt.save()
-				if (c100 === 0) {
-					if (c103 === 0) {
-						rt.setColor(p["transistor bodydiode/color"])
-					}
-				}
-				rt.save()
-				rt.setCornersArced(0, 0)
-				rt.moveto(c132, c141)
-				rt.curveto(c132, c142, c133, c143, 0, c143)
-				rt.curveto(c136, c143, c138, c142, c138, c141)
-				rt.curveto(c138, c144, c136, c145, 0, c145)
-				rt.curveto(c133, c145, c132, c144, c132, c141)
-				rt.closepath()
-				rt.moveto(0, c141)
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				rt.setFillColor(".")
-				rt.setFillOpacity(p["poles/full fill opacity"])
-				rt.usePath("fill,stroke")
-				rt.restore()
-				rt.restore()
-			}
-		}
-	} else {
 		rt.save()
 		let j_46 = 0
 		if (c1 !== 0) {
@@ -6500,33 +6307,33 @@ export function pmosd_draw(rt: Runtime, p: P): void {
 		if (p["transistors/rounded caps"]) {
 			rt.setCap("round")
 		}
-		rt.moveto(c22, c52)
-		rt.lineto(c22, c54)
+		rt.moveto(c22, c59)
+		rt.lineto(c22, c61)
 		rt.usePath("stroke")
 		rt.save()
 		rt.setLineWidth(p["transistors/gate thickness"] * j_46)
-		rt.moveto(c38, c23)
-		rt.lineto(c38, c55)
+		rt.moveto(c45, c23)
+		rt.lineto(c45, c62)
 		rt.usePath("stroke")
 		rt.restore()
 		rt.restore()
-		rt.moveto(c22, c55)
-		rt.lineto(0, c55)
-		rt.lineto(0, c53 - 0.5 * adjust_40 * p["lineWidth"])
+		rt.moveto(c22, c62)
+		rt.lineto(0, c62)
+		rt.lineto(0, c63)
 		rt.usePath("stroke")
 		if (p["pgf@circuit@bpt@drawgate"]) {
-			rt.moveto(c38, c56)
-			rt.lineto(c5 - 0.5 * adjust_40 * p["lineWidth"], c56)
+			rt.moveto(c45, c64)
+			rt.lineto(c68, c64)
 			rt.usePath("stroke")
 		}
 		if (!(p["nocircle"])) {
-			rt.moveto(c59, c56)
-			rt.curveto(c59, c61, c62, c63, c58, c63)
-			rt.curveto(c65, c63, c66, c61, c66, c56)
-			rt.curveto(c66, c67, c65, c68, c58, c68)
-			rt.curveto(c62, c68, c59, c67, c59, c56)
+			rt.moveto(c71, c64)
+			rt.curveto(c71, c73, c74, c75, c70, c75)
+			rt.curveto(c77, c75, c78, c73, c78, c64)
+			rt.curveto(c78, c79, c77, c80, c70, c80)
+			rt.curveto(c74, c80, c71, c79, c71, c64)
 			rt.closepath()
-			rt.moveto(c58, c56)
+			rt.moveto(c70, c64)
 			if (p["emptycircle"]) {
 				rt.setFillColor("white")
 			}
@@ -6534,26 +6341,26 @@ export function pmosd_draw(rt: Runtime, p: P): void {
 		}
 		if (p["bulk"]) {
 			if (p["transistors/fdsoi"]) {
-				rt.moveto(c70, c56)
+				rt.moveto(c82, c64)
 			} else {
-				rt.moveto(c22, c56)
+				rt.moveto(c22, c64)
 			}
-			rt.lineto(0.5 * adjust_40 * p["lineWidth"], c56)
+			rt.lineto(c67, c64)
 			rt.usePath("stroke")
 			if (p["transistors/fdsoi"]) {
 				if (p["fdsoidot"]) {
-					rt.moveto(c72, c56)
-					rt.curveto(c72, c61, c73, c63, c71, c63)
-					rt.curveto(c74, c63, c75, c61, c75, c56)
-					rt.curveto(c75, c67, c74, c68, c71, c68)
-					rt.curveto(c73, c68, c72, c67, c72, c56)
+					rt.moveto(c84, c64)
+					rt.curveto(c84, c73, c85, c75, c83, c75)
+					rt.curveto(c86, c75, c87, c73, c87, c64)
+					rt.curveto(c87, c79, c86, c80, c83, c80)
+					rt.curveto(c85, c80, c84, c79, c84, c64)
 					rt.closepath()
-					rt.moveto(c71, c56)
+					rt.moveto(c83, c64)
 					rt.usePath("fill,stroke")
 				} else {
 					rt.save()
-					rt.moveto(c70, c77)
-					rt.lineto(c70, c79)
+					rt.moveto(c82, c89)
+					rt.lineto(c82, c91)
 					let j_47 = 0
 					if (c1 !== 0) {
 						rt.setLineWidth(c2)
@@ -6578,21 +6385,21 @@ export function pmosd_draw(rt: Runtime, p: P): void {
 				j_48 = c3
 			}
 			rt.setLineWidth(p["transistors/modifier thickness"] * j_48)
-			rt.setCornersArced(c86, c86)
-			rt.moveto(c91, c93)
-			rt.lineto(c91, c95)
-			rt.lineto(c96, c97)
-			rt.lineto(c96, c98)
+			rt.setCornersArced(c98, c98)
+			rt.moveto(c103, c105)
+			rt.lineto(c103, c107)
+			rt.lineto(c108, c109)
+			rt.lineto(c108, c110)
 			rt.usePath("stroke")
 			rt.restore()
 		}
 		if (p["bodydiode"]) {
-			rt.setLineWidth(c99)
-			if (c100 === 0) {
+			rt.setLineWidth(c111)
+			if (c112 === 0) {
 				rt.setColor(p["transistor bodydiode/color"])
 			}
-			if (c101 === 0) {
-				if (c102 !== 0) {
+			if (c113 === 0) {
+				if (c114 !== 0) {
 					rt.setDash(0)
 				} else {
 					rt.setDashSpec(0, p["transistor bodydiode/dash"])
@@ -6600,8 +6407,8 @@ export function pmosd_draw(rt: Runtime, p: P): void {
 			}
 			rt.save()
 			if (p["diode/full"]) {
-				if (c100 === 0) {
-					if (c103 === 0) {
+				if (c112 === 0) {
+					if (c115 === 0) {
 						rt.setColor(p["transistor bodydiode/color"])
 					}
 				}
@@ -6610,19 +6417,16 @@ export function pmosd_draw(rt: Runtime, p: P): void {
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
-				let j_49 = 0
-				if (c104 !== 0) {
-					rt.setLineWidth(c105)
-					j_49 = c105
+				if (c116 !== 0) {
+					rt.setLineWidth(c117)
 				} else {
-					rt.setLineWidth(c106)
-					j_49 = c106
+					rt.setLineWidth(c118)
 				}
 				rt.save()
-				rt.moveto(c108, c119)
-				rt.lineto(c124, c118)
-				rt.lineto(c127, c118)
-				rt.lineto(c108, c119)
+				rt.moveto(c120, c131)
+				rt.lineto(c136, c130)
+				rt.lineto(c139, c130)
+				rt.lineto(c120, c131)
 				rt.setFillColor(".")
 				rt.usePath("fill,stroke")
 			} else {
@@ -6631,64 +6435,61 @@ export function pmosd_draw(rt: Runtime, p: P): void {
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
-				let j_49 = 0
-				if (c104 !== 0) {
-					rt.setLineWidth(c105)
-					j_49 = c105
+				if (c116 !== 0) {
+					rt.setLineWidth(c117)
 				} else {
-					rt.setLineWidth(c106)
-					j_49 = c106
+					rt.setLineWidth(c118)
 				}
 				rt.save()
-				rt.moveto(c108, c119)
-				rt.lineto(c124, c118)
-				rt.lineto(c127, c118)
+				rt.moveto(c120, c131)
+				rt.lineto(c136, c130)
+				rt.lineto(c139, c130)
 				rt.closepath()
-				if (c128 !== 0) {
+				if (c140 !== 0) {
 					rt.usePath("stroke")
 				} else {
 					rt.setFillColor(p["diodes/fill"])
 					rt.usePath("fill,stroke")
 				}
 				rt.save()
-				rt.setLineWidth(c99)
+				rt.setLineWidth(c111)
 				if (p["bipole/is strokedsymbol"]) {
-					rt.moveto(c108, c119)
-					rt.lineto(c108, c118)
+					rt.moveto(c120, c131)
+					rt.lineto(c120, c130)
 					rt.usePath("stroke")
 				}
 				rt.restore()
 			}
 			rt.restore()
-			rt.moveto(c127, c130)
-			rt.lineto(c124, c130)
+			rt.moveto(c139, c142)
+			rt.lineto(c136, c142)
 			rt.usePath("stroke")
-			rt.setLineWidth(c99)
+			rt.setLineWidth(c111)
 			rt.restore()
 			rt.restore()
 			if (p["diode/stroke"]) {
-				rt.moveto(c108, c118)
-				rt.lineto(c108, c130)
+				rt.moveto(c120, c130)
+				rt.lineto(c120, c142)
 				rt.usePath("stroke")
 			}
 			rt.moveto(0, c9)
-			rt.lineto(c108, c9)
-			rt.lineto(c108, c130)
+			rt.lineto(c120, c9)
+			rt.lineto(c120, c142)
 			rt.usePath("stroke")
-			if (c131 !== 0) {
+			if (c143 !== 0) {
 				rt.save()
-				if (c100 === 0) {
-					if (c103 === 0) {
+				if (c112 === 0) {
+					if (c115 === 0) {
 						rt.setColor(p["transistor bodydiode/color"])
 					}
 				}
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c132, c9)
-				rt.curveto(c132, c134, c133, c135, 0, c135)
-				rt.curveto(c136, c135, c138, c134, c138, c9)
-				rt.curveto(c138, c139, c136, c140, 0, c140)
-				rt.curveto(c133, c140, c132, c139, c132, c9)
+				rt.moveto(c144, c9)
+				rt.curveto(c144, c146, c145, c147, 0, c147)
+				rt.curveto(c148, c147, c150, c146, c150, c9)
+				rt.curveto(c150, c151, c148, c152, 0, c152)
+				rt.curveto(c145, c152, c144, c151, c144, c9)
 				rt.closepath()
 				rt.moveto(0, c9)
 				if (p["color:pgf@circ@setcolor"]) {
@@ -6700,26 +6501,269 @@ export function pmosd_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.restore()
 			}
-			rt.moveto(0, c141)
-			rt.lineto(c108, c141)
-			rt.lineto(c108, c118)
+			rt.moveto(0, c153)
+			rt.lineto(c120, c153)
+			rt.lineto(c120, c130)
 			rt.usePath("stroke")
-			if (c131 !== 0) {
+			if (c143 !== 0) {
 				rt.save()
-				if (c100 === 0) {
-					if (c103 === 0) {
+				if (c112 === 0) {
+					if (c115 === 0) {
 						rt.setColor(p["transistor bodydiode/color"])
 					}
 				}
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c132, c141)
-				rt.curveto(c132, c142, c133, c143, 0, c143)
-				rt.curveto(c136, c143, c138, c142, c138, c141)
-				rt.curveto(c138, c144, c136, c145, 0, c145)
-				rt.curveto(c133, c145, c132, c144, c132, c141)
+				rt.moveto(c144, c153)
+				rt.curveto(c144, c154, c145, c155, 0, c155)
+				rt.curveto(c148, c155, c150, c154, c150, c153)
+				rt.curveto(c150, c156, c148, c157, 0, c157)
+				rt.curveto(c145, c157, c144, c156, c144, c153)
 				rt.closepath()
-				rt.moveto(0, c141)
+				rt.moveto(0, c153)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				rt.setFillColor(".")
+				rt.setFillOpacity(p["poles/full fill opacity"])
+				rt.usePath("fill,stroke")
+				rt.restore()
+				rt.restore()
+			}
+		}
+	} else {
+		rt.save()
+		let j_45 = 0
+		if (c1 !== 0) {
+			rt.setLineWidth(c2)
+			j_45 = c2
+		} else {
+			rt.setLineWidth(c3)
+			j_45 = c3
+		}
+		if (p["transistors/rounded caps"]) {
+			rt.setCap("round")
+		}
+		rt.moveto(c22, c59)
+		rt.lineto(c22, c61)
+		rt.usePath("stroke")
+		rt.save()
+		rt.setLineWidth(p["transistors/gate thickness"] * j_45)
+		rt.moveto(c45, c23)
+		rt.lineto(c45, c62)
+		rt.usePath("stroke")
+		rt.restore()
+		rt.restore()
+		rt.moveto(c22, c62)
+		rt.lineto(0, c62)
+		rt.lineto(0, c63)
+		rt.usePath("stroke")
+		if (p["pgf@circuit@bpt@drawgate"]) {
+			rt.moveto(c45, c64)
+			rt.lineto(c68, c64)
+			rt.usePath("stroke")
+		}
+		if (!(p["nocircle"])) {
+			rt.moveto(c71, c64)
+			rt.curveto(c71, c73, c74, c75, c70, c75)
+			rt.curveto(c77, c75, c78, c73, c78, c64)
+			rt.curveto(c78, c79, c77, c80, c70, c80)
+			rt.curveto(c74, c80, c71, c79, c71, c64)
+			rt.closepath()
+			rt.moveto(c70, c64)
+			if (p["emptycircle"]) {
+				rt.setFillColor("white")
+			}
+			rt.usePath("fill,stroke")
+		}
+		if (p["bulk"]) {
+			if (p["transistors/fdsoi"]) {
+				rt.moveto(c82, c64)
+			} else {
+				rt.moveto(c22, c64)
+			}
+			rt.lineto(c67, c64)
+			rt.usePath("stroke")
+			if (p["transistors/fdsoi"]) {
+				if (p["fdsoidot"]) {
+					rt.moveto(c84, c64)
+					rt.curveto(c84, c73, c85, c75, c83, c75)
+					rt.curveto(c86, c75, c87, c73, c87, c64)
+					rt.curveto(c87, c79, c86, c80, c83, c80)
+					rt.curveto(c85, c80, c84, c79, c84, c64)
+					rt.closepath()
+					rt.moveto(c83, c64)
+					rt.usePath("fill,stroke")
+				} else {
+					rt.save()
+					rt.moveto(c82, c89)
+					rt.lineto(c82, c91)
+					let j_46 = 0
+					if (c1 !== 0) {
+						rt.setLineWidth(c2)
+						j_46 = c2
+					} else {
+						rt.setLineWidth(c3)
+						j_46 = c3
+					}
+					rt.usePath("stroke")
+					rt.restore()
+				}
+			}
+		}
+		if (p["ferroel gate"]) {
+			rt.save()
+			let j_47 = 0
+			if (c1 !== 0) {
+				rt.setLineWidth(c2)
+				j_47 = c2
+			} else {
+				rt.setLineWidth(c3)
+				j_47 = c3
+			}
+			rt.setLineWidth(p["transistors/modifier thickness"] * j_47)
+			rt.setCornersArced(c98, c98)
+			rt.moveto(c103, c105)
+			rt.lineto(c103, c107)
+			rt.lineto(c108, c109)
+			rt.lineto(c108, c110)
+			rt.usePath("stroke")
+			rt.restore()
+		}
+		if (p["bodydiode"]) {
+			rt.setLineWidth(c111)
+			if (c112 === 0) {
+				rt.setColor(p["transistor bodydiode/color"])
+			}
+			if (c113 === 0) {
+				if (c114 !== 0) {
+					rt.setDash(0)
+				} else {
+					rt.setDashSpec(0, p["transistor bodydiode/dash"])
+				}
+			}
+			rt.save()
+			if (p["diode/full"]) {
+				if (c112 === 0) {
+					if (c115 === 0) {
+						rt.setColor(p["transistor bodydiode/color"])
+					}
+				}
+				rt.save()
+				rt.setCornersArced(0, 0)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				let j_48 = 0
+				if (c116 !== 0) {
+					rt.setLineWidth(c117)
+					j_48 = c117
+				} else {
+					rt.setLineWidth(c118)
+					j_48 = c118
+				}
+				rt.save()
+				rt.moveto(c120, c131)
+				rt.lineto(c136, c130)
+				rt.lineto(c139, c130)
+				rt.lineto(c120, c131)
+				rt.setFillColor(".")
+				rt.usePath("fill,stroke")
+			} else {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				let j_48 = 0
+				if (c116 !== 0) {
+					rt.setLineWidth(c117)
+					j_48 = c117
+				} else {
+					rt.setLineWidth(c118)
+					j_48 = c118
+				}
+				rt.save()
+				rt.moveto(c120, c131)
+				rt.lineto(c136, c130)
+				rt.lineto(c139, c130)
+				rt.closepath()
+				if (c140 !== 0) {
+					rt.usePath("stroke")
+				} else {
+					rt.setFillColor(p["diodes/fill"])
+					rt.usePath("fill,stroke")
+				}
+				rt.save()
+				rt.setLineWidth(c111)
+				if (p["bipole/is strokedsymbol"]) {
+					rt.moveto(c120, c131)
+					rt.lineto(c120, c130)
+					rt.usePath("stroke")
+				}
+				rt.restore()
+			}
+			rt.restore()
+			rt.moveto(c139, c142)
+			rt.lineto(c136, c142)
+			rt.usePath("stroke")
+			rt.setLineWidth(c111)
+			rt.restore()
+			rt.restore()
+			if (p["diode/stroke"]) {
+				rt.moveto(c120, c130)
+				rt.lineto(c120, c142)
+				rt.usePath("stroke")
+			}
+			rt.moveto(0, c9)
+			rt.lineto(c120, c9)
+			rt.lineto(c120, c142)
+			rt.usePath("stroke")
+			if (c143 !== 0) {
+				rt.save()
+				if (c112 === 0) {
+					if (c115 === 0) {
+						rt.setColor(p["transistor bodydiode/color"])
+					}
+				}
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.moveto(c144, c9)
+				rt.curveto(c144, c146, c145, c147, 0, c147)
+				rt.curveto(c148, c147, c150, c146, c150, c9)
+				rt.curveto(c150, c151, c148, c152, 0, c152)
+				rt.curveto(c145, c152, c144, c151, c144, c9)
+				rt.closepath()
+				rt.moveto(0, c9)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				rt.setFillColor(".")
+				rt.setFillOpacity(p["poles/full fill opacity"])
+				rt.usePath("fill,stroke")
+				rt.restore()
+				rt.restore()
+			}
+			rt.moveto(0, c153)
+			rt.lineto(c120, c153)
+			rt.lineto(c120, c130)
+			rt.usePath("stroke")
+			if (c143 !== 0) {
+				rt.save()
+				if (c112 === 0) {
+					if (c115 === 0) {
+						rt.setColor(p["transistor bodydiode/color"])
+					}
+				}
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.moveto(c144, c153)
+				rt.curveto(c144, c154, c145, c155, 0, c155)
+				rt.curveto(c148, c155, c150, c154, c150, c153)
+				rt.curveto(c150, c156, c148, c157, 0, c157)
+				rt.curveto(c145, c157, c144, c156, c144, c153)
+				rt.closepath()
+				rt.moveto(0, c153)
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
@@ -6755,105 +6799,119 @@ export function hemt_draw(rt: Runtime, p: P): void {
 	const c17 = Number(c16)
 	const c18 = String(p["transistor circle/partial borders"]).slice(3)
 	const c19 = Number(c18)
-	const c20 = p["tripoles/hemt/gate height"] * c8
-	const c21 = p["tripoles/hemt/base width"] * c5
-	const c22 = (-0.5) * c7
-	const c23 = p["tripoles/hemt/gate height"] * c22
-	const c24 = +(p["tripoles/hemt/source arrow"] > 0)
-	const c25 = +(p["tripoles/hemt/source arrow"] < 0)
-	const c26 = c25 ? (-1) : 1
-	const c27 = c24 ? 1 : c26
-	const c28 = p["bipoles/length"] / p["current arrow scale"]
-	const c29 = (-0.7) * c28
-	const c30 = 0.5 * p["lineWidth"]
-	const c31 = c29 - c30
-	const c32 = c27 * c31
-	const c33 = 1.743 * p["lineWidth"]
-	const c34 = c28 + c33
-	const c35 = -c34
-	const c36 = c27 * c35
-	const c37 = c24 ? 0 : c21
-	const c38 = c36 + c37
-	const c39 = c32 + c38
-	const c40 = 0.8 * c28
-	const c41 = 0.7593 * p["lineWidth"]
-	const c42 = c40 + c41
-	const c43 = -c42
-	const c44 = c26 * c31
-	const c45 = 0.5 * c21
-	const c46 = c44 + c45
-	const c47 = p["tripoles/hemt/base height"] * c8
-	const c48 = 1 + p["tripoles/hemt/gate asym"]
-	const c49 = c48 * c8
-	const c50 = 1 - p["tripoles/hemt/gate asym"]
-	const c51 = c50 * c22
-	const c52 = c49 + c51
-	const c53 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
-	const c54 = +(p["transistor bodydiode/color"] === "default")
-	const c55 = +(p["transistor bodydiode/color"] === "none")
-	const c56 = +(p["diodes/thickness"] === "none")
-	const c57 = p["bipoles/thickness"] * c53
-	const c58 = p["diodes/thickness"] * c53
-	const c59 = p["tripoles/hemt/bodydiode distance"] * c5
-	const c60 = -c59
-	const c61 = p["tripoles/hemt/bodydiode scale"] * p["transistors/scale"]
-	const c62 = c61 / p["diodes/scale"]
-	const c63 = p["diodes/scale"] * p["bipoles/length"]
-	const c64 = p["bipoles/diode/width"] * c63
-	const c65 = 0.5 * c64
-	const c66 = (-0.5) * c64
-	const c67 = c65 - c66
-	const c68 = c62 * c67
-	const c69 = c62 * c66
-	const c70 = c8 + c22
-	const c71 = c69 + c70
-	const c72 = c68 + c71
-	const c73 = -c62
-	const c74 = p["bipoles/diode/height"] * c63
-	const c75 = 0.5 * c74
-	const c76 = c73 * c75
-	const c77 = c76 - c59
-	const c78 = (-0.5) * c74
-	const c79 = c73 * c78
-	const c80 = c79 - c59
-	const c81 = c62 * c65
-	const c82 = c81 + c70
-	const c83 = +(p["transistor bodydiode/dot scale"] > 0)
-	const c84 = p["nodes width"] * p["bipoles/length"]
-	const c85 = p["transistor bodydiode/dot scale"] * c84
-	const c86 = 0.55228475 * c84
-	const c87 = p["transistor bodydiode/dot scale"] * c86
-	const c88 = c87 + c9
-	const c89 = c85 + c9
-	const c90 = (-0.55228475) * c84
-	const c91 = p["transistor bodydiode/dot scale"] * c90
-	const c92 = -c84
-	const c93 = p["transistor bodydiode/dot scale"] * c92
-	const c94 = c91 + c9
-	const c95 = c93 + c9
-	const c96 = p["tripoles/hemt/bodydiode conn"] * c22
-	const c97 = c87 + c96
-	const c98 = c85 + c96
-	const c99 = c91 + c96
-	const c100 = c93 + c96
+	const c20 = rt.transformAdjust(0, 1)
+	const c21 = 0.5 * c20
+	const c22 = c21 * p["lineWidth"]
+	const c23 = p["tripoles/hemt/gate height"] * c8
+	const c24 = p["tripoles/hemt/base width"] * c5
+	const c25 = (-0.5) * c7
+	const c26 = p["tripoles/hemt/gate height"] * c25
+	const c27 = +(p["tripoles/hemt/source arrow"] > 0)
+	const c28 = +(p["tripoles/hemt/source arrow"] < 0)
+	const c29 = c28 ? (-1) : 1
+	const c30 = c27 ? 1 : c29
+	const c31 = p["bipoles/length"] / p["current arrow scale"]
+	const c32 = (-0.7) * c31
+	const c33 = c30 * c30
+	const c34 = rt.lineScale(c33)
+	const c35 = 0.5 * c34
+	const c36 = c35 * p["lineWidth"]
+	const c37 = c32 - c36
+	const c38 = c30 * c37
+	const c39 = 1.743 * c34
+	const c40 = c39 * p["lineWidth"]
+	const c41 = c31 + c40
+	const c42 = -c41
+	const c43 = c30 * c42
+	const c44 = c27 ? 0 : c24
+	const c45 = c43 + c44
+	const c46 = c38 + c45
+	const c47 = 0.8 * c31
+	const c48 = 0.7593 * c34
+	const c49 = c48 * p["lineWidth"]
+	const c50 = c47 + c49
+	const c51 = c29 * c29
+	const c52 = rt.lineScale(c51)
+	const c53 = 0.5 * c52
+	const c54 = c53 * p["lineWidth"]
+	const c55 = c32 - c54
+	const c56 = c29 * c55
+	const c57 = 0.5 * c24
+	const c58 = c56 + c57
+	const c59 = 0.7593 * c52
+	const c60 = c59 * p["lineWidth"]
+	const c61 = c47 + c60
+	const c62 = p["tripoles/hemt/base height"] * c8
+	const c63 = 1 + p["tripoles/hemt/gate asym"]
+	const c64 = c63 * c8
+	const c65 = 1 - p["tripoles/hemt/gate asym"]
+	const c66 = c65 * c25
+	const c67 = c64 + c66
+	const c68 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
+	const c69 = +(p["transistor bodydiode/color"] === "default")
+	const c70 = +(p["transistor bodydiode/color"] === "none")
+	const c71 = +(p["diodes/thickness"] === "none")
+	const c72 = p["bipoles/thickness"] * c68
+	const c73 = p["diodes/thickness"] * c68
+	const c74 = p["tripoles/hemt/bodydiode distance"] * c5
+	const c75 = -c74
+	const c76 = p["tripoles/hemt/bodydiode scale"] * p["transistors/scale"]
+	const c77 = c76 / p["diodes/scale"]
+	const c78 = p["diodes/scale"] * p["bipoles/length"]
+	const c79 = p["bipoles/diode/width"] * c78
+	const c80 = 0.5 * c79
+	const c81 = (-0.5) * c79
+	const c82 = c80 - c81
+	const c83 = c77 * c82
+	const c84 = c77 * c81
+	const c85 = c8 + c25
+	const c86 = c84 + c85
+	const c87 = c83 + c86
+	const c88 = -c77
+	const c89 = p["bipoles/diode/height"] * c78
+	const c90 = 0.5 * c89
+	const c91 = c88 * c90
+	const c92 = c91 - c74
+	const c93 = (-0.5) * c89
+	const c94 = c88 * c93
+	const c95 = c94 - c74
+	const c96 = c77 * c80
+	const c97 = c96 + c85
+	const c98 = +(p["transistor bodydiode/dot scale"] > 0)
+	const c99 = p["nodes width"] * p["bipoles/length"]
+	const c100 = p["transistor bodydiode/dot scale"] * c99
+	const c101 = 0.55228475 * c99
+	const c102 = p["transistor bodydiode/dot scale"] * c101
+	const c103 = c102 + c9
+	const c104 = c100 + c9
+	const c105 = (-0.55228475) * c99
+	const c106 = p["transistor bodydiode/dot scale"] * c105
+	const c107 = -c99
+	const c108 = p["transistor bodydiode/dot scale"] * c107
+	const c109 = c106 + c9
+	const c110 = c108 + c9
+	const c111 = p["tripoles/hemt/bodydiode conn"] * c25
+	const c112 = c102 + c111
+	const c113 = c100 + c111
+	const c114 = c106 + c111
+	const c115 = c108 + c111
 	const j_20 = p["bodydiode"] ? (p["tripoles/hemt/bodydiode distance"] * p["tripoles/hemt/width"] + p["tripoles/hemt/bodydiode scale"] * p["bipoles/diode/height"] / 2) * c0 : 0
 	rt.save()
 	rt.setCornersArced(0, 0)
-	const adjust_40 = rt.transformAdjust()
 	if (p["color:pgf@circ@setcolor"]) {
 		rt.setColor(p["color"])
 	}
 	if (p["tr circle"]) {
 		rt.save()
-		let j_41 = 0
+		let j_40 = 0
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
-			j_41 = c2
+			j_40 = c2
 		} else {
 			rt.setLineWidth(c3)
-			j_41 = c3
+			j_40 = c3
 		}
-		rt.setLineWidth(p["transistor circle/relative thickness"] * j_41)
+		rt.setLineWidth(p["transistor circle/relative thickness"] * j_40)
 		if (!(p["transistor circle/color"] === "default")) {
 			rt.setColor(p["transistor circle/color"])
 		}
@@ -6887,8 +6945,8 @@ export function hemt_draw(rt: Runtime, p: P): void {
 			}
 			rt.save()
 			rt.moveto(c6 + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
-			const cp_42 = rt.currentPoint()
-			rt.curveto(cp_42.x + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y, cp_42.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_41 = rt.currentPoint()
+			rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_41.y, cp_41.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_41.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c13 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -6904,8 +6962,8 @@ export function hemt_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.save()
 			rt.moveto(c6 + 2 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), 0)
-			const cp_43 = rt.currentPoint()
-			rt.curveto(cp_43.x, cp_43.y + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_42 = rt.currentPoint()
+			rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c15 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -6921,8 +6979,8 @@ export function hemt_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.save()
 			rt.moveto(c6 + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], -((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]))
-			const cp_44 = rt.currentPoint()
-			rt.curveto(cp_44.x + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y, cp_44.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_43 = rt.currentPoint()
+			rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c17 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -6938,8 +6996,8 @@ export function hemt_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.save()
 			rt.moveto(c6, 0)
-			const cp_45 = rt.currentPoint()
-			rt.curveto(cp_45.x, cp_45.y + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_45.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_45.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_45.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_44 = rt.currentPoint()
+			rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c19 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -6956,29 +7014,29 @@ export function hemt_draw(rt: Runtime, p: P): void {
 		}
 		rt.restore()
 	}
-	rt.moveto(0, c8 + 0.5 * adjust_40 * p["lineWidth"])
-	rt.lineto(0, c20)
-	rt.lineto(c21, c20)
-	rt.moveto(c21, c23)
+	rt.moveto(0, c8 + c22)
 	rt.lineto(0, c23)
-	rt.lineto(0, c22 - 0.5 * adjust_40 * p["lineWidth"])
+	rt.lineto(c24, c23)
+	rt.moveto(c24, c26)
+	rt.lineto(0, c26)
+	rt.lineto(0, c25 - c22)
 	rt.usePath("stroke")
 	rt.save()
 	if (!(p["tripoles/hemt/source arrow"] === 0)) {
 		if (p["transistors/arrow pos/end"]) {
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c39, c23)
-			rt.lineto(c39, c27 * c42 + c23)
-			rt.lineto(c27 * c34 + c38, c23)
-			rt.lineto(c39, c27 * c43 + c23)
+			rt.moveto(c46, c26)
+			rt.lineto(c46, c30 * c50 + c26)
+			rt.lineto(c30 * c41 + c45, c26)
+			rt.lineto(c46, c30 * -c50 + c26)
 		} else {
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c46, c23)
-			rt.lineto(c46, c26 * c42 + c23)
-			rt.lineto(c26 * c34 + c45, c23)
-			rt.lineto(c46, c26 * c43 + c23)
+			rt.moveto(c58, c26)
+			rt.lineto(c58, c29 * c61 + c26)
+			rt.lineto(c29 * (c31 + 1.743 * c52 * p["lineWidth"]) + c57, c26)
+			rt.lineto(c58, c29 * -c61 + c26)
 		}
 		rt.closepath()
 		rt.setFillColor(".")
@@ -6988,15 +7046,15 @@ export function hemt_draw(rt: Runtime, p: P): void {
 	rt.restore()
 	rt.save()
 	if (p["tripoles/hemt/split gate"]) {
-		rt.moveto(c21, c47)
-		rt.lineto(c21, (1.1 + p["tripoles/hemt/gate asym"]) * c8 + (0.9 - p["tripoles/hemt/gate asym"]) * c22)
-		rt.moveto(c21, (1.05 + p["tripoles/hemt/gate asym"]) * c8 + (0.95 - p["tripoles/hemt/gate asym"]) * c22)
-		rt.lineto(c21, (0.95 + p["tripoles/hemt/gate asym"]) * c8 + (1.05 - p["tripoles/hemt/gate asym"]) * c22)
-		rt.moveto(c21, (0.9 + p["tripoles/hemt/gate asym"]) * c8 + (1.1 - p["tripoles/hemt/gate asym"]) * c22)
+		rt.moveto(c24, c62)
+		rt.lineto(c24, (1.1 + p["tripoles/hemt/gate asym"]) * c8 + (0.9 - p["tripoles/hemt/gate asym"]) * c25)
+		rt.moveto(c24, (1.05 + p["tripoles/hemt/gate asym"]) * c8 + (0.95 - p["tripoles/hemt/gate asym"]) * c25)
+		rt.lineto(c24, (0.95 + p["tripoles/hemt/gate asym"]) * c8 + (1.05 - p["tripoles/hemt/gate asym"]) * c25)
+		rt.moveto(c24, (0.9 + p["tripoles/hemt/gate asym"]) * c8 + (1.1 - p["tripoles/hemt/gate asym"]) * c25)
 	} else {
-		rt.moveto(c21, c47)
+		rt.moveto(c24, c62)
 	}
-	rt.lineto(c21, p["tripoles/hemt/base height"] * c22)
+	rt.lineto(c24, p["tripoles/hemt/base height"] * c25)
 	if (c1 !== 0) {
 		rt.setLineWidth(c2)
 	} else {
@@ -7008,13 +7066,13 @@ export function hemt_draw(rt: Runtime, p: P): void {
 	rt.usePath("stroke")
 	rt.restore()
 	if (p["pgf@circuit@bpt@drawgate"]) {
-		rt.moveto(c21, c52)
-		rt.lineto(c5 - 0.5 * adjust_40 * p["lineWidth"], c52)
+		rt.moveto(c24, c67)
+		rt.lineto(c5 - 0.5 * rt.transformAdjust(1, 0) * p["lineWidth"], c67)
 		rt.usePath("stroke")
 	}
 	if (p["bodydiode"]) {
-		rt.setLineWidth(c53)
-		if (c54 === 0) {
+		rt.setLineWidth(c68)
+		if (c69 === 0) {
 			rt.setColor(p["transistor bodydiode/color"])
 		}
 		if (!(p["transistor bodydiode/dash"] === "default")) {
@@ -7026,8 +7084,8 @@ export function hemt_draw(rt: Runtime, p: P): void {
 		}
 		rt.save()
 		if (p["diode/full"]) {
-			if (c54 === 0) {
-				if (c55 === 0) {
+			if (c69 === 0) {
+				if (c70 === 0) {
 					rt.setColor(p["transistor bodydiode/color"])
 				}
 			}
@@ -7036,16 +7094,16 @@ export function hemt_draw(rt: Runtime, p: P): void {
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
-			if (c56 !== 0) {
-				rt.setLineWidth(c57)
+			if (c71 !== 0) {
+				rt.setLineWidth(c72)
 			} else {
-				rt.setLineWidth(c58)
+				rt.setLineWidth(c73)
 			}
 			rt.save()
-			rt.moveto(c60, c72)
-			rt.lineto(c77, c71)
-			rt.lineto(c80, c71)
-			rt.lineto(c60, c72)
+			rt.moveto(c75, c87)
+			rt.lineto(c92, c86)
+			rt.lineto(c95, c86)
+			rt.lineto(c75, c87)
 			rt.setFillColor(".")
 			rt.usePath("fill,stroke")
 		} else {
@@ -7054,15 +7112,15 @@ export function hemt_draw(rt: Runtime, p: P): void {
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
-			if (c56 !== 0) {
-				rt.setLineWidth(c57)
+			if (c71 !== 0) {
+				rt.setLineWidth(c72)
 			} else {
-				rt.setLineWidth(c58)
+				rt.setLineWidth(c73)
 			}
 			rt.save()
-			rt.moveto(c60, c72)
-			rt.lineto(c77, c71)
-			rt.lineto(c80, c71)
+			rt.moveto(c75, c87)
+			rt.lineto(c92, c86)
+			rt.lineto(c95, c86)
 			rt.closepath()
 			if (p["diodes/fill"] === "none") {
 				rt.usePath("stroke")
@@ -7071,44 +7129,44 @@ export function hemt_draw(rt: Runtime, p: P): void {
 				rt.usePath("fill,stroke")
 			}
 			rt.save()
-			rt.setLineWidth(c53)
+			rt.setLineWidth(c68)
 			if (p["bipole/is strokedsymbol"]) {
-				rt.moveto(c60, c72)
-				rt.lineto(c60, c71)
+				rt.moveto(c75, c87)
+				rt.lineto(c75, c86)
 				rt.usePath("stroke")
 			}
 			rt.restore()
 		}
 		rt.restore()
-		rt.moveto(c80, c82)
-		rt.lineto(c77, c82)
+		rt.moveto(c95, c97)
+		rt.lineto(c92, c97)
 		rt.usePath("stroke")
-		rt.setLineWidth(c53)
+		rt.setLineWidth(c68)
 		rt.restore()
 		rt.restore()
 		if (p["diode/stroke"]) {
-			rt.moveto(c60, c71)
-			rt.lineto(c60, c82)
+			rt.moveto(c75, c86)
+			rt.lineto(c75, c97)
 			rt.usePath("stroke")
 		}
 		rt.moveto(0, c9)
-		rt.lineto(c60, c9)
-		rt.lineto(c60, c82)
+		rt.lineto(c75, c9)
+		rt.lineto(c75, c97)
 		rt.usePath("stroke")
-		if (c83 !== 0) {
+		if (c98 !== 0) {
 			rt.save()
-			if (c54 === 0) {
-				if (c55 === 0) {
+			if (c69 === 0) {
+				if (c70 === 0) {
 					rt.setColor(p["transistor bodydiode/color"])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c85, c9)
-			rt.curveto(c85, c88, c87, c89, 0, c89)
-			rt.curveto(c91, c89, c93, c88, c93, c9)
-			rt.curveto(c93, c94, c91, c95, 0, c95)
-			rt.curveto(c87, c95, c85, c94, c85, c9)
+			rt.moveto(c100, c9)
+			rt.curveto(c100, c103, c102, c104, 0, c104)
+			rt.curveto(c106, c104, c108, c103, c108, c9)
+			rt.curveto(c108, c109, c106, c110, 0, c110)
+			rt.curveto(c102, c110, c100, c109, c100, c9)
 			rt.closepath()
 			rt.moveto(0, c9)
 			if (p["color:pgf@circ@setcolor"]) {
@@ -7120,26 +7178,26 @@ export function hemt_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.restore()
 		}
-		rt.moveto(0, c96)
-		rt.lineto(c60, c96)
-		rt.lineto(c60, c71)
+		rt.moveto(0, c111)
+		rt.lineto(c75, c111)
+		rt.lineto(c75, c86)
 		rt.usePath("stroke")
-		if (c83 !== 0) {
+		if (c98 !== 0) {
 			rt.save()
-			if (c54 === 0) {
-				if (c55 === 0) {
+			if (c69 === 0) {
+				if (c70 === 0) {
 					rt.setColor(p["transistor bodydiode/color"])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c85, c96)
-			rt.curveto(c85, c97, c87, c98, 0, c98)
-			rt.curveto(c91, c98, c93, c97, c93, c96)
-			rt.curveto(c93, c99, c91, c100, 0, c100)
-			rt.curveto(c87, c100, c85, c99, c85, c96)
+			rt.moveto(c100, c111)
+			rt.curveto(c100, c112, c102, c113, 0, c113)
+			rt.curveto(c106, c113, c108, c112, c108, c111)
+			rt.curveto(c108, c114, c106, c115, 0, c115)
+			rt.curveto(c102, c115, c100, c114, c100, c111)
 			rt.closepath()
-			rt.moveto(0, c96)
+			rt.moveto(0, c111)
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
@@ -7359,214 +7417,261 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 	const c40 = c39 - c37
 	const c41 = -c38
 	const c42 = c41 - c38
-	const c43 = p["tripoles/nigfete/base height"] * c11
-	const c44 = 0.45 * c43
-	const c45 = 0.25 * c43
-	const c46 = (-0.5) * c10
-	const c47 = p["tripoles/nigfete/base height"] * c46
-	const c48 = 0.25 * c47
-	const c49 = 0.45 * c47
-	const c50 = c11 + c46
-	const c51 = 0.5 * p["tripoles/nigfete/base width"]
-	const c52 = c51 * c8
-	const c53 = 0.3 * p["tripoles/nigfete/base width"]
-	const c54 = c53 * c8
-	const c55 = 0.6 * c10
-	const c56 = c55 + c46
-	const c57 = (-0.6) * c10
-	const c58 = c11 + c57
-	const c59 = p["tripoles/nigfete/gate height"] * c46
-	const c60 = p["tripoles/nigfete/conn height"] * c11
-	const c61 = c60 / 3
-	const c62 = p["tripoles/nigfete/conn height"] * c46
-	const c63 = c62 / 3
-	const c64 = p["transistors/gate thickness"] * p["lineWidth"]
-	const c65 = p["tripoles/thickness"] * c64
-	const c66 = p["transistors/thickness"] * c64
-	const c67 = p["transistors/fdsoi"] ? 1 : 0
-	const c68 = p["transistors/arrow pos/end"] ? 1 : c67
-	const c69 = +(c68 === 1)
-	const c70 = c50 - c50
-	const c71 = m.atan2(c70, c39)
-	const c72 = m.cos(c71)
-	const c73 = p["bipoles/length"] / p["current arrow scale"]
-	const c74 = (-0.7) * c73
-	const c75 = 0.5 * p["lineWidth"]
-	const c76 = c74 - c75
-	const c77 = c72 * c76
-	const c78 = 1.743 * p["lineWidth"]
-	const c79 = c73 + c78
-	const c80 = -c79
-	const c81 = c72 * c80
-	const c82 = c81 + c39
-	const c83 = c77 + c82
-	const c84 = m.sin(c71)
-	const c85 = c84 * c76
-	const c86 = c84 * c80
-	const c87 = c50 + c70
-	const c88 = c86 + c87
-	const c89 = c85 + c88
-	const c90 = -c84
-	const c91 = 0.8 * c73
-	const c92 = 0.7593 * p["lineWidth"]
-	const c93 = c91 + c92
-	const c94 = c90 * c93
-	const c95 = c77 + c94
-	const c96 = c95 + c82
-	const c97 = c72 * c93
-	const c98 = c85 + c97
-	const c99 = c98 + c88
-	const c100 = c72 * c79
-	const c101 = c100 + c82
-	const c102 = c84 * c79
-	const c103 = c102 + c88
-	const c104 = -c93
-	const c105 = c90 * c104
-	const c106 = c77 + c105
-	const c107 = c106 + c82
-	const c108 = c72 * c104
-	const c109 = c85 + c108
-	const c110 = c109 + c88
-	const c111 = 0.6 * c39
-	const c112 = c77 + c111
-	const c113 = 0.6 * c70
-	const c114 = c50 + c113
-	const c115 = c85 + c114
-	const c116 = c95 + c111
-	const c117 = c98 + c114
-	const c118 = c100 + c111
-	const c119 = c102 + c114
-	const c120 = c106 + c111
-	const c121 = c109 + c114
-	const c122 = -p["tripoles/nigfete/conn height"]
-	const c123 = c122 * c46
-	const c124 = c123 / 3
-	const c125 = p["transistors/fdsoi"] ? 0.5 : 1
-	const c126 = c125 * p["tripoles/nigfete/base width"]
-	const c127 = c126 * c8
-	const c128 = m.atan2(c70, c127)
-	const c129 = m.cos(c128)
-	const c130 = -c129
-	const c131 = c130 * c76
-	const c132 = (-0.5) * p["lineWidth"]
-	const c133 = c79 + c132
-	const c134 = -c133
-	const c135 = c130 * c134
-	const c136 = c67 * c127
-	const c137 = c135 + c136
-	const c138 = c131 + c137
-	const c139 = m.sin(c128)
-	const c140 = -c139
-	const c141 = c140 * c76
-	const c142 = c140 * c134
-	const c143 = c67 * c70
-	const c144 = c50 + c143
-	const c145 = c142 + c144
-	const c146 = c141 + c145
-	const c147 = c139 * c93
-	const c148 = c131 + c147
-	const c149 = c148 + c137
-	const c150 = c130 * c93
-	const c151 = c141 + c150
-	const c152 = c151 + c145
-	const c153 = c130 * c79
-	const c154 = c153 + c137
-	const c155 = c140 * c79
-	const c156 = c155 + c145
-	const c157 = c139 * c104
-	const c158 = c131 + c157
-	const c159 = c158 + c137
-	const c160 = c130 * c104
-	const c161 = c141 + c160
-	const c162 = c161 + c145
-	const c163 = -c72
-	const c164 = c163 * c76
-	const c165 = c164 + c111
-	const c166 = c90 * c76
-	const c167 = c166 + c114
-	const c168 = c84 * c93
-	const c169 = c164 + c168
-	const c170 = c169 + c111
-	const c171 = c163 * c93
-	const c172 = c166 + c171
-	const c173 = c172 + c114
-	const c174 = c163 * c79
-	const c175 = c174 + c111
-	const c176 = c90 * c79
-	const c177 = c176 + c114
-	const c178 = c84 * c104
-	const c179 = c164 + c178
-	const c180 = c179 + c111
-	const c181 = c163 * c104
-	const c182 = c166 + c181
-	const c183 = c182 + c114
-	const c184 = p["tripoles/nigfete/gate width"] - p["tripoles/nigfete/base width"]
-	const c185 = Math.abs(c184)
-	const c186 = 1.2 * c185
-	const c187 = c186 * c8
-	const c188 = (-0.2) * c187
-	const c189 = p["tripoles/nigfete/gate width"] + p["tripoles/nigfete/base width"]
-	const c190 = 0.5 * c189
-	const c191 = c190 * c8
-	const c192 = c191 + c187
-	const c193 = 1.1 * p["tripoles/nigfete/base height"]
-	const c194 = 0.5 * p["tripoles/nigfete/base height"]
-	const c195 = c191 - c187
-	const c196 = p["nodes width"] * p["bipoles/length"]
-	const c197 = p["transistor solderdot scale"] * c196
-	const c198 = 0.55228475 * c196
-	const c199 = p["transistor solderdot scale"] * c198
-	const c200 = c199 + c59
-	const c201 = c197 + c59
-	const c202 = (-0.55228475) * c196
-	const c203 = p["transistor solderdot scale"] * c202
-	const c204 = -c196
-	const c205 = p["transistor solderdot scale"] * c204
-	const c206 = c203 + c59
-	const c207 = c205 + c59
-	const c208 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
-	const c209 = +(p["transistor bodydiode/color"] === "default")
-	const c210 = +(p["transistor bodydiode/color"] === "none")
-	const c211 = +(p["diodes/thickness"] === "none")
-	const c212 = p["bipoles/thickness"] * c208
-	const c213 = p["diodes/thickness"] * c208
-	const c214 = p["tripoles/nigfete/bodydiode distance"] * c8
-	const c215 = -c214
-	const c216 = p["tripoles/nigfete/bodydiode scale"] * p["transistors/scale"]
-	const c217 = c216 / p["diodes/scale"]
-	const c218 = p["diodes/scale"] * p["bipoles/length"]
-	const c219 = p["bipoles/diode/width"] * c218
-	const c220 = 0.5 * c219
-	const c221 = (-0.5) * c219
-	const c222 = c220 - c221
-	const c223 = c217 * c222
-	const c224 = c217 * c221
-	const c225 = c224 + c50
-	const c226 = c223 + c225
-	const c227 = -c217
-	const c228 = p["bipoles/diode/height"] * c218
-	const c229 = 0.5 * c228
-	const c230 = c227 * c229
-	const c231 = c230 - c214
-	const c232 = (-0.5) * c228
-	const c233 = c227 * c232
-	const c234 = c233 - c214
-	const c235 = c217 * c220
-	const c236 = c235 + c50
-	const c237 = +(p["transistor bodydiode/dot scale"] > 0)
-	const c238 = p["transistor bodydiode/dot scale"] * c196
-	const c239 = p["transistor bodydiode/dot scale"] * c198
-	const c240 = c239 + c12
-	const c241 = c238 + c12
-	const c242 = p["transistor bodydiode/dot scale"] * c202
-	const c243 = p["transistor bodydiode/dot scale"] * c204
-	const c244 = c242 + c12
-	const c245 = c243 + c12
-	const c246 = p["tripoles/nigfete/bodydiode conn"] * c46
-	const c247 = c239 + c246
-	const c248 = c238 + c246
-	const c249 = c242 + c246
-	const c250 = c243 + c246
+	const c43 = rt.transformAdjust(0, 1)
+	const c44 = 0.5 * c43
+	const c45 = c44 * p["lineWidth"]
+	const c46 = c11 + c45
+	const c47 = p["tripoles/nigfete/base height"] * c11
+	const c48 = 0.45 * c47
+	const c49 = 0.25 * c47
+	const c50 = (-0.5) * c10
+	const c51 = p["tripoles/nigfete/base height"] * c50
+	const c52 = 0.25 * c51
+	const c53 = 0.45 * c51
+	const c54 = c11 + c50
+	const c55 = 0.5 * p["tripoles/nigfete/base width"]
+	const c56 = c55 * c8
+	const c57 = 0.3 * p["tripoles/nigfete/base width"]
+	const c58 = c57 * c8
+	const c59 = rt.transformAdjust(1, 0)
+	const c60 = 0.5 * c59
+	const c61 = c60 * p["lineWidth"]
+	const c62 = 0.6 * c10
+	const c63 = c62 + c50
+	const c64 = (-0.6) * c10
+	const c65 = c11 + c64
+	const c66 = p["tripoles/nigfete/gate height"] * c50
+	const c67 = c50 - c45
+	const c68 = c38 + c45
+	const c69 = p["tripoles/nigfete/conn height"] * c11
+	const c70 = c69 / 3
+	const c71 = p["tripoles/nigfete/conn height"] * c50
+	const c72 = c71 / 3
+	const c73 = c66 - c45
+	const c74 = p["transistors/gate thickness"] * p["lineWidth"]
+	const c75 = p["tripoles/thickness"] * c74
+	const c76 = p["transistors/thickness"] * c74
+	const c77 = p["transistors/fdsoi"] ? 1 : 0
+	const c78 = p["transistors/arrow pos/end"] ? 1 : c77
+	const c79 = +(c78 === 1)
+	const c80 = c54 - c54
+	const c81 = m.atan2(c80, c39)
+	const c82 = m.cos(c81)
+	const c83 = p["bipoles/length"] / p["current arrow scale"]
+	const c84 = (-0.7) * c83
+	const c85 = c82 * c82
+	const c86 = m.sin(c81)
+	const c87 = -c86
+	const c88 = c86 * c87
+	const c89 = c85 - c88
+	const c90 = rt.lineScale(c89)
+	const c91 = 0.5 * c90
+	const c92 = c91 * p["lineWidth"]
+	const c93 = c84 - c92
+	const c94 = c82 * c93
+	const c95 = 1.743 * c90
+	const c96 = c95 * p["lineWidth"]
+	const c97 = c83 + c96
+	const c98 = -c97
+	const c99 = c82 * c98
+	const c100 = c99 + c39
+	const c101 = c94 + c100
+	const c102 = c86 * c93
+	const c103 = c86 * c98
+	const c104 = c54 + c80
+	const c105 = c103 + c104
+	const c106 = c102 + c105
+	const c107 = 0.8 * c83
+	const c108 = 0.7593 * c90
+	const c109 = c108 * p["lineWidth"]
+	const c110 = c107 + c109
+	const c111 = c87 * c110
+	const c112 = c94 + c111
+	const c113 = c112 + c100
+	const c114 = c82 * c110
+	const c115 = c102 + c114
+	const c116 = c115 + c105
+	const c117 = c82 * c97
+	const c118 = c117 + c100
+	const c119 = c86 * c97
+	const c120 = c119 + c105
+	const c121 = -c110
+	const c122 = c87 * c121
+	const c123 = c94 + c122
+	const c124 = c123 + c100
+	const c125 = c82 * c121
+	const c126 = c102 + c125
+	const c127 = c126 + c105
+	const c128 = 0.6 * c39
+	const c129 = c94 + c128
+	const c130 = 0.6 * c80
+	const c131 = c54 + c130
+	const c132 = c102 + c131
+	const c133 = c112 + c128
+	const c134 = c115 + c131
+	const c135 = c117 + c128
+	const c136 = c119 + c131
+	const c137 = c123 + c128
+	const c138 = c126 + c131
+	const c139 = c8 - c61
+	const c140 = -p["tripoles/nigfete/conn height"]
+	const c141 = c140 * c50
+	const c142 = c141 / 3
+	const c143 = p["transistors/fdsoi"] ? 0.5 : 1
+	const c144 = c143 * p["tripoles/nigfete/base width"]
+	const c145 = c144 * c8
+	const c146 = m.atan2(c80, c145)
+	const c147 = m.cos(c146)
+	const c148 = -c147
+	const c149 = c148 * c148
+	const c150 = m.sin(c146)
+	const c151 = -c150
+	const c152 = c151 * c150
+	const c153 = c149 - c152
+	const c154 = rt.lineScale(c153)
+	const c155 = 0.5 * c154
+	const c156 = c155 * p["lineWidth"]
+	const c157 = c84 - c156
+	const c158 = c148 * c157
+	const c159 = 1.743 * c154
+	const c160 = c159 * p["lineWidth"]
+	const c161 = c83 + c160
+	const c162 = c154 * p["lineWidth"]
+	const c163 = (-0.5) * c162
+	const c164 = c161 + c163
+	const c165 = -c164
+	const c166 = c148 * c165
+	const c167 = c77 * c145
+	const c168 = c166 + c167
+	const c169 = c158 + c168
+	const c170 = c151 * c157
+	const c171 = c151 * c165
+	const c172 = c77 * c80
+	const c173 = c54 + c172
+	const c174 = c171 + c173
+	const c175 = c170 + c174
+	const c176 = 0.7593 * c154
+	const c177 = c176 * p["lineWidth"]
+	const c178 = c107 + c177
+	const c179 = c150 * c178
+	const c180 = c158 + c179
+	const c181 = c180 + c168
+	const c182 = c148 * c178
+	const c183 = c170 + c182
+	const c184 = c183 + c174
+	const c185 = c148 * c161
+	const c186 = c185 + c168
+	const c187 = c151 * c161
+	const c188 = c187 + c174
+	const c189 = -c178
+	const c190 = c150 * c189
+	const c191 = c158 + c190
+	const c192 = c191 + c168
+	const c193 = c148 * c189
+	const c194 = c170 + c193
+	const c195 = c194 + c174
+	const c196 = -c82
+	const c197 = c196 * c196
+	const c198 = c87 * c86
+	const c199 = c197 - c198
+	const c200 = rt.lineScale(c199)
+	const c201 = 0.5 * c200
+	const c202 = c201 * p["lineWidth"]
+	const c203 = c84 - c202
+	const c204 = c196 * c203
+	const c205 = c204 + c128
+	const c206 = c87 * c203
+	const c207 = c206 + c131
+	const c208 = 0.7593 * c200
+	const c209 = c208 * p["lineWidth"]
+	const c210 = c107 + c209
+	const c211 = c86 * c210
+	const c212 = c204 + c211
+	const c213 = c212 + c128
+	const c214 = c196 * c210
+	const c215 = c206 + c214
+	const c216 = c215 + c131
+	const c217 = 1.743 * c200
+	const c218 = c217 * p["lineWidth"]
+	const c219 = c83 + c218
+	const c220 = c196 * c219
+	const c221 = c220 + c128
+	const c222 = c87 * c219
+	const c223 = c222 + c131
+	const c224 = -c210
+	const c225 = c86 * c224
+	const c226 = c204 + c225
+	const c227 = c226 + c128
+	const c228 = c196 * c224
+	const c229 = c206 + c228
+	const c230 = c229 + c131
+	const c231 = p["tripoles/nigfete/gate width"] - p["tripoles/nigfete/base width"]
+	const c232 = Math.abs(c231)
+	const c233 = 1.2 * c232
+	const c234 = c233 * c8
+	const c235 = (-0.2) * c234
+	const c236 = p["tripoles/nigfete/gate width"] + p["tripoles/nigfete/base width"]
+	const c237 = 0.5 * c236
+	const c238 = c237 * c8
+	const c239 = c238 + c234
+	const c240 = 1.1 * p["tripoles/nigfete/base height"]
+	const c241 = 0.5 * p["tripoles/nigfete/base height"]
+	const c242 = c238 - c234
+	const c243 = p["nodes width"] * p["bipoles/length"]
+	const c244 = p["transistor solderdot scale"] * c243
+	const c245 = 0.55228475 * c243
+	const c246 = p["transistor solderdot scale"] * c245
+	const c247 = c246 + c66
+	const c248 = c244 + c66
+	const c249 = (-0.55228475) * c243
+	const c250 = p["transistor solderdot scale"] * c249
+	const c251 = -c243
+	const c252 = p["transistor solderdot scale"] * c251
+	const c253 = c250 + c66
+	const c254 = c252 + c66
+	const c255 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
+	const c256 = +(p["transistor bodydiode/color"] === "default")
+	const c257 = +(p["transistor bodydiode/color"] === "none")
+	const c258 = +(p["diodes/thickness"] === "none")
+	const c259 = p["bipoles/thickness"] * c255
+	const c260 = p["diodes/thickness"] * c255
+	const c261 = p["tripoles/nigfete/bodydiode distance"] * c8
+	const c262 = -c261
+	const c263 = p["tripoles/nigfete/bodydiode scale"] * p["transistors/scale"]
+	const c264 = c263 / p["diodes/scale"]
+	const c265 = p["diodes/scale"] * p["bipoles/length"]
+	const c266 = p["bipoles/diode/width"] * c265
+	const c267 = 0.5 * c266
+	const c268 = (-0.5) * c266
+	const c269 = c267 - c268
+	const c270 = c264 * c269
+	const c271 = c264 * c268
+	const c272 = c271 + c54
+	const c273 = c270 + c272
+	const c274 = -c264
+	const c275 = p["bipoles/diode/height"] * c265
+	const c276 = 0.5 * c275
+	const c277 = c274 * c276
+	const c278 = c277 - c261
+	const c279 = (-0.5) * c275
+	const c280 = c274 * c279
+	const c281 = c280 - c261
+	const c282 = c264 * c267
+	const c283 = c282 + c54
+	const c284 = +(p["transistor bodydiode/dot scale"] > 0)
+	const c285 = p["transistor bodydiode/dot scale"] * c243
+	const c286 = p["transistor bodydiode/dot scale"] * c245
+	const c287 = c286 + c12
+	const c288 = c285 + c12
+	const c289 = p["transistor bodydiode/dot scale"] * c249
+	const c290 = p["transistor bodydiode/dot scale"] * c251
+	const c291 = c289 + c12
+	const c292 = c290 + c12
+	const c293 = p["tripoles/nigfete/bodydiode conn"] * c50
+	const c294 = c286 + c293
+	const c295 = c285 + c293
+	const c296 = c289 + c293
+	const c297 = c290 + c293
 	const j_20 = p["bodydiode"] ? (p["tripoles/nigfete/bodydiode distance"] * p["tripoles/nigfete/width"] + p["tripoles/nigfete/bodydiode scale"] * p["bipoles/diode/height"] / 2) * c0 : 0
 	rt.save()
 	rt.setCornersArced(0, 0)
@@ -7574,18 +7679,17 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 		rt.setColor(p["color"])
 	}
 	if (p["tripoles/nigfete/curr direction"] > 0) {
-		const adjust_41 = rt.transformAdjust()
 		if (p["tr circle"]) {
 			rt.save()
-			let j_42 = 0
+			let j_40 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_42 = c2
+				j_40 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_42 = c3
+				j_40 = c3
 			}
-			rt.setLineWidth(p["transistor circle/relative thickness"] * j_42)
+			rt.setLineWidth(p["transistor circle/relative thickness"] * j_40)
 			if (c4 === 0) {
 				rt.setColor(p["transistor circle/color"])
 			}
@@ -7619,8 +7723,8 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
-				const cp_43 = rt.currentPoint()
-				rt.curveto(cp_43.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_41 = rt.currentPoint()
+				rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_41.y, cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -7636,8 +7740,8 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), 0)
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x, cp_44.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_42 = rt.currentPoint()
+				rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -7653,8 +7757,8 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], -((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]))
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_45.y, cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -7670,8 +7774,8 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_46 = rt.currentPoint()
-				rt.curveto(cp_46.x, cp_46.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -7696,17 +7800,17 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 			rt.usePath("fill,stroke")
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(0, c46)
 		rt.lineto(0, c38)
 		rt.lineto(c39, c38)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c39, c43)
-		rt.lineto(c39, c44)
-		rt.moveto(c39, c45)
+		rt.moveto(c39, c47)
 		rt.lineto(c39, c48)
 		rt.moveto(c39, c49)
-		rt.lineto(c39, c47)
+		rt.lineto(c39, c52)
+		rt.moveto(c39, c53)
+		rt.lineto(c39, c51)
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
 		} else {
@@ -7718,48 +7822,48 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 		rt.usePath("stroke")
 		rt.restore()
 		if (p["transistors/fdsoi"]) {
-			rt.moveto(c39, c50)
-			rt.lineto(c52, c50)
-			rt.moveto(c54, c50)
+			rt.moveto(c39, c54)
+			rt.lineto(c56, c54)
+			rt.moveto(c58, c54)
 		} else {
-			rt.moveto(c39, c50)
+			rt.moveto(c39, c54)
 		}
-		rt.lineto(0.5 * adjust_41 * p["lineWidth"], c50)
+		rt.lineto(c61, c54)
 		rt.usePath("stroke")
 		if (p["transistors/fdsoi"]) {
 			rt.save()
-			rt.moveto(c54, c56)
-			rt.lineto(c54, c58)
-			let j_48 = 0
+			rt.moveto(c58, c63)
+			rt.lineto(c58, c65)
+			let j_46 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_48 = c2
+				j_46 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_48 = c3
+				j_46 = c3
 			}
-			rt.setLineWidth(p["transistors/gate thickness"] * j_48)
+			rt.setLineWidth(p["transistors/gate thickness"] * j_46)
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
 			}
 			rt.usePath("stroke")
 			rt.restore()
 		}
-		rt.moveto(c39, c59)
-		rt.lineto(0, c59)
-		rt.lineto(0, c46 - 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(c39, c66)
+		rt.lineto(0, c66)
+		rt.lineto(0, c67)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c37, c38 + 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(c37, c68)
 		if (p["doublegate"]) {
-			rt.lineto(c37, c61)
-			rt.moveto(c37, c63)
-			rt.lineto(c37, c59 - 0.5 * adjust_41 * p["lineWidth"])
-			rt.setLineWidth(c64)
+			rt.lineto(c37, c70)
+			rt.moveto(c37, c72)
+			rt.lineto(c37, c73)
+			rt.setLineWidth(c74)
 			if (c1 !== 0) {
-				rt.setLineWidth(c65)
+				rt.setLineWidth(c75)
 			} else {
-				rt.setLineWidth(c66)
+				rt.setLineWidth(c76)
 			}
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
@@ -7767,20 +7871,20 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c69 !== 0) {
+			if (c79 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c83, c89)
-				rt.lineto(c96, c99)
-				rt.lineto(c101, c103)
-				rt.lineto(c107, c110)
+				rt.moveto(c101, c106)
+				rt.lineto(c113, c116)
+				rt.lineto(c118, c120)
+				rt.lineto(c124, c127)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c112, c115)
-				rt.lineto(c116, c117)
-				rt.lineto(c118, c119)
-				rt.lineto(c120, c121)
+				rt.moveto(c129, c132)
+				rt.lineto(c133, c134)
+				rt.lineto(c135, c136)
+				rt.lineto(c137, c138)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -7789,20 +7893,20 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			if (p["pgf@circuit@bpt@drawgate"]) {
 				rt.save()
-				rt.moveto(c37, c62)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c62)
-				rt.moveto(c37, c124)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c124)
+				rt.moveto(c37, c71)
+				rt.lineto(c139, c71)
+				rt.moveto(c37, c142)
+				rt.lineto(c139, c142)
 				rt.usePath("stroke")
 				rt.restore()
 			}
 		} else {
-			rt.lineto(c37, c59 - 0.5 * adjust_41 * p["lineWidth"])
-			rt.setLineWidth(c64)
+			rt.lineto(c37, c73)
+			rt.setLineWidth(c74)
 			if (c1 !== 0) {
-				rt.setLineWidth(c65)
+				rt.setLineWidth(c75)
 			} else {
-				rt.setLineWidth(c66)
+				rt.setLineWidth(c76)
 			}
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
@@ -7810,20 +7914,20 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c69 !== 0) {
+			if (c79 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c83, c89)
-				rt.lineto(c96, c99)
-				rt.lineto(c101, c103)
-				rt.lineto(c107, c110)
+				rt.moveto(c101, c106)
+				rt.lineto(c113, c116)
+				rt.lineto(c118, c120)
+				rt.lineto(c124, c127)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c112, c115)
-				rt.lineto(c116, c117)
-				rt.lineto(c118, c119)
-				rt.lineto(c120, c121)
+				rt.moveto(c129, c132)
+				rt.lineto(c133, c134)
+				rt.lineto(c135, c136)
+				rt.lineto(c137, c138)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -7832,25 +7936,24 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			if (p["pgf@circuit@bpt@drawgate"]) {
 				rt.save()
-				rt.moveto(c37, c62)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c62)
+				rt.moveto(c37, c71)
+				rt.lineto(c139, c71)
 				rt.usePath("stroke")
 				rt.restore()
 			}
 		}
 	} else {
-		const adjust_41 = rt.transformAdjust()
 		if (p["tr circle"]) {
 			rt.save()
-			let j_42 = 0
+			let j_40 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_42 = c2
+				j_40 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_42 = c3
+				j_40 = c3
 			}
-			rt.setLineWidth(p["transistor circle/relative thickness"] * j_42)
+			rt.setLineWidth(p["transistor circle/relative thickness"] * j_40)
 			if (c4 === 0) {
 				rt.setColor(p["transistor circle/color"])
 			}
@@ -7884,8 +7987,8 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
-				const cp_43 = rt.currentPoint()
-				rt.curveto(cp_43.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_41 = rt.currentPoint()
+				rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_41.y, cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -7901,8 +8004,8 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), 0)
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x, cp_44.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_42 = rt.currentPoint()
+				rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -7918,8 +8021,8 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], -((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]))
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_45.y, cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -7935,8 +8038,8 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_46 = rt.currentPoint()
-				rt.curveto(cp_46.x, cp_46.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -7961,17 +8064,17 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 			rt.usePath("fill,stroke")
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(0, c46)
 		rt.lineto(0, c38)
 		rt.lineto(c39, c38)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c39, c43)
-		rt.lineto(c39, c44)
-		rt.moveto(c39, c45)
+		rt.moveto(c39, c47)
 		rt.lineto(c39, c48)
 		rt.moveto(c39, c49)
-		rt.lineto(c39, c47)
+		rt.lineto(c39, c52)
+		rt.moveto(c39, c53)
+		rt.lineto(c39, c51)
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
 		} else {
@@ -7983,48 +8086,48 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 		rt.usePath("stroke")
 		rt.restore()
 		if (p["transistors/fdsoi"]) {
-			rt.moveto(c39, c50)
-			rt.lineto(c52, c50)
-			rt.moveto(c54, c50)
+			rt.moveto(c39, c54)
+			rt.lineto(c56, c54)
+			rt.moveto(c58, c54)
 		} else {
-			rt.moveto(c39, c50)
+			rt.moveto(c39, c54)
 		}
-		rt.lineto(0.5 * adjust_41 * p["lineWidth"], c50)
+		rt.lineto(c61, c54)
 		rt.usePath("stroke")
 		if (p["transistors/fdsoi"]) {
 			rt.save()
-			rt.moveto(c54, c56)
-			rt.lineto(c54, c58)
-			let j_48 = 0
+			rt.moveto(c58, c63)
+			rt.lineto(c58, c65)
+			let j_46 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_48 = c2
+				j_46 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_48 = c3
+				j_46 = c3
 			}
-			rt.setLineWidth(p["transistors/gate thickness"] * j_48)
+			rt.setLineWidth(p["transistors/gate thickness"] * j_46)
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
 			}
 			rt.usePath("stroke")
 			rt.restore()
 		}
-		rt.moveto(c39, c59)
-		rt.lineto(0, c59)
-		rt.lineto(0, c46 - 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(c39, c66)
+		rt.lineto(0, c66)
+		rt.lineto(0, c67)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c37, c38 + 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(c37, c68)
 		if (p["doublegate"]) {
-			rt.lineto(c37, c61)
-			rt.moveto(c37, c63)
-			rt.lineto(c37, c59 - 0.5 * adjust_41 * p["lineWidth"])
-			rt.setLineWidth(c64)
+			rt.lineto(c37, c70)
+			rt.moveto(c37, c72)
+			rt.lineto(c37, c73)
+			rt.setLineWidth(c74)
 			if (c1 !== 0) {
-				rt.setLineWidth(c65)
+				rt.setLineWidth(c75)
 			} else {
-				rt.setLineWidth(c66)
+				rt.setLineWidth(c76)
 			}
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
@@ -8032,20 +8135,20 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c69 !== 0) {
+			if (c79 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c138, c146)
-				rt.lineto(c149, c152)
-				rt.lineto(c154, c156)
-				rt.lineto(c159, c162)
+				rt.moveto(c169, c175)
+				rt.lineto(c181, c184)
+				rt.lineto(c186, c188)
+				rt.lineto(c192, c195)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c165, c167)
-				rt.lineto(c170, c173)
-				rt.lineto(c175, c177)
-				rt.lineto(c180, c183)
+				rt.moveto(c205, c207)
+				rt.lineto(c213, c216)
+				rt.lineto(c221, c223)
+				rt.lineto(c227, c230)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -8054,20 +8157,20 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			if (p["pgf@circuit@bpt@drawgate"]) {
 				rt.save()
-				rt.moveto(c37, c123)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c123)
-				rt.moveto(c37, c63)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c63)
+				rt.moveto(c37, c141)
+				rt.lineto(c139, c141)
+				rt.moveto(c37, c72)
+				rt.lineto(c139, c72)
 				rt.usePath("stroke")
 				rt.restore()
 			}
 		} else {
-			rt.lineto(c37, c59 - 0.5 * adjust_41 * p["lineWidth"])
-			rt.setLineWidth(c64)
+			rt.lineto(c37, c73)
+			rt.setLineWidth(c74)
 			if (c1 !== 0) {
-				rt.setLineWidth(c65)
+				rt.setLineWidth(c75)
 			} else {
-				rt.setLineWidth(c66)
+				rt.setLineWidth(c76)
 			}
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
@@ -8075,20 +8178,20 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c69 !== 0) {
+			if (c79 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c138, c146)
-				rt.lineto(c149, c152)
-				rt.lineto(c154, c156)
-				rt.lineto(c159, c162)
+				rt.moveto(c169, c175)
+				rt.lineto(c181, c184)
+				rt.lineto(c186, c188)
+				rt.lineto(c192, c195)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c165, c167)
-				rt.lineto(c170, c173)
-				rt.lineto(c175, c177)
-				rt.lineto(c180, c183)
+				rt.moveto(c205, c207)
+				rt.lineto(c213, c216)
+				rt.lineto(c221, c223)
+				rt.lineto(c227, c230)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -8097,8 +8200,8 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			if (p["pgf@circuit@bpt@drawgate"]) {
 				rt.save()
-				rt.moveto(c37, c123)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c123)
+				rt.moveto(c37, c141)
+				rt.lineto(c139, c141)
 				rt.usePath("stroke")
 				rt.restore()
 			}
@@ -8106,37 +8209,37 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 	}
 	if (p["ferroel gate"]) {
 		rt.save()
-		let j_50 = 0
+		let j_48 = 0
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
-			j_50 = c2
+			j_48 = c2
 		} else {
 			rt.setLineWidth(c3)
-			j_50 = c3
+			j_48 = c3
 		}
-		rt.setLineWidth(p["transistors/modifier thickness"] * j_50)
-		rt.setCornersArced(c188, c188)
-		rt.moveto(c192, c193 * c11)
-		rt.lineto(c192, c194 * c11)
-		rt.lineto(c195, c194 * c46)
-		rt.lineto(c195, c193 * c46)
+		rt.setLineWidth(p["transistors/modifier thickness"] * j_48)
+		rt.setCornersArced(c235, c235)
+		rt.moveto(c239, c240 * c11)
+		rt.lineto(c239, c241 * c11)
+		rt.lineto(c242, c241 * c50)
+		rt.lineto(c242, c240 * c50)
 		rt.usePath("stroke")
 		rt.restore()
 	}
 	rt.moveto(0, 0)
-	rt.lineto(0, c46)
+	rt.lineto(0, c50)
 	rt.usePath("stroke")
 	if (p["solderdot"]) {
 		rt.save()
 		rt.save()
 		rt.setCornersArced(0, 0)
-		rt.moveto(c197, c59)
-		rt.curveto(c197, c200, c199, c201, 0, c201)
-		rt.curveto(c203, c201, c205, c200, c205, c59)
-		rt.curveto(c205, c206, c203, c207, 0, c207)
-		rt.curveto(c199, c207, c197, c206, c197, c59)
+		rt.moveto(c244, c66)
+		rt.curveto(c244, c247, c246, c248, 0, c248)
+		rt.curveto(c250, c248, c252, c247, c252, c66)
+		rt.curveto(c252, c253, c250, c254, 0, c254)
+		rt.curveto(c246, c254, c244, c253, c244, c66)
 		rt.closepath()
-		rt.moveto(0, c59)
+		rt.moveto(0, c66)
 		if (p["color:pgf@circ@setcolor"]) {
 			rt.setColor(p["color"])
 		}
@@ -8147,8 +8250,8 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 		rt.restore()
 	}
 	if (p["bodydiode"]) {
-		rt.setLineWidth(c208)
-		if (c209 === 0) {
+		rt.setLineWidth(c255)
+		if (c256 === 0) {
 			rt.setColor(p["transistor bodydiode/color"])
 		}
 		if (!(p["transistor bodydiode/dash"] === "default")) {
@@ -8160,8 +8263,8 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 		}
 		rt.save()
 		if (p["diode/full"]) {
-			if (c209 === 0) {
-				if (c210 === 0) {
+			if (c256 === 0) {
+				if (c257 === 0) {
 					rt.setColor(p["transistor bodydiode/color"])
 				}
 			}
@@ -8170,16 +8273,16 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
-			if (c211 !== 0) {
-				rt.setLineWidth(c212)
+			if (c258 !== 0) {
+				rt.setLineWidth(c259)
 			} else {
-				rt.setLineWidth(c213)
+				rt.setLineWidth(c260)
 			}
 			rt.save()
-			rt.moveto(c215, c226)
-			rt.lineto(c231, c225)
-			rt.lineto(c234, c225)
-			rt.lineto(c215, c226)
+			rt.moveto(c262, c273)
+			rt.lineto(c278, c272)
+			rt.lineto(c281, c272)
+			rt.lineto(c262, c273)
 			rt.setFillColor(".")
 			rt.usePath("fill,stroke")
 		} else {
@@ -8188,15 +8291,15 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
-			if (c211 !== 0) {
-				rt.setLineWidth(c212)
+			if (c258 !== 0) {
+				rt.setLineWidth(c259)
 			} else {
-				rt.setLineWidth(c213)
+				rt.setLineWidth(c260)
 			}
 			rt.save()
-			rt.moveto(c215, c226)
-			rt.lineto(c231, c225)
-			rt.lineto(c234, c225)
+			rt.moveto(c262, c273)
+			rt.lineto(c278, c272)
+			rt.lineto(c281, c272)
 			rt.closepath()
 			if (p["diodes/fill"] === "none") {
 				rt.usePath("stroke")
@@ -8205,44 +8308,44 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 				rt.usePath("fill,stroke")
 			}
 			rt.save()
-			rt.setLineWidth(c208)
+			rt.setLineWidth(c255)
 			if (p["bipole/is strokedsymbol"]) {
-				rt.moveto(c215, c226)
-				rt.lineto(c215, c225)
+				rt.moveto(c262, c273)
+				rt.lineto(c262, c272)
 				rt.usePath("stroke")
 			}
 			rt.restore()
 		}
 		rt.restore()
-		rt.moveto(c234, c236)
-		rt.lineto(c231, c236)
+		rt.moveto(c281, c283)
+		rt.lineto(c278, c283)
 		rt.usePath("stroke")
-		rt.setLineWidth(c208)
+		rt.setLineWidth(c255)
 		rt.restore()
 		rt.restore()
 		if (p["diode/stroke"]) {
-			rt.moveto(c215, c225)
-			rt.lineto(c215, c236)
+			rt.moveto(c262, c272)
+			rt.lineto(c262, c283)
 			rt.usePath("stroke")
 		}
 		rt.moveto(0, c12)
-		rt.lineto(c215, c12)
-		rt.lineto(c215, c236)
+		rt.lineto(c262, c12)
+		rt.lineto(c262, c283)
 		rt.usePath("stroke")
-		if (c237 !== 0) {
+		if (c284 !== 0) {
 			rt.save()
-			if (c209 === 0) {
-				if (c210 === 0) {
+			if (c256 === 0) {
+				if (c257 === 0) {
 					rt.setColor(p["transistor bodydiode/color"])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c238, c12)
-			rt.curveto(c238, c240, c239, c241, 0, c241)
-			rt.curveto(c242, c241, c243, c240, c243, c12)
-			rt.curveto(c243, c244, c242, c245, 0, c245)
-			rt.curveto(c239, c245, c238, c244, c238, c12)
+			rt.moveto(c285, c12)
+			rt.curveto(c285, c287, c286, c288, 0, c288)
+			rt.curveto(c289, c288, c290, c287, c290, c12)
+			rt.curveto(c290, c291, c289, c292, 0, c292)
+			rt.curveto(c286, c292, c285, c291, c285, c12)
 			rt.closepath()
 			rt.moveto(0, c12)
 			if (p["color:pgf@circ@setcolor"]) {
@@ -8254,26 +8357,26 @@ export function nigfete_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.restore()
 		}
-		rt.moveto(0, c246)
-		rt.lineto(c215, c246)
-		rt.lineto(c215, c225)
+		rt.moveto(0, c293)
+		rt.lineto(c262, c293)
+		rt.lineto(c262, c272)
 		rt.usePath("stroke")
-		if (c237 !== 0) {
+		if (c284 !== 0) {
 			rt.save()
-			if (c209 === 0) {
-				if (c210 === 0) {
+			if (c256 === 0) {
+				if (c257 === 0) {
 					rt.setColor(p["transistor bodydiode/color"])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c238, c246)
-			rt.curveto(c238, c247, c239, c248, 0, c248)
-			rt.curveto(c242, c248, c243, c247, c243, c246)
-			rt.curveto(c243, c249, c242, c250, 0, c250)
-			rt.curveto(c239, c250, c238, c249, c238, c246)
+			rt.moveto(c285, c293)
+			rt.curveto(c285, c294, c286, c295, 0, c295)
+			rt.curveto(c289, c295, c290, c294, c290, c293)
+			rt.curveto(c290, c296, c289, c297, 0, c297)
+			rt.curveto(c286, c297, c285, c296, c285, c293)
 			rt.closepath()
-			rt.moveto(0, c246)
+			rt.moveto(0, c293)
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
@@ -8331,214 +8434,261 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 	const c40 = c39 - c37
 	const c41 = -c38
 	const c42 = c41 - c38
-	const c43 = p["tripoles/nigfetebulk/base height"] * c11
-	const c44 = 0.45 * c43
-	const c45 = 0.25 * c43
-	const c46 = (-0.5) * c10
-	const c47 = p["tripoles/nigfetebulk/base height"] * c46
-	const c48 = 0.25 * c47
-	const c49 = 0.45 * c47
-	const c50 = c11 + c46
-	const c51 = 0.5 * p["tripoles/nigfetebulk/base width"]
-	const c52 = c51 * c8
-	const c53 = 0.3 * p["tripoles/nigfetebulk/base width"]
-	const c54 = c53 * c8
-	const c55 = 0.6 * c10
-	const c56 = c55 + c46
-	const c57 = (-0.6) * c10
-	const c58 = c11 + c57
-	const c59 = p["tripoles/nigfetebulk/gate height"] * c46
-	const c60 = p["tripoles/nigfetebulk/conn height"] * c11
-	const c61 = c60 / 3
-	const c62 = p["tripoles/nigfetebulk/conn height"] * c46
-	const c63 = c62 / 3
-	const c64 = p["transistors/gate thickness"] * p["lineWidth"]
-	const c65 = p["tripoles/thickness"] * c64
-	const c66 = p["transistors/thickness"] * c64
-	const c67 = p["transistors/fdsoi"] ? 1 : 0
-	const c68 = p["transistors/arrow pos/end"] ? 1 : c67
-	const c69 = +(c68 === 1)
-	const c70 = c50 - c50
-	const c71 = m.atan2(c70, c39)
-	const c72 = m.cos(c71)
-	const c73 = p["bipoles/length"] / p["current arrow scale"]
-	const c74 = (-0.7) * c73
-	const c75 = 0.5 * p["lineWidth"]
-	const c76 = c74 - c75
-	const c77 = c72 * c76
-	const c78 = 1.743 * p["lineWidth"]
-	const c79 = c73 + c78
-	const c80 = -c79
-	const c81 = c72 * c80
-	const c82 = c81 + c39
-	const c83 = c77 + c82
-	const c84 = m.sin(c71)
-	const c85 = c84 * c76
-	const c86 = c84 * c80
-	const c87 = c50 + c70
-	const c88 = c86 + c87
-	const c89 = c85 + c88
-	const c90 = -c84
-	const c91 = 0.8 * c73
-	const c92 = 0.7593 * p["lineWidth"]
-	const c93 = c91 + c92
-	const c94 = c90 * c93
-	const c95 = c77 + c94
-	const c96 = c95 + c82
-	const c97 = c72 * c93
-	const c98 = c85 + c97
-	const c99 = c98 + c88
-	const c100 = c72 * c79
-	const c101 = c100 + c82
-	const c102 = c84 * c79
-	const c103 = c102 + c88
-	const c104 = -c93
-	const c105 = c90 * c104
-	const c106 = c77 + c105
-	const c107 = c106 + c82
-	const c108 = c72 * c104
-	const c109 = c85 + c108
-	const c110 = c109 + c88
-	const c111 = 0.6 * c39
-	const c112 = c77 + c111
-	const c113 = 0.6 * c70
-	const c114 = c50 + c113
-	const c115 = c85 + c114
-	const c116 = c95 + c111
-	const c117 = c98 + c114
-	const c118 = c100 + c111
-	const c119 = c102 + c114
-	const c120 = c106 + c111
-	const c121 = c109 + c114
-	const c122 = -p["tripoles/nigfetebulk/conn height"]
-	const c123 = c122 * c46
-	const c124 = c123 / 3
-	const c125 = p["transistors/fdsoi"] ? 0.5 : 1
-	const c126 = c125 * p["tripoles/nigfetebulk/base width"]
-	const c127 = c126 * c8
-	const c128 = m.atan2(c70, c127)
-	const c129 = m.cos(c128)
-	const c130 = -c129
-	const c131 = c130 * c76
-	const c132 = (-0.5) * p["lineWidth"]
-	const c133 = c79 + c132
-	const c134 = -c133
-	const c135 = c130 * c134
-	const c136 = c67 * c127
-	const c137 = c135 + c136
-	const c138 = c131 + c137
-	const c139 = m.sin(c128)
-	const c140 = -c139
-	const c141 = c140 * c76
-	const c142 = c140 * c134
-	const c143 = c67 * c70
-	const c144 = c50 + c143
-	const c145 = c142 + c144
-	const c146 = c141 + c145
-	const c147 = c139 * c93
-	const c148 = c131 + c147
-	const c149 = c148 + c137
-	const c150 = c130 * c93
-	const c151 = c141 + c150
-	const c152 = c151 + c145
-	const c153 = c130 * c79
-	const c154 = c153 + c137
-	const c155 = c140 * c79
-	const c156 = c155 + c145
-	const c157 = c139 * c104
-	const c158 = c131 + c157
-	const c159 = c158 + c137
-	const c160 = c130 * c104
-	const c161 = c141 + c160
-	const c162 = c161 + c145
-	const c163 = -c72
-	const c164 = c163 * c76
-	const c165 = c164 + c111
-	const c166 = c90 * c76
-	const c167 = c166 + c114
-	const c168 = c84 * c93
-	const c169 = c164 + c168
-	const c170 = c169 + c111
-	const c171 = c163 * c93
-	const c172 = c166 + c171
-	const c173 = c172 + c114
-	const c174 = c163 * c79
-	const c175 = c174 + c111
-	const c176 = c90 * c79
-	const c177 = c176 + c114
-	const c178 = c84 * c104
-	const c179 = c164 + c178
-	const c180 = c179 + c111
-	const c181 = c163 * c104
-	const c182 = c166 + c181
-	const c183 = c182 + c114
-	const c184 = p["tripoles/nigfetebulk/gate width"] - p["tripoles/nigfetebulk/base width"]
-	const c185 = Math.abs(c184)
-	const c186 = 1.2 * c185
-	const c187 = c186 * c8
-	const c188 = (-0.2) * c187
-	const c189 = p["tripoles/nigfetebulk/gate width"] + p["tripoles/nigfetebulk/base width"]
-	const c190 = 0.5 * c189
-	const c191 = c190 * c8
-	const c192 = c191 + c187
-	const c193 = 1.1 * p["tripoles/nigfetebulk/base height"]
-	const c194 = 0.5 * p["tripoles/nigfetebulk/base height"]
-	const c195 = c191 - c187
-	const c196 = p["nodes width"] * p["bipoles/length"]
-	const c197 = p["transistor solderdot scale"] * c196
-	const c198 = 0.55228475 * c196
-	const c199 = p["transistor solderdot scale"] * c198
-	const c200 = c199 + c59
-	const c201 = c197 + c59
-	const c202 = (-0.55228475) * c196
-	const c203 = p["transistor solderdot scale"] * c202
-	const c204 = -c196
-	const c205 = p["transistor solderdot scale"] * c204
-	const c206 = c203 + c59
-	const c207 = c205 + c59
-	const c208 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
-	const c209 = +(p["transistor bodydiode/color"] === "default")
-	const c210 = +(p["transistor bodydiode/color"] === "none")
-	const c211 = +(p["diodes/thickness"] === "none")
-	const c212 = p["bipoles/thickness"] * c208
-	const c213 = p["diodes/thickness"] * c208
-	const c214 = p["tripoles/nigfetebulk/bodydiode distance"] * c8
-	const c215 = -c214
-	const c216 = p["tripoles/nigfetebulk/bodydiode scale"] * p["transistors/scale"]
-	const c217 = c216 / p["diodes/scale"]
-	const c218 = p["diodes/scale"] * p["bipoles/length"]
-	const c219 = p["bipoles/diode/width"] * c218
-	const c220 = 0.5 * c219
-	const c221 = (-0.5) * c219
-	const c222 = c220 - c221
-	const c223 = c217 * c222
-	const c224 = c217 * c221
-	const c225 = c224 + c50
-	const c226 = c223 + c225
-	const c227 = -c217
-	const c228 = p["bipoles/diode/height"] * c218
-	const c229 = 0.5 * c228
-	const c230 = c227 * c229
-	const c231 = c230 - c214
-	const c232 = (-0.5) * c228
-	const c233 = c227 * c232
-	const c234 = c233 - c214
-	const c235 = c217 * c220
-	const c236 = c235 + c50
-	const c237 = +(p["transistor bodydiode/dot scale"] > 0)
-	const c238 = p["transistor bodydiode/dot scale"] * c196
-	const c239 = p["transistor bodydiode/dot scale"] * c198
-	const c240 = c239 + c12
-	const c241 = c238 + c12
-	const c242 = p["transistor bodydiode/dot scale"] * c202
-	const c243 = p["transistor bodydiode/dot scale"] * c204
-	const c244 = c242 + c12
-	const c245 = c243 + c12
-	const c246 = p["tripoles/nigfetebulk/bodydiode conn"] * c46
-	const c247 = c239 + c246
-	const c248 = c238 + c246
-	const c249 = c242 + c246
-	const c250 = c243 + c246
+	const c43 = rt.transformAdjust(0, 1)
+	const c44 = 0.5 * c43
+	const c45 = c44 * p["lineWidth"]
+	const c46 = c11 + c45
+	const c47 = p["tripoles/nigfetebulk/base height"] * c11
+	const c48 = 0.45 * c47
+	const c49 = 0.25 * c47
+	const c50 = (-0.5) * c10
+	const c51 = p["tripoles/nigfetebulk/base height"] * c50
+	const c52 = 0.25 * c51
+	const c53 = 0.45 * c51
+	const c54 = c11 + c50
+	const c55 = 0.5 * p["tripoles/nigfetebulk/base width"]
+	const c56 = c55 * c8
+	const c57 = 0.3 * p["tripoles/nigfetebulk/base width"]
+	const c58 = c57 * c8
+	const c59 = rt.transformAdjust(1, 0)
+	const c60 = 0.5 * c59
+	const c61 = c60 * p["lineWidth"]
+	const c62 = 0.6 * c10
+	const c63 = c62 + c50
+	const c64 = (-0.6) * c10
+	const c65 = c11 + c64
+	const c66 = p["tripoles/nigfetebulk/gate height"] * c50
+	const c67 = c50 - c45
+	const c68 = c38 + c45
+	const c69 = p["tripoles/nigfetebulk/conn height"] * c11
+	const c70 = c69 / 3
+	const c71 = p["tripoles/nigfetebulk/conn height"] * c50
+	const c72 = c71 / 3
+	const c73 = c66 - c45
+	const c74 = p["transistors/gate thickness"] * p["lineWidth"]
+	const c75 = p["tripoles/thickness"] * c74
+	const c76 = p["transistors/thickness"] * c74
+	const c77 = p["transistors/fdsoi"] ? 1 : 0
+	const c78 = p["transistors/arrow pos/end"] ? 1 : c77
+	const c79 = +(c78 === 1)
+	const c80 = c54 - c54
+	const c81 = m.atan2(c80, c39)
+	const c82 = m.cos(c81)
+	const c83 = p["bipoles/length"] / p["current arrow scale"]
+	const c84 = (-0.7) * c83
+	const c85 = c82 * c82
+	const c86 = m.sin(c81)
+	const c87 = -c86
+	const c88 = c86 * c87
+	const c89 = c85 - c88
+	const c90 = rt.lineScale(c89)
+	const c91 = 0.5 * c90
+	const c92 = c91 * p["lineWidth"]
+	const c93 = c84 - c92
+	const c94 = c82 * c93
+	const c95 = 1.743 * c90
+	const c96 = c95 * p["lineWidth"]
+	const c97 = c83 + c96
+	const c98 = -c97
+	const c99 = c82 * c98
+	const c100 = c99 + c39
+	const c101 = c94 + c100
+	const c102 = c86 * c93
+	const c103 = c86 * c98
+	const c104 = c54 + c80
+	const c105 = c103 + c104
+	const c106 = c102 + c105
+	const c107 = 0.8 * c83
+	const c108 = 0.7593 * c90
+	const c109 = c108 * p["lineWidth"]
+	const c110 = c107 + c109
+	const c111 = c87 * c110
+	const c112 = c94 + c111
+	const c113 = c112 + c100
+	const c114 = c82 * c110
+	const c115 = c102 + c114
+	const c116 = c115 + c105
+	const c117 = c82 * c97
+	const c118 = c117 + c100
+	const c119 = c86 * c97
+	const c120 = c119 + c105
+	const c121 = -c110
+	const c122 = c87 * c121
+	const c123 = c94 + c122
+	const c124 = c123 + c100
+	const c125 = c82 * c121
+	const c126 = c102 + c125
+	const c127 = c126 + c105
+	const c128 = 0.6 * c39
+	const c129 = c94 + c128
+	const c130 = 0.6 * c80
+	const c131 = c54 + c130
+	const c132 = c102 + c131
+	const c133 = c112 + c128
+	const c134 = c115 + c131
+	const c135 = c117 + c128
+	const c136 = c119 + c131
+	const c137 = c123 + c128
+	const c138 = c126 + c131
+	const c139 = c8 - c61
+	const c140 = -p["tripoles/nigfetebulk/conn height"]
+	const c141 = c140 * c50
+	const c142 = c141 / 3
+	const c143 = p["transistors/fdsoi"] ? 0.5 : 1
+	const c144 = c143 * p["tripoles/nigfetebulk/base width"]
+	const c145 = c144 * c8
+	const c146 = m.atan2(c80, c145)
+	const c147 = m.cos(c146)
+	const c148 = -c147
+	const c149 = c148 * c148
+	const c150 = m.sin(c146)
+	const c151 = -c150
+	const c152 = c151 * c150
+	const c153 = c149 - c152
+	const c154 = rt.lineScale(c153)
+	const c155 = 0.5 * c154
+	const c156 = c155 * p["lineWidth"]
+	const c157 = c84 - c156
+	const c158 = c148 * c157
+	const c159 = 1.743 * c154
+	const c160 = c159 * p["lineWidth"]
+	const c161 = c83 + c160
+	const c162 = c154 * p["lineWidth"]
+	const c163 = (-0.5) * c162
+	const c164 = c161 + c163
+	const c165 = -c164
+	const c166 = c148 * c165
+	const c167 = c77 * c145
+	const c168 = c166 + c167
+	const c169 = c158 + c168
+	const c170 = c151 * c157
+	const c171 = c151 * c165
+	const c172 = c77 * c80
+	const c173 = c54 + c172
+	const c174 = c171 + c173
+	const c175 = c170 + c174
+	const c176 = 0.7593 * c154
+	const c177 = c176 * p["lineWidth"]
+	const c178 = c107 + c177
+	const c179 = c150 * c178
+	const c180 = c158 + c179
+	const c181 = c180 + c168
+	const c182 = c148 * c178
+	const c183 = c170 + c182
+	const c184 = c183 + c174
+	const c185 = c148 * c161
+	const c186 = c185 + c168
+	const c187 = c151 * c161
+	const c188 = c187 + c174
+	const c189 = -c178
+	const c190 = c150 * c189
+	const c191 = c158 + c190
+	const c192 = c191 + c168
+	const c193 = c148 * c189
+	const c194 = c170 + c193
+	const c195 = c194 + c174
+	const c196 = -c82
+	const c197 = c196 * c196
+	const c198 = c87 * c86
+	const c199 = c197 - c198
+	const c200 = rt.lineScale(c199)
+	const c201 = 0.5 * c200
+	const c202 = c201 * p["lineWidth"]
+	const c203 = c84 - c202
+	const c204 = c196 * c203
+	const c205 = c204 + c128
+	const c206 = c87 * c203
+	const c207 = c206 + c131
+	const c208 = 0.7593 * c200
+	const c209 = c208 * p["lineWidth"]
+	const c210 = c107 + c209
+	const c211 = c86 * c210
+	const c212 = c204 + c211
+	const c213 = c212 + c128
+	const c214 = c196 * c210
+	const c215 = c206 + c214
+	const c216 = c215 + c131
+	const c217 = 1.743 * c200
+	const c218 = c217 * p["lineWidth"]
+	const c219 = c83 + c218
+	const c220 = c196 * c219
+	const c221 = c220 + c128
+	const c222 = c87 * c219
+	const c223 = c222 + c131
+	const c224 = -c210
+	const c225 = c86 * c224
+	const c226 = c204 + c225
+	const c227 = c226 + c128
+	const c228 = c196 * c224
+	const c229 = c206 + c228
+	const c230 = c229 + c131
+	const c231 = p["tripoles/nigfetebulk/gate width"] - p["tripoles/nigfetebulk/base width"]
+	const c232 = Math.abs(c231)
+	const c233 = 1.2 * c232
+	const c234 = c233 * c8
+	const c235 = (-0.2) * c234
+	const c236 = p["tripoles/nigfetebulk/gate width"] + p["tripoles/nigfetebulk/base width"]
+	const c237 = 0.5 * c236
+	const c238 = c237 * c8
+	const c239 = c238 + c234
+	const c240 = 1.1 * p["tripoles/nigfetebulk/base height"]
+	const c241 = 0.5 * p["tripoles/nigfetebulk/base height"]
+	const c242 = c238 - c234
+	const c243 = p["nodes width"] * p["bipoles/length"]
+	const c244 = p["transistor solderdot scale"] * c243
+	const c245 = 0.55228475 * c243
+	const c246 = p["transistor solderdot scale"] * c245
+	const c247 = c246 + c66
+	const c248 = c244 + c66
+	const c249 = (-0.55228475) * c243
+	const c250 = p["transistor solderdot scale"] * c249
+	const c251 = -c243
+	const c252 = p["transistor solderdot scale"] * c251
+	const c253 = c250 + c66
+	const c254 = c252 + c66
+	const c255 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
+	const c256 = +(p["transistor bodydiode/color"] === "default")
+	const c257 = +(p["transistor bodydiode/color"] === "none")
+	const c258 = +(p["diodes/thickness"] === "none")
+	const c259 = p["bipoles/thickness"] * c255
+	const c260 = p["diodes/thickness"] * c255
+	const c261 = p["tripoles/nigfetebulk/bodydiode distance"] * c8
+	const c262 = -c261
+	const c263 = p["tripoles/nigfetebulk/bodydiode scale"] * p["transistors/scale"]
+	const c264 = c263 / p["diodes/scale"]
+	const c265 = p["diodes/scale"] * p["bipoles/length"]
+	const c266 = p["bipoles/diode/width"] * c265
+	const c267 = 0.5 * c266
+	const c268 = (-0.5) * c266
+	const c269 = c267 - c268
+	const c270 = c264 * c269
+	const c271 = c264 * c268
+	const c272 = c271 + c54
+	const c273 = c270 + c272
+	const c274 = -c264
+	const c275 = p["bipoles/diode/height"] * c265
+	const c276 = 0.5 * c275
+	const c277 = c274 * c276
+	const c278 = c277 - c261
+	const c279 = (-0.5) * c275
+	const c280 = c274 * c279
+	const c281 = c280 - c261
+	const c282 = c264 * c267
+	const c283 = c282 + c54
+	const c284 = +(p["transistor bodydiode/dot scale"] > 0)
+	const c285 = p["transistor bodydiode/dot scale"] * c243
+	const c286 = p["transistor bodydiode/dot scale"] * c245
+	const c287 = c286 + c12
+	const c288 = c285 + c12
+	const c289 = p["transistor bodydiode/dot scale"] * c249
+	const c290 = p["transistor bodydiode/dot scale"] * c251
+	const c291 = c289 + c12
+	const c292 = c290 + c12
+	const c293 = p["tripoles/nigfetebulk/bodydiode conn"] * c50
+	const c294 = c286 + c293
+	const c295 = c285 + c293
+	const c296 = c289 + c293
+	const c297 = c290 + c293
 	const j_20 = p["bodydiode"] ? (p["tripoles/nigfetebulk/bodydiode distance"] * p["tripoles/nigfetebulk/width"] + p["tripoles/nigfetebulk/bodydiode scale"] * p["bipoles/diode/height"] / 2) * c0 : 0
 	rt.save()
 	rt.setCornersArced(0, 0)
@@ -8546,18 +8696,17 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 		rt.setColor(p["color"])
 	}
 	if (p["tripoles/nigfetebulk/curr direction"] > 0) {
-		const adjust_41 = rt.transformAdjust()
 		if (p["tr circle"]) {
 			rt.save()
-			let j_42 = 0
+			let j_40 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_42 = c2
+				j_40 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_42 = c3
+				j_40 = c3
 			}
-			rt.setLineWidth(p["transistor circle/relative thickness"] * j_42)
+			rt.setLineWidth(p["transistor circle/relative thickness"] * j_40)
 			if (c4 === 0) {
 				rt.setColor(p["transistor circle/color"])
 			}
@@ -8591,8 +8740,8 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
-				const cp_43 = rt.currentPoint()
-				rt.curveto(cp_43.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_41 = rt.currentPoint()
+				rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_41.y, cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -8608,8 +8757,8 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), 0)
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x, cp_44.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_42 = rt.currentPoint()
+				rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -8625,8 +8774,8 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], -((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]))
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_45.y, cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -8642,8 +8791,8 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_46 = rt.currentPoint()
-				rt.curveto(cp_46.x, cp_46.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -8668,17 +8817,17 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 			rt.usePath("fill,stroke")
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(0, c46)
 		rt.lineto(0, c38)
 		rt.lineto(c39, c38)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c39, c43)
-		rt.lineto(c39, c44)
-		rt.moveto(c39, c45)
+		rt.moveto(c39, c47)
 		rt.lineto(c39, c48)
 		rt.moveto(c39, c49)
-		rt.lineto(c39, c47)
+		rt.lineto(c39, c52)
+		rt.moveto(c39, c53)
+		rt.lineto(c39, c51)
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
 		} else {
@@ -8690,48 +8839,48 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 		rt.usePath("stroke")
 		rt.restore()
 		if (p["transistors/fdsoi"]) {
-			rt.moveto(c39, c50)
-			rt.lineto(c52, c50)
-			rt.moveto(c54, c50)
+			rt.moveto(c39, c54)
+			rt.lineto(c56, c54)
+			rt.moveto(c58, c54)
 		} else {
-			rt.moveto(c39, c50)
+			rt.moveto(c39, c54)
 		}
-		rt.lineto(0.5 * adjust_41 * p["lineWidth"], c50)
+		rt.lineto(c61, c54)
 		rt.usePath("stroke")
 		if (p["transistors/fdsoi"]) {
 			rt.save()
-			rt.moveto(c54, c56)
-			rt.lineto(c54, c58)
-			let j_48 = 0
+			rt.moveto(c58, c63)
+			rt.lineto(c58, c65)
+			let j_46 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_48 = c2
+				j_46 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_48 = c3
+				j_46 = c3
 			}
-			rt.setLineWidth(p["transistors/gate thickness"] * j_48)
+			rt.setLineWidth(p["transistors/gate thickness"] * j_46)
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
 			}
 			rt.usePath("stroke")
 			rt.restore()
 		}
-		rt.moveto(c39, c59)
-		rt.lineto(0, c59)
-		rt.lineto(0, c46 - 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(c39, c66)
+		rt.lineto(0, c66)
+		rt.lineto(0, c67)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c37, c38 + 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(c37, c68)
 		if (p["doublegate"]) {
-			rt.lineto(c37, c61)
-			rt.moveto(c37, c63)
-			rt.lineto(c37, c59 - 0.5 * adjust_41 * p["lineWidth"])
-			rt.setLineWidth(c64)
+			rt.lineto(c37, c70)
+			rt.moveto(c37, c72)
+			rt.lineto(c37, c73)
+			rt.setLineWidth(c74)
 			if (c1 !== 0) {
-				rt.setLineWidth(c65)
+				rt.setLineWidth(c75)
 			} else {
-				rt.setLineWidth(c66)
+				rt.setLineWidth(c76)
 			}
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
@@ -8739,20 +8888,20 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c69 !== 0) {
+			if (c79 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c83, c89)
-				rt.lineto(c96, c99)
-				rt.lineto(c101, c103)
-				rt.lineto(c107, c110)
+				rt.moveto(c101, c106)
+				rt.lineto(c113, c116)
+				rt.lineto(c118, c120)
+				rt.lineto(c124, c127)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c112, c115)
-				rt.lineto(c116, c117)
-				rt.lineto(c118, c119)
-				rt.lineto(c120, c121)
+				rt.moveto(c129, c132)
+				rt.lineto(c133, c134)
+				rt.lineto(c135, c136)
+				rt.lineto(c137, c138)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -8761,20 +8910,20 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			if (p["pgf@circuit@bpt@drawgate"]) {
 				rt.save()
-				rt.moveto(c37, c62)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c62)
-				rt.moveto(c37, c124)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c124)
+				rt.moveto(c37, c71)
+				rt.lineto(c139, c71)
+				rt.moveto(c37, c142)
+				rt.lineto(c139, c142)
 				rt.usePath("stroke")
 				rt.restore()
 			}
 		} else {
-			rt.lineto(c37, c59 - 0.5 * adjust_41 * p["lineWidth"])
-			rt.setLineWidth(c64)
+			rt.lineto(c37, c73)
+			rt.setLineWidth(c74)
 			if (c1 !== 0) {
-				rt.setLineWidth(c65)
+				rt.setLineWidth(c75)
 			} else {
-				rt.setLineWidth(c66)
+				rt.setLineWidth(c76)
 			}
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
@@ -8782,20 +8931,20 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c69 !== 0) {
+			if (c79 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c83, c89)
-				rt.lineto(c96, c99)
-				rt.lineto(c101, c103)
-				rt.lineto(c107, c110)
+				rt.moveto(c101, c106)
+				rt.lineto(c113, c116)
+				rt.lineto(c118, c120)
+				rt.lineto(c124, c127)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c112, c115)
-				rt.lineto(c116, c117)
-				rt.lineto(c118, c119)
-				rt.lineto(c120, c121)
+				rt.moveto(c129, c132)
+				rt.lineto(c133, c134)
+				rt.lineto(c135, c136)
+				rt.lineto(c137, c138)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -8804,25 +8953,24 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			if (p["pgf@circuit@bpt@drawgate"]) {
 				rt.save()
-				rt.moveto(c37, c62)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c62)
+				rt.moveto(c37, c71)
+				rt.lineto(c139, c71)
 				rt.usePath("stroke")
 				rt.restore()
 			}
 		}
 	} else {
-		const adjust_41 = rt.transformAdjust()
 		if (p["tr circle"]) {
 			rt.save()
-			let j_42 = 0
+			let j_40 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_42 = c2
+				j_40 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_42 = c3
+				j_40 = c3
 			}
-			rt.setLineWidth(p["transistor circle/relative thickness"] * j_42)
+			rt.setLineWidth(p["transistor circle/relative thickness"] * j_40)
 			if (c4 === 0) {
 				rt.setColor(p["transistor circle/color"])
 			}
@@ -8856,8 +9004,8 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
-				const cp_43 = rt.currentPoint()
-				rt.curveto(cp_43.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_41 = rt.currentPoint()
+				rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_41.y, cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -8873,8 +9021,8 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), 0)
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x, cp_44.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_42 = rt.currentPoint()
+				rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -8890,8 +9038,8 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], -((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]))
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_45.y, cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -8907,8 +9055,8 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_46 = rt.currentPoint()
-				rt.curveto(cp_46.x, cp_46.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -8933,17 +9081,17 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 			rt.usePath("fill,stroke")
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(0, c46)
 		rt.lineto(0, c38)
 		rt.lineto(c39, c38)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c39, c43)
-		rt.lineto(c39, c44)
-		rt.moveto(c39, c45)
+		rt.moveto(c39, c47)
 		rt.lineto(c39, c48)
 		rt.moveto(c39, c49)
-		rt.lineto(c39, c47)
+		rt.lineto(c39, c52)
+		rt.moveto(c39, c53)
+		rt.lineto(c39, c51)
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
 		} else {
@@ -8955,48 +9103,48 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 		rt.usePath("stroke")
 		rt.restore()
 		if (p["transistors/fdsoi"]) {
-			rt.moveto(c39, c50)
-			rt.lineto(c52, c50)
-			rt.moveto(c54, c50)
+			rt.moveto(c39, c54)
+			rt.lineto(c56, c54)
+			rt.moveto(c58, c54)
 		} else {
-			rt.moveto(c39, c50)
+			rt.moveto(c39, c54)
 		}
-		rt.lineto(0.5 * adjust_41 * p["lineWidth"], c50)
+		rt.lineto(c61, c54)
 		rt.usePath("stroke")
 		if (p["transistors/fdsoi"]) {
 			rt.save()
-			rt.moveto(c54, c56)
-			rt.lineto(c54, c58)
-			let j_48 = 0
+			rt.moveto(c58, c63)
+			rt.lineto(c58, c65)
+			let j_46 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_48 = c2
+				j_46 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_48 = c3
+				j_46 = c3
 			}
-			rt.setLineWidth(p["transistors/gate thickness"] * j_48)
+			rt.setLineWidth(p["transistors/gate thickness"] * j_46)
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
 			}
 			rt.usePath("stroke")
 			rt.restore()
 		}
-		rt.moveto(c39, c59)
-		rt.lineto(0, c59)
-		rt.lineto(0, c46 - 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(c39, c66)
+		rt.lineto(0, c66)
+		rt.lineto(0, c67)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c37, c38 + 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(c37, c68)
 		if (p["doublegate"]) {
-			rt.lineto(c37, c61)
-			rt.moveto(c37, c63)
-			rt.lineto(c37, c59 - 0.5 * adjust_41 * p["lineWidth"])
-			rt.setLineWidth(c64)
+			rt.lineto(c37, c70)
+			rt.moveto(c37, c72)
+			rt.lineto(c37, c73)
+			rt.setLineWidth(c74)
 			if (c1 !== 0) {
-				rt.setLineWidth(c65)
+				rt.setLineWidth(c75)
 			} else {
-				rt.setLineWidth(c66)
+				rt.setLineWidth(c76)
 			}
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
@@ -9004,20 +9152,20 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c69 !== 0) {
+			if (c79 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c138, c146)
-				rt.lineto(c149, c152)
-				rt.lineto(c154, c156)
-				rt.lineto(c159, c162)
+				rt.moveto(c169, c175)
+				rt.lineto(c181, c184)
+				rt.lineto(c186, c188)
+				rt.lineto(c192, c195)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c165, c167)
-				rt.lineto(c170, c173)
-				rt.lineto(c175, c177)
-				rt.lineto(c180, c183)
+				rt.moveto(c205, c207)
+				rt.lineto(c213, c216)
+				rt.lineto(c221, c223)
+				rt.lineto(c227, c230)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -9026,20 +9174,20 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			if (p["pgf@circuit@bpt@drawgate"]) {
 				rt.save()
-				rt.moveto(c37, c123)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c123)
-				rt.moveto(c37, c63)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c63)
+				rt.moveto(c37, c141)
+				rt.lineto(c139, c141)
+				rt.moveto(c37, c72)
+				rt.lineto(c139, c72)
 				rt.usePath("stroke")
 				rt.restore()
 			}
 		} else {
-			rt.lineto(c37, c59 - 0.5 * adjust_41 * p["lineWidth"])
-			rt.setLineWidth(c64)
+			rt.lineto(c37, c73)
+			rt.setLineWidth(c74)
 			if (c1 !== 0) {
-				rt.setLineWidth(c65)
+				rt.setLineWidth(c75)
 			} else {
-				rt.setLineWidth(c66)
+				rt.setLineWidth(c76)
 			}
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
@@ -9047,20 +9195,20 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c69 !== 0) {
+			if (c79 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c138, c146)
-				rt.lineto(c149, c152)
-				rt.lineto(c154, c156)
-				rt.lineto(c159, c162)
+				rt.moveto(c169, c175)
+				rt.lineto(c181, c184)
+				rt.lineto(c186, c188)
+				rt.lineto(c192, c195)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c165, c167)
-				rt.lineto(c170, c173)
-				rt.lineto(c175, c177)
-				rt.lineto(c180, c183)
+				rt.moveto(c205, c207)
+				rt.lineto(c213, c216)
+				rt.lineto(c221, c223)
+				rt.lineto(c227, c230)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -9069,8 +9217,8 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			if (p["pgf@circuit@bpt@drawgate"]) {
 				rt.save()
-				rt.moveto(c37, c123)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c123)
+				rt.moveto(c37, c141)
+				rt.lineto(c139, c141)
 				rt.usePath("stroke")
 				rt.restore()
 			}
@@ -9078,20 +9226,20 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 	}
 	if (p["ferroel gate"]) {
 		rt.save()
-		let j_50 = 0
+		let j_48 = 0
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
-			j_50 = c2
+			j_48 = c2
 		} else {
 			rt.setLineWidth(c3)
-			j_50 = c3
+			j_48 = c3
 		}
-		rt.setLineWidth(p["transistors/modifier thickness"] * j_50)
-		rt.setCornersArced(c188, c188)
-		rt.moveto(c192, c193 * c11)
-		rt.lineto(c192, c194 * c11)
-		rt.lineto(c195, c194 * c46)
-		rt.lineto(c195, c193 * c46)
+		rt.setLineWidth(p["transistors/modifier thickness"] * j_48)
+		rt.setCornersArced(c235, c235)
+		rt.moveto(c239, c240 * c11)
+		rt.lineto(c239, c241 * c11)
+		rt.lineto(c242, c241 * c50)
+		rt.lineto(c242, c240 * c50)
 		rt.usePath("stroke")
 		rt.restore()
 	}
@@ -9099,13 +9247,13 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 		rt.save()
 		rt.save()
 		rt.setCornersArced(0, 0)
-		rt.moveto(c197, c59)
-		rt.curveto(c197, c200, c199, c201, 0, c201)
-		rt.curveto(c203, c201, c205, c200, c205, c59)
-		rt.curveto(c205, c206, c203, c207, 0, c207)
-		rt.curveto(c199, c207, c197, c206, c197, c59)
+		rt.moveto(c244, c66)
+		rt.curveto(c244, c247, c246, c248, 0, c248)
+		rt.curveto(c250, c248, c252, c247, c252, c66)
+		rt.curveto(c252, c253, c250, c254, 0, c254)
+		rt.curveto(c246, c254, c244, c253, c244, c66)
 		rt.closepath()
-		rt.moveto(0, c59)
+		rt.moveto(0, c66)
 		if (p["color:pgf@circ@setcolor"]) {
 			rt.setColor(p["color"])
 		}
@@ -9116,8 +9264,8 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 		rt.restore()
 	}
 	if (p["bodydiode"]) {
-		rt.setLineWidth(c208)
-		if (c209 === 0) {
+		rt.setLineWidth(c255)
+		if (c256 === 0) {
 			rt.setColor(p["transistor bodydiode/color"])
 		}
 		if (!(p["transistor bodydiode/dash"] === "default")) {
@@ -9129,8 +9277,8 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 		}
 		rt.save()
 		if (p["diode/full"]) {
-			if (c209 === 0) {
-				if (c210 === 0) {
+			if (c256 === 0) {
+				if (c257 === 0) {
 					rt.setColor(p["transistor bodydiode/color"])
 				}
 			}
@@ -9139,16 +9287,16 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
-			if (c211 !== 0) {
-				rt.setLineWidth(c212)
+			if (c258 !== 0) {
+				rt.setLineWidth(c259)
 			} else {
-				rt.setLineWidth(c213)
+				rt.setLineWidth(c260)
 			}
 			rt.save()
-			rt.moveto(c215, c226)
-			rt.lineto(c231, c225)
-			rt.lineto(c234, c225)
-			rt.lineto(c215, c226)
+			rt.moveto(c262, c273)
+			rt.lineto(c278, c272)
+			rt.lineto(c281, c272)
+			rt.lineto(c262, c273)
 			rt.setFillColor(".")
 			rt.usePath("fill,stroke")
 		} else {
@@ -9157,15 +9305,15 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
-			if (c211 !== 0) {
-				rt.setLineWidth(c212)
+			if (c258 !== 0) {
+				rt.setLineWidth(c259)
 			} else {
-				rt.setLineWidth(c213)
+				rt.setLineWidth(c260)
 			}
 			rt.save()
-			rt.moveto(c215, c226)
-			rt.lineto(c231, c225)
-			rt.lineto(c234, c225)
+			rt.moveto(c262, c273)
+			rt.lineto(c278, c272)
+			rt.lineto(c281, c272)
 			rt.closepath()
 			if (p["diodes/fill"] === "none") {
 				rt.usePath("stroke")
@@ -9174,44 +9322,44 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 				rt.usePath("fill,stroke")
 			}
 			rt.save()
-			rt.setLineWidth(c208)
+			rt.setLineWidth(c255)
 			if (p["bipole/is strokedsymbol"]) {
-				rt.moveto(c215, c226)
-				rt.lineto(c215, c225)
+				rt.moveto(c262, c273)
+				rt.lineto(c262, c272)
 				rt.usePath("stroke")
 			}
 			rt.restore()
 		}
 		rt.restore()
-		rt.moveto(c234, c236)
-		rt.lineto(c231, c236)
+		rt.moveto(c281, c283)
+		rt.lineto(c278, c283)
 		rt.usePath("stroke")
-		rt.setLineWidth(c208)
+		rt.setLineWidth(c255)
 		rt.restore()
 		rt.restore()
 		if (p["diode/stroke"]) {
-			rt.moveto(c215, c225)
-			rt.lineto(c215, c236)
+			rt.moveto(c262, c272)
+			rt.lineto(c262, c283)
 			rt.usePath("stroke")
 		}
 		rt.moveto(0, c12)
-		rt.lineto(c215, c12)
-		rt.lineto(c215, c236)
+		rt.lineto(c262, c12)
+		rt.lineto(c262, c283)
 		rt.usePath("stroke")
-		if (c237 !== 0) {
+		if (c284 !== 0) {
 			rt.save()
-			if (c209 === 0) {
-				if (c210 === 0) {
+			if (c256 === 0) {
+				if (c257 === 0) {
 					rt.setColor(p["transistor bodydiode/color"])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c238, c12)
-			rt.curveto(c238, c240, c239, c241, 0, c241)
-			rt.curveto(c242, c241, c243, c240, c243, c12)
-			rt.curveto(c243, c244, c242, c245, 0, c245)
-			rt.curveto(c239, c245, c238, c244, c238, c12)
+			rt.moveto(c285, c12)
+			rt.curveto(c285, c287, c286, c288, 0, c288)
+			rt.curveto(c289, c288, c290, c287, c290, c12)
+			rt.curveto(c290, c291, c289, c292, 0, c292)
+			rt.curveto(c286, c292, c285, c291, c285, c12)
 			rt.closepath()
 			rt.moveto(0, c12)
 			if (p["color:pgf@circ@setcolor"]) {
@@ -9223,26 +9371,26 @@ export function nigfetebulk_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.restore()
 		}
-		rt.moveto(0, c246)
-		rt.lineto(c215, c246)
-		rt.lineto(c215, c225)
+		rt.moveto(0, c293)
+		rt.lineto(c262, c293)
+		rt.lineto(c262, c272)
 		rt.usePath("stroke")
-		if (c237 !== 0) {
+		if (c284 !== 0) {
 			rt.save()
-			if (c209 === 0) {
-				if (c210 === 0) {
+			if (c256 === 0) {
+				if (c257 === 0) {
 					rt.setColor(p["transistor bodydiode/color"])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c238, c246)
-			rt.curveto(c238, c247, c239, c248, 0, c248)
-			rt.curveto(c242, c248, c243, c247, c243, c246)
-			rt.curveto(c243, c249, c242, c250, 0, c250)
-			rt.curveto(c239, c250, c238, c249, c238, c246)
+			rt.moveto(c285, c293)
+			rt.curveto(c285, c294, c286, c295, 0, c295)
+			rt.curveto(c289, c295, c290, c294, c290, c293)
+			rt.curveto(c290, c296, c289, c297, 0, c297)
+			rt.curveto(c286, c297, c285, c296, c285, c293)
 			rt.closepath()
-			rt.moveto(0, c246)
+			rt.moveto(0, c293)
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
@@ -9300,211 +9448,258 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 	const c40 = c39 - c37
 	const c41 = -c38
 	const c42 = c41 - c38
-	const c43 = p["tripoles/nigfetd/base height"] * c11
-	const c44 = (-0.5) * c10
-	const c45 = p["tripoles/nigfetd/base height"] * c44
-	const c46 = c11 + c44
-	const c47 = 0.5 * p["tripoles/nigfetd/base width"]
-	const c48 = c47 * c8
-	const c49 = 0.3 * p["tripoles/nigfetd/base width"]
-	const c50 = c49 * c8
-	const c51 = 0.6 * c10
-	const c52 = c51 + c44
-	const c53 = (-0.6) * c10
-	const c54 = c11 + c53
-	const c55 = p["tripoles/nigfetd/gate height"] * c44
-	const c56 = p["tripoles/nigfetd/conn height"] * c11
-	const c57 = c56 / 3
-	const c58 = p["tripoles/nigfetd/conn height"] * c44
-	const c59 = c58 / 3
-	const c60 = p["transistors/gate thickness"] * p["lineWidth"]
-	const c61 = p["tripoles/thickness"] * c60
-	const c62 = p["transistors/thickness"] * c60
-	const c63 = p["transistors/fdsoi"] ? 1 : 0
-	const c64 = p["transistors/arrow pos/end"] ? 1 : c63
-	const c65 = +(c64 === 1)
-	const c66 = c46 - c46
-	const c67 = m.atan2(c66, c39)
-	const c68 = m.cos(c67)
-	const c69 = p["bipoles/length"] / p["current arrow scale"]
-	const c70 = (-0.7) * c69
-	const c71 = 0.5 * p["lineWidth"]
-	const c72 = c70 - c71
-	const c73 = c68 * c72
-	const c74 = 1.743 * p["lineWidth"]
-	const c75 = c69 + c74
-	const c76 = -c75
-	const c77 = c68 * c76
-	const c78 = c77 + c39
-	const c79 = c73 + c78
-	const c80 = m.sin(c67)
-	const c81 = c80 * c72
-	const c82 = c80 * c76
-	const c83 = c46 + c66
-	const c84 = c82 + c83
-	const c85 = c81 + c84
-	const c86 = -c80
-	const c87 = 0.8 * c69
-	const c88 = 0.7593 * p["lineWidth"]
-	const c89 = c87 + c88
-	const c90 = c86 * c89
-	const c91 = c73 + c90
-	const c92 = c91 + c78
-	const c93 = c68 * c89
-	const c94 = c81 + c93
-	const c95 = c94 + c84
-	const c96 = c68 * c75
-	const c97 = c96 + c78
-	const c98 = c80 * c75
-	const c99 = c98 + c84
-	const c100 = -c89
-	const c101 = c86 * c100
-	const c102 = c73 + c101
-	const c103 = c102 + c78
-	const c104 = c68 * c100
-	const c105 = c81 + c104
-	const c106 = c105 + c84
-	const c107 = 0.6 * c39
-	const c108 = c73 + c107
-	const c109 = 0.6 * c66
-	const c110 = c46 + c109
-	const c111 = c81 + c110
-	const c112 = c91 + c107
-	const c113 = c94 + c110
-	const c114 = c96 + c107
-	const c115 = c98 + c110
-	const c116 = c102 + c107
-	const c117 = c105 + c110
-	const c118 = -p["tripoles/nigfetd/conn height"]
-	const c119 = c118 * c44
-	const c120 = c119 / 3
-	const c121 = p["transistors/fdsoi"] ? 0.5 : 1
-	const c122 = c121 * p["tripoles/nigfetd/base width"]
-	const c123 = c122 * c8
-	const c124 = m.atan2(c66, c123)
-	const c125 = m.cos(c124)
-	const c126 = -c125
-	const c127 = c126 * c72
-	const c128 = (-0.5) * p["lineWidth"]
-	const c129 = c75 + c128
-	const c130 = -c129
-	const c131 = c126 * c130
-	const c132 = c63 * c123
-	const c133 = c131 + c132
-	const c134 = c127 + c133
-	const c135 = m.sin(c124)
-	const c136 = -c135
-	const c137 = c136 * c72
-	const c138 = c136 * c130
-	const c139 = c63 * c66
-	const c140 = c46 + c139
-	const c141 = c138 + c140
-	const c142 = c137 + c141
-	const c143 = c135 * c89
-	const c144 = c127 + c143
-	const c145 = c144 + c133
-	const c146 = c126 * c89
-	const c147 = c137 + c146
-	const c148 = c147 + c141
-	const c149 = c126 * c75
-	const c150 = c149 + c133
-	const c151 = c136 * c75
-	const c152 = c151 + c141
-	const c153 = c135 * c100
-	const c154 = c127 + c153
-	const c155 = c154 + c133
-	const c156 = c126 * c100
-	const c157 = c137 + c156
-	const c158 = c157 + c141
-	const c159 = -c68
-	const c160 = c159 * c72
-	const c161 = c160 + c107
-	const c162 = c86 * c72
-	const c163 = c162 + c110
-	const c164 = c80 * c89
-	const c165 = c160 + c164
-	const c166 = c165 + c107
-	const c167 = c159 * c89
-	const c168 = c162 + c167
-	const c169 = c168 + c110
-	const c170 = c159 * c75
-	const c171 = c170 + c107
-	const c172 = c86 * c75
-	const c173 = c172 + c110
-	const c174 = c80 * c100
-	const c175 = c160 + c174
-	const c176 = c175 + c107
-	const c177 = c159 * c100
-	const c178 = c162 + c177
-	const c179 = c178 + c110
-	const c180 = p["tripoles/nigfetd/gate width"] - p["tripoles/nigfetd/base width"]
-	const c181 = Math.abs(c180)
-	const c182 = 1.2 * c181
-	const c183 = c182 * c8
-	const c184 = (-0.2) * c183
-	const c185 = p["tripoles/nigfetd/gate width"] + p["tripoles/nigfetd/base width"]
-	const c186 = 0.5 * c185
-	const c187 = c186 * c8
-	const c188 = c187 + c183
-	const c189 = 1.1 * p["tripoles/nigfetd/base height"]
-	const c190 = 0.5 * p["tripoles/nigfetd/base height"]
-	const c191 = c187 - c183
-	const c192 = p["nodes width"] * p["bipoles/length"]
-	const c193 = p["transistor solderdot scale"] * c192
-	const c194 = p["tripoles/nigfete/gate height"] * c44
-	const c195 = 0.55228475 * c192
-	const c196 = p["transistor solderdot scale"] * c195
-	const c197 = c196 + c194
-	const c198 = c193 + c194
-	const c199 = (-0.55228475) * c192
-	const c200 = p["transistor solderdot scale"] * c199
-	const c201 = -c192
-	const c202 = p["transistor solderdot scale"] * c201
-	const c203 = c200 + c194
-	const c204 = c202 + c194
-	const c205 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
-	const c206 = +(p["transistor bodydiode/color"] === "default")
-	const c207 = +(p["transistor bodydiode/color"] === "none")
-	const c208 = +(p["diodes/thickness"] === "none")
-	const c209 = p["bipoles/thickness"] * c205
-	const c210 = p["diodes/thickness"] * c205
-	const c211 = p["tripoles/nigfetd/bodydiode distance"] * c8
-	const c212 = -c211
-	const c213 = p["tripoles/nigfetd/bodydiode scale"] * p["transistors/scale"]
-	const c214 = c213 / p["diodes/scale"]
-	const c215 = p["diodes/scale"] * p["bipoles/length"]
-	const c216 = p["bipoles/diode/width"] * c215
-	const c217 = 0.5 * c216
-	const c218 = (-0.5) * c216
-	const c219 = c217 - c218
-	const c220 = c214 * c219
-	const c221 = c214 * c218
-	const c222 = c221 + c46
-	const c223 = c220 + c222
-	const c224 = -c214
-	const c225 = p["bipoles/diode/height"] * c215
-	const c226 = 0.5 * c225
-	const c227 = c224 * c226
-	const c228 = c227 - c211
-	const c229 = (-0.5) * c225
-	const c230 = c224 * c229
-	const c231 = c230 - c211
-	const c232 = c214 * c217
-	const c233 = c232 + c46
-	const c234 = +(p["transistor bodydiode/dot scale"] > 0)
-	const c235 = p["transistor bodydiode/dot scale"] * c192
-	const c236 = p["transistor bodydiode/dot scale"] * c195
-	const c237 = c236 + c12
-	const c238 = c235 + c12
-	const c239 = p["transistor bodydiode/dot scale"] * c199
-	const c240 = p["transistor bodydiode/dot scale"] * c201
-	const c241 = c239 + c12
-	const c242 = c240 + c12
-	const c243 = p["tripoles/nigfetd/bodydiode conn"] * c44
-	const c244 = c236 + c243
-	const c245 = c235 + c243
-	const c246 = c239 + c243
-	const c247 = c240 + c243
+	const c43 = rt.transformAdjust(0, 1)
+	const c44 = 0.5 * c43
+	const c45 = c44 * p["lineWidth"]
+	const c46 = c11 + c45
+	const c47 = p["tripoles/nigfetd/base height"] * c11
+	const c48 = (-0.5) * c10
+	const c49 = p["tripoles/nigfetd/base height"] * c48
+	const c50 = c11 + c48
+	const c51 = 0.5 * p["tripoles/nigfetd/base width"]
+	const c52 = c51 * c8
+	const c53 = 0.3 * p["tripoles/nigfetd/base width"]
+	const c54 = c53 * c8
+	const c55 = rt.transformAdjust(1, 0)
+	const c56 = 0.5 * c55
+	const c57 = c56 * p["lineWidth"]
+	const c58 = 0.6 * c10
+	const c59 = c58 + c48
+	const c60 = (-0.6) * c10
+	const c61 = c11 + c60
+	const c62 = p["tripoles/nigfetd/gate height"] * c48
+	const c63 = c48 - c45
+	const c64 = c38 + c45
+	const c65 = p["tripoles/nigfetd/conn height"] * c11
+	const c66 = c65 / 3
+	const c67 = p["tripoles/nigfetd/conn height"] * c48
+	const c68 = c67 / 3
+	const c69 = c62 - c45
+	const c70 = p["transistors/gate thickness"] * p["lineWidth"]
+	const c71 = p["tripoles/thickness"] * c70
+	const c72 = p["transistors/thickness"] * c70
+	const c73 = p["transistors/fdsoi"] ? 1 : 0
+	const c74 = p["transistors/arrow pos/end"] ? 1 : c73
+	const c75 = +(c74 === 1)
+	const c76 = c50 - c50
+	const c77 = m.atan2(c76, c39)
+	const c78 = m.cos(c77)
+	const c79 = p["bipoles/length"] / p["current arrow scale"]
+	const c80 = (-0.7) * c79
+	const c81 = c78 * c78
+	const c82 = m.sin(c77)
+	const c83 = -c82
+	const c84 = c82 * c83
+	const c85 = c81 - c84
+	const c86 = rt.lineScale(c85)
+	const c87 = 0.5 * c86
+	const c88 = c87 * p["lineWidth"]
+	const c89 = c80 - c88
+	const c90 = c78 * c89
+	const c91 = 1.743 * c86
+	const c92 = c91 * p["lineWidth"]
+	const c93 = c79 + c92
+	const c94 = -c93
+	const c95 = c78 * c94
+	const c96 = c95 + c39
+	const c97 = c90 + c96
+	const c98 = c82 * c89
+	const c99 = c82 * c94
+	const c100 = c50 + c76
+	const c101 = c99 + c100
+	const c102 = c98 + c101
+	const c103 = 0.8 * c79
+	const c104 = 0.7593 * c86
+	const c105 = c104 * p["lineWidth"]
+	const c106 = c103 + c105
+	const c107 = c83 * c106
+	const c108 = c90 + c107
+	const c109 = c108 + c96
+	const c110 = c78 * c106
+	const c111 = c98 + c110
+	const c112 = c111 + c101
+	const c113 = c78 * c93
+	const c114 = c113 + c96
+	const c115 = c82 * c93
+	const c116 = c115 + c101
+	const c117 = -c106
+	const c118 = c83 * c117
+	const c119 = c90 + c118
+	const c120 = c119 + c96
+	const c121 = c78 * c117
+	const c122 = c98 + c121
+	const c123 = c122 + c101
+	const c124 = 0.6 * c39
+	const c125 = c90 + c124
+	const c126 = 0.6 * c76
+	const c127 = c50 + c126
+	const c128 = c98 + c127
+	const c129 = c108 + c124
+	const c130 = c111 + c127
+	const c131 = c113 + c124
+	const c132 = c115 + c127
+	const c133 = c119 + c124
+	const c134 = c122 + c127
+	const c135 = c8 - c57
+	const c136 = -p["tripoles/nigfetd/conn height"]
+	const c137 = c136 * c48
+	const c138 = c137 / 3
+	const c139 = p["transistors/fdsoi"] ? 0.5 : 1
+	const c140 = c139 * p["tripoles/nigfetd/base width"]
+	const c141 = c140 * c8
+	const c142 = m.atan2(c76, c141)
+	const c143 = m.cos(c142)
+	const c144 = -c143
+	const c145 = c144 * c144
+	const c146 = m.sin(c142)
+	const c147 = -c146
+	const c148 = c147 * c146
+	const c149 = c145 - c148
+	const c150 = rt.lineScale(c149)
+	const c151 = 0.5 * c150
+	const c152 = c151 * p["lineWidth"]
+	const c153 = c80 - c152
+	const c154 = c144 * c153
+	const c155 = 1.743 * c150
+	const c156 = c155 * p["lineWidth"]
+	const c157 = c79 + c156
+	const c158 = c150 * p["lineWidth"]
+	const c159 = (-0.5) * c158
+	const c160 = c157 + c159
+	const c161 = -c160
+	const c162 = c144 * c161
+	const c163 = c73 * c141
+	const c164 = c162 + c163
+	const c165 = c154 + c164
+	const c166 = c147 * c153
+	const c167 = c147 * c161
+	const c168 = c73 * c76
+	const c169 = c50 + c168
+	const c170 = c167 + c169
+	const c171 = c166 + c170
+	const c172 = 0.7593 * c150
+	const c173 = c172 * p["lineWidth"]
+	const c174 = c103 + c173
+	const c175 = c146 * c174
+	const c176 = c154 + c175
+	const c177 = c176 + c164
+	const c178 = c144 * c174
+	const c179 = c166 + c178
+	const c180 = c179 + c170
+	const c181 = c144 * c157
+	const c182 = c181 + c164
+	const c183 = c147 * c157
+	const c184 = c183 + c170
+	const c185 = -c174
+	const c186 = c146 * c185
+	const c187 = c154 + c186
+	const c188 = c187 + c164
+	const c189 = c144 * c185
+	const c190 = c166 + c189
+	const c191 = c190 + c170
+	const c192 = -c78
+	const c193 = c192 * c192
+	const c194 = c83 * c82
+	const c195 = c193 - c194
+	const c196 = rt.lineScale(c195)
+	const c197 = 0.5 * c196
+	const c198 = c197 * p["lineWidth"]
+	const c199 = c80 - c198
+	const c200 = c192 * c199
+	const c201 = c200 + c124
+	const c202 = c83 * c199
+	const c203 = c202 + c127
+	const c204 = 0.7593 * c196
+	const c205 = c204 * p["lineWidth"]
+	const c206 = c103 + c205
+	const c207 = c82 * c206
+	const c208 = c200 + c207
+	const c209 = c208 + c124
+	const c210 = c192 * c206
+	const c211 = c202 + c210
+	const c212 = c211 + c127
+	const c213 = 1.743 * c196
+	const c214 = c213 * p["lineWidth"]
+	const c215 = c79 + c214
+	const c216 = c192 * c215
+	const c217 = c216 + c124
+	const c218 = c83 * c215
+	const c219 = c218 + c127
+	const c220 = -c206
+	const c221 = c82 * c220
+	const c222 = c200 + c221
+	const c223 = c222 + c124
+	const c224 = c192 * c220
+	const c225 = c202 + c224
+	const c226 = c225 + c127
+	const c227 = p["tripoles/nigfetd/gate width"] - p["tripoles/nigfetd/base width"]
+	const c228 = Math.abs(c227)
+	const c229 = 1.2 * c228
+	const c230 = c229 * c8
+	const c231 = (-0.2) * c230
+	const c232 = p["tripoles/nigfetd/gate width"] + p["tripoles/nigfetd/base width"]
+	const c233 = 0.5 * c232
+	const c234 = c233 * c8
+	const c235 = c234 + c230
+	const c236 = 1.1 * p["tripoles/nigfetd/base height"]
+	const c237 = 0.5 * p["tripoles/nigfetd/base height"]
+	const c238 = c234 - c230
+	const c239 = p["nodes width"] * p["bipoles/length"]
+	const c240 = p["transistor solderdot scale"] * c239
+	const c241 = p["tripoles/nigfete/gate height"] * c48
+	const c242 = 0.55228475 * c239
+	const c243 = p["transistor solderdot scale"] * c242
+	const c244 = c243 + c241
+	const c245 = c240 + c241
+	const c246 = (-0.55228475) * c239
+	const c247 = p["transistor solderdot scale"] * c246
+	const c248 = -c239
+	const c249 = p["transistor solderdot scale"] * c248
+	const c250 = c247 + c241
+	const c251 = c249 + c241
+	const c252 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
+	const c253 = +(p["transistor bodydiode/color"] === "default")
+	const c254 = +(p["transistor bodydiode/color"] === "none")
+	const c255 = +(p["diodes/thickness"] === "none")
+	const c256 = p["bipoles/thickness"] * c252
+	const c257 = p["diodes/thickness"] * c252
+	const c258 = p["tripoles/nigfetd/bodydiode distance"] * c8
+	const c259 = -c258
+	const c260 = p["tripoles/nigfetd/bodydiode scale"] * p["transistors/scale"]
+	const c261 = c260 / p["diodes/scale"]
+	const c262 = p["diodes/scale"] * p["bipoles/length"]
+	const c263 = p["bipoles/diode/width"] * c262
+	const c264 = 0.5 * c263
+	const c265 = (-0.5) * c263
+	const c266 = c264 - c265
+	const c267 = c261 * c266
+	const c268 = c261 * c265
+	const c269 = c268 + c50
+	const c270 = c267 + c269
+	const c271 = -c261
+	const c272 = p["bipoles/diode/height"] * c262
+	const c273 = 0.5 * c272
+	const c274 = c271 * c273
+	const c275 = c274 - c258
+	const c276 = (-0.5) * c272
+	const c277 = c271 * c276
+	const c278 = c277 - c258
+	const c279 = c261 * c264
+	const c280 = c279 + c50
+	const c281 = +(p["transistor bodydiode/dot scale"] > 0)
+	const c282 = p["transistor bodydiode/dot scale"] * c239
+	const c283 = p["transistor bodydiode/dot scale"] * c242
+	const c284 = c283 + c12
+	const c285 = c282 + c12
+	const c286 = p["transistor bodydiode/dot scale"] * c246
+	const c287 = p["transistor bodydiode/dot scale"] * c248
+	const c288 = c286 + c12
+	const c289 = c287 + c12
+	const c290 = p["tripoles/nigfetd/bodydiode conn"] * c48
+	const c291 = c283 + c290
+	const c292 = c282 + c290
+	const c293 = c286 + c290
+	const c294 = c287 + c290
 	const j_20 = p["bodydiode"] ? (p["tripoles/nigfetd/bodydiode distance"] * p["tripoles/nigfetd/width"] + p["tripoles/nigfetd/bodydiode scale"] * p["bipoles/diode/height"] / 2) * c0 : 0
 	rt.save()
 	rt.setCornersArced(0, 0)
@@ -9512,18 +9707,17 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 		rt.setColor(p["color"])
 	}
 	if (p["tripoles/nigfetd/curr direction"] > 0) {
-		const adjust_41 = rt.transformAdjust()
 		if (p["tr circle"]) {
 			rt.save()
-			let j_42 = 0
+			let j_40 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_42 = c2
+				j_40 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_42 = c3
+				j_40 = c3
 			}
-			rt.setLineWidth(p["transistor circle/relative thickness"] * j_42)
+			rt.setLineWidth(p["transistor circle/relative thickness"] * j_40)
 			if (c4 === 0) {
 				rt.setColor(p["transistor circle/color"])
 			}
@@ -9557,8 +9751,8 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
-				const cp_43 = rt.currentPoint()
-				rt.curveto(cp_43.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_41 = rt.currentPoint()
+				rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_41.y, cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -9574,8 +9768,8 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), 0)
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x, cp_44.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_42 = rt.currentPoint()
+				rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -9591,8 +9785,8 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], -((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]))
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_45.y, cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -9608,8 +9802,8 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_46 = rt.currentPoint()
-				rt.curveto(cp_46.x, cp_46.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -9634,13 +9828,13 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 			rt.usePath("fill,stroke")
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(0, c46)
 		rt.lineto(0, c38)
 		rt.lineto(c39, c38)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c39, c43)
-		rt.lineto(c39, c45)
+		rt.moveto(c39, c47)
+		rt.lineto(c39, c49)
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
 		} else {
@@ -9652,48 +9846,48 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 		rt.usePath("stroke")
 		rt.restore()
 		if (p["transistors/fdsoi"]) {
-			rt.moveto(c39, c46)
-			rt.lineto(c48, c46)
-			rt.moveto(c50, c46)
+			rt.moveto(c39, c50)
+			rt.lineto(c52, c50)
+			rt.moveto(c54, c50)
 		} else {
-			rt.moveto(c39, c46)
+			rt.moveto(c39, c50)
 		}
-		rt.lineto(0.5 * adjust_41 * p["lineWidth"], c46)
+		rt.lineto(c57, c50)
 		rt.usePath("stroke")
 		if (p["transistors/fdsoi"]) {
 			rt.save()
-			rt.moveto(c50, c52)
-			rt.lineto(c50, c54)
-			let j_48 = 0
+			rt.moveto(c54, c59)
+			rt.lineto(c54, c61)
+			let j_46 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_48 = c2
+				j_46 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_48 = c3
+				j_46 = c3
 			}
-			rt.setLineWidth(p["transistors/gate thickness"] * j_48)
+			rt.setLineWidth(p["transistors/gate thickness"] * j_46)
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
 			}
 			rt.usePath("stroke")
 			rt.restore()
 		}
-		rt.moveto(c39, c55)
-		rt.lineto(0, c55)
-		rt.lineto(0, c44 - 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(c39, c62)
+		rt.lineto(0, c62)
+		rt.lineto(0, c63)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c37, c38 + 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(c37, c64)
 		if (p["doublegate"]) {
-			rt.lineto(c37, c57)
-			rt.moveto(c37, c59)
-			rt.lineto(c37, c55 - 0.5 * adjust_41 * p["lineWidth"])
-			rt.setLineWidth(c60)
+			rt.lineto(c37, c66)
+			rt.moveto(c37, c68)
+			rt.lineto(c37, c69)
+			rt.setLineWidth(c70)
 			if (c1 !== 0) {
-				rt.setLineWidth(c61)
+				rt.setLineWidth(c71)
 			} else {
-				rt.setLineWidth(c62)
+				rt.setLineWidth(c72)
 			}
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
@@ -9701,20 +9895,20 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c65 !== 0) {
+			if (c75 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c79, c85)
-				rt.lineto(c92, c95)
-				rt.lineto(c97, c99)
-				rt.lineto(c103, c106)
+				rt.moveto(c97, c102)
+				rt.lineto(c109, c112)
+				rt.lineto(c114, c116)
+				rt.lineto(c120, c123)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c108, c111)
-				rt.lineto(c112, c113)
-				rt.lineto(c114, c115)
-				rt.lineto(c116, c117)
+				rt.moveto(c125, c128)
+				rt.lineto(c129, c130)
+				rt.lineto(c131, c132)
+				rt.lineto(c133, c134)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -9723,20 +9917,20 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			if (p["pgf@circuit@bpt@drawgate"]) {
 				rt.save()
-				rt.moveto(c37, c58)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c58)
-				rt.moveto(c37, c120)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c120)
+				rt.moveto(c37, c67)
+				rt.lineto(c135, c67)
+				rt.moveto(c37, c138)
+				rt.lineto(c135, c138)
 				rt.usePath("stroke")
 				rt.restore()
 			}
 		} else {
-			rt.lineto(c37, c55 - 0.5 * adjust_41 * p["lineWidth"])
-			rt.setLineWidth(c60)
+			rt.lineto(c37, c69)
+			rt.setLineWidth(c70)
 			if (c1 !== 0) {
-				rt.setLineWidth(c61)
+				rt.setLineWidth(c71)
 			} else {
-				rt.setLineWidth(c62)
+				rt.setLineWidth(c72)
 			}
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
@@ -9744,20 +9938,20 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c65 !== 0) {
+			if (c75 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c79, c85)
-				rt.lineto(c92, c95)
-				rt.lineto(c97, c99)
-				rt.lineto(c103, c106)
+				rt.moveto(c97, c102)
+				rt.lineto(c109, c112)
+				rt.lineto(c114, c116)
+				rt.lineto(c120, c123)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c108, c111)
-				rt.lineto(c112, c113)
-				rt.lineto(c114, c115)
-				rt.lineto(c116, c117)
+				rt.moveto(c125, c128)
+				rt.lineto(c129, c130)
+				rt.lineto(c131, c132)
+				rt.lineto(c133, c134)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -9766,25 +9960,24 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			if (p["pgf@circuit@bpt@drawgate"]) {
 				rt.save()
-				rt.moveto(c37, c58)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c58)
+				rt.moveto(c37, c67)
+				rt.lineto(c135, c67)
 				rt.usePath("stroke")
 				rt.restore()
 			}
 		}
 	} else {
-		const adjust_41 = rt.transformAdjust()
 		if (p["tr circle"]) {
 			rt.save()
-			let j_42 = 0
+			let j_40 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_42 = c2
+				j_40 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_42 = c3
+				j_40 = c3
 			}
-			rt.setLineWidth(p["transistor circle/relative thickness"] * j_42)
+			rt.setLineWidth(p["transistor circle/relative thickness"] * j_40)
 			if (c4 === 0) {
 				rt.setColor(p["transistor circle/color"])
 			}
@@ -9818,8 +10011,8 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
-				const cp_43 = rt.currentPoint()
-				rt.curveto(cp_43.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_41 = rt.currentPoint()
+				rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_41.y, cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -9835,8 +10028,8 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), 0)
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x, cp_44.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_42 = rt.currentPoint()
+				rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -9852,8 +10045,8 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], -((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]))
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_45.y, cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -9869,8 +10062,8 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_46 = rt.currentPoint()
-				rt.curveto(cp_46.x, cp_46.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -9895,13 +10088,13 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 			rt.usePath("fill,stroke")
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(0, c46)
 		rt.lineto(0, c38)
 		rt.lineto(c39, c38)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c39, c43)
-		rt.lineto(c39, c45)
+		rt.moveto(c39, c47)
+		rt.lineto(c39, c49)
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
 		} else {
@@ -9913,48 +10106,48 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 		rt.usePath("stroke")
 		rt.restore()
 		if (p["transistors/fdsoi"]) {
-			rt.moveto(c39, c46)
-			rt.lineto(c48, c46)
-			rt.moveto(c50, c46)
+			rt.moveto(c39, c50)
+			rt.lineto(c52, c50)
+			rt.moveto(c54, c50)
 		} else {
-			rt.moveto(c39, c46)
+			rt.moveto(c39, c50)
 		}
-		rt.lineto(0.5 * adjust_41 * p["lineWidth"], c46)
+		rt.lineto(c57, c50)
 		rt.usePath("stroke")
 		if (p["transistors/fdsoi"]) {
 			rt.save()
-			rt.moveto(c50, c52)
-			rt.lineto(c50, c54)
-			let j_48 = 0
+			rt.moveto(c54, c59)
+			rt.lineto(c54, c61)
+			let j_46 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_48 = c2
+				j_46 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_48 = c3
+				j_46 = c3
 			}
-			rt.setLineWidth(p["transistors/gate thickness"] * j_48)
+			rt.setLineWidth(p["transistors/gate thickness"] * j_46)
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
 			}
 			rt.usePath("stroke")
 			rt.restore()
 		}
-		rt.moveto(c39, c55)
-		rt.lineto(0, c55)
-		rt.lineto(0, c44 - 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(c39, c62)
+		rt.lineto(0, c62)
+		rt.lineto(0, c63)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c37, c38 + 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(c37, c64)
 		if (p["doublegate"]) {
-			rt.lineto(c37, c57)
-			rt.moveto(c37, c59)
-			rt.lineto(c37, c55 - 0.5 * adjust_41 * p["lineWidth"])
-			rt.setLineWidth(c60)
+			rt.lineto(c37, c66)
+			rt.moveto(c37, c68)
+			rt.lineto(c37, c69)
+			rt.setLineWidth(c70)
 			if (c1 !== 0) {
-				rt.setLineWidth(c61)
+				rt.setLineWidth(c71)
 			} else {
-				rt.setLineWidth(c62)
+				rt.setLineWidth(c72)
 			}
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
@@ -9962,20 +10155,20 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c65 !== 0) {
+			if (c75 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c134, c142)
-				rt.lineto(c145, c148)
-				rt.lineto(c150, c152)
-				rt.lineto(c155, c158)
+				rt.moveto(c165, c171)
+				rt.lineto(c177, c180)
+				rt.lineto(c182, c184)
+				rt.lineto(c188, c191)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c161, c163)
-				rt.lineto(c166, c169)
-				rt.lineto(c171, c173)
-				rt.lineto(c176, c179)
+				rt.moveto(c201, c203)
+				rt.lineto(c209, c212)
+				rt.lineto(c217, c219)
+				rt.lineto(c223, c226)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -9984,20 +10177,20 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			if (p["pgf@circuit@bpt@drawgate"]) {
 				rt.save()
-				rt.moveto(c37, c119)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c119)
-				rt.moveto(c37, c59)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c59)
+				rt.moveto(c37, c137)
+				rt.lineto(c135, c137)
+				rt.moveto(c37, c68)
+				rt.lineto(c135, c68)
 				rt.usePath("stroke")
 				rt.restore()
 			}
 		} else {
-			rt.lineto(c37, c55 - 0.5 * adjust_41 * p["lineWidth"])
-			rt.setLineWidth(c60)
+			rt.lineto(c37, c69)
+			rt.setLineWidth(c70)
 			if (c1 !== 0) {
-				rt.setLineWidth(c61)
+				rt.setLineWidth(c71)
 			} else {
-				rt.setLineWidth(c62)
+				rt.setLineWidth(c72)
 			}
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
@@ -10005,20 +10198,20 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c65 !== 0) {
+			if (c75 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c134, c142)
-				rt.lineto(c145, c148)
-				rt.lineto(c150, c152)
-				rt.lineto(c155, c158)
+				rt.moveto(c165, c171)
+				rt.lineto(c177, c180)
+				rt.lineto(c182, c184)
+				rt.lineto(c188, c191)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c161, c163)
-				rt.lineto(c166, c169)
-				rt.lineto(c171, c173)
-				rt.lineto(c176, c179)
+				rt.moveto(c201, c203)
+				rt.lineto(c209, c212)
+				rt.lineto(c217, c219)
+				rt.lineto(c223, c226)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -10027,8 +10220,8 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			if (p["pgf@circuit@bpt@drawgate"]) {
 				rt.save()
-				rt.moveto(c37, c119)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c119)
+				rt.moveto(c37, c137)
+				rt.lineto(c135, c137)
 				rt.usePath("stroke")
 				rt.restore()
 			}
@@ -10036,37 +10229,37 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 	}
 	if (p["ferroel gate"]) {
 		rt.save()
-		let j_50 = 0
+		let j_48 = 0
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
-			j_50 = c2
+			j_48 = c2
 		} else {
 			rt.setLineWidth(c3)
-			j_50 = c3
+			j_48 = c3
 		}
-		rt.setLineWidth(p["transistors/modifier thickness"] * j_50)
-		rt.setCornersArced(c184, c184)
-		rt.moveto(c188, c189 * c11)
-		rt.lineto(c188, c190 * c11)
-		rt.lineto(c191, c190 * c44)
-		rt.lineto(c191, c189 * c44)
+		rt.setLineWidth(p["transistors/modifier thickness"] * j_48)
+		rt.setCornersArced(c231, c231)
+		rt.moveto(c235, c236 * c11)
+		rt.lineto(c235, c237 * c11)
+		rt.lineto(c238, c237 * c48)
+		rt.lineto(c238, c236 * c48)
 		rt.usePath("stroke")
 		rt.restore()
 	}
 	rt.moveto(0, 0)
-	rt.lineto(0, c44)
+	rt.lineto(0, c48)
 	rt.usePath("stroke")
 	if (p["solderdot"]) {
 		rt.save()
 		rt.save()
 		rt.setCornersArced(0, 0)
-		rt.moveto(c193, c194)
-		rt.curveto(c193, c197, c196, c198, 0, c198)
-		rt.curveto(c200, c198, c202, c197, c202, c194)
-		rt.curveto(c202, c203, c200, c204, 0, c204)
-		rt.curveto(c196, c204, c193, c203, c193, c194)
+		rt.moveto(c240, c241)
+		rt.curveto(c240, c244, c243, c245, 0, c245)
+		rt.curveto(c247, c245, c249, c244, c249, c241)
+		rt.curveto(c249, c250, c247, c251, 0, c251)
+		rt.curveto(c243, c251, c240, c250, c240, c241)
 		rt.closepath()
-		rt.moveto(0, c194)
+		rt.moveto(0, c241)
 		if (p["color:pgf@circ@setcolor"]) {
 			rt.setColor(p["color"])
 		}
@@ -10077,8 +10270,8 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 		rt.restore()
 	}
 	if (p["bodydiode"]) {
-		rt.setLineWidth(c205)
-		if (c206 === 0) {
+		rt.setLineWidth(c252)
+		if (c253 === 0) {
 			rt.setColor(p["transistor bodydiode/color"])
 		}
 		if (!(p["transistor bodydiode/dash"] === "default")) {
@@ -10090,8 +10283,8 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 		}
 		rt.save()
 		if (p["diode/full"]) {
-			if (c206 === 0) {
-				if (c207 === 0) {
+			if (c253 === 0) {
+				if (c254 === 0) {
 					rt.setColor(p["transistor bodydiode/color"])
 				}
 			}
@@ -10100,16 +10293,16 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
-			if (c208 !== 0) {
-				rt.setLineWidth(c209)
+			if (c255 !== 0) {
+				rt.setLineWidth(c256)
 			} else {
-				rt.setLineWidth(c210)
+				rt.setLineWidth(c257)
 			}
 			rt.save()
-			rt.moveto(c212, c223)
-			rt.lineto(c228, c222)
-			rt.lineto(c231, c222)
-			rt.lineto(c212, c223)
+			rt.moveto(c259, c270)
+			rt.lineto(c275, c269)
+			rt.lineto(c278, c269)
+			rt.lineto(c259, c270)
 			rt.setFillColor(".")
 			rt.usePath("fill,stroke")
 		} else {
@@ -10118,15 +10311,15 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
-			if (c208 !== 0) {
-				rt.setLineWidth(c209)
+			if (c255 !== 0) {
+				rt.setLineWidth(c256)
 			} else {
-				rt.setLineWidth(c210)
+				rt.setLineWidth(c257)
 			}
 			rt.save()
-			rt.moveto(c212, c223)
-			rt.lineto(c228, c222)
-			rt.lineto(c231, c222)
+			rt.moveto(c259, c270)
+			rt.lineto(c275, c269)
+			rt.lineto(c278, c269)
 			rt.closepath()
 			if (p["diodes/fill"] === "none") {
 				rt.usePath("stroke")
@@ -10135,44 +10328,44 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 				rt.usePath("fill,stroke")
 			}
 			rt.save()
-			rt.setLineWidth(c205)
+			rt.setLineWidth(c252)
 			if (p["bipole/is strokedsymbol"]) {
-				rt.moveto(c212, c223)
-				rt.lineto(c212, c222)
+				rt.moveto(c259, c270)
+				rt.lineto(c259, c269)
 				rt.usePath("stroke")
 			}
 			rt.restore()
 		}
 		rt.restore()
-		rt.moveto(c231, c233)
-		rt.lineto(c228, c233)
+		rt.moveto(c278, c280)
+		rt.lineto(c275, c280)
 		rt.usePath("stroke")
-		rt.setLineWidth(c205)
+		rt.setLineWidth(c252)
 		rt.restore()
 		rt.restore()
 		if (p["diode/stroke"]) {
-			rt.moveto(c212, c222)
-			rt.lineto(c212, c233)
+			rt.moveto(c259, c269)
+			rt.lineto(c259, c280)
 			rt.usePath("stroke")
 		}
 		rt.moveto(0, c12)
-		rt.lineto(c212, c12)
-		rt.lineto(c212, c233)
+		rt.lineto(c259, c12)
+		rt.lineto(c259, c280)
 		rt.usePath("stroke")
-		if (c234 !== 0) {
+		if (c281 !== 0) {
 			rt.save()
-			if (c206 === 0) {
-				if (c207 === 0) {
+			if (c253 === 0) {
+				if (c254 === 0) {
 					rt.setColor(p["transistor bodydiode/color"])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c235, c12)
-			rt.curveto(c235, c237, c236, c238, 0, c238)
-			rt.curveto(c239, c238, c240, c237, c240, c12)
-			rt.curveto(c240, c241, c239, c242, 0, c242)
-			rt.curveto(c236, c242, c235, c241, c235, c12)
+			rt.moveto(c282, c12)
+			rt.curveto(c282, c284, c283, c285, 0, c285)
+			rt.curveto(c286, c285, c287, c284, c287, c12)
+			rt.curveto(c287, c288, c286, c289, 0, c289)
+			rt.curveto(c283, c289, c282, c288, c282, c12)
 			rt.closepath()
 			rt.moveto(0, c12)
 			if (p["color:pgf@circ@setcolor"]) {
@@ -10184,26 +10377,26 @@ export function nigfetd_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.restore()
 		}
-		rt.moveto(0, c243)
-		rt.lineto(c212, c243)
-		rt.lineto(c212, c222)
+		rt.moveto(0, c290)
+		rt.lineto(c259, c290)
+		rt.lineto(c259, c269)
 		rt.usePath("stroke")
-		if (c234 !== 0) {
+		if (c281 !== 0) {
 			rt.save()
-			if (c206 === 0) {
-				if (c207 === 0) {
+			if (c253 === 0) {
+				if (c254 === 0) {
 					rt.setColor(p["transistor bodydiode/color"])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c235, c243)
-			rt.curveto(c235, c244, c236, c245, 0, c245)
-			rt.curveto(c239, c245, c240, c244, c240, c243)
-			rt.curveto(c240, c246, c239, c247, 0, c247)
-			rt.curveto(c236, c247, c235, c246, c235, c243)
+			rt.moveto(c282, c290)
+			rt.curveto(c282, c291, c283, c292, 0, c292)
+			rt.curveto(c286, c292, c287, c291, c287, c290)
+			rt.curveto(c287, c293, c286, c294, 0, c294)
+			rt.curveto(c283, c294, c282, c293, c282, c290)
 			rt.closepath()
-			rt.moveto(0, c243)
+			rt.moveto(0, c290)
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
@@ -10261,214 +10454,261 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 	const c40 = c39 - c37
 	const c41 = -c38
 	const c42 = c41 - c38
-	const c43 = p["tripoles/pigfete/base height"] * c11
-	const c44 = 0.45 * c43
-	const c45 = 0.25 * c43
-	const c46 = (-0.5) * c10
-	const c47 = p["tripoles/pigfete/base height"] * c46
-	const c48 = 0.25 * c47
-	const c49 = 0.45 * c47
-	const c50 = c11 + c46
-	const c51 = 0.5 * p["tripoles/pigfete/base width"]
-	const c52 = c51 * c8
-	const c53 = 0.3 * p["tripoles/pigfete/base width"]
-	const c54 = c53 * c8
-	const c55 = 0.6 * c10
-	const c56 = c55 + c46
-	const c57 = (-0.6) * c10
-	const c58 = c11 + c57
-	const c59 = p["tripoles/pigfete/gate height"] * c46
-	const c60 = p["tripoles/pigfete/conn height"] * c11
-	const c61 = c60 / 3
-	const c62 = p["tripoles/pigfete/conn height"] * c46
-	const c63 = c62 / 3
-	const c64 = p["transistors/gate thickness"] * p["lineWidth"]
-	const c65 = p["tripoles/thickness"] * c64
-	const c66 = p["transistors/thickness"] * c64
-	const c67 = p["transistors/fdsoi"] ? 1 : 0
-	const c68 = p["transistors/arrow pos/end"] ? 1 : c67
-	const c69 = +(c68 === 1)
-	const c70 = c50 - c50
-	const c71 = m.atan2(c70, c39)
-	const c72 = m.cos(c71)
-	const c73 = p["bipoles/length"] / p["current arrow scale"]
-	const c74 = (-0.7) * c73
-	const c75 = 0.5 * p["lineWidth"]
-	const c76 = c74 - c75
-	const c77 = c72 * c76
-	const c78 = 1.743 * p["lineWidth"]
-	const c79 = c73 + c78
-	const c80 = -c79
-	const c81 = c72 * c80
-	const c82 = c81 + c39
-	const c83 = c77 + c82
-	const c84 = m.sin(c71)
-	const c85 = c84 * c76
-	const c86 = c84 * c80
-	const c87 = c50 + c70
-	const c88 = c86 + c87
-	const c89 = c85 + c88
-	const c90 = -c84
-	const c91 = 0.8 * c73
-	const c92 = 0.7593 * p["lineWidth"]
-	const c93 = c91 + c92
-	const c94 = c90 * c93
-	const c95 = c77 + c94
-	const c96 = c95 + c82
-	const c97 = c72 * c93
-	const c98 = c85 + c97
-	const c99 = c98 + c88
-	const c100 = c72 * c79
-	const c101 = c100 + c82
-	const c102 = c84 * c79
-	const c103 = c102 + c88
-	const c104 = -c93
-	const c105 = c90 * c104
-	const c106 = c77 + c105
-	const c107 = c106 + c82
-	const c108 = c72 * c104
-	const c109 = c85 + c108
-	const c110 = c109 + c88
-	const c111 = 0.6 * c39
-	const c112 = c77 + c111
-	const c113 = 0.6 * c70
-	const c114 = c50 + c113
-	const c115 = c85 + c114
-	const c116 = c95 + c111
-	const c117 = c98 + c114
-	const c118 = c100 + c111
-	const c119 = c102 + c114
-	const c120 = c106 + c111
-	const c121 = c109 + c114
-	const c122 = -p["tripoles/pigfete/conn height"]
-	const c123 = c122 * c46
-	const c124 = c123 / 3
-	const c125 = p["transistors/fdsoi"] ? 0.5 : 1
-	const c126 = c125 * p["tripoles/pigfete/base width"]
-	const c127 = c126 * c8
-	const c128 = m.atan2(c70, c127)
-	const c129 = m.cos(c128)
-	const c130 = -c129
-	const c131 = c130 * c76
-	const c132 = (-0.5) * p["lineWidth"]
-	const c133 = c79 + c132
-	const c134 = -c133
-	const c135 = c130 * c134
-	const c136 = c67 * c127
-	const c137 = c135 + c136
-	const c138 = c131 + c137
-	const c139 = m.sin(c128)
-	const c140 = -c139
-	const c141 = c140 * c76
-	const c142 = c140 * c134
-	const c143 = c67 * c70
-	const c144 = c50 + c143
-	const c145 = c142 + c144
-	const c146 = c141 + c145
-	const c147 = c139 * c93
-	const c148 = c131 + c147
-	const c149 = c148 + c137
-	const c150 = c130 * c93
-	const c151 = c141 + c150
-	const c152 = c151 + c145
-	const c153 = c130 * c79
-	const c154 = c153 + c137
-	const c155 = c140 * c79
-	const c156 = c155 + c145
-	const c157 = c139 * c104
-	const c158 = c131 + c157
-	const c159 = c158 + c137
-	const c160 = c130 * c104
-	const c161 = c141 + c160
-	const c162 = c161 + c145
-	const c163 = -c72
-	const c164 = c163 * c76
-	const c165 = c164 + c111
-	const c166 = c90 * c76
-	const c167 = c166 + c114
-	const c168 = c84 * c93
-	const c169 = c164 + c168
-	const c170 = c169 + c111
-	const c171 = c163 * c93
-	const c172 = c166 + c171
-	const c173 = c172 + c114
-	const c174 = c163 * c79
-	const c175 = c174 + c111
-	const c176 = c90 * c79
-	const c177 = c176 + c114
-	const c178 = c84 * c104
-	const c179 = c164 + c178
-	const c180 = c179 + c111
-	const c181 = c163 * c104
-	const c182 = c166 + c181
-	const c183 = c182 + c114
-	const c184 = p["tripoles/pigfete/gate width"] - p["tripoles/pigfete/base width"]
-	const c185 = Math.abs(c184)
-	const c186 = 1.2 * c185
-	const c187 = c186 * c8
-	const c188 = (-0.2) * c187
-	const c189 = p["tripoles/pigfete/gate width"] + p["tripoles/pigfete/base width"]
-	const c190 = 0.5 * c189
-	const c191 = c190 * c8
-	const c192 = c191 + c187
-	const c193 = 1.1 * p["tripoles/pigfete/base height"]
-	const c194 = 0.5 * p["tripoles/pigfete/base height"]
-	const c195 = c191 - c187
-	const c196 = p["nodes width"] * p["bipoles/length"]
-	const c197 = p["transistor solderdot scale"] * c196
-	const c198 = 0.55228475 * c196
-	const c199 = p["transistor solderdot scale"] * c198
-	const c200 = c199 + c38
-	const c201 = c197 + c38
-	const c202 = (-0.55228475) * c196
-	const c203 = p["transistor solderdot scale"] * c202
-	const c204 = -c196
-	const c205 = p["transistor solderdot scale"] * c204
-	const c206 = c203 + c38
-	const c207 = c205 + c38
-	const c208 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
-	const c209 = +(p["transistor bodydiode/color"] === "default")
-	const c210 = +(p["transistor bodydiode/color"] === "none")
-	const c211 = +(p["diodes/thickness"] === "none")
-	const c212 = p["bipoles/thickness"] * c208
-	const c213 = p["diodes/thickness"] * c208
-	const c214 = p["tripoles/pigfete/bodydiode distance"] * c8
-	const c215 = -c214
-	const c216 = p["tripoles/pigfete/bodydiode scale"] * p["transistors/scale"]
-	const c217 = c216 / p["diodes/scale"]
-	const c218 = p["diodes/scale"] * p["bipoles/length"]
-	const c219 = p["bipoles/diode/width"] * c218
-	const c220 = 0.5 * c219
-	const c221 = (-0.5) * c219
-	const c222 = c220 - c221
-	const c223 = c217 * c222
-	const c224 = c217 * c221
-	const c225 = c224 + c50
-	const c226 = c223 + c225
-	const c227 = -c217
-	const c228 = p["bipoles/diode/height"] * c218
-	const c229 = 0.5 * c228
-	const c230 = c227 * c229
-	const c231 = c230 - c214
-	const c232 = (-0.5) * c228
-	const c233 = c227 * c232
-	const c234 = c233 - c214
-	const c235 = c217 * c220
-	const c236 = c235 + c50
-	const c237 = +(p["transistor bodydiode/dot scale"] > 0)
-	const c238 = p["transistor bodydiode/dot scale"] * c196
-	const c239 = p["transistor bodydiode/dot scale"] * c198
-	const c240 = c239 + c12
-	const c241 = c238 + c12
-	const c242 = p["transistor bodydiode/dot scale"] * c202
-	const c243 = p["transistor bodydiode/dot scale"] * c204
-	const c244 = c242 + c12
-	const c245 = c243 + c12
-	const c246 = p["tripoles/pigfete/bodydiode conn"] * c46
-	const c247 = c239 + c246
-	const c248 = c238 + c246
-	const c249 = c242 + c246
-	const c250 = c243 + c246
+	const c43 = rt.transformAdjust(0, 1)
+	const c44 = 0.5 * c43
+	const c45 = c44 * p["lineWidth"]
+	const c46 = c11 + c45
+	const c47 = p["tripoles/pigfete/base height"] * c11
+	const c48 = 0.45 * c47
+	const c49 = 0.25 * c47
+	const c50 = (-0.5) * c10
+	const c51 = p["tripoles/pigfete/base height"] * c50
+	const c52 = 0.25 * c51
+	const c53 = 0.45 * c51
+	const c54 = c11 + c50
+	const c55 = 0.5 * p["tripoles/pigfete/base width"]
+	const c56 = c55 * c8
+	const c57 = 0.3 * p["tripoles/pigfete/base width"]
+	const c58 = c57 * c8
+	const c59 = rt.transformAdjust(1, 0)
+	const c60 = 0.5 * c59
+	const c61 = c60 * p["lineWidth"]
+	const c62 = 0.6 * c10
+	const c63 = c62 + c50
+	const c64 = (-0.6) * c10
+	const c65 = c11 + c64
+	const c66 = p["tripoles/pigfete/gate height"] * c50
+	const c67 = c50 - c45
+	const c68 = c38 + c45
+	const c69 = p["tripoles/pigfete/conn height"] * c11
+	const c70 = c69 / 3
+	const c71 = p["tripoles/pigfete/conn height"] * c50
+	const c72 = c71 / 3
+	const c73 = c66 - c45
+	const c74 = p["transistors/gate thickness"] * p["lineWidth"]
+	const c75 = p["tripoles/thickness"] * c74
+	const c76 = p["transistors/thickness"] * c74
+	const c77 = p["transistors/fdsoi"] ? 1 : 0
+	const c78 = p["transistors/arrow pos/end"] ? 1 : c77
+	const c79 = +(c78 === 1)
+	const c80 = c54 - c54
+	const c81 = m.atan2(c80, c39)
+	const c82 = m.cos(c81)
+	const c83 = p["bipoles/length"] / p["current arrow scale"]
+	const c84 = (-0.7) * c83
+	const c85 = c82 * c82
+	const c86 = m.sin(c81)
+	const c87 = -c86
+	const c88 = c86 * c87
+	const c89 = c85 - c88
+	const c90 = rt.lineScale(c89)
+	const c91 = 0.5 * c90
+	const c92 = c91 * p["lineWidth"]
+	const c93 = c84 - c92
+	const c94 = c82 * c93
+	const c95 = 1.743 * c90
+	const c96 = c95 * p["lineWidth"]
+	const c97 = c83 + c96
+	const c98 = -c97
+	const c99 = c82 * c98
+	const c100 = c99 + c39
+	const c101 = c94 + c100
+	const c102 = c86 * c93
+	const c103 = c86 * c98
+	const c104 = c54 + c80
+	const c105 = c103 + c104
+	const c106 = c102 + c105
+	const c107 = 0.8 * c83
+	const c108 = 0.7593 * c90
+	const c109 = c108 * p["lineWidth"]
+	const c110 = c107 + c109
+	const c111 = c87 * c110
+	const c112 = c94 + c111
+	const c113 = c112 + c100
+	const c114 = c82 * c110
+	const c115 = c102 + c114
+	const c116 = c115 + c105
+	const c117 = c82 * c97
+	const c118 = c117 + c100
+	const c119 = c86 * c97
+	const c120 = c119 + c105
+	const c121 = -c110
+	const c122 = c87 * c121
+	const c123 = c94 + c122
+	const c124 = c123 + c100
+	const c125 = c82 * c121
+	const c126 = c102 + c125
+	const c127 = c126 + c105
+	const c128 = 0.6 * c39
+	const c129 = c94 + c128
+	const c130 = 0.6 * c80
+	const c131 = c54 + c130
+	const c132 = c102 + c131
+	const c133 = c112 + c128
+	const c134 = c115 + c131
+	const c135 = c117 + c128
+	const c136 = c119 + c131
+	const c137 = c123 + c128
+	const c138 = c126 + c131
+	const c139 = c8 - c61
+	const c140 = -p["tripoles/pigfete/conn height"]
+	const c141 = c140 * c50
+	const c142 = c141 / 3
+	const c143 = p["transistors/fdsoi"] ? 0.5 : 1
+	const c144 = c143 * p["tripoles/pigfete/base width"]
+	const c145 = c144 * c8
+	const c146 = m.atan2(c80, c145)
+	const c147 = m.cos(c146)
+	const c148 = -c147
+	const c149 = c148 * c148
+	const c150 = m.sin(c146)
+	const c151 = -c150
+	const c152 = c151 * c150
+	const c153 = c149 - c152
+	const c154 = rt.lineScale(c153)
+	const c155 = 0.5 * c154
+	const c156 = c155 * p["lineWidth"]
+	const c157 = c84 - c156
+	const c158 = c148 * c157
+	const c159 = 1.743 * c154
+	const c160 = c159 * p["lineWidth"]
+	const c161 = c83 + c160
+	const c162 = c154 * p["lineWidth"]
+	const c163 = (-0.5) * c162
+	const c164 = c161 + c163
+	const c165 = -c164
+	const c166 = c148 * c165
+	const c167 = c77 * c145
+	const c168 = c166 + c167
+	const c169 = c158 + c168
+	const c170 = c151 * c157
+	const c171 = c151 * c165
+	const c172 = c77 * c80
+	const c173 = c54 + c172
+	const c174 = c171 + c173
+	const c175 = c170 + c174
+	const c176 = 0.7593 * c154
+	const c177 = c176 * p["lineWidth"]
+	const c178 = c107 + c177
+	const c179 = c150 * c178
+	const c180 = c158 + c179
+	const c181 = c180 + c168
+	const c182 = c148 * c178
+	const c183 = c170 + c182
+	const c184 = c183 + c174
+	const c185 = c148 * c161
+	const c186 = c185 + c168
+	const c187 = c151 * c161
+	const c188 = c187 + c174
+	const c189 = -c178
+	const c190 = c150 * c189
+	const c191 = c158 + c190
+	const c192 = c191 + c168
+	const c193 = c148 * c189
+	const c194 = c170 + c193
+	const c195 = c194 + c174
+	const c196 = -c82
+	const c197 = c196 * c196
+	const c198 = c87 * c86
+	const c199 = c197 - c198
+	const c200 = rt.lineScale(c199)
+	const c201 = 0.5 * c200
+	const c202 = c201 * p["lineWidth"]
+	const c203 = c84 - c202
+	const c204 = c196 * c203
+	const c205 = c204 + c128
+	const c206 = c87 * c203
+	const c207 = c206 + c131
+	const c208 = 0.7593 * c200
+	const c209 = c208 * p["lineWidth"]
+	const c210 = c107 + c209
+	const c211 = c86 * c210
+	const c212 = c204 + c211
+	const c213 = c212 + c128
+	const c214 = c196 * c210
+	const c215 = c206 + c214
+	const c216 = c215 + c131
+	const c217 = 1.743 * c200
+	const c218 = c217 * p["lineWidth"]
+	const c219 = c83 + c218
+	const c220 = c196 * c219
+	const c221 = c220 + c128
+	const c222 = c87 * c219
+	const c223 = c222 + c131
+	const c224 = -c210
+	const c225 = c86 * c224
+	const c226 = c204 + c225
+	const c227 = c226 + c128
+	const c228 = c196 * c224
+	const c229 = c206 + c228
+	const c230 = c229 + c131
+	const c231 = p["tripoles/pigfete/gate width"] - p["tripoles/pigfete/base width"]
+	const c232 = Math.abs(c231)
+	const c233 = 1.2 * c232
+	const c234 = c233 * c8
+	const c235 = (-0.2) * c234
+	const c236 = p["tripoles/pigfete/gate width"] + p["tripoles/pigfete/base width"]
+	const c237 = 0.5 * c236
+	const c238 = c237 * c8
+	const c239 = c238 + c234
+	const c240 = 1.1 * p["tripoles/pigfete/base height"]
+	const c241 = 0.5 * p["tripoles/pigfete/base height"]
+	const c242 = c238 - c234
+	const c243 = p["nodes width"] * p["bipoles/length"]
+	const c244 = p["transistor solderdot scale"] * c243
+	const c245 = 0.55228475 * c243
+	const c246 = p["transistor solderdot scale"] * c245
+	const c247 = c246 + c38
+	const c248 = c244 + c38
+	const c249 = (-0.55228475) * c243
+	const c250 = p["transistor solderdot scale"] * c249
+	const c251 = -c243
+	const c252 = p["transistor solderdot scale"] * c251
+	const c253 = c250 + c38
+	const c254 = c252 + c38
+	const c255 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
+	const c256 = +(p["transistor bodydiode/color"] === "default")
+	const c257 = +(p["transistor bodydiode/color"] === "none")
+	const c258 = +(p["diodes/thickness"] === "none")
+	const c259 = p["bipoles/thickness"] * c255
+	const c260 = p["diodes/thickness"] * c255
+	const c261 = p["tripoles/pigfete/bodydiode distance"] * c8
+	const c262 = -c261
+	const c263 = p["tripoles/pigfete/bodydiode scale"] * p["transistors/scale"]
+	const c264 = c263 / p["diodes/scale"]
+	const c265 = p["diodes/scale"] * p["bipoles/length"]
+	const c266 = p["bipoles/diode/width"] * c265
+	const c267 = 0.5 * c266
+	const c268 = (-0.5) * c266
+	const c269 = c267 - c268
+	const c270 = c264 * c269
+	const c271 = c264 * c268
+	const c272 = c271 + c54
+	const c273 = c270 + c272
+	const c274 = -c264
+	const c275 = p["bipoles/diode/height"] * c265
+	const c276 = 0.5 * c275
+	const c277 = c274 * c276
+	const c278 = c277 - c261
+	const c279 = (-0.5) * c275
+	const c280 = c274 * c279
+	const c281 = c280 - c261
+	const c282 = c264 * c267
+	const c283 = c282 + c54
+	const c284 = +(p["transistor bodydiode/dot scale"] > 0)
+	const c285 = p["transistor bodydiode/dot scale"] * c243
+	const c286 = p["transistor bodydiode/dot scale"] * c245
+	const c287 = c286 + c12
+	const c288 = c285 + c12
+	const c289 = p["transistor bodydiode/dot scale"] * c249
+	const c290 = p["transistor bodydiode/dot scale"] * c251
+	const c291 = c289 + c12
+	const c292 = c290 + c12
+	const c293 = p["tripoles/pigfete/bodydiode conn"] * c50
+	const c294 = c286 + c293
+	const c295 = c285 + c293
+	const c296 = c289 + c293
+	const c297 = c290 + c293
 	const j_20 = p["bodydiode"] ? (p["tripoles/pigfete/bodydiode distance"] * p["tripoles/pigfete/width"] + p["tripoles/pigfete/bodydiode scale"] * p["bipoles/diode/height"] / 2) * c0 : 0
 	rt.save()
 	rt.setCornersArced(0, 0)
@@ -10476,18 +10716,17 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 		rt.setColor(p["color"])
 	}
 	if (p["tripoles/pigfete/curr direction"] > 0) {
-		const adjust_41 = rt.transformAdjust()
 		if (p["tr circle"]) {
 			rt.save()
-			let j_42 = 0
+			let j_40 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_42 = c2
+				j_40 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_42 = c3
+				j_40 = c3
 			}
-			rt.setLineWidth(p["transistor circle/relative thickness"] * j_42)
+			rt.setLineWidth(p["transistor circle/relative thickness"] * j_40)
 			if (c4 === 0) {
 				rt.setColor(p["transistor circle/color"])
 			}
@@ -10521,8 +10760,8 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
-				const cp_43 = rt.currentPoint()
-				rt.curveto(cp_43.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_41 = rt.currentPoint()
+				rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_41.y, cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -10538,8 +10777,8 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), 0)
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x, cp_44.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_42 = rt.currentPoint()
+				rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -10555,8 +10794,8 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], -((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]))
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_45.y, cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -10572,8 +10811,8 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_46 = rt.currentPoint()
-				rt.curveto(cp_46.x, cp_46.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -10598,17 +10837,17 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 			rt.usePath("fill,stroke")
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(0, c46)
 		rt.lineto(0, c38)
 		rt.lineto(c39, c38)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c39, c43)
-		rt.lineto(c39, c44)
-		rt.moveto(c39, c45)
+		rt.moveto(c39, c47)
 		rt.lineto(c39, c48)
 		rt.moveto(c39, c49)
-		rt.lineto(c39, c47)
+		rt.lineto(c39, c52)
+		rt.moveto(c39, c53)
+		rt.lineto(c39, c51)
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
 		} else {
@@ -10620,48 +10859,48 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 		rt.usePath("stroke")
 		rt.restore()
 		if (p["transistors/fdsoi"]) {
-			rt.moveto(c39, c50)
-			rt.lineto(c52, c50)
-			rt.moveto(c54, c50)
+			rt.moveto(c39, c54)
+			rt.lineto(c56, c54)
+			rt.moveto(c58, c54)
 		} else {
-			rt.moveto(c39, c50)
+			rt.moveto(c39, c54)
 		}
-		rt.lineto(0.5 * adjust_41 * p["lineWidth"], c50)
+		rt.lineto(c61, c54)
 		rt.usePath("stroke")
 		if (p["transistors/fdsoi"]) {
 			rt.save()
-			rt.moveto(c54, c56)
-			rt.lineto(c54, c58)
-			let j_48 = 0
+			rt.moveto(c58, c63)
+			rt.lineto(c58, c65)
+			let j_46 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_48 = c2
+				j_46 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_48 = c3
+				j_46 = c3
 			}
-			rt.setLineWidth(p["transistors/gate thickness"] * j_48)
+			rt.setLineWidth(p["transistors/gate thickness"] * j_46)
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
 			}
 			rt.usePath("stroke")
 			rt.restore()
 		}
-		rt.moveto(c39, c59)
-		rt.lineto(0, c59)
-		rt.lineto(0, c46 - 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(c39, c66)
+		rt.lineto(0, c66)
+		rt.lineto(0, c67)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c37, c38 + 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(c37, c68)
 		if (p["doublegate"]) {
-			rt.lineto(c37, c61)
-			rt.moveto(c37, c63)
-			rt.lineto(c37, c59 - 0.5 * adjust_41 * p["lineWidth"])
-			rt.setLineWidth(c64)
+			rt.lineto(c37, c70)
+			rt.moveto(c37, c72)
+			rt.lineto(c37, c73)
+			rt.setLineWidth(c74)
 			if (c1 !== 0) {
-				rt.setLineWidth(c65)
+				rt.setLineWidth(c75)
 			} else {
-				rt.setLineWidth(c66)
+				rt.setLineWidth(c76)
 			}
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
@@ -10669,20 +10908,20 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c69 !== 0) {
+			if (c79 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c83, c89)
-				rt.lineto(c96, c99)
-				rt.lineto(c101, c103)
-				rt.lineto(c107, c110)
+				rt.moveto(c101, c106)
+				rt.lineto(c113, c116)
+				rt.lineto(c118, c120)
+				rt.lineto(c124, c127)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c112, c115)
-				rt.lineto(c116, c117)
-				rt.lineto(c118, c119)
-				rt.lineto(c120, c121)
+				rt.moveto(c129, c132)
+				rt.lineto(c133, c134)
+				rt.lineto(c135, c136)
+				rt.lineto(c137, c138)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -10691,20 +10930,20 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			if (p["pgf@circuit@bpt@drawgate"]) {
 				rt.save()
-				rt.moveto(c37, c62)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c62)
-				rt.moveto(c37, c124)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c124)
+				rt.moveto(c37, c71)
+				rt.lineto(c139, c71)
+				rt.moveto(c37, c142)
+				rt.lineto(c139, c142)
 				rt.usePath("stroke")
 				rt.restore()
 			}
 		} else {
-			rt.lineto(c37, c59 - 0.5 * adjust_41 * p["lineWidth"])
-			rt.setLineWidth(c64)
+			rt.lineto(c37, c73)
+			rt.setLineWidth(c74)
 			if (c1 !== 0) {
-				rt.setLineWidth(c65)
+				rt.setLineWidth(c75)
 			} else {
-				rt.setLineWidth(c66)
+				rt.setLineWidth(c76)
 			}
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
@@ -10712,20 +10951,20 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c69 !== 0) {
+			if (c79 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c83, c89)
-				rt.lineto(c96, c99)
-				rt.lineto(c101, c103)
-				rt.lineto(c107, c110)
+				rt.moveto(c101, c106)
+				rt.lineto(c113, c116)
+				rt.lineto(c118, c120)
+				rt.lineto(c124, c127)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c112, c115)
-				rt.lineto(c116, c117)
-				rt.lineto(c118, c119)
-				rt.lineto(c120, c121)
+				rt.moveto(c129, c132)
+				rt.lineto(c133, c134)
+				rt.lineto(c135, c136)
+				rt.lineto(c137, c138)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -10734,25 +10973,24 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			if (p["pgf@circuit@bpt@drawgate"]) {
 				rt.save()
-				rt.moveto(c37, c62)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c62)
+				rt.moveto(c37, c71)
+				rt.lineto(c139, c71)
 				rt.usePath("stroke")
 				rt.restore()
 			}
 		}
 	} else {
-		const adjust_41 = rt.transformAdjust()
 		if (p["tr circle"]) {
 			rt.save()
-			let j_42 = 0
+			let j_40 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_42 = c2
+				j_40 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_42 = c3
+				j_40 = c3
 			}
-			rt.setLineWidth(p["transistor circle/relative thickness"] * j_42)
+			rt.setLineWidth(p["transistor circle/relative thickness"] * j_40)
 			if (c4 === 0) {
 				rt.setColor(p["transistor circle/color"])
 			}
@@ -10786,8 +11024,8 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
-				const cp_43 = rt.currentPoint()
-				rt.curveto(cp_43.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_41 = rt.currentPoint()
+				rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_41.y, cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -10803,8 +11041,8 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), 0)
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x, cp_44.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_42 = rt.currentPoint()
+				rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -10820,8 +11058,8 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], -((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]))
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_45.y, cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -10837,8 +11075,8 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_46 = rt.currentPoint()
-				rt.curveto(cp_46.x, cp_46.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -10863,17 +11101,17 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 			rt.usePath("fill,stroke")
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(0, c46)
 		rt.lineto(0, c38)
 		rt.lineto(c39, c38)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c39, c43)
-		rt.lineto(c39, c44)
-		rt.moveto(c39, c45)
+		rt.moveto(c39, c47)
 		rt.lineto(c39, c48)
 		rt.moveto(c39, c49)
-		rt.lineto(c39, c47)
+		rt.lineto(c39, c52)
+		rt.moveto(c39, c53)
+		rt.lineto(c39, c51)
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
 		} else {
@@ -10885,48 +11123,48 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 		rt.usePath("stroke")
 		rt.restore()
 		if (p["transistors/fdsoi"]) {
-			rt.moveto(c39, c50)
-			rt.lineto(c52, c50)
-			rt.moveto(c54, c50)
+			rt.moveto(c39, c54)
+			rt.lineto(c56, c54)
+			rt.moveto(c58, c54)
 		} else {
-			rt.moveto(c39, c50)
+			rt.moveto(c39, c54)
 		}
-		rt.lineto(0.5 * adjust_41 * p["lineWidth"], c50)
+		rt.lineto(c61, c54)
 		rt.usePath("stroke")
 		if (p["transistors/fdsoi"]) {
 			rt.save()
-			rt.moveto(c54, c56)
-			rt.lineto(c54, c58)
-			let j_48 = 0
+			rt.moveto(c58, c63)
+			rt.lineto(c58, c65)
+			let j_46 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_48 = c2
+				j_46 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_48 = c3
+				j_46 = c3
 			}
-			rt.setLineWidth(p["transistors/gate thickness"] * j_48)
+			rt.setLineWidth(p["transistors/gate thickness"] * j_46)
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
 			}
 			rt.usePath("stroke")
 			rt.restore()
 		}
-		rt.moveto(c39, c59)
-		rt.lineto(0, c59)
-		rt.lineto(0, c46 - 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(c39, c66)
+		rt.lineto(0, c66)
+		rt.lineto(0, c67)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c37, c38 + 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(c37, c68)
 		if (p["doublegate"]) {
-			rt.lineto(c37, c61)
-			rt.moveto(c37, c63)
-			rt.lineto(c37, c59 - 0.5 * adjust_41 * p["lineWidth"])
-			rt.setLineWidth(c64)
+			rt.lineto(c37, c70)
+			rt.moveto(c37, c72)
+			rt.lineto(c37, c73)
+			rt.setLineWidth(c74)
 			if (c1 !== 0) {
-				rt.setLineWidth(c65)
+				rt.setLineWidth(c75)
 			} else {
-				rt.setLineWidth(c66)
+				rt.setLineWidth(c76)
 			}
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
@@ -10934,20 +11172,20 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c69 !== 0) {
+			if (c79 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c138, c146)
-				rt.lineto(c149, c152)
-				rt.lineto(c154, c156)
-				rt.lineto(c159, c162)
+				rt.moveto(c169, c175)
+				rt.lineto(c181, c184)
+				rt.lineto(c186, c188)
+				rt.lineto(c192, c195)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c165, c167)
-				rt.lineto(c170, c173)
-				rt.lineto(c175, c177)
-				rt.lineto(c180, c183)
+				rt.moveto(c205, c207)
+				rt.lineto(c213, c216)
+				rt.lineto(c221, c223)
+				rt.lineto(c227, c230)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -10956,20 +11194,20 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			if (p["pgf@circuit@bpt@drawgate"]) {
 				rt.save()
-				rt.moveto(c37, c123)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c123)
-				rt.moveto(c37, c63)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c63)
+				rt.moveto(c37, c141)
+				rt.lineto(c139, c141)
+				rt.moveto(c37, c72)
+				rt.lineto(c139, c72)
 				rt.usePath("stroke")
 				rt.restore()
 			}
 		} else {
-			rt.lineto(c37, c59 - 0.5 * adjust_41 * p["lineWidth"])
-			rt.setLineWidth(c64)
+			rt.lineto(c37, c73)
+			rt.setLineWidth(c74)
 			if (c1 !== 0) {
-				rt.setLineWidth(c65)
+				rt.setLineWidth(c75)
 			} else {
-				rt.setLineWidth(c66)
+				rt.setLineWidth(c76)
 			}
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
@@ -10977,20 +11215,20 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c69 !== 0) {
+			if (c79 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c138, c146)
-				rt.lineto(c149, c152)
-				rt.lineto(c154, c156)
-				rt.lineto(c159, c162)
+				rt.moveto(c169, c175)
+				rt.lineto(c181, c184)
+				rt.lineto(c186, c188)
+				rt.lineto(c192, c195)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c165, c167)
-				rt.lineto(c170, c173)
-				rt.lineto(c175, c177)
-				rt.lineto(c180, c183)
+				rt.moveto(c205, c207)
+				rt.lineto(c213, c216)
+				rt.lineto(c221, c223)
+				rt.lineto(c227, c230)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -10999,8 +11237,8 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			if (p["pgf@circuit@bpt@drawgate"]) {
 				rt.save()
-				rt.moveto(c37, c123)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c123)
+				rt.moveto(c37, c141)
+				rt.lineto(c139, c141)
 				rt.usePath("stroke")
 				rt.restore()
 			}
@@ -11008,20 +11246,20 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 	}
 	if (p["ferroel gate"]) {
 		rt.save()
-		let j_50 = 0
+		let j_48 = 0
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
-			j_50 = c2
+			j_48 = c2
 		} else {
 			rt.setLineWidth(c3)
-			j_50 = c3
+			j_48 = c3
 		}
-		rt.setLineWidth(p["transistors/modifier thickness"] * j_50)
-		rt.setCornersArced(c188, c188)
-		rt.moveto(c192, c193 * c11)
-		rt.lineto(c192, c194 * c11)
-		rt.lineto(c195, c194 * c46)
-		rt.lineto(c195, c193 * c46)
+		rt.setLineWidth(p["transistors/modifier thickness"] * j_48)
+		rt.setCornersArced(c235, c235)
+		rt.moveto(c239, c240 * c11)
+		rt.lineto(c239, c241 * c11)
+		rt.lineto(c242, c241 * c50)
+		rt.lineto(c242, c240 * c50)
 		rt.usePath("stroke")
 		rt.restore()
 	}
@@ -11033,11 +11271,11 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 		rt.save()
 		rt.save()
 		rt.setCornersArced(0, 0)
-		rt.moveto(c197, c38)
-		rt.curveto(c197, c200, c199, c201, 0, c201)
-		rt.curveto(c203, c201, c205, c200, c205, c38)
-		rt.curveto(c205, c206, c203, c207, 0, c207)
-		rt.curveto(c199, c207, c197, c206, c197, c38)
+		rt.moveto(c244, c38)
+		rt.curveto(c244, c247, c246, c248, 0, c248)
+		rt.curveto(c250, c248, c252, c247, c252, c38)
+		rt.curveto(c252, c253, c250, c254, 0, c254)
+		rt.curveto(c246, c254, c244, c253, c244, c38)
 		rt.closepath()
 		rt.moveto(0, c38)
 		if (p["color:pgf@circ@setcolor"]) {
@@ -11050,8 +11288,8 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 		rt.restore()
 	}
 	if (p["bodydiode"]) {
-		rt.setLineWidth(c208)
-		if (c209 === 0) {
+		rt.setLineWidth(c255)
+		if (c256 === 0) {
 			rt.setColor(p["transistor bodydiode/color"])
 		}
 		if (!(p["transistor bodydiode/dash"] === "default")) {
@@ -11063,8 +11301,8 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 		}
 		rt.save()
 		if (p["diode/full"]) {
-			if (c209 === 0) {
-				if (c210 === 0) {
+			if (c256 === 0) {
+				if (c257 === 0) {
 					rt.setColor(p["transistor bodydiode/color"])
 				}
 			}
@@ -11073,16 +11311,16 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
-			if (c211 !== 0) {
-				rt.setLineWidth(c212)
+			if (c258 !== 0) {
+				rt.setLineWidth(c259)
 			} else {
-				rt.setLineWidth(c213)
+				rt.setLineWidth(c260)
 			}
 			rt.save()
-			rt.moveto(c215, c226)
-			rt.lineto(c231, c225)
-			rt.lineto(c234, c225)
-			rt.lineto(c215, c226)
+			rt.moveto(c262, c273)
+			rt.lineto(c278, c272)
+			rt.lineto(c281, c272)
+			rt.lineto(c262, c273)
 			rt.setFillColor(".")
 			rt.usePath("fill,stroke")
 		} else {
@@ -11091,15 +11329,15 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
-			if (c211 !== 0) {
-				rt.setLineWidth(c212)
+			if (c258 !== 0) {
+				rt.setLineWidth(c259)
 			} else {
-				rt.setLineWidth(c213)
+				rt.setLineWidth(c260)
 			}
 			rt.save()
-			rt.moveto(c215, c226)
-			rt.lineto(c231, c225)
-			rt.lineto(c234, c225)
+			rt.moveto(c262, c273)
+			rt.lineto(c278, c272)
+			rt.lineto(c281, c272)
 			rt.closepath()
 			if (p["diodes/fill"] === "none") {
 				rt.usePath("stroke")
@@ -11108,44 +11346,44 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 				rt.usePath("fill,stroke")
 			}
 			rt.save()
-			rt.setLineWidth(c208)
+			rt.setLineWidth(c255)
 			if (p["bipole/is strokedsymbol"]) {
-				rt.moveto(c215, c226)
-				rt.lineto(c215, c225)
+				rt.moveto(c262, c273)
+				rt.lineto(c262, c272)
 				rt.usePath("stroke")
 			}
 			rt.restore()
 		}
 		rt.restore()
-		rt.moveto(c234, c236)
-		rt.lineto(c231, c236)
+		rt.moveto(c281, c283)
+		rt.lineto(c278, c283)
 		rt.usePath("stroke")
-		rt.setLineWidth(c208)
+		rt.setLineWidth(c255)
 		rt.restore()
 		rt.restore()
 		if (p["diode/stroke"]) {
-			rt.moveto(c215, c225)
-			rt.lineto(c215, c236)
+			rt.moveto(c262, c272)
+			rt.lineto(c262, c283)
 			rt.usePath("stroke")
 		}
 		rt.moveto(0, c12)
-		rt.lineto(c215, c12)
-		rt.lineto(c215, c236)
+		rt.lineto(c262, c12)
+		rt.lineto(c262, c283)
 		rt.usePath("stroke")
-		if (c237 !== 0) {
+		if (c284 !== 0) {
 			rt.save()
-			if (c209 === 0) {
-				if (c210 === 0) {
+			if (c256 === 0) {
+				if (c257 === 0) {
 					rt.setColor(p["transistor bodydiode/color"])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c238, c12)
-			rt.curveto(c238, c240, c239, c241, 0, c241)
-			rt.curveto(c242, c241, c243, c240, c243, c12)
-			rt.curveto(c243, c244, c242, c245, 0, c245)
-			rt.curveto(c239, c245, c238, c244, c238, c12)
+			rt.moveto(c285, c12)
+			rt.curveto(c285, c287, c286, c288, 0, c288)
+			rt.curveto(c289, c288, c290, c287, c290, c12)
+			rt.curveto(c290, c291, c289, c292, 0, c292)
+			rt.curveto(c286, c292, c285, c291, c285, c12)
 			rt.closepath()
 			rt.moveto(0, c12)
 			if (p["color:pgf@circ@setcolor"]) {
@@ -11157,26 +11395,26 @@ export function pigfete_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.restore()
 		}
-		rt.moveto(0, c246)
-		rt.lineto(c215, c246)
-		rt.lineto(c215, c225)
+		rt.moveto(0, c293)
+		rt.lineto(c262, c293)
+		rt.lineto(c262, c272)
 		rt.usePath("stroke")
-		if (c237 !== 0) {
+		if (c284 !== 0) {
 			rt.save()
-			if (c209 === 0) {
-				if (c210 === 0) {
+			if (c256 === 0) {
+				if (c257 === 0) {
 					rt.setColor(p["transistor bodydiode/color"])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c238, c246)
-			rt.curveto(c238, c247, c239, c248, 0, c248)
-			rt.curveto(c242, c248, c243, c247, c243, c246)
-			rt.curveto(c243, c249, c242, c250, 0, c250)
-			rt.curveto(c239, c250, c238, c249, c238, c246)
+			rt.moveto(c285, c293)
+			rt.curveto(c285, c294, c286, c295, 0, c295)
+			rt.curveto(c289, c295, c290, c294, c290, c293)
+			rt.curveto(c290, c296, c289, c297, 0, c297)
+			rt.curveto(c286, c297, c285, c296, c285, c293)
 			rt.closepath()
-			rt.moveto(0, c246)
+			rt.moveto(0, c293)
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
@@ -11234,211 +11472,258 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 	const c40 = c39 - c37
 	const c41 = -c38
 	const c42 = c41 - c38
-	const c43 = p["tripoles/pigfetd/base height"] * c11
-	const c44 = (-0.5) * c10
-	const c45 = p["tripoles/pigfetd/base height"] * c44
-	const c46 = c11 + c44
-	const c47 = 0.5 * p["tripoles/pigfetd/base width"]
-	const c48 = c47 * c8
-	const c49 = 0.3 * p["tripoles/pigfetd/base width"]
-	const c50 = c49 * c8
-	const c51 = 0.6 * c10
-	const c52 = c51 + c44
-	const c53 = (-0.6) * c10
-	const c54 = c11 + c53
-	const c55 = p["tripoles/pigfetd/gate height"] * c44
-	const c56 = p["tripoles/pigfetd/conn height"] * c11
-	const c57 = c56 / 3
-	const c58 = p["tripoles/pigfetd/conn height"] * c44
-	const c59 = c58 / 3
-	const c60 = p["transistors/gate thickness"] * p["lineWidth"]
-	const c61 = p["tripoles/thickness"] * c60
-	const c62 = p["transistors/thickness"] * c60
-	const c63 = p["transistors/fdsoi"] ? 1 : 0
-	const c64 = p["transistors/arrow pos/end"] ? 1 : c63
-	const c65 = +(c64 === 1)
-	const c66 = c46 - c46
-	const c67 = m.atan2(c66, c39)
-	const c68 = m.cos(c67)
-	const c69 = p["bipoles/length"] / p["current arrow scale"]
-	const c70 = (-0.7) * c69
-	const c71 = 0.5 * p["lineWidth"]
-	const c72 = c70 - c71
-	const c73 = c68 * c72
-	const c74 = 1.743 * p["lineWidth"]
-	const c75 = c69 + c74
-	const c76 = -c75
-	const c77 = c68 * c76
-	const c78 = c77 + c39
-	const c79 = c73 + c78
-	const c80 = m.sin(c67)
-	const c81 = c80 * c72
-	const c82 = c80 * c76
-	const c83 = c46 + c66
-	const c84 = c82 + c83
-	const c85 = c81 + c84
-	const c86 = -c80
-	const c87 = 0.8 * c69
-	const c88 = 0.7593 * p["lineWidth"]
-	const c89 = c87 + c88
-	const c90 = c86 * c89
-	const c91 = c73 + c90
-	const c92 = c91 + c78
-	const c93 = c68 * c89
-	const c94 = c81 + c93
-	const c95 = c94 + c84
-	const c96 = c68 * c75
-	const c97 = c96 + c78
-	const c98 = c80 * c75
-	const c99 = c98 + c84
-	const c100 = -c89
-	const c101 = c86 * c100
-	const c102 = c73 + c101
-	const c103 = c102 + c78
-	const c104 = c68 * c100
-	const c105 = c81 + c104
-	const c106 = c105 + c84
-	const c107 = 0.6 * c39
-	const c108 = c73 + c107
-	const c109 = 0.6 * c66
-	const c110 = c46 + c109
-	const c111 = c81 + c110
-	const c112 = c91 + c107
-	const c113 = c94 + c110
-	const c114 = c96 + c107
-	const c115 = c98 + c110
-	const c116 = c102 + c107
-	const c117 = c105 + c110
-	const c118 = -p["tripoles/pigfetd/conn height"]
-	const c119 = c118 * c44
-	const c120 = c119 / 3
-	const c121 = p["transistors/fdsoi"] ? 0.5 : 1
-	const c122 = c121 * p["tripoles/pigfetd/base width"]
-	const c123 = c122 * c8
-	const c124 = m.atan2(c66, c123)
-	const c125 = m.cos(c124)
-	const c126 = -c125
-	const c127 = c126 * c72
-	const c128 = (-0.5) * p["lineWidth"]
-	const c129 = c75 + c128
-	const c130 = -c129
-	const c131 = c126 * c130
-	const c132 = c63 * c123
-	const c133 = c131 + c132
-	const c134 = c127 + c133
-	const c135 = m.sin(c124)
-	const c136 = -c135
-	const c137 = c136 * c72
-	const c138 = c136 * c130
-	const c139 = c63 * c66
-	const c140 = c46 + c139
-	const c141 = c138 + c140
-	const c142 = c137 + c141
-	const c143 = c135 * c89
-	const c144 = c127 + c143
-	const c145 = c144 + c133
-	const c146 = c126 * c89
-	const c147 = c137 + c146
-	const c148 = c147 + c141
-	const c149 = c126 * c75
-	const c150 = c149 + c133
-	const c151 = c136 * c75
-	const c152 = c151 + c141
-	const c153 = c135 * c100
-	const c154 = c127 + c153
-	const c155 = c154 + c133
-	const c156 = c126 * c100
-	const c157 = c137 + c156
-	const c158 = c157 + c141
-	const c159 = -c68
-	const c160 = c159 * c72
-	const c161 = c160 + c107
-	const c162 = c86 * c72
-	const c163 = c162 + c110
-	const c164 = c80 * c89
-	const c165 = c160 + c164
-	const c166 = c165 + c107
-	const c167 = c159 * c89
-	const c168 = c162 + c167
-	const c169 = c168 + c110
-	const c170 = c159 * c75
-	const c171 = c170 + c107
-	const c172 = c86 * c75
-	const c173 = c172 + c110
-	const c174 = c80 * c100
-	const c175 = c160 + c174
-	const c176 = c175 + c107
-	const c177 = c159 * c100
-	const c178 = c162 + c177
-	const c179 = c178 + c110
-	const c180 = p["tripoles/pigfetd/gate width"] - p["tripoles/pigfetd/base width"]
-	const c181 = Math.abs(c180)
-	const c182 = 1.2 * c181
-	const c183 = c182 * c8
-	const c184 = (-0.2) * c183
-	const c185 = p["tripoles/pigfetd/gate width"] + p["tripoles/pigfetd/base width"]
-	const c186 = 0.5 * c185
-	const c187 = c186 * c8
-	const c188 = c187 + c183
-	const c189 = 1.1 * p["tripoles/pigfetd/base height"]
-	const c190 = 0.5 * p["tripoles/pigfetd/base height"]
-	const c191 = c187 - c183
-	const c192 = p["nodes width"] * p["bipoles/length"]
-	const c193 = p["transistor solderdot scale"] * c192
-	const c194 = p["tripoles/nigfete/gate height"] * c11
-	const c195 = 0.55228475 * c192
-	const c196 = p["transistor solderdot scale"] * c195
-	const c197 = c196 + c194
-	const c198 = c193 + c194
-	const c199 = (-0.55228475) * c192
-	const c200 = p["transistor solderdot scale"] * c199
-	const c201 = -c192
-	const c202 = p["transistor solderdot scale"] * c201
-	const c203 = c200 + c194
-	const c204 = c202 + c194
-	const c205 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
-	const c206 = +(p["transistor bodydiode/color"] === "default")
-	const c207 = +(p["transistor bodydiode/color"] === "none")
-	const c208 = +(p["diodes/thickness"] === "none")
-	const c209 = p["bipoles/thickness"] * c205
-	const c210 = p["diodes/thickness"] * c205
-	const c211 = p["tripoles/pigfetd/bodydiode distance"] * c8
-	const c212 = -c211
-	const c213 = p["tripoles/pigfetd/bodydiode scale"] * p["transistors/scale"]
-	const c214 = c213 / p["diodes/scale"]
-	const c215 = p["diodes/scale"] * p["bipoles/length"]
-	const c216 = p["bipoles/diode/width"] * c215
-	const c217 = 0.5 * c216
-	const c218 = (-0.5) * c216
-	const c219 = c217 - c218
-	const c220 = c214 * c219
-	const c221 = c214 * c218
-	const c222 = c221 + c46
-	const c223 = c220 + c222
-	const c224 = -c214
-	const c225 = p["bipoles/diode/height"] * c215
-	const c226 = 0.5 * c225
-	const c227 = c224 * c226
-	const c228 = c227 - c211
-	const c229 = (-0.5) * c225
-	const c230 = c224 * c229
-	const c231 = c230 - c211
-	const c232 = c214 * c217
-	const c233 = c232 + c46
-	const c234 = +(p["transistor bodydiode/dot scale"] > 0)
-	const c235 = p["transistor bodydiode/dot scale"] * c192
-	const c236 = p["transistor bodydiode/dot scale"] * c195
-	const c237 = c236 + c12
-	const c238 = c235 + c12
-	const c239 = p["transistor bodydiode/dot scale"] * c199
-	const c240 = p["transistor bodydiode/dot scale"] * c201
-	const c241 = c239 + c12
-	const c242 = c240 + c12
-	const c243 = p["tripoles/pigfetd/bodydiode conn"] * c44
-	const c244 = c236 + c243
-	const c245 = c235 + c243
-	const c246 = c239 + c243
-	const c247 = c240 + c243
+	const c43 = rt.transformAdjust(0, 1)
+	const c44 = 0.5 * c43
+	const c45 = c44 * p["lineWidth"]
+	const c46 = c11 + c45
+	const c47 = p["tripoles/pigfetd/base height"] * c11
+	const c48 = (-0.5) * c10
+	const c49 = p["tripoles/pigfetd/base height"] * c48
+	const c50 = c11 + c48
+	const c51 = 0.5 * p["tripoles/pigfetd/base width"]
+	const c52 = c51 * c8
+	const c53 = 0.3 * p["tripoles/pigfetd/base width"]
+	const c54 = c53 * c8
+	const c55 = rt.transformAdjust(1, 0)
+	const c56 = 0.5 * c55
+	const c57 = c56 * p["lineWidth"]
+	const c58 = 0.6 * c10
+	const c59 = c58 + c48
+	const c60 = (-0.6) * c10
+	const c61 = c11 + c60
+	const c62 = p["tripoles/pigfetd/gate height"] * c48
+	const c63 = c48 - c45
+	const c64 = c38 + c45
+	const c65 = p["tripoles/pigfetd/conn height"] * c11
+	const c66 = c65 / 3
+	const c67 = p["tripoles/pigfetd/conn height"] * c48
+	const c68 = c67 / 3
+	const c69 = c62 - c45
+	const c70 = p["transistors/gate thickness"] * p["lineWidth"]
+	const c71 = p["tripoles/thickness"] * c70
+	const c72 = p["transistors/thickness"] * c70
+	const c73 = p["transistors/fdsoi"] ? 1 : 0
+	const c74 = p["transistors/arrow pos/end"] ? 1 : c73
+	const c75 = +(c74 === 1)
+	const c76 = c50 - c50
+	const c77 = m.atan2(c76, c39)
+	const c78 = m.cos(c77)
+	const c79 = p["bipoles/length"] / p["current arrow scale"]
+	const c80 = (-0.7) * c79
+	const c81 = c78 * c78
+	const c82 = m.sin(c77)
+	const c83 = -c82
+	const c84 = c82 * c83
+	const c85 = c81 - c84
+	const c86 = rt.lineScale(c85)
+	const c87 = 0.5 * c86
+	const c88 = c87 * p["lineWidth"]
+	const c89 = c80 - c88
+	const c90 = c78 * c89
+	const c91 = 1.743 * c86
+	const c92 = c91 * p["lineWidth"]
+	const c93 = c79 + c92
+	const c94 = -c93
+	const c95 = c78 * c94
+	const c96 = c95 + c39
+	const c97 = c90 + c96
+	const c98 = c82 * c89
+	const c99 = c82 * c94
+	const c100 = c50 + c76
+	const c101 = c99 + c100
+	const c102 = c98 + c101
+	const c103 = 0.8 * c79
+	const c104 = 0.7593 * c86
+	const c105 = c104 * p["lineWidth"]
+	const c106 = c103 + c105
+	const c107 = c83 * c106
+	const c108 = c90 + c107
+	const c109 = c108 + c96
+	const c110 = c78 * c106
+	const c111 = c98 + c110
+	const c112 = c111 + c101
+	const c113 = c78 * c93
+	const c114 = c113 + c96
+	const c115 = c82 * c93
+	const c116 = c115 + c101
+	const c117 = -c106
+	const c118 = c83 * c117
+	const c119 = c90 + c118
+	const c120 = c119 + c96
+	const c121 = c78 * c117
+	const c122 = c98 + c121
+	const c123 = c122 + c101
+	const c124 = 0.6 * c39
+	const c125 = c90 + c124
+	const c126 = 0.6 * c76
+	const c127 = c50 + c126
+	const c128 = c98 + c127
+	const c129 = c108 + c124
+	const c130 = c111 + c127
+	const c131 = c113 + c124
+	const c132 = c115 + c127
+	const c133 = c119 + c124
+	const c134 = c122 + c127
+	const c135 = c8 - c57
+	const c136 = -p["tripoles/pigfetd/conn height"]
+	const c137 = c136 * c48
+	const c138 = c137 / 3
+	const c139 = p["transistors/fdsoi"] ? 0.5 : 1
+	const c140 = c139 * p["tripoles/pigfetd/base width"]
+	const c141 = c140 * c8
+	const c142 = m.atan2(c76, c141)
+	const c143 = m.cos(c142)
+	const c144 = -c143
+	const c145 = c144 * c144
+	const c146 = m.sin(c142)
+	const c147 = -c146
+	const c148 = c147 * c146
+	const c149 = c145 - c148
+	const c150 = rt.lineScale(c149)
+	const c151 = 0.5 * c150
+	const c152 = c151 * p["lineWidth"]
+	const c153 = c80 - c152
+	const c154 = c144 * c153
+	const c155 = 1.743 * c150
+	const c156 = c155 * p["lineWidth"]
+	const c157 = c79 + c156
+	const c158 = c150 * p["lineWidth"]
+	const c159 = (-0.5) * c158
+	const c160 = c157 + c159
+	const c161 = -c160
+	const c162 = c144 * c161
+	const c163 = c73 * c141
+	const c164 = c162 + c163
+	const c165 = c154 + c164
+	const c166 = c147 * c153
+	const c167 = c147 * c161
+	const c168 = c73 * c76
+	const c169 = c50 + c168
+	const c170 = c167 + c169
+	const c171 = c166 + c170
+	const c172 = 0.7593 * c150
+	const c173 = c172 * p["lineWidth"]
+	const c174 = c103 + c173
+	const c175 = c146 * c174
+	const c176 = c154 + c175
+	const c177 = c176 + c164
+	const c178 = c144 * c174
+	const c179 = c166 + c178
+	const c180 = c179 + c170
+	const c181 = c144 * c157
+	const c182 = c181 + c164
+	const c183 = c147 * c157
+	const c184 = c183 + c170
+	const c185 = -c174
+	const c186 = c146 * c185
+	const c187 = c154 + c186
+	const c188 = c187 + c164
+	const c189 = c144 * c185
+	const c190 = c166 + c189
+	const c191 = c190 + c170
+	const c192 = -c78
+	const c193 = c192 * c192
+	const c194 = c83 * c82
+	const c195 = c193 - c194
+	const c196 = rt.lineScale(c195)
+	const c197 = 0.5 * c196
+	const c198 = c197 * p["lineWidth"]
+	const c199 = c80 - c198
+	const c200 = c192 * c199
+	const c201 = c200 + c124
+	const c202 = c83 * c199
+	const c203 = c202 + c127
+	const c204 = 0.7593 * c196
+	const c205 = c204 * p["lineWidth"]
+	const c206 = c103 + c205
+	const c207 = c82 * c206
+	const c208 = c200 + c207
+	const c209 = c208 + c124
+	const c210 = c192 * c206
+	const c211 = c202 + c210
+	const c212 = c211 + c127
+	const c213 = 1.743 * c196
+	const c214 = c213 * p["lineWidth"]
+	const c215 = c79 + c214
+	const c216 = c192 * c215
+	const c217 = c216 + c124
+	const c218 = c83 * c215
+	const c219 = c218 + c127
+	const c220 = -c206
+	const c221 = c82 * c220
+	const c222 = c200 + c221
+	const c223 = c222 + c124
+	const c224 = c192 * c220
+	const c225 = c202 + c224
+	const c226 = c225 + c127
+	const c227 = p["tripoles/pigfetd/gate width"] - p["tripoles/pigfetd/base width"]
+	const c228 = Math.abs(c227)
+	const c229 = 1.2 * c228
+	const c230 = c229 * c8
+	const c231 = (-0.2) * c230
+	const c232 = p["tripoles/pigfetd/gate width"] + p["tripoles/pigfetd/base width"]
+	const c233 = 0.5 * c232
+	const c234 = c233 * c8
+	const c235 = c234 + c230
+	const c236 = 1.1 * p["tripoles/pigfetd/base height"]
+	const c237 = 0.5 * p["tripoles/pigfetd/base height"]
+	const c238 = c234 - c230
+	const c239 = p["nodes width"] * p["bipoles/length"]
+	const c240 = p["transistor solderdot scale"] * c239
+	const c241 = p["tripoles/nigfete/gate height"] * c11
+	const c242 = 0.55228475 * c239
+	const c243 = p["transistor solderdot scale"] * c242
+	const c244 = c243 + c241
+	const c245 = c240 + c241
+	const c246 = (-0.55228475) * c239
+	const c247 = p["transistor solderdot scale"] * c246
+	const c248 = -c239
+	const c249 = p["transistor solderdot scale"] * c248
+	const c250 = c247 + c241
+	const c251 = c249 + c241
+	const c252 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
+	const c253 = +(p["transistor bodydiode/color"] === "default")
+	const c254 = +(p["transistor bodydiode/color"] === "none")
+	const c255 = +(p["diodes/thickness"] === "none")
+	const c256 = p["bipoles/thickness"] * c252
+	const c257 = p["diodes/thickness"] * c252
+	const c258 = p["tripoles/pigfetd/bodydiode distance"] * c8
+	const c259 = -c258
+	const c260 = p["tripoles/pigfetd/bodydiode scale"] * p["transistors/scale"]
+	const c261 = c260 / p["diodes/scale"]
+	const c262 = p["diodes/scale"] * p["bipoles/length"]
+	const c263 = p["bipoles/diode/width"] * c262
+	const c264 = 0.5 * c263
+	const c265 = (-0.5) * c263
+	const c266 = c264 - c265
+	const c267 = c261 * c266
+	const c268 = c261 * c265
+	const c269 = c268 + c50
+	const c270 = c267 + c269
+	const c271 = -c261
+	const c272 = p["bipoles/diode/height"] * c262
+	const c273 = 0.5 * c272
+	const c274 = c271 * c273
+	const c275 = c274 - c258
+	const c276 = (-0.5) * c272
+	const c277 = c271 * c276
+	const c278 = c277 - c258
+	const c279 = c261 * c264
+	const c280 = c279 + c50
+	const c281 = +(p["transistor bodydiode/dot scale"] > 0)
+	const c282 = p["transistor bodydiode/dot scale"] * c239
+	const c283 = p["transistor bodydiode/dot scale"] * c242
+	const c284 = c283 + c12
+	const c285 = c282 + c12
+	const c286 = p["transistor bodydiode/dot scale"] * c246
+	const c287 = p["transistor bodydiode/dot scale"] * c248
+	const c288 = c286 + c12
+	const c289 = c287 + c12
+	const c290 = p["tripoles/pigfetd/bodydiode conn"] * c48
+	const c291 = c283 + c290
+	const c292 = c282 + c290
+	const c293 = c286 + c290
+	const c294 = c287 + c290
 	const j_20 = p["bodydiode"] ? (p["tripoles/pigfetd/bodydiode distance"] * p["tripoles/pigfetd/width"] + p["tripoles/pigfetd/bodydiode scale"] * p["bipoles/diode/height"] / 2) * c0 : 0
 	rt.save()
 	rt.setCornersArced(0, 0)
@@ -11446,18 +11731,17 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 		rt.setColor(p["color"])
 	}
 	if (p["tripoles/pigfetd/curr direction"] > 0) {
-		const adjust_41 = rt.transformAdjust()
 		if (p["tr circle"]) {
 			rt.save()
-			let j_42 = 0
+			let j_40 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_42 = c2
+				j_40 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_42 = c3
+				j_40 = c3
 			}
-			rt.setLineWidth(p["transistor circle/relative thickness"] * j_42)
+			rt.setLineWidth(p["transistor circle/relative thickness"] * j_40)
 			if (c4 === 0) {
 				rt.setColor(p["transistor circle/color"])
 			}
@@ -11491,8 +11775,8 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
-				const cp_43 = rt.currentPoint()
-				rt.curveto(cp_43.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_41 = rt.currentPoint()
+				rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_41.y, cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -11508,8 +11792,8 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), 0)
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x, cp_44.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_42 = rt.currentPoint()
+				rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -11525,8 +11809,8 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], -((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]))
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_45.y, cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -11542,8 +11826,8 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_46 = rt.currentPoint()
-				rt.curveto(cp_46.x, cp_46.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -11568,13 +11852,13 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 			rt.usePath("fill,stroke")
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(0, c46)
 		rt.lineto(0, c38)
 		rt.lineto(c39, c38)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c39, c43)
-		rt.lineto(c39, c45)
+		rt.moveto(c39, c47)
+		rt.lineto(c39, c49)
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
 		} else {
@@ -11586,48 +11870,48 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 		rt.usePath("stroke")
 		rt.restore()
 		if (p["transistors/fdsoi"]) {
-			rt.moveto(c39, c46)
-			rt.lineto(c48, c46)
-			rt.moveto(c50, c46)
+			rt.moveto(c39, c50)
+			rt.lineto(c52, c50)
+			rt.moveto(c54, c50)
 		} else {
-			rt.moveto(c39, c46)
+			rt.moveto(c39, c50)
 		}
-		rt.lineto(0.5 * adjust_41 * p["lineWidth"], c46)
+		rt.lineto(c57, c50)
 		rt.usePath("stroke")
 		if (p["transistors/fdsoi"]) {
 			rt.save()
-			rt.moveto(c50, c52)
-			rt.lineto(c50, c54)
-			let j_48 = 0
+			rt.moveto(c54, c59)
+			rt.lineto(c54, c61)
+			let j_46 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_48 = c2
+				j_46 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_48 = c3
+				j_46 = c3
 			}
-			rt.setLineWidth(p["transistors/gate thickness"] * j_48)
+			rt.setLineWidth(p["transistors/gate thickness"] * j_46)
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
 			}
 			rt.usePath("stroke")
 			rt.restore()
 		}
-		rt.moveto(c39, c55)
-		rt.lineto(0, c55)
-		rt.lineto(0, c44 - 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(c39, c62)
+		rt.lineto(0, c62)
+		rt.lineto(0, c63)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c37, c38 + 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(c37, c64)
 		if (p["doublegate"]) {
-			rt.lineto(c37, c57)
-			rt.moveto(c37, c59)
-			rt.lineto(c37, c55 - 0.5 * adjust_41 * p["lineWidth"])
-			rt.setLineWidth(c60)
+			rt.lineto(c37, c66)
+			rt.moveto(c37, c68)
+			rt.lineto(c37, c69)
+			rt.setLineWidth(c70)
 			if (c1 !== 0) {
-				rt.setLineWidth(c61)
+				rt.setLineWidth(c71)
 			} else {
-				rt.setLineWidth(c62)
+				rt.setLineWidth(c72)
 			}
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
@@ -11635,20 +11919,20 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c65 !== 0) {
+			if (c75 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c79, c85)
-				rt.lineto(c92, c95)
-				rt.lineto(c97, c99)
-				rt.lineto(c103, c106)
+				rt.moveto(c97, c102)
+				rt.lineto(c109, c112)
+				rt.lineto(c114, c116)
+				rt.lineto(c120, c123)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c108, c111)
-				rt.lineto(c112, c113)
-				rt.lineto(c114, c115)
-				rt.lineto(c116, c117)
+				rt.moveto(c125, c128)
+				rt.lineto(c129, c130)
+				rt.lineto(c131, c132)
+				rt.lineto(c133, c134)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -11657,20 +11941,20 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			if (p["pgf@circuit@bpt@drawgate"]) {
 				rt.save()
-				rt.moveto(c37, c58)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c58)
-				rt.moveto(c37, c120)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c120)
+				rt.moveto(c37, c67)
+				rt.lineto(c135, c67)
+				rt.moveto(c37, c138)
+				rt.lineto(c135, c138)
 				rt.usePath("stroke")
 				rt.restore()
 			}
 		} else {
-			rt.lineto(c37, c55 - 0.5 * adjust_41 * p["lineWidth"])
-			rt.setLineWidth(c60)
+			rt.lineto(c37, c69)
+			rt.setLineWidth(c70)
 			if (c1 !== 0) {
-				rt.setLineWidth(c61)
+				rt.setLineWidth(c71)
 			} else {
-				rt.setLineWidth(c62)
+				rt.setLineWidth(c72)
 			}
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
@@ -11678,20 +11962,20 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c65 !== 0) {
+			if (c75 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c79, c85)
-				rt.lineto(c92, c95)
-				rt.lineto(c97, c99)
-				rt.lineto(c103, c106)
+				rt.moveto(c97, c102)
+				rt.lineto(c109, c112)
+				rt.lineto(c114, c116)
+				rt.lineto(c120, c123)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c108, c111)
-				rt.lineto(c112, c113)
-				rt.lineto(c114, c115)
-				rt.lineto(c116, c117)
+				rt.moveto(c125, c128)
+				rt.lineto(c129, c130)
+				rt.lineto(c131, c132)
+				rt.lineto(c133, c134)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -11700,25 +11984,24 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			if (p["pgf@circuit@bpt@drawgate"]) {
 				rt.save()
-				rt.moveto(c37, c58)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c58)
+				rt.moveto(c37, c67)
+				rt.lineto(c135, c67)
 				rt.usePath("stroke")
 				rt.restore()
 			}
 		}
 	} else {
-		const adjust_41 = rt.transformAdjust()
 		if (p["tr circle"]) {
 			rt.save()
-			let j_42 = 0
+			let j_40 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_42 = c2
+				j_40 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_42 = c3
+				j_40 = c3
 			}
-			rt.setLineWidth(p["transistor circle/relative thickness"] * j_42)
+			rt.setLineWidth(p["transistor circle/relative thickness"] * j_40)
 			if (c4 === 0) {
 				rt.setColor(p["transistor circle/color"])
 			}
@@ -11752,8 +12035,8 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
-				const cp_43 = rt.currentPoint()
-				rt.curveto(cp_43.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_41 = rt.currentPoint()
+				rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_41.y, cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -11769,8 +12052,8 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), 0)
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x, cp_44.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_42 = rt.currentPoint()
+				rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -11786,8 +12069,8 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], -((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]))
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_45.y, cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -11803,8 +12086,8 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_46 = rt.currentPoint()
-				rt.curveto(cp_46.x, cp_46.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p["transistor circle/scale circle radius"])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -11829,13 +12112,13 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 			rt.usePath("fill,stroke")
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(0, c46)
 		rt.lineto(0, c38)
 		rt.lineto(c39, c38)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c39, c43)
-		rt.lineto(c39, c45)
+		rt.moveto(c39, c47)
+		rt.lineto(c39, c49)
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
 		} else {
@@ -11847,48 +12130,48 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 		rt.usePath("stroke")
 		rt.restore()
 		if (p["transistors/fdsoi"]) {
-			rt.moveto(c39, c46)
-			rt.lineto(c48, c46)
-			rt.moveto(c50, c46)
+			rt.moveto(c39, c50)
+			rt.lineto(c52, c50)
+			rt.moveto(c54, c50)
 		} else {
-			rt.moveto(c39, c46)
+			rt.moveto(c39, c50)
 		}
-		rt.lineto(0.5 * adjust_41 * p["lineWidth"], c46)
+		rt.lineto(c57, c50)
 		rt.usePath("stroke")
 		if (p["transistors/fdsoi"]) {
 			rt.save()
-			rt.moveto(c50, c52)
-			rt.lineto(c50, c54)
-			let j_48 = 0
+			rt.moveto(c54, c59)
+			rt.lineto(c54, c61)
+			let j_46 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_48 = c2
+				j_46 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_48 = c3
+				j_46 = c3
 			}
-			rt.setLineWidth(p["transistors/gate thickness"] * j_48)
+			rt.setLineWidth(p["transistors/gate thickness"] * j_46)
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
 			}
 			rt.usePath("stroke")
 			rt.restore()
 		}
-		rt.moveto(c39, c55)
-		rt.lineto(0, c55)
-		rt.lineto(0, c44 - 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(c39, c62)
+		rt.lineto(0, c62)
+		rt.lineto(0, c63)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c37, c38 + 0.5 * adjust_41 * p["lineWidth"])
+		rt.moveto(c37, c64)
 		if (p["doublegate"]) {
-			rt.lineto(c37, c57)
-			rt.moveto(c37, c59)
-			rt.lineto(c37, c55 - 0.5 * adjust_41 * p["lineWidth"])
-			rt.setLineWidth(c60)
+			rt.lineto(c37, c66)
+			rt.moveto(c37, c68)
+			rt.lineto(c37, c69)
+			rt.setLineWidth(c70)
 			if (c1 !== 0) {
-				rt.setLineWidth(c61)
+				rt.setLineWidth(c71)
 			} else {
-				rt.setLineWidth(c62)
+				rt.setLineWidth(c72)
 			}
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
@@ -11896,20 +12179,20 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c65 !== 0) {
+			if (c75 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c134, c142)
-				rt.lineto(c145, c148)
-				rt.lineto(c150, c152)
-				rt.lineto(c155, c158)
+				rt.moveto(c165, c171)
+				rt.lineto(c177, c180)
+				rt.lineto(c182, c184)
+				rt.lineto(c188, c191)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c161, c163)
-				rt.lineto(c166, c169)
-				rt.lineto(c171, c173)
-				rt.lineto(c176, c179)
+				rt.moveto(c201, c203)
+				rt.lineto(c209, c212)
+				rt.lineto(c217, c219)
+				rt.lineto(c223, c226)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -11918,20 +12201,20 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			if (p["pgf@circuit@bpt@drawgate"]) {
 				rt.save()
-				rt.moveto(c37, c119)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c119)
-				rt.moveto(c37, c59)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c59)
+				rt.moveto(c37, c137)
+				rt.lineto(c135, c137)
+				rt.moveto(c37, c68)
+				rt.lineto(c135, c68)
 				rt.usePath("stroke")
 				rt.restore()
 			}
 		} else {
-			rt.lineto(c37, c55 - 0.5 * adjust_41 * p["lineWidth"])
-			rt.setLineWidth(c60)
+			rt.lineto(c37, c69)
+			rt.setLineWidth(c70)
 			if (c1 !== 0) {
-				rt.setLineWidth(c61)
+				rt.setLineWidth(c71)
 			} else {
-				rt.setLineWidth(c62)
+				rt.setLineWidth(c72)
 			}
 			if (p["transistors/rounded caps"]) {
 				rt.setCap("round")
@@ -11939,20 +12222,20 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c65 !== 0) {
+			if (c75 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c134, c142)
-				rt.lineto(c145, c148)
-				rt.lineto(c150, c152)
-				rt.lineto(c155, c158)
+				rt.moveto(c165, c171)
+				rt.lineto(c177, c180)
+				rt.lineto(c182, c184)
+				rt.lineto(c188, c191)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c161, c163)
-				rt.lineto(c166, c169)
-				rt.lineto(c171, c173)
-				rt.lineto(c176, c179)
+				rt.moveto(c201, c203)
+				rt.lineto(c209, c212)
+				rt.lineto(c217, c219)
+				rt.lineto(c223, c226)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -11961,8 +12244,8 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			if (p["pgf@circuit@bpt@drawgate"]) {
 				rt.save()
-				rt.moveto(c37, c119)
-				rt.lineto(c8 - 0.5 * adjust_41 * p["lineWidth"], c119)
+				rt.moveto(c37, c137)
+				rt.lineto(c135, c137)
 				rt.usePath("stroke")
 				rt.restore()
 			}
@@ -11970,20 +12253,20 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 	}
 	if (p["ferroel gate"]) {
 		rt.save()
-		let j_50 = 0
+		let j_48 = 0
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
-			j_50 = c2
+			j_48 = c2
 		} else {
 			rt.setLineWidth(c3)
-			j_50 = c3
+			j_48 = c3
 		}
-		rt.setLineWidth(p["transistors/modifier thickness"] * j_50)
-		rt.setCornersArced(c184, c184)
-		rt.moveto(c188, c189 * c11)
-		rt.lineto(c188, c190 * c11)
-		rt.lineto(c191, c190 * c44)
-		rt.lineto(c191, c189 * c44)
+		rt.setLineWidth(p["transistors/modifier thickness"] * j_48)
+		rt.setCornersArced(c231, c231)
+		rt.moveto(c235, c236 * c11)
+		rt.lineto(c235, c237 * c11)
+		rt.lineto(c238, c237 * c48)
+		rt.lineto(c238, c236 * c48)
 		rt.usePath("stroke")
 		rt.restore()
 	}
@@ -11994,13 +12277,13 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 		rt.save()
 		rt.save()
 		rt.setCornersArced(0, 0)
-		rt.moveto(c193, c194)
-		rt.curveto(c193, c197, c196, c198, 0, c198)
-		rt.curveto(c200, c198, c202, c197, c202, c194)
-		rt.curveto(c202, c203, c200, c204, 0, c204)
-		rt.curveto(c196, c204, c193, c203, c193, c194)
+		rt.moveto(c240, c241)
+		rt.curveto(c240, c244, c243, c245, 0, c245)
+		rt.curveto(c247, c245, c249, c244, c249, c241)
+		rt.curveto(c249, c250, c247, c251, 0, c251)
+		rt.curveto(c243, c251, c240, c250, c240, c241)
 		rt.closepath()
-		rt.moveto(0, c194)
+		rt.moveto(0, c241)
 		if (p["color:pgf@circ@setcolor"]) {
 			rt.setColor(p["color"])
 		}
@@ -12011,8 +12294,8 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 		rt.restore()
 	}
 	if (p["bodydiode"]) {
-		rt.setLineWidth(c205)
-		if (c206 === 0) {
+		rt.setLineWidth(c252)
+		if (c253 === 0) {
 			rt.setColor(p["transistor bodydiode/color"])
 		}
 		if (!(p["transistor bodydiode/dash"] === "default")) {
@@ -12024,8 +12307,8 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 		}
 		rt.save()
 		if (p["diode/full"]) {
-			if (c206 === 0) {
-				if (c207 === 0) {
+			if (c253 === 0) {
+				if (c254 === 0) {
 					rt.setColor(p["transistor bodydiode/color"])
 				}
 			}
@@ -12034,16 +12317,16 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
-			if (c208 !== 0) {
-				rt.setLineWidth(c209)
+			if (c255 !== 0) {
+				rt.setLineWidth(c256)
 			} else {
-				rt.setLineWidth(c210)
+				rt.setLineWidth(c257)
 			}
 			rt.save()
-			rt.moveto(c212, c223)
-			rt.lineto(c228, c222)
-			rt.lineto(c231, c222)
-			rt.lineto(c212, c223)
+			rt.moveto(c259, c270)
+			rt.lineto(c275, c269)
+			rt.lineto(c278, c269)
+			rt.lineto(c259, c270)
 			rt.setFillColor(".")
 			rt.usePath("fill,stroke")
 		} else {
@@ -12052,15 +12335,15 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
-			if (c208 !== 0) {
-				rt.setLineWidth(c209)
+			if (c255 !== 0) {
+				rt.setLineWidth(c256)
 			} else {
-				rt.setLineWidth(c210)
+				rt.setLineWidth(c257)
 			}
 			rt.save()
-			rt.moveto(c212, c223)
-			rt.lineto(c228, c222)
-			rt.lineto(c231, c222)
+			rt.moveto(c259, c270)
+			rt.lineto(c275, c269)
+			rt.lineto(c278, c269)
 			rt.closepath()
 			if (p["diodes/fill"] === "none") {
 				rt.usePath("stroke")
@@ -12069,44 +12352,44 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 				rt.usePath("fill,stroke")
 			}
 			rt.save()
-			rt.setLineWidth(c205)
+			rt.setLineWidth(c252)
 			if (p["bipole/is strokedsymbol"]) {
-				rt.moveto(c212, c223)
-				rt.lineto(c212, c222)
+				rt.moveto(c259, c270)
+				rt.lineto(c259, c269)
 				rt.usePath("stroke")
 			}
 			rt.restore()
 		}
 		rt.restore()
-		rt.moveto(c231, c233)
-		rt.lineto(c228, c233)
+		rt.moveto(c278, c280)
+		rt.lineto(c275, c280)
 		rt.usePath("stroke")
-		rt.setLineWidth(c205)
+		rt.setLineWidth(c252)
 		rt.restore()
 		rt.restore()
 		if (p["diode/stroke"]) {
-			rt.moveto(c212, c222)
-			rt.lineto(c212, c233)
+			rt.moveto(c259, c269)
+			rt.lineto(c259, c280)
 			rt.usePath("stroke")
 		}
 		rt.moveto(0, c12)
-		rt.lineto(c212, c12)
-		rt.lineto(c212, c233)
+		rt.lineto(c259, c12)
+		rt.lineto(c259, c280)
 		rt.usePath("stroke")
-		if (c234 !== 0) {
+		if (c281 !== 0) {
 			rt.save()
-			if (c206 === 0) {
-				if (c207 === 0) {
+			if (c253 === 0) {
+				if (c254 === 0) {
 					rt.setColor(p["transistor bodydiode/color"])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c235, c12)
-			rt.curveto(c235, c237, c236, c238, 0, c238)
-			rt.curveto(c239, c238, c240, c237, c240, c12)
-			rt.curveto(c240, c241, c239, c242, 0, c242)
-			rt.curveto(c236, c242, c235, c241, c235, c12)
+			rt.moveto(c282, c12)
+			rt.curveto(c282, c284, c283, c285, 0, c285)
+			rt.curveto(c286, c285, c287, c284, c287, c12)
+			rt.curveto(c287, c288, c286, c289, 0, c289)
+			rt.curveto(c283, c289, c282, c288, c282, c12)
 			rt.closepath()
 			rt.moveto(0, c12)
 			if (p["color:pgf@circ@setcolor"]) {
@@ -12118,26 +12401,26 @@ export function pigfetd_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.restore()
 		}
-		rt.moveto(0, c243)
-		rt.lineto(c212, c243)
-		rt.lineto(c212, c222)
+		rt.moveto(0, c290)
+		rt.lineto(c259, c290)
+		rt.lineto(c259, c269)
 		rt.usePath("stroke")
-		if (c234 !== 0) {
+		if (c281 !== 0) {
 			rt.save()
-			if (c206 === 0) {
-				if (c207 === 0) {
+			if (c253 === 0) {
+				if (c254 === 0) {
 					rt.setColor(p["transistor bodydiode/color"])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c235, c243)
-			rt.curveto(c235, c244, c236, c245, 0, c245)
-			rt.curveto(c239, c245, c240, c244, c240, c243)
-			rt.curveto(c240, c246, c239, c247, 0, c247)
-			rt.curveto(c236, c247, c235, c246, c235, c243)
+			rt.moveto(c282, c290)
+			rt.curveto(c282, c291, c283, c292, 0, c292)
+			rt.curveto(c286, c292, c287, c291, c287, c290)
+			rt.curveto(c287, c293, c286, c294, 0, c294)
+			rt.curveto(c283, c294, c282, c293, c282, c290)
 			rt.closepath()
-			rt.moveto(0, c243)
+			rt.moveto(0, c290)
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
@@ -12172,134 +12455,143 @@ export function isfet_draw(rt: Runtime, p: P): void {
 	const c17 = Number(c16)
 	const c18 = String(p["transistor circle/partial borders"]).slice(3)
 	const c19 = Number(c18)
-	const c20 = p["tripoles/isfet/gate height"] * c8
-	const c21 = p["tripoles/isfet/base width"] * c5
-	const c22 = (-0.5) * c7
-	const c23 = c8 + c22
-	const c24 = 0.5 * p["lineWidth"]
-	const c25 = p["tripoles/isfet/gate height"] * c22
-	const c26 = p["nodes width"] * p["bipoles/length"]
-	const c27 = p["transistor solderdot scale"] * c26
-	const c28 = p["tripoles/nigfete/gate height"] * c22
-	const c29 = 0.55228475 * c26
-	const c30 = p["transistor solderdot scale"] * c29
-	const c31 = c30 + c28
-	const c32 = c27 + c28
-	const c33 = (-0.55228475) * c26
-	const c34 = p["transistor solderdot scale"] * c33
-	const c35 = -c26
+	const c20 = rt.transformAdjust(0, 1)
+	const c21 = 0.5 * c20
+	const c22 = c21 * p["lineWidth"]
+	const c23 = p["tripoles/isfet/gate height"] * c8
+	const c24 = p["tripoles/isfet/base width"] * c5
+	const c25 = (-0.5) * c7
+	const c26 = c8 + c25
+	const c27 = p["tripoles/isfet/gate height"] * c25
+	const c28 = p["nodes width"] * p["bipoles/length"]
+	const c29 = p["transistor solderdot scale"] * c28
+	const c30 = p["tripoles/nigfete/gate height"] * c25
+	const c31 = 0.55228475 * c28
+	const c32 = p["transistor solderdot scale"] * c31
+	const c33 = c32 + c30
+	const c34 = c29 + c30
+	const c35 = (-0.55228475) * c28
 	const c36 = p["transistor solderdot scale"] * c35
-	const c37 = c34 + c28
-	const c38 = c36 + c28
-	const c39 = c23 - c23
-	const c40 = m.atan2(c39, c21)
-	const c41 = m.cos(c40)
-	const c42 = p["bipoles/length"] / p["current arrow scale"]
-	const c43 = (-0.7) * c42
-	const c44 = c43 - c24
-	const c45 = c41 * c44
-	const c46 = 1.743 * p["lineWidth"]
-	const c47 = c42 + c46
+	const c37 = -c28
+	const c38 = p["transistor solderdot scale"] * c37
+	const c39 = c36 + c30
+	const c40 = c38 + c30
+	const c41 = c26 - c26
+	const c42 = m.atan2(c41, c24)
+	const c43 = m.cos(c42)
+	const c44 = p["bipoles/length"] / p["current arrow scale"]
+	const c45 = (-0.7) * c44
+	const c46 = c43 * c43
+	const c47 = m.sin(c42)
 	const c48 = -c47
-	const c49 = c41 * c48
-	const c50 = c49 + c21
-	const c51 = m.sin(c40)
-	const c52 = c51 * c44
-	const c53 = c51 * c48
-	const c54 = c23 + c39
-	const c55 = c53 + c54
-	const c56 = -c51
-	const c57 = 0.8 * c42
-	const c58 = 0.7593 * p["lineWidth"]
-	const c59 = c57 + c58
-	const c60 = c56 * c59
-	const c61 = c45 + c60
-	const c62 = c41 * c59
-	const c63 = c52 + c62
-	const c64 = c41 * c47
-	const c65 = c51 * c47
-	const c66 = -c59
-	const c67 = c56 * c66
-	const c68 = c45 + c67
-	const c69 = c41 * c66
-	const c70 = c52 + c69
-	const c71 = 0.6 * c21
-	const c72 = 0.6 * c39
-	const c73 = c23 + c72
-	const c74 = p["tripoles/isfet/waves x sep"] * c8
-	const c75 = -c74
-	const c76 = p["tripoles/isfet/waves y sep"] * c8
-	const c77 = p["tripoles/isfet/wave width"] * c8
-	const c78 = (-0.326) * c77
-	const c79 = p["tripoles/isfet/wave amp"] * c8
-	const c80 = (-0.512) * c79
-	const c81 = (-0.638) * c77
-	const c82 = (-0.362) * c77
-	const c83 = (-0.674) * c77
-	const c84 = 0.488 * c79
-	const c85 = 0.512 * c79
-	const c86 = (-0.488) * c79
-	const c87 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
-	const c88 = +(p["transistor bodydiode/color"] === "default")
-	const c89 = +(p["transistor bodydiode/color"] === "none")
-	const c90 = +(p["diodes/thickness"] === "none")
-	const c91 = p["bipoles/thickness"] * c87
-	const c92 = p["diodes/thickness"] * c87
-	const c93 = p["tripoles/isfet/bodydiode distance"] * c5
-	const c94 = -c93
-	const c95 = p["tripoles/isfet/bodydiode scale"] * p["transistors/scale"]
-	const c96 = c95 / p["diodes/scale"]
-	const c97 = p["diodes/scale"] * p["bipoles/length"]
-	const c98 = p["bipoles/diode/width"] * c97
-	const c99 = 0.5 * c98
-	const c100 = (-0.5) * c98
-	const c101 = c99 - c100
-	const c102 = c96 * c101
-	const c103 = c96 * c100
-	const c104 = c103 + c23
-	const c105 = c102 + c104
-	const c106 = -c96
-	const c107 = p["bipoles/diode/height"] * c97
-	const c108 = 0.5 * c107
-	const c109 = c106 * c108
-	const c110 = c109 - c93
-	const c111 = (-0.5) * c107
+	const c49 = c47 * c48
+	const c50 = c46 - c49
+	const c51 = rt.lineScale(c50)
+	const c52 = 0.5 * c51
+	const c53 = c52 * p["lineWidth"]
+	const c54 = c45 - c53
+	const c55 = c43 * c54
+	const c56 = 1.743 * c51
+	const c57 = c56 * p["lineWidth"]
+	const c58 = c44 + c57
+	const c59 = -c58
+	const c60 = c43 * c59
+	const c61 = c60 + c24
+	const c62 = c47 * c54
+	const c63 = c47 * c59
+	const c64 = c26 + c41
+	const c65 = c63 + c64
+	const c66 = 0.8 * c44
+	const c67 = 0.7593 * c51
+	const c68 = c67 * p["lineWidth"]
+	const c69 = c66 + c68
+	const c70 = c48 * c69
+	const c71 = c55 + c70
+	const c72 = c43 * c69
+	const c73 = c62 + c72
+	const c74 = c43 * c58
+	const c75 = c47 * c58
+	const c76 = -c69
+	const c77 = c48 * c76
+	const c78 = c55 + c77
+	const c79 = c43 * c76
+	const c80 = c62 + c79
+	const c81 = 0.6 * c24
+	const c82 = 0.6 * c41
+	const c83 = c26 + c82
+	const c84 = p["tripoles/isfet/waves x sep"] * c8
+	const c85 = -c84
+	const c86 = p["tripoles/isfet/waves y sep"] * c8
+	const c87 = p["tripoles/isfet/wave width"] * c8
+	const c88 = (-0.326) * c87
+	const c89 = p["tripoles/isfet/wave amp"] * c8
+	const c90 = (-0.512) * c89
+	const c91 = (-0.638) * c87
+	const c92 = (-0.362) * c87
+	const c93 = (-0.674) * c87
+	const c94 = 0.488 * c89
+	const c95 = 0.512 * c89
+	const c96 = (-0.488) * c89
+	const c97 = p["transistor bodydiode/relative thickness"] * p["lineWidth"]
+	const c98 = +(p["transistor bodydiode/color"] === "default")
+	const c99 = +(p["transistor bodydiode/color"] === "none")
+	const c100 = +(p["diodes/thickness"] === "none")
+	const c101 = p["bipoles/thickness"] * c97
+	const c102 = p["diodes/thickness"] * c97
+	const c103 = p["tripoles/isfet/bodydiode distance"] * c5
+	const c104 = -c103
+	const c105 = p["tripoles/isfet/bodydiode scale"] * p["transistors/scale"]
+	const c106 = c105 / p["diodes/scale"]
+	const c107 = p["diodes/scale"] * p["bipoles/length"]
+	const c108 = p["bipoles/diode/width"] * c107
+	const c109 = 0.5 * c108
+	const c110 = (-0.5) * c108
+	const c111 = c109 - c110
 	const c112 = c106 * c111
-	const c113 = c112 - c93
-	const c114 = c96 * c99
-	const c115 = c114 + c23
-	const c116 = +(p["transistor bodydiode/dot scale"] > 0)
-	const c117 = p["transistor bodydiode/dot scale"] * c26
-	const c118 = p["transistor bodydiode/dot scale"] * c29
-	const c119 = c118 + c9
-	const c120 = c117 + c9
-	const c121 = p["transistor bodydiode/dot scale"] * c33
-	const c122 = p["transistor bodydiode/dot scale"] * c35
-	const c123 = c121 + c9
-	const c124 = c122 + c9
-	const c125 = p["tripoles/isfet/bodydiode conn"] * c22
-	const c126 = c118 + c125
-	const c127 = c117 + c125
-	const c128 = c121 + c125
-	const c129 = c122 + c125
+	const c113 = c106 * c110
+	const c114 = c113 + c26
+	const c115 = c112 + c114
+	const c116 = -c106
+	const c117 = p["bipoles/diode/height"] * c107
+	const c118 = 0.5 * c117
+	const c119 = c116 * c118
+	const c120 = c119 - c103
+	const c121 = (-0.5) * c117
+	const c122 = c116 * c121
+	const c123 = c122 - c103
+	const c124 = c106 * c109
+	const c125 = c124 + c26
+	const c126 = +(p["transistor bodydiode/dot scale"] > 0)
+	const c127 = p["transistor bodydiode/dot scale"] * c28
+	const c128 = p["transistor bodydiode/dot scale"] * c31
+	const c129 = c128 + c9
+	const c130 = c127 + c9
+	const c131 = p["transistor bodydiode/dot scale"] * c35
+	const c132 = p["transistor bodydiode/dot scale"] * c37
+	const c133 = c131 + c9
+	const c134 = c132 + c9
+	const c135 = p["tripoles/isfet/bodydiode conn"] * c25
+	const c136 = c128 + c135
+	const c137 = c127 + c135
+	const c138 = c131 + c135
+	const c139 = c132 + c135
 	const j_20 = p["bodydiode"] ? (p["tripoles/isfet/bodydiode distance"] * p["tripoles/isfet/width"] + p["tripoles/isfet/bodydiode scale"] * p["bipoles/diode/height"] / 2) * c0 : 0
 	rt.save()
 	rt.setCornersArced(0, 0)
-	const adjust_40 = rt.transformAdjust()
 	if (p["color:pgf@circ@setcolor"]) {
 		rt.setColor(p["color"])
 	}
 	if (p["tr circle"]) {
 		rt.save()
-		let j_41 = 0
+		let j_40 = 0
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
-			j_41 = c2
+			j_40 = c2
 		} else {
 			rt.setLineWidth(c3)
-			j_41 = c3
+			j_40 = c3
 		}
-		rt.setLineWidth(p["transistor circle/relative thickness"] * j_41)
+		rt.setLineWidth(p["transistor circle/relative thickness"] * j_40)
 		if (!(p["transistor circle/color"] === "default")) {
 			rt.setColor(p["transistor circle/color"])
 		}
@@ -12333,8 +12625,8 @@ export function isfet_draw(rt: Runtime, p: P): void {
 			}
 			rt.save()
 			rt.moveto(c6 + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
-			const cp_42 = rt.currentPoint()
-			rt.curveto(cp_42.x + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y, cp_42.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_41 = rt.currentPoint()
+			rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_41.y, cp_41.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_41.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_41.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c13 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -12350,8 +12642,8 @@ export function isfet_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.save()
 			rt.moveto(c6 + 2 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), 0)
-			const cp_43 = rt.currentPoint()
-			rt.curveto(cp_43.x, cp_43.y + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_42 = rt.currentPoint()
+			rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_42.y - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c15 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -12367,8 +12659,8 @@ export function isfet_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.save()
 			rt.moveto(c6 + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], -((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]))
-			const cp_44 = rt.currentPoint()
-			rt.curveto(cp_44.x + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y, cp_44.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_43 = rt.currentPoint()
+			rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.y, cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_43.x - (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_43.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c17 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -12384,8 +12676,8 @@ export function isfet_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.save()
 			rt.moveto(c6, 0)
-			const cp_45 = rt.currentPoint()
-			rt.curveto(cp_45.x, cp_45.y + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_45.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_45.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_45.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_45.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
+			const cp_44 = rt.currentPoint()
+			rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"] + (-0.55228475) * ((j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"]), cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.x + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"], cp_44.y + (j_20 - c6 + c10 / (j_20 - c6)) / 2 * p["transistor circle/scale circle radius"])
 			if (c19 === 0) {
 				rt.usePath("discard")
 			} else {
@@ -12402,13 +12694,13 @@ export function isfet_draw(rt: Runtime, p: P): void {
 		}
 		rt.restore()
 	}
-	rt.moveto(0, c8 + 0.5 * adjust_40 * p["lineWidth"])
-	rt.lineto(0, c20)
-	rt.lineto(c21, c20)
+	rt.moveto(0, c8 + c22)
+	rt.lineto(0, c23)
+	rt.lineto(c24, c23)
 	rt.usePath("stroke")
 	rt.save()
-	rt.moveto(c21, p["tripoles/isfet/base height"] * c8)
-	rt.lineto(c21, p["tripoles/isfet/base height"] * c22)
+	rt.moveto(c24, p["tripoles/isfet/base height"] * c8)
+	rt.lineto(c24, p["tripoles/isfet/base height"] * c25)
 	if (c1 !== 0) {
 		rt.setLineWidth(c2)
 	} else {
@@ -12419,24 +12711,24 @@ export function isfet_draw(rt: Runtime, p: P): void {
 	}
 	rt.usePath("stroke")
 	rt.restore()
-	rt.moveto(c21, c23)
-	rt.lineto(c24, c23)
-	rt.moveto(c21, c25)
-	rt.lineto(0, c25)
+	rt.moveto(c24, c26)
+	rt.lineto(0.5 * p["lineWidth"], c26)
+	rt.moveto(c24, c27)
+	rt.lineto(0, c27)
 	rt.moveto(0, 0)
-	rt.lineto(0, c22 - 0.5 * adjust_40 * p["lineWidth"])
+	rt.lineto(0, c25 - c22)
 	rt.usePath("stroke")
 	if (p["solderdot"]) {
 		rt.save()
 		rt.save()
 		rt.setCornersArced(0, 0)
-		rt.moveto(c27, c28)
-		rt.curveto(c27, c31, c30, c32, 0, c32)
-		rt.curveto(c34, c32, c36, c31, c36, c28)
-		rt.curveto(c36, c37, c34, c38, 0, c38)
-		rt.curveto(c30, c38, c27, c37, c27, c28)
+		rt.moveto(c29, c30)
+		rt.curveto(c29, c33, c32, c34, 0, c34)
+		rt.curveto(c36, c34, c38, c33, c38, c30)
+		rt.curveto(c38, c39, c36, c40, 0, c40)
+		rt.curveto(c32, c40, c29, c39, c29, c30)
 		rt.closepath()
-		rt.moveto(0, c28)
+		rt.moveto(0, c30)
 		if (p["color:pgf@circ@setcolor"]) {
 			rt.setColor(p["color"])
 		}
@@ -12450,17 +12742,17 @@ export function isfet_draw(rt: Runtime, p: P): void {
 	if (p["transistors/arrow pos/end"]) {
 		rt.save()
 		rt.setCornersArced(0, 0)
-		rt.moveto(c45 + c50, c52 + c55)
-		rt.lineto(c61 + c50, c63 + c55)
-		rt.lineto(c64 + c50, c65 + c55)
-		rt.lineto(c68 + c50, c70 + c55)
+		rt.moveto(c55 + c61, c62 + c65)
+		rt.lineto(c71 + c61, c73 + c65)
+		rt.lineto(c74 + c61, c75 + c65)
+		rt.lineto(c78 + c61, c80 + c65)
 	} else {
 		rt.save()
 		rt.setCornersArced(0, 0)
-		rt.moveto(c45 + c71, c52 + c73)
-		rt.lineto(c61 + c71, c63 + c73)
-		rt.lineto(c64 + c71, c65 + c73)
-		rt.lineto(c68 + c71, c70 + c73)
+		rt.moveto(c55 + c81, c62 + c83)
+		rt.lineto(c71 + c81, c73 + c83)
+		rt.lineto(c74 + c81, c75 + c83)
+		rt.lineto(c78 + c81, c80 + c83)
 	}
 	rt.closepath()
 	rt.setFillColor(".")
@@ -12469,40 +12761,40 @@ export function isfet_draw(rt: Runtime, p: P): void {
 	rt.restore()
 	rt.usePath("stroke")
 	rt.save()
-	rt.moveto(c75, c76)
+	rt.moveto(c85, c86)
+	const cp_46 = rt.currentPoint()
+	rt.curveto(cp_46.x + c88, cp_46.y + c90, cp_46.x + c91, cp_46.y - c89, cp_46.x - c87, cp_46.y - c89)
 	const cp_47 = rt.currentPoint()
-	rt.curveto(cp_47.x + c78, cp_47.y + c80, cp_47.x + c81, cp_47.y - c79, cp_47.x - c77, cp_47.y - c79)
+	rt.curveto(cp_47.x + c92, cp_47.y, cp_47.x + c93, cp_47.y + c94, cp_47.x - c87, cp_47.y + c89)
 	const cp_48 = rt.currentPoint()
-	rt.curveto(cp_48.x + c82, cp_48.y, cp_48.x + c83, cp_48.y + c84, cp_48.x - c77, cp_48.y + c79)
+	rt.curveto(cp_48.x + c88, cp_48.y + c95, cp_48.x + c91, cp_48.y + c89, cp_48.x - c87, cp_48.y + c89)
 	const cp_49 = rt.currentPoint()
-	rt.curveto(cp_49.x + c78, cp_49.y + c85, cp_49.x + c81, cp_49.y + c79, cp_49.x - c77, cp_49.y + c79)
+	rt.curveto(cp_49.x + c92, cp_49.y, cp_49.x + c93, cp_49.y + c96, cp_49.x - c87, cp_49.y - c89)
+	rt.usePath("stroke")
+	rt.moveto(c85, 0)
 	const cp_50 = rt.currentPoint()
-	rt.curveto(cp_50.x + c82, cp_50.y, cp_50.x + c83, cp_50.y + c86, cp_50.x - c77, cp_50.y - c79)
-	rt.usePath("stroke")
-	rt.moveto(c75, 0)
+	rt.curveto(cp_50.x + c88, cp_50.y + c90, cp_50.x + c91, cp_50.y - c89, cp_50.x - c87, cp_50.y - c89)
 	const cp_51 = rt.currentPoint()
-	rt.curveto(cp_51.x + c78, cp_51.y + c80, cp_51.x + c81, cp_51.y - c79, cp_51.x - c77, cp_51.y - c79)
+	rt.curveto(cp_51.x + c92, cp_51.y, cp_51.x + c93, cp_51.y + c94, cp_51.x - c87, cp_51.y + c89)
 	const cp_52 = rt.currentPoint()
-	rt.curveto(cp_52.x + c82, cp_52.y, cp_52.x + c83, cp_52.y + c84, cp_52.x - c77, cp_52.y + c79)
+	rt.curveto(cp_52.x + c88, cp_52.y + c95, cp_52.x + c91, cp_52.y + c89, cp_52.x - c87, cp_52.y + c89)
 	const cp_53 = rt.currentPoint()
-	rt.curveto(cp_53.x + c78, cp_53.y + c85, cp_53.x + c81, cp_53.y + c79, cp_53.x - c77, cp_53.y + c79)
-	const cp_54 = rt.currentPoint()
-	rt.curveto(cp_54.x + c82, cp_54.y, cp_54.x + c83, cp_54.y + c86, cp_54.x - c77, cp_54.y - c79)
+	rt.curveto(cp_53.x + c92, cp_53.y, cp_53.x + c93, cp_53.y + c96, cp_53.x - c87, cp_53.y - c89)
 	rt.usePath("stroke")
-	rt.moveto(c75, -c76)
+	rt.moveto(c85, -c86)
+	const cp_54 = rt.currentPoint()
+	rt.curveto(cp_54.x + c88, cp_54.y + c90, cp_54.x + c91, cp_54.y - c89, cp_54.x - c87, cp_54.y - c89)
 	const cp_55 = rt.currentPoint()
-	rt.curveto(cp_55.x + c78, cp_55.y + c80, cp_55.x + c81, cp_55.y - c79, cp_55.x - c77, cp_55.y - c79)
+	rt.curveto(cp_55.x + c92, cp_55.y, cp_55.x + c93, cp_55.y + c94, cp_55.x - c87, cp_55.y + c89)
 	const cp_56 = rt.currentPoint()
-	rt.curveto(cp_56.x + c82, cp_56.y, cp_56.x + c83, cp_56.y + c84, cp_56.x - c77, cp_56.y + c79)
+	rt.curveto(cp_56.x + c88, cp_56.y + c95, cp_56.x + c91, cp_56.y + c89, cp_56.x - c87, cp_56.y + c89)
 	const cp_57 = rt.currentPoint()
-	rt.curveto(cp_57.x + c78, cp_57.y + c85, cp_57.x + c81, cp_57.y + c79, cp_57.x - c77, cp_57.y + c79)
-	const cp_58 = rt.currentPoint()
-	rt.curveto(cp_58.x + c82, cp_58.y, cp_58.x + c83, cp_58.y + c86, cp_58.x - c77, cp_58.y - c79)
+	rt.curveto(cp_57.x + c92, cp_57.y, cp_57.x + c93, cp_57.y + c96, cp_57.x - c87, cp_57.y - c89)
 	rt.usePath("stroke")
 	rt.restore()
 	if (p["bodydiode"]) {
-		rt.setLineWidth(c87)
-		if (c88 === 0) {
+		rt.setLineWidth(c97)
+		if (c98 === 0) {
 			rt.setColor(p["transistor bodydiode/color"])
 		}
 		if (!(p["transistor bodydiode/dash"] === "default")) {
@@ -12514,8 +12806,8 @@ export function isfet_draw(rt: Runtime, p: P): void {
 		}
 		rt.save()
 		if (p["diode/full"]) {
-			if (c88 === 0) {
-				if (c89 === 0) {
+			if (c98 === 0) {
+				if (c99 === 0) {
 					rt.setColor(p["transistor bodydiode/color"])
 				}
 			}
@@ -12524,16 +12816,16 @@ export function isfet_draw(rt: Runtime, p: P): void {
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
-			if (c90 !== 0) {
-				rt.setLineWidth(c91)
+			if (c100 !== 0) {
+				rt.setLineWidth(c101)
 			} else {
-				rt.setLineWidth(c92)
+				rt.setLineWidth(c102)
 			}
 			rt.save()
-			rt.moveto(c94, c105)
-			rt.lineto(c110, c104)
-			rt.lineto(c113, c104)
-			rt.lineto(c94, c105)
+			rt.moveto(c104, c115)
+			rt.lineto(c120, c114)
+			rt.lineto(c123, c114)
+			rt.lineto(c104, c115)
 			rt.setFillColor(".")
 			rt.usePath("fill,stroke")
 		} else {
@@ -12542,15 +12834,15 @@ export function isfet_draw(rt: Runtime, p: P): void {
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
-			if (c90 !== 0) {
-				rt.setLineWidth(c91)
+			if (c100 !== 0) {
+				rt.setLineWidth(c101)
 			} else {
-				rt.setLineWidth(c92)
+				rt.setLineWidth(c102)
 			}
 			rt.save()
-			rt.moveto(c94, c105)
-			rt.lineto(c110, c104)
-			rt.lineto(c113, c104)
+			rt.moveto(c104, c115)
+			rt.lineto(c120, c114)
+			rt.lineto(c123, c114)
 			rt.closepath()
 			if (p["diodes/fill"] === "none") {
 				rt.usePath("stroke")
@@ -12559,44 +12851,44 @@ export function isfet_draw(rt: Runtime, p: P): void {
 				rt.usePath("fill,stroke")
 			}
 			rt.save()
-			rt.setLineWidth(c87)
+			rt.setLineWidth(c97)
 			if (p["bipole/is strokedsymbol"]) {
-				rt.moveto(c94, c105)
-				rt.lineto(c94, c104)
+				rt.moveto(c104, c115)
+				rt.lineto(c104, c114)
 				rt.usePath("stroke")
 			}
 			rt.restore()
 		}
 		rt.restore()
-		rt.moveto(c113, c115)
-		rt.lineto(c110, c115)
+		rt.moveto(c123, c125)
+		rt.lineto(c120, c125)
 		rt.usePath("stroke")
-		rt.setLineWidth(c87)
+		rt.setLineWidth(c97)
 		rt.restore()
 		rt.restore()
 		if (p["diode/stroke"]) {
-			rt.moveto(c94, c104)
-			rt.lineto(c94, c115)
+			rt.moveto(c104, c114)
+			rt.lineto(c104, c125)
 			rt.usePath("stroke")
 		}
 		rt.moveto(0, c9)
-		rt.lineto(c94, c9)
-		rt.lineto(c94, c115)
+		rt.lineto(c104, c9)
+		rt.lineto(c104, c125)
 		rt.usePath("stroke")
-		if (c116 !== 0) {
+		if (c126 !== 0) {
 			rt.save()
-			if (c88 === 0) {
-				if (c89 === 0) {
+			if (c98 === 0) {
+				if (c99 === 0) {
 					rt.setColor(p["transistor bodydiode/color"])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c117, c9)
-			rt.curveto(c117, c119, c118, c120, 0, c120)
-			rt.curveto(c121, c120, c122, c119, c122, c9)
-			rt.curveto(c122, c123, c121, c124, 0, c124)
-			rt.curveto(c118, c124, c117, c123, c117, c9)
+			rt.moveto(c127, c9)
+			rt.curveto(c127, c129, c128, c130, 0, c130)
+			rt.curveto(c131, c130, c132, c129, c132, c9)
+			rt.curveto(c132, c133, c131, c134, 0, c134)
+			rt.curveto(c128, c134, c127, c133, c127, c9)
 			rt.closepath()
 			rt.moveto(0, c9)
 			if (p["color:pgf@circ@setcolor"]) {
@@ -12608,26 +12900,26 @@ export function isfet_draw(rt: Runtime, p: P): void {
 			rt.restore()
 			rt.restore()
 		}
-		rt.moveto(0, c125)
-		rt.lineto(c94, c125)
-		rt.lineto(c94, c104)
+		rt.moveto(0, c135)
+		rt.lineto(c104, c135)
+		rt.lineto(c104, c114)
 		rt.usePath("stroke")
-		if (c116 !== 0) {
+		if (c126 !== 0) {
 			rt.save()
-			if (c88 === 0) {
-				if (c89 === 0) {
+			if (c98 === 0) {
+				if (c99 === 0) {
 					rt.setColor(p["transistor bodydiode/color"])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c117, c125)
-			rt.curveto(c117, c126, c118, c127, 0, c127)
-			rt.curveto(c121, c127, c122, c126, c122, c125)
-			rt.curveto(c122, c128, c121, c129, 0, c129)
-			rt.curveto(c118, c129, c117, c128, c117, c125)
+			rt.moveto(c127, c135)
+			rt.curveto(c127, c136, c128, c137, 0, c137)
+			rt.curveto(c131, c137, c132, c136, c132, c135)
+			rt.curveto(c132, c138, c131, c139, 0, c139)
+			rt.curveto(c128, c139, c127, c138, c127, c135)
 			rt.closepath()
-			rt.moveto(0, c125)
+			rt.moveto(0, c135)
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
@@ -16952,13 +17244,13 @@ export function transformer_draw(rt: Runtime, p: P): void {
 	const c65 = c64 + c57
 	const c66 = p["bipoles/cuteinductor/width"] * c0
 	const c67 = (-0.5) * c66
-	const c68 = c11 * c11
-	const c69 = c18 * c18
-	const c70 = c68 + c69
-	const c71 = Math.sqrt(c70)
-	const c72 = c19 * c19
-	const c73 = c72 + c68
-	const c74 = Math.sqrt(c73)
+	const c68 = rt.transformAdjust(c11, c18)
+	const c69 = 0.5 * c68
+	const c70 = rt.transformAdjust(c19, c11)
+	const c71 = (-0.4) * c70
+	const c72 = c71 * p["lineWidth"]
+	const c73 = c19 * c72
+	const c74 = c11 * c72
 	const c75 = +(p["bipoles/cuteinductor/coils"] < 2)
 	const c76 = c75 ? (-1) : 1
 	const c77 = p["bipoles/cuteinductor/height"] * c0
@@ -16989,13 +17281,13 @@ export function transformer_draw(rt: Runtime, p: P): void {
 	const c102 = -c86
 	const c103 = c11 * c102
 	const c104 = c18 * c102
-	const c105 = c47 * c47
-	const c106 = c49 * c49
-	const c107 = c105 + c106
-	const c108 = Math.sqrt(c107)
-	const c109 = c50 * c50
-	const c110 = c109 + c105
-	const c111 = Math.sqrt(c110)
+	const c105 = rt.transformAdjust(c47, c49)
+	const c106 = 0.5 * c105
+	const c107 = rt.transformAdjust(c50, c47)
+	const c108 = (-0.4) * c107
+	const c109 = c108 * p["lineWidth"]
+	const c110 = c50 * c109
+	const c111 = c47 * c109
 	const c112 = c50 * c78
 	const c113 = c47 * c78
 	const c114 = c50 * c88
@@ -17102,29 +17394,28 @@ export function transformer_draw(rt: Runtime, p: P): void {
 				rt.setLineWidth(c42)
 				j_8 = c42
 			}
-			const adjust_9 = rt.transformAdjust()
-			rt.moveto(c11 * (c67 - 0.5 * (adjust_9 / c71) * j_8) + c19 * ((-0.4) * (adjust_9 / c74) * p["lineWidth"]) + c27, c18 * (c67 - 0.5 * (adjust_9 / c71) * j_8) + c11 * ((-0.4) * (adjust_9 / c74) * p["lineWidth"]) + c31)
-			let step_11 = c76
-			let i_10 = 2
+			rt.moveto(c11 * (c67 - c69 * j_8) + c73 + c27, c18 * (c67 - c69 * j_8) + c74 + c31)
+			let step_10 = c76
+			let i_9 = 2
 			for (;;) {
-				if (step_11 > 0 ? i_10 > p["bipoles/cuteinductor/coils"] : i_10 < p["bipoles/cuteinductor/coils"]) {
+				if (step_10 > 0 ? i_9 > p["bipoles/cuteinductor/coils"] : i_9 < p["bipoles/cuteinductor/coils"]) {
 					break
 				}
+				const cp_11 = rt.currentPoint()
+				rt.curveto(cp_11.x + c79, cp_11.y + c80, cp_11.x - c11 * -((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c89 + c11 * ((-0.55228475) * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_11.y - c18 * -((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c90 + c18 * ((-0.55228475) * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_11.x - c11 * -((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c89, cp_11.y - c18 * -((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c90)
 				const cp_12 = rt.currentPoint()
-				rt.curveto(cp_12.x + c79, cp_12.y + c80, cp_12.x - c11 * -((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c89 + c11 * ((-0.55228475) * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_12.y - c18 * -((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c90 + c18 * ((-0.55228475) * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_12.x - c11 * -((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c89, cp_12.y - c18 * -((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c90)
+				rt.curveto(cp_12.x + c11 * (0.55228475 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_12.y + c18 * (0.55228475 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_12.x - c89 + c11 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c79, cp_12.y - c90 + c18 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c80, cp_12.x - c89 + c11 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2), cp_12.y - c90 + c18 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2))
 				const cp_13 = rt.currentPoint()
-				rt.curveto(cp_13.x + c11 * (0.55228475 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_13.y + c18 * (0.55228475 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_13.x - c89 + c11 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c79, cp_13.y - c90 + c18 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c80, cp_13.x - c89 + c11 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2), cp_13.y - c90 + c18 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2))
+				rt.curveto(cp_13.x + c93, cp_13.y + c94, cp_13.x - c95 + c97 + c11 * c98, cp_13.y - c99 + c100 + c18 * c98, cp_13.x - c95 + c97, cp_13.y - c99 + c100)
 				const cp_14 = rt.currentPoint()
-				rt.curveto(cp_14.x + c93, cp_14.y + c94, cp_14.x - c95 + c97 + c11 * c98, cp_14.y - c99 + c100 + c18 * c98, cp_14.x - c95 + c97, cp_14.y - c99 + c100)
-				const cp_15 = rt.currentPoint()
-				rt.curveto(cp_15.x + c11 * c101, cp_15.y + c18 * c101, cp_15.x - c97 + c103 + c93, cp_15.y - c100 + c104 + c94, cp_15.x - c97 + c103, cp_15.y - c100 + c104)
-				i_10 = i_10 + step_11
+				rt.curveto(cp_14.x + c11 * c101, cp_14.y + c18 * c101, cp_14.x - c97 + c103 + c93, cp_14.y - c100 + c104 + c94, cp_14.x - c97 + c103, cp_14.y - c100 + c104)
+				i_9 = i_9 + step_10
 				continue
 			}
+			const cp_11 = rt.currentPoint()
+			rt.curveto(cp_11.x + c79, cp_11.y + c80, cp_11.x - c11 * -((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c89 + c11 * ((-0.55228475) * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_11.y - c18 * -((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c90 + c18 * ((-0.55228475) * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_11.x - c11 * -((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c89, cp_11.y - c18 * -((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c90)
 			const cp_12 = rt.currentPoint()
-			rt.curveto(cp_12.x + c79, cp_12.y + c80, cp_12.x - c11 * -((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c89 + c11 * ((-0.55228475) * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_12.y - c18 * -((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c90 + c18 * ((-0.55228475) * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_12.x - c11 * -((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c89, cp_12.y - c18 * -((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c90)
-			const cp_13 = rt.currentPoint()
-			rt.curveto(cp_13.x + c11 * (0.55228475 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_13.y + c18 * (0.55228475 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_13.x - c89 + c11 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c79, cp_13.y - c90 + c18 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c80, cp_13.x - c89 + c11 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2), cp_13.y - c90 + c18 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2))
+			rt.curveto(cp_12.x + c11 * (0.55228475 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_12.y + c18 * (0.55228475 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_12.x - c89 + c11 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c79, cp_12.y - c90 + c18 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c80, cp_12.x - c89 + c11 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2), cp_12.y - c90 + c18 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2))
 			rt.setCap("butt")
 			rt.setJoin("bevel")
 			rt.usePath("stroke")
@@ -17137,37 +17428,36 @@ export function transformer_draw(rt: Runtime, p: P): void {
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
-			let j_14 = 0
+			let j_13 = 0
 			if (c40 !== 0) {
 				rt.setLineWidth(c41)
-				j_14 = c41
+				j_13 = c41
 			} else {
 				rt.setLineWidth(c42)
-				j_14 = c42
+				j_13 = c42
 			}
-			const adjust_15 = rt.transformAdjust()
-			rt.moveto(c47 * (c67 - 0.5 * (adjust_15 / c108) * j_14) + c50 * ((-0.4) * (adjust_15 / c111) * p["lineWidth"]) + c53, c49 * (c67 - 0.5 * (adjust_15 / c108) * j_14) + c47 * ((-0.4) * (adjust_15 / c111) * p["lineWidth"]) + c57)
-			let step_17 = c76
-			let i_16 = 2
+			rt.moveto(c47 * (c67 - c106 * j_13) + c110 + c53, c49 * (c67 - c106 * j_13) + c111 + c57)
+			let step_15 = c76
+			let i_14 = 2
 			for (;;) {
-				if (step_17 > 0 ? i_16 > p["bipoles/cuteinductor/coils"] : i_16 < p["bipoles/cuteinductor/coils"]) {
+				if (step_15 > 0 ? i_14 > p["bipoles/cuteinductor/coils"] : i_14 < p["bipoles/cuteinductor/coils"]) {
 					break
 				}
+				const cp_16 = rt.currentPoint()
+				rt.curveto(cp_16.x + c112, cp_16.y + c113, cp_16.x - c47 * -((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c114 + c47 * ((-0.55228475) * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_16.y - c49 * -((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c115 + c49 * ((-0.55228475) * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_16.x - c47 * -((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c114, cp_16.y - c49 * -((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c115)
+				const cp_17 = rt.currentPoint()
+				rt.curveto(cp_17.x + c47 * (0.55228475 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_17.y + c49 * (0.55228475 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_17.x - c114 + c47 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c112, cp_17.y - c115 + c49 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c113, cp_17.x - c114 + c47 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2), cp_17.y - c115 + c49 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2))
 				const cp_18 = rt.currentPoint()
-				rt.curveto(cp_18.x + c112, cp_18.y + c113, cp_18.x - c47 * -((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c114 + c47 * ((-0.55228475) * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_18.y - c49 * -((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c115 + c49 * ((-0.55228475) * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_18.x - c47 * -((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c114, cp_18.y - c49 * -((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c115)
+				rt.curveto(cp_18.x + c116, cp_18.y + c117, cp_18.x - c118 + c119 + c47 * c98, cp_18.y - c120 + c121 + c49 * c98, cp_18.x - c118 + c119, cp_18.y - c120 + c121)
 				const cp_19 = rt.currentPoint()
-				rt.curveto(cp_19.x + c47 * (0.55228475 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_19.y + c49 * (0.55228475 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_19.x - c114 + c47 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c112, cp_19.y - c115 + c49 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c113, cp_19.x - c114 + c47 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2), cp_19.y - c115 + c49 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2))
-				const cp_20 = rt.currentPoint()
-				rt.curveto(cp_20.x + c116, cp_20.y + c117, cp_20.x - c118 + c119 + c47 * c98, cp_20.y - c120 + c121 + c49 * c98, cp_20.x - c118 + c119, cp_20.y - c120 + c121)
-				const cp_21 = rt.currentPoint()
-				rt.curveto(cp_21.x + c47 * c101, cp_21.y + c49 * c101, cp_21.x - c119 + c122 + c116, cp_21.y - c121 + c123 + c117, cp_21.x - c119 + c122, cp_21.y - c121 + c123)
-				i_16 = i_16 + step_17
+				rt.curveto(cp_19.x + c47 * c101, cp_19.y + c49 * c101, cp_19.x - c119 + c122 + c116, cp_19.y - c121 + c123 + c117, cp_19.x - c119 + c122, cp_19.y - c121 + c123)
+				i_14 = i_14 + step_15
 				continue
 			}
-			const cp_18 = rt.currentPoint()
-			rt.curveto(cp_18.x + c112, cp_18.y + c113, cp_18.x - c47 * -((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c114 + c47 * ((-0.55228475) * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_18.y - c49 * -((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c115 + c49 * ((-0.55228475) * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_18.x - c47 * -((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c114, cp_18.y - c49 * -((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c115)
-			const cp_19 = rt.currentPoint()
-			rt.curveto(cp_19.x + c47 * (0.55228475 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_19.y + c49 * (0.55228475 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_19.x - c114 + c47 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c112, cp_19.y - c115 + c49 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c113, cp_19.x - c114 + c47 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2), cp_19.y - c115 + c49 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2))
+			const cp_16 = rt.currentPoint()
+			rt.curveto(cp_16.x + c112, cp_16.y + c113, cp_16.x - c47 * -((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c114 + c47 * ((-0.55228475) * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_16.y - c49 * -((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c115 + c49 * ((-0.55228475) * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_16.x - c47 * -((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c114, cp_16.y - c49 * -((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c115)
+			const cp_17 = rt.currentPoint()
+			rt.curveto(cp_17.x + c47 * (0.55228475 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_17.y + c49 * (0.55228475 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_17.x - c114 + c47 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c112, cp_17.y - c115 + c49 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c113, cp_17.x - c114 + c47 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2), cp_17.y - c115 + c49 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2))
 			rt.setCap("butt")
 			rt.setJoin("bevel")
 			rt.usePath("stroke")
@@ -17198,19 +17488,18 @@ export function transformer_draw(rt: Runtime, p: P): void {
 				rt.setLineWidth(c42)
 				j_8 = c42
 			}
-			const adjust_9 = rt.transformAdjust()
-			rt.moveto(c11 * (c126 - 0.5 * (adjust_9 / c71) * j_8) + c19 * ((-0.4) * (adjust_9 / c74) * p["lineWidth"]) + c27, c18 * (c126 - 0.5 * (adjust_9 / c71) * j_8) + c11 * ((-0.4) * (adjust_9 / c74) * p["lineWidth"]) + c31)
-			let step_11 = c128
-			let i_10 = 1
+			rt.moveto(c11 * (c126 - c69 * j_8) + c73 + c27, c18 * (c126 - c69 * j_8) + c74 + c31)
+			let step_10 = c128
+			let i_9 = 1
 			for (;;) {
-				if (step_11 > 0 ? i_10 > p["bipoles/americaninductor/coils"] : i_10 < p["bipoles/americaninductor/coils"]) {
+				if (step_10 > 0 ? i_9 > p["bipoles/americaninductor/coils"] : i_9 < p["bipoles/americaninductor/coils"]) {
 					break
 				}
+				const cp_11 = rt.currentPoint()
+				rt.curveto(cp_11.x + c131, cp_11.y + c132, cp_11.x - c11 * -((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c133 + c11 * ((-0.55228475) * ((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2)), cp_11.y - c18 * -((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c134 + c18 * ((-0.55228475) * ((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2)), cp_11.x - c11 * -((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c133, cp_11.y - c18 * -((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c134)
 				const cp_12 = rt.currentPoint()
-				rt.curveto(cp_12.x + c131, cp_12.y + c132, cp_12.x - c11 * -((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c133 + c11 * ((-0.55228475) * ((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2)), cp_12.y - c18 * -((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c134 + c18 * ((-0.55228475) * ((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2)), cp_12.x - c11 * -((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c133, cp_12.y - c18 * -((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c134)
-				const cp_13 = rt.currentPoint()
-				rt.curveto(cp_13.x + c11 * (0.55228475 * ((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2)), cp_13.y + c18 * (0.55228475 * ((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2)), cp_13.x - c133 + c11 * ((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c131, cp_13.y - c134 + c18 * ((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c132, cp_13.x - c133 + c11 * ((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2), cp_13.y - c134 + c18 * ((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2))
-				i_10 = i_10 + step_11
+				rt.curveto(cp_12.x + c11 * (0.55228475 * ((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2)), cp_12.y + c18 * (0.55228475 * ((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2)), cp_12.x - c133 + c11 * ((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c131, cp_12.y - c134 + c18 * ((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c132, cp_12.x - c133 + c11 * ((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2), cp_12.y - c134 + c18 * ((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2))
+				i_9 = i_9 + step_10
 				continue
 			}
 			rt.setCap("butt")
@@ -17225,27 +17514,26 @@ export function transformer_draw(rt: Runtime, p: P): void {
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
-			let j_12 = 0
+			let j_11 = 0
 			if (c40 !== 0) {
 				rt.setLineWidth(c41)
-				j_12 = c41
+				j_11 = c41
 			} else {
 				rt.setLineWidth(c42)
-				j_12 = c42
+				j_11 = c42
 			}
-			const adjust_13 = rt.transformAdjust()
-			rt.moveto(c47 * (c126 - 0.5 * (adjust_13 / c108) * j_12) + c50 * ((-0.4) * (adjust_13 / c111) * p["lineWidth"]) + c53, c49 * (c126 - 0.5 * (adjust_13 / c108) * j_12) + c47 * ((-0.4) * (adjust_13 / c111) * p["lineWidth"]) + c57)
-			let step_15 = c128
-			let i_14 = 1
+			rt.moveto(c47 * (c126 - c106 * j_11) + c110 + c53, c49 * (c126 - c106 * j_11) + c111 + c57)
+			let step_13 = c128
+			let i_12 = 1
 			for (;;) {
-				if (step_15 > 0 ? i_14 > p["bipoles/americaninductor/coils"] : i_14 < p["bipoles/americaninductor/coils"]) {
+				if (step_13 > 0 ? i_12 > p["bipoles/americaninductor/coils"] : i_12 < p["bipoles/americaninductor/coils"]) {
 					break
 				}
-				const cp_16 = rt.currentPoint()
-				rt.curveto(cp_16.x + c135, cp_16.y + c136, cp_16.x - c47 * -((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2) + c137 + c47 * ((-0.55228475) * ((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2)), cp_16.y - c49 * -((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2) + c138 + c49 * ((-0.55228475) * ((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2)), cp_16.x - c47 * -((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2) + c137, cp_16.y - c49 * -((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2) + c138)
-				const cp_17 = rt.currentPoint()
-				rt.curveto(cp_17.x + c47 * (0.55228475 * ((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2)), cp_17.y + c49 * (0.55228475 * ((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2)), cp_17.x - c137 + c47 * ((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2) + c135, cp_17.y - c138 + c49 * ((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2) + c136, cp_17.x - c137 + c47 * ((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2), cp_17.y - c138 + c49 * ((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2))
-				i_14 = i_14 + step_15
+				const cp_14 = rt.currentPoint()
+				rt.curveto(cp_14.x + c135, cp_14.y + c136, cp_14.x - c47 * -((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2) + c137 + c47 * ((-0.55228475) * ((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2)), cp_14.y - c49 * -((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2) + c138 + c49 * ((-0.55228475) * ((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2)), cp_14.x - c47 * -((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2) + c137, cp_14.y - c49 * -((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2) + c138)
+				const cp_15 = rt.currentPoint()
+				rt.curveto(cp_15.x + c47 * (0.55228475 * ((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2)), cp_15.y + c49 * (0.55228475 * ((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2)), cp_15.x - c137 + c47 * ((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2) + c135, cp_15.y - c138 + c49 * ((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2) + c136, cp_15.x - c137 + c47 * ((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2), cp_15.y - c138 + c49 * ((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2))
+				i_12 = i_12 + step_13
 				continue
 			}
 			rt.setCap("butt")
@@ -17341,13 +17629,13 @@ export function transformer_core_draw(rt: Runtime, p: P): void {
 	const c65 = c64 + c57
 	const c66 = p["bipoles/cuteinductor/width"] * c0
 	const c67 = (-0.5) * c66
-	const c68 = c11 * c11
-	const c69 = c18 * c18
-	const c70 = c68 + c69
-	const c71 = Math.sqrt(c70)
-	const c72 = c19 * c19
-	const c73 = c72 + c68
-	const c74 = Math.sqrt(c73)
+	const c68 = rt.transformAdjust(c11, c18)
+	const c69 = 0.5 * c68
+	const c70 = rt.transformAdjust(c19, c11)
+	const c71 = (-0.4) * c70
+	const c72 = c71 * p["lineWidth"]
+	const c73 = c19 * c72
+	const c74 = c11 * c72
 	const c75 = +(p["bipoles/cuteinductor/coils"] < 2)
 	const c76 = c75 ? (-1) : 1
 	const c77 = p["bipoles/cuteinductor/height"] * c0
@@ -17378,13 +17666,13 @@ export function transformer_core_draw(rt: Runtime, p: P): void {
 	const c102 = -c86
 	const c103 = c11 * c102
 	const c104 = c18 * c102
-	const c105 = c47 * c47
-	const c106 = c49 * c49
-	const c107 = c105 + c106
-	const c108 = Math.sqrt(c107)
-	const c109 = c50 * c50
-	const c110 = c109 + c105
-	const c111 = Math.sqrt(c110)
+	const c105 = rt.transformAdjust(c47, c49)
+	const c106 = 0.5 * c105
+	const c107 = rt.transformAdjust(c50, c47)
+	const c108 = (-0.4) * c107
+	const c109 = c108 * p["lineWidth"]
+	const c110 = c50 * c109
+	const c111 = c47 * c109
 	const c112 = c50 * c78
 	const c113 = c47 * c78
 	const c114 = c50 * c88
@@ -17499,29 +17787,28 @@ export function transformer_core_draw(rt: Runtime, p: P): void {
 				rt.setLineWidth(c42)
 				j_8 = c42
 			}
-			const adjust_9 = rt.transformAdjust()
-			rt.moveto(c11 * (c67 - 0.5 * (adjust_9 / c71) * j_8) + c19 * ((-0.4) * (adjust_9 / c74) * p["lineWidth"]) + c27, c18 * (c67 - 0.5 * (adjust_9 / c71) * j_8) + c11 * ((-0.4) * (adjust_9 / c74) * p["lineWidth"]) + c31)
-			let step_11 = c76
-			let i_10 = 2
+			rt.moveto(c11 * (c67 - c69 * j_8) + c73 + c27, c18 * (c67 - c69 * j_8) + c74 + c31)
+			let step_10 = c76
+			let i_9 = 2
 			for (;;) {
-				if (step_11 > 0 ? i_10 > p["bipoles/cuteinductor/coils"] : i_10 < p["bipoles/cuteinductor/coils"]) {
+				if (step_10 > 0 ? i_9 > p["bipoles/cuteinductor/coils"] : i_9 < p["bipoles/cuteinductor/coils"]) {
 					break
 				}
+				const cp_11 = rt.currentPoint()
+				rt.curveto(cp_11.x + c79, cp_11.y + c80, cp_11.x - c11 * -((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c89 + c11 * ((-0.55228475) * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_11.y - c18 * -((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c90 + c18 * ((-0.55228475) * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_11.x - c11 * -((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c89, cp_11.y - c18 * -((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c90)
 				const cp_12 = rt.currentPoint()
-				rt.curveto(cp_12.x + c79, cp_12.y + c80, cp_12.x - c11 * -((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c89 + c11 * ((-0.55228475) * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_12.y - c18 * -((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c90 + c18 * ((-0.55228475) * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_12.x - c11 * -((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c89, cp_12.y - c18 * -((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c90)
+				rt.curveto(cp_12.x + c11 * (0.55228475 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_12.y + c18 * (0.55228475 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_12.x - c89 + c11 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c79, cp_12.y - c90 + c18 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c80, cp_12.x - c89 + c11 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2), cp_12.y - c90 + c18 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2))
 				const cp_13 = rt.currentPoint()
-				rt.curveto(cp_13.x + c11 * (0.55228475 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_13.y + c18 * (0.55228475 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_13.x - c89 + c11 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c79, cp_13.y - c90 + c18 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c80, cp_13.x - c89 + c11 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2), cp_13.y - c90 + c18 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2))
+				rt.curveto(cp_13.x + c93, cp_13.y + c94, cp_13.x - c95 + c97 + c11 * c98, cp_13.y - c99 + c100 + c18 * c98, cp_13.x - c95 + c97, cp_13.y - c99 + c100)
 				const cp_14 = rt.currentPoint()
-				rt.curveto(cp_14.x + c93, cp_14.y + c94, cp_14.x - c95 + c97 + c11 * c98, cp_14.y - c99 + c100 + c18 * c98, cp_14.x - c95 + c97, cp_14.y - c99 + c100)
-				const cp_15 = rt.currentPoint()
-				rt.curveto(cp_15.x + c11 * c101, cp_15.y + c18 * c101, cp_15.x - c97 + c103 + c93, cp_15.y - c100 + c104 + c94, cp_15.x - c97 + c103, cp_15.y - c100 + c104)
-				i_10 = i_10 + step_11
+				rt.curveto(cp_14.x + c11 * c101, cp_14.y + c18 * c101, cp_14.x - c97 + c103 + c93, cp_14.y - c100 + c104 + c94, cp_14.x - c97 + c103, cp_14.y - c100 + c104)
+				i_9 = i_9 + step_10
 				continue
 			}
+			const cp_11 = rt.currentPoint()
+			rt.curveto(cp_11.x + c79, cp_11.y + c80, cp_11.x - c11 * -((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c89 + c11 * ((-0.55228475) * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_11.y - c18 * -((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c90 + c18 * ((-0.55228475) * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_11.x - c11 * -((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c89, cp_11.y - c18 * -((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c90)
 			const cp_12 = rt.currentPoint()
-			rt.curveto(cp_12.x + c79, cp_12.y + c80, cp_12.x - c11 * -((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c89 + c11 * ((-0.55228475) * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_12.y - c18 * -((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c90 + c18 * ((-0.55228475) * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_12.x - c11 * -((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c89, cp_12.y - c18 * -((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c90)
-			const cp_13 = rt.currentPoint()
-			rt.curveto(cp_13.x + c11 * (0.55228475 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_13.y + c18 * (0.55228475 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_13.x - c89 + c11 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c79, cp_13.y - c90 + c18 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c80, cp_13.x - c89 + c11 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2), cp_13.y - c90 + c18 * ((c66 + adjust_9 / c71 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2))
+			rt.curveto(cp_12.x + c11 * (0.55228475 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_12.y + c18 * (0.55228475 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_12.x - c89 + c11 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c79, cp_12.y - c90 + c18 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c80, cp_12.x - c89 + c11 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2), cp_12.y - c90 + c18 * ((c66 + c68 * j_8 + c87) / p["bipoles/cuteinductor/coils"] / 2))
 			rt.setCap("butt")
 			rt.setJoin("bevel")
 			rt.usePath("stroke")
@@ -17534,37 +17821,36 @@ export function transformer_core_draw(rt: Runtime, p: P): void {
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
-			let j_14 = 0
+			let j_13 = 0
 			if (c40 !== 0) {
 				rt.setLineWidth(c41)
-				j_14 = c41
+				j_13 = c41
 			} else {
 				rt.setLineWidth(c42)
-				j_14 = c42
+				j_13 = c42
 			}
-			const adjust_15 = rt.transformAdjust()
-			rt.moveto(c47 * (c67 - 0.5 * (adjust_15 / c108) * j_14) + c50 * ((-0.4) * (adjust_15 / c111) * p["lineWidth"]) + c53, c49 * (c67 - 0.5 * (adjust_15 / c108) * j_14) + c47 * ((-0.4) * (adjust_15 / c111) * p["lineWidth"]) + c57)
-			let step_17 = c76
-			let i_16 = 2
+			rt.moveto(c47 * (c67 - c106 * j_13) + c110 + c53, c49 * (c67 - c106 * j_13) + c111 + c57)
+			let step_15 = c76
+			let i_14 = 2
 			for (;;) {
-				if (step_17 > 0 ? i_16 > p["bipoles/cuteinductor/coils"] : i_16 < p["bipoles/cuteinductor/coils"]) {
+				if (step_15 > 0 ? i_14 > p["bipoles/cuteinductor/coils"] : i_14 < p["bipoles/cuteinductor/coils"]) {
 					break
 				}
+				const cp_16 = rt.currentPoint()
+				rt.curveto(cp_16.x + c112, cp_16.y + c113, cp_16.x - c47 * -((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c114 + c47 * ((-0.55228475) * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_16.y - c49 * -((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c115 + c49 * ((-0.55228475) * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_16.x - c47 * -((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c114, cp_16.y - c49 * -((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c115)
+				const cp_17 = rt.currentPoint()
+				rt.curveto(cp_17.x + c47 * (0.55228475 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_17.y + c49 * (0.55228475 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_17.x - c114 + c47 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c112, cp_17.y - c115 + c49 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c113, cp_17.x - c114 + c47 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2), cp_17.y - c115 + c49 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2))
 				const cp_18 = rt.currentPoint()
-				rt.curveto(cp_18.x + c112, cp_18.y + c113, cp_18.x - c47 * -((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c114 + c47 * ((-0.55228475) * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_18.y - c49 * -((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c115 + c49 * ((-0.55228475) * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_18.x - c47 * -((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c114, cp_18.y - c49 * -((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c115)
+				rt.curveto(cp_18.x + c116, cp_18.y + c117, cp_18.x - c118 + c119 + c47 * c98, cp_18.y - c120 + c121 + c49 * c98, cp_18.x - c118 + c119, cp_18.y - c120 + c121)
 				const cp_19 = rt.currentPoint()
-				rt.curveto(cp_19.x + c47 * (0.55228475 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_19.y + c49 * (0.55228475 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_19.x - c114 + c47 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c112, cp_19.y - c115 + c49 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c113, cp_19.x - c114 + c47 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2), cp_19.y - c115 + c49 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2))
-				const cp_20 = rt.currentPoint()
-				rt.curveto(cp_20.x + c116, cp_20.y + c117, cp_20.x - c118 + c119 + c47 * c98, cp_20.y - c120 + c121 + c49 * c98, cp_20.x - c118 + c119, cp_20.y - c120 + c121)
-				const cp_21 = rt.currentPoint()
-				rt.curveto(cp_21.x + c47 * c101, cp_21.y + c49 * c101, cp_21.x - c119 + c122 + c116, cp_21.y - c121 + c123 + c117, cp_21.x - c119 + c122, cp_21.y - c121 + c123)
-				i_16 = i_16 + step_17
+				rt.curveto(cp_19.x + c47 * c101, cp_19.y + c49 * c101, cp_19.x - c119 + c122 + c116, cp_19.y - c121 + c123 + c117, cp_19.x - c119 + c122, cp_19.y - c121 + c123)
+				i_14 = i_14 + step_15
 				continue
 			}
-			const cp_18 = rt.currentPoint()
-			rt.curveto(cp_18.x + c112, cp_18.y + c113, cp_18.x - c47 * -((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c114 + c47 * ((-0.55228475) * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_18.y - c49 * -((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c115 + c49 * ((-0.55228475) * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_18.x - c47 * -((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c114, cp_18.y - c49 * -((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c115)
-			const cp_19 = rt.currentPoint()
-			rt.curveto(cp_19.x + c47 * (0.55228475 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_19.y + c49 * (0.55228475 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_19.x - c114 + c47 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c112, cp_19.y - c115 + c49 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c113, cp_19.x - c114 + c47 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2), cp_19.y - c115 + c49 * ((c66 + adjust_15 / c108 * j_14 + c87) / p["bipoles/cuteinductor/coils"] / 2))
+			const cp_16 = rt.currentPoint()
+			rt.curveto(cp_16.x + c112, cp_16.y + c113, cp_16.x - c47 * -((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c114 + c47 * ((-0.55228475) * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_16.y - c49 * -((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c115 + c49 * ((-0.55228475) * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_16.x - c47 * -((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c114, cp_16.y - c49 * -((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c115)
+			const cp_17 = rt.currentPoint()
+			rt.curveto(cp_17.x + c47 * (0.55228475 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_17.y + c49 * (0.55228475 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2)), cp_17.x - c114 + c47 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c112, cp_17.y - c115 + c49 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2) + c113, cp_17.x - c114 + c47 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2), cp_17.y - c115 + c49 * ((c66 + c105 * j_13 + c87) / p["bipoles/cuteinductor/coils"] / 2))
 			rt.setCap("butt")
 			rt.setJoin("bevel")
 			rt.usePath("stroke")
@@ -17595,19 +17881,18 @@ export function transformer_core_draw(rt: Runtime, p: P): void {
 				rt.setLineWidth(c42)
 				j_8 = c42
 			}
-			const adjust_9 = rt.transformAdjust()
-			rt.moveto(c11 * (c126 - 0.5 * (adjust_9 / c71) * j_8) + c19 * ((-0.4) * (adjust_9 / c74) * p["lineWidth"]) + c27, c18 * (c126 - 0.5 * (adjust_9 / c71) * j_8) + c11 * ((-0.4) * (adjust_9 / c74) * p["lineWidth"]) + c31)
-			let step_11 = c128
-			let i_10 = 1
+			rt.moveto(c11 * (c126 - c69 * j_8) + c73 + c27, c18 * (c126 - c69 * j_8) + c74 + c31)
+			let step_10 = c128
+			let i_9 = 1
 			for (;;) {
-				if (step_11 > 0 ? i_10 > p["bipoles/americaninductor/coils"] : i_10 < p["bipoles/americaninductor/coils"]) {
+				if (step_10 > 0 ? i_9 > p["bipoles/americaninductor/coils"] : i_9 < p["bipoles/americaninductor/coils"]) {
 					break
 				}
+				const cp_11 = rt.currentPoint()
+				rt.curveto(cp_11.x + c131, cp_11.y + c132, cp_11.x - c11 * -((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c133 + c11 * ((-0.55228475) * ((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2)), cp_11.y - c18 * -((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c134 + c18 * ((-0.55228475) * ((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2)), cp_11.x - c11 * -((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c133, cp_11.y - c18 * -((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c134)
 				const cp_12 = rt.currentPoint()
-				rt.curveto(cp_12.x + c131, cp_12.y + c132, cp_12.x - c11 * -((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c133 + c11 * ((-0.55228475) * ((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2)), cp_12.y - c18 * -((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c134 + c18 * ((-0.55228475) * ((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2)), cp_12.x - c11 * -((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c133, cp_12.y - c18 * -((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c134)
-				const cp_13 = rt.currentPoint()
-				rt.curveto(cp_13.x + c11 * (0.55228475 * ((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2)), cp_13.y + c18 * (0.55228475 * ((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2)), cp_13.x - c133 + c11 * ((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c131, cp_13.y - c134 + c18 * ((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c132, cp_13.x - c133 + c11 * ((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2), cp_13.y - c134 + c18 * ((c125 + adjust_9 / c71 * j_8) / p["bipoles/americaninductor/coils"] / 2))
-				i_10 = i_10 + step_11
+				rt.curveto(cp_12.x + c11 * (0.55228475 * ((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2)), cp_12.y + c18 * (0.55228475 * ((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2)), cp_12.x - c133 + c11 * ((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c131, cp_12.y - c134 + c18 * ((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2) + c132, cp_12.x - c133 + c11 * ((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2), cp_12.y - c134 + c18 * ((c125 + c68 * j_8) / p["bipoles/americaninductor/coils"] / 2))
+				i_9 = i_9 + step_10
 				continue
 			}
 			rt.setCap("butt")
@@ -17622,27 +17907,26 @@ export function transformer_core_draw(rt: Runtime, p: P): void {
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
-			let j_12 = 0
+			let j_11 = 0
 			if (c40 !== 0) {
 				rt.setLineWidth(c41)
-				j_12 = c41
+				j_11 = c41
 			} else {
 				rt.setLineWidth(c42)
-				j_12 = c42
+				j_11 = c42
 			}
-			const adjust_13 = rt.transformAdjust()
-			rt.moveto(c47 * (c126 - 0.5 * (adjust_13 / c108) * j_12) + c50 * ((-0.4) * (adjust_13 / c111) * p["lineWidth"]) + c53, c49 * (c126 - 0.5 * (adjust_13 / c108) * j_12) + c47 * ((-0.4) * (adjust_13 / c111) * p["lineWidth"]) + c57)
-			let step_15 = c128
-			let i_14 = 1
+			rt.moveto(c47 * (c126 - c106 * j_11) + c110 + c53, c49 * (c126 - c106 * j_11) + c111 + c57)
+			let step_13 = c128
+			let i_12 = 1
 			for (;;) {
-				if (step_15 > 0 ? i_14 > p["bipoles/americaninductor/coils"] : i_14 < p["bipoles/americaninductor/coils"]) {
+				if (step_13 > 0 ? i_12 > p["bipoles/americaninductor/coils"] : i_12 < p["bipoles/americaninductor/coils"]) {
 					break
 				}
-				const cp_16 = rt.currentPoint()
-				rt.curveto(cp_16.x + c135, cp_16.y + c136, cp_16.x - c47 * -((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2) + c137 + c47 * ((-0.55228475) * ((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2)), cp_16.y - c49 * -((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2) + c138 + c49 * ((-0.55228475) * ((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2)), cp_16.x - c47 * -((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2) + c137, cp_16.y - c49 * -((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2) + c138)
-				const cp_17 = rt.currentPoint()
-				rt.curveto(cp_17.x + c47 * (0.55228475 * ((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2)), cp_17.y + c49 * (0.55228475 * ((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2)), cp_17.x - c137 + c47 * ((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2) + c135, cp_17.y - c138 + c49 * ((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2) + c136, cp_17.x - c137 + c47 * ((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2), cp_17.y - c138 + c49 * ((c125 + adjust_13 / c108 * j_12) / p["bipoles/americaninductor/coils"] / 2))
-				i_14 = i_14 + step_15
+				const cp_14 = rt.currentPoint()
+				rt.curveto(cp_14.x + c135, cp_14.y + c136, cp_14.x - c47 * -((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2) + c137 + c47 * ((-0.55228475) * ((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2)), cp_14.y - c49 * -((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2) + c138 + c49 * ((-0.55228475) * ((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2)), cp_14.x - c47 * -((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2) + c137, cp_14.y - c49 * -((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2) + c138)
+				const cp_15 = rt.currentPoint()
+				rt.curveto(cp_15.x + c47 * (0.55228475 * ((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2)), cp_15.y + c49 * (0.55228475 * ((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2)), cp_15.x - c137 + c47 * ((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2) + c135, cp_15.y - c138 + c49 * ((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2) + c136, cp_15.x - c137 + c47 * ((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2), cp_15.y - c138 + c49 * ((c125 + c105 * j_11) / p["bipoles/americaninductor/coils"] / 2))
+				i_12 = i_12 + step_13
 				continue
 			}
 			rt.setCap("butt")
@@ -31786,18 +32070,20 @@ export function resistorshape_draw(rt: Runtime, p: P): void {
 	const c2 = p["resistors/scale"] * p["bipoles/length"]
 	const c3 = p["bipoles/resistor/width"] * c2
 	const c4 = (-0.5) * c3
-	const c5 = p["resistors/zigzag stub"] * c3
-	const c6 = +(c5 > 0)
-	const c7 = c4 + c5
-	const c8 = (-2) * c5
-	const c9 = c3 + c8
-	const c10 = 4 * p["resistors/zigs"]
-	const c11 = c9 / c10
-	const c12 = c7 + c11
-	const c13 = p["bipoles/resistor/height"] * c2
-	const c14 = 0.5 * c13
-	const c15 = 2 * c11
-	const c16 = (-0.5) * c13
+	const c5 = rt.transformAdjust(1, 0)
+	const c6 = 0.5 * c5
+	const c7 = p["resistors/zigzag stub"] * c3
+	const c8 = +(c7 > 0)
+	const c9 = c4 + c7
+	const c10 = (-2) * c7
+	const c11 = c3 + c10
+	const c12 = 4 * p["resistors/zigs"]
+	const c13 = c11 / c12
+	const c14 = c9 + c13
+	const c15 = p["bipoles/resistor/height"] * c2
+	const c16 = 0.5 * c15
+	const c17 = 2 * c13
+	const c18 = (-0.5) * c15
 	rt.save()
 	rt.setCornersArced(0, 0)
 	if (p["color:pgf@circ@setcolor"]) {
@@ -31811,33 +32097,32 @@ export function resistorshape_draw(rt: Runtime, p: P): void {
 		rt.setLineWidth(c1)
 		j_0 = c1
 	}
-	const adjust_1 = rt.transformAdjust()
-	rt.moveto(c4 - 0.5 * adjust_1 * j_0, 0)
-	if (c6 !== 0) {
-		rt.lineto(c7 - 0.5 * adjust_1 * j_0, 0)
+	rt.moveto(c4 - c6 * j_0, 0)
+	if (c8 !== 0) {
+		rt.lineto(c9 - c6 * j_0, 0)
 	}
-	rt.lineto(c12, c14)
-	let n_3 = p["resistors/zigs"]
-	let d_4 = c12
+	rt.lineto(c14, c16)
+	let n_2 = p["resistors/zigs"]
+	let d_3 = c14
 	for (;;) {
-		let t_5 = n_3 - 1
-		if (t_5 > 0) {
-			let t_6 = d_4 + c15
+		let t_4 = n_2 - 1
+		if (t_4 > 0) {
+			let t_5 = d_3 + c17
+			rt.lineto(t_5, c18)
+			let t_6 = t_5 + c17
 			rt.lineto(t_6, c16)
-			let t_7 = t_6 + c15
-			rt.lineto(t_7, c14)
-			n_3 = t_5
-			d_4 = t_7
+			n_2 = t_4
+			d_3 = t_6
 			continue
 		} else {
-			n_3 = t_5
+			n_2 = t_4
 			break
 		}
 	}
-	rt.lineto(d_4 + c15, c16)
-	rt.lineto(d_4 + c15 + c11 + 0.5 * adjust_1 * j_0, 0)
-	if (c6 !== 0) {
-		rt.lineto(d_4 + c15 + c11 + c5 + 0.5 * adjust_1 * j_0, 0)
+	rt.lineto(d_3 + c17, c18)
+	rt.lineto(d_3 + c17 + c13 + c6 * j_0, 0)
+	if (c8 !== 0) {
+		rt.lineto(d_3 + c17 + c13 + c7 + c6 * j_0, 0)
 	}
 	rt.setJoin("bevel")
 	rt.usePath("stroke")
@@ -31851,23 +32136,25 @@ export function vresistorshape_draw(rt: Runtime, p: P): void {
 	const c2 = p["resistors/scale"] * p["bipoles/length"]
 	const c3 = p["bipoles/vresistor/width"] * c2
 	const c4 = (-0.5) * c3
-	const c5 = p["resistors/zigzag stub"] * c3
-	const c6 = +(c5 > 0)
-	const c7 = c4 + c5
-	const c8 = (-2) * c5
-	const c9 = c3 + c8
-	const c10 = 4 * p["resistors/zigs"]
-	const c11 = c9 / c10
-	const c12 = c7 + c11
-	const c13 = p["bipoles/vresistor/height"] * c2
-	const c14 = 0.25 * c13
-	const c15 = 2 * c11
-	const c16 = (-0.25) * c13
-	const c17 = +(p["tunable end arrow"] === "default")
-	const c18 = (-0.2) * c3
-	const c19 = (-0.5) * c13
-	const c20 = 0.2 * c3
-	const c21 = 0.5 * c13
+	const c5 = rt.transformAdjust(1, 0)
+	const c6 = 0.5 * c5
+	const c7 = p["resistors/zigzag stub"] * c3
+	const c8 = +(c7 > 0)
+	const c9 = c4 + c7
+	const c10 = (-2) * c7
+	const c11 = c3 + c10
+	const c12 = 4 * p["resistors/zigs"]
+	const c13 = c11 / c12
+	const c14 = c9 + c13
+	const c15 = p["bipoles/vresistor/height"] * c2
+	const c16 = 0.25 * c15
+	const c17 = 2 * c13
+	const c18 = (-0.25) * c15
+	const c19 = +(p["tunable end arrow"] === "default")
+	const c20 = (-0.2) * c3
+	const c21 = (-0.5) * c15
+	const c22 = 0.2 * c3
+	const c23 = 0.5 * c15
 	rt.save()
 	rt.setCornersArced(0, 0)
 	if (p["color:pgf@circ@setcolor"]) {
@@ -31881,75 +32168,74 @@ export function vresistorshape_draw(rt: Runtime, p: P): void {
 		rt.setLineWidth(c1)
 		j_0 = c1
 	}
-	const adjust_1 = rt.transformAdjust()
-	rt.moveto(c4 - 0.5 * adjust_1 * j_0, 0)
-	if (c6 !== 0) {
-		rt.lineto(c7 - 0.5 * adjust_1 * j_0, 0)
+	rt.moveto(c4 - c6 * j_0, 0)
+	if (c8 !== 0) {
+		rt.lineto(c9 - c6 * j_0, 0)
 	}
-	rt.lineto(c12, c14)
-	let n_3 = p["resistors/zigs"]
-	let d_4 = c12
+	rt.lineto(c14, c16)
+	let n_2 = p["resistors/zigs"]
+	let d_3 = c14
 	for (;;) {
-		let t_5 = n_3 - 1
-		if (t_5 > 0) {
-			let t_6 = d_4 + c15
+		let t_4 = n_2 - 1
+		if (t_4 > 0) {
+			let t_5 = d_3 + c17
+			rt.lineto(t_5, c18)
+			let t_6 = t_5 + c17
 			rt.lineto(t_6, c16)
-			let t_7 = t_6 + c15
-			rt.lineto(t_7, c14)
-			n_3 = t_5
-			d_4 = t_7
+			n_2 = t_4
+			d_3 = t_6
 			continue
 		} else {
-			n_3 = t_5
+			n_2 = t_4
 			break
 		}
 	}
-	rt.lineto(d_4 + c15, c16)
-	rt.lineto(d_4 + c15 + c11 + 0.5 * adjust_1 * j_0, 0)
-	if (c6 !== 0) {
-		rt.lineto(d_4 + c15 + c11 + c5 + 0.5 * adjust_1 * j_0, 0)
+	rt.lineto(d_3 + c17, c18)
+	rt.lineto(d_3 + c17 + c13 + c6 * j_0, 0)
+	if (c8 !== 0) {
+		rt.lineto(d_3 + c17 + c13 + c7 + c6 * j_0, 0)
 	}
 	rt.setJoin("bevel")
 	rt.usePath("stroke")
 	rt.save()
 	rt.setLineWidth(p["resistors/modifier thickness"] * j_0)
 	if (p["tunable start arrow"] === "default") {
-		if (c17 !== 0) {
+		if (c19 !== 0) {
 			if (p["bipoles/fix tunable direction"]) {
-				rt.moveto(c18, c19)
-				rt.lineto(c20, c21)
-			} else {
 				rt.moveto(c20, c21)
-				rt.lineto(c18, c19)
+				rt.lineto(c22, c23)
+			} else {
+				rt.moveto(c22, c23)
+				rt.lineto(c20, c21)
 			}
 			rt.usePath("stroke", "", "latexslim", 0, 0)
 		} else {
 			if (p["bipoles/fix tunable direction"]) {
-				rt.moveto(c18, c19)
-				rt.lineto(c20, c21)
-			} else {
 				rt.moveto(c20, c21)
-				rt.lineto(c18, c19)
+				rt.lineto(c22, c23)
+			} else {
+				rt.moveto(c22, c23)
+				rt.lineto(c20, c21)
 			}
 			rt.usePath("stroke", "", p["tunable end arrow"], 0, 0)
 		}
 	} else {
-		if (c17 !== 0) {
+		if (c19 !== 0) {
 			if (p["bipoles/fix tunable direction"]) {
-				rt.moveto(c18, c19)
-				rt.lineto(c20, c21)
-			} else {
 				rt.moveto(c20, c21)
-				rt.lineto(c18, c19)
+				rt.lineto(c22, c23)
+			} else {
+				rt.moveto(c22, c23)
+				rt.lineto(c20, c21)
 			}
 			rt.usePath("stroke", p["tunable start arrow"], "latexslim", 0, 0)
 		} else {
 			if (p["bipoles/fix tunable direction"]) {
-				rt.moveto(c18, c19)
-				rt.lineto(c20, c21)
-			} else {
 				rt.moveto(c20, c21)
-				rt.lineto(c18, c19)
+				rt.lineto(c22, c23)
+			} else {
+				rt.moveto(c22, c23)
+				rt.lineto(c20, c21)
 			}
 			rt.usePath("stroke", p["tunable start arrow"], p["tunable end arrow"], 0, 0)
 		}
@@ -31999,23 +32285,25 @@ export function potentiometershape_draw(rt: Runtime, p: P): void {
 	const c2 = p["resistors/scale"] * p["bipoles/length"]
 	const c3 = p["bipoles/potentiometer/width"] * c2
 	const c4 = (-0.5) * c3
-	const c5 = p["resistors/zigzag stub"] * c3
-	const c6 = +(c5 > 0)
-	const c7 = c4 + c5
-	const c8 = (-2) * c5
-	const c9 = c3 + c8
-	const c10 = 4 * p["resistors/zigs"]
-	const c11 = c9 / c10
-	const c12 = c7 + c11
-	const c13 = p["bipoles/potentiometer/height 2"] * c2
-	const c14 = 0.5 * c13
-	const c15 = 2 * c11
-	const c16 = (-0.5) * c13
-	const c17 = +(p["wiper end arrow"] === "default")
-	const c18 = p["bipoles/potentiometer/wiper pos"] - 0.5
-	const c19 = c18 * c3
-	const c20 = p["bipoles/potentiometer/height"] * c2
-	const c21 = 0.5 * c20
+	const c5 = rt.transformAdjust(1, 0)
+	const c6 = 0.5 * c5
+	const c7 = p["resistors/zigzag stub"] * c3
+	const c8 = +(c7 > 0)
+	const c9 = c4 + c7
+	const c10 = (-2) * c7
+	const c11 = c3 + c10
+	const c12 = 4 * p["resistors/zigs"]
+	const c13 = c11 / c12
+	const c14 = c9 + c13
+	const c15 = p["bipoles/potentiometer/height 2"] * c2
+	const c16 = 0.5 * c15
+	const c17 = 2 * c13
+	const c18 = (-0.5) * c15
+	const c19 = +(p["wiper end arrow"] === "default")
+	const c20 = p["bipoles/potentiometer/wiper pos"] - 0.5
+	const c21 = c20 * c3
+	const c22 = p["bipoles/potentiometer/height"] * c2
+	const c23 = 0.5 * c22
 	rt.save()
 	rt.setCornersArced(0, 0)
 	if (p["color:pgf@circ@setcolor"]) {
@@ -32029,56 +32317,55 @@ export function potentiometershape_draw(rt: Runtime, p: P): void {
 		rt.setLineWidth(c1)
 		j_0 = c1
 	}
-	const adjust_1 = rt.transformAdjust()
-	rt.moveto(c4 - 0.5 * adjust_1 * j_0, 0)
-	if (c6 !== 0) {
-		rt.lineto(c7 - 0.5 * adjust_1 * j_0, 0)
+	rt.moveto(c4 - c6 * j_0, 0)
+	if (c8 !== 0) {
+		rt.lineto(c9 - c6 * j_0, 0)
 	}
-	rt.lineto(c12, c14)
-	let n_3 = p["resistors/zigs"]
-	let d_4 = c12
+	rt.lineto(c14, c16)
+	let n_2 = p["resistors/zigs"]
+	let d_3 = c14
 	for (;;) {
-		let t_5 = n_3 - 1
-		if (t_5 > 0) {
-			let t_6 = d_4 + c15
+		let t_4 = n_2 - 1
+		if (t_4 > 0) {
+			let t_5 = d_3 + c17
+			rt.lineto(t_5, c18)
+			let t_6 = t_5 + c17
 			rt.lineto(t_6, c16)
-			let t_7 = t_6 + c15
-			rt.lineto(t_7, c14)
-			n_3 = t_5
-			d_4 = t_7
+			n_2 = t_4
+			d_3 = t_6
 			continue
 		} else {
-			n_3 = t_5
+			n_2 = t_4
 			break
 		}
 	}
-	rt.lineto(d_4 + c15, c16)
-	rt.lineto(d_4 + c15 + c11 + 0.5 * adjust_1 * j_0, 0)
-	if (c6 !== 0) {
-		rt.lineto(d_4 + c15 + c11 + c5 + 0.5 * adjust_1 * j_0, 0)
+	rt.lineto(d_3 + c17, c18)
+	rt.lineto(d_3 + c17 + c13 + c6 * j_0, 0)
+	if (c8 !== 0) {
+		rt.lineto(d_3 + c17 + c13 + c7 + c6 * j_0, 0)
 	}
 	rt.setJoin("bevel")
 	rt.usePath("stroke")
 	rt.save()
 	rt.setLineWidth(p["resistors/modifier thickness"] * j_0)
 	if (p["wiper start arrow"] === "default") {
-		if (c17 !== 0) {
-			rt.moveto(c19, c21)
-			rt.lineto(c19, c14)
+		if (c19 !== 0) {
+			rt.moveto(c21, c23)
+			rt.lineto(c21, c16)
 			rt.usePath("stroke", "", "latexslim", 0, 0)
 		} else {
-			rt.moveto(c19, c21)
-			rt.lineto(c19, c14)
+			rt.moveto(c21, c23)
+			rt.lineto(c21, c16)
 			rt.usePath("stroke", "", p["wiper end arrow"], 0, 0)
 		}
 	} else {
-		if (c17 !== 0) {
-			rt.moveto(c19, c21)
-			rt.lineto(c19, c14)
+		if (c19 !== 0) {
+			rt.moveto(c21, c23)
+			rt.lineto(c21, c16)
 			rt.usePath("stroke", p["wiper start arrow"], "latexslim", 0, 0)
 		} else {
-			rt.moveto(c19, c21)
-			rt.lineto(c19, c14)
+			rt.moveto(c21, c23)
+			rt.lineto(c21, c16)
 			rt.usePath("stroke", p["wiper start arrow"], p["wiper end arrow"], 0, 0)
 		}
 	}
@@ -32093,19 +32380,21 @@ export function resistivesensshape_draw(rt: Runtime, p: P): void {
 	const c2 = p["resistors/scale"] * p["bipoles/length"]
 	const c3 = p["bipoles/resistivesens/width"] * c2
 	const c4 = (-0.5) * c3
-	const c5 = p["resistors/zigzag stub"] * c3
-	const c6 = +(c5 > 0)
-	const c7 = c4 + c5
-	const c8 = (-2) * c5
-	const c9 = c3 + c8
-	const c10 = 4 * p["resistors/zigs"]
-	const c11 = c9 / c10
-	const c12 = c7 + c11
-	const c13 = p["bipoles/resistivesens/height"] * c2
-	const c14 = 0.25 * c13
-	const c15 = 2 * c11
-	const c16 = (-0.25) * c13
-	const c17 = (-0.5) * c13
+	const c5 = rt.transformAdjust(1, 0)
+	const c6 = 0.5 * c5
+	const c7 = p["resistors/zigzag stub"] * c3
+	const c8 = +(c7 > 0)
+	const c9 = c4 + c7
+	const c10 = (-2) * c7
+	const c11 = c3 + c10
+	const c12 = 4 * p["resistors/zigs"]
+	const c13 = c11 / c12
+	const c14 = c9 + c13
+	const c15 = p["bipoles/resistivesens/height"] * c2
+	const c16 = 0.25 * c15
+	const c17 = 2 * c13
+	const c18 = (-0.25) * c15
+	const c19 = (-0.5) * c15
 	rt.save()
 	rt.setCornersArced(0, 0)
 	if (p["color:pgf@circ@setcolor"]) {
@@ -32119,41 +32408,40 @@ export function resistivesensshape_draw(rt: Runtime, p: P): void {
 		rt.setLineWidth(c1)
 		j_0 = c1
 	}
-	const adjust_1 = rt.transformAdjust()
-	rt.moveto(c4 - 0.5 * adjust_1 * j_0, 0)
-	if (c6 !== 0) {
-		rt.lineto(c7 - 0.5 * adjust_1 * j_0, 0)
+	rt.moveto(c4 - c6 * j_0, 0)
+	if (c8 !== 0) {
+		rt.lineto(c9 - c6 * j_0, 0)
 	}
-	rt.lineto(c12, c14)
-	let n_3 = p["resistors/zigs"]
-	let d_4 = c12
+	rt.lineto(c14, c16)
+	let n_2 = p["resistors/zigs"]
+	let d_3 = c14
 	for (;;) {
-		let t_5 = n_3 - 1
-		if (t_5 > 0) {
-			let t_6 = d_4 + c15
+		let t_4 = n_2 - 1
+		if (t_4 > 0) {
+			let t_5 = d_3 + c17
+			rt.lineto(t_5, c18)
+			let t_6 = t_5 + c17
 			rt.lineto(t_6, c16)
-			let t_7 = t_6 + c15
-			rt.lineto(t_7, c14)
-			n_3 = t_5
-			d_4 = t_7
+			n_2 = t_4
+			d_3 = t_6
 			continue
 		} else {
-			n_3 = t_5
+			n_2 = t_4
 			break
 		}
 	}
-	rt.lineto(d_4 + c15, c16)
-	rt.lineto(d_4 + c15 + c11 + 0.5 * adjust_1 * j_0, 0)
-	if (c6 !== 0) {
-		rt.lineto(d_4 + c15 + c11 + c5 + 0.5 * adjust_1 * j_0, 0)
+	rt.lineto(d_3 + c17, c18)
+	rt.lineto(d_3 + c17 + c13 + c6 * j_0, 0)
+	if (c8 !== 0) {
+		rt.lineto(d_3 + c17 + c13 + c7 + c6 * j_0, 0)
 	}
 	rt.setJoin("bevel")
 	rt.usePath("stroke")
 	rt.save()
 	rt.setLineWidth(p["resistors/modifier thickness"] * j_0)
-	rt.moveto(0.2 * c3, 0.5 * c13)
-	rt.lineto((-0.2) * c3, c17)
-	rt.lineto((-0.45) * c3, c17)
+	rt.moveto(0.2 * c3, 0.5 * c15)
+	rt.lineto((-0.2) * c3, c19)
+	rt.lineto((-0.45) * c3, c19)
 	rt.usePath("stroke")
 	rt.restore()
 	rt.setLineWidth(p["lineWidth"])
@@ -32217,8 +32505,8 @@ export function ldresistorshape_draw(rt: Runtime, p: P): void {
 	const c18 = 0.8 * c5
 	const c19 = 0.6 * c3
 	const c20 = 0.3 * c3
-	const c21 = p["bipoles/ldresistor/internal scale"] * p["bipoles/ldresistor/internal scale"]
-	const c22 = Math.sqrt(c21)
+	const c21 = rt.transformAdjust(p["bipoles/ldresistor/internal scale"], 0)
+	const c22 = 0.5 * c21
 	const c23 = p["resistors/zigzag stub"] * c5
 	const c24 = +(c23 > 0)
 	const c25 = c7 + c23
@@ -32311,33 +32599,32 @@ export function ldresistorshape_draw(rt: Runtime, p: P): void {
 	rt.lineto(p["bipoles/ldresistor/internal scale"] * (c7 - 0.5 * j_0), 0)
 	rt.moveto(p["bipoles/ldresistor/internal scale"] * (c12 / p["bipoles/ldresistor/internal scale"] + 0.5 * j_0), 0)
 	rt.lineto(p["bipoles/ldresistor/internal scale"] * (c12 + 0.5 * j_0), 0)
-	const adjust_1 = rt.transformAdjust()
-	rt.moveto(p["bipoles/ldresistor/internal scale"] * (c7 - 0.5 * (adjust_1 / c22) * j_0), 0)
+	rt.moveto(p["bipoles/ldresistor/internal scale"] * (c7 - c22 * j_0), 0)
 	if (c24 !== 0) {
-		rt.lineto(p["bipoles/ldresistor/internal scale"] * (c25 - 0.5 * (adjust_1 / c22) * j_0), 0)
+		rt.lineto(p["bipoles/ldresistor/internal scale"] * (c25 - c22 * j_0), 0)
 	}
 	rt.lineto(p["bipoles/ldresistor/internal scale"] * c30, c34)
-	let n_3 = p["resistors/zigs"]
-	let d_4 = c30
+	let n_2 = p["resistors/zigs"]
+	let d_3 = c30
 	for (;;) {
-		let t_5 = n_3 - 1
-		if (t_5 > 0) {
-			let t_6 = d_4 + c35
-			rt.lineto(p["bipoles/ldresistor/internal scale"] * t_6, c36)
-			let t_7 = t_6 + c35
-			rt.lineto(p["bipoles/ldresistor/internal scale"] * t_7, c34)
-			n_3 = t_5
-			d_4 = t_7
+		let t_4 = n_2 - 1
+		if (t_4 > 0) {
+			let t_5 = d_3 + c35
+			rt.lineto(p["bipoles/ldresistor/internal scale"] * t_5, c36)
+			let t_6 = t_5 + c35
+			rt.lineto(p["bipoles/ldresistor/internal scale"] * t_6, c34)
+			n_2 = t_4
+			d_3 = t_6
 			continue
 		} else {
-			n_3 = t_5
+			n_2 = t_4
 			break
 		}
 	}
-	rt.lineto(p["bipoles/ldresistor/internal scale"] * (d_4 + c35), c36)
-	rt.lineto(p["bipoles/ldresistor/internal scale"] * (d_4 + c35 + c29 + 0.5 * (adjust_1 / c22) * j_0), 0)
+	rt.lineto(p["bipoles/ldresistor/internal scale"] * (d_3 + c35), c36)
+	rt.lineto(p["bipoles/ldresistor/internal scale"] * (d_3 + c35 + c29 + c22 * j_0), 0)
 	if (c24 !== 0) {
-		rt.lineto(p["bipoles/ldresistor/internal scale"] * (d_4 + c35 + c29 + c23 + 0.5 * (adjust_1 / c22) * j_0), 0)
+		rt.lineto(p["bipoles/ldresistor/internal scale"] * (d_3 + c35 + c29 + c23 + c22 * j_0), 0)
 	}
 	rt.setJoin("bevel")
 	rt.usePath("stroke")
@@ -33605,19 +33892,20 @@ export function cuteinductorshape_draw(rt: Runtime, p: P): void {
 	const c1 = p["inductors/thickness"] * p["lineWidth"]
 	const c2 = p["inductors/scale"] * p["bipoles/length"]
 	const c3 = p["bipoles/cuteinductor/width"] * c2
-	const c4 = p["bipoles/cuteinductor/height"] * c2
-	const c5 = 0.276142375 * c4
-	const c6 = p["bipoles/cuteinductor/coils"] - 1
-	const c7 = 2 * c6
-	const c8 = 0.5 * p["bipoles/cuteinductor/coil aspect"]
-	const c9 = c8 * p["bipoles/cuteinductor/width"]
-	const c10 = c9 * c2
-	const c11 = c10 / c6
-	const c12 = c7 * c11
-	const c13 = 0.5 * c4
-	const c14 = p["bipoles/cuteinductor/lower coil height"] * c2
-	const c15 = (-0.276142375) * c14
-	const c16 = (-0.5) * c14
+	const c4 = rt.transformAdjust(1, 0)
+	const c5 = p["bipoles/cuteinductor/height"] * c2
+	const c6 = 0.276142375 * c5
+	const c7 = p["bipoles/cuteinductor/coils"] - 1
+	const c8 = 2 * c7
+	const c9 = 0.5 * p["bipoles/cuteinductor/coil aspect"]
+	const c10 = c9 * p["bipoles/cuteinductor/width"]
+	const c11 = c10 * c2
+	const c12 = c11 / c7
+	const c13 = c8 * c12
+	const c14 = 0.5 * c5
+	const c15 = p["bipoles/cuteinductor/lower coil height"] * c2
+	const c16 = (-0.276142375) * c15
+	const c17 = (-0.5) * c15
 	rt.save()
 	rt.setCornersArced(0, 0)
 	if (p["color:pgf@circ@setcolor"]) {
@@ -33631,29 +33919,28 @@ export function cuteinductorshape_draw(rt: Runtime, p: P): void {
 		rt.setLineWidth(c1)
 		j_0 = c1
 	}
-	const adjust_1 = rt.transformAdjust()
-	rt.moveto((-0.5) * c3 - 0.5 * adjust_1 * j_0, (-0.4) * adjust_1 * p["lineWidth"])
-	let step_3 = p["bipoles/cuteinductor/coils"] < 2 ? (-1) : 1
-	let i_2 = 2
+	rt.moveto((-0.5) * c3 - 0.5 * c4 * j_0, (-0.4) * rt.transformAdjust(0, 1) * p["lineWidth"])
+	let step_2 = p["bipoles/cuteinductor/coils"] < 2 ? (-1) : 1
+	let i_1 = 2
 	for (;;) {
-		if (step_3 > 0 ? i_2 > p["bipoles/cuteinductor/coils"] : i_2 < p["bipoles/cuteinductor/coils"]) {
+		if (step_2 > 0 ? i_1 > p["bipoles/cuteinductor/coils"] : i_1 < p["bipoles/cuteinductor/coils"]) {
 			break
 		}
+		const cp_3 = rt.currentPoint()
+		rt.curveto(cp_3.x, cp_3.y + c6, cp_3.x + (c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2 + (-0.55228475) * ((c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2), cp_3.y + c14, cp_3.x + (c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2, cp_3.y + c14)
 		const cp_4 = rt.currentPoint()
-		rt.curveto(cp_4.x, cp_4.y + c5, cp_4.x + (c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2 + (-0.55228475) * ((c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2), cp_4.y + c13, cp_4.x + (c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2, cp_4.y + c13)
+		rt.curveto(cp_4.x + 0.55228475 * ((c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2), cp_4.y, cp_4.x + (c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2, cp_4.y - c14 + c6, cp_4.x + (c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2, cp_4.y - c14)
 		const cp_5 = rt.currentPoint()
-		rt.curveto(cp_5.x + 0.55228475 * ((c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2), cp_5.y, cp_5.x + (c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2, cp_5.y - c13 + c5, cp_5.x + (c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2, cp_5.y - c13)
+		rt.curveto(cp_5.x, cp_5.y + c16, cp_5.x - c12 + 0.55228475 * c12, cp_5.y + c17, cp_5.x - c12, cp_5.y + c17)
 		const cp_6 = rt.currentPoint()
-		rt.curveto(cp_6.x, cp_6.y + c15, cp_6.x - c11 + 0.55228475 * c11, cp_6.y + c16, cp_6.x - c11, cp_6.y + c16)
-		const cp_7 = rt.currentPoint()
-		rt.curveto(cp_7.x + (-0.55228475) * c11, cp_7.y, cp_7.x - c11, cp_7.y - c16 + c15, cp_7.x - c11, cp_7.y - c16)
-		i_2 = i_2 + step_3
+		rt.curveto(cp_6.x + (-0.55228475) * c12, cp_6.y, cp_6.x - c12, cp_6.y - c17 + c16, cp_6.x - c12, cp_6.y - c17)
+		i_1 = i_1 + step_2
 		continue
 	}
+	const cp_3 = rt.currentPoint()
+	rt.curveto(cp_3.x, cp_3.y + c6, cp_3.x + (c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2 + (-0.55228475) * ((c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2), cp_3.y + c14, cp_3.x + (c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2, cp_3.y + c14)
 	const cp_4 = rt.currentPoint()
-	rt.curveto(cp_4.x, cp_4.y + c5, cp_4.x + (c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2 + (-0.55228475) * ((c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2), cp_4.y + c13, cp_4.x + (c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2, cp_4.y + c13)
-	const cp_5 = rt.currentPoint()
-	rt.curveto(cp_5.x + 0.55228475 * ((c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2), cp_5.y, cp_5.x + (c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2, cp_5.y - c13 + c5, cp_5.x + (c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2, cp_5.y - c13)
+	rt.curveto(cp_4.x + 0.55228475 * ((c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2), cp_4.y, cp_4.x + (c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2, cp_4.y - c14 + c6, cp_4.x + (c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2, cp_4.y - c14)
 	rt.setCap("butt")
 	rt.setJoin("bevel")
 	rt.usePath("stroke")
@@ -33719,17 +34006,18 @@ export function vcuteinductorshape_draw(rt: Runtime, p: P): void {
 	const c8 = 0.2 * c4
 	const c9 = p["bipoles/vcuteinductor/height"] * c3
 	const c10 = 0.5 * c9
-	const c11 = 0.1380711875 * c9
-	const c12 = p["bipoles/vcuteinductor/coils"] - 1
-	const c13 = 2 * c12
-	const c14 = 0.5 * p["bipoles/vcuteinductor/coil aspect"]
-	const c15 = c14 * p["bipoles/vcuteinductor/width"]
-	const c16 = c15 * c3
-	const c17 = c16 / c12
-	const c18 = c13 * c17
-	const c19 = 0.25 * c9
-	const c20 = (-0.1380711875) * c6
-	const c21 = (-0.25) * c6
+	const c11 = rt.transformAdjust(1, 0)
+	const c12 = 0.1380711875 * c9
+	const c13 = p["bipoles/vcuteinductor/coils"] - 1
+	const c14 = 2 * c13
+	const c15 = 0.5 * p["bipoles/vcuteinductor/coil aspect"]
+	const c16 = c15 * p["bipoles/vcuteinductor/width"]
+	const c17 = c16 * c3
+	const c18 = c17 / c13
+	const c19 = c14 * c18
+	const c20 = 0.25 * c9
+	const c21 = (-0.1380711875) * c6
+	const c22 = (-0.25) * c6
 	rt.save()
 	rt.setCornersArced(0, 0)
 	if (p["color:pgf@circ@setcolor"]) {
@@ -33743,7 +34031,6 @@ export function vcuteinductorshape_draw(rt: Runtime, p: P): void {
 		rt.setLineWidth(c1)
 		j_0 = c1
 	}
-	const adjust_1 = rt.transformAdjust()
 	rt.save()
 	rt.setLineWidth(p["inductors/modifier thickness"] * j_0)
 	if (p["tunable start arrow"] === "default") {
@@ -33768,28 +34055,28 @@ export function vcuteinductorshape_draw(rt: Runtime, p: P): void {
 		}
 	}
 	rt.restore()
-	rt.moveto((-0.5) * c4 - 0.5 * adjust_1 * j_0, (-0.4) * adjust_1 * p["lineWidth"])
-	let step_3 = p["bipoles/vcuteinductor/coils"] < 2 ? (-1) : 1
-	let i_2 = 2
+	rt.moveto((-0.5) * c4 - 0.5 * c11 * j_0, (-0.4) * rt.transformAdjust(0, 1) * p["lineWidth"])
+	let step_2 = p["bipoles/vcuteinductor/coils"] < 2 ? (-1) : 1
+	let i_1 = 2
 	for (;;) {
-		if (step_3 > 0 ? i_2 > p["bipoles/vcuteinductor/coils"] : i_2 < p["bipoles/vcuteinductor/coils"]) {
+		if (step_2 > 0 ? i_1 > p["bipoles/vcuteinductor/coils"] : i_1 < p["bipoles/vcuteinductor/coils"]) {
 			break
 		}
+		const cp_3 = rt.currentPoint()
+		rt.curveto(cp_3.x, cp_3.y + c12, cp_3.x + (c4 + c11 * j_0 + c19) / p["bipoles/vcuteinductor/coils"] / 2 + (-0.55228475) * ((c4 + c11 * j_0 + c19) / p["bipoles/vcuteinductor/coils"] / 2), cp_3.y + c20, cp_3.x + (c4 + c11 * j_0 + c19) / p["bipoles/vcuteinductor/coils"] / 2, cp_3.y + c20)
 		const cp_4 = rt.currentPoint()
-		rt.curveto(cp_4.x, cp_4.y + c11, cp_4.x + (c4 + adjust_1 * j_0 + c18) / p["bipoles/vcuteinductor/coils"] / 2 + (-0.55228475) * ((c4 + adjust_1 * j_0 + c18) / p["bipoles/vcuteinductor/coils"] / 2), cp_4.y + c19, cp_4.x + (c4 + adjust_1 * j_0 + c18) / p["bipoles/vcuteinductor/coils"] / 2, cp_4.y + c19)
+		rt.curveto(cp_4.x + 0.55228475 * ((c4 + c11 * j_0 + c19) / p["bipoles/vcuteinductor/coils"] / 2), cp_4.y, cp_4.x + (c4 + c11 * j_0 + c19) / p["bipoles/vcuteinductor/coils"] / 2, cp_4.y - c20 + c12, cp_4.x + (c4 + c11 * j_0 + c19) / p["bipoles/vcuteinductor/coils"] / 2, cp_4.y - c20)
 		const cp_5 = rt.currentPoint()
-		rt.curveto(cp_5.x + 0.55228475 * ((c4 + adjust_1 * j_0 + c18) / p["bipoles/vcuteinductor/coils"] / 2), cp_5.y, cp_5.x + (c4 + adjust_1 * j_0 + c18) / p["bipoles/vcuteinductor/coils"] / 2, cp_5.y - c19 + c11, cp_5.x + (c4 + adjust_1 * j_0 + c18) / p["bipoles/vcuteinductor/coils"] / 2, cp_5.y - c19)
+		rt.curveto(cp_5.x, cp_5.y + c21, cp_5.x - c18 + 0.55228475 * c18, cp_5.y + c22, cp_5.x - c18, cp_5.y + c22)
 		const cp_6 = rt.currentPoint()
-		rt.curveto(cp_6.x, cp_6.y + c20, cp_6.x - c17 + 0.55228475 * c17, cp_6.y + c21, cp_6.x - c17, cp_6.y + c21)
-		const cp_7 = rt.currentPoint()
-		rt.curveto(cp_7.x + (-0.55228475) * c17, cp_7.y, cp_7.x - c17, cp_7.y - c21 + c20, cp_7.x - c17, cp_7.y - c21)
-		i_2 = i_2 + step_3
+		rt.curveto(cp_6.x + (-0.55228475) * c18, cp_6.y, cp_6.x - c18, cp_6.y - c22 + c21, cp_6.x - c18, cp_6.y - c22)
+		i_1 = i_1 + step_2
 		continue
 	}
+	const cp_3 = rt.currentPoint()
+	rt.curveto(cp_3.x, cp_3.y + c12, cp_3.x + (c4 + c11 * j_0 + c19) / p["bipoles/vcuteinductor/coils"] / 2 + (-0.55228475) * ((c4 + c11 * j_0 + c19) / p["bipoles/vcuteinductor/coils"] / 2), cp_3.y + c20, cp_3.x + (c4 + c11 * j_0 + c19) / p["bipoles/vcuteinductor/coils"] / 2, cp_3.y + c20)
 	const cp_4 = rt.currentPoint()
-	rt.curveto(cp_4.x, cp_4.y + c11, cp_4.x + (c4 + adjust_1 * j_0 + c18) / p["bipoles/vcuteinductor/coils"] / 2 + (-0.55228475) * ((c4 + adjust_1 * j_0 + c18) / p["bipoles/vcuteinductor/coils"] / 2), cp_4.y + c19, cp_4.x + (c4 + adjust_1 * j_0 + c18) / p["bipoles/vcuteinductor/coils"] / 2, cp_4.y + c19)
-	const cp_5 = rt.currentPoint()
-	rt.curveto(cp_5.x + 0.55228475 * ((c4 + adjust_1 * j_0 + c18) / p["bipoles/vcuteinductor/coils"] / 2), cp_5.y, cp_5.x + (c4 + adjust_1 * j_0 + c18) / p["bipoles/vcuteinductor/coils"] / 2, cp_5.y - c19 + c11, cp_5.x + (c4 + adjust_1 * j_0 + c18) / p["bipoles/vcuteinductor/coils"] / 2, cp_5.y - c19)
+	rt.curveto(cp_4.x + 0.55228475 * ((c4 + c11 * j_0 + c19) / p["bipoles/vcuteinductor/coils"] / 2), cp_4.y, cp_4.x + (c4 + c11 * j_0 + c19) / p["bipoles/vcuteinductor/coils"] / 2, cp_4.y - c20 + c12, cp_4.x + (c4 + c11 * j_0 + c19) / p["bipoles/vcuteinductor/coils"] / 2, cp_4.y - c20)
 	rt.setCap("butt")
 	rt.setJoin("bevel")
 	rt.usePath("stroke")
@@ -33842,20 +34129,21 @@ export function scuteinductorshape_draw(rt: Runtime, p: P): void {
 	const c1 = p["inductors/thickness"] * p["lineWidth"]
 	const c2 = p["inductors/scale"] * p["bipoles/length"]
 	const c3 = p["bipoles/cuteinductor/width"] * c2
-	const c4 = p["bipoles/cuteinductor/height"] * c2
-	const c5 = 0.276142375 * c4
-	const c6 = p["bipoles/cuteinductor/coils"] - 1
-	const c7 = 2 * c6
-	const c8 = 0.5 * p["bipoles/cuteinductor/coil aspect"]
-	const c9 = c8 * p["bipoles/cuteinductor/width"]
-	const c10 = c9 * c2
-	const c11 = c10 / c6
-	const c12 = c7 * c11
-	const c13 = 0.5 * c4
-	const c14 = p["bipoles/cuteinductor/lower coil height"] * c2
-	const c15 = (-0.276142375) * c14
-	const c16 = (-0.5) * c14
-	const c17 = (-1.3) * c14
+	const c4 = rt.transformAdjust(1, 0)
+	const c5 = p["bipoles/cuteinductor/height"] * c2
+	const c6 = 0.276142375 * c5
+	const c7 = p["bipoles/cuteinductor/coils"] - 1
+	const c8 = 2 * c7
+	const c9 = 0.5 * p["bipoles/cuteinductor/coil aspect"]
+	const c10 = c9 * p["bipoles/cuteinductor/width"]
+	const c11 = c10 * c2
+	const c12 = c11 / c7
+	const c13 = c8 * c12
+	const c14 = 0.5 * c5
+	const c15 = p["bipoles/cuteinductor/lower coil height"] * c2
+	const c16 = (-0.276142375) * c15
+	const c17 = (-0.5) * c15
+	const c18 = (-1.3) * c15
 	rt.save()
 	rt.setCornersArced(0, 0)
 	if (p["color:pgf@circ@setcolor"]) {
@@ -33869,37 +34157,36 @@ export function scuteinductorshape_draw(rt: Runtime, p: P): void {
 		rt.setLineWidth(c1)
 		j_0 = c1
 	}
-	const adjust_1 = rt.transformAdjust()
-	rt.moveto((-0.5) * c3 - 0.5 * adjust_1 * j_0, (-0.4) * adjust_1 * p["lineWidth"])
-	let step_3 = p["bipoles/cuteinductor/coils"] < 2 ? (-1) : 1
-	let i_2 = 2
+	rt.moveto((-0.5) * c3 - 0.5 * c4 * j_0, (-0.4) * rt.transformAdjust(0, 1) * p["lineWidth"])
+	let step_2 = p["bipoles/cuteinductor/coils"] < 2 ? (-1) : 1
+	let i_1 = 2
 	for (;;) {
-		if (step_3 > 0 ? i_2 > p["bipoles/cuteinductor/coils"] : i_2 < p["bipoles/cuteinductor/coils"]) {
+		if (step_2 > 0 ? i_1 > p["bipoles/cuteinductor/coils"] : i_1 < p["bipoles/cuteinductor/coils"]) {
 			break
 		}
+		const cp_3 = rt.currentPoint()
+		rt.curveto(cp_3.x, cp_3.y + c6, cp_3.x + (c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2 + (-0.55228475) * ((c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2), cp_3.y + c14, cp_3.x + (c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2, cp_3.y + c14)
 		const cp_4 = rt.currentPoint()
-		rt.curveto(cp_4.x, cp_4.y + c5, cp_4.x + (c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2 + (-0.55228475) * ((c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2), cp_4.y + c13, cp_4.x + (c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2, cp_4.y + c13)
+		rt.curveto(cp_4.x + 0.55228475 * ((c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2), cp_4.y, cp_4.x + (c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2, cp_4.y - c14 + c6, cp_4.x + (c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2, cp_4.y - c14)
 		const cp_5 = rt.currentPoint()
-		rt.curveto(cp_5.x + 0.55228475 * ((c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2), cp_5.y, cp_5.x + (c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2, cp_5.y - c13 + c5, cp_5.x + (c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2, cp_5.y - c13)
+		rt.curveto(cp_5.x, cp_5.y + c16, cp_5.x - c12 + 0.55228475 * c12, cp_5.y + c17, cp_5.x - c12, cp_5.y + c17)
 		const cp_6 = rt.currentPoint()
-		rt.curveto(cp_6.x, cp_6.y + c15, cp_6.x - c11 + 0.55228475 * c11, cp_6.y + c16, cp_6.x - c11, cp_6.y + c16)
-		const cp_7 = rt.currentPoint()
-		rt.curveto(cp_7.x + (-0.55228475) * c11, cp_7.y, cp_7.x - c11, cp_7.y - c16 + c15, cp_7.x - c11, cp_7.y - c16)
-		i_2 = i_2 + step_3
+		rt.curveto(cp_6.x + (-0.55228475) * c12, cp_6.y, cp_6.x - c12, cp_6.y - c17 + c16, cp_6.x - c12, cp_6.y - c17)
+		i_1 = i_1 + step_2
 		continue
 	}
+	const cp_3 = rt.currentPoint()
+	rt.curveto(cp_3.x, cp_3.y + c6, cp_3.x + (c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2 + (-0.55228475) * ((c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2), cp_3.y + c14, cp_3.x + (c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2, cp_3.y + c14)
 	const cp_4 = rt.currentPoint()
-	rt.curveto(cp_4.x, cp_4.y + c5, cp_4.x + (c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2 + (-0.55228475) * ((c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2), cp_4.y + c13, cp_4.x + (c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2, cp_4.y + c13)
-	const cp_5 = rt.currentPoint()
-	rt.curveto(cp_5.x + 0.55228475 * ((c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2), cp_5.y, cp_5.x + (c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2, cp_5.y - c13 + c5, cp_5.x + (c3 + adjust_1 * j_0 + c12) / p["bipoles/cuteinductor/coils"] / 2, cp_5.y - c13)
+	rt.curveto(cp_4.x + 0.55228475 * ((c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2), cp_4.y, cp_4.x + (c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2, cp_4.y - c14 + c6, cp_4.x + (c3 + c4 * j_0 + c13) / p["bipoles/cuteinductor/coils"] / 2, cp_4.y - c14)
 	rt.setCap("butt")
 	rt.setJoin("bevel")
 	rt.usePath("stroke")
 	rt.save()
 	rt.setLineWidth(p["inductors/modifier thickness"] * j_0)
-	rt.moveto(0.4 * c3, c4)
-	rt.lineto((-0.4) * c3, c17)
-	rt.lineto((-0.8) * c3, c17)
+	rt.moveto(0.4 * c3, c5)
+	rt.lineto((-0.4) * c3, c18)
+	rt.lineto((-0.8) * c3, c18)
 	rt.usePath("stroke")
 	rt.restore()
 	rt.setLineWidth(p["lineWidth"])
@@ -33963,8 +34250,9 @@ export function americaninductorshape_draw(rt: Runtime, p: P): void {
 	const c1 = p["inductors/thickness"] * p["lineWidth"]
 	const c2 = p["inductors/scale"] * p["bipoles/length"]
 	const c3 = p["bipoles/americaninductor/width"] * c2
-	const c4 = p["bipoles/americaninductor/coil height"] * c2
-	const c5 = 0.55228475 * c4
+	const c4 = rt.transformAdjust(1, 0)
+	const c5 = p["bipoles/americaninductor/coil height"] * c2
+	const c6 = 0.55228475 * c5
 	rt.save()
 	rt.setCornersArced(0, 0)
 	if (p["color:pgf@circ@setcolor"]) {
@@ -33978,19 +34266,18 @@ export function americaninductorshape_draw(rt: Runtime, p: P): void {
 		rt.setLineWidth(c1)
 		j_0 = c1
 	}
-	const adjust_1 = rt.transformAdjust()
-	rt.moveto((-0.5) * c3 - 0.5 * adjust_1 * j_0, (-0.4) * adjust_1 * p["lineWidth"])
-	let step_3 = p["bipoles/americaninductor/coils"] < 1 ? (-1) : 1
-	let i_2 = 1
+	rt.moveto((-0.5) * c3 - 0.5 * c4 * j_0, (-0.4) * rt.transformAdjust(0, 1) * p["lineWidth"])
+	let step_2 = p["bipoles/americaninductor/coils"] < 1 ? (-1) : 1
+	let i_1 = 1
 	for (;;) {
-		if (step_3 > 0 ? i_2 > p["bipoles/americaninductor/coils"] : i_2 < p["bipoles/americaninductor/coils"]) {
+		if (step_2 > 0 ? i_1 > p["bipoles/americaninductor/coils"] : i_1 < p["bipoles/americaninductor/coils"]) {
 			break
 		}
+		const cp_3 = rt.currentPoint()
+		rt.curveto(cp_3.x, cp_3.y + c6, cp_3.x + (c3 + c4 * j_0) / p["bipoles/americaninductor/coils"] / 2 + (-0.55228475) * ((c3 + c4 * j_0) / p["bipoles/americaninductor/coils"] / 2), cp_3.y + c5, cp_3.x + (c3 + c4 * j_0) / p["bipoles/americaninductor/coils"] / 2, cp_3.y + c5)
 		const cp_4 = rt.currentPoint()
-		rt.curveto(cp_4.x, cp_4.y + c5, cp_4.x + (c3 + adjust_1 * j_0) / p["bipoles/americaninductor/coils"] / 2 + (-0.55228475) * ((c3 + adjust_1 * j_0) / p["bipoles/americaninductor/coils"] / 2), cp_4.y + c4, cp_4.x + (c3 + adjust_1 * j_0) / p["bipoles/americaninductor/coils"] / 2, cp_4.y + c4)
-		const cp_5 = rt.currentPoint()
-		rt.curveto(cp_5.x + 0.55228475 * ((c3 + adjust_1 * j_0) / p["bipoles/americaninductor/coils"] / 2), cp_5.y, cp_5.x + (c3 + adjust_1 * j_0) / p["bipoles/americaninductor/coils"] / 2, cp_5.y - c4 + c5, cp_5.x + (c3 + adjust_1 * j_0) / p["bipoles/americaninductor/coils"] / 2, cp_5.y - c4)
-		i_2 = i_2 + step_3
+		rt.curveto(cp_4.x + 0.55228475 * ((c3 + c4 * j_0) / p["bipoles/americaninductor/coils"] / 2), cp_4.y, cp_4.x + (c3 + c4 * j_0) / p["bipoles/americaninductor/coils"] / 2, cp_4.y - c5 + c6, cp_4.x + (c3 + c4 * j_0) / p["bipoles/americaninductor/coils"] / 2, cp_4.y - c5)
+		i_1 = i_1 + step_2
 		continue
 	}
 	rt.setCap("butt")
@@ -34051,15 +34338,16 @@ export function vamericaninductorshape_draw(rt: Runtime, p: P): void {
 	const c1 = p["inductors/thickness"] * p["lineWidth"]
 	const c2 = p["inductors/scale"] * p["bipoles/length"]
 	const c3 = p["bipoles/vamericaninductor/width"] * c2
-	const c4 = p["bipoles/vamericaninductor/coil height"] * c2
-	const c5 = 0.55228475 * c4
-	const c6 = +(p["tunable end arrow"] === "default")
-	const c7 = (-0.2) * c3
-	const c8 = p["bipoles/vamericaninductor/height 2"] * c2
-	const c9 = (-0.5) * c8
-	const c10 = 0.2 * c3
-	const c11 = p["bipoles/vamericaninductor/height"] * c2
-	const c12 = 0.5 * c11
+	const c4 = rt.transformAdjust(1, 0)
+	const c5 = p["bipoles/vamericaninductor/coil height"] * c2
+	const c6 = 0.55228475 * c5
+	const c7 = +(p["tunable end arrow"] === "default")
+	const c8 = (-0.2) * c3
+	const c9 = p["bipoles/vamericaninductor/height 2"] * c2
+	const c10 = (-0.5) * c9
+	const c11 = 0.2 * c3
+	const c12 = p["bipoles/vamericaninductor/height"] * c2
+	const c13 = 0.5 * c12
 	rt.save()
 	rt.setCornersArced(0, 0)
 	if (p["color:pgf@circ@setcolor"]) {
@@ -34073,19 +34361,18 @@ export function vamericaninductorshape_draw(rt: Runtime, p: P): void {
 		rt.setLineWidth(c1)
 		j_0 = c1
 	}
-	const adjust_1 = rt.transformAdjust()
-	rt.moveto((-0.5) * c3 - 0.5 * adjust_1 * j_0, (-0.4) * adjust_1 * p["lineWidth"])
-	let step_3 = p["bipoles/vamericaninductor/coils"] < 1 ? (-1) : 1
-	let i_2 = 1
+	rt.moveto((-0.5) * c3 - 0.5 * c4 * j_0, (-0.4) * rt.transformAdjust(0, 1) * p["lineWidth"])
+	let step_2 = p["bipoles/vamericaninductor/coils"] < 1 ? (-1) : 1
+	let i_1 = 1
 	for (;;) {
-		if (step_3 > 0 ? i_2 > p["bipoles/vamericaninductor/coils"] : i_2 < p["bipoles/vamericaninductor/coils"]) {
+		if (step_2 > 0 ? i_1 > p["bipoles/vamericaninductor/coils"] : i_1 < p["bipoles/vamericaninductor/coils"]) {
 			break
 		}
+		const cp_3 = rt.currentPoint()
+		rt.curveto(cp_3.x, cp_3.y + c6, cp_3.x + (c3 + c4 * j_0) / p["bipoles/vamericaninductor/coils"] / 2 + (-0.55228475) * ((c3 + c4 * j_0) / p["bipoles/vamericaninductor/coils"] / 2), cp_3.y + c5, cp_3.x + (c3 + c4 * j_0) / p["bipoles/vamericaninductor/coils"] / 2, cp_3.y + c5)
 		const cp_4 = rt.currentPoint()
-		rt.curveto(cp_4.x, cp_4.y + c5, cp_4.x + (c3 + adjust_1 * j_0) / p["bipoles/vamericaninductor/coils"] / 2 + (-0.55228475) * ((c3 + adjust_1 * j_0) / p["bipoles/vamericaninductor/coils"] / 2), cp_4.y + c4, cp_4.x + (c3 + adjust_1 * j_0) / p["bipoles/vamericaninductor/coils"] / 2, cp_4.y + c4)
-		const cp_5 = rt.currentPoint()
-		rt.curveto(cp_5.x + 0.55228475 * ((c3 + adjust_1 * j_0) / p["bipoles/vamericaninductor/coils"] / 2), cp_5.y, cp_5.x + (c3 + adjust_1 * j_0) / p["bipoles/vamericaninductor/coils"] / 2, cp_5.y - c4 + c5, cp_5.x + (c3 + adjust_1 * j_0) / p["bipoles/vamericaninductor/coils"] / 2, cp_5.y - c4)
-		i_2 = i_2 + step_3
+		rt.curveto(cp_4.x + 0.55228475 * ((c3 + c4 * j_0) / p["bipoles/vamericaninductor/coils"] / 2), cp_4.y, cp_4.x + (c3 + c4 * j_0) / p["bipoles/vamericaninductor/coils"] / 2, cp_4.y - c5 + c6, cp_4.x + (c3 + c4 * j_0) / p["bipoles/vamericaninductor/coils"] / 2, cp_4.y - c5)
+		i_1 = i_1 + step_2
 		continue
 	}
 	rt.setCap("butt")
@@ -34094,23 +34381,23 @@ export function vamericaninductorshape_draw(rt: Runtime, p: P): void {
 	rt.save()
 	rt.setLineWidth(p["inductors/modifier thickness"] * j_0)
 	if (p["tunable start arrow"] === "default") {
-		if (c6 !== 0) {
-			rt.moveto(c7, c9)
-			rt.lineto(c10, c12)
+		if (c7 !== 0) {
+			rt.moveto(c8, c10)
+			rt.lineto(c11, c13)
 			rt.usePath("stroke", "", "latexslim", 0, 0)
 		} else {
-			rt.moveto(c7, c9)
-			rt.lineto(c10, c12)
+			rt.moveto(c8, c10)
+			rt.lineto(c11, c13)
 			rt.usePath("stroke", "", p["tunable end arrow"], 0, 0)
 		}
 	} else {
-		if (c6 !== 0) {
-			rt.moveto(c7, c9)
-			rt.lineto(c10, c12)
+		if (c7 !== 0) {
+			rt.moveto(c8, c10)
+			rt.lineto(c11, c13)
 			rt.usePath("stroke", p["tunable start arrow"], "latexslim", 0, 0)
 		} else {
-			rt.moveto(c7, c9)
-			rt.lineto(c10, c12)
+			rt.moveto(c8, c10)
+			rt.lineto(c11, c13)
 			rt.usePath("stroke", p["tunable start arrow"], p["tunable end arrow"], 0, 0)
 		}
 	}
@@ -34164,10 +34451,11 @@ export function samericaninductorshape_draw(rt: Runtime, p: P): void {
 	const c1 = p["inductors/thickness"] * p["lineWidth"]
 	const c2 = p["inductors/scale"] * p["bipoles/length"]
 	const c3 = p["bipoles/americaninductor/width"] * c2
-	const c4 = p["bipoles/americaninductor/coil height"] * c2
-	const c5 = 0.55228475 * c4
-	const c6 = p["bipoles/americaninductor/height 2"] * c2
-	const c7 = (-1.3) * c6
+	const c4 = rt.transformAdjust(1, 0)
+	const c5 = p["bipoles/americaninductor/coil height"] * c2
+	const c6 = 0.55228475 * c5
+	const c7 = p["bipoles/americaninductor/height 2"] * c2
+	const c8 = (-1.3) * c7
 	rt.save()
 	rt.setCornersArced(0, 0)
 	if (p["color:pgf@circ@setcolor"]) {
@@ -34181,19 +34469,18 @@ export function samericaninductorshape_draw(rt: Runtime, p: P): void {
 		rt.setLineWidth(c1)
 		j_0 = c1
 	}
-	const adjust_1 = rt.transformAdjust()
-	rt.moveto((-0.5) * c3 - 0.5 * adjust_1 * j_0, (-0.4) * adjust_1 * p["lineWidth"])
-	let step_3 = p["bipoles/americaninductor/coils"] < 1 ? (-1) : 1
-	let i_2 = 1
+	rt.moveto((-0.5) * c3 - 0.5 * c4 * j_0, (-0.4) * rt.transformAdjust(0, 1) * p["lineWidth"])
+	let step_2 = p["bipoles/americaninductor/coils"] < 1 ? (-1) : 1
+	let i_1 = 1
 	for (;;) {
-		if (step_3 > 0 ? i_2 > p["bipoles/americaninductor/coils"] : i_2 < p["bipoles/americaninductor/coils"]) {
+		if (step_2 > 0 ? i_1 > p["bipoles/americaninductor/coils"] : i_1 < p["bipoles/americaninductor/coils"]) {
 			break
 		}
+		const cp_3 = rt.currentPoint()
+		rt.curveto(cp_3.x, cp_3.y + c6, cp_3.x + (c3 + c4 * j_0) / p["bipoles/americaninductor/coils"] / 2 + (-0.55228475) * ((c3 + c4 * j_0) / p["bipoles/americaninductor/coils"] / 2), cp_3.y + c5, cp_3.x + (c3 + c4 * j_0) / p["bipoles/americaninductor/coils"] / 2, cp_3.y + c5)
 		const cp_4 = rt.currentPoint()
-		rt.curveto(cp_4.x, cp_4.y + c5, cp_4.x + (c3 + adjust_1 * j_0) / p["bipoles/americaninductor/coils"] / 2 + (-0.55228475) * ((c3 + adjust_1 * j_0) / p["bipoles/americaninductor/coils"] / 2), cp_4.y + c4, cp_4.x + (c3 + adjust_1 * j_0) / p["bipoles/americaninductor/coils"] / 2, cp_4.y + c4)
-		const cp_5 = rt.currentPoint()
-		rt.curveto(cp_5.x + 0.55228475 * ((c3 + adjust_1 * j_0) / p["bipoles/americaninductor/coils"] / 2), cp_5.y, cp_5.x + (c3 + adjust_1 * j_0) / p["bipoles/americaninductor/coils"] / 2, cp_5.y - c4 + c5, cp_5.x + (c3 + adjust_1 * j_0) / p["bipoles/americaninductor/coils"] / 2, cp_5.y - c4)
-		i_2 = i_2 + step_3
+		rt.curveto(cp_4.x + 0.55228475 * ((c3 + c4 * j_0) / p["bipoles/americaninductor/coils"] / 2), cp_4.y, cp_4.x + (c3 + c4 * j_0) / p["bipoles/americaninductor/coils"] / 2, cp_4.y - c5 + c6, cp_4.x + (c3 + c4 * j_0) / p["bipoles/americaninductor/coils"] / 2, cp_4.y - c5)
+		i_1 = i_1 + step_2
 		continue
 	}
 	rt.setCap("butt")
@@ -34202,8 +34489,8 @@ export function samericaninductorshape_draw(rt: Runtime, p: P): void {
 	rt.save()
 	rt.setLineWidth(p["inductors/modifier thickness"] * j_0)
 	rt.moveto(0.4 * c3, p["bipoles/americaninductor/height"] * c2)
-	rt.lineto((-0.4) * c3, c7)
-	rt.lineto((-0.8) * c3, c7)
+	rt.lineto((-0.4) * c3, c8)
+	rt.lineto((-0.8) * c3, c8)
 	rt.usePath("stroke")
 	rt.restore()
 	rt.setLineWidth(p["lineWidth"])
@@ -34567,22 +34854,28 @@ export function cutechokeshape_draw(rt: Runtime, p: P): void {
 	const c3 = p["inductors/scale"] * p["bipoles/length"]
 	const c4 = p["bipoles/cutechoke/width"] * c3
 	const c5 = (-0.5) * c4
-	const c6 = p["bipoles/cutechoke/height"] * c3
-	const c7 = 0.276142375 * c6
-	const c8 = p["bipoles/cutechoke/coils"] - 1
-	const c9 = 2 * c8
-	const c10 = 0.5 * p["bipoles/cutechoke/coil aspect"]
-	const c11 = c10 * p["bipoles/cutechoke/width"]
-	const c12 = c11 * c3
-	const c13 = c12 / c8
-	const c14 = c9 * c13
-	const c15 = 0.5 * c6
-	const c16 = p["bipoles/cutechoke/lower coil height"] * c3
-	const c17 = (-0.276142375) * c16
-	const c18 = (-0.5) * c16
-	const c19 = p["bipoles/cutechoke/cdist"] * c15
-	const c20 = 0.5 * c4
-	const c21 = p["bipoles/cutechoke/cstep"] * c15
+	const c6 = rt.transformAdjust(1, 0)
+	const c7 = rt.transformAdjust(0, 1)
+	const c8 = (-0.4) * c7
+	const c9 = c8 * p["lineWidth"]
+	const c10 = p["bipoles/cutechoke/height"] * c3
+	const c11 = 0.276142375 * c10
+	const c12 = p["bipoles/cutechoke/coils"] - 1
+	const c13 = 2 * c12
+	const c14 = 0.5 * p["bipoles/cutechoke/coil aspect"]
+	const c15 = c14 * p["bipoles/cutechoke/width"]
+	const c16 = c15 * c3
+	const c17 = c16 / c12
+	const c18 = c13 * c17
+	const c19 = 0.5 * c10
+	const c20 = p["bipoles/cutechoke/lower coil height"] * c3
+	const c21 = (-0.276142375) * c20
+	const c22 = (-0.5) * c20
+	const c23 = p["bipoles/cutechoke/cdist"] * c19
+	const c24 = c9 + c23
+	const c25 = 0.5 * c4
+	const c26 = p["bipoles/cutechoke/cstep"] * c19
+	const c27 = c24 + c26
 	rt.save()
 	rt.setCornersArced(0, 0)
 	if (p["color:pgf@circ@setcolor"]) {
@@ -34596,56 +34889,55 @@ export function cutechokeshape_draw(rt: Runtime, p: P): void {
 		rt.setLineWidth(c2)
 		j_0 = c2
 	}
-	const adjust_1 = rt.transformAdjust()
-	rt.moveto(c5 - 0.5 * adjust_1 * j_0, (-0.4) * adjust_1 * p["lineWidth"])
-	let step_3 = p["bipoles/cutechoke/coils"] < 2 ? (-1) : 1
-	let i_2 = 2
+	rt.moveto(c5 - 0.5 * c6 * j_0, c9)
+	let step_2 = p["bipoles/cutechoke/coils"] < 2 ? (-1) : 1
+	let i_1 = 2
 	for (;;) {
-		if (step_3 > 0 ? i_2 > p["bipoles/cutechoke/coils"] : i_2 < p["bipoles/cutechoke/coils"]) {
+		if (step_2 > 0 ? i_1 > p["bipoles/cutechoke/coils"] : i_1 < p["bipoles/cutechoke/coils"]) {
 			break
 		}
+		const cp_3 = rt.currentPoint()
+		rt.curveto(cp_3.x, cp_3.y + c11, cp_3.x + (c4 + c6 * j_0 + c18) / p["bipoles/cutechoke/coils"] / 2 + (-0.55228475) * ((c4 + c6 * j_0 + c18) / p["bipoles/cutechoke/coils"] / 2), cp_3.y + c19, cp_3.x + (c4 + c6 * j_0 + c18) / p["bipoles/cutechoke/coils"] / 2, cp_3.y + c19)
 		const cp_4 = rt.currentPoint()
-		rt.curveto(cp_4.x, cp_4.y + c7, cp_4.x + (c4 + adjust_1 * j_0 + c14) / p["bipoles/cutechoke/coils"] / 2 + (-0.55228475) * ((c4 + adjust_1 * j_0 + c14) / p["bipoles/cutechoke/coils"] / 2), cp_4.y + c15, cp_4.x + (c4 + adjust_1 * j_0 + c14) / p["bipoles/cutechoke/coils"] / 2, cp_4.y + c15)
+		rt.curveto(cp_4.x + 0.55228475 * ((c4 + c6 * j_0 + c18) / p["bipoles/cutechoke/coils"] / 2), cp_4.y, cp_4.x + (c4 + c6 * j_0 + c18) / p["bipoles/cutechoke/coils"] / 2, cp_4.y - c19 + c11, cp_4.x + (c4 + c6 * j_0 + c18) / p["bipoles/cutechoke/coils"] / 2, cp_4.y - c19)
 		const cp_5 = rt.currentPoint()
-		rt.curveto(cp_5.x + 0.55228475 * ((c4 + adjust_1 * j_0 + c14) / p["bipoles/cutechoke/coils"] / 2), cp_5.y, cp_5.x + (c4 + adjust_1 * j_0 + c14) / p["bipoles/cutechoke/coils"] / 2, cp_5.y - c15 + c7, cp_5.x + (c4 + adjust_1 * j_0 + c14) / p["bipoles/cutechoke/coils"] / 2, cp_5.y - c15)
+		rt.curveto(cp_5.x, cp_5.y + c21, cp_5.x - c17 + 0.55228475 * c17, cp_5.y + c22, cp_5.x - c17, cp_5.y + c22)
 		const cp_6 = rt.currentPoint()
-		rt.curveto(cp_6.x, cp_6.y + c17, cp_6.x - c13 + 0.55228475 * c13, cp_6.y + c18, cp_6.x - c13, cp_6.y + c18)
-		const cp_7 = rt.currentPoint()
-		rt.curveto(cp_7.x + (-0.55228475) * c13, cp_7.y, cp_7.x - c13, cp_7.y - c18 + c17, cp_7.x - c13, cp_7.y - c18)
-		i_2 = i_2 + step_3
+		rt.curveto(cp_6.x + (-0.55228475) * c17, cp_6.y, cp_6.x - c17, cp_6.y - c22 + c21, cp_6.x - c17, cp_6.y - c22)
+		i_1 = i_1 + step_2
 		continue
 	}
+	const cp_3 = rt.currentPoint()
+	rt.curveto(cp_3.x, cp_3.y + c11, cp_3.x + (c4 + c6 * j_0 + c18) / p["bipoles/cutechoke/coils"] / 2 + (-0.55228475) * ((c4 + c6 * j_0 + c18) / p["bipoles/cutechoke/coils"] / 2), cp_3.y + c19, cp_3.x + (c4 + c6 * j_0 + c18) / p["bipoles/cutechoke/coils"] / 2, cp_3.y + c19)
 	const cp_4 = rt.currentPoint()
-	rt.curveto(cp_4.x, cp_4.y + c7, cp_4.x + (c4 + adjust_1 * j_0 + c14) / p["bipoles/cutechoke/coils"] / 2 + (-0.55228475) * ((c4 + adjust_1 * j_0 + c14) / p["bipoles/cutechoke/coils"] / 2), cp_4.y + c15, cp_4.x + (c4 + adjust_1 * j_0 + c14) / p["bipoles/cutechoke/coils"] / 2, cp_4.y + c15)
-	const cp_5 = rt.currentPoint()
-	rt.curveto(cp_5.x + 0.55228475 * ((c4 + adjust_1 * j_0 + c14) / p["bipoles/cutechoke/coils"] / 2), cp_5.y, cp_5.x + (c4 + adjust_1 * j_0 + c14) / p["bipoles/cutechoke/coils"] / 2, cp_5.y - c15 + c7, cp_5.x + (c4 + adjust_1 * j_0 + c14) / p["bipoles/cutechoke/coils"] / 2, cp_5.y - c15)
+	rt.curveto(cp_4.x + 0.55228475 * ((c4 + c6 * j_0 + c18) / p["bipoles/cutechoke/coils"] / 2), cp_4.y, cp_4.x + (c4 + c6 * j_0 + c18) / p["bipoles/cutechoke/coils"] / 2, cp_4.y - c19 + c11, cp_4.x + (c4 + c6 * j_0 + c18) / p["bipoles/cutechoke/coils"] / 2, cp_4.y - c19)
 	rt.setCap("butt")
 	rt.setJoin("bevel")
 	rt.usePath("stroke")
-	rt.moveto(c5, (-0.4) * adjust_1 * p["lineWidth"] + c19)
-	rt.lineto(c20, (-0.4) * adjust_1 * p["lineWidth"] + c19)
-	let j_6 = 0
+	rt.moveto(c5, c24)
+	rt.lineto(c25, c24)
+	let j_5 = 0
 	if (c0 !== 0) {
 		rt.setLineWidth(c1)
-		j_6 = c1
+		j_5 = c1
 	} else {
 		rt.setLineWidth(c2)
-		j_6 = c2
+		j_5 = c2
 	}
-	rt.setLineWidth(p["bipoles/cutechoke/cthick"] * j_6)
+	rt.setLineWidth(p["bipoles/cutechoke/cthick"] * j_5)
 	rt.usePath("stroke")
 	if (p["twolineschoke"]) {
-		rt.moveto(c5, (-0.4) * adjust_1 * p["lineWidth"] + c19 + c21)
-		rt.lineto(c20, (-0.4) * adjust_1 * p["lineWidth"] + c19 + c21)
-		let j_7 = 0
+		rt.moveto(c5, c27)
+		rt.lineto(c25, c27)
+		let j_6 = 0
 		if (c0 !== 0) {
 			rt.setLineWidth(c1)
-			j_7 = c1
+			j_6 = c1
 		} else {
 			rt.setLineWidth(c2)
-			j_7 = c2
+			j_6 = c2
 		}
-		rt.setLineWidth(p["bipoles/cutechoke/cthick"] * j_7)
+		rt.setLineWidth(p["bipoles/cutechoke/cthick"] * j_6)
 		rt.usePath("stroke")
 	}
 	rt.setLineWidth(p["lineWidth"])
@@ -46615,10 +46907,12 @@ export function springshape_draw(rt: Runtime, p: P): void {
 	const c2 = p["mechanicals/scale"] * p["bipoles/length"]
 	const c3 = p["bipoles/spring/width"] * c2
 	const c4 = (-0.5) * c3
-	const c5 = p["bipoles/spring/height"] * c2
-	const c6 = 0.25 * c5
-	const c7 = 0.5 * c5
-	const c8 = (-0.5) * c5
+	const c5 = rt.transformAdjust(1, 0)
+	const c6 = 0.5 * c5
+	const c7 = p["bipoles/spring/height"] * c2
+	const c8 = 0.25 * c7
+	const c9 = 0.5 * c7
+	const c10 = (-0.5) * c7
 	rt.save()
 	rt.setCornersArced(0, 0)
 	if (p["color:pgf@circ@setcolor"]) {
@@ -46632,18 +46926,17 @@ export function springshape_draw(rt: Runtime, p: P): void {
 		rt.setLineWidth(c1)
 		j_0 = c1
 	}
-	const adjust_1 = rt.transformAdjust()
-	rt.moveto(c4 - 0.5 * adjust_1 * j_0, 0)
-	rt.setCornersArced(c6, c6)
-	rt.lineto(c4 + (c3 + 0.5 * adjust_1 * j_0) / 16, c7)
-	rt.lineto(c4 + (c3 + 0.5 * adjust_1 * j_0) / 16 + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16), c8)
-	rt.lineto(c4 + (c3 + 0.5 * adjust_1 * j_0) / 16 + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16), c7)
-	rt.lineto(c4 + (c3 + 0.5 * adjust_1 * j_0) / 16 + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16), c8)
-	rt.lineto(c4 + (c3 + 0.5 * adjust_1 * j_0) / 16 + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16), c7)
-	rt.lineto(c4 + (c3 + 0.5 * adjust_1 * j_0) / 16 + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16), c8)
-	rt.lineto(c4 + (c3 + 0.5 * adjust_1 * j_0) / 16 + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16), c7)
-	rt.lineto(c4 + (c3 + 0.5 * adjust_1 * j_0) / 16 + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16), c8)
-	rt.lineto(c4 + (c3 + 0.5 * adjust_1 * j_0) / 16 + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + 2 * ((c3 + 0.5 * adjust_1 * j_0) / 16) + (c3 + 0.5 * adjust_1 * j_0) / 16, 0)
+	rt.moveto(c4 - c6 * j_0, 0)
+	rt.setCornersArced(c8, c8)
+	rt.lineto(c4 + (c3 + c6 * j_0) / 16, c9)
+	rt.lineto(c4 + (c3 + c6 * j_0) / 16 + 2 * ((c3 + c6 * j_0) / 16), c10)
+	rt.lineto(c4 + (c3 + c6 * j_0) / 16 + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16), c9)
+	rt.lineto(c4 + (c3 + c6 * j_0) / 16 + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16), c10)
+	rt.lineto(c4 + (c3 + c6 * j_0) / 16 + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16), c9)
+	rt.lineto(c4 + (c3 + c6 * j_0) / 16 + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16), c10)
+	rt.lineto(c4 + (c3 + c6 * j_0) / 16 + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16), c9)
+	rt.lineto(c4 + (c3 + c6 * j_0) / 16 + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16), c10)
+	rt.lineto(c4 + (c3 + c6 * j_0) / 16 + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16) + 2 * ((c3 + c6 * j_0) / 16) + (c3 + c6 * j_0) / 16, 0)
 	rt.setCap("butt")
 	rt.setJoin("bevel")
 	rt.usePath("stroke")
@@ -46680,16 +46973,15 @@ export function viscoeshape_draw(rt: Runtime, p: P): void {
 	}
 	rt.save()
 	rt.save()
-	const adjust_0 = rt.transformAdjust()
-	let j_1 = 0
+	let j_0 = 0
 	if (c7 !== 0) {
 		rt.setLineWidth(c8)
-		j_1 = c8
+		j_0 = c8
 	} else {
 		rt.setLineWidth(c9)
-		j_1 = c9
+		j_0 = c9
 	}
-	rt.moveto(c10 - 0.5 * adjust_0 * j_1, 0)
+	rt.moveto(c10 - 0.5 * rt.transformAdjust(1, 0) * j_0, 0)
 	rt.lineto((-0.475) * c1, 0)
 	rt.setCornersArced(c11, c11)
 	rt.lineto((-0.375) * c1, c12)
@@ -63099,159 +63391,185 @@ function shared_npn_draw(K: readonly string[], rt: Runtime, p: P): void {
 	const c33 = +(c32 === 0)
 	const c34 = +(c32 === 1)
 	const c35 = +(c32 === 2)
-	const c36 = p[K[13]] * c11
-	const c37 = p[K[14]] * c8
-	const c38 = p[K[15]] * c11
-	const c39 = (-0.5) * c10
-	const c40 = p[K[13]] * c39
-	const c41 = p[K[16]] * c0
-	const c42 = c36 + c41
-	const c43 = c37 + c41
-	const c44 = c40 - c41
-	const c45 = c37 - c41
-	const c46 = p[K[15]] * c39
-	const c47 = c40 - c46
-	const c48 = -c37
-	const c49 = m.atan2(c47, c48)
-	const c50 = m.cos(c49)
-	const c51 = p[K[1]] / p[K[17]]
-	const c52 = (-0.7) * c51
-	const c53 = 0.5 * p[K[4]]
-	const c54 = c52 - c53
-	const c55 = c50 * c54
-	const c56 = 1.743 * p[K[4]]
-	const c57 = c51 + c56
-	const c58 = (-0.5) * p[K[4]]
-	const c59 = c57 + c58
+	const c36 = rt.transformAdjust(0, 1)
+	const c37 = 0.5 * c36
+	const c38 = c37 * p[K[4]]
+	const c39 = c11 + c38
+	const c40 = p[K[13]] * c11
+	const c41 = p[K[14]] * c8
+	const c42 = p[K[15]] * c11
+	const c43 = (-0.5) * c10
+	const c44 = p[K[13]] * c43
+	const c45 = p[K[16]] * c0
+	const c46 = c40 + c45
+	const c47 = c41 + c45
+	const c48 = c44 - c45
+	const c49 = c41 - c45
+	const c50 = p[K[15]] * c43
+	const c51 = c43 - c38
+	const c52 = c44 - c50
+	const c53 = -c41
+	const c54 = m.atan2(c52, c53)
+	const c55 = m.cos(c54)
+	const c56 = p[K[1]] / p[K[17]]
+	const c57 = (-0.7) * c56
+	const c58 = c55 * c55
+	const c59 = m.sin(c54)
 	const c60 = -c59
-	const c61 = c50 * c60
-	const c62 = c37 - c37
-	const c63 = c61 + c62
-	const c64 = m.sin(c49)
-	const c65 = c64 * c54
-	const c66 = c64 * c60
-	const c67 = c46 + c47
-	const c68 = c66 + c67
-	const c69 = -c64
-	const c70 = 0.8 * c51
-	const c71 = 0.7593 * p[K[4]]
-	const c72 = c70 + c71
-	const c73 = c69 * c72
-	const c74 = c55 + c73
-	const c75 = c50 * c72
-	const c76 = c65 + c75
-	const c77 = c50 * c57
-	const c78 = c64 * c57
-	const c79 = -c72
-	const c80 = c69 * c79
-	const c81 = c55 + c80
-	const c82 = c50 * c79
-	const c83 = c65 + c82
-	const c84 = p[K[18]] * c48
-	const c85 = c37 + c84
-	const c86 = p[K[18]] * c47
-	const c87 = c46 + c86
-	const c88 = c38 - c36
-	const c89 = m.atan2(c88, c37)
-	const c90 = m.cos(c89)
-	const c91 = c90 * c54
-	const c92 = -c57
-	const c93 = c90 * c92
-	const c94 = c93 + c37
-	const c95 = m.sin(c89)
-	const c96 = c95 * c54
-	const c97 = c95 * c92
-	const c98 = c36 + c88
-	const c99 = c97 + c98
-	const c100 = -c95
-	const c101 = c100 * c72
-	const c102 = c91 + c101
-	const c103 = c90 * c72
-	const c104 = c96 + c103
-	const c105 = c90 * c57
-	const c106 = c95 * c57
-	const c107 = c100 * c79
-	const c108 = c91 + c107
-	const c109 = c90 * c79
-	const c110 = c96 + c109
-	const c111 = p[K[18]] * c37
-	const c112 = p[K[18]] * c88
-	const c113 = c36 + c112
-	const c114 = +(p[K[19]] === "default")
-	const c115 = 0.5 + p[K[14]]
-	const c116 = c115 * c8
-	const c117 = 0.15 * c10
-	const c118 = 0.05 + p[K[14]]
-	const c119 = c118 * c8
-	const c120 = 0.05 * c10
-	const c121 = (-0.05) * c10
-	const c122 = c11 + c39
-	const c123 = p[K[20]] * p[K[4]]
-	const c124 = +(p[K[21]] === "default")
-	const c125 = +(p[K[21]] === "none")
-	const c126 = +(p[K[22]] === "none")
-	const c127 = p[K[23]] * c123
-	const c128 = p[K[22]] * c123
-	const c129 = p[K[24]] * c8
-	const c130 = -c129
-	const c131 = p[K[25]] * p[K[0]]
-	const c132 = c131 / p[K[26]]
-	const c133 = p[K[26]] * p[K[1]]
-	const c134 = p[K[27]] * c133
-	const c135 = 0.5 * c134
-	const c136 = (-0.5) * c134
-	const c137 = c135 - c136
-	const c138 = c132 * c137
-	const c139 = c132 * c136
-	const c140 = c139 + c122
-	const c141 = c138 + c140
-	const c142 = -c132
-	const c143 = p[K[28]] * c133
-	const c144 = 0.5 * c143
-	const c145 = c142 * c144
-	const c146 = c145 - c129
-	const c147 = (-0.5) * c143
-	const c148 = c142 * c147
-	const c149 = c148 - c129
-	const c150 = c132 * c135
-	const c151 = c150 + c122
-	const c152 = +(p[K[29]] > 0)
-	const c153 = p[K[30]] * p[K[1]]
-	const c154 = p[K[29]] * c153
-	const c155 = 0.55228475 * c153
-	const c156 = p[K[29]] * c155
-	const c157 = c156 + c12
-	const c158 = c154 + c12
-	const c159 = (-0.55228475) * c153
-	const c160 = p[K[29]] * c159
-	const c161 = -c153
-	const c162 = p[K[29]] * c161
-	const c163 = c160 + c12
-	const c164 = c162 + c12
-	const c165 = p[K[10]] * c39
-	const c166 = c156 + c165
-	const c167 = c154 + c165
-	const c168 = c160 + c165
-	const c169 = c162 + c165
+	const c61 = c59 * c60
+	const c62 = c58 - c61
+	const c63 = rt.lineScale(c62)
+	const c64 = 0.5 * c63
+	const c65 = c64 * p[K[4]]
+	const c66 = c57 - c65
+	const c67 = c55 * c66
+	const c68 = 1.743 * c63
+	const c69 = c68 * p[K[4]]
+	const c70 = c56 + c69
+	const c71 = c63 * p[K[4]]
+	const c72 = (-0.5) * c71
+	const c73 = c70 + c72
+	const c74 = -c73
+	const c75 = c55 * c74
+	const c76 = c41 - c41
+	const c77 = c75 + c76
+	const c78 = c59 * c66
+	const c79 = c59 * c74
+	const c80 = c50 + c52
+	const c81 = c79 + c80
+	const c82 = 0.8 * c56
+	const c83 = 0.7593 * c63
+	const c84 = c83 * p[K[4]]
+	const c85 = c82 + c84
+	const c86 = c60 * c85
+	const c87 = c67 + c86
+	const c88 = c55 * c85
+	const c89 = c78 + c88
+	const c90 = c55 * c70
+	const c91 = c59 * c70
+	const c92 = -c85
+	const c93 = c60 * c92
+	const c94 = c67 + c93
+	const c95 = c55 * c92
+	const c96 = c78 + c95
+	const c97 = p[K[18]] * c53
+	const c98 = c41 + c97
+	const c99 = p[K[18]] * c52
+	const c100 = c50 + c99
+	const c101 = c42 - c40
+	const c102 = m.atan2(c101, c41)
+	const c103 = m.cos(c102)
+	const c104 = c103 * c103
+	const c105 = m.sin(c102)
+	const c106 = -c105
+	const c107 = c105 * c106
+	const c108 = c104 - c107
+	const c109 = rt.lineScale(c108)
+	const c110 = 0.5 * c109
+	const c111 = c110 * p[K[4]]
+	const c112 = c57 - c111
+	const c113 = c103 * c112
+	const c114 = 1.743 * c109
+	const c115 = c114 * p[K[4]]
+	const c116 = c56 + c115
+	const c117 = -c116
+	const c118 = c103 * c117
+	const c119 = c118 + c41
+	const c120 = c105 * c112
+	const c121 = c105 * c117
+	const c122 = c40 + c101
+	const c123 = c121 + c122
+	const c124 = 0.7593 * c109
+	const c125 = c124 * p[K[4]]
+	const c126 = c82 + c125
+	const c127 = c106 * c126
+	const c128 = c113 + c127
+	const c129 = c103 * c126
+	const c130 = c120 + c129
+	const c131 = c103 * c116
+	const c132 = c105 * c116
+	const c133 = -c126
+	const c134 = c106 * c133
+	const c135 = c113 + c134
+	const c136 = c103 * c133
+	const c137 = c120 + c136
+	const c138 = p[K[18]] * c41
+	const c139 = p[K[18]] * c101
+	const c140 = c40 + c139
+	const c141 = +(p[K[19]] === "default")
+	const c142 = 0.5 + p[K[14]]
+	const c143 = c142 * c8
+	const c144 = 0.15 * c10
+	const c145 = 0.05 + p[K[14]]
+	const c146 = c145 * c8
+	const c147 = 0.05 * c10
+	const c148 = (-0.05) * c10
+	const c149 = c11 + c43
+	const c150 = p[K[20]] * p[K[4]]
+	const c151 = +(p[K[21]] === "default")
+	const c152 = +(p[K[21]] === "none")
+	const c153 = +(p[K[22]] === "none")
+	const c154 = p[K[23]] * c150
+	const c155 = p[K[22]] * c150
+	const c156 = p[K[24]] * c8
+	const c157 = -c156
+	const c158 = p[K[25]] * p[K[0]]
+	const c159 = c158 / p[K[26]]
+	const c160 = p[K[26]] * p[K[1]]
+	const c161 = p[K[27]] * c160
+	const c162 = 0.5 * c161
+	const c163 = (-0.5) * c161
+	const c164 = c162 - c163
+	const c165 = c159 * c164
+	const c166 = c159 * c163
+	const c167 = c166 + c149
+	const c168 = c165 + c167
+	const c169 = -c159
+	const c170 = p[K[28]] * c160
+	const c171 = 0.5 * c170
+	const c172 = c169 * c171
+	const c173 = c172 - c156
+	const c174 = (-0.5) * c170
+	const c175 = c169 * c174
+	const c176 = c175 - c156
+	const c177 = c159 * c162
+	const c178 = c177 + c149
+	const c179 = +(p[K[29]] > 0)
+	const c180 = p[K[30]] * p[K[1]]
+	const c181 = p[K[29]] * c180
+	const c182 = 0.55228475 * c180
+	const c183 = p[K[29]] * c182
+	const c184 = c183 + c12
+	const c185 = c181 + c12
+	const c186 = (-0.55228475) * c180
+	const c187 = p[K[29]] * c186
+	const c188 = -c180
+	const c189 = p[K[29]] * c188
+	const c190 = c187 + c12
+	const c191 = c189 + c12
+	const c192 = p[K[10]] * c43
+	const c193 = c183 + c192
+	const c194 = c181 + c192
+	const c195 = c187 + c192
+	const c196 = c189 + c192
 	const j_20 = p[K[31]] ? (p[K[24]] * p[K[7]] + p[K[25]] * p[K[28]] / 2) * c0 : 0
 	rt.save()
 	rt.setCornersArced(0, 0)
-	const adjust_40 = rt.transformAdjust()
 	if (p[K[32]]) {
 		rt.setColor(p[K[33]])
 	}
 	if (p[K[34]] > 0) {
 		if (p[K[35]]) {
 			rt.save()
-			let j_41 = 0
+			let j_40 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_41 = c2
+				j_40 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_41 = c3
+				j_40 = c3
 			}
-			rt.setLineWidth(p[K[36]] * j_41)
+			rt.setLineWidth(p[K[36]] * j_40)
 			if (c4 === 0) {
 				rt.setColor(p[K[5]])
 			}
@@ -63285,8 +63603,8 @@ function shared_npn_draw(K: readonly string[], rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
-				const cp_42 = rt.currentPoint()
-				rt.curveto(cp_42.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_42.y, cp_42.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_42.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
+				const cp_41 = rt.currentPoint()
+				rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_41.y, cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -63302,8 +63620,8 @@ function shared_npn_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), 0)
-				const cp_43 = rt.currentPoint()
-				rt.curveto(cp_43.x, cp_43.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
+				const cp_42 = rt.currentPoint()
+				rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -63319,8 +63637,8 @@ function shared_npn_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], -((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]))
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_44.y, cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_43.y, cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -63336,8 +63654,8 @@ function shared_npn_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x, cp_45.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_45.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_45.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -63354,9 +63672,9 @@ function shared_npn_draw(K: readonly string[], rt: Runtime, p: P): void {
 			}
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_40 * p[K[4]])
-		rt.lineto(0, c36)
-		rt.lineto(c37, c38)
+		rt.moveto(0, c39)
+		rt.lineto(0, c40)
+		rt.lineto(c41, c42)
 		rt.usePath("stroke")
 		rt.save()
 		if (c1 !== 0) {
@@ -63367,52 +63685,52 @@ function shared_npn_draw(K: readonly string[], rt: Runtime, p: P): void {
 		if (p[K[39]]) {
 			rt.setCap("round")
 		}
-		rt.moveto(c37, c36)
-		rt.lineto(c37, c40)
+		rt.moveto(c41, c40)
+		rt.lineto(c41, c44)
 		if (p[K[40]]) {
-			rt.moveto(c37, c36)
-			rt.lineto(c37, c42)
-			rt.lineto(c43, c42)
-			rt.lineto(c43, c36)
-			rt.moveto(c37, c40)
-			rt.lineto(c37, c44)
-			rt.lineto(c45, c44)
-			rt.lineto(c45, c40)
+			rt.moveto(c41, c40)
+			rt.lineto(c41, c46)
+			rt.lineto(c47, c46)
+			rt.lineto(c47, c40)
+			rt.moveto(c41, c44)
+			rt.lineto(c41, c48)
+			rt.lineto(c49, c48)
+			rt.lineto(c49, c44)
 		}
 		rt.usePath("stroke")
 		rt.restore()
-		rt.moveto(c37, c46)
-		rt.lineto(0, c40)
-		rt.lineto(0, c39 - 0.5 * adjust_40 * p[K[4]])
+		rt.moveto(c41, c50)
+		rt.lineto(0, c44)
+		rt.lineto(0, c51)
 		rt.usePath("stroke")
 		rt.save()
 		if (p[K[41]]) {
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c55 + c63, c65 + c68)
-			rt.lineto(c74 + c63, c76 + c68)
-			rt.lineto(c77 + c63, c78 + c68)
-			rt.lineto(c81 + c63, c83 + c68)
+			rt.moveto(c67 + c77, c78 + c81)
+			rt.lineto(c87 + c77, c89 + c81)
+			rt.lineto(c90 + c77, c91 + c81)
+			rt.lineto(c94 + c77, c96 + c81)
 		} else {
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c55 + c85, c65 + c87)
-			rt.lineto(c74 + c85, c76 + c87)
-			rt.lineto(c77 + c85, c78 + c87)
-			rt.lineto(c81 + c85, c83 + c87)
+			rt.moveto(c67 + c98, c78 + c100)
+			rt.lineto(c87 + c98, c89 + c100)
+			rt.lineto(c90 + c98, c91 + c100)
+			rt.lineto(c94 + c98, c96 + c100)
 		}
 	} else {
 		if (p[K[35]]) {
 			rt.save()
-			let j_41 = 0
+			let j_40 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_41 = c2
+				j_40 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_41 = c3
+				j_40 = c3
 			}
-			rt.setLineWidth(p[K[36]] * j_41)
+			rt.setLineWidth(p[K[36]] * j_40)
 			if (c4 === 0) {
 				rt.setColor(p[K[5]])
 			}
@@ -63446,8 +63764,8 @@ function shared_npn_draw(K: readonly string[], rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
-				const cp_42 = rt.currentPoint()
-				rt.curveto(cp_42.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_42.y, cp_42.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_42.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
+				const cp_41 = rt.currentPoint()
+				rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_41.y, cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -63463,8 +63781,8 @@ function shared_npn_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), 0)
-				const cp_43 = rt.currentPoint()
-				rt.curveto(cp_43.x, cp_43.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
+				const cp_42 = rt.currentPoint()
+				rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -63480,8 +63798,8 @@ function shared_npn_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], -((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]))
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_44.y, cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_43.y, cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -63497,8 +63815,8 @@ function shared_npn_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x, cp_45.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_45.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_45.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -63515,9 +63833,9 @@ function shared_npn_draw(K: readonly string[], rt: Runtime, p: P): void {
 			}
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_40 * p[K[4]])
-		rt.lineto(0, c36)
-		rt.lineto(c37, c38)
+		rt.moveto(0, c39)
+		rt.lineto(0, c40)
+		rt.lineto(c41, c42)
 		rt.usePath("stroke")
 		rt.save()
 		if (c1 !== 0) {
@@ -63528,39 +63846,39 @@ function shared_npn_draw(K: readonly string[], rt: Runtime, p: P): void {
 		if (p[K[39]]) {
 			rt.setCap("round")
 		}
-		rt.moveto(c37, c36)
-		rt.lineto(c37, c40)
+		rt.moveto(c41, c40)
+		rt.lineto(c41, c44)
 		if (p[K[40]]) {
-			rt.moveto(c37, c36)
-			rt.lineto(c37, c42)
-			rt.lineto(c43, c42)
-			rt.lineto(c43, c36)
-			rt.moveto(c37, c40)
-			rt.lineto(c37, c44)
-			rt.lineto(c45, c44)
-			rt.lineto(c45, c40)
+			rt.moveto(c41, c40)
+			rt.lineto(c41, c46)
+			rt.lineto(c47, c46)
+			rt.lineto(c47, c40)
+			rt.moveto(c41, c44)
+			rt.lineto(c41, c48)
+			rt.lineto(c49, c48)
+			rt.lineto(c49, c44)
 		}
 		rt.usePath("stroke")
 		rt.restore()
-		rt.moveto(c37, c46)
-		rt.lineto(0, c40)
-		rt.lineto(0, c39 - 0.5 * adjust_40 * p[K[4]])
+		rt.moveto(c41, c50)
+		rt.lineto(0, c44)
+		rt.lineto(0, c51)
 		rt.usePath("stroke")
 		rt.save()
 		if (p[K[41]]) {
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c91 + c94, c96 + c99)
-			rt.lineto(c102 + c94, c104 + c99)
-			rt.lineto(c105 + c94, c106 + c99)
-			rt.lineto(c108 + c94, c110 + c99)
+			rt.moveto(c113 + c119, c120 + c123)
+			rt.lineto(c128 + c119, c130 + c123)
+			rt.lineto(c131 + c119, c132 + c123)
+			rt.lineto(c135 + c119, c137 + c123)
 		} else {
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c91 + c111, c96 + c113)
-			rt.lineto(c102 + c111, c104 + c113)
-			rt.lineto(c105 + c111, c106 + c113)
-			rt.lineto(c108 + c111, c110 + c113)
+			rt.moveto(c113 + c138, c120 + c140)
+			rt.lineto(c128 + c138, c130 + c140)
+			rt.lineto(c131 + c138, c132 + c140)
+			rt.lineto(c135 + c138, c137 + c140)
 		}
 	}
 	rt.closepath()
@@ -63583,49 +63901,49 @@ function shared_npn_draw(K: readonly string[], rt: Runtime, p: P): void {
 			}
 		}
 		if (p[K[46]] === "default") {
-			if (c114 !== 0) {
-				rt.moveto(c116, c117)
-				rt.lineto(c119, c120)
+			if (c141 !== 0) {
+				rt.moveto(c143, c144)
+				rt.lineto(c146, c147)
 				rt.usePath("stroke", "", "latexslim", 0, 0)
-				rt.moveto(c116, c120)
-				rt.lineto(c119, c121)
+				rt.moveto(c143, c147)
+				rt.lineto(c146, c148)
 				rt.usePath("stroke", "", "latexslim", 0, 0)
 			} else {
-				rt.moveto(c116, c117)
-				rt.lineto(c119, c120)
+				rt.moveto(c143, c144)
+				rt.lineto(c146, c147)
 				rt.usePath("stroke", "", p[K[19]], 0, 0)
-				rt.moveto(c116, c120)
-				rt.lineto(c119, c121)
+				rt.moveto(c143, c147)
+				rt.lineto(c146, c148)
 				rt.usePath("stroke", "", p[K[19]], 0, 0)
 			}
 		} else {
-			if (c114 !== 0) {
-				rt.moveto(c116, c117)
-				rt.lineto(c119, c120)
+			if (c141 !== 0) {
+				rt.moveto(c143, c144)
+				rt.lineto(c146, c147)
 				rt.usePath("stroke", p[K[46]], "latexslim", 0, 0)
-				rt.moveto(c116, c120)
-				rt.lineto(c119, c121)
+				rt.moveto(c143, c147)
+				rt.lineto(c146, c148)
 				rt.usePath("stroke", p[K[46]], "latexslim", 0, 0)
 			} else {
-				rt.moveto(c116, c117)
-				rt.lineto(c119, c120)
+				rt.moveto(c143, c144)
+				rt.lineto(c146, c147)
 				rt.usePath("stroke", p[K[46]], p[K[19]], 0, 0)
-				rt.moveto(c116, c120)
-				rt.lineto(c119, c121)
+				rt.moveto(c143, c147)
+				rt.lineto(c146, c148)
 				rt.usePath("stroke", p[K[46]], p[K[19]], 0, 0)
 			}
 		}
 		rt.restore()
 	} else {
 		if (p[K[47]]) {
-			rt.moveto(c37, c122)
-			rt.lineto(c8 - 0.5 * adjust_40 * p[K[4]], c122)
+			rt.moveto(c41, c149)
+			rt.lineto(c8 - 0.5 * rt.transformAdjust(1, 0) * p[K[4]], c149)
 			rt.usePath("stroke")
 		}
 	}
 	if (p[K[31]]) {
-		rt.setLineWidth(c123)
-		if (c124 === 0) {
+		rt.setLineWidth(c150)
+		if (c151 === 0) {
 			rt.setColor(p[K[21]])
 		}
 		if (!(p[K[48]] === "default")) {
@@ -63637,8 +63955,8 @@ function shared_npn_draw(K: readonly string[], rt: Runtime, p: P): void {
 		}
 		rt.save()
 		if (p[K[49]]) {
-			if (c124 === 0) {
-				if (c125 === 0) {
+			if (c151 === 0) {
+				if (c152 === 0) {
 					rt.setColor(p[K[21]])
 				}
 			}
@@ -63647,16 +63965,16 @@ function shared_npn_draw(K: readonly string[], rt: Runtime, p: P): void {
 			if (p[K[32]]) {
 				rt.setColor(p[K[33]])
 			}
-			if (c126 !== 0) {
-				rt.setLineWidth(c127)
+			if (c153 !== 0) {
+				rt.setLineWidth(c154)
 			} else {
-				rt.setLineWidth(c128)
+				rt.setLineWidth(c155)
 			}
 			rt.save()
-			rt.moveto(c130, c141)
-			rt.lineto(c146, c140)
-			rt.lineto(c149, c140)
-			rt.lineto(c130, c141)
+			rt.moveto(c157, c168)
+			rt.lineto(c173, c167)
+			rt.lineto(c176, c167)
+			rt.lineto(c157, c168)
 			rt.setFillColor(".")
 			rt.usePath("fill,stroke")
 		} else {
@@ -63665,15 +63983,15 @@ function shared_npn_draw(K: readonly string[], rt: Runtime, p: P): void {
 			if (p[K[32]]) {
 				rt.setColor(p[K[33]])
 			}
-			if (c126 !== 0) {
-				rt.setLineWidth(c127)
+			if (c153 !== 0) {
+				rt.setLineWidth(c154)
 			} else {
-				rt.setLineWidth(c128)
+				rt.setLineWidth(c155)
 			}
 			rt.save()
-			rt.moveto(c130, c141)
-			rt.lineto(c146, c140)
-			rt.lineto(c149, c140)
+			rt.moveto(c157, c168)
+			rt.lineto(c173, c167)
+			rt.lineto(c176, c167)
 			rt.closepath()
 			if (p[K[50]] === "none") {
 				rt.usePath("stroke")
@@ -63682,44 +64000,44 @@ function shared_npn_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.usePath("fill,stroke")
 			}
 			rt.save()
-			rt.setLineWidth(c123)
+			rt.setLineWidth(c150)
 			if (p[K[51]]) {
-				rt.moveto(c130, c141)
-				rt.lineto(c130, c140)
+				rt.moveto(c157, c168)
+				rt.lineto(c157, c167)
 				rt.usePath("stroke")
 			}
 			rt.restore()
 		}
 		rt.restore()
-		rt.moveto(c149, c151)
-		rt.lineto(c146, c151)
+		rt.moveto(c176, c178)
+		rt.lineto(c173, c178)
 		rt.usePath("stroke")
-		rt.setLineWidth(c123)
+		rt.setLineWidth(c150)
 		rt.restore()
 		rt.restore()
 		if (p[K[52]]) {
-			rt.moveto(c130, c140)
-			rt.lineto(c130, c151)
+			rt.moveto(c157, c167)
+			rt.lineto(c157, c178)
 			rt.usePath("stroke")
 		}
 		rt.moveto(0, c12)
-		rt.lineto(c130, c12)
-		rt.lineto(c130, c151)
+		rt.lineto(c157, c12)
+		rt.lineto(c157, c178)
 		rt.usePath("stroke")
-		if (c152 !== 0) {
+		if (c179 !== 0) {
 			rt.save()
-			if (c124 === 0) {
-				if (c125 === 0) {
+			if (c151 === 0) {
+				if (c152 === 0) {
 					rt.setColor(p[K[21]])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c154, c12)
-			rt.curveto(c154, c157, c156, c158, 0, c158)
-			rt.curveto(c160, c158, c162, c157, c162, c12)
-			rt.curveto(c162, c163, c160, c164, 0, c164)
-			rt.curveto(c156, c164, c154, c163, c154, c12)
+			rt.moveto(c181, c12)
+			rt.curveto(c181, c184, c183, c185, 0, c185)
+			rt.curveto(c187, c185, c189, c184, c189, c12)
+			rt.curveto(c189, c190, c187, c191, 0, c191)
+			rt.curveto(c183, c191, c181, c190, c181, c12)
 			rt.closepath()
 			rt.moveto(0, c12)
 			if (p[K[32]]) {
@@ -63731,26 +64049,26 @@ function shared_npn_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.restore()
 			rt.restore()
 		}
-		rt.moveto(0, c165)
-		rt.lineto(c130, c165)
-		rt.lineto(c130, c140)
+		rt.moveto(0, c192)
+		rt.lineto(c157, c192)
+		rt.lineto(c157, c167)
 		rt.usePath("stroke")
-		if (c152 !== 0) {
+		if (c179 !== 0) {
 			rt.save()
-			if (c124 === 0) {
-				if (c125 === 0) {
+			if (c151 === 0) {
+				if (c152 === 0) {
 					rt.setColor(p[K[21]])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c154, c165)
-			rt.curveto(c154, c166, c156, c167, 0, c167)
-			rt.curveto(c160, c167, c162, c166, c162, c165)
-			rt.curveto(c162, c168, c160, c169, 0, c169)
-			rt.curveto(c156, c169, c154, c168, c154, c165)
+			rt.moveto(c181, c192)
+			rt.curveto(c181, c193, c183, c194, 0, c194)
+			rt.curveto(c187, c194, c189, c193, c189, c192)
+			rt.curveto(c189, c195, c187, c196, 0, c196)
+			rt.curveto(c183, c196, c181, c195, c181, c192)
 			rt.closepath()
-			rt.moveto(0, c165)
+			rt.moveto(0, c192)
 			if (p[K[32]]) {
 				rt.setColor(p[K[33]])
 			}
@@ -63986,150 +64304,180 @@ function shared_nigbt_draw(K: readonly string[], rt: Runtime, p: P): void {
 	const c40 = c39 - c37
 	const c41 = -c38
 	const c42 = c41 - c38
-	const c43 = p[K[17]] * c11
-	const c44 = p[K[18]] * c11
-	const c45 = (-0.5) * c10
-	const c46 = p[K[15]] * c45
-	const c47 = p[K[19]] * c11
-	const c48 = p[K[19]] * c45
-	const c49 = p[K[18]] * c45
-	const c50 = p[K[17]] * c45
-	const c51 = c50 - c49
-	const c52 = -c39
-	const c53 = m.atan2(c51, c52)
-	const c54 = m.cos(c53)
-	const c55 = p[K[1]] / p[K[20]]
-	const c56 = (-0.7) * c55
-	const c57 = 0.5 * p[K[4]]
-	const c58 = c56 - c57
-	const c59 = c54 * c58
-	const c60 = 1.743 * p[K[4]]
-	const c61 = c55 + c60
-	const c62 = (-0.5) * p[K[4]]
-	const c63 = c61 + c62
+	const c43 = rt.transformAdjust(0, 1)
+	const c44 = 0.5 * c43
+	const c45 = c44 * p[K[4]]
+	const c46 = c11 + c45
+	const c47 = p[K[17]] * c11
+	const c48 = p[K[18]] * c11
+	const c49 = (-0.5) * c10
+	const c50 = p[K[15]] * c49
+	const c51 = p[K[19]] * c11
+	const c52 = p[K[19]] * c49
+	const c53 = p[K[18]] * c49
+	const c54 = p[K[17]] * c49
+	const c55 = c49 - c45
+	const c56 = c54 - c53
+	const c57 = -c39
+	const c58 = m.atan2(c56, c57)
+	const c59 = m.cos(c58)
+	const c60 = p[K[1]] / p[K[20]]
+	const c61 = (-0.7) * c60
+	const c62 = c59 * c59
+	const c63 = m.sin(c58)
 	const c64 = -c63
-	const c65 = c54 * c64
-	const c66 = c39 - c39
-	const c67 = c65 + c66
-	const c68 = m.sin(c53)
-	const c69 = c68 * c58
-	const c70 = c68 * c64
-	const c71 = c49 + c51
-	const c72 = c70 + c71
-	const c73 = -c68
-	const c74 = 0.8 * c55
-	const c75 = 0.7593 * p[K[4]]
-	const c76 = c74 + c75
-	const c77 = c73 * c76
-	const c78 = c59 + c77
-	const c79 = c54 * c76
-	const c80 = c69 + c79
-	const c81 = c54 * c61
-	const c82 = c68 * c61
-	const c83 = -c76
-	const c84 = c73 * c83
-	const c85 = c59 + c84
-	const c86 = c54 * c83
-	const c87 = c69 + c86
-	const c88 = (-0.5) * c39
-	const c89 = c39 + c88
-	const c90 = 0.5 * c51
-	const c91 = c49 + c90
-	const c92 = p[K[21]] * c45
-	const c93 = c44 - c43
-	const c94 = m.atan2(c93, c39)
-	const c95 = m.cos(c94)
-	const c96 = c95 * c58
-	const c97 = -c61
-	const c98 = c95 * c97
-	const c99 = c98 + c39
-	const c100 = m.sin(c94)
-	const c101 = c100 * c58
-	const c102 = c100 * c97
-	const c103 = c43 + c93
-	const c104 = c102 + c103
-	const c105 = -c100
-	const c106 = c105 * c76
-	const c107 = c96 + c106
-	const c108 = c95 * c76
-	const c109 = c101 + c108
-	const c110 = c95 * c61
-	const c111 = c100 * c61
-	const c112 = c105 * c83
-	const c113 = c96 + c112
-	const c114 = c95 * c83
-	const c115 = c101 + c114
-	const c116 = 0.5 * c39
-	const c117 = 0.5 * c93
-	const c118 = c43 + c117
-	const c119 = p[K[21]] * c11
-	const c120 = p[K[22]] * p[K[4]]
-	const c121 = +(p[K[23]] === "default")
-	const c122 = +(p[K[23]] === "none")
-	const c123 = +(p[K[24]] === "none")
-	const c124 = p[K[25]] * c120
-	const c125 = p[K[24]] * c120
-	const c126 = p[K[26]] * c8
-	const c127 = -c126
-	const c128 = p[K[27]] * p[K[0]]
-	const c129 = c128 / p[K[28]]
-	const c130 = p[K[28]] * p[K[1]]
-	const c131 = p[K[29]] * c130
-	const c132 = 0.5 * c131
-	const c133 = (-0.5) * c131
-	const c134 = c132 - c133
-	const c135 = c129 * c134
-	const c136 = c129 * c133
-	const c137 = c11 + c45
-	const c138 = c136 + c137
-	const c139 = c135 + c138
-	const c140 = -c129
-	const c141 = p[K[30]] * c130
-	const c142 = 0.5 * c141
-	const c143 = c140 * c142
-	const c144 = c143 - c126
-	const c145 = (-0.5) * c141
-	const c146 = c140 * c145
-	const c147 = c146 - c126
-	const c148 = c129 * c132
-	const c149 = c148 + c137
-	const c150 = +(p[K[31]] > 0)
-	const c151 = p[K[32]] * p[K[1]]
-	const c152 = p[K[31]] * c151
-	const c153 = 0.55228475 * c151
-	const c154 = p[K[31]] * c153
-	const c155 = c154 + c12
-	const c156 = c152 + c12
-	const c157 = (-0.55228475) * c151
-	const c158 = p[K[31]] * c157
-	const c159 = -c151
-	const c160 = p[K[31]] * c159
-	const c161 = c158 + c12
-	const c162 = c160 + c12
-	const c163 = p[K[10]] * c45
-	const c164 = c154 + c163
-	const c165 = c152 + c163
-	const c166 = c158 + c163
-	const c167 = c160 + c163
+	const c65 = c63 * c64
+	const c66 = c62 - c65
+	const c67 = rt.lineScale(c66)
+	const c68 = 0.5 * c67
+	const c69 = c68 * p[K[4]]
+	const c70 = c61 - c69
+	const c71 = c59 * c70
+	const c72 = 1.743 * c67
+	const c73 = c72 * p[K[4]]
+	const c74 = c60 + c73
+	const c75 = c67 * p[K[4]]
+	const c76 = (-0.5) * c75
+	const c77 = c74 + c76
+	const c78 = -c77
+	const c79 = c59 * c78
+	const c80 = c39 - c39
+	const c81 = c79 + c80
+	const c82 = c63 * c70
+	const c83 = c63 * c78
+	const c84 = c53 + c56
+	const c85 = c83 + c84
+	const c86 = 0.8 * c60
+	const c87 = 0.7593 * c67
+	const c88 = c87 * p[K[4]]
+	const c89 = c86 + c88
+	const c90 = c64 * c89
+	const c91 = c71 + c90
+	const c92 = c59 * c89
+	const c93 = c82 + c92
+	const c94 = c59 * c74
+	const c95 = c63 * c74
+	const c96 = -c89
+	const c97 = c64 * c96
+	const c98 = c71 + c97
+	const c99 = c59 * c96
+	const c100 = c82 + c99
+	const c101 = (-0.5) * c39
+	const c102 = c39 + c101
+	const c103 = 0.5 * c56
+	const c104 = c53 + c103
+	const c105 = p[K[21]] * c49
+	const c106 = rt.transformAdjust(1, 0)
+	const c107 = 0.5 * c106
+	const c108 = c107 * p[K[4]]
+	const c109 = c8 - c108
+	const c110 = c48 - c47
+	const c111 = m.atan2(c110, c39)
+	const c112 = m.cos(c111)
+	const c113 = c112 * c112
+	const c114 = m.sin(c111)
+	const c115 = -c114
+	const c116 = c114 * c115
+	const c117 = c113 - c116
+	const c118 = rt.lineScale(c117)
+	const c119 = 0.5 * c118
+	const c120 = c119 * p[K[4]]
+	const c121 = c61 - c120
+	const c122 = c112 * c121
+	const c123 = 1.743 * c118
+	const c124 = c123 * p[K[4]]
+	const c125 = c60 + c124
+	const c126 = -c125
+	const c127 = c112 * c126
+	const c128 = c127 + c39
+	const c129 = c114 * c121
+	const c130 = c114 * c126
+	const c131 = c47 + c110
+	const c132 = c130 + c131
+	const c133 = 0.7593 * c118
+	const c134 = c133 * p[K[4]]
+	const c135 = c86 + c134
+	const c136 = c115 * c135
+	const c137 = c122 + c136
+	const c138 = c112 * c135
+	const c139 = c129 + c138
+	const c140 = c112 * c125
+	const c141 = c114 * c125
+	const c142 = -c135
+	const c143 = c115 * c142
+	const c144 = c122 + c143
+	const c145 = c112 * c142
+	const c146 = c129 + c145
+	const c147 = 0.5 * c39
+	const c148 = 0.5 * c110
+	const c149 = c47 + c148
+	const c150 = p[K[21]] * c11
+	const c151 = p[K[22]] * p[K[4]]
+	const c152 = +(p[K[23]] === "default")
+	const c153 = +(p[K[23]] === "none")
+	const c154 = +(p[K[24]] === "none")
+	const c155 = p[K[25]] * c151
+	const c156 = p[K[24]] * c151
+	const c157 = p[K[26]] * c8
+	const c158 = -c157
+	const c159 = p[K[27]] * p[K[0]]
+	const c160 = c159 / p[K[28]]
+	const c161 = p[K[28]] * p[K[1]]
+	const c162 = p[K[29]] * c161
+	const c163 = 0.5 * c162
+	const c164 = (-0.5) * c162
+	const c165 = c163 - c164
+	const c166 = c160 * c165
+	const c167 = c160 * c164
+	const c168 = c11 + c49
+	const c169 = c167 + c168
+	const c170 = c166 + c169
+	const c171 = -c160
+	const c172 = p[K[30]] * c161
+	const c173 = 0.5 * c172
+	const c174 = c171 * c173
+	const c175 = c174 - c157
+	const c176 = (-0.5) * c172
+	const c177 = c171 * c176
+	const c178 = c177 - c157
+	const c179 = c160 * c163
+	const c180 = c179 + c168
+	const c181 = +(p[K[31]] > 0)
+	const c182 = p[K[32]] * p[K[1]]
+	const c183 = p[K[31]] * c182
+	const c184 = 0.55228475 * c182
+	const c185 = p[K[31]] * c184
+	const c186 = c185 + c12
+	const c187 = c183 + c12
+	const c188 = (-0.55228475) * c182
+	const c189 = p[K[31]] * c188
+	const c190 = -c182
+	const c191 = p[K[31]] * c190
+	const c192 = c189 + c12
+	const c193 = c191 + c12
+	const c194 = p[K[10]] * c49
+	const c195 = c185 + c194
+	const c196 = c183 + c194
+	const c197 = c189 + c194
+	const c198 = c191 + c194
 	const j_20 = p[K[33]] ? (p[K[26]] * p[K[7]] + p[K[27]] * p[K[30]] / 2) * c0 : 0
 	rt.save()
 	rt.setCornersArced(0, 0)
-	const adjust_40 = rt.transformAdjust()
 	if (p[K[34]]) {
 		rt.setColor(p[K[35]])
 	}
 	if (p[K[36]] > 0) {
 		if (p[K[37]]) {
 			rt.save()
-			let j_41 = 0
+			let j_40 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_41 = c2
+				j_40 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_41 = c3
+				j_40 = c3
 			}
-			rt.setLineWidth(p[K[38]] * j_41)
+			rt.setLineWidth(p[K[38]] * j_40)
 			if (c4 === 0) {
 				rt.setColor(p[K[5]])
 			}
@@ -64163,8 +64511,8 @@ function shared_nigbt_draw(K: readonly string[], rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]])
-				const cp_42 = rt.currentPoint()
-				rt.curveto(cp_42.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_42.y, cp_42.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_42.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]])
+				const cp_41 = rt.currentPoint()
+				rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_41.y, cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -64180,8 +64528,8 @@ function shared_nigbt_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), 0)
-				const cp_43 = rt.currentPoint()
-				rt.curveto(cp_43.x, cp_43.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]])
+				const cp_42 = rt.currentPoint()
+				rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -64197,8 +64545,8 @@ function shared_nigbt_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], -((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]))
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_44.y, cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_43.y, cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -64214,8 +64562,8 @@ function shared_nigbt_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x, cp_45.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_45.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_45.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -64240,51 +64588,51 @@ function shared_nigbt_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.usePath("fill,stroke")
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_40 * p[K[4]])
-		rt.lineto(0, c43)
-		rt.lineto(c39, c44)
+		rt.moveto(0, c46)
+		rt.lineto(0, c47)
+		rt.lineto(c39, c48)
 		rt.usePath("stroke")
 		rt.save()
-		let j_46 = 0
+		let j_45 = 0
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
-			j_46 = c2
+			j_45 = c2
 		} else {
 			rt.setLineWidth(c3)
-			j_46 = c3
+			j_45 = c3
 		}
 		if (p[K[41]]) {
 			rt.setCap("round")
 		}
 		rt.save()
-		rt.moveto(c37, c38 + adjust_40 * (0.5 * j_46))
-		rt.lineto(c37, c46 - adjust_40 * (0.5 * j_46))
-		rt.setLineWidth(p[K[42]] * j_46)
+		rt.moveto(c37, c38 + c43 * (0.5 * j_45))
+		rt.lineto(c37, c50 - c43 * (0.5 * j_45))
+		rt.setLineWidth(p[K[42]] * j_45)
 		rt.usePath("stroke")
 		rt.restore()
-		rt.moveto(c39, c47 + adjust_40 * (0.5 * j_46))
-		rt.lineto(c39, c48 - adjust_40 * (0.5 * j_46))
+		rt.moveto(c39, c51 + c43 * (0.5 * j_45))
+		rt.lineto(c39, c52 - c43 * (0.5 * j_45))
 		rt.usePath("stroke")
 		rt.restore()
-		rt.moveto(c39, c49)
-		rt.lineto(0, c50)
-		rt.lineto(0, c45 - 0.5 * adjust_40 * p[K[4]])
+		rt.moveto(c39, c53)
+		rt.lineto(0, c54)
+		rt.lineto(0, c55)
 		rt.usePath("stroke")
 		rt.save()
 		if (p[K[43]]) {
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c59 + c67, c69 + c72)
-			rt.lineto(c78 + c67, c80 + c72)
-			rt.lineto(c81 + c67, c82 + c72)
-			rt.lineto(c85 + c67, c87 + c72)
+			rt.moveto(c71 + c81, c82 + c85)
+			rt.lineto(c91 + c81, c93 + c85)
+			rt.lineto(c94 + c81, c95 + c85)
+			rt.lineto(c98 + c81, c100 + c85)
 		} else {
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c59 + c89, c69 + c91)
-			rt.lineto(c78 + c89, c80 + c91)
-			rt.lineto(c81 + c89, c82 + c91)
-			rt.lineto(c85 + c89, c87 + c91)
+			rt.moveto(c71 + c102, c82 + c104)
+			rt.lineto(c91 + c102, c93 + c104)
+			rt.lineto(c94 + c102, c95 + c104)
+			rt.lineto(c98 + c102, c100 + c104)
 		}
 		rt.closepath()
 		rt.setFillColor(".")
@@ -64292,21 +64640,21 @@ function shared_nigbt_draw(K: readonly string[], rt: Runtime, p: P): void {
 		rt.restore()
 		rt.restore()
 		if (p[K[44]]) {
-			rt.moveto(c37, c92)
-			rt.lineto(c8 - 0.5 * adjust_40 * p[K[4]], c92)
+			rt.moveto(c37, c105)
+			rt.lineto(c109, c105)
 		}
 	} else {
 		if (p[K[37]]) {
 			rt.save()
-			let j_41 = 0
+			let j_40 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_41 = c2
+				j_40 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_41 = c3
+				j_40 = c3
 			}
-			rt.setLineWidth(p[K[38]] * j_41)
+			rt.setLineWidth(p[K[38]] * j_40)
 			if (c4 === 0) {
 				rt.setColor(p[K[5]])
 			}
@@ -64340,8 +64688,8 @@ function shared_nigbt_draw(K: readonly string[], rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]])
-				const cp_42 = rt.currentPoint()
-				rt.curveto(cp_42.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_42.y, cp_42.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_42.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]])
+				const cp_41 = rt.currentPoint()
+				rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_41.y, cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -64357,8 +64705,8 @@ function shared_nigbt_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), 0)
-				const cp_43 = rt.currentPoint()
-				rt.curveto(cp_43.x, cp_43.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]])
+				const cp_42 = rt.currentPoint()
+				rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -64374,8 +64722,8 @@ function shared_nigbt_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], -((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]))
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_44.y, cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_43.y, cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -64391,8 +64739,8 @@ function shared_nigbt_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x, cp_45.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_45.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_45.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]]), cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[39]])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -64417,51 +64765,51 @@ function shared_nigbt_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.usePath("fill,stroke")
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_40 * p[K[4]])
-		rt.lineto(0, c43)
-		rt.lineto(c39, c44)
+		rt.moveto(0, c46)
+		rt.lineto(0, c47)
+		rt.lineto(c39, c48)
 		rt.usePath("stroke")
 		rt.save()
-		let j_46 = 0
+		let j_45 = 0
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
-			j_46 = c2
+			j_45 = c2
 		} else {
 			rt.setLineWidth(c3)
-			j_46 = c3
+			j_45 = c3
 		}
 		if (p[K[41]]) {
 			rt.setCap("round")
 		}
 		rt.save()
-		rt.moveto(c37, c38 + adjust_40 * (0.5 * j_46))
-		rt.lineto(c37, c46 - adjust_40 * (0.5 * j_46))
-		rt.setLineWidth(p[K[42]] * j_46)
+		rt.moveto(c37, c38 + c43 * (0.5 * j_45))
+		rt.lineto(c37, c50 - c43 * (0.5 * j_45))
+		rt.setLineWidth(p[K[42]] * j_45)
 		rt.usePath("stroke")
 		rt.restore()
-		rt.moveto(c39, c47 + adjust_40 * (0.5 * j_46))
-		rt.lineto(c39, c48 - adjust_40 * (0.5 * j_46))
+		rt.moveto(c39, c51 + c43 * (0.5 * j_45))
+		rt.lineto(c39, c52 - c43 * (0.5 * j_45))
 		rt.usePath("stroke")
 		rt.restore()
-		rt.moveto(c39, c49)
-		rt.lineto(0, c50)
-		rt.lineto(0, c45 - 0.5 * adjust_40 * p[K[4]])
+		rt.moveto(c39, c53)
+		rt.lineto(0, c54)
+		rt.lineto(0, c55)
 		rt.usePath("stroke")
 		rt.save()
 		if (p[K[43]]) {
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c96 + c99, c101 + c104)
-			rt.lineto(c107 + c99, c109 + c104)
-			rt.lineto(c110 + c99, c111 + c104)
-			rt.lineto(c113 + c99, c115 + c104)
+			rt.moveto(c122 + c128, c129 + c132)
+			rt.lineto(c137 + c128, c139 + c132)
+			rt.lineto(c140 + c128, c141 + c132)
+			rt.lineto(c144 + c128, c146 + c132)
 		} else {
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c96 + c116, c101 + c118)
-			rt.lineto(c107 + c116, c109 + c118)
-			rt.lineto(c110 + c116, c111 + c118)
-			rt.lineto(c113 + c116, c115 + c118)
+			rt.moveto(c122 + c147, c129 + c149)
+			rt.lineto(c137 + c147, c139 + c149)
+			rt.lineto(c140 + c147, c141 + c149)
+			rt.lineto(c144 + c147, c146 + c149)
 		}
 		rt.closepath()
 		rt.setFillColor(".")
@@ -64469,14 +64817,14 @@ function shared_nigbt_draw(K: readonly string[], rt: Runtime, p: P): void {
 		rt.restore()
 		rt.restore()
 		if (p[K[44]]) {
-			rt.moveto(c37, c119)
-			rt.lineto(c8 - 0.5 * adjust_40 * p[K[4]], c119)
+			rt.moveto(c37, c150)
+			rt.lineto(c109, c150)
 		}
 	}
 	rt.usePath("stroke")
 	if (p[K[33]]) {
-		rt.setLineWidth(c120)
-		if (c121 === 0) {
+		rt.setLineWidth(c151)
+		if (c152 === 0) {
 			rt.setColor(p[K[23]])
 		}
 		if (!(p[K[45]] === "default")) {
@@ -64488,8 +64836,8 @@ function shared_nigbt_draw(K: readonly string[], rt: Runtime, p: P): void {
 		}
 		rt.save()
 		if (p[K[46]]) {
-			if (c121 === 0) {
-				if (c122 === 0) {
+			if (c152 === 0) {
+				if (c153 === 0) {
 					rt.setColor(p[K[23]])
 				}
 			}
@@ -64498,16 +64846,16 @@ function shared_nigbt_draw(K: readonly string[], rt: Runtime, p: P): void {
 			if (p[K[34]]) {
 				rt.setColor(p[K[35]])
 			}
-			if (c123 !== 0) {
-				rt.setLineWidth(c124)
+			if (c154 !== 0) {
+				rt.setLineWidth(c155)
 			} else {
-				rt.setLineWidth(c125)
+				rt.setLineWidth(c156)
 			}
 			rt.save()
-			rt.moveto(c127, c139)
-			rt.lineto(c144, c138)
-			rt.lineto(c147, c138)
-			rt.lineto(c127, c139)
+			rt.moveto(c158, c170)
+			rt.lineto(c175, c169)
+			rt.lineto(c178, c169)
+			rt.lineto(c158, c170)
 			rt.setFillColor(".")
 			rt.usePath("fill,stroke")
 		} else {
@@ -64516,15 +64864,15 @@ function shared_nigbt_draw(K: readonly string[], rt: Runtime, p: P): void {
 			if (p[K[34]]) {
 				rt.setColor(p[K[35]])
 			}
-			if (c123 !== 0) {
-				rt.setLineWidth(c124)
+			if (c154 !== 0) {
+				rt.setLineWidth(c155)
 			} else {
-				rt.setLineWidth(c125)
+				rt.setLineWidth(c156)
 			}
 			rt.save()
-			rt.moveto(c127, c139)
-			rt.lineto(c144, c138)
-			rt.lineto(c147, c138)
+			rt.moveto(c158, c170)
+			rt.lineto(c175, c169)
+			rt.lineto(c178, c169)
 			rt.closepath()
 			if (p[K[47]] === "none") {
 				rt.usePath("stroke")
@@ -64533,44 +64881,44 @@ function shared_nigbt_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.usePath("fill,stroke")
 			}
 			rt.save()
-			rt.setLineWidth(c120)
+			rt.setLineWidth(c151)
 			if (p[K[48]]) {
-				rt.moveto(c127, c139)
-				rt.lineto(c127, c138)
+				rt.moveto(c158, c170)
+				rt.lineto(c158, c169)
 				rt.usePath("stroke")
 			}
 			rt.restore()
 		}
 		rt.restore()
-		rt.moveto(c147, c149)
-		rt.lineto(c144, c149)
+		rt.moveto(c178, c180)
+		rt.lineto(c175, c180)
 		rt.usePath("stroke")
-		rt.setLineWidth(c120)
+		rt.setLineWidth(c151)
 		rt.restore()
 		rt.restore()
 		if (p[K[49]]) {
-			rt.moveto(c127, c138)
-			rt.lineto(c127, c149)
+			rt.moveto(c158, c169)
+			rt.lineto(c158, c180)
 			rt.usePath("stroke")
 		}
 		rt.moveto(0, c12)
-		rt.lineto(c127, c12)
-		rt.lineto(c127, c149)
+		rt.lineto(c158, c12)
+		rt.lineto(c158, c180)
 		rt.usePath("stroke")
-		if (c150 !== 0) {
+		if (c181 !== 0) {
 			rt.save()
-			if (c121 === 0) {
-				if (c122 === 0) {
+			if (c152 === 0) {
+				if (c153 === 0) {
 					rt.setColor(p[K[23]])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c152, c12)
-			rt.curveto(c152, c155, c154, c156, 0, c156)
-			rt.curveto(c158, c156, c160, c155, c160, c12)
-			rt.curveto(c160, c161, c158, c162, 0, c162)
-			rt.curveto(c154, c162, c152, c161, c152, c12)
+			rt.moveto(c183, c12)
+			rt.curveto(c183, c186, c185, c187, 0, c187)
+			rt.curveto(c189, c187, c191, c186, c191, c12)
+			rt.curveto(c191, c192, c189, c193, 0, c193)
+			rt.curveto(c185, c193, c183, c192, c183, c12)
 			rt.closepath()
 			rt.moveto(0, c12)
 			if (p[K[34]]) {
@@ -64582,26 +64930,26 @@ function shared_nigbt_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.restore()
 			rt.restore()
 		}
-		rt.moveto(0, c163)
-		rt.lineto(c127, c163)
-		rt.lineto(c127, c138)
+		rt.moveto(0, c194)
+		rt.lineto(c158, c194)
+		rt.lineto(c158, c169)
 		rt.usePath("stroke")
-		if (c150 !== 0) {
+		if (c181 !== 0) {
 			rt.save()
-			if (c121 === 0) {
-				if (c122 === 0) {
+			if (c152 === 0) {
+				if (c153 === 0) {
 					rt.setColor(p[K[23]])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c152, c163)
-			rt.curveto(c152, c164, c154, c165, 0, c165)
-			rt.curveto(c158, c165, c160, c164, c160, c163)
-			rt.curveto(c160, c166, c158, c167, 0, c167)
-			rt.curveto(c154, c167, c152, c166, c152, c163)
+			rt.moveto(c183, c194)
+			rt.curveto(c183, c195, c185, c196, 0, c196)
+			rt.curveto(c189, c196, c191, c195, c191, c194)
+			rt.curveto(c191, c197, c189, c198, 0, c198)
+			rt.curveto(c185, c198, c183, c197, c183, c194)
 			rt.closepath()
-			rt.moveto(0, c163)
+			rt.moveto(0, c194)
 			if (p[K[34]]) {
 				rt.setColor(p[K[35]])
 			}
@@ -65186,206 +65534,253 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 	const c40 = c39 - c37
 	const c41 = -c38
 	const c42 = c41 - c38
-	const c43 = p[K[17]] * c11
-	const c44 = 0.45 * c43
-	const c45 = 0.25 * c43
-	const c46 = (-0.5) * c10
-	const c47 = p[K[17]] * c46
-	const c48 = 0.25 * c47
-	const c49 = 0.45 * c47
-	const c50 = c11 + c46
-	const c51 = 0.5 * p[K[16]]
-	const c52 = c51 * c8
-	const c53 = 0.3 * p[K[16]]
-	const c54 = c53 * c8
-	const c55 = 0.6 * c10
-	const c56 = c55 + c46
-	const c57 = (-0.6) * c10
-	const c58 = c11 + c57
-	const c59 = p[K[15]] * c46
-	const c60 = p[K[18]] * c11
-	const c61 = c60 / 3
-	const c62 = p[K[18]] * c46
-	const c63 = c62 / 3
-	const c64 = p[K[19]] * p[K[4]]
-	const c65 = p[K[3]] * c64
-	const c66 = p[K[2]] * c64
-	const c67 = p[K[20]] ? 1 : 0
-	const c68 = p[K[21]] ? 1 : c67
-	const c69 = +(c68 === 1)
-	const c70 = c50 - c50
-	const c71 = m.atan2(c70, c39)
-	const c72 = m.cos(c71)
-	const c73 = p[K[1]] / p[K[22]]
-	const c74 = (-0.7) * c73
-	const c75 = 0.5 * p[K[4]]
-	const c76 = c74 - c75
-	const c77 = c72 * c76
-	const c78 = 1.743 * p[K[4]]
-	const c79 = c73 + c78
-	const c80 = -c79
-	const c81 = c72 * c80
-	const c82 = c81 + c39
-	const c83 = c77 + c82
-	const c84 = m.sin(c71)
-	const c85 = c84 * c76
-	const c86 = c84 * c80
-	const c87 = c50 + c70
-	const c88 = c86 + c87
-	const c89 = c85 + c88
-	const c90 = -c84
-	const c91 = 0.8 * c73
-	const c92 = 0.7593 * p[K[4]]
-	const c93 = c91 + c92
-	const c94 = c90 * c93
-	const c95 = c77 + c94
-	const c96 = c95 + c82
-	const c97 = c72 * c93
-	const c98 = c85 + c97
-	const c99 = c98 + c88
-	const c100 = c72 * c79
-	const c101 = c100 + c82
-	const c102 = c84 * c79
-	const c103 = c102 + c88
-	const c104 = -c93
-	const c105 = c90 * c104
-	const c106 = c77 + c105
-	const c107 = c106 + c82
-	const c108 = c72 * c104
-	const c109 = c85 + c108
-	const c110 = c109 + c88
-	const c111 = 0.6 * c39
-	const c112 = c77 + c111
-	const c113 = 0.6 * c70
-	const c114 = c50 + c113
-	const c115 = c85 + c114
-	const c116 = c95 + c111
-	const c117 = c98 + c114
-	const c118 = c100 + c111
-	const c119 = c102 + c114
-	const c120 = c106 + c111
-	const c121 = c109 + c114
-	const c122 = -p[K[18]]
-	const c123 = c122 * c46
-	const c124 = c123 / 3
-	const c125 = p[K[20]] ? 0.5 : 1
-	const c126 = c125 * p[K[16]]
-	const c127 = c126 * c8
-	const c128 = m.atan2(c70, c127)
-	const c129 = m.cos(c128)
-	const c130 = -c129
-	const c131 = c130 * c76
-	const c132 = (-0.5) * p[K[4]]
-	const c133 = c79 + c132
-	const c134 = -c133
-	const c135 = c130 * c134
-	const c136 = c67 * c127
-	const c137 = c135 + c136
-	const c138 = c131 + c137
-	const c139 = m.sin(c128)
-	const c140 = -c139
-	const c141 = c140 * c76
-	const c142 = c140 * c134
-	const c143 = c67 * c70
-	const c144 = c50 + c143
-	const c145 = c142 + c144
-	const c146 = c141 + c145
-	const c147 = c139 * c93
-	const c148 = c131 + c147
-	const c149 = c148 + c137
-	const c150 = c130 * c93
-	const c151 = c141 + c150
-	const c152 = c151 + c145
-	const c153 = c130 * c79
-	const c154 = c153 + c137
-	const c155 = c140 * c79
-	const c156 = c155 + c145
-	const c157 = c139 * c104
-	const c158 = c131 + c157
-	const c159 = c158 + c137
-	const c160 = c130 * c104
-	const c161 = c141 + c160
-	const c162 = c161 + c145
-	const c163 = -c72
-	const c164 = c163 * c76
-	const c165 = c164 + c111
-	const c166 = c90 * c76
-	const c167 = c166 + c114
-	const c168 = c84 * c93
-	const c169 = c164 + c168
-	const c170 = c169 + c111
-	const c171 = c163 * c93
-	const c172 = c166 + c171
-	const c173 = c172 + c114
-	const c174 = c163 * c79
-	const c175 = c174 + c111
-	const c176 = c90 * c79
-	const c177 = c176 + c114
-	const c178 = c84 * c104
-	const c179 = c164 + c178
-	const c180 = c179 + c111
-	const c181 = c163 * c104
-	const c182 = c166 + c181
-	const c183 = c182 + c114
-	const c184 = p[K[14]] - p[K[16]]
-	const c185 = Math.abs(c184)
-	const c186 = 1.2 * c185
-	const c187 = c186 * c8
-	const c188 = (-0.2) * c187
-	const c189 = p[K[14]] + p[K[16]]
-	const c190 = 0.5 * c189
-	const c191 = c190 * c8
-	const c192 = c191 + c187
-	const c193 = 1.1 * p[K[17]]
-	const c194 = 0.5 * p[K[17]]
-	const c195 = c191 - c187
-	const c196 = p[K[23]] * p[K[4]]
-	const c197 = +(p[K[24]] === "default")
-	const c198 = +(p[K[24]] === "none")
-	const c199 = +(p[K[25]] === "none")
-	const c200 = p[K[26]] * c196
-	const c201 = p[K[25]] * c196
-	const c202 = p[K[27]] * c8
-	const c203 = -c202
-	const c204 = p[K[28]] * p[K[0]]
-	const c205 = c204 / p[K[29]]
-	const c206 = p[K[29]] * p[K[1]]
-	const c207 = p[K[30]] * c206
-	const c208 = 0.5 * c207
-	const c209 = (-0.5) * c207
-	const c210 = c208 - c209
-	const c211 = c205 * c210
-	const c212 = c205 * c209
-	const c213 = c212 + c50
-	const c214 = c211 + c213
-	const c215 = -c205
-	const c216 = p[K[31]] * c206
-	const c217 = 0.5 * c216
-	const c218 = c215 * c217
-	const c219 = c218 - c202
-	const c220 = (-0.5) * c216
-	const c221 = c215 * c220
-	const c222 = c221 - c202
-	const c223 = c205 * c208
-	const c224 = c223 + c50
-	const c225 = +(p[K[32]] > 0)
-	const c226 = p[K[33]] * p[K[1]]
-	const c227 = p[K[32]] * c226
-	const c228 = 0.55228475 * c226
-	const c229 = p[K[32]] * c228
-	const c230 = c229 + c12
-	const c231 = c227 + c12
-	const c232 = (-0.55228475) * c226
-	const c233 = p[K[32]] * c232
-	const c234 = -c226
-	const c235 = p[K[32]] * c234
-	const c236 = c233 + c12
-	const c237 = c235 + c12
-	const c238 = p[K[10]] * c46
-	const c239 = c229 + c238
-	const c240 = c227 + c238
-	const c241 = c233 + c238
-	const c242 = c235 + c238
+	const c43 = rt.transformAdjust(0, 1)
+	const c44 = 0.5 * c43
+	const c45 = c44 * p[K[4]]
+	const c46 = c11 + c45
+	const c47 = p[K[17]] * c11
+	const c48 = 0.45 * c47
+	const c49 = 0.25 * c47
+	const c50 = (-0.5) * c10
+	const c51 = p[K[17]] * c50
+	const c52 = 0.25 * c51
+	const c53 = 0.45 * c51
+	const c54 = c11 + c50
+	const c55 = 0.5 * p[K[16]]
+	const c56 = c55 * c8
+	const c57 = 0.3 * p[K[16]]
+	const c58 = c57 * c8
+	const c59 = rt.transformAdjust(1, 0)
+	const c60 = 0.5 * c59
+	const c61 = c60 * p[K[4]]
+	const c62 = 0.6 * c10
+	const c63 = c62 + c50
+	const c64 = (-0.6) * c10
+	const c65 = c11 + c64
+	const c66 = p[K[15]] * c50
+	const c67 = c50 - c45
+	const c68 = c38 + c45
+	const c69 = p[K[18]] * c11
+	const c70 = c69 / 3
+	const c71 = p[K[18]] * c50
+	const c72 = c71 / 3
+	const c73 = c66 - c45
+	const c74 = p[K[19]] * p[K[4]]
+	const c75 = p[K[3]] * c74
+	const c76 = p[K[2]] * c74
+	const c77 = p[K[20]] ? 1 : 0
+	const c78 = p[K[21]] ? 1 : c77
+	const c79 = +(c78 === 1)
+	const c80 = c54 - c54
+	const c81 = m.atan2(c80, c39)
+	const c82 = m.cos(c81)
+	const c83 = p[K[1]] / p[K[22]]
+	const c84 = (-0.7) * c83
+	const c85 = c82 * c82
+	const c86 = m.sin(c81)
+	const c87 = -c86
+	const c88 = c86 * c87
+	const c89 = c85 - c88
+	const c90 = rt.lineScale(c89)
+	const c91 = 0.5 * c90
+	const c92 = c91 * p[K[4]]
+	const c93 = c84 - c92
+	const c94 = c82 * c93
+	const c95 = 1.743 * c90
+	const c96 = c95 * p[K[4]]
+	const c97 = c83 + c96
+	const c98 = -c97
+	const c99 = c82 * c98
+	const c100 = c99 + c39
+	const c101 = c94 + c100
+	const c102 = c86 * c93
+	const c103 = c86 * c98
+	const c104 = c54 + c80
+	const c105 = c103 + c104
+	const c106 = c102 + c105
+	const c107 = 0.8 * c83
+	const c108 = 0.7593 * c90
+	const c109 = c108 * p[K[4]]
+	const c110 = c107 + c109
+	const c111 = c87 * c110
+	const c112 = c94 + c111
+	const c113 = c112 + c100
+	const c114 = c82 * c110
+	const c115 = c102 + c114
+	const c116 = c115 + c105
+	const c117 = c82 * c97
+	const c118 = c117 + c100
+	const c119 = c86 * c97
+	const c120 = c119 + c105
+	const c121 = -c110
+	const c122 = c87 * c121
+	const c123 = c94 + c122
+	const c124 = c123 + c100
+	const c125 = c82 * c121
+	const c126 = c102 + c125
+	const c127 = c126 + c105
+	const c128 = 0.6 * c39
+	const c129 = c94 + c128
+	const c130 = 0.6 * c80
+	const c131 = c54 + c130
+	const c132 = c102 + c131
+	const c133 = c112 + c128
+	const c134 = c115 + c131
+	const c135 = c117 + c128
+	const c136 = c119 + c131
+	const c137 = c123 + c128
+	const c138 = c126 + c131
+	const c139 = c8 - c61
+	const c140 = -p[K[18]]
+	const c141 = c140 * c50
+	const c142 = c141 / 3
+	const c143 = p[K[20]] ? 0.5 : 1
+	const c144 = c143 * p[K[16]]
+	const c145 = c144 * c8
+	const c146 = m.atan2(c80, c145)
+	const c147 = m.cos(c146)
+	const c148 = -c147
+	const c149 = c148 * c148
+	const c150 = m.sin(c146)
+	const c151 = -c150
+	const c152 = c151 * c150
+	const c153 = c149 - c152
+	const c154 = rt.lineScale(c153)
+	const c155 = 0.5 * c154
+	const c156 = c155 * p[K[4]]
+	const c157 = c84 - c156
+	const c158 = c148 * c157
+	const c159 = 1.743 * c154
+	const c160 = c159 * p[K[4]]
+	const c161 = c83 + c160
+	const c162 = c154 * p[K[4]]
+	const c163 = (-0.5) * c162
+	const c164 = c161 + c163
+	const c165 = -c164
+	const c166 = c148 * c165
+	const c167 = c77 * c145
+	const c168 = c166 + c167
+	const c169 = c158 + c168
+	const c170 = c151 * c157
+	const c171 = c151 * c165
+	const c172 = c77 * c80
+	const c173 = c54 + c172
+	const c174 = c171 + c173
+	const c175 = c170 + c174
+	const c176 = 0.7593 * c154
+	const c177 = c176 * p[K[4]]
+	const c178 = c107 + c177
+	const c179 = c150 * c178
+	const c180 = c158 + c179
+	const c181 = c180 + c168
+	const c182 = c148 * c178
+	const c183 = c170 + c182
+	const c184 = c183 + c174
+	const c185 = c148 * c161
+	const c186 = c185 + c168
+	const c187 = c151 * c161
+	const c188 = c187 + c174
+	const c189 = -c178
+	const c190 = c150 * c189
+	const c191 = c158 + c190
+	const c192 = c191 + c168
+	const c193 = c148 * c189
+	const c194 = c170 + c193
+	const c195 = c194 + c174
+	const c196 = -c82
+	const c197 = c196 * c196
+	const c198 = c87 * c86
+	const c199 = c197 - c198
+	const c200 = rt.lineScale(c199)
+	const c201 = 0.5 * c200
+	const c202 = c201 * p[K[4]]
+	const c203 = c84 - c202
+	const c204 = c196 * c203
+	const c205 = c204 + c128
+	const c206 = c87 * c203
+	const c207 = c206 + c131
+	const c208 = 0.7593 * c200
+	const c209 = c208 * p[K[4]]
+	const c210 = c107 + c209
+	const c211 = c86 * c210
+	const c212 = c204 + c211
+	const c213 = c212 + c128
+	const c214 = c196 * c210
+	const c215 = c206 + c214
+	const c216 = c215 + c131
+	const c217 = 1.743 * c200
+	const c218 = c217 * p[K[4]]
+	const c219 = c83 + c218
+	const c220 = c196 * c219
+	const c221 = c220 + c128
+	const c222 = c87 * c219
+	const c223 = c222 + c131
+	const c224 = -c210
+	const c225 = c86 * c224
+	const c226 = c204 + c225
+	const c227 = c226 + c128
+	const c228 = c196 * c224
+	const c229 = c206 + c228
+	const c230 = c229 + c131
+	const c231 = p[K[14]] - p[K[16]]
+	const c232 = Math.abs(c231)
+	const c233 = 1.2 * c232
+	const c234 = c233 * c8
+	const c235 = (-0.2) * c234
+	const c236 = p[K[14]] + p[K[16]]
+	const c237 = 0.5 * c236
+	const c238 = c237 * c8
+	const c239 = c238 + c234
+	const c240 = 1.1 * p[K[17]]
+	const c241 = 0.5 * p[K[17]]
+	const c242 = c238 - c234
+	const c243 = p[K[23]] * p[K[4]]
+	const c244 = +(p[K[24]] === "default")
+	const c245 = +(p[K[24]] === "none")
+	const c246 = +(p[K[25]] === "none")
+	const c247 = p[K[26]] * c243
+	const c248 = p[K[25]] * c243
+	const c249 = p[K[27]] * c8
+	const c250 = -c249
+	const c251 = p[K[28]] * p[K[0]]
+	const c252 = c251 / p[K[29]]
+	const c253 = p[K[29]] * p[K[1]]
+	const c254 = p[K[30]] * c253
+	const c255 = 0.5 * c254
+	const c256 = (-0.5) * c254
+	const c257 = c255 - c256
+	const c258 = c252 * c257
+	const c259 = c252 * c256
+	const c260 = c259 + c54
+	const c261 = c258 + c260
+	const c262 = -c252
+	const c263 = p[K[31]] * c253
+	const c264 = 0.5 * c263
+	const c265 = c262 * c264
+	const c266 = c265 - c249
+	const c267 = (-0.5) * c263
+	const c268 = c262 * c267
+	const c269 = c268 - c249
+	const c270 = c252 * c255
+	const c271 = c270 + c54
+	const c272 = +(p[K[32]] > 0)
+	const c273 = p[K[33]] * p[K[1]]
+	const c274 = p[K[32]] * c273
+	const c275 = 0.55228475 * c273
+	const c276 = p[K[32]] * c275
+	const c277 = c276 + c12
+	const c278 = c274 + c12
+	const c279 = (-0.55228475) * c273
+	const c280 = p[K[32]] * c279
+	const c281 = -c273
+	const c282 = p[K[32]] * c281
+	const c283 = c280 + c12
+	const c284 = c282 + c12
+	const c285 = p[K[10]] * c50
+	const c286 = c276 + c285
+	const c287 = c274 + c285
+	const c288 = c280 + c285
+	const c289 = c282 + c285
 	const j_20 = p[K[34]] ? (p[K[27]] * p[K[7]] + p[K[28]] * p[K[31]] / 2) * c0 : 0
 	rt.save()
 	rt.setCornersArced(0, 0)
@@ -65393,18 +65788,17 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 		rt.setColor(p[K[36]])
 	}
 	if (p[K[37]] > 0) {
-		const adjust_41 = rt.transformAdjust()
 		if (p[K[38]]) {
 			rt.save()
-			let j_42 = 0
+			let j_40 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_42 = c2
+				j_40 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_42 = c3
+				j_40 = c3
 			}
-			rt.setLineWidth(p[K[39]] * j_42)
+			rt.setLineWidth(p[K[39]] * j_40)
 			if (c4 === 0) {
 				rt.setColor(p[K[5]])
 			}
@@ -65438,8 +65832,8 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
-				const cp_43 = rt.currentPoint()
-				rt.curveto(cp_43.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_43.y, cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
+				const cp_41 = rt.currentPoint()
+				rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_41.y, cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -65455,8 +65849,8 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), 0)
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x, cp_44.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
+				const cp_42 = rt.currentPoint()
+				rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -65472,8 +65866,8 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], -((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]))
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_45.y, cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_43.y, cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -65489,8 +65883,8 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_46 = rt.currentPoint()
-				rt.curveto(cp_46.x, cp_46.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -65515,17 +65909,17 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.usePath("fill,stroke")
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_41 * p[K[4]])
+		rt.moveto(0, c46)
 		rt.lineto(0, c38)
 		rt.lineto(c39, c38)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c39, c43)
-		rt.lineto(c39, c44)
-		rt.moveto(c39, c45)
+		rt.moveto(c39, c47)
 		rt.lineto(c39, c48)
 		rt.moveto(c39, c49)
-		rt.lineto(c39, c47)
+		rt.lineto(c39, c52)
+		rt.moveto(c39, c53)
+		rt.lineto(c39, c51)
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
 		} else {
@@ -65537,48 +65931,48 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 		rt.usePath("stroke")
 		rt.restore()
 		if (p[K[20]]) {
-			rt.moveto(c39, c50)
-			rt.lineto(c52, c50)
-			rt.moveto(c54, c50)
+			rt.moveto(c39, c54)
+			rt.lineto(c56, c54)
+			rt.moveto(c58, c54)
 		} else {
-			rt.moveto(c39, c50)
+			rt.moveto(c39, c54)
 		}
-		rt.lineto(0.5 * adjust_41 * p[K[4]], c50)
+		rt.lineto(c61, c54)
 		rt.usePath("stroke")
 		if (p[K[20]]) {
 			rt.save()
-			rt.moveto(c54, c56)
-			rt.lineto(c54, c58)
-			let j_48 = 0
+			rt.moveto(c58, c63)
+			rt.lineto(c58, c65)
+			let j_46 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_48 = c2
+				j_46 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_48 = c3
+				j_46 = c3
 			}
-			rt.setLineWidth(p[K[19]] * j_48)
+			rt.setLineWidth(p[K[19]] * j_46)
 			if (p[K[42]]) {
 				rt.setCap("round")
 			}
 			rt.usePath("stroke")
 			rt.restore()
 		}
-		rt.moveto(c39, c59)
-		rt.lineto(0, c59)
-		rt.lineto(0, c46 - 0.5 * adjust_41 * p[K[4]])
+		rt.moveto(c39, c66)
+		rt.lineto(0, c66)
+		rt.lineto(0, c67)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c37, c38 + 0.5 * adjust_41 * p[K[4]])
+		rt.moveto(c37, c68)
 		if (p[K[43]]) {
-			rt.lineto(c37, c61)
-			rt.moveto(c37, c63)
-			rt.lineto(c37, c59 - 0.5 * adjust_41 * p[K[4]])
-			rt.setLineWidth(c64)
+			rt.lineto(c37, c70)
+			rt.moveto(c37, c72)
+			rt.lineto(c37, c73)
+			rt.setLineWidth(c74)
 			if (c1 !== 0) {
-				rt.setLineWidth(c65)
+				rt.setLineWidth(c75)
 			} else {
-				rt.setLineWidth(c66)
+				rt.setLineWidth(c76)
 			}
 			if (p[K[42]]) {
 				rt.setCap("round")
@@ -65586,20 +65980,20 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c69 !== 0) {
+			if (c79 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c83, c89)
-				rt.lineto(c96, c99)
-				rt.lineto(c101, c103)
-				rt.lineto(c107, c110)
+				rt.moveto(c101, c106)
+				rt.lineto(c113, c116)
+				rt.lineto(c118, c120)
+				rt.lineto(c124, c127)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c112, c115)
-				rt.lineto(c116, c117)
-				rt.lineto(c118, c119)
-				rt.lineto(c120, c121)
+				rt.moveto(c129, c132)
+				rt.lineto(c133, c134)
+				rt.lineto(c135, c136)
+				rt.lineto(c137, c138)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -65608,20 +66002,20 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.restore()
 			if (p[K[44]]) {
 				rt.save()
-				rt.moveto(c37, c62)
-				rt.lineto(c8 - 0.5 * adjust_41 * p[K[4]], c62)
-				rt.moveto(c37, c124)
-				rt.lineto(c8 - 0.5 * adjust_41 * p[K[4]], c124)
+				rt.moveto(c37, c71)
+				rt.lineto(c139, c71)
+				rt.moveto(c37, c142)
+				rt.lineto(c139, c142)
 				rt.usePath("stroke")
 				rt.restore()
 			}
 		} else {
-			rt.lineto(c37, c59 - 0.5 * adjust_41 * p[K[4]])
-			rt.setLineWidth(c64)
+			rt.lineto(c37, c73)
+			rt.setLineWidth(c74)
 			if (c1 !== 0) {
-				rt.setLineWidth(c65)
+				rt.setLineWidth(c75)
 			} else {
-				rt.setLineWidth(c66)
+				rt.setLineWidth(c76)
 			}
 			if (p[K[42]]) {
 				rt.setCap("round")
@@ -65629,20 +66023,20 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c69 !== 0) {
+			if (c79 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c83, c89)
-				rt.lineto(c96, c99)
-				rt.lineto(c101, c103)
-				rt.lineto(c107, c110)
+				rt.moveto(c101, c106)
+				rt.lineto(c113, c116)
+				rt.lineto(c118, c120)
+				rt.lineto(c124, c127)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c112, c115)
-				rt.lineto(c116, c117)
-				rt.lineto(c118, c119)
-				rt.lineto(c120, c121)
+				rt.moveto(c129, c132)
+				rt.lineto(c133, c134)
+				rt.lineto(c135, c136)
+				rt.lineto(c137, c138)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -65651,25 +66045,24 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.restore()
 			if (p[K[44]]) {
 				rt.save()
-				rt.moveto(c37, c62)
-				rt.lineto(c8 - 0.5 * adjust_41 * p[K[4]], c62)
+				rt.moveto(c37, c71)
+				rt.lineto(c139, c71)
 				rt.usePath("stroke")
 				rt.restore()
 			}
 		}
 	} else {
-		const adjust_41 = rt.transformAdjust()
 		if (p[K[38]]) {
 			rt.save()
-			let j_42 = 0
+			let j_40 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_42 = c2
+				j_40 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_42 = c3
+				j_40 = c3
 			}
-			rt.setLineWidth(p[K[39]] * j_42)
+			rt.setLineWidth(p[K[39]] * j_40)
 			if (c4 === 0) {
 				rt.setColor(p[K[5]])
 			}
@@ -65703,8 +66096,8 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
-				const cp_43 = rt.currentPoint()
-				rt.curveto(cp_43.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_43.y, cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
+				const cp_41 = rt.currentPoint()
+				rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_41.y, cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -65720,8 +66113,8 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), 0)
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x, cp_44.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
+				const cp_42 = rt.currentPoint()
+				rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -65737,8 +66130,8 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], -((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]))
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_45.y, cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_43.y, cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -65754,8 +66147,8 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_46 = rt.currentPoint()
-				rt.curveto(cp_46.x, cp_46.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -65780,17 +66173,17 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.usePath("fill,stroke")
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_41 * p[K[4]])
+		rt.moveto(0, c46)
 		rt.lineto(0, c38)
 		rt.lineto(c39, c38)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c39, c43)
-		rt.lineto(c39, c44)
-		rt.moveto(c39, c45)
+		rt.moveto(c39, c47)
 		rt.lineto(c39, c48)
 		rt.moveto(c39, c49)
-		rt.lineto(c39, c47)
+		rt.lineto(c39, c52)
+		rt.moveto(c39, c53)
+		rt.lineto(c39, c51)
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
 		} else {
@@ -65802,48 +66195,48 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 		rt.usePath("stroke")
 		rt.restore()
 		if (p[K[20]]) {
-			rt.moveto(c39, c50)
-			rt.lineto(c52, c50)
-			rt.moveto(c54, c50)
+			rt.moveto(c39, c54)
+			rt.lineto(c56, c54)
+			rt.moveto(c58, c54)
 		} else {
-			rt.moveto(c39, c50)
+			rt.moveto(c39, c54)
 		}
-		rt.lineto(0.5 * adjust_41 * p[K[4]], c50)
+		rt.lineto(c61, c54)
 		rt.usePath("stroke")
 		if (p[K[20]]) {
 			rt.save()
-			rt.moveto(c54, c56)
-			rt.lineto(c54, c58)
-			let j_48 = 0
+			rt.moveto(c58, c63)
+			rt.lineto(c58, c65)
+			let j_46 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_48 = c2
+				j_46 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_48 = c3
+				j_46 = c3
 			}
-			rt.setLineWidth(p[K[19]] * j_48)
+			rt.setLineWidth(p[K[19]] * j_46)
 			if (p[K[42]]) {
 				rt.setCap("round")
 			}
 			rt.usePath("stroke")
 			rt.restore()
 		}
-		rt.moveto(c39, c59)
-		rt.lineto(0, c59)
-		rt.lineto(0, c46 - 0.5 * adjust_41 * p[K[4]])
+		rt.moveto(c39, c66)
+		rt.lineto(0, c66)
+		rt.lineto(0, c67)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c37, c38 + 0.5 * adjust_41 * p[K[4]])
+		rt.moveto(c37, c68)
 		if (p[K[43]]) {
-			rt.lineto(c37, c61)
-			rt.moveto(c37, c63)
-			rt.lineto(c37, c59 - 0.5 * adjust_41 * p[K[4]])
-			rt.setLineWidth(c64)
+			rt.lineto(c37, c70)
+			rt.moveto(c37, c72)
+			rt.lineto(c37, c73)
+			rt.setLineWidth(c74)
 			if (c1 !== 0) {
-				rt.setLineWidth(c65)
+				rt.setLineWidth(c75)
 			} else {
-				rt.setLineWidth(c66)
+				rt.setLineWidth(c76)
 			}
 			if (p[K[42]]) {
 				rt.setCap("round")
@@ -65851,20 +66244,20 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c69 !== 0) {
+			if (c79 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c138, c146)
-				rt.lineto(c149, c152)
-				rt.lineto(c154, c156)
-				rt.lineto(c159, c162)
+				rt.moveto(c169, c175)
+				rt.lineto(c181, c184)
+				rt.lineto(c186, c188)
+				rt.lineto(c192, c195)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c165, c167)
-				rt.lineto(c170, c173)
-				rt.lineto(c175, c177)
-				rt.lineto(c180, c183)
+				rt.moveto(c205, c207)
+				rt.lineto(c213, c216)
+				rt.lineto(c221, c223)
+				rt.lineto(c227, c230)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -65873,20 +66266,20 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.restore()
 			if (p[K[44]]) {
 				rt.save()
-				rt.moveto(c37, c123)
-				rt.lineto(c8 - 0.5 * adjust_41 * p[K[4]], c123)
-				rt.moveto(c37, c63)
-				rt.lineto(c8 - 0.5 * adjust_41 * p[K[4]], c63)
+				rt.moveto(c37, c141)
+				rt.lineto(c139, c141)
+				rt.moveto(c37, c72)
+				rt.lineto(c139, c72)
 				rt.usePath("stroke")
 				rt.restore()
 			}
 		} else {
-			rt.lineto(c37, c59 - 0.5 * adjust_41 * p[K[4]])
-			rt.setLineWidth(c64)
+			rt.lineto(c37, c73)
+			rt.setLineWidth(c74)
 			if (c1 !== 0) {
-				rt.setLineWidth(c65)
+				rt.setLineWidth(c75)
 			} else {
-				rt.setLineWidth(c66)
+				rt.setLineWidth(c76)
 			}
 			if (p[K[42]]) {
 				rt.setCap("round")
@@ -65894,20 +66287,20 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c69 !== 0) {
+			if (c79 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c138, c146)
-				rt.lineto(c149, c152)
-				rt.lineto(c154, c156)
-				rt.lineto(c159, c162)
+				rt.moveto(c169, c175)
+				rt.lineto(c181, c184)
+				rt.lineto(c186, c188)
+				rt.lineto(c192, c195)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c165, c167)
-				rt.lineto(c170, c173)
-				rt.lineto(c175, c177)
-				rt.lineto(c180, c183)
+				rt.moveto(c205, c207)
+				rt.lineto(c213, c216)
+				rt.lineto(c221, c223)
+				rt.lineto(c227, c230)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -65916,8 +66309,8 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.restore()
 			if (p[K[44]]) {
 				rt.save()
-				rt.moveto(c37, c123)
-				rt.lineto(c8 - 0.5 * adjust_41 * p[K[4]], c123)
+				rt.moveto(c37, c141)
+				rt.lineto(c139, c141)
 				rt.usePath("stroke")
 				rt.restore()
 			}
@@ -65925,26 +66318,26 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 	}
 	if (p[K[45]]) {
 		rt.save()
-		let j_50 = 0
+		let j_48 = 0
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
-			j_50 = c2
+			j_48 = c2
 		} else {
 			rt.setLineWidth(c3)
-			j_50 = c3
+			j_48 = c3
 		}
-		rt.setLineWidth(p[K[46]] * j_50)
-		rt.setCornersArced(c188, c188)
-		rt.moveto(c192, c193 * c11)
-		rt.lineto(c192, c194 * c11)
-		rt.lineto(c195, c194 * c46)
-		rt.lineto(c195, c193 * c46)
+		rt.setLineWidth(p[K[46]] * j_48)
+		rt.setCornersArced(c235, c235)
+		rt.moveto(c239, c240 * c11)
+		rt.lineto(c239, c241 * c11)
+		rt.lineto(c242, c241 * c50)
+		rt.lineto(c242, c240 * c50)
 		rt.usePath("stroke")
 		rt.restore()
 	}
 	if (p[K[34]]) {
-		rt.setLineWidth(c196)
-		if (c197 === 0) {
+		rt.setLineWidth(c243)
+		if (c244 === 0) {
 			rt.setColor(p[K[24]])
 		}
 		if (!(p[K[47]] === "default")) {
@@ -65956,8 +66349,8 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 		}
 		rt.save()
 		if (p[K[48]]) {
-			if (c197 === 0) {
-				if (c198 === 0) {
+			if (c244 === 0) {
+				if (c245 === 0) {
 					rt.setColor(p[K[24]])
 				}
 			}
@@ -65966,16 +66359,16 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 			if (p[K[35]]) {
 				rt.setColor(p[K[36]])
 			}
-			if (c199 !== 0) {
-				rt.setLineWidth(c200)
+			if (c246 !== 0) {
+				rt.setLineWidth(c247)
 			} else {
-				rt.setLineWidth(c201)
+				rt.setLineWidth(c248)
 			}
 			rt.save()
-			rt.moveto(c203, c214)
-			rt.lineto(c219, c213)
-			rt.lineto(c222, c213)
-			rt.lineto(c203, c214)
+			rt.moveto(c250, c261)
+			rt.lineto(c266, c260)
+			rt.lineto(c269, c260)
+			rt.lineto(c250, c261)
 			rt.setFillColor(".")
 			rt.usePath("fill,stroke")
 		} else {
@@ -65984,15 +66377,15 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 			if (p[K[35]]) {
 				rt.setColor(p[K[36]])
 			}
-			if (c199 !== 0) {
-				rt.setLineWidth(c200)
+			if (c246 !== 0) {
+				rt.setLineWidth(c247)
 			} else {
-				rt.setLineWidth(c201)
+				rt.setLineWidth(c248)
 			}
 			rt.save()
-			rt.moveto(c203, c214)
-			rt.lineto(c219, c213)
-			rt.lineto(c222, c213)
+			rt.moveto(c250, c261)
+			rt.lineto(c266, c260)
+			rt.lineto(c269, c260)
 			rt.closepath()
 			if (p[K[49]] === "none") {
 				rt.usePath("stroke")
@@ -66001,44 +66394,44 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.usePath("fill,stroke")
 			}
 			rt.save()
-			rt.setLineWidth(c196)
+			rt.setLineWidth(c243)
 			if (p[K[50]]) {
-				rt.moveto(c203, c214)
-				rt.lineto(c203, c213)
+				rt.moveto(c250, c261)
+				rt.lineto(c250, c260)
 				rt.usePath("stroke")
 			}
 			rt.restore()
 		}
 		rt.restore()
-		rt.moveto(c222, c224)
-		rt.lineto(c219, c224)
+		rt.moveto(c269, c271)
+		rt.lineto(c266, c271)
 		rt.usePath("stroke")
-		rt.setLineWidth(c196)
+		rt.setLineWidth(c243)
 		rt.restore()
 		rt.restore()
 		if (p[K[51]]) {
-			rt.moveto(c203, c213)
-			rt.lineto(c203, c224)
+			rt.moveto(c250, c260)
+			rt.lineto(c250, c271)
 			rt.usePath("stroke")
 		}
 		rt.moveto(0, c12)
-		rt.lineto(c203, c12)
-		rt.lineto(c203, c224)
+		rt.lineto(c250, c12)
+		rt.lineto(c250, c271)
 		rt.usePath("stroke")
-		if (c225 !== 0) {
+		if (c272 !== 0) {
 			rt.save()
-			if (c197 === 0) {
-				if (c198 === 0) {
+			if (c244 === 0) {
+				if (c245 === 0) {
 					rt.setColor(p[K[24]])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c227, c12)
-			rt.curveto(c227, c230, c229, c231, 0, c231)
-			rt.curveto(c233, c231, c235, c230, c235, c12)
-			rt.curveto(c235, c236, c233, c237, 0, c237)
-			rt.curveto(c229, c237, c227, c236, c227, c12)
+			rt.moveto(c274, c12)
+			rt.curveto(c274, c277, c276, c278, 0, c278)
+			rt.curveto(c280, c278, c282, c277, c282, c12)
+			rt.curveto(c282, c283, c280, c284, 0, c284)
+			rt.curveto(c276, c284, c274, c283, c274, c12)
 			rt.closepath()
 			rt.moveto(0, c12)
 			if (p[K[35]]) {
@@ -66050,26 +66443,26 @@ function shared_nfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.restore()
 			rt.restore()
 		}
-		rt.moveto(0, c238)
-		rt.lineto(c203, c238)
-		rt.lineto(c203, c213)
+		rt.moveto(0, c285)
+		rt.lineto(c250, c285)
+		rt.lineto(c250, c260)
 		rt.usePath("stroke")
-		if (c225 !== 0) {
+		if (c272 !== 0) {
 			rt.save()
-			if (c197 === 0) {
-				if (c198 === 0) {
+			if (c244 === 0) {
+				if (c245 === 0) {
 					rt.setColor(p[K[24]])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c227, c238)
-			rt.curveto(c227, c239, c229, c240, 0, c240)
-			rt.curveto(c233, c240, c235, c239, c235, c238)
-			rt.curveto(c235, c241, c233, c242, 0, c242)
-			rt.curveto(c229, c242, c227, c241, c227, c238)
+			rt.moveto(c274, c285)
+			rt.curveto(c274, c286, c276, c287, 0, c287)
+			rt.curveto(c280, c287, c282, c286, c282, c285)
+			rt.curveto(c282, c288, c280, c289, 0, c289)
+			rt.curveto(c276, c289, c274, c288, c274, c285)
 			rt.closepath()
-			rt.moveto(0, c238)
+			rt.moveto(0, c285)
 			if (p[K[35]]) {
 				rt.setColor(p[K[36]])
 			}
@@ -66334,202 +66727,249 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 	const c40 = c39 - c37
 	const c41 = -c38
 	const c42 = c41 - c38
-	const c43 = p[K[17]] * c11
-	const c44 = (-0.5) * c10
-	const c45 = p[K[17]] * c44
-	const c46 = c11 + c44
-	const c47 = 0.5 * p[K[16]]
-	const c48 = c47 * c8
-	const c49 = 0.3 * p[K[16]]
-	const c50 = c49 * c8
-	const c51 = 0.6 * c10
-	const c52 = c51 + c44
-	const c53 = (-0.6) * c10
-	const c54 = c11 + c53
-	const c55 = p[K[15]] * c44
-	const c56 = p[K[18]] * c11
-	const c57 = c56 / 3
-	const c58 = p[K[18]] * c44
-	const c59 = c58 / 3
-	const c60 = p[K[19]] * p[K[4]]
-	const c61 = p[K[3]] * c60
-	const c62 = p[K[2]] * c60
-	const c63 = p[K[20]] ? 1 : 0
-	const c64 = p[K[21]] ? 1 : c63
-	const c65 = +(c64 === 1)
-	const c66 = c46 - c46
-	const c67 = m.atan2(c66, c39)
-	const c68 = m.cos(c67)
-	const c69 = p[K[1]] / p[K[22]]
-	const c70 = (-0.7) * c69
-	const c71 = 0.5 * p[K[4]]
-	const c72 = c70 - c71
-	const c73 = c68 * c72
-	const c74 = 1.743 * p[K[4]]
-	const c75 = c69 + c74
-	const c76 = -c75
-	const c77 = c68 * c76
-	const c78 = c77 + c39
-	const c79 = c73 + c78
-	const c80 = m.sin(c67)
-	const c81 = c80 * c72
-	const c82 = c80 * c76
-	const c83 = c46 + c66
-	const c84 = c82 + c83
-	const c85 = c81 + c84
-	const c86 = -c80
-	const c87 = 0.8 * c69
-	const c88 = 0.7593 * p[K[4]]
-	const c89 = c87 + c88
-	const c90 = c86 * c89
-	const c91 = c73 + c90
-	const c92 = c91 + c78
-	const c93 = c68 * c89
-	const c94 = c81 + c93
-	const c95 = c94 + c84
-	const c96 = c68 * c75
-	const c97 = c96 + c78
-	const c98 = c80 * c75
-	const c99 = c98 + c84
-	const c100 = -c89
-	const c101 = c86 * c100
-	const c102 = c73 + c101
-	const c103 = c102 + c78
-	const c104 = c68 * c100
-	const c105 = c81 + c104
-	const c106 = c105 + c84
-	const c107 = 0.6 * c39
-	const c108 = c73 + c107
-	const c109 = 0.6 * c66
-	const c110 = c46 + c109
-	const c111 = c81 + c110
-	const c112 = c91 + c107
-	const c113 = c94 + c110
-	const c114 = c96 + c107
-	const c115 = c98 + c110
-	const c116 = c102 + c107
-	const c117 = c105 + c110
-	const c118 = -p[K[18]]
-	const c119 = c118 * c44
-	const c120 = c119 / 3
-	const c121 = p[K[20]] ? 0.5 : 1
-	const c122 = c121 * p[K[16]]
-	const c123 = c122 * c8
-	const c124 = m.atan2(c66, c123)
-	const c125 = m.cos(c124)
-	const c126 = -c125
-	const c127 = c126 * c72
-	const c128 = (-0.5) * p[K[4]]
-	const c129 = c75 + c128
-	const c130 = -c129
-	const c131 = c126 * c130
-	const c132 = c63 * c123
-	const c133 = c131 + c132
-	const c134 = c127 + c133
-	const c135 = m.sin(c124)
-	const c136 = -c135
-	const c137 = c136 * c72
-	const c138 = c136 * c130
-	const c139 = c63 * c66
-	const c140 = c46 + c139
-	const c141 = c138 + c140
-	const c142 = c137 + c141
-	const c143 = c135 * c89
-	const c144 = c127 + c143
-	const c145 = c144 + c133
-	const c146 = c126 * c89
-	const c147 = c137 + c146
-	const c148 = c147 + c141
-	const c149 = c126 * c75
-	const c150 = c149 + c133
-	const c151 = c136 * c75
-	const c152 = c151 + c141
-	const c153 = c135 * c100
-	const c154 = c127 + c153
-	const c155 = c154 + c133
-	const c156 = c126 * c100
-	const c157 = c137 + c156
-	const c158 = c157 + c141
-	const c159 = -c68
-	const c160 = c159 * c72
-	const c161 = c160 + c107
-	const c162 = c86 * c72
-	const c163 = c162 + c110
-	const c164 = c80 * c89
-	const c165 = c160 + c164
-	const c166 = c165 + c107
-	const c167 = c159 * c89
-	const c168 = c162 + c167
-	const c169 = c168 + c110
-	const c170 = c159 * c75
-	const c171 = c170 + c107
-	const c172 = c86 * c75
-	const c173 = c172 + c110
-	const c174 = c80 * c100
-	const c175 = c160 + c174
-	const c176 = c175 + c107
-	const c177 = c159 * c100
-	const c178 = c162 + c177
-	const c179 = c178 + c110
-	const c180 = p[K[14]] - p[K[16]]
-	const c181 = Math.abs(c180)
-	const c182 = 1.2 * c181
-	const c183 = c182 * c8
-	const c184 = (-0.2) * c183
-	const c185 = p[K[14]] + p[K[16]]
-	const c186 = 0.5 * c185
-	const c187 = c186 * c8
-	const c188 = c187 + c183
-	const c189 = 1.1 * p[K[17]]
-	const c190 = 0.5 * p[K[17]]
-	const c191 = c187 - c183
-	const c192 = p[K[23]] * p[K[4]]
-	const c193 = +(p[K[24]] === "default")
-	const c194 = +(p[K[24]] === "none")
-	const c195 = +(p[K[25]] === "none")
-	const c196 = p[K[26]] * c192
-	const c197 = p[K[25]] * c192
-	const c198 = p[K[27]] * c8
-	const c199 = -c198
-	const c200 = p[K[28]] * p[K[0]]
-	const c201 = c200 / p[K[29]]
-	const c202 = p[K[29]] * p[K[1]]
-	const c203 = p[K[30]] * c202
-	const c204 = 0.5 * c203
-	const c205 = (-0.5) * c203
-	const c206 = c204 - c205
-	const c207 = c201 * c206
-	const c208 = c201 * c205
-	const c209 = c208 + c46
-	const c210 = c207 + c209
-	const c211 = -c201
-	const c212 = p[K[31]] * c202
-	const c213 = 0.5 * c212
-	const c214 = c211 * c213
-	const c215 = c214 - c198
-	const c216 = (-0.5) * c212
-	const c217 = c211 * c216
-	const c218 = c217 - c198
-	const c219 = c201 * c204
-	const c220 = c219 + c46
-	const c221 = +(p[K[32]] > 0)
-	const c222 = p[K[33]] * p[K[1]]
-	const c223 = p[K[32]] * c222
-	const c224 = 0.55228475 * c222
-	const c225 = p[K[32]] * c224
-	const c226 = c225 + c12
-	const c227 = c223 + c12
-	const c228 = (-0.55228475) * c222
-	const c229 = p[K[32]] * c228
-	const c230 = -c222
-	const c231 = p[K[32]] * c230
-	const c232 = c229 + c12
-	const c233 = c231 + c12
-	const c234 = p[K[10]] * c44
-	const c235 = c225 + c234
-	const c236 = c223 + c234
-	const c237 = c229 + c234
-	const c238 = c231 + c234
+	const c43 = rt.transformAdjust(0, 1)
+	const c44 = 0.5 * c43
+	const c45 = c44 * p[K[4]]
+	const c46 = c11 + c45
+	const c47 = p[K[17]] * c11
+	const c48 = (-0.5) * c10
+	const c49 = p[K[17]] * c48
+	const c50 = c11 + c48
+	const c51 = 0.5 * p[K[16]]
+	const c52 = c51 * c8
+	const c53 = 0.3 * p[K[16]]
+	const c54 = c53 * c8
+	const c55 = rt.transformAdjust(1, 0)
+	const c56 = 0.5 * c55
+	const c57 = c56 * p[K[4]]
+	const c58 = 0.6 * c10
+	const c59 = c58 + c48
+	const c60 = (-0.6) * c10
+	const c61 = c11 + c60
+	const c62 = p[K[15]] * c48
+	const c63 = c48 - c45
+	const c64 = c38 + c45
+	const c65 = p[K[18]] * c11
+	const c66 = c65 / 3
+	const c67 = p[K[18]] * c48
+	const c68 = c67 / 3
+	const c69 = c62 - c45
+	const c70 = p[K[19]] * p[K[4]]
+	const c71 = p[K[3]] * c70
+	const c72 = p[K[2]] * c70
+	const c73 = p[K[20]] ? 1 : 0
+	const c74 = p[K[21]] ? 1 : c73
+	const c75 = +(c74 === 1)
+	const c76 = c50 - c50
+	const c77 = m.atan2(c76, c39)
+	const c78 = m.cos(c77)
+	const c79 = p[K[1]] / p[K[22]]
+	const c80 = (-0.7) * c79
+	const c81 = c78 * c78
+	const c82 = m.sin(c77)
+	const c83 = -c82
+	const c84 = c82 * c83
+	const c85 = c81 - c84
+	const c86 = rt.lineScale(c85)
+	const c87 = 0.5 * c86
+	const c88 = c87 * p[K[4]]
+	const c89 = c80 - c88
+	const c90 = c78 * c89
+	const c91 = 1.743 * c86
+	const c92 = c91 * p[K[4]]
+	const c93 = c79 + c92
+	const c94 = -c93
+	const c95 = c78 * c94
+	const c96 = c95 + c39
+	const c97 = c90 + c96
+	const c98 = c82 * c89
+	const c99 = c82 * c94
+	const c100 = c50 + c76
+	const c101 = c99 + c100
+	const c102 = c98 + c101
+	const c103 = 0.8 * c79
+	const c104 = 0.7593 * c86
+	const c105 = c104 * p[K[4]]
+	const c106 = c103 + c105
+	const c107 = c83 * c106
+	const c108 = c90 + c107
+	const c109 = c108 + c96
+	const c110 = c78 * c106
+	const c111 = c98 + c110
+	const c112 = c111 + c101
+	const c113 = c78 * c93
+	const c114 = c113 + c96
+	const c115 = c82 * c93
+	const c116 = c115 + c101
+	const c117 = -c106
+	const c118 = c83 * c117
+	const c119 = c90 + c118
+	const c120 = c119 + c96
+	const c121 = c78 * c117
+	const c122 = c98 + c121
+	const c123 = c122 + c101
+	const c124 = 0.6 * c39
+	const c125 = c90 + c124
+	const c126 = 0.6 * c76
+	const c127 = c50 + c126
+	const c128 = c98 + c127
+	const c129 = c108 + c124
+	const c130 = c111 + c127
+	const c131 = c113 + c124
+	const c132 = c115 + c127
+	const c133 = c119 + c124
+	const c134 = c122 + c127
+	const c135 = c8 - c57
+	const c136 = -p[K[18]]
+	const c137 = c136 * c48
+	const c138 = c137 / 3
+	const c139 = p[K[20]] ? 0.5 : 1
+	const c140 = c139 * p[K[16]]
+	const c141 = c140 * c8
+	const c142 = m.atan2(c76, c141)
+	const c143 = m.cos(c142)
+	const c144 = -c143
+	const c145 = c144 * c144
+	const c146 = m.sin(c142)
+	const c147 = -c146
+	const c148 = c147 * c146
+	const c149 = c145 - c148
+	const c150 = rt.lineScale(c149)
+	const c151 = 0.5 * c150
+	const c152 = c151 * p[K[4]]
+	const c153 = c80 - c152
+	const c154 = c144 * c153
+	const c155 = 1.743 * c150
+	const c156 = c155 * p[K[4]]
+	const c157 = c79 + c156
+	const c158 = c150 * p[K[4]]
+	const c159 = (-0.5) * c158
+	const c160 = c157 + c159
+	const c161 = -c160
+	const c162 = c144 * c161
+	const c163 = c73 * c141
+	const c164 = c162 + c163
+	const c165 = c154 + c164
+	const c166 = c147 * c153
+	const c167 = c147 * c161
+	const c168 = c73 * c76
+	const c169 = c50 + c168
+	const c170 = c167 + c169
+	const c171 = c166 + c170
+	const c172 = 0.7593 * c150
+	const c173 = c172 * p[K[4]]
+	const c174 = c103 + c173
+	const c175 = c146 * c174
+	const c176 = c154 + c175
+	const c177 = c176 + c164
+	const c178 = c144 * c174
+	const c179 = c166 + c178
+	const c180 = c179 + c170
+	const c181 = c144 * c157
+	const c182 = c181 + c164
+	const c183 = c147 * c157
+	const c184 = c183 + c170
+	const c185 = -c174
+	const c186 = c146 * c185
+	const c187 = c154 + c186
+	const c188 = c187 + c164
+	const c189 = c144 * c185
+	const c190 = c166 + c189
+	const c191 = c190 + c170
+	const c192 = -c78
+	const c193 = c192 * c192
+	const c194 = c83 * c82
+	const c195 = c193 - c194
+	const c196 = rt.lineScale(c195)
+	const c197 = 0.5 * c196
+	const c198 = c197 * p[K[4]]
+	const c199 = c80 - c198
+	const c200 = c192 * c199
+	const c201 = c200 + c124
+	const c202 = c83 * c199
+	const c203 = c202 + c127
+	const c204 = 0.7593 * c196
+	const c205 = c204 * p[K[4]]
+	const c206 = c103 + c205
+	const c207 = c82 * c206
+	const c208 = c200 + c207
+	const c209 = c208 + c124
+	const c210 = c192 * c206
+	const c211 = c202 + c210
+	const c212 = c211 + c127
+	const c213 = 1.743 * c196
+	const c214 = c213 * p[K[4]]
+	const c215 = c79 + c214
+	const c216 = c192 * c215
+	const c217 = c216 + c124
+	const c218 = c83 * c215
+	const c219 = c218 + c127
+	const c220 = -c206
+	const c221 = c82 * c220
+	const c222 = c200 + c221
+	const c223 = c222 + c124
+	const c224 = c192 * c220
+	const c225 = c202 + c224
+	const c226 = c225 + c127
+	const c227 = p[K[14]] - p[K[16]]
+	const c228 = Math.abs(c227)
+	const c229 = 1.2 * c228
+	const c230 = c229 * c8
+	const c231 = (-0.2) * c230
+	const c232 = p[K[14]] + p[K[16]]
+	const c233 = 0.5 * c232
+	const c234 = c233 * c8
+	const c235 = c234 + c230
+	const c236 = 1.1 * p[K[17]]
+	const c237 = 0.5 * p[K[17]]
+	const c238 = c234 - c230
+	const c239 = p[K[23]] * p[K[4]]
+	const c240 = +(p[K[24]] === "default")
+	const c241 = +(p[K[24]] === "none")
+	const c242 = +(p[K[25]] === "none")
+	const c243 = p[K[26]] * c239
+	const c244 = p[K[25]] * c239
+	const c245 = p[K[27]] * c8
+	const c246 = -c245
+	const c247 = p[K[28]] * p[K[0]]
+	const c248 = c247 / p[K[29]]
+	const c249 = p[K[29]] * p[K[1]]
+	const c250 = p[K[30]] * c249
+	const c251 = 0.5 * c250
+	const c252 = (-0.5) * c250
+	const c253 = c251 - c252
+	const c254 = c248 * c253
+	const c255 = c248 * c252
+	const c256 = c255 + c50
+	const c257 = c254 + c256
+	const c258 = -c248
+	const c259 = p[K[31]] * c249
+	const c260 = 0.5 * c259
+	const c261 = c258 * c260
+	const c262 = c261 - c245
+	const c263 = (-0.5) * c259
+	const c264 = c258 * c263
+	const c265 = c264 - c245
+	const c266 = c248 * c251
+	const c267 = c266 + c50
+	const c268 = +(p[K[32]] > 0)
+	const c269 = p[K[33]] * p[K[1]]
+	const c270 = p[K[32]] * c269
+	const c271 = 0.55228475 * c269
+	const c272 = p[K[32]] * c271
+	const c273 = c272 + c12
+	const c274 = c270 + c12
+	const c275 = (-0.55228475) * c269
+	const c276 = p[K[32]] * c275
+	const c277 = -c269
+	const c278 = p[K[32]] * c277
+	const c279 = c276 + c12
+	const c280 = c278 + c12
+	const c281 = p[K[10]] * c48
+	const c282 = c272 + c281
+	const c283 = c270 + c281
+	const c284 = c276 + c281
+	const c285 = c278 + c281
 	const j_20 = p[K[34]] ? (p[K[27]] * p[K[7]] + p[K[28]] * p[K[31]] / 2) * c0 : 0
 	rt.save()
 	rt.setCornersArced(0, 0)
@@ -66537,18 +66977,17 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 		rt.setColor(p[K[36]])
 	}
 	if (p[K[37]] > 0) {
-		const adjust_41 = rt.transformAdjust()
 		if (p[K[38]]) {
 			rt.save()
-			let j_42 = 0
+			let j_40 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_42 = c2
+				j_40 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_42 = c3
+				j_40 = c3
 			}
-			rt.setLineWidth(p[K[39]] * j_42)
+			rt.setLineWidth(p[K[39]] * j_40)
 			if (c4 === 0) {
 				rt.setColor(p[K[5]])
 			}
@@ -66582,8 +67021,8 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
-				const cp_43 = rt.currentPoint()
-				rt.curveto(cp_43.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_43.y, cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
+				const cp_41 = rt.currentPoint()
+				rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_41.y, cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -66599,8 +67038,8 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), 0)
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x, cp_44.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
+				const cp_42 = rt.currentPoint()
+				rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -66616,8 +67055,8 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], -((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]))
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_45.y, cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_43.y, cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -66633,8 +67072,8 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_46 = rt.currentPoint()
-				rt.curveto(cp_46.x, cp_46.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -66659,13 +67098,13 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.usePath("fill,stroke")
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_41 * p[K[4]])
+		rt.moveto(0, c46)
 		rt.lineto(0, c38)
 		rt.lineto(c39, c38)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c39, c43)
-		rt.lineto(c39, c45)
+		rt.moveto(c39, c47)
+		rt.lineto(c39, c49)
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
 		} else {
@@ -66677,48 +67116,48 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 		rt.usePath("stroke")
 		rt.restore()
 		if (p[K[20]]) {
-			rt.moveto(c39, c46)
-			rt.lineto(c48, c46)
-			rt.moveto(c50, c46)
+			rt.moveto(c39, c50)
+			rt.lineto(c52, c50)
+			rt.moveto(c54, c50)
 		} else {
-			rt.moveto(c39, c46)
+			rt.moveto(c39, c50)
 		}
-		rt.lineto(0.5 * adjust_41 * p[K[4]], c46)
+		rt.lineto(c57, c50)
 		rt.usePath("stroke")
 		if (p[K[20]]) {
 			rt.save()
-			rt.moveto(c50, c52)
-			rt.lineto(c50, c54)
-			let j_48 = 0
+			rt.moveto(c54, c59)
+			rt.lineto(c54, c61)
+			let j_46 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_48 = c2
+				j_46 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_48 = c3
+				j_46 = c3
 			}
-			rt.setLineWidth(p[K[19]] * j_48)
+			rt.setLineWidth(p[K[19]] * j_46)
 			if (p[K[42]]) {
 				rt.setCap("round")
 			}
 			rt.usePath("stroke")
 			rt.restore()
 		}
-		rt.moveto(c39, c55)
-		rt.lineto(0, c55)
-		rt.lineto(0, c44 - 0.5 * adjust_41 * p[K[4]])
+		rt.moveto(c39, c62)
+		rt.lineto(0, c62)
+		rt.lineto(0, c63)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c37, c38 + 0.5 * adjust_41 * p[K[4]])
+		rt.moveto(c37, c64)
 		if (p[K[43]]) {
-			rt.lineto(c37, c57)
-			rt.moveto(c37, c59)
-			rt.lineto(c37, c55 - 0.5 * adjust_41 * p[K[4]])
-			rt.setLineWidth(c60)
+			rt.lineto(c37, c66)
+			rt.moveto(c37, c68)
+			rt.lineto(c37, c69)
+			rt.setLineWidth(c70)
 			if (c1 !== 0) {
-				rt.setLineWidth(c61)
+				rt.setLineWidth(c71)
 			} else {
-				rt.setLineWidth(c62)
+				rt.setLineWidth(c72)
 			}
 			if (p[K[42]]) {
 				rt.setCap("round")
@@ -66726,20 +67165,20 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c65 !== 0) {
+			if (c75 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c79, c85)
-				rt.lineto(c92, c95)
-				rt.lineto(c97, c99)
-				rt.lineto(c103, c106)
+				rt.moveto(c97, c102)
+				rt.lineto(c109, c112)
+				rt.lineto(c114, c116)
+				rt.lineto(c120, c123)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c108, c111)
-				rt.lineto(c112, c113)
-				rt.lineto(c114, c115)
-				rt.lineto(c116, c117)
+				rt.moveto(c125, c128)
+				rt.lineto(c129, c130)
+				rt.lineto(c131, c132)
+				rt.lineto(c133, c134)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -66748,20 +67187,20 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.restore()
 			if (p[K[44]]) {
 				rt.save()
-				rt.moveto(c37, c58)
-				rt.lineto(c8 - 0.5 * adjust_41 * p[K[4]], c58)
-				rt.moveto(c37, c120)
-				rt.lineto(c8 - 0.5 * adjust_41 * p[K[4]], c120)
+				rt.moveto(c37, c67)
+				rt.lineto(c135, c67)
+				rt.moveto(c37, c138)
+				rt.lineto(c135, c138)
 				rt.usePath("stroke")
 				rt.restore()
 			}
 		} else {
-			rt.lineto(c37, c55 - 0.5 * adjust_41 * p[K[4]])
-			rt.setLineWidth(c60)
+			rt.lineto(c37, c69)
+			rt.setLineWidth(c70)
 			if (c1 !== 0) {
-				rt.setLineWidth(c61)
+				rt.setLineWidth(c71)
 			} else {
-				rt.setLineWidth(c62)
+				rt.setLineWidth(c72)
 			}
 			if (p[K[42]]) {
 				rt.setCap("round")
@@ -66769,20 +67208,20 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c65 !== 0) {
+			if (c75 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c79, c85)
-				rt.lineto(c92, c95)
-				rt.lineto(c97, c99)
-				rt.lineto(c103, c106)
+				rt.moveto(c97, c102)
+				rt.lineto(c109, c112)
+				rt.lineto(c114, c116)
+				rt.lineto(c120, c123)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c108, c111)
-				rt.lineto(c112, c113)
-				rt.lineto(c114, c115)
-				rt.lineto(c116, c117)
+				rt.moveto(c125, c128)
+				rt.lineto(c129, c130)
+				rt.lineto(c131, c132)
+				rt.lineto(c133, c134)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -66791,25 +67230,24 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.restore()
 			if (p[K[44]]) {
 				rt.save()
-				rt.moveto(c37, c58)
-				rt.lineto(c8 - 0.5 * adjust_41 * p[K[4]], c58)
+				rt.moveto(c37, c67)
+				rt.lineto(c135, c67)
 				rt.usePath("stroke")
 				rt.restore()
 			}
 		}
 	} else {
-		const adjust_41 = rt.transformAdjust()
 		if (p[K[38]]) {
 			rt.save()
-			let j_42 = 0
+			let j_40 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_42 = c2
+				j_40 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_42 = c3
+				j_40 = c3
 			}
-			rt.setLineWidth(p[K[39]] * j_42)
+			rt.setLineWidth(p[K[39]] * j_40)
 			if (c4 === 0) {
 				rt.setColor(p[K[5]])
 			}
@@ -66843,8 +67281,8 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
-				const cp_43 = rt.currentPoint()
-				rt.curveto(cp_43.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_43.y, cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_43.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
+				const cp_41 = rt.currentPoint()
+				rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_41.y, cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -66860,8 +67298,8 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), 0)
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x, cp_44.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_44.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
+				const cp_42 = rt.currentPoint()
+				rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -66877,8 +67315,8 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], -((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]))
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_45.y, cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_45.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_43.y, cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -66894,8 +67332,8 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_46 = rt.currentPoint()
-				rt.curveto(cp_46.x, cp_46.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_46.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_46.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]]), cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[40]])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -66920,13 +67358,13 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.usePath("fill,stroke")
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_41 * p[K[4]])
+		rt.moveto(0, c46)
 		rt.lineto(0, c38)
 		rt.lineto(c39, c38)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c39, c43)
-		rt.lineto(c39, c45)
+		rt.moveto(c39, c47)
+		rt.lineto(c39, c49)
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
 		} else {
@@ -66938,48 +67376,48 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 		rt.usePath("stroke")
 		rt.restore()
 		if (p[K[20]]) {
-			rt.moveto(c39, c46)
-			rt.lineto(c48, c46)
-			rt.moveto(c50, c46)
+			rt.moveto(c39, c50)
+			rt.lineto(c52, c50)
+			rt.moveto(c54, c50)
 		} else {
-			rt.moveto(c39, c46)
+			rt.moveto(c39, c50)
 		}
-		rt.lineto(0.5 * adjust_41 * p[K[4]], c46)
+		rt.lineto(c57, c50)
 		rt.usePath("stroke")
 		if (p[K[20]]) {
 			rt.save()
-			rt.moveto(c50, c52)
-			rt.lineto(c50, c54)
-			let j_48 = 0
+			rt.moveto(c54, c59)
+			rt.lineto(c54, c61)
+			let j_46 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_48 = c2
+				j_46 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_48 = c3
+				j_46 = c3
 			}
-			rt.setLineWidth(p[K[19]] * j_48)
+			rt.setLineWidth(p[K[19]] * j_46)
 			if (p[K[42]]) {
 				rt.setCap("round")
 			}
 			rt.usePath("stroke")
 			rt.restore()
 		}
-		rt.moveto(c39, c55)
-		rt.lineto(0, c55)
-		rt.lineto(0, c44 - 0.5 * adjust_41 * p[K[4]])
+		rt.moveto(c39, c62)
+		rt.lineto(0, c62)
+		rt.lineto(0, c63)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c37, c38 + 0.5 * adjust_41 * p[K[4]])
+		rt.moveto(c37, c64)
 		if (p[K[43]]) {
-			rt.lineto(c37, c57)
-			rt.moveto(c37, c59)
-			rt.lineto(c37, c55 - 0.5 * adjust_41 * p[K[4]])
-			rt.setLineWidth(c60)
+			rt.lineto(c37, c66)
+			rt.moveto(c37, c68)
+			rt.lineto(c37, c69)
+			rt.setLineWidth(c70)
 			if (c1 !== 0) {
-				rt.setLineWidth(c61)
+				rt.setLineWidth(c71)
 			} else {
-				rt.setLineWidth(c62)
+				rt.setLineWidth(c72)
 			}
 			if (p[K[42]]) {
 				rt.setCap("round")
@@ -66987,20 +67425,20 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c65 !== 0) {
+			if (c75 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c134, c142)
-				rt.lineto(c145, c148)
-				rt.lineto(c150, c152)
-				rt.lineto(c155, c158)
+				rt.moveto(c165, c171)
+				rt.lineto(c177, c180)
+				rt.lineto(c182, c184)
+				rt.lineto(c188, c191)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c161, c163)
-				rt.lineto(c166, c169)
-				rt.lineto(c171, c173)
-				rt.lineto(c176, c179)
+				rt.moveto(c201, c203)
+				rt.lineto(c209, c212)
+				rt.lineto(c217, c219)
+				rt.lineto(c223, c226)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -67009,20 +67447,20 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.restore()
 			if (p[K[44]]) {
 				rt.save()
-				rt.moveto(c37, c119)
-				rt.lineto(c8 - 0.5 * adjust_41 * p[K[4]], c119)
-				rt.moveto(c37, c59)
-				rt.lineto(c8 - 0.5 * adjust_41 * p[K[4]], c59)
+				rt.moveto(c37, c137)
+				rt.lineto(c135, c137)
+				rt.moveto(c37, c68)
+				rt.lineto(c135, c68)
 				rt.usePath("stroke")
 				rt.restore()
 			}
 		} else {
-			rt.lineto(c37, c55 - 0.5 * adjust_41 * p[K[4]])
-			rt.setLineWidth(c60)
+			rt.lineto(c37, c69)
+			rt.setLineWidth(c70)
 			if (c1 !== 0) {
-				rt.setLineWidth(c61)
+				rt.setLineWidth(c71)
 			} else {
-				rt.setLineWidth(c62)
+				rt.setLineWidth(c72)
 			}
 			if (p[K[42]]) {
 				rt.setCap("round")
@@ -67030,20 +67468,20 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.usePath("stroke")
 			rt.restore()
 			rt.save()
-			if (c65 !== 0) {
+			if (c75 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c134, c142)
-				rt.lineto(c145, c148)
-				rt.lineto(c150, c152)
-				rt.lineto(c155, c158)
+				rt.moveto(c165, c171)
+				rt.lineto(c177, c180)
+				rt.lineto(c182, c184)
+				rt.lineto(c188, c191)
 			} else {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c161, c163)
-				rt.lineto(c166, c169)
-				rt.lineto(c171, c173)
-				rt.lineto(c176, c179)
+				rt.moveto(c201, c203)
+				rt.lineto(c209, c212)
+				rt.lineto(c217, c219)
+				rt.lineto(c223, c226)
 			}
 			rt.closepath()
 			rt.setFillColor(".")
@@ -67052,8 +67490,8 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.restore()
 			if (p[K[44]]) {
 				rt.save()
-				rt.moveto(c37, c119)
-				rt.lineto(c8 - 0.5 * adjust_41 * p[K[4]], c119)
+				rt.moveto(c37, c137)
+				rt.lineto(c135, c137)
 				rt.usePath("stroke")
 				rt.restore()
 			}
@@ -67061,26 +67499,26 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 	}
 	if (p[K[45]]) {
 		rt.save()
-		let j_50 = 0
+		let j_48 = 0
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
-			j_50 = c2
+			j_48 = c2
 		} else {
 			rt.setLineWidth(c3)
-			j_50 = c3
+			j_48 = c3
 		}
-		rt.setLineWidth(p[K[46]] * j_50)
-		rt.setCornersArced(c184, c184)
-		rt.moveto(c188, c189 * c11)
-		rt.lineto(c188, c190 * c11)
-		rt.lineto(c191, c190 * c44)
-		rt.lineto(c191, c189 * c44)
+		rt.setLineWidth(p[K[46]] * j_48)
+		rt.setCornersArced(c231, c231)
+		rt.moveto(c235, c236 * c11)
+		rt.lineto(c235, c237 * c11)
+		rt.lineto(c238, c237 * c48)
+		rt.lineto(c238, c236 * c48)
 		rt.usePath("stroke")
 		rt.restore()
 	}
 	if (p[K[34]]) {
-		rt.setLineWidth(c192)
-		if (c193 === 0) {
+		rt.setLineWidth(c239)
+		if (c240 === 0) {
 			rt.setColor(p[K[24]])
 		}
 		if (!(p[K[47]] === "default")) {
@@ -67092,8 +67530,8 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 		}
 		rt.save()
 		if (p[K[48]]) {
-			if (c193 === 0) {
-				if (c194 === 0) {
+			if (c240 === 0) {
+				if (c241 === 0) {
 					rt.setColor(p[K[24]])
 				}
 			}
@@ -67102,16 +67540,16 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 			if (p[K[35]]) {
 				rt.setColor(p[K[36]])
 			}
-			if (c195 !== 0) {
-				rt.setLineWidth(c196)
+			if (c242 !== 0) {
+				rt.setLineWidth(c243)
 			} else {
-				rt.setLineWidth(c197)
+				rt.setLineWidth(c244)
 			}
 			rt.save()
-			rt.moveto(c199, c210)
-			rt.lineto(c215, c209)
-			rt.lineto(c218, c209)
-			rt.lineto(c199, c210)
+			rt.moveto(c246, c257)
+			rt.lineto(c262, c256)
+			rt.lineto(c265, c256)
+			rt.lineto(c246, c257)
 			rt.setFillColor(".")
 			rt.usePath("fill,stroke")
 		} else {
@@ -67120,15 +67558,15 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 			if (p[K[35]]) {
 				rt.setColor(p[K[36]])
 			}
-			if (c195 !== 0) {
-				rt.setLineWidth(c196)
+			if (c242 !== 0) {
+				rt.setLineWidth(c243)
 			} else {
-				rt.setLineWidth(c197)
+				rt.setLineWidth(c244)
 			}
 			rt.save()
-			rt.moveto(c199, c210)
-			rt.lineto(c215, c209)
-			rt.lineto(c218, c209)
+			rt.moveto(c246, c257)
+			rt.lineto(c262, c256)
+			rt.lineto(c265, c256)
 			rt.closepath()
 			if (p[K[49]] === "none") {
 				rt.usePath("stroke")
@@ -67137,44 +67575,44 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.usePath("fill,stroke")
 			}
 			rt.save()
-			rt.setLineWidth(c192)
+			rt.setLineWidth(c239)
 			if (p[K[50]]) {
-				rt.moveto(c199, c210)
-				rt.lineto(c199, c209)
+				rt.moveto(c246, c257)
+				rt.lineto(c246, c256)
 				rt.usePath("stroke")
 			}
 			rt.restore()
 		}
 		rt.restore()
-		rt.moveto(c218, c220)
-		rt.lineto(c215, c220)
+		rt.moveto(c265, c267)
+		rt.lineto(c262, c267)
 		rt.usePath("stroke")
-		rt.setLineWidth(c192)
+		rt.setLineWidth(c239)
 		rt.restore()
 		rt.restore()
 		if (p[K[51]]) {
-			rt.moveto(c199, c209)
-			rt.lineto(c199, c220)
+			rt.moveto(c246, c256)
+			rt.lineto(c246, c267)
 			rt.usePath("stroke")
 		}
 		rt.moveto(0, c12)
-		rt.lineto(c199, c12)
-		rt.lineto(c199, c220)
+		rt.lineto(c246, c12)
+		rt.lineto(c246, c267)
 		rt.usePath("stroke")
-		if (c221 !== 0) {
+		if (c268 !== 0) {
 			rt.save()
-			if (c193 === 0) {
-				if (c194 === 0) {
+			if (c240 === 0) {
+				if (c241 === 0) {
 					rt.setColor(p[K[24]])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c223, c12)
-			rt.curveto(c223, c226, c225, c227, 0, c227)
-			rt.curveto(c229, c227, c231, c226, c231, c12)
-			rt.curveto(c231, c232, c229, c233, 0, c233)
-			rt.curveto(c225, c233, c223, c232, c223, c12)
+			rt.moveto(c270, c12)
+			rt.curveto(c270, c273, c272, c274, 0, c274)
+			rt.curveto(c276, c274, c278, c273, c278, c12)
+			rt.curveto(c278, c279, c276, c280, 0, c280)
+			rt.curveto(c272, c280, c270, c279, c270, c12)
 			rt.closepath()
 			rt.moveto(0, c12)
 			if (p[K[35]]) {
@@ -67186,26 +67624,26 @@ function shared_nfetd_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.restore()
 			rt.restore()
 		}
-		rt.moveto(0, c234)
-		rt.lineto(c199, c234)
-		rt.lineto(c199, c209)
+		rt.moveto(0, c281)
+		rt.lineto(c246, c281)
+		rt.lineto(c246, c256)
 		rt.usePath("stroke")
-		if (c221 !== 0) {
+		if (c268 !== 0) {
 			rt.save()
-			if (c193 === 0) {
-				if (c194 === 0) {
+			if (c240 === 0) {
+				if (c241 === 0) {
 					rt.setColor(p[K[24]])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c223, c234)
-			rt.curveto(c223, c235, c225, c236, 0, c236)
-			rt.curveto(c229, c236, c231, c235, c231, c234)
-			rt.curveto(c231, c237, c229, c238, 0, c238)
-			rt.curveto(c225, c238, c223, c237, c223, c234)
+			rt.moveto(c270, c281)
+			rt.curveto(c270, c282, c272, c283, 0, c283)
+			rt.curveto(c276, c283, c278, c282, c278, c281)
+			rt.curveto(c278, c284, c276, c285, 0, c285)
+			rt.curveto(c272, c285, c270, c284, c270, c281)
 			rt.closepath()
-			rt.moveto(0, c234)
+			rt.moveto(0, c281)
 			if (p[K[35]]) {
 				rt.setColor(p[K[36]])
 			}
@@ -67266,154 +67704,180 @@ function shared_njfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 	const c33 = +(c32 === 0)
 	const c34 = +(c32 === 1)
 	const c35 = +(c32 === 2)
-	const c36 = p[K[13]] * c11
-	const c37 = p[K[14]] * c8
-	const c38 = (-0.5) * c10
-	const c39 = p[K[13]] * c38
-	const c40 = p[K[15]] * c11
-	const c41 = p[K[15]] * c38
-	const c42 = p[K[16]] * c8
-	const c43 = p[K[17]] * c38
-	const c44 = p[K[18]] * c38
-	const c45 = c44 - c43
-	const c46 = c37 - c42
-	const c47 = m.atan2(c45, c46)
-	const c48 = m.cos(c47)
-	const c49 = p[K[1]] / p[K[19]]
-	const c50 = (-0.7) * c49
-	const c51 = 0.5 * p[K[4]]
-	const c52 = c50 - c51
-	const c53 = c48 * c52
-	const c54 = 1.743 * p[K[4]]
-	const c55 = c49 + c54
-	const c56 = -c55
-	const c57 = c48 * c56
-	const c58 = c42 + c46
-	const c59 = c57 + c58
-	const c60 = m.sin(c47)
-	const c61 = c60 * c52
-	const c62 = c60 * c56
-	const c63 = c43 + c45
-	const c64 = c62 + c63
-	const c65 = -c60
-	const c66 = 0.8 * c49
-	const c67 = 0.7593 * p[K[4]]
-	const c68 = c66 + c67
-	const c69 = c65 * c68
-	const c70 = c53 + c69
-	const c71 = c48 * c68
-	const c72 = c61 + c71
-	const c73 = c48 * c55
-	const c74 = c60 * c55
-	const c75 = -c68
-	const c76 = c65 * c75
-	const c77 = c53 + c76
-	const c78 = c48 * c75
-	const c79 = c61 + c78
-	const c80 = 0.6 * c46
-	const c81 = c42 + c80
-	const c82 = 0.6 * c45
-	const c83 = c43 + c82
-	const c84 = p[K[18]] * c11
-	const c85 = p[K[17]] * c11
-	const c86 = c85 - c84
-	const c87 = c42 - c37
-	const c88 = m.atan2(c86, c87)
-	const c89 = m.cos(c88)
-	const c90 = c89 * c52
-	const c91 = (-0.5) * p[K[4]]
-	const c92 = c55 + c91
-	const c93 = -c92
-	const c94 = c89 * c93
-	const c95 = c37 + c87
-	const c96 = c94 + c95
-	const c97 = m.sin(c88)
-	const c98 = c97 * c52
-	const c99 = c97 * c93
-	const c100 = c84 + c86
-	const c101 = c99 + c100
-	const c102 = -c97
-	const c103 = c102 * c68
-	const c104 = c90 + c103
-	const c105 = c89 * c68
-	const c106 = c98 + c105
-	const c107 = c89 * c55
-	const c108 = c97 * c55
-	const c109 = c102 * c75
-	const c110 = c90 + c109
-	const c111 = c89 * c75
-	const c112 = c98 + c111
-	const c113 = 0.4 * c87
-	const c114 = c37 + c113
-	const c115 = 0.4 * c86
-	const c116 = c84 + c115
-	const c117 = p[K[20]] * p[K[4]]
-	const c118 = +(p[K[21]] === "default")
-	const c119 = +(p[K[21]] === "none")
-	const c120 = +(p[K[22]] === "none")
-	const c121 = p[K[23]] * c117
-	const c122 = p[K[22]] * c117
-	const c123 = p[K[24]] * c8
-	const c124 = -c123
-	const c125 = p[K[25]] * p[K[0]]
-	const c126 = c125 / p[K[26]]
-	const c127 = p[K[26]] * p[K[1]]
-	const c128 = p[K[27]] * c127
-	const c129 = 0.5 * c128
-	const c130 = (-0.5) * c128
-	const c131 = c129 - c130
-	const c132 = c126 * c131
-	const c133 = c126 * c130
-	const c134 = c11 + c38
-	const c135 = c133 + c134
-	const c136 = c132 + c135
-	const c137 = -c126
-	const c138 = p[K[28]] * c127
-	const c139 = 0.5 * c138
-	const c140 = c137 * c139
-	const c141 = c140 - c123
-	const c142 = (-0.5) * c138
-	const c143 = c137 * c142
-	const c144 = c143 - c123
-	const c145 = c126 * c129
-	const c146 = c145 + c134
-	const c147 = +(p[K[29]] > 0)
-	const c148 = p[K[30]] * p[K[1]]
-	const c149 = p[K[29]] * c148
-	const c150 = 0.55228475 * c148
-	const c151 = p[K[29]] * c150
-	const c152 = c151 + c12
-	const c153 = c149 + c12
-	const c154 = (-0.55228475) * c148
-	const c155 = p[K[29]] * c154
-	const c156 = -c148
-	const c157 = p[K[29]] * c156
-	const c158 = c155 + c12
-	const c159 = c157 + c12
-	const c160 = p[K[10]] * c38
-	const c161 = c151 + c160
-	const c162 = c149 + c160
-	const c163 = c155 + c160
-	const c164 = c157 + c160
+	const c36 = rt.transformAdjust(0, 1)
+	const c37 = 0.5 * c36
+	const c38 = c37 * p[K[4]]
+	const c39 = c11 + c38
+	const c40 = p[K[13]] * c11
+	const c41 = p[K[14]] * c8
+	const c42 = (-0.5) * c10
+	const c43 = p[K[13]] * c42
+	const c44 = c42 - c38
+	const c45 = p[K[15]] * c11
+	const c46 = p[K[15]] * c42
+	const c47 = p[K[16]] * c8
+	const c48 = p[K[17]] * c42
+	const c49 = p[K[18]] * c42
+	const c50 = c49 - c48
+	const c51 = c41 - c47
+	const c52 = m.atan2(c50, c51)
+	const c53 = m.cos(c52)
+	const c54 = p[K[1]] / p[K[19]]
+	const c55 = (-0.7) * c54
+	const c56 = c53 * c53
+	const c57 = m.sin(c52)
+	const c58 = -c57
+	const c59 = c57 * c58
+	const c60 = c56 - c59
+	const c61 = rt.lineScale(c60)
+	const c62 = 0.5 * c61
+	const c63 = c62 * p[K[4]]
+	const c64 = c55 - c63
+	const c65 = c53 * c64
+	const c66 = 1.743 * c61
+	const c67 = c66 * p[K[4]]
+	const c68 = c54 + c67
+	const c69 = -c68
+	const c70 = c53 * c69
+	const c71 = c47 + c51
+	const c72 = c70 + c71
+	const c73 = c57 * c64
+	const c74 = c57 * c69
+	const c75 = c48 + c50
+	const c76 = c74 + c75
+	const c77 = 0.8 * c54
+	const c78 = 0.7593 * c61
+	const c79 = c78 * p[K[4]]
+	const c80 = c77 + c79
+	const c81 = c58 * c80
+	const c82 = c65 + c81
+	const c83 = c53 * c80
+	const c84 = c73 + c83
+	const c85 = c53 * c68
+	const c86 = c57 * c68
+	const c87 = -c80
+	const c88 = c58 * c87
+	const c89 = c65 + c88
+	const c90 = c53 * c87
+	const c91 = c73 + c90
+	const c92 = 0.6 * c51
+	const c93 = c47 + c92
+	const c94 = 0.6 * c50
+	const c95 = c48 + c94
+	const c96 = p[K[18]] * c11
+	const c97 = p[K[17]] * c11
+	const c98 = c97 - c96
+	const c99 = c47 - c41
+	const c100 = m.atan2(c98, c99)
+	const c101 = m.cos(c100)
+	const c102 = c101 * c101
+	const c103 = m.sin(c100)
+	const c104 = -c103
+	const c105 = c103 * c104
+	const c106 = c102 - c105
+	const c107 = rt.lineScale(c106)
+	const c108 = 0.5 * c107
+	const c109 = c108 * p[K[4]]
+	const c110 = c55 - c109
+	const c111 = c101 * c110
+	const c112 = 1.743 * c107
+	const c113 = c112 * p[K[4]]
+	const c114 = c54 + c113
+	const c115 = c107 * p[K[4]]
+	const c116 = (-0.5) * c115
+	const c117 = c114 + c116
+	const c118 = -c117
+	const c119 = c101 * c118
+	const c120 = c41 + c99
+	const c121 = c119 + c120
+	const c122 = c103 * c110
+	const c123 = c103 * c118
+	const c124 = c96 + c98
+	const c125 = c123 + c124
+	const c126 = 0.7593 * c107
+	const c127 = c126 * p[K[4]]
+	const c128 = c77 + c127
+	const c129 = c104 * c128
+	const c130 = c111 + c129
+	const c131 = c101 * c128
+	const c132 = c122 + c131
+	const c133 = c101 * c114
+	const c134 = c103 * c114
+	const c135 = -c128
+	const c136 = c104 * c135
+	const c137 = c111 + c136
+	const c138 = c101 * c135
+	const c139 = c122 + c138
+	const c140 = 0.4 * c99
+	const c141 = c41 + c140
+	const c142 = 0.4 * c98
+	const c143 = c96 + c142
+	const c144 = p[K[20]] * p[K[4]]
+	const c145 = +(p[K[21]] === "default")
+	const c146 = +(p[K[21]] === "none")
+	const c147 = +(p[K[22]] === "none")
+	const c148 = p[K[23]] * c144
+	const c149 = p[K[22]] * c144
+	const c150 = p[K[24]] * c8
+	const c151 = -c150
+	const c152 = p[K[25]] * p[K[0]]
+	const c153 = c152 / p[K[26]]
+	const c154 = p[K[26]] * p[K[1]]
+	const c155 = p[K[27]] * c154
+	const c156 = 0.5 * c155
+	const c157 = (-0.5) * c155
+	const c158 = c156 - c157
+	const c159 = c153 * c158
+	const c160 = c153 * c157
+	const c161 = c11 + c42
+	const c162 = c160 + c161
+	const c163 = c159 + c162
+	const c164 = -c153
+	const c165 = p[K[28]] * c154
+	const c166 = 0.5 * c165
+	const c167 = c164 * c166
+	const c168 = c167 - c150
+	const c169 = (-0.5) * c165
+	const c170 = c164 * c169
+	const c171 = c170 - c150
+	const c172 = c153 * c156
+	const c173 = c172 + c161
+	const c174 = +(p[K[29]] > 0)
+	const c175 = p[K[30]] * p[K[1]]
+	const c176 = p[K[29]] * c175
+	const c177 = 0.55228475 * c175
+	const c178 = p[K[29]] * c177
+	const c179 = c178 + c12
+	const c180 = c176 + c12
+	const c181 = (-0.55228475) * c175
+	const c182 = p[K[29]] * c181
+	const c183 = -c175
+	const c184 = p[K[29]] * c183
+	const c185 = c182 + c12
+	const c186 = c184 + c12
+	const c187 = p[K[10]] * c42
+	const c188 = c178 + c187
+	const c189 = c176 + c187
+	const c190 = c182 + c187
+	const c191 = c184 + c187
 	const j_20 = p[K[31]] ? (p[K[24]] * p[K[7]] + p[K[25]] * p[K[28]] / 2) * c0 : 0
 	rt.save()
 	rt.setCornersArced(0, 0)
-	const adjust_40 = rt.transformAdjust()
 	if (p[K[32]]) {
 		rt.setColor(p[K[33]])
 	}
 	if (p[K[34]] > 0) {
 		if (p[K[35]]) {
 			rt.save()
-			let j_41 = 0
+			let j_40 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_41 = c2
+				j_40 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_41 = c3
+				j_40 = c3
 			}
-			rt.setLineWidth(p[K[36]] * j_41)
+			rt.setLineWidth(p[K[36]] * j_40)
 			if (c4 === 0) {
 				rt.setColor(p[K[5]])
 			}
@@ -67447,8 +67911,8 @@ function shared_njfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
-				const cp_42 = rt.currentPoint()
-				rt.curveto(cp_42.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_42.y, cp_42.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_42.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
+				const cp_41 = rt.currentPoint()
+				rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_41.y, cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -67464,8 +67928,8 @@ function shared_njfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), 0)
-				const cp_43 = rt.currentPoint()
-				rt.curveto(cp_43.x, cp_43.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
+				const cp_42 = rt.currentPoint()
+				rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -67481,8 +67945,8 @@ function shared_njfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], -((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]))
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_44.y, cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_43.y, cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -67498,8 +67962,8 @@ function shared_njfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x, cp_45.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_45.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_45.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -67516,16 +67980,16 @@ function shared_njfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 			}
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_40 * p[K[4]])
-		rt.lineto(0, c36)
-		rt.lineto(c37, c36)
-		rt.moveto(c37, c39)
-		rt.lineto(0, c39)
-		rt.lineto(0, c38 - 0.5 * adjust_40 * p[K[4]])
+		rt.moveto(0, c39)
+		rt.lineto(0, c40)
+		rt.lineto(c41, c40)
+		rt.moveto(c41, c43)
+		rt.lineto(0, c43)
+		rt.lineto(0, c44)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c37, c40)
-		rt.lineto(c37, c41)
+		rt.moveto(c41, c45)
+		rt.lineto(c41, c46)
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
 		} else {
@@ -67538,46 +68002,46 @@ function shared_njfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 		rt.restore()
 		rt.save()
 		if (p[K[40]]) {
-			rt.moveto(c42, c43)
-			rt.lineto(c37, c44)
+			rt.moveto(c47, c48)
+			rt.lineto(c41, c49)
 			if (p[K[41]]) {
-				rt.moveto(c42, c43)
-				rt.lineto(c8, c43)
+				rt.moveto(c47, c48)
+				rt.lineto(c8, c48)
 			}
 			rt.usePath("stroke")
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c53 + c59, c61 + c64)
-			rt.lineto(c70 + c59, c72 + c64)
-			rt.lineto(c73 + c59, c74 + c64)
-			rt.lineto(c77 + c59, c79 + c64)
+			rt.moveto(c65 + c72, c73 + c76)
+			rt.lineto(c82 + c72, c84 + c76)
+			rt.lineto(c85 + c72, c86 + c76)
+			rt.lineto(c89 + c72, c91 + c76)
 		} else {
-			rt.moveto(c42, c43)
-			rt.lineto(c37, c44)
+			rt.moveto(c47, c48)
+			rt.lineto(c41, c49)
 			if (p[K[41]]) {
-				rt.moveto(c42, c43)
-				rt.lineto(c8, c43)
+				rt.moveto(c47, c48)
+				rt.lineto(c8, c48)
 			}
 			rt.usePath("stroke")
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c53 + c81, c61 + c83)
-			rt.lineto(c70 + c81, c72 + c83)
-			rt.lineto(c73 + c81, c74 + c83)
-			rt.lineto(c77 + c81, c79 + c83)
+			rt.moveto(c65 + c93, c73 + c95)
+			rt.lineto(c82 + c93, c84 + c95)
+			rt.lineto(c85 + c93, c86 + c95)
+			rt.lineto(c89 + c93, c91 + c95)
 		}
 	} else {
 		if (p[K[35]]) {
 			rt.save()
-			let j_41 = 0
+			let j_40 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_41 = c2
+				j_40 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_41 = c3
+				j_40 = c3
 			}
-			rt.setLineWidth(p[K[36]] * j_41)
+			rt.setLineWidth(p[K[36]] * j_40)
 			if (c4 === 0) {
 				rt.setColor(p[K[5]])
 			}
@@ -67611,8 +68075,8 @@ function shared_njfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
-				const cp_42 = rt.currentPoint()
-				rt.curveto(cp_42.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_42.y, cp_42.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_42.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
+				const cp_41 = rt.currentPoint()
+				rt.curveto(cp_41.x + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_41.y, cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_41.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_41.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -67628,8 +68092,8 @@ function shared_njfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), 0)
-				const cp_43 = rt.currentPoint()
-				rt.curveto(cp_43.x, cp_43.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_43.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
+				const cp_42 = rt.currentPoint()
+				rt.curveto(cp_42.x, cp_42.y + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_42.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_42.y - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -67645,8 +68109,8 @@ function shared_njfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], -((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]))
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_44.y, cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_44.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_43.y, cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_43.x - (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_43.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -67662,8 +68126,8 @@ function shared_njfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x, cp_45.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_45.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_45.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_45.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + 0.55228475 * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]]), cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_44.x + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]], cp_44.y + (j_20 - c9 + c13 / (j_20 - c9)) / 2 * p[K[37]])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -67680,16 +68144,16 @@ function shared_njfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 			}
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_40 * p[K[4]])
-		rt.lineto(0, c36)
-		rt.lineto(c37, c36)
-		rt.moveto(c37, c39)
-		rt.lineto(0, c39)
-		rt.lineto(0, c38 - 0.5 * adjust_40 * p[K[4]])
+		rt.moveto(0, c39)
+		rt.lineto(0, c40)
+		rt.lineto(c41, c40)
+		rt.moveto(c41, c43)
+		rt.lineto(0, c43)
+		rt.lineto(0, c44)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c37, c40)
-		rt.lineto(c37, c41)
+		rt.moveto(c41, c45)
+		rt.lineto(c41, c46)
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
 		} else {
@@ -67702,33 +68166,33 @@ function shared_njfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 		rt.restore()
 		rt.save()
 		if (p[K[40]]) {
-			rt.moveto(c37, c84)
-			rt.lineto(c42, c85)
+			rt.moveto(c41, c96)
+			rt.lineto(c47, c97)
 			if (p[K[41]]) {
-				rt.moveto(c42, c85)
-				rt.lineto(c8, c85)
+				rt.moveto(c47, c97)
+				rt.lineto(c8, c97)
 			}
 			rt.usePath("stroke")
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c90 + c96, c98 + c101)
-			rt.lineto(c104 + c96, c106 + c101)
-			rt.lineto(c107 + c96, c108 + c101)
-			rt.lineto(c110 + c96, c112 + c101)
+			rt.moveto(c111 + c121, c122 + c125)
+			rt.lineto(c130 + c121, c132 + c125)
+			rt.lineto(c133 + c121, c134 + c125)
+			rt.lineto(c137 + c121, c139 + c125)
 		} else {
-			rt.moveto(c37, c84)
-			rt.lineto(c42, c85)
+			rt.moveto(c41, c96)
+			rt.lineto(c47, c97)
 			if (p[K[41]]) {
-				rt.moveto(c42, c85)
-				rt.lineto(c8, c85)
+				rt.moveto(c47, c97)
+				rt.lineto(c8, c97)
 			}
 			rt.usePath("stroke")
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c90 + c114, c98 + c116)
-			rt.lineto(c104 + c114, c106 + c116)
-			rt.lineto(c107 + c114, c108 + c116)
-			rt.lineto(c110 + c114, c112 + c116)
+			rt.moveto(c111 + c141, c122 + c143)
+			rt.lineto(c130 + c141, c132 + c143)
+			rt.lineto(c133 + c141, c134 + c143)
+			rt.lineto(c137 + c141, c139 + c143)
 		}
 	}
 	rt.closepath()
@@ -67737,8 +68201,8 @@ function shared_njfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 	rt.restore()
 	rt.restore()
 	if (p[K[31]]) {
-		rt.setLineWidth(c117)
-		if (c118 === 0) {
+		rt.setLineWidth(c144)
+		if (c145 === 0) {
 			rt.setColor(p[K[21]])
 		}
 		if (!(p[K[42]] === "default")) {
@@ -67750,8 +68214,8 @@ function shared_njfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 		}
 		rt.save()
 		if (p[K[43]]) {
-			if (c118 === 0) {
-				if (c119 === 0) {
+			if (c145 === 0) {
+				if (c146 === 0) {
 					rt.setColor(p[K[21]])
 				}
 			}
@@ -67760,16 +68224,16 @@ function shared_njfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 			if (p[K[32]]) {
 				rt.setColor(p[K[33]])
 			}
-			if (c120 !== 0) {
-				rt.setLineWidth(c121)
+			if (c147 !== 0) {
+				rt.setLineWidth(c148)
 			} else {
-				rt.setLineWidth(c122)
+				rt.setLineWidth(c149)
 			}
 			rt.save()
-			rt.moveto(c124, c136)
-			rt.lineto(c141, c135)
-			rt.lineto(c144, c135)
-			rt.lineto(c124, c136)
+			rt.moveto(c151, c163)
+			rt.lineto(c168, c162)
+			rt.lineto(c171, c162)
+			rt.lineto(c151, c163)
 			rt.setFillColor(".")
 			rt.usePath("fill,stroke")
 		} else {
@@ -67778,15 +68242,15 @@ function shared_njfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 			if (p[K[32]]) {
 				rt.setColor(p[K[33]])
 			}
-			if (c120 !== 0) {
-				rt.setLineWidth(c121)
+			if (c147 !== 0) {
+				rt.setLineWidth(c148)
 			} else {
-				rt.setLineWidth(c122)
+				rt.setLineWidth(c149)
 			}
 			rt.save()
-			rt.moveto(c124, c136)
-			rt.lineto(c141, c135)
-			rt.lineto(c144, c135)
+			rt.moveto(c151, c163)
+			rt.lineto(c168, c162)
+			rt.lineto(c171, c162)
 			rt.closepath()
 			if (p[K[44]] === "none") {
 				rt.usePath("stroke")
@@ -67795,44 +68259,44 @@ function shared_njfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.usePath("fill,stroke")
 			}
 			rt.save()
-			rt.setLineWidth(c117)
+			rt.setLineWidth(c144)
 			if (p[K[45]]) {
-				rt.moveto(c124, c136)
-				rt.lineto(c124, c135)
+				rt.moveto(c151, c163)
+				rt.lineto(c151, c162)
 				rt.usePath("stroke")
 			}
 			rt.restore()
 		}
 		rt.restore()
-		rt.moveto(c144, c146)
-		rt.lineto(c141, c146)
+		rt.moveto(c171, c173)
+		rt.lineto(c168, c173)
 		rt.usePath("stroke")
-		rt.setLineWidth(c117)
+		rt.setLineWidth(c144)
 		rt.restore()
 		rt.restore()
 		if (p[K[46]]) {
-			rt.moveto(c124, c135)
-			rt.lineto(c124, c146)
+			rt.moveto(c151, c162)
+			rt.lineto(c151, c173)
 			rt.usePath("stroke")
 		}
 		rt.moveto(0, c12)
-		rt.lineto(c124, c12)
-		rt.lineto(c124, c146)
+		rt.lineto(c151, c12)
+		rt.lineto(c151, c173)
 		rt.usePath("stroke")
-		if (c147 !== 0) {
+		if (c174 !== 0) {
 			rt.save()
-			if (c118 === 0) {
-				if (c119 === 0) {
+			if (c145 === 0) {
+				if (c146 === 0) {
 					rt.setColor(p[K[21]])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c149, c12)
-			rt.curveto(c149, c152, c151, c153, 0, c153)
-			rt.curveto(c155, c153, c157, c152, c157, c12)
-			rt.curveto(c157, c158, c155, c159, 0, c159)
-			rt.curveto(c151, c159, c149, c158, c149, c12)
+			rt.moveto(c176, c12)
+			rt.curveto(c176, c179, c178, c180, 0, c180)
+			rt.curveto(c182, c180, c184, c179, c184, c12)
+			rt.curveto(c184, c185, c182, c186, 0, c186)
+			rt.curveto(c178, c186, c176, c185, c176, c12)
 			rt.closepath()
 			rt.moveto(0, c12)
 			if (p[K[32]]) {
@@ -67844,26 +68308,26 @@ function shared_njfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.restore()
 			rt.restore()
 		}
-		rt.moveto(0, c160)
-		rt.lineto(c124, c160)
-		rt.lineto(c124, c135)
+		rt.moveto(0, c187)
+		rt.lineto(c151, c187)
+		rt.lineto(c151, c162)
 		rt.usePath("stroke")
-		if (c147 !== 0) {
+		if (c174 !== 0) {
 			rt.save()
-			if (c118 === 0) {
-				if (c119 === 0) {
+			if (c145 === 0) {
+				if (c146 === 0) {
 					rt.setColor(p[K[21]])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c149, c160)
-			rt.curveto(c149, c161, c151, c162, 0, c162)
-			rt.curveto(c155, c162, c157, c161, c157, c160)
-			rt.curveto(c157, c163, c155, c164, 0, c164)
-			rt.curveto(c151, c164, c149, c163, c149, c160)
+			rt.moveto(c176, c187)
+			rt.curveto(c176, c188, c178, c189, 0, c189)
+			rt.curveto(c182, c189, c184, c188, c184, c187)
+			rt.curveto(c184, c190, c182, c191, 0, c191)
+			rt.curveto(c178, c191, c176, c190, c176, c187)
 			rt.closepath()
-			rt.moveto(0, c160)
+			rt.moveto(0, c187)
 			if (p[K[32]]) {
 				rt.setColor(p[K[33]])
 			}
@@ -68092,154 +68556,180 @@ function shared_nujt_draw(K: readonly string[], rt: Runtime, p: P): void {
 	const c33 = +(c32 === 0)
 	const c34 = +(c32 === 1)
 	const c35 = +(c32 === 2)
-	const c36 = p[K[13]] * c11
-	const c37 = p[K[14]] * c8
-	const c38 = (-0.5) * c10
-	const c39 = p[K[13]] * c38
-	const c40 = p[K[15]] * c11
-	const c41 = p[K[15]] * c38
-	const c42 = p[K[16]] * c8
-	const c43 = p[K[17]] * c38
-	const c44 = p[K[18]] * c38
-	const c45 = c44 - c43
-	const c46 = c37 - c42
-	const c47 = m.atan2(c45, c46)
-	const c48 = m.cos(c47)
-	const c49 = p[K[1]] / p[K[19]]
-	const c50 = (-0.7) * c49
-	const c51 = 0.5 * p[K[4]]
-	const c52 = c50 - c51
-	const c53 = c48 * c52
-	const c54 = 1.743 * p[K[4]]
-	const c55 = c49 + c54
-	const c56 = -c55
-	const c57 = c48 * c56
-	const c58 = c42 + c46
-	const c59 = c57 + c58
-	const c60 = m.sin(c47)
-	const c61 = c60 * c52
-	const c62 = c60 * c56
-	const c63 = c43 + c45
-	const c64 = c62 + c63
-	const c65 = -c60
-	const c66 = 0.8 * c49
-	const c67 = 0.7593 * p[K[4]]
-	const c68 = c66 + c67
-	const c69 = c65 * c68
-	const c70 = c53 + c69
-	const c71 = c48 * c68
-	const c72 = c61 + c71
-	const c73 = c48 * c55
-	const c74 = c60 * c55
-	const c75 = -c68
-	const c76 = c65 * c75
-	const c77 = c53 + c76
-	const c78 = c48 * c75
-	const c79 = c61 + c78
-	const c80 = 0.6 * c46
-	const c81 = c42 + c80
-	const c82 = 0.6 * c45
-	const c83 = c43 + c82
-	const c84 = p[K[18]] * c11
-	const c85 = p[K[17]] * c11
-	const c86 = c85 - c84
-	const c87 = c42 - c37
-	const c88 = m.atan2(c86, c87)
-	const c89 = m.cos(c88)
-	const c90 = c89 * c52
-	const c91 = (-0.5) * p[K[4]]
-	const c92 = c55 + c91
-	const c93 = -c92
-	const c94 = c89 * c93
-	const c95 = c37 + c87
-	const c96 = c94 + c95
-	const c97 = m.sin(c88)
-	const c98 = c97 * c52
-	const c99 = c97 * c93
-	const c100 = c84 + c86
-	const c101 = c99 + c100
-	const c102 = -c97
-	const c103 = c102 * c68
-	const c104 = c90 + c103
-	const c105 = c89 * c68
-	const c106 = c98 + c105
-	const c107 = c89 * c55
-	const c108 = c97 * c55
-	const c109 = c102 * c75
-	const c110 = c90 + c109
-	const c111 = c89 * c75
-	const c112 = c98 + c111
-	const c113 = 0.4 * c87
-	const c114 = c37 + c113
-	const c115 = 0.4 * c86
-	const c116 = c84 + c115
-	const c117 = p[K[20]] * p[K[4]]
-	const c118 = +(p[K[21]] === "default")
-	const c119 = +(p[K[21]] === "none")
-	const c120 = +(p[K[22]] === "none")
-	const c121 = p[K[23]] * c117
-	const c122 = p[K[22]] * c117
-	const c123 = p[K[24]] * c8
-	const c124 = -c123
-	const c125 = p[K[25]] * p[K[0]]
-	const c126 = c125 / p[K[26]]
-	const c127 = p[K[26]] * p[K[1]]
-	const c128 = p[K[27]] * c127
-	const c129 = 0.5 * c128
-	const c130 = (-0.5) * c128
-	const c131 = c129 - c130
-	const c132 = c126 * c131
-	const c133 = c126 * c130
-	const c134 = c11 + c38
-	const c135 = c133 + c134
-	const c136 = c132 + c135
-	const c137 = -c126
-	const c138 = p[K[28]] * c127
-	const c139 = 0.5 * c138
-	const c140 = c137 * c139
-	const c141 = c140 - c123
-	const c142 = (-0.5) * c138
-	const c143 = c137 * c142
-	const c144 = c143 - c123
-	const c145 = c126 * c129
-	const c146 = c145 + c134
-	const c147 = +(p[K[29]] > 0)
-	const c148 = p[K[30]] * p[K[1]]
-	const c149 = p[K[29]] * c148
-	const c150 = 0.55228475 * c148
-	const c151 = p[K[29]] * c150
-	const c152 = c151 + c12
-	const c153 = c149 + c12
-	const c154 = (-0.55228475) * c148
-	const c155 = p[K[29]] * c154
-	const c156 = -c148
-	const c157 = p[K[29]] * c156
-	const c158 = c155 + c12
-	const c159 = c157 + c12
-	const c160 = p[K[10]] * c38
-	const c161 = c151 + c160
-	const c162 = c149 + c160
-	const c163 = c155 + c160
-	const c164 = c157 + c160
+	const c36 = rt.transformAdjust(0, 1)
+	const c37 = 0.5 * c36
+	const c38 = c37 * p[K[4]]
+	const c39 = c11 + c38
+	const c40 = p[K[13]] * c11
+	const c41 = p[K[14]] * c8
+	const c42 = (-0.5) * c10
+	const c43 = p[K[13]] * c42
+	const c44 = c42 - c38
+	const c45 = p[K[15]] * c11
+	const c46 = p[K[15]] * c42
+	const c47 = p[K[16]] * c8
+	const c48 = p[K[17]] * c42
+	const c49 = p[K[18]] * c42
+	const c50 = c49 - c48
+	const c51 = c41 - c47
+	const c52 = m.atan2(c50, c51)
+	const c53 = m.cos(c52)
+	const c54 = p[K[1]] / p[K[19]]
+	const c55 = (-0.7) * c54
+	const c56 = c53 * c53
+	const c57 = m.sin(c52)
+	const c58 = -c57
+	const c59 = c57 * c58
+	const c60 = c56 - c59
+	const c61 = rt.lineScale(c60)
+	const c62 = 0.5 * c61
+	const c63 = c62 * p[K[4]]
+	const c64 = c55 - c63
+	const c65 = c53 * c64
+	const c66 = 1.743 * c61
+	const c67 = c66 * p[K[4]]
+	const c68 = c54 + c67
+	const c69 = -c68
+	const c70 = c53 * c69
+	const c71 = c47 + c51
+	const c72 = c70 + c71
+	const c73 = c57 * c64
+	const c74 = c57 * c69
+	const c75 = c48 + c50
+	const c76 = c74 + c75
+	const c77 = 0.8 * c54
+	const c78 = 0.7593 * c61
+	const c79 = c78 * p[K[4]]
+	const c80 = c77 + c79
+	const c81 = c58 * c80
+	const c82 = c65 + c81
+	const c83 = c53 * c80
+	const c84 = c73 + c83
+	const c85 = c53 * c68
+	const c86 = c57 * c68
+	const c87 = -c80
+	const c88 = c58 * c87
+	const c89 = c65 + c88
+	const c90 = c53 * c87
+	const c91 = c73 + c90
+	const c92 = 0.6 * c51
+	const c93 = c47 + c92
+	const c94 = 0.6 * c50
+	const c95 = c48 + c94
+	const c96 = p[K[18]] * c11
+	const c97 = p[K[17]] * c11
+	const c98 = c97 - c96
+	const c99 = c47 - c41
+	const c100 = m.atan2(c98, c99)
+	const c101 = m.cos(c100)
+	const c102 = c101 * c101
+	const c103 = m.sin(c100)
+	const c104 = -c103
+	const c105 = c103 * c104
+	const c106 = c102 - c105
+	const c107 = rt.lineScale(c106)
+	const c108 = 0.5 * c107
+	const c109 = c108 * p[K[4]]
+	const c110 = c55 - c109
+	const c111 = c101 * c110
+	const c112 = 1.743 * c107
+	const c113 = c112 * p[K[4]]
+	const c114 = c54 + c113
+	const c115 = c107 * p[K[4]]
+	const c116 = (-0.5) * c115
+	const c117 = c114 + c116
+	const c118 = -c117
+	const c119 = c101 * c118
+	const c120 = c41 + c99
+	const c121 = c119 + c120
+	const c122 = c103 * c110
+	const c123 = c103 * c118
+	const c124 = c96 + c98
+	const c125 = c123 + c124
+	const c126 = 0.7593 * c107
+	const c127 = c126 * p[K[4]]
+	const c128 = c77 + c127
+	const c129 = c104 * c128
+	const c130 = c111 + c129
+	const c131 = c101 * c128
+	const c132 = c122 + c131
+	const c133 = c101 * c114
+	const c134 = c103 * c114
+	const c135 = -c128
+	const c136 = c104 * c135
+	const c137 = c111 + c136
+	const c138 = c101 * c135
+	const c139 = c122 + c138
+	const c140 = 0.4 * c99
+	const c141 = c41 + c140
+	const c142 = 0.4 * c98
+	const c143 = c96 + c142
+	const c144 = p[K[20]] * p[K[4]]
+	const c145 = +(p[K[21]] === "default")
+	const c146 = +(p[K[21]] === "none")
+	const c147 = +(p[K[22]] === "none")
+	const c148 = p[K[23]] * c144
+	const c149 = p[K[22]] * c144
+	const c150 = p[K[24]] * c8
+	const c151 = -c150
+	const c152 = p[K[25]] * p[K[0]]
+	const c153 = c152 / p[K[26]]
+	const c154 = p[K[26]] * p[K[1]]
+	const c155 = p[K[27]] * c154
+	const c156 = 0.5 * c155
+	const c157 = (-0.5) * c155
+	const c158 = c156 - c157
+	const c159 = c153 * c158
+	const c160 = c153 * c157
+	const c161 = c11 + c42
+	const c162 = c160 + c161
+	const c163 = c159 + c162
+	const c164 = -c153
+	const c165 = p[K[28]] * c154
+	const c166 = 0.5 * c165
+	const c167 = c164 * c166
+	const c168 = c167 - c150
+	const c169 = (-0.5) * c165
+	const c170 = c164 * c169
+	const c171 = c170 - c150
+	const c172 = c153 * c156
+	const c173 = c172 + c161
+	const c174 = +(p[K[29]] > 0)
+	const c175 = p[K[30]] * p[K[1]]
+	const c176 = p[K[29]] * c175
+	const c177 = 0.55228475 * c175
+	const c178 = p[K[29]] * c177
+	const c179 = c178 + c12
+	const c180 = c176 + c12
+	const c181 = (-0.55228475) * c175
+	const c182 = p[K[29]] * c181
+	const c183 = -c175
+	const c184 = p[K[29]] * c183
+	const c185 = c182 + c12
+	const c186 = c184 + c12
+	const c187 = p[K[10]] * c42
+	const c188 = c178 + c187
+	const c189 = c176 + c187
+	const c190 = c182 + c187
+	const c191 = c184 + c187
 	const j_21 = p[K[31]] ? (p[K[24]] * p[K[7]] + p[K[25]] * p[K[28]] / 2) * c0 : 0
 	rt.save()
 	rt.setCornersArced(0, 0)
-	const adjust_42 = rt.transformAdjust()
 	if (p[K[32]]) {
 		rt.setColor(p[K[33]])
 	}
 	if (p[K[34]] > 0) {
 		if (p[K[35]]) {
 			rt.save()
-			let j_43 = 0
+			let j_42 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_43 = c2
+				j_42 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_43 = c3
+				j_42 = c3
 			}
-			rt.setLineWidth(p[K[36]] * j_43)
+			rt.setLineWidth(p[K[36]] * j_42)
 			if (c4 === 0) {
 				rt.setColor(p[K[5]])
 			}
@@ -68273,8 +68763,8 @@ function shared_nujt_draw(K: readonly string[], rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]])
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x + 0.55228475 * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_44.y, cp_44.x + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_44.y - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_44.x + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_44.y - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + 0.55228475 * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_43.y, cp_43.x + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_43.y - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_43.x + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_43.y - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -68290,8 +68780,8 @@ function shared_nujt_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), 0)
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x, cp_45.y + (-0.55228475) * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_45.x - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_45.y - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_45.x - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_45.y - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + (-0.55228475) * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_44.x - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_44.y - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_44.x - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_44.y - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -68307,8 +68797,8 @@ function shared_nujt_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], -((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]))
-				const cp_46 = rt.currentPoint()
-				rt.curveto(cp_46.x + (-0.55228475) * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_46.y, cp_46.x - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_46.y + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_46.x - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_46.y + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]])
+				const cp_45 = rt.currentPoint()
+				rt.curveto(cp_45.x + (-0.55228475) * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_45.y, cp_45.x - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_45.y + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_45.x - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_45.y + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -68324,8 +68814,8 @@ function shared_nujt_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_47 = rt.currentPoint()
-				rt.curveto(cp_47.x, cp_47.y + 0.55228475 * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_47.x + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_47.y + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_47.x + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_47.y + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]])
+				const cp_46 = rt.currentPoint()
+				rt.curveto(cp_46.x, cp_46.y + 0.55228475 * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_46.x + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_46.y + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_46.x + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_46.y + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -68342,16 +68832,16 @@ function shared_nujt_draw(K: readonly string[], rt: Runtime, p: P): void {
 			}
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_42 * p[K[4]])
-		rt.lineto(0, c36)
-		rt.lineto(c37, c36)
-		rt.moveto(c37, c39)
-		rt.lineto(0, c39)
-		rt.lineto(0, c38 - 0.5 * adjust_42 * p[K[4]])
+		rt.moveto(0, c39)
+		rt.lineto(0, c40)
+		rt.lineto(c41, c40)
+		rt.moveto(c41, c43)
+		rt.lineto(0, c43)
+		rt.lineto(0, c44)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c37, c40)
-		rt.lineto(c37, c41)
+		rt.moveto(c41, c45)
+		rt.lineto(c41, c46)
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
 		} else {
@@ -68364,46 +68854,46 @@ function shared_nujt_draw(K: readonly string[], rt: Runtime, p: P): void {
 		rt.restore()
 		rt.save()
 		if (p[K[40]]) {
-			rt.moveto(c42, c43)
-			rt.lineto(c37, c44)
+			rt.moveto(c47, c48)
+			rt.lineto(c41, c49)
 			if (p[K[41]]) {
-				rt.moveto(c42, c43)
-				rt.lineto(c8, c43)
+				rt.moveto(c47, c48)
+				rt.lineto(c8, c48)
 			}
 			rt.usePath("stroke")
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c53 + c59, c61 + c64)
-			rt.lineto(c70 + c59, c72 + c64)
-			rt.lineto(c73 + c59, c74 + c64)
-			rt.lineto(c77 + c59, c79 + c64)
+			rt.moveto(c65 + c72, c73 + c76)
+			rt.lineto(c82 + c72, c84 + c76)
+			rt.lineto(c85 + c72, c86 + c76)
+			rt.lineto(c89 + c72, c91 + c76)
 		} else {
-			rt.moveto(c42, c43)
-			rt.lineto(c37, c44)
+			rt.moveto(c47, c48)
+			rt.lineto(c41, c49)
 			if (p[K[41]]) {
-				rt.moveto(c42, c43)
-				rt.lineto(c8, c43)
+				rt.moveto(c47, c48)
+				rt.lineto(c8, c48)
 			}
 			rt.usePath("stroke")
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c53 + c81, c61 + c83)
-			rt.lineto(c70 + c81, c72 + c83)
-			rt.lineto(c73 + c81, c74 + c83)
-			rt.lineto(c77 + c81, c79 + c83)
+			rt.moveto(c65 + c93, c73 + c95)
+			rt.lineto(c82 + c93, c84 + c95)
+			rt.lineto(c85 + c93, c86 + c95)
+			rt.lineto(c89 + c93, c91 + c95)
 		}
 	} else {
 		if (p[K[35]]) {
 			rt.save()
-			let j_43 = 0
+			let j_42 = 0
 			if (c1 !== 0) {
 				rt.setLineWidth(c2)
-				j_43 = c2
+				j_42 = c2
 			} else {
 				rt.setLineWidth(c3)
-				j_43 = c3
+				j_42 = c3
 			}
-			rt.setLineWidth(p[K[36]] * j_43)
+			rt.setLineWidth(p[K[36]] * j_42)
 			if (c4 === 0) {
 				rt.setColor(p[K[5]])
 			}
@@ -68437,8 +68927,8 @@ function shared_nujt_draw(K: readonly string[], rt: Runtime, p: P): void {
 				}
 				rt.save()
 				rt.moveto(c9 + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]])
-				const cp_44 = rt.currentPoint()
-				rt.curveto(cp_44.x + 0.55228475 * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_44.y, cp_44.x + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_44.y - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_44.x + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_44.y - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]])
+				const cp_43 = rt.currentPoint()
+				rt.curveto(cp_43.x + 0.55228475 * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_43.y, cp_43.x + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_43.y - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_43.x + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_43.y - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]])
 				if (c18 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -68454,8 +68944,8 @@ function shared_nujt_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + 2 * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), 0)
-				const cp_45 = rt.currentPoint()
-				rt.curveto(cp_45.x, cp_45.y + (-0.55228475) * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_45.x - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_45.y - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_45.x - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_45.y - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]])
+				const cp_44 = rt.currentPoint()
+				rt.curveto(cp_44.x, cp_44.y + (-0.55228475) * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_44.x - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]] + 0.55228475 * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_44.y - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_44.x - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_44.y - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]])
 				if (c23 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -68471,8 +68961,8 @@ function shared_nujt_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9 + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], -((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]))
-				const cp_46 = rt.currentPoint()
-				rt.curveto(cp_46.x + (-0.55228475) * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_46.y, cp_46.x - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_46.y + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_46.x - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_46.y + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]])
+				const cp_45 = rt.currentPoint()
+				rt.curveto(cp_45.x + (-0.55228475) * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_45.y, cp_45.x - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_45.y + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_45.x - (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_45.y + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]])
 				if (c28 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -68488,8 +68978,8 @@ function shared_nujt_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.restore()
 				rt.save()
 				rt.moveto(c9, 0)
-				const cp_47 = rt.currentPoint()
-				rt.curveto(cp_47.x, cp_47.y + 0.55228475 * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_47.x + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_47.y + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_47.x + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_47.y + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]])
+				const cp_46 = rt.currentPoint()
+				rt.curveto(cp_46.x, cp_46.y + 0.55228475 * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_46.x + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]] + (-0.55228475) * ((j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]]), cp_46.y + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_46.x + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]], cp_46.y + (j_21 - c9 + c13 / (j_21 - c9)) / 2 * p[K[37]])
 				if (c33 !== 0) {
 					rt.usePath("discard")
 				} else {
@@ -68506,16 +68996,16 @@ function shared_nujt_draw(K: readonly string[], rt: Runtime, p: P): void {
 			}
 			rt.restore()
 		}
-		rt.moveto(0, c11 + 0.5 * adjust_42 * p[K[4]])
-		rt.lineto(0, c36)
-		rt.lineto(c37, c36)
-		rt.moveto(c37, c39)
-		rt.lineto(0, c39)
-		rt.lineto(0, c38 - 0.5 * adjust_42 * p[K[4]])
+		rt.moveto(0, c39)
+		rt.lineto(0, c40)
+		rt.lineto(c41, c40)
+		rt.moveto(c41, c43)
+		rt.lineto(0, c43)
+		rt.lineto(0, c44)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c37, c40)
-		rt.lineto(c37, c41)
+		rt.moveto(c41, c45)
+		rt.lineto(c41, c46)
 		if (c1 !== 0) {
 			rt.setLineWidth(c2)
 		} else {
@@ -68528,33 +69018,33 @@ function shared_nujt_draw(K: readonly string[], rt: Runtime, p: P): void {
 		rt.restore()
 		rt.save()
 		if (p[K[40]]) {
-			rt.moveto(c37, c84)
-			rt.lineto(c42, c85)
+			rt.moveto(c41, c96)
+			rt.lineto(c47, c97)
 			if (p[K[41]]) {
-				rt.moveto(c42, c85)
-				rt.lineto(c8, c85)
+				rt.moveto(c47, c97)
+				rt.lineto(c8, c97)
 			}
 			rt.usePath("stroke")
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c90 + c96, c98 + c101)
-			rt.lineto(c104 + c96, c106 + c101)
-			rt.lineto(c107 + c96, c108 + c101)
-			rt.lineto(c110 + c96, c112 + c101)
+			rt.moveto(c111 + c121, c122 + c125)
+			rt.lineto(c130 + c121, c132 + c125)
+			rt.lineto(c133 + c121, c134 + c125)
+			rt.lineto(c137 + c121, c139 + c125)
 		} else {
-			rt.moveto(c37, c84)
-			rt.lineto(c42, c85)
+			rt.moveto(c41, c96)
+			rt.lineto(c47, c97)
 			if (p[K[41]]) {
-				rt.moveto(c42, c85)
-				rt.lineto(c8, c85)
+				rt.moveto(c47, c97)
+				rt.lineto(c8, c97)
 			}
 			rt.usePath("stroke")
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c90 + c114, c98 + c116)
-			rt.lineto(c104 + c114, c106 + c116)
-			rt.lineto(c107 + c114, c108 + c116)
-			rt.lineto(c110 + c114, c112 + c116)
+			rt.moveto(c111 + c141, c122 + c143)
+			rt.lineto(c130 + c141, c132 + c143)
+			rt.lineto(c133 + c141, c134 + c143)
+			rt.lineto(c137 + c141, c139 + c143)
 		}
 	}
 	rt.closepath()
@@ -68563,8 +69053,8 @@ function shared_nujt_draw(K: readonly string[], rt: Runtime, p: P): void {
 	rt.restore()
 	rt.restore()
 	if (p[K[31]]) {
-		rt.setLineWidth(c117)
-		if (c118 === 0) {
+		rt.setLineWidth(c144)
+		if (c145 === 0) {
 			rt.setColor(p[K[21]])
 		}
 		if (!(p[K[42]] === "default")) {
@@ -68576,8 +69066,8 @@ function shared_nujt_draw(K: readonly string[], rt: Runtime, p: P): void {
 		}
 		rt.save()
 		if (p[K[43]]) {
-			if (c118 === 0) {
-				if (c119 === 0) {
+			if (c145 === 0) {
+				if (c146 === 0) {
 					rt.setColor(p[K[21]])
 				}
 			}
@@ -68586,16 +69076,16 @@ function shared_nujt_draw(K: readonly string[], rt: Runtime, p: P): void {
 			if (p[K[32]]) {
 				rt.setColor(p[K[33]])
 			}
-			if (c120 !== 0) {
-				rt.setLineWidth(c121)
+			if (c147 !== 0) {
+				rt.setLineWidth(c148)
 			} else {
-				rt.setLineWidth(c122)
+				rt.setLineWidth(c149)
 			}
 			rt.save()
-			rt.moveto(c124, c136)
-			rt.lineto(c141, c135)
-			rt.lineto(c144, c135)
-			rt.lineto(c124, c136)
+			rt.moveto(c151, c163)
+			rt.lineto(c168, c162)
+			rt.lineto(c171, c162)
+			rt.lineto(c151, c163)
 			rt.setFillColor(".")
 			rt.usePath("fill,stroke")
 		} else {
@@ -68604,15 +69094,15 @@ function shared_nujt_draw(K: readonly string[], rt: Runtime, p: P): void {
 			if (p[K[32]]) {
 				rt.setColor(p[K[33]])
 			}
-			if (c120 !== 0) {
-				rt.setLineWidth(c121)
+			if (c147 !== 0) {
+				rt.setLineWidth(c148)
 			} else {
-				rt.setLineWidth(c122)
+				rt.setLineWidth(c149)
 			}
 			rt.save()
-			rt.moveto(c124, c136)
-			rt.lineto(c141, c135)
-			rt.lineto(c144, c135)
+			rt.moveto(c151, c163)
+			rt.lineto(c168, c162)
+			rt.lineto(c171, c162)
 			rt.closepath()
 			if (p[K[44]] === "none") {
 				rt.usePath("stroke")
@@ -68621,44 +69111,44 @@ function shared_nujt_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.usePath("fill,stroke")
 			}
 			rt.save()
-			rt.setLineWidth(c117)
+			rt.setLineWidth(c144)
 			if (p[K[45]]) {
-				rt.moveto(c124, c136)
-				rt.lineto(c124, c135)
+				rt.moveto(c151, c163)
+				rt.lineto(c151, c162)
 				rt.usePath("stroke")
 			}
 			rt.restore()
 		}
 		rt.restore()
-		rt.moveto(c144, c146)
-		rt.lineto(c141, c146)
+		rt.moveto(c171, c173)
+		rt.lineto(c168, c173)
 		rt.usePath("stroke")
-		rt.setLineWidth(c117)
+		rt.setLineWidth(c144)
 		rt.restore()
 		rt.restore()
 		if (p[K[46]]) {
-			rt.moveto(c124, c135)
-			rt.lineto(c124, c146)
+			rt.moveto(c151, c162)
+			rt.lineto(c151, c173)
 			rt.usePath("stroke")
 		}
 		rt.moveto(0, c12)
-		rt.lineto(c124, c12)
-		rt.lineto(c124, c146)
+		rt.lineto(c151, c12)
+		rt.lineto(c151, c173)
 		rt.usePath("stroke")
-		if (c147 !== 0) {
+		if (c174 !== 0) {
 			rt.save()
-			if (c118 === 0) {
-				if (c119 === 0) {
+			if (c145 === 0) {
+				if (c146 === 0) {
 					rt.setColor(p[K[21]])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c149, c12)
-			rt.curveto(c149, c152, c151, c153, 0, c153)
-			rt.curveto(c155, c153, c157, c152, c157, c12)
-			rt.curveto(c157, c158, c155, c159, 0, c159)
-			rt.curveto(c151, c159, c149, c158, c149, c12)
+			rt.moveto(c176, c12)
+			rt.curveto(c176, c179, c178, c180, 0, c180)
+			rt.curveto(c182, c180, c184, c179, c184, c12)
+			rt.curveto(c184, c185, c182, c186, 0, c186)
+			rt.curveto(c178, c186, c176, c185, c176, c12)
 			rt.closepath()
 			rt.moveto(0, c12)
 			if (p[K[32]]) {
@@ -68670,26 +69160,26 @@ function shared_nujt_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.restore()
 			rt.restore()
 		}
-		rt.moveto(0, c160)
-		rt.lineto(c124, c160)
-		rt.lineto(c124, c135)
+		rt.moveto(0, c187)
+		rt.lineto(c151, c187)
+		rt.lineto(c151, c162)
 		rt.usePath("stroke")
-		if (c147 !== 0) {
+		if (c174 !== 0) {
 			rt.save()
-			if (c118 === 0) {
-				if (c119 === 0) {
+			if (c145 === 0) {
+				if (c146 === 0) {
 					rt.setColor(p[K[21]])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c149, c160)
-			rt.curveto(c149, c161, c151, c162, 0, c162)
-			rt.curveto(c155, c162, c157, c161, c157, c160)
-			rt.curveto(c157, c163, c155, c164, 0, c164)
-			rt.curveto(c151, c164, c149, c163, c149, c160)
+			rt.moveto(c176, c187)
+			rt.curveto(c176, c188, c178, c189, 0, c189)
+			rt.curveto(c182, c189, c184, c188, c184, c187)
+			rt.curveto(c184, c190, c182, c191, 0, c191)
+			rt.curveto(c178, c191, c176, c190, c176, c187)
 			rt.closepath()
-			rt.moveto(0, c160)
+			rt.moveto(0, c187)
 			if (p[K[32]]) {
 				rt.setColor(p[K[33]])
 			}
@@ -68895,287 +69385,317 @@ function shared_ngfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 	const c0 = p[K[0]] * p[K[1]]
 	const c1 = p[K[2]] * c0
 	const c2 = 0.5 * c1
-	const c3 = p[K[3]] * c2
-	const c4 = (-0.5) * c1
-	const c5 = p[K[3]] * c4
-	const c6 = p[K[4]] * c0
-	const c7 = -c6
-	const c8 = p[K[5]] * c7
-	const c9 = p[K[6]] * c2
-	const c10 = -c8
-	const c11 = p[K[6]] * c4
-	const c12 = -c9
-	const c13 = +(p[K[7]] === "none")
-	const c14 = +(p[K[8]] === "none")
-	const c15 = p[K[9]] * p[K[10]]
-	const c16 = p[K[8]] * p[K[10]]
-	const c17 = p[K[11]] * c7
-	const c18 = p[K[12]] * c2
-	const c19 = p[K[12]] * c4
-	const c20 = p[K[13]] * c2
-	const c21 = p[K[13]] * c4
-	const c22 = c5 - c11
-	const c23 = m.atan2(c22, c10)
-	const c24 = m.cos(c23)
-	const c25 = p[K[1]] / p[K[14]]
-	const c26 = (-0.7) * c25
-	const c27 = 0.5 * p[K[10]]
-	const c28 = c26 - c27
-	const c29 = c24 * c28
-	const c30 = 1.743 * p[K[10]]
-	const c31 = c25 + c30
-	const c32 = (-0.5) * p[K[10]]
-	const c33 = c31 + c32
+	const c3 = rt.transformAdjust(0, 1)
+	const c4 = 0.5 * c3
+	const c5 = c4 * p[K[3]]
+	const c6 = c2 + c5
+	const c7 = p[K[4]] * c2
+	const c8 = (-0.5) * c1
+	const c9 = p[K[4]] * c8
+	const c10 = c8 - c5
+	const c11 = p[K[5]] * c0
+	const c12 = -c11
+	const c13 = p[K[6]] * c12
+	const c14 = p[K[7]] * c2
+	const c15 = -c13
+	const c16 = p[K[7]] * c8
+	const c17 = -c14
+	const c18 = +(p[K[8]] === "none")
+	const c19 = +(p[K[9]] === "none")
+	const c20 = p[K[10]] * p[K[3]]
+	const c21 = p[K[9]] * p[K[3]]
+	const c22 = p[K[11]] * c12
+	const c23 = p[K[12]] * c2
+	const c24 = p[K[12]] * c8
+	const c25 = p[K[13]] * c2
+	const c26 = p[K[13]] * c8
+	const c27 = c9 - c16
+	const c28 = m.atan2(c27, c15)
+	const c29 = m.cos(c28)
+	const c30 = p[K[1]] / p[K[14]]
+	const c31 = (-0.7) * c30
+	const c32 = c29 * c29
+	const c33 = m.sin(c28)
 	const c34 = -c33
-	const c35 = c24 * c34
-	const c36 = c8 - c8
-	const c37 = c35 + c36
-	const c38 = m.sin(c23)
-	const c39 = c38 * c28
-	const c40 = c38 * c34
-	const c41 = c11 + c22
-	const c42 = c40 + c41
-	const c43 = -c38
-	const c44 = 0.8 * c25
-	const c45 = 0.7593 * p[K[10]]
-	const c46 = c44 + c45
-	const c47 = c43 * c46
-	const c48 = c29 + c47
-	const c49 = c24 * c46
-	const c50 = c39 + c49
-	const c51 = c24 * c31
-	const c52 = c38 * c31
-	const c53 = -c46
-	const c54 = c43 * c53
-	const c55 = c29 + c54
-	const c56 = c24 * c53
-	const c57 = c39 + c56
-	const c58 = (-0.5) * c8
-	const c59 = c8 + c58
-	const c60 = 0.5 * c22
-	const c61 = c11 + c60
-	const c62 = p[K[15]] * c4
-	const c63 = c9 - c3
-	const c64 = m.atan2(c63, c8)
-	const c65 = m.cos(c64)
-	const c66 = c65 * c28
-	const c67 = -c31
-	const c68 = c65 * c67
-	const c69 = c68 + c8
-	const c70 = m.sin(c64)
-	const c71 = c70 * c28
-	const c72 = c70 * c67
-	const c73 = c3 + c63
-	const c74 = c72 + c73
-	const c75 = -c70
-	const c76 = c75 * c46
-	const c77 = c66 + c76
-	const c78 = c65 * c46
-	const c79 = c71 + c78
-	const c80 = c65 * c31
-	const c81 = c70 * c31
-	const c82 = c75 * c53
-	const c83 = c66 + c82
-	const c84 = c65 * c53
-	const c85 = c71 + c84
-	const c86 = 0.5 * c8
-	const c87 = 0.5 * c63
-	const c88 = c3 + c87
-	const c89 = p[K[15]] * c2
-	const c90 = p[K[16]] * p[K[10]]
-	const c91 = +(p[K[17]] === "default")
-	const c92 = +(p[K[17]] === "none")
-	const c93 = +(p[K[18]] === "none")
-	const c94 = p[K[19]] * c90
-	const c95 = p[K[18]] * c90
-	const c96 = p[K[20]] * c7
-	const c97 = -c96
-	const c98 = p[K[21]] * p[K[0]]
-	const c99 = c98 / p[K[22]]
-	const c100 = p[K[22]] * p[K[1]]
-	const c101 = p[K[23]] * c100
-	const c102 = 0.5 * c101
-	const c103 = (-0.5) * c101
-	const c104 = c102 - c103
-	const c105 = c99 * c104
-	const c106 = c99 * c103
-	const c107 = c2 + c4
-	const c108 = c106 + c107
-	const c109 = c105 + c108
-	const c110 = -c99
-	const c111 = p[K[24]] * c100
-	const c112 = 0.5 * c111
-	const c113 = c110 * c112
-	const c114 = c113 - c96
-	const c115 = (-0.5) * c111
-	const c116 = c110 * c115
-	const c117 = c116 - c96
-	const c118 = c99 * c102
-	const c119 = c118 + c107
-	const c120 = p[K[25]] * c2
-	const c121 = +(p[K[26]] > 0)
-	const c122 = p[K[27]] * p[K[1]]
-	const c123 = p[K[26]] * c122
-	const c124 = 0.55228475 * c122
-	const c125 = p[K[26]] * c124
-	const c126 = c125 + c120
-	const c127 = c123 + c120
-	const c128 = (-0.55228475) * c122
-	const c129 = p[K[26]] * c128
-	const c130 = -c122
-	const c131 = p[K[26]] * c130
-	const c132 = c129 + c120
-	const c133 = c131 + c120
-	const c134 = p[K[25]] * c4
-	const c135 = c125 + c134
-	const c136 = c123 + c134
-	const c137 = c129 + c134
-	const c138 = c131 + c134
+	const c35 = c33 * c34
+	const c36 = c32 - c35
+	const c37 = rt.lineScale(c36)
+	const c38 = 0.5 * c37
+	const c39 = c38 * p[K[3]]
+	const c40 = c31 - c39
+	const c41 = c29 * c40
+	const c42 = 1.743 * c37
+	const c43 = c42 * p[K[3]]
+	const c44 = c30 + c43
+	const c45 = c37 * p[K[3]]
+	const c46 = (-0.5) * c45
+	const c47 = c44 + c46
+	const c48 = -c47
+	const c49 = c29 * c48
+	const c50 = c13 - c13
+	const c51 = c49 + c50
+	const c52 = c33 * c40
+	const c53 = c33 * c48
+	const c54 = c16 + c27
+	const c55 = c53 + c54
+	const c56 = 0.8 * c30
+	const c57 = 0.7593 * c37
+	const c58 = c57 * p[K[3]]
+	const c59 = c56 + c58
+	const c60 = c34 * c59
+	const c61 = c41 + c60
+	const c62 = c29 * c59
+	const c63 = c52 + c62
+	const c64 = c29 * c44
+	const c65 = c33 * c44
+	const c66 = -c59
+	const c67 = c34 * c66
+	const c68 = c41 + c67
+	const c69 = c29 * c66
+	const c70 = c52 + c69
+	const c71 = (-0.5) * c13
+	const c72 = c13 + c71
+	const c73 = 0.5 * c27
+	const c74 = c16 + c73
+	const c75 = p[K[15]] * c8
+	const c76 = rt.transformAdjust(1, 0)
+	const c77 = 0.5 * c76
+	const c78 = c77 * p[K[3]]
+	const c79 = c12 - c78
+	const c80 = c14 - c7
+	const c81 = m.atan2(c80, c13)
+	const c82 = m.cos(c81)
+	const c83 = c82 * c82
+	const c84 = m.sin(c81)
+	const c85 = -c84
+	const c86 = c84 * c85
+	const c87 = c83 - c86
+	const c88 = rt.lineScale(c87)
+	const c89 = 0.5 * c88
+	const c90 = c89 * p[K[3]]
+	const c91 = c31 - c90
+	const c92 = c82 * c91
+	const c93 = 1.743 * c88
+	const c94 = c93 * p[K[3]]
+	const c95 = c30 + c94
+	const c96 = -c95
+	const c97 = c82 * c96
+	const c98 = c97 + c13
+	const c99 = c84 * c91
+	const c100 = c84 * c96
+	const c101 = c7 + c80
+	const c102 = c100 + c101
+	const c103 = 0.7593 * c88
+	const c104 = c103 * p[K[3]]
+	const c105 = c56 + c104
+	const c106 = c85 * c105
+	const c107 = c92 + c106
+	const c108 = c82 * c105
+	const c109 = c99 + c108
+	const c110 = c82 * c95
+	const c111 = c84 * c95
+	const c112 = -c105
+	const c113 = c85 * c112
+	const c114 = c92 + c113
+	const c115 = c82 * c112
+	const c116 = c99 + c115
+	const c117 = 0.5 * c13
+	const c118 = 0.5 * c80
+	const c119 = c7 + c118
+	const c120 = p[K[15]] * c2
+	const c121 = p[K[16]] * p[K[3]]
+	const c122 = +(p[K[17]] === "default")
+	const c123 = +(p[K[17]] === "none")
+	const c124 = +(p[K[18]] === "none")
+	const c125 = p[K[19]] * c121
+	const c126 = p[K[18]] * c121
+	const c127 = p[K[20]] * c12
+	const c128 = -c127
+	const c129 = p[K[21]] * p[K[0]]
+	const c130 = c129 / p[K[22]]
+	const c131 = p[K[22]] * p[K[1]]
+	const c132 = p[K[23]] * c131
+	const c133 = 0.5 * c132
+	const c134 = (-0.5) * c132
+	const c135 = c133 - c134
+	const c136 = c130 * c135
+	const c137 = c130 * c134
+	const c138 = c2 + c8
+	const c139 = c137 + c138
+	const c140 = c136 + c139
+	const c141 = -c130
+	const c142 = p[K[24]] * c131
+	const c143 = 0.5 * c142
+	const c144 = c141 * c143
+	const c145 = c144 - c127
+	const c146 = (-0.5) * c142
+	const c147 = c141 * c146
+	const c148 = c147 - c127
+	const c149 = c130 * c133
+	const c150 = c149 + c138
+	const c151 = p[K[25]] * c2
+	const c152 = +(p[K[26]] > 0)
+	const c153 = p[K[27]] * p[K[1]]
+	const c154 = p[K[26]] * c153
+	const c155 = 0.55228475 * c153
+	const c156 = p[K[26]] * c155
+	const c157 = c156 + c151
+	const c158 = c154 + c151
+	const c159 = (-0.55228475) * c153
+	const c160 = p[K[26]] * c159
+	const c161 = -c153
+	const c162 = p[K[26]] * c161
+	const c163 = c160 + c151
+	const c164 = c162 + c151
+	const c165 = p[K[25]] * c8
+	const c166 = c156 + c165
+	const c167 = c154 + c165
+	const c168 = c160 + c165
+	const c169 = c162 + c165
 	rt.save()
 	rt.setCornersArced(0, 0)
-	const adjust_50 = rt.transformAdjust()
 	if (p[K[28]]) {
 		rt.setColor(p[K[29]])
 	}
 	if (p[K[30]] > 0) {
-		rt.moveto(0, c2 + 0.5 * adjust_50 * p[K[10]])
-		rt.lineto(0, c3)
-		rt.moveto(0, c5)
-		rt.lineto(0, c4 - 0.5 * adjust_50 * p[K[10]])
+		rt.moveto(0, c6)
+		rt.lineto(0, c7)
+		rt.moveto(0, c9)
+		rt.lineto(0, c10)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c8, c9)
-		rt.lineto(0, c3)
-		rt.lineto(c10, c9)
-		rt.lineto(c10, c11)
-		rt.lineto(0, c5)
-		rt.lineto(c8, c12)
+		rt.moveto(c13, c14)
+		rt.lineto(0, c7)
+		rt.lineto(c15, c14)
+		rt.lineto(c15, c16)
+		rt.lineto(0, c9)
+		rt.lineto(c13, c17)
 		rt.closepath()
-		if (c13 !== 0) {
+		if (c18 !== 0) {
 			rt.usePath("stroke")
 		} else {
-			rt.setFillColor(p[K[7]])
+			rt.setFillColor(p[K[8]])
 			rt.usePath("fill,stroke")
 		}
 		rt.restore()
 		rt.save()
-		let j_51 = 0
-		if (c14 !== 0) {
-			rt.setLineWidth(c15)
-			j_51 = c15
+		let j_50 = 0
+		if (c19 !== 0) {
+			rt.setLineWidth(c20)
+			j_50 = c20
 		} else {
-			rt.setLineWidth(c16)
-			j_51 = c16
+			rt.setLineWidth(c21)
+			j_50 = c21
 		}
 		if (p[K[31]]) {
 			rt.setCap("round")
 		}
 		rt.save()
-		rt.moveto(c17, c18 + adjust_50 * (0.5 * j_51))
-		rt.lineto(c17, c19 - adjust_50 * (0.5 * j_51))
-		rt.setLineWidth(p[K[32]] * j_51)
-		rt.setLineWidth(p[K[33]] * (p[K[32]] * j_51))
+		rt.moveto(c22, c23 + c3 * (0.5 * j_50))
+		rt.lineto(c22, c24 - c3 * (0.5 * j_50))
+		rt.setLineWidth(p[K[32]] * j_50)
+		rt.setLineWidth(p[K[33]] * (p[K[32]] * j_50))
 		rt.usePath("stroke")
 		rt.restore()
-		rt.moveto(c8, c20 + adjust_50 * (0.5 * j_51))
-		rt.lineto(c8, c21 - adjust_50 * (0.5 * j_51))
+		rt.moveto(c13, c25 + c3 * (0.5 * j_50))
+		rt.lineto(c13, c26 - c3 * (0.5 * j_50))
 		rt.usePath("stroke")
 		rt.restore()
 		rt.save()
 		if (p[K[34]]) {
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c29 + c37, c39 + c42)
-			rt.lineto(c48 + c37, c50 + c42)
-			rt.lineto(c51 + c37, c52 + c42)
-			rt.lineto(c55 + c37, c57 + c42)
+			rt.moveto(c41 + c51, c52 + c55)
+			rt.lineto(c61 + c51, c63 + c55)
+			rt.lineto(c64 + c51, c65 + c55)
+			rt.lineto(c68 + c51, c70 + c55)
 		} else {
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c29 + c59, c39 + c61)
-			rt.lineto(c48 + c59, c50 + c61)
-			rt.lineto(c51 + c59, c52 + c61)
-			rt.lineto(c55 + c59, c57 + c61)
+			rt.moveto(c41 + c72, c52 + c74)
+			rt.lineto(c61 + c72, c63 + c74)
+			rt.lineto(c64 + c72, c65 + c74)
+			rt.lineto(c68 + c72, c70 + c74)
 		}
 		rt.closepath()
 		rt.setFillColor(".")
 		rt.usePath("fill")
 		rt.restore()
 		rt.restore()
-		rt.moveto(c17, c62)
-		rt.lineto(c7 - 0.5 * adjust_50 * p[K[10]], c62)
+		rt.moveto(c22, c75)
+		rt.lineto(c79, c75)
 	} else {
-		rt.moveto(0, c2 + 0.5 * adjust_50 * p[K[10]])
-		rt.lineto(0, c3)
-		rt.moveto(0, c5)
-		rt.lineto(0, c4 - 0.5 * adjust_50 * p[K[10]])
+		rt.moveto(0, c6)
+		rt.lineto(0, c7)
+		rt.moveto(0, c9)
+		rt.lineto(0, c10)
 		rt.usePath("stroke")
 		rt.save()
-		rt.moveto(c8, c9)
-		rt.lineto(0, c3)
-		rt.lineto(c10, c9)
-		rt.lineto(c10, c11)
-		rt.lineto(0, c5)
-		rt.lineto(c8, c12)
+		rt.moveto(c13, c14)
+		rt.lineto(0, c7)
+		rt.lineto(c15, c14)
+		rt.lineto(c15, c16)
+		rt.lineto(0, c9)
+		rt.lineto(c13, c17)
 		rt.closepath()
-		if (c13 !== 0) {
+		if (c18 !== 0) {
 			rt.usePath("stroke")
 		} else {
-			rt.setFillColor(p[K[7]])
+			rt.setFillColor(p[K[8]])
 			rt.usePath("fill,stroke")
 		}
 		rt.restore()
 		rt.save()
-		let j_51 = 0
-		if (c14 !== 0) {
-			rt.setLineWidth(c15)
-			j_51 = c15
+		let j_50 = 0
+		if (c19 !== 0) {
+			rt.setLineWidth(c20)
+			j_50 = c20
 		} else {
-			rt.setLineWidth(c16)
-			j_51 = c16
+			rt.setLineWidth(c21)
+			j_50 = c21
 		}
 		if (p[K[31]]) {
 			rt.setCap("round")
 		}
 		rt.save()
-		rt.moveto(c17, c18 + adjust_50 * (0.5 * j_51))
-		rt.lineto(c17, c19 - adjust_50 * (0.5 * j_51))
-		rt.setLineWidth(p[K[32]] * j_51)
-		rt.setLineWidth(p[K[33]] * (p[K[32]] * j_51))
+		rt.moveto(c22, c23 + c3 * (0.5 * j_50))
+		rt.lineto(c22, c24 - c3 * (0.5 * j_50))
+		rt.setLineWidth(p[K[32]] * j_50)
+		rt.setLineWidth(p[K[33]] * (p[K[32]] * j_50))
 		rt.usePath("stroke")
 		rt.restore()
-		rt.moveto(c8, c20 + adjust_50 * (0.5 * j_51))
-		rt.lineto(c8, c21 - adjust_50 * (0.5 * j_51))
+		rt.moveto(c13, c25 + c3 * (0.5 * j_50))
+		rt.lineto(c13, c26 - c3 * (0.5 * j_50))
 		rt.usePath("stroke")
 		rt.restore()
 		rt.save()
 		if (p[K[34]]) {
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c66 + c69, c71 + c74)
-			rt.lineto(c77 + c69, c79 + c74)
-			rt.lineto(c80 + c69, c81 + c74)
-			rt.lineto(c83 + c69, c85 + c74)
+			rt.moveto(c92 + c98, c99 + c102)
+			rt.lineto(c107 + c98, c109 + c102)
+			rt.lineto(c110 + c98, c111 + c102)
+			rt.lineto(c114 + c98, c116 + c102)
 		} else {
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c66 + c86, c71 + c88)
-			rt.lineto(c77 + c86, c79 + c88)
-			rt.lineto(c80 + c86, c81 + c88)
-			rt.lineto(c83 + c86, c85 + c88)
+			rt.moveto(c92 + c117, c99 + c119)
+			rt.lineto(c107 + c117, c109 + c119)
+			rt.lineto(c110 + c117, c111 + c119)
+			rt.lineto(c114 + c117, c116 + c119)
 		}
 		rt.closepath()
 		rt.setFillColor(".")
 		rt.usePath("fill")
 		rt.restore()
 		rt.restore()
-		rt.moveto(c17, c89)
-		rt.lineto(c7 - 0.5 * adjust_50 * p[K[10]], c89)
+		rt.moveto(c22, c120)
+		rt.lineto(c79, c120)
 	}
 	rt.usePath("stroke")
 	if (p[K[35]]) {
-		rt.setLineWidth(c90)
-		if (c91 === 0) {
+		rt.setLineWidth(c121)
+		if (c122 === 0) {
 			rt.setColor(p[K[17]])
 		}
 		if (!(p[K[36]] === "default")) {
@@ -69187,8 +69707,8 @@ function shared_ngfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 		}
 		rt.save()
 		if (p[K[37]]) {
-			if (c91 === 0) {
-				if (c92 === 0) {
+			if (c122 === 0) {
+				if (c123 === 0) {
 					rt.setColor(p[K[17]])
 				}
 			}
@@ -69197,16 +69717,16 @@ function shared_ngfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 			if (p[K[28]]) {
 				rt.setColor(p[K[29]])
 			}
-			if (c93 !== 0) {
-				rt.setLineWidth(c94)
+			if (c124 !== 0) {
+				rt.setLineWidth(c125)
 			} else {
-				rt.setLineWidth(c95)
+				rt.setLineWidth(c126)
 			}
 			rt.save()
-			rt.moveto(c97, c109)
-			rt.lineto(c114, c108)
-			rt.lineto(c117, c108)
-			rt.lineto(c97, c109)
+			rt.moveto(c128, c140)
+			rt.lineto(c145, c139)
+			rt.lineto(c148, c139)
+			rt.lineto(c128, c140)
 			rt.setFillColor(".")
 			rt.usePath("fill,stroke")
 		} else {
@@ -69215,15 +69735,15 @@ function shared_ngfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 			if (p[K[28]]) {
 				rt.setColor(p[K[29]])
 			}
-			if (c93 !== 0) {
-				rt.setLineWidth(c94)
+			if (c124 !== 0) {
+				rt.setLineWidth(c125)
 			} else {
-				rt.setLineWidth(c95)
+				rt.setLineWidth(c126)
 			}
 			rt.save()
-			rt.moveto(c97, c109)
-			rt.lineto(c114, c108)
-			rt.lineto(c117, c108)
+			rt.moveto(c128, c140)
+			rt.lineto(c145, c139)
+			rt.lineto(c148, c139)
 			rt.closepath()
 			if (p[K[38]] === "none") {
 				rt.usePath("stroke")
@@ -69232,46 +69752,46 @@ function shared_ngfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 				rt.usePath("fill,stroke")
 			}
 			rt.save()
-			rt.setLineWidth(c90)
+			rt.setLineWidth(c121)
 			if (p[K[39]]) {
-				rt.moveto(c97, c109)
-				rt.lineto(c97, c108)
+				rt.moveto(c128, c140)
+				rt.lineto(c128, c139)
 				rt.usePath("stroke")
 			}
 			rt.restore()
 		}
 		rt.restore()
-		rt.moveto(c117, c119)
-		rt.lineto(c114, c119)
+		rt.moveto(c148, c150)
+		rt.lineto(c145, c150)
 		rt.usePath("stroke")
-		rt.setLineWidth(c90)
+		rt.setLineWidth(c121)
 		rt.restore()
 		rt.restore()
 		if (p[K[40]]) {
-			rt.moveto(c97, c108)
-			rt.lineto(c97, c119)
+			rt.moveto(c128, c139)
+			rt.lineto(c128, c150)
 			rt.usePath("stroke")
 		}
-		rt.moveto(0, c120)
-		rt.lineto(c97, c120)
-		rt.lineto(c97, c119)
+		rt.moveto(0, c151)
+		rt.lineto(c128, c151)
+		rt.lineto(c128, c150)
 		rt.usePath("stroke")
-		if (c121 !== 0) {
+		if (c152 !== 0) {
 			rt.save()
-			if (c91 === 0) {
-				if (c92 === 0) {
+			if (c122 === 0) {
+				if (c123 === 0) {
 					rt.setColor(p[K[17]])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c123, c120)
-			rt.curveto(c123, c126, c125, c127, 0, c127)
-			rt.curveto(c129, c127, c131, c126, c131, c120)
-			rt.curveto(c131, c132, c129, c133, 0, c133)
-			rt.curveto(c125, c133, c123, c132, c123, c120)
+			rt.moveto(c154, c151)
+			rt.curveto(c154, c157, c156, c158, 0, c158)
+			rt.curveto(c160, c158, c162, c157, c162, c151)
+			rt.curveto(c162, c163, c160, c164, 0, c164)
+			rt.curveto(c156, c164, c154, c163, c154, c151)
 			rt.closepath()
-			rt.moveto(0, c120)
+			rt.moveto(0, c151)
 			if (p[K[28]]) {
 				rt.setColor(p[K[29]])
 			}
@@ -69281,26 +69801,26 @@ function shared_ngfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 			rt.restore()
 			rt.restore()
 		}
-		rt.moveto(0, c134)
-		rt.lineto(c97, c134)
-		rt.lineto(c97, c108)
+		rt.moveto(0, c165)
+		rt.lineto(c128, c165)
+		rt.lineto(c128, c139)
 		rt.usePath("stroke")
-		if (c121 !== 0) {
+		if (c152 !== 0) {
 			rt.save()
-			if (c91 === 0) {
-				if (c92 === 0) {
+			if (c122 === 0) {
+				if (c123 === 0) {
 					rt.setColor(p[K[17]])
 				}
 			}
 			rt.save()
 			rt.setCornersArced(0, 0)
-			rt.moveto(c123, c134)
-			rt.curveto(c123, c135, c125, c136, 0, c136)
-			rt.curveto(c129, c136, c131, c135, c131, c134)
-			rt.curveto(c131, c137, c129, c138, 0, c138)
-			rt.curveto(c125, c138, c123, c137, c123, c134)
+			rt.moveto(c154, c165)
+			rt.curveto(c154, c166, c156, c167, 0, c167)
+			rt.curveto(c160, c167, c162, c166, c162, c165)
+			rt.curveto(c162, c168, c160, c169, 0, c169)
+			rt.curveto(c156, c169, c154, c168, c154, c165)
 			rt.closepath()
-			rt.moveto(0, c134)
+			rt.moveto(0, c165)
 			if (p[K[28]]) {
 				rt.setColor(p[K[29]])
 			}
@@ -69314,11 +69834,11 @@ function shared_ngfet_draw(K: readonly string[], rt: Runtime, p: P): void {
 	rt.restore()
 }
 
-const ngfet_draw_K = ["transistors/scale", "bipoles/length", "tripoles/ngfet/height", "tripoles/ngfet/gate height", "tripoles/ngfet/width", "tripoles/ngfet/base width", "tripoles/ngfet/gate height 2", "transistors/fill", "transistors/thickness", "tripoles/thickness", "lineWidth", "tripoles/ngfet/gate width", "tripoles/ngfet/outer base height", "tripoles/ngfet/base height", "current arrow scale", "tripoles/ngfet/conn height", "transistor bodydiode/relative thickness", "transistor bodydiode/color", "diodes/thickness", "bipoles/thickness", "tripoles/ngfet/bodydiode distance", "tripoles/ngfet/bodydiode scale", "diodes/scale", "bipoles/diode/width", "bipoles/diode/height", "tripoles/ngfet/bodydiode conn", "transistor bodydiode/dot scale", "nodes width", "color:pgf@circ@setcolor", "color", "tripoles/ngfet/curr direction", "transistors/rounded caps", "transistors/gate thickness", "tripoles/ngfet/outer base thickness", "transistors/arrow pos/end", "bodydiode", "transistor bodydiode/dash", "diode/full", "diodes/fill", "bipole/is strokedsymbol", "diode/stroke", "poles/full fill opacity"] as const
+const ngfet_draw_K = ["transistors/scale", "bipoles/length", "tripoles/ngfet/height", "lineWidth", "tripoles/ngfet/gate height", "tripoles/ngfet/width", "tripoles/ngfet/base width", "tripoles/ngfet/gate height 2", "transistors/fill", "transistors/thickness", "tripoles/thickness", "tripoles/ngfet/gate width", "tripoles/ngfet/outer base height", "tripoles/ngfet/base height", "current arrow scale", "tripoles/ngfet/conn height", "transistor bodydiode/relative thickness", "transistor bodydiode/color", "diodes/thickness", "bipoles/thickness", "tripoles/ngfet/bodydiode distance", "tripoles/ngfet/bodydiode scale", "diodes/scale", "bipoles/diode/width", "bipoles/diode/height", "tripoles/ngfet/bodydiode conn", "transistor bodydiode/dot scale", "nodes width", "color:pgf@circ@setcolor", "color", "tripoles/ngfet/curr direction", "transistors/rounded caps", "transistors/gate thickness", "tripoles/ngfet/outer base thickness", "transistors/arrow pos/end", "bodydiode", "transistor bodydiode/dash", "diode/full", "diodes/fill", "bipole/is strokedsymbol", "diode/stroke", "poles/full fill opacity"] as const
 export function ngfet_draw(rt: Runtime, p: P): void {
 	return shared_ngfet_draw(ngfet_draw_K, rt, p)
 }
-const pgfet_draw_K = ["transistors/scale", "bipoles/length", "tripoles/pgfet/height", "tripoles/pgfet/gate height", "tripoles/pgfet/width", "tripoles/pgfet/base width", "tripoles/pgfet/gate height 2", "transistors/fill", "transistors/thickness", "tripoles/thickness", "lineWidth", "tripoles/pgfet/gate width", "tripoles/pgfet/outer base height", "tripoles/pgfet/base height", "current arrow scale", "tripoles/pgfet/conn height", "transistor bodydiode/relative thickness", "transistor bodydiode/color", "diodes/thickness", "bipoles/thickness", "tripoles/pgfet/bodydiode distance", "tripoles/pgfet/bodydiode scale", "diodes/scale", "bipoles/diode/width", "bipoles/diode/height", "tripoles/pgfet/bodydiode conn", "transistor bodydiode/dot scale", "nodes width", "color:pgf@circ@setcolor", "color", "tripoles/pgfet/curr direction", "transistors/rounded caps", "transistors/gate thickness", "tripoles/pgfet/outer base thickness", "transistors/arrow pos/end", "bodydiode", "transistor bodydiode/dash", "diode/full", "diodes/fill", "bipole/is strokedsymbol", "diode/stroke", "poles/full fill opacity"] as const
+const pgfet_draw_K = ["transistors/scale", "bipoles/length", "tripoles/pgfet/height", "lineWidth", "tripoles/pgfet/gate height", "tripoles/pgfet/width", "tripoles/pgfet/base width", "tripoles/pgfet/gate height 2", "transistors/fill", "transistors/thickness", "tripoles/thickness", "tripoles/pgfet/gate width", "tripoles/pgfet/outer base height", "tripoles/pgfet/base height", "current arrow scale", "tripoles/pgfet/conn height", "transistor bodydiode/relative thickness", "transistor bodydiode/color", "diodes/thickness", "bipoles/thickness", "tripoles/pgfet/bodydiode distance", "tripoles/pgfet/bodydiode scale", "diodes/scale", "bipoles/diode/width", "bipoles/diode/height", "tripoles/pgfet/bodydiode conn", "transistor bodydiode/dot scale", "nodes width", "color:pgf@circ@setcolor", "color", "tripoles/pgfet/curr direction", "transistors/rounded caps", "transistors/gate thickness", "tripoles/pgfet/outer base thickness", "transistors/arrow pos/end", "bodydiode", "transistor bodydiode/dash", "diode/full", "diodes/fill", "bipole/is strokedsymbol", "diode/stroke", "poles/full fill opacity"] as const
 export function pgfet_draw(rt: Runtime, p: P): void {
 	return shared_ngfet_draw(pgfet_draw_K, rt, p)
 }

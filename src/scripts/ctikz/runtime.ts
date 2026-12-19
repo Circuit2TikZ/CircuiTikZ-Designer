@@ -491,10 +491,17 @@ export class Runtime {
 	private gs: GState
 	private stack: GState[] = []
 	private result: Point = { x: 0, y: 0 }
-	/** length of the outer transformation's unit vector (1 for an untransformed node) */
-	adjust = 1
+	/**
+	 * The size of the node. As in LaTeX, it applies to the points of the paths and to the texts, but not to line widths,
+	 * dashes, arrow tips and the radii of rounded corners. The generated code doesn't see it: its coordinates, also
+	 * `cur` and the anchors, are the ones of the unscaled node.
+	 */
+	private readonly scaleX: number
+	private readonly scaleY: number
 
-	constructor(lineWidth = 0.4) {
+	constructor(lineWidth = 0.4, scaleX = 1, scaleY = 1) {
+		this.scaleX = scaleX
+		this.scaleY = scaleY
 		this.gs = {
 			lw: lineWidth,
 			cap: "butt",
@@ -516,8 +523,11 @@ export class Runtime {
 
 	// ------------------------------------------------------------------ path
 
+	private scaled(...p: number[]): number[] {
+		return p.map((v, i) => v * (i % 2 ? this.scaleY : this.scaleX))
+	}
 	moveto(x: number, y: number): void {
-		this.path.push({ op: "M", p: [x, y] })
+		this.path.push({ op: "M", p: this.scaled(x, y) })
 		this.cur = this.start = { x, y }
 	}
 	/** like \pgf@roundcornerifneeded: the corner at the end of the next element is rounded */
@@ -527,12 +537,12 @@ export class Runtime {
 	}
 	lineto(x: number, y: number): void {
 		this.roundMark()
-		this.path.push({ op: "L", p: [x, y] })
+		this.path.push({ op: "L", p: this.scaled(x, y) })
 		this.cur = { x, y }
 	}
 	curveto(x1: number, y1: number, x2: number, y2: number, x: number, y: number): void {
 		this.roundMark()
-		this.path.push({ op: "C", p: [x1, y1, x2, y2, x, y] })
+		this.path.push({ op: "C", p: this.scaled(x1, y1, x2, y2, x, y) })
 		this.cur = { x, y }
 	}
 	closepath(): void {
@@ -659,8 +669,16 @@ export class Runtime {
 	currentPoint(): Point {
 		return this.cur
 	}
-	transformAdjust(): number {
-		return this.adjust
+	/**
+	 * \pgftransformationadjustments: the factor for lengths along (x, y) which don't scale with the node. The vector
+	 * already has the transformations inside the shape.
+	 */
+	transformAdjust(x: number, y: number): number {
+		return 1 / Math.hypot(x * this.scaleX, y * this.scaleY)
+	}
+	/** CircuiTikZ's \pgf@circ@find@linescale, with the determinant of the transformations inside the shape */
+	lineScale(determinant: number): number {
+		return 1 / Math.sqrt(Math.abs(determinant * this.scaleX * this.scaleY))
 	}
 
 	/**
@@ -877,7 +895,8 @@ export class Runtime {
 	): void {
 		const { fill, fillOpacity, clip } = this.gs
 		const text = normalizeText(joinText(parts), this.keepBlankTexts)
-		if (text) this.ops.push({ op: "text", text, h, v, m: [a, b, c, d, tx, ty], fill, fillOpacity, clip: [...clip] })
+		const m = this.scaled(a, b, c, d, tx, ty)
+		if (text) this.ops.push({ op: "text", text, h, v, m, fill, fillOpacity, clip: [...clip] })
 	}
 
 	// ------------------------------------------------------------------ anchors

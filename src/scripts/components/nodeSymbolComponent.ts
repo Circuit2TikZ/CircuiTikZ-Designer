@@ -64,6 +64,11 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	private drawnKey: string
 	/** Whether the drawing depends on the orientation, e.g. because the text in it is always upright */
 	private isOriented = false
+	/**
+	 * The scale which is already part of the drawing and its geometry: like in LaTeX, the lines of a scaled node keep
+	 * their width. 1 for symbols
+	 */
+	private drawnScale = new SVG.Point(1, 1)
 	/** Prefix of the ids in the drawing (clipping paths), unique in the document */
 	private readonly idPrefix = createDrawingIdPrefix()
 
@@ -278,20 +283,19 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		const fill = this.symbolFillColor === null ? null : "var(--fill-color)"
 
 		const orientation = { rotation: this.rotationDeg, scaleX: this.scaleState.x, scaleY: this.scaleState.y }
-		const key = JSON.stringify([tikzOptions, fill, this.isOriented ? orientation : null])
-		if (key === this.drawnKey) {
+		const size = new SVG.Point(Math.abs(this.scaleState.x), Math.abs(this.scaleState.y))
+		const currentKey = () =>
+			JSON.stringify([tikzOptions, fill, size.x, size.y, this.isOriented ? orientation : null])
+		if (currentKey() === this.drawnKey) {
 			return false
 		}
-		this.drawnKey = key
 
 		const symbolVariant = this.referenceSymbol.getVariant(options)
 		const drawing =
 			useGeneratedDrawings ? drawNode(this.referenceSymbol.tikzName, tikzOptions, fill, orientation) : null
-		const wasOriented = this.isOriented
 		this.isOriented = drawing?.oriented ?? false
-		if (this.isOriented !== wasOriented) {
-			this.drawnKey = JSON.stringify([tikzOptions, fill, this.isOriented ? orientation : null])
-		}
+		this.drawnScale = drawing ? size : new SVG.Point(1, 1)
+		this.drawnKey = currentKey()
 
 		this.componentVisualization.node.replaceChildren()
 		if (drawing) {
@@ -330,10 +334,14 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		}
 	}
 
+	/** The drawing already has its size, only the mirroring is left */
+	protected drawingTransformScale(): SVG.Point {
+		return this.scaleState.div(this.drawnScale)
+	}
+
 	public update() {
-		if (this.isOriented) {
-			this.draw()
-		}
+		// the size and, for some nodes, the orientation are part of the drawing
+		this.draw()
 		let m = this.getTransformMatrix()
 		this.componentVisualization.transform(m)
 		this._bbox = this.componentVariant.viewBox.transform(m)
