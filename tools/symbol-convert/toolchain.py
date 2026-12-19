@@ -24,9 +24,6 @@ CIRCUITIKZ_VERSION = "1.8.7"
 # checksum of the files in the tex/ folder of the release, see directory_checksum
 CIRCUITIKZ_CHECKSUM = "413226e2698f6d0cae83a276cbfaba3ed41fa327e08f8dce1ef43becd19535c5"
 CIRCUITIKZ_DIR = CONVERTER_DIR / ".circuitikz" / CIRCUITIKZ_VERSION
-# the manual of the release, the source of the component list in tools/ctikz-transpile
-MANUAL_FILE = CONVERTER_DIR / ".circuitikz" / f"{CIRCUITIKZ_VERSION}-manual" / "circuitikzmanual.tex"
-MANUAL_CHECKSUM = "722deec93ebac00e9e26ba1a6407f1dd4e50aebeef954361b305a1d95cc4bc38"
 
 # versions which are known to reproduce the committed symbols.svg. Others only cause a warning.
 TESTED_TEXLIVE = "2026"
@@ -63,10 +60,6 @@ def directory_checksum(directory: pathlib.Path) -> str:
 
 def is_circuitikz_installed() -> bool:
 	return CIRCUITIKZ_DIR.is_dir() and directory_checksum(CIRCUITIKZ_DIR) == CIRCUITIKZ_CHECKSUM
-
-
-def is_manual_installed() -> bool:
-	return MANUAL_FILE.is_file() and hashlib.sha256(MANUAL_FILE.read_bytes()).hexdigest() == MANUAL_CHECKSUM
 
 
 def _output_of(command: list[str], environment: dict[str, str] | None = None) -> str:

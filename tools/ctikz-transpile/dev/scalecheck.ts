@@ -1,22 +1,14 @@
 // usage: [ONLY=regex] [TOP=n] node dev/scalecheck.ts
 // Compares the app's scaled nodes (src/scripts/ctikz/nodeDrawing.ts) with LaTeX: drawings and pins of all nodes in
-// nodes.jsonc, with each option on its own, scaled, mirrored and rotated. The lines have to keep their width.
-import { readFileSync } from "node:fs"
-import { join } from "node:path"
+// the app, with each option on its own, scaled, mirrored and rotated. The lines have to keep their width.
 import * as generated from "../../../src/generated/ctikz/components.ts"
+import { LIBRARY } from "../../../src/generated/ctikz/library.ts"
+import { pinsOf } from "../../../src/scripts/ctikz/library.ts"
 import { documentOptions, prepareNode } from "../../../src/scripts/ctikz/nodeDrawing.ts"
 import { OUTER } from "../src/ir.ts"
 import { compare, runGenerated, runOracle, turnPoint, unordered, type Case } from "../src/oracle.ts"
 
-interface Option {
-	name: string
-	enumOptions?: Option[]
-}
-const { nodes } = JSON.parse(
-	readFileSync(join(import.meta.dirname, "../../symbol-convert/nodes.jsonc"), "utf8")
-		.replace(/\/\/.*$/gm, "")
-		.replace(/,(\s*[}\]])/g, "$1")
-) as { nodes: { name: string; pins?: (string | { name: string })[]; options?: Option[] }[] }
+const nodes = LIBRARY.filter((component) => component.type === "node")
 const only = process.env.ONLY ? new RegExp(process.env.ONLY) : undefined
 const fns = generated as unknown as Record<string, any>
 
@@ -28,19 +20,20 @@ const TURNS = [
 ]
 const cases: (Case & { label: string; turn: number; name: string; list: string[] })[] = []
 for (const node of nodes) {
-	if (only && !only.test(node.name)) continue
-	const options = (node.options ?? []).flatMap((o) => (o.enumOptions ?? [o]).map((x) => x.name))
+	if (only && !only.test(node.id)) continue
+	// The options last: `european xnor style=direct` changes the shape for the rest of the LaTeX document.
+	const options = [...node.choices.flatMap((choice) => choice.options), ...node.options].map((o) => o.name)
 	for (const list of [[], ...options.map((o) => [o])])
 		TURNS.forEach(({ rotation, scaleX, scaleY }, turn) => {
-			const keys = [node.name, ...list, `rotate=${rotation}`, `xscale=${scaleX}`, `yscale=${scaleY}`]
+			const keys = [node.id, ...list, `rotate=${rotation}`, `xscale=${scaleX}`, `yscale=${scaleY}`]
 			cases.push({
 				shape: "",
 				params: {},
 				code: `\\ctikzset{${documentOptions.package}}\\node[${keys.join(", ")}] (n) at (0,0) {};`,
-				anchors: ["north east", "west", ...(node.pins ?? []).map((p) => (typeof p === "string" ? p : p.name))],
+				anchors: ["north east", "west", ...pinsOf(node, list)],
 				label: keys.join(", "),
 				turn,
-				name: node.name,
+				name: node.id,
 				list,
 			})
 		})

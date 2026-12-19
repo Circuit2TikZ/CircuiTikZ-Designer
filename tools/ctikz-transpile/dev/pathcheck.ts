@@ -1,24 +1,15 @@
 // usage: [ONLY=regex] [TOP=n] node dev/pathcheck.ts
 // Compares the app's path components (src/scripts/ctikz/nodeDrawing.ts: symbol, leads, poles) with LaTeX's
-// `\draw (a) to[…] (b);`, for all path components in paths.jsonc with each option on its own, and changing directions,
+// `\draw (a) to[…] (b);`, for all path components of the app with each option on its own, and changing directions,
 // `mirror`, `invert`, scales, poles, colors and voltage conventions. Texts are compared by the survey.
-import { readFileSync } from "node:fs"
-import { join } from "node:path"
 import * as generated from "../../../src/generated/ctikz/components.ts"
+import { LIBRARY } from "../../../src/generated/ctikz/library.ts"
 import { documentOptions, preparePathSymbol, preparePole } from "../../../src/scripts/ctikz/nodeDrawing.ts"
 import { Runtime, type Op } from "../../../src/scripts/ctikz/runtime.ts"
 import { OUTER } from "../src/ir.ts"
 import { compare, runGenerated, runOracle, unordered, type Case } from "../src/oracle.ts"
 
-interface Option {
-	name: string
-	enumOptions?: Option[]
-}
-const paths = JSON.parse(
-	readFileSync(join(import.meta.dirname, "../../symbol-convert/paths.jsonc"), "utf8")
-		.replace(/\/\/.*$/gm, "")
-		.replace(/,(\s*[}\]])/g, "$1")
-).paths as { drawName: string; fillable?: boolean; options?: Option[] }[]
+const paths = LIBRARY.filter((component) => component.type === "path")
 const only = process.env.ONLY ? new RegExp(process.env.ONLY) : undefined
 const CM = 72.27 / 2.54
 const fns = generated as unknown as Record<string, any>
@@ -79,12 +70,12 @@ const TURNS: Placement[] = [
 const cases: Case[] = []
 const mine: { label: string; ops: () => Op[] | string }[] = []
 for (const p of paths) {
-	if (only && !only.test(p.drawName)) continue
-	const options = (p.options ?? []).flatMap((o) => (o.enumOptions ?? [o]).map((x) => x.name))
+	if (only && !only.test(p.id)) continue
+	const options = [...p.options, ...p.choices.flatMap((choice) => choice.options)].map((o) => o.name)
 	for (const list of [[], ...options.map((o) => [o])])
 		for (const t of TURNS) {
 			const fill = t.fill && p.fillable ? "red" : null
-			const keys = [p.drawName, ...list]
+			const keys = [p.id, ...list]
 			if (t.color) keys.push(`color=${t.color}`)
 			if (fill) keys.push(`fill=${fill}`)
 			if (t.mirror) keys.push("mirror")
@@ -97,7 +88,7 @@ for (const p of paths) {
 				params: {},
 				code: `\\ctikzset{${doc}}\\draw (0,0) to[${keys.join(", ")}] (${t.end.join()});`,
 			})
-			mine.push({ label: keys.join(", "), ops: () => draw(p.drawName, list, fill, t) })
+			mine.push({ label: keys.join(", "), ops: () => draw(p.id, list, fill, t) })
 		}
 }
 

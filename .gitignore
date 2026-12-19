@@ -107,6 +107,9 @@
 *.zip
 /out
 
+# CircuiTikZ for the transpiler (npm run ctikz:setup)
+/tools/ctikz-transpile/.circuitikz/
+
 # Symbol converter, see tools/symbol-convert/README.md (here and not in a nested .gitignore, Prettier only reads this one)
 /tools/symbol-convert/build/
 /tools/symbol-convert/.venv/

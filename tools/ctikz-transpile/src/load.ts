@@ -9,12 +9,12 @@ import { installPgfmath } from "./pgf/pgfmath.ts"
 import { Pgf } from "./pgf/pgf.ts"
 import { Shapes } from "./pgf/shapes.ts"
 import { installLists } from "./pgf/lists.ts"
+import { CTIKZ_DIR } from "./source.ts"
 
 // Builds an engine with the CircuiTikZ definitions loaded (the concrete stage of the transpiler).
 
 const here = dirname(fileURLToPath(import.meta.url))
-export const CTIKZ_DIR = join(here, "../../symbol-convert/.circuitikz/1.8.7")
-export const MANUAL_FILE = join(here, "../../symbol-convert/.circuitikz/1.8.7-manual/circuitikzmanual.tex")
+if (!existsSync(CTIKZ_DIR)) throw new Error(`${CTIKZ_DIR} is missing, run "npm run ctikz:setup"`)
 
 export const CTIKZ_FILES = [
 	"pgfcirc.defines.tex",

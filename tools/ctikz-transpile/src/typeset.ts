@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process"
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { CTIKZ_DIR } from "./load.ts"
+import { CTIKZ_DIR } from "./source.ts"
 import type { TypesetText } from "../../../src/scripts/ctikz/texts.ts"
 
 // Typesets the texts of the symbols with LaTeX at build time: their boxes, and their glyphs as outlines (with

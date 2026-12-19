@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs"
-import { MANUAL_FILE } from "./load.ts"
+import { MANUAL_FILE } from "./source.ts"
 
 // Reads the component list of the CircuiTikZ manual: \circuitdesc and \circuitdescbip in its list of components.
 
@@ -47,7 +47,7 @@ function plain(tex: string): string {
 }
 
 export function readManual(): ManualEntry[] {
-	if (!existsSync(MANUAL_FILE)) throw new Error(`${MANUAL_FILE} is missing, run "npm run symbols:setup"`)
+	if (!existsSync(MANUAL_FILE)) throw new Error(`${MANUAL_FILE} is missing, run "npm run ctikz:setup"`)
 	const all = readFileSync(MANUAL_FILE, "utf8").replace(/(^|[^\\])%.*$/gm, "$1")
 	const start = all.indexOf("\\section{The components: list}")
 	const end = all.indexOf("\\section{", start + 10)

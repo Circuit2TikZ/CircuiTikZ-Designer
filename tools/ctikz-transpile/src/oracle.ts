@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url"
 import { Runtime, type Op, type TextMetrics, type TextOp } from "../../../src/scripts/ctikz/runtime.ts"
 import { textMatrix } from "../../../src/scripts/ctikz/texts.ts"
 import { toRgb } from "../../../src/scripts/ctikz/color.ts"
-import { CTIKZ_DIR } from "./load.ts"
+import { CTIKZ_DIR } from "./source.ts"
 import { DIRECTION, OUTER } from "./ir.ts"
 import { typeset } from "./typeset.ts"
 

@@ -1,9 +1,8 @@
 // usage: [ONLY=regex] [N=count] [TOP=n] node dev/annotationcheck.ts
 // Compares the app's voltages, currents and labels (src/scripts/ctikz/annotations.ts) with LaTeX's
-// `\draw (a) to[…, v=…, i=…, l=…] (b);`: all path components in paths.jsonc, and N random combinations of direction,
+// `\draw (a) to[…, v=…, i=…, l=…] (b);`: all path components of the app, and N random combinations of direction,
 // mirror, invert, scale, style, convention and settings for a few components.
-import { readFileSync } from "node:fs"
-import { join } from "node:path"
+import { LIBRARY } from "../../../src/generated/ctikz/library.ts"
 import {
 	drawCurrent,
 	drawVoltage,
@@ -16,11 +15,7 @@ import { documentOptions } from "../../../src/scripts/ctikz/nodeDrawing.ts"
 import type { Op, TextMetrics } from "../../../src/scripts/ctikz/runtime.ts"
 import { runOracle, type Case } from "../src/oracle.ts"
 
-const names = [
-	...readFileSync(join(import.meta.dirname, "../../symbol-convert/paths.jsonc"), "utf8")
-		.replace(/^\s*\/\/.*$/gm, "")
-		.matchAll(/"drawName": "([^"]+)"/g),
-].map((m) => m[1])
+const names = LIBRARY.filter((component) => component.type === "path").map((component) => component.id)
 const only = process.env.ONLY ? new RegExp(process.env.ONLY) : /./
 const CM = 72.27 / 2.54
 const TOLERANCE = 0.03
