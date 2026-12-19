@@ -1,3 +1,7 @@
+// first, saveController.ts needs the version while it is loaded
+export * from "./save/legacyOptions"
+export * from "./save/saveVersion"
+
 // controllers
 export * from "./controllers/mainController"
 export * from "./controllers/canvasController"

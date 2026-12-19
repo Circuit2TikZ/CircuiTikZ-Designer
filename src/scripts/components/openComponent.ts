@@ -350,10 +350,6 @@ export class OpenComponent extends Voltageable(PathLabelable(PathComponent)) {
 		return new OpenComponent()
 	}
 
-	protected static idNoOptions(id: string): string {
-		return id.split("_").slice(0, 2).join("_")
-	}
-
 	public applyJson(saveObject: OpenSaveObject): void {
 		super.applyJson(saveObject)
 

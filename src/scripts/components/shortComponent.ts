@@ -353,10 +353,6 @@ export class ShortComponent extends Currentable(PathLabelable(PathComponent)) {
 		return new ShortComponent()
 	}
 
-	protected static idNoOptions(id: string): string {
-		return id.split("_").slice(0, 2).join("_")
-	}
-
 	public applyJson(saveObject: ShortSaveObject): void {
 		super.applyJson(saveObject)
 

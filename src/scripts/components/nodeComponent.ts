@@ -10,7 +10,6 @@ import {
 	simpifyRotationAndScale,
 	buildTikzStringFromNodeCommand,
 	TikzNodeCommand,
-	SaveController,
 } from "../internal"
 import { CircuitComponent } from "./circuitComponent"
 
@@ -189,10 +188,8 @@ export abstract class NodeComponent extends PositionLabelable(Nameable(CircuitCo
 	protected applyJson(saveObject: NodeSaveObject): void {
 		super.applyJson(saveObject)
 		this.position = new SVG.Point(saveObject.position)
-		// @ts-ignore
-		if (saveObject.rotation || saveObject.rotationDeg) {
-			// @ts-ignore
-			this.rotationDeg = saveObject.rotation ?? saveObject.rotationDeg
+		if (saveObject.rotation) {
+			this.rotationDeg = saveObject.rotation
 		}
 
 		if (saveObject.scale) {

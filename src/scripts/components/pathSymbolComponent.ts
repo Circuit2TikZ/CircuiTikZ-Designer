@@ -25,7 +25,6 @@ import {
 	Nameable,
 	TikzPathCommand,
 	CircuitikzTo,
-	SaveController,
 	buildTikzStringFromPathCommand,
 	Voltageable,
 	Currentable,
@@ -799,14 +798,10 @@ export class PathSymbolComponent extends Currentable(
 		return new PathSymbolComponent(this.referenceSymbol)
 	}
 
-	protected static idNoOptions(id: string): string {
-		return id.split("_").slice(0, 2).join("_")
-	}
-
 	public applyJson(saveObject: PathSymbolSaveObject): void {
 		super.applyJson(saveObject)
 		let options = saveObject.options ?? []
-		this.setPropertiesFromOptions(this.referenceSymbol.getOptionsFromOptionNames(options))
+		this.setPropertiesFromOptions(this.referenceSymbol.getOptionsFromSave(options))
 
 		if (saveObject.scale) {
 			this.scaleState = new SVG.Point(saveObject.scale)
@@ -831,19 +826,7 @@ export class PathSymbolComponent extends Currentable(
 	}
 
 	public static fromJson(saveObject: PathSymbolSaveObject): PathSymbolComponent {
-		let symbol: ComponentSymbol
-
-		if (SaveController.instance.currentlyLoadedSaveVersion != "") {
-			symbol = MainController.instance.symbols.find((symbol) => symbol.tikzName == saveObject.id)
-		} else {
-			let idParts = saveObject.id.split("_")
-			symbol = MainController.instance.symbols.find(
-				(symbol) => symbol.tikzName == idParts[1].replaceAll("-", " ")
-			)
-			saveObject.options = idParts.slice(2)
-			// @ts-ignore
-			saveObject.points = [saveObject.start, saveObject.end]
-		}
+		const symbol = MainController.instance.symbols.find((symbol) => symbol.tikzName == saveObject.id)
 		if (symbol) {
 			let pathComponent: PathSymbolComponent = new PathSymbolComponent(symbol)
 			return pathComponent

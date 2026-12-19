@@ -5,11 +5,9 @@ import {
 	EnvironmentVariableController,
 	GlobalTikzSettings,
 	ImportResult,
-	SaveController,
 	SelectionController,
 	SelectionMode,
 	Undo,
-	currentSaveVersion,
 } from "../internal"
 
 export interface ApplyOptions {
@@ -39,14 +37,6 @@ export function applyImportResult(result: ImportResult, opts: ApplyOptions): Cir
 	if (opts.removeExisting) {
 		SelectionController.instance.selectAll()
 		SelectionController.instance.removeSelection()
-	}
-
-	// PathSymbolComponent.fromJson branches on SaveController.currentlyLoadedSaveVersion: an empty
-	// string puts it into the "legacy id_foo_bar" parser. Our TikZ transformer and the modern JSON
-	// importer both emit modern save objects, so force the version into "current" before we start
-	// hydrating. This is idempotent - a subsequent real JSON load will reset it.
-	if (!SaveController.instance.currentlyLoadedSaveVersion) {
-		SaveController.instance.currentlyLoadedSaveVersion = currentSaveVersion
 	}
 
 	// --------------------- TikZ settings ----------------------------------- //

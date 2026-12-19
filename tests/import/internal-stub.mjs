@@ -1,11 +1,12 @@
 /**
  * Stands in for src/scripts/internal.ts (see ts-resolver.mjs), which needs a browser: it has only what
- * tikzTransformer.ts uses. The component list comes from symbols.svg, like in the app.
+ * the import uses. The component list comes from symbols.svg, like in the app.
  */
 import { readFileSync } from "node:fs"
 
 export { DiagnosticsCollector } from "../../src/scripts/import/diagnostics.ts"
 export { parseTikz } from "../../src/scripts/import/tikzParser.ts"
+export { isNewerSaveVersion } from "../../src/scripts/save/saveVersion.ts"
 
 // Types. Node doesn't know that and needs an export for each import without "type".
 export const ComponentSymbol = undefined

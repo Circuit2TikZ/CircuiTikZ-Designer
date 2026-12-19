@@ -1,6 +1,6 @@
 import * as SVG from "@svgdotjs/svg.js"
 import { ensureInPx } from "../utils/impSVGNumber"
-import { CanvasController } from "../internal"
+import { CanvasController, legacyOption, parseOption } from "../internal"
 
 /**
  * a point where one can snap to relative to the component position
@@ -248,40 +248,31 @@ export class ComponentSymbol extends SVG.Symbol {
 		return anchor
 	}
 
-	public getOptionsFromOptionNames(options: string[]): SymbolOption[] {
+	/** Every option of this symbol, also the ones in the choices. */
+	private get allOptions(): SymbolOption[] {
+		return [...this.possibleOptions, ...this.possibleEnumOptions.flatMap((choice) => choice.options)]
+	}
+
+	/** The options with the given CircuiTikZ names. */
+	private getOptionsFromOptionNames(names: string[]): SymbolOption[] {
+		return names.map((name) => this.allOptions.find((option) => option.name == name)).filter(Boolean)
+	}
+
+	/** The options in a save file. Unknown ones are left out. */
+	public getOptionsFromSave(names: string[]): SymbolOption[] {
 		const result: SymbolOption[] = []
-
-		function optionsEqual(opt1: SymbolOption, opt2: string): boolean {
-			const optionReplaced = opt2.replaceAll(" ", "-")
-			return (
-				(opt1.displayName ? opt1.displayName.replaceAll(" ", "-") == optionReplaced : false) ||
-				opt1.name.replaceAll(" ", "-") == optionReplaced
-			)
-		}
-
-		for (const option of options) {
-			let foundOption = this.possibleOptions.find((value) => optionsEqual(value, option))
-			if (foundOption) {
-				result.push(foundOption)
+		for (const name of names) {
+			const [key, value] = legacyOption(this.tikzName, name)
+			const found = this.allOptions.find((option) => {
+				const [optionKey, optionValue] = parseOption(option.name)
+				return optionKey === key && optionValue === value
+			})
+			if (found) {
+				result.push(found)
 			} else {
-				for (const enumOption of this.possibleEnumOptions) {
-					foundOption = enumOption.options.find((value) => optionsEqual(value, option))
-					if (foundOption) {
-						result.push(foundOption)
-						break
-					}
-				}
+				console.warn(`unknown option "${name}" of "${this.tikzName}" in the save file`)
 			}
 		}
-
 		return result
-	}
-	public getOptionsFromSymbolID(id: string): SymbolOption[] {
-		const idSplit = id.split(this.tikzName.replaceAll(" ", "-"))[1]
-		if (idSplit == "") {
-			return []
-		}
-		const options: string[] = idSplit.split("_").slice(1)
-		return this.getOptionsFromOptionNames(options)
 	}
 }

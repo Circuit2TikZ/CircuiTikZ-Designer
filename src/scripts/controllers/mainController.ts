@@ -36,6 +36,7 @@ import {
 	SaveFileFormat,
 	emtpySaveState,
 	currentSaveVersion,
+	isNewerSaveVersion,
 	loadTextConverter,
 	TextProperty,
 	ShortComponent,
@@ -349,9 +350,18 @@ export class MainController {
 			tabsObjectStore.getAll().onsuccess = function (event) {
 				let allTabs: TabState[] = (event.target as IDBRequest).result
 
+				// This app would overwrite or delete the circuit of a newer app, so it uses another tab instead.
+				const isNewer = (tab: TabState) => isNewerSaveVersion(tab?.data?.version)
+				if (isNewer(allTabs.find((tab) => tab.id == requestedID))) {
+					alert(
+						"This tab was saved with a newer version of the app. Reload the page or update the app to open it."
+					)
+					requestedID = NaN
+				}
+
 				if (Number.isNaN(requestedID)) {
 					// no tabID is requested in the URL, so we need to find the first closed tab
-					requestedID = allTabs.findIndex((tab) => tab.open == "false")
+					requestedID = allTabs.findIndex((tab) => tab.open == "false" && !isNewer(tab))
 
 					if (requestedID < 0) {
 						// no closed tab found, use the next available ID

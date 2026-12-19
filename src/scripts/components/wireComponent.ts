@@ -10,7 +10,6 @@ import {
 	PathComponent,
 	PathSaveObject,
 	PropertyCategories,
-	SaveController,
 	SectionHeaderProperty,
 	SelectionController,
 	SnappingInfo,
@@ -590,22 +589,8 @@ export class WireComponent extends Roundable(Strokable(PathComponent)) {
 	}
 
 	public static fromJson(saveObject: WireSaveObject): WireComponent {
-		if (SaveController.instance.currentlyLoadedSaveVersion == "") {
-			//@ts-ignore
-			let points: SVG.Point[] = [saveObject.start]
-			let directions: WireDirection[] = []
-			//@ts-ignore
-			for (const segment of saveObject.segments) {
-				points.push(segment.endPoint || segment.position)
-				directions.push(segment.direction)
-			}
-
-			saveObject.points = points
-			saveObject.directions = directions
-		} else {
-			if (saveObject.points == undefined || saveObject.points.length < 2) {
-				return null
-			}
+		if (saveObject.points == undefined || saveObject.points.length < 2) {
+			return null
 		}
 		return new WireComponent()
 	}

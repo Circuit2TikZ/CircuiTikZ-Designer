@@ -14,7 +14,6 @@ import {
 	NodeComponent,
 	NodeSaveObject,
 	PropertyCategories,
-	SaveController,
 	SectionHeaderProperty,
 	SliderProperty,
 	SnappingInfo,
@@ -415,7 +414,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	protected applyJson(saveObject: NodeSymbolSaveObject): void {
 		super.applyJson(saveObject)
 		let options = saveObject.options ?? []
-		this.setPropertiesFromOptions(this.referenceSymbol.getOptionsFromOptionNames(options))
+		this.setPropertiesFromOptions(this.referenceSymbol.getOptionsFromSave(options))
 		this.scaleProperty.value = new SVG.Number(Math.abs(this.scaleState.x))
 		if (this.bodyDiodeSolidProperty) {
 			this.bodyDiodeSolidProperty.disabled = !this.bodyDiodeOptionProperty.value
@@ -429,17 +428,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	}
 
 	public static fromJson(saveObject: NodeSymbolSaveObject): NodeSymbolComponent {
-		let symbol: ComponentSymbol
-
-		if (SaveController.instance.currentlyLoadedSaveVersion != "") {
-			symbol = MainController.instance.symbols.find((symbol) => symbol.tikzName == saveObject.id)
-		} else {
-			let idParts = saveObject.id.split("_")
-			symbol = MainController.instance.symbols.find(
-				(symbol) => symbol.tikzName == idParts[1].replaceAll("-", " ")
-			)
-			saveObject.options = idParts.slice(2)
-		}
+		const symbol = MainController.instance.symbols.find((symbol) => symbol.tikzName == saveObject.id)
 		if (symbol) {
 			let nodeComponent: NodeSymbolComponent = new NodeSymbolComponent(symbol)
 			return nodeComponent
