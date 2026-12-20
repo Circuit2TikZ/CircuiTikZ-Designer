@@ -12,6 +12,7 @@ export interface Point {
  * The colors, dashes etc. of a path use. Colors are xcolor expressions or CSS colors; `.` is the
  * color that the component is drawn with, `initial` the fill color that TikZ sets before it draws
  * the node: the component's fill color, or black (also for a component drawn in another color).
+ * `document` is the color of the document, black: `color=` in `to[…]` replaces it, unlike a fixed `black`.
  */
 export interface Style {
 	stroke: string
@@ -516,8 +517,8 @@ export class Runtime {
 			evenodd: false,
 			clip: [],
 			round: [0, 0],
-			lastStroke: "black",
-			lastFill: "black",
+			lastStroke: "document",
+			lastFill: "document",
 		}
 	}
 

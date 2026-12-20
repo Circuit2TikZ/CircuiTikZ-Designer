@@ -1,7 +1,7 @@
 // The annotations of a path component (hand-written): voltage, current and label, as CircuiTikZ's pgfcircvoltage.tex,
 // pgfcirccurrent.tex and pgfcirclabel.tex place them. Coordinates are in pt with y up, like in PGF.
 // tools/ctikz-transpile/dev/annotationcheck.ts compares this with LaTeX.
-import { ANNOTATION_SETTINGS } from "../../generated/ctikz/options.ts"
+import { ANNOTATION_SETTINGS, KIND_CLASSES, OPTIONS } from "../../generated/ctikz/options.ts"
 import { TEXTS } from "../../generated/ctikz/texts.ts"
 import { preparePathSymbol, prepareArrow, type PathPlacement } from "./nodeDrawing.ts"
 import { Runtime, type Op, type Point, type TextMetrics } from "./runtime.ts"
@@ -30,7 +30,7 @@ export interface VoltageOptions {
 	/** the characters after the v of the key, or empty for the default */
 	position: "" | "^" | "_"
 	direction: "" | ">" | "<"
-	/** other keys, e.g. `voltage/shift` */
+	/** other keys, e.g. `voltage/shift` or `bipoles/generic/voltage/bump b` */
 	settings: Record<string, number>
 }
 
@@ -65,6 +65,8 @@ export interface PlacedPath {
 	scale: number
 	/** \pgf@circ@Rlen */
 	length: number
+	/** \pgf@circ@scaled@Rlen: also with the scale of the class, e.g. `resistors/scale` */
+	scaledLength: number
 	/** the name of the shape without the ending */
 	kind: string
 	isVoltage: boolean
@@ -142,6 +144,9 @@ export function placePath(
 	}
 	const [first, second] = invert ? [...symbol.pathAnchors].reverse() : symbol.pathAnchors
 	const { params } = symbol
+	const kind = symbol.shape.replace(/shape$/, "")
+	const length = params["bipoles/length"] as number
+	const classScale = Number(params[`${KIND_CLASSES[kind]}/scale`] ?? 1)
 	return {
 		from: { x: 0, y: 0 },
 		to,
@@ -151,8 +156,9 @@ export function placePath(
 		mirror,
 		invert,
 		scale,
-		length: params["bipoles/length"] as number,
-		kind: symbol.shape.replace(/shape$/, ""),
+		length,
+		scaledLength: classScale * length,
+		kind,
 		isVoltage: params["bipole/is voltage"] === true,
 		isCurrent: params["bipole/is current"] === true,
 		signsOutside: params["bipole/is voltageoutsideofsymbol"] === true,
@@ -161,6 +167,19 @@ export function placePath(
 		anchor,
 		setting: (key) => (params[key] as number | undefined) ?? ANNOTATION_SETTINGS[key],
 	}
+}
+
+/**
+ * The key which changes a setting of the voltage of a component, and its default. Some components have a value of their
+ * own, e.g. `bipoles/generic/voltage/bump b`: CircuiTikZ then ignores `voltage/bump b`.
+ *
+ * @param name the path style
+ */
+export function voltageSetting(name: string, setting: "bump b" | "distance from node") {
+	const kind = OPTIONS.handlers[`/tikz/${name}`]?.path?.replace(/shape$/, "")
+	const ownKey = `bipoles/${kind}/voltage/${setting}`
+	const key = ownKey in ANNOTATION_SETTINGS ? ownKey : `voltage/${setting}`
+	return { key, defaultValue: ANNOTATION_SETTINGS[key] }
 }
 
 /**
@@ -270,6 +289,7 @@ export function drawVoltage(path: PlacedPath, options: VoltageOptions, size: Tex
 	let anchor = labelAnchor(path.direction, below)
 
 	const setting = (key: string): number =>
+		options.settings[`bipoles/${path.kind}/voltage/${key}`] ??
 		path.setting(`bipoles/${path.kind}/voltage/${key}`) ??
 		options.settings[`voltage/${key}`] ??
 		path.setting(`voltage/${key}`) ??
@@ -326,7 +346,7 @@ export function drawVoltage(path: PlacedPath, options: VoltageOptions, size: Tex
 	} else {
 		// \pgf@circ@drawvoltagegeneric
 		const additional = path.setting(`bipoles/${path.kind}/voltage/additional shift`) ?? 0
-		let distance = (1 + shift + additional) * setting("distance from line") * path.length
+		let distance = (1 + shift + additional) * setting("distance from line") * path.scaledLength
 		if (isOpen && !isEuropean) {
 			anchor = "center"
 		}
@@ -404,7 +424,7 @@ export function drawVoltage(path: PlacedPath, options: VoltageOptions, size: Tex
 	)
 	const labelDistance = isRaised && kindDistance !== undefined ? 1.4 : (kindDistance ?? 1.4)
 	const height = path.setting(`bipoles/${path.kind}/height`) ?? 1
-	const labelShift = (labelDistance - (path.isVoltage ? 1.2 : 1.4)) * 0.5 * height * path.length
+	const labelShift = (labelDistance - (path.isVoltage ? 1.2 : 1.4)) * 0.5 * height * path.scaledLength
 	vLabel = towards(vLabel, labelShift, ahead, turn)
 	if (isOpen && !isEuropean) {
 		vLabel = between(vFrom, 0.5, vTo)

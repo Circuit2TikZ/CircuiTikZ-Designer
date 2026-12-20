@@ -10,12 +10,15 @@ import { measure, type Palette, PX, type SvgElement, toSvg } from "../ctikz/svg"
 
 /**
  * The colors of a generated drawing on a path. The color of a component in `to[…]` applies to everything which has no
- * color of its own. Its fill color is only for the parts which ask for it (unlike in a node).
+ * color of its own: a fixed black stays black, as do the lines and signs of voltages (but not their arrow tips). The fill
+ * color is only for the parts which ask for it (unlike in a node).
  */
 export const pathPalette: Palette = {
 	current: "var(--stroke-color)",
 	initial: "var(--stroke-color)",
-	black: "var(--stroke-color)",
+	document: "var(--stroke-color)",
+	// defaultStroke, which isn't initialized yet when this module is loaded (circular imports)
+	black: "var(--default-stroke-color)",
 	white: "var(--background-color)",
 }
 
@@ -170,7 +173,13 @@ export function createThumbnail(symbol: ComponentSymbol): SVG.Svg {
 		:	drawPathSymbol(symbol.tikzName, options, null, placement)
 	)
 	const svg = new SVG.Svg()
-	const palette = { current: defaultStroke, initial: defaultStroke, black: defaultStroke, white: defaultFill }
+	const palette = {
+		current: defaultStroke,
+		initial: defaultStroke,
+		document: defaultStroke,
+		black: defaultStroke,
+		white: defaultFill,
+	}
 	svg.node.append(...toSvg(drawing.ops, palette, { x: 0, y: 0 }, createDrawingIdPrefix()).map(createSvgElement))
 	// the bounds are without the width of the lines
 	const { bounds, maxStroke } = measure(drawing.ops)
@@ -202,11 +211,9 @@ function createSvgElement(element: SvgElement): SVGElement {
 /** The lines, arrows and signs of a voltage or current. The path starts at `start`. */
 export function renderAnnotation(annotation: Annotation, start: SVG.Point): SVG.G {
 	const group = new SVG.G()
-	// the color of a component only applies to the arrow tips of its annotations, not to their lines and signs
-	const palette = { ...pathPalette, black: defaultStroke }
 	const ops = outlineTexts(annotation.ops, TEXTS)
 	if (typeof ops !== "string") {
-		group.node.append(...toSvg(ops, palette, start, "").map(createSvgElement))
+		group.node.append(...toSvg(ops, pathPalette, start, "").map(createSvgElement))
 	}
 	return group
 }

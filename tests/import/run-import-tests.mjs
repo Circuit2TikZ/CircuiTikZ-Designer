@@ -762,6 +762,27 @@ summary("Styles: colours, text colour, math, escapes, dash patterns")
 	assert(Math.abs(style.convertDimension({ value: 1, unit: "cm" }, "pt") - 28.3465) < 1e-3, "cm to pt")
 }
 
+// --- Transformer: voltage settings ------------------------------------------------------- //
+
+summary("Transformer: voltage settings of components with a value of their own")
+{
+	const { transformTikz } = await import(`${rootSrc}/import/tikzTransformer.ts`)
+	const { components } = transformTikz(`
+		\\draw (0,0) to[european resistor, v=$a$, bipoles/generic/voltage/bump b=1.5, /tikz/circuitikz/bipoles/generic/voltage/distance from node=0] (3,0);
+		\\draw (0,0) to[european resistor, v=$b$, voltage/bump b=3, voltage/distance from node=0.2] (3,0);
+		\\draw (0,0) to[american resistor, v=$c$, voltage/bump b=3, voltage/distance from node=0.2] (3,0);
+		\\draw (0,0) to[open, v=$d$, bipoles/open/voltage/distance from node=0.5] (3,0);`)
+	const expected = [
+		["the keys of the component", { label: "a", dist: 0, bump: 1.5 }],
+		["CircuiTikZ ignores the general keys", { label: "b" }],
+		["the general keys of other components", { label: "c", dist: 0.2, bump: 3 }],
+		["open", { label: "d", dist: 0.5 }],
+	]
+	expected.forEach(([label, voltage], i) => {
+		assert(eqDeep(components[i]?.voltage, voltage), label, `got ${JSON.stringify(components[i]?.voltage)}`)
+	})
+}
+
 // --- Transformer: anchors of nodes ------------------------------------------------------- //
 
 // All nodes are compared with LaTeX by tools/ctikz-transpile/dev/importanchors.ts, the numbers here are LaTeX's, too.

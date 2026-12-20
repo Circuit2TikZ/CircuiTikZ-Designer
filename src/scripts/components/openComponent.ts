@@ -55,6 +55,7 @@ export class OpenComponent extends Voltageable(PathLabelable(PathComponent)) {
 
 	constructor() {
 		super()
+		this.setVoltageDefaults("open")
 
 		this.scaleProperty = new SliderProperty(
 			"Scale",

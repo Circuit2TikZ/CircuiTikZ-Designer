@@ -108,6 +108,18 @@ for (const name of engine.st.meanings.keys()) {
 const voltageFile = readFileSync(join(CTIKZ_DIR, "pgfcircvoltage.tex"), "utf8").replace(/(^|[^\\])%.*$/gm, "$1")
 for (const [, key, value] of voltageFile.matchAll(/\\ctikzset\{([^{}]+)\/\.initial=([^{}]+)\}/g)) addSetting(key, value)
 
+// The class of each kind of path component: the saved macro \ctikzclass of its shape, the last one wins
+const kindClasses: Record<string, string> = {}
+for (const kind of kindsOfPaths) {
+	const saved = shapes.shapes
+		.get(`${kind}shape`)
+		?.saved.filter((s) => s.kind === "macro" && s.cs.k === "cs" && s.cs.name === "ctikzclass")
+	const name =
+		saved?.length && /\\edef\s*\\ctikzclass\s*\{([^{}]+)\}/.exec(toksToString(saved[saved.length - 1].code))?.[1]
+	if (name) kindClasses[kind] = name
+	else if (saved?.length) console.log(`the class of ${kind} isn't known`)
+}
+
 const out = join(root, "src/generated/ctikz")
 mkdirSync(out, { recursive: true })
 const version = ctikzVersion()
@@ -134,6 +146,9 @@ write(
 		"",
 		"/** The defaults of the settings for voltages, currents and labels */",
 		`export const ANNOTATION_SETTINGS: Record<string, number> = ${JSON.stringify(annotationSettings)}`,
+		"",
+		"/** The classes of the path components, e.g. for `resistors/scale` */",
+		`export const KIND_CLASSES: Record<string, string> = ${JSON.stringify(kindClasses)}`,
 		"",
 	].join("\n")
 )

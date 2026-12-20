@@ -22,6 +22,7 @@ import {
 } from "../internal"
 import type { ComponentSaveObject } from "../internal"
 import type { SymbolOption } from "../components/componentSymbol"
+import { voltageSetting } from "../ctikz/annotations"
 import { drawNode } from "../ctikz/nodeDrawing"
 import { expandMacros } from "./macroExpander"
 import {
@@ -1596,10 +1597,12 @@ function stripMathDelimiters(s: string): string {
 /**
  * Extract voltage information from a component's option list.
  * Recognises keys: `v`, `v^`, `v_`, `v>`, `v<`, and combined forms like `v^>`, `v_<`.
- * Also captures: `voltage/distance from node`, `voltage/bump b`, `voltage/shift`, `voltage` (style).
+ * Also captures: `voltage/distance from node`, `voltage/bump b`, `voltage/shift`, `voltage` (style). Components with a
+ * value of their own only use the key `bipoles/<kind>/voltage/bump b`: the other key is reported, not imported.
  * Returns the save-object fragment that `Voltageable.applyJson()` expects, or null.
  */
 function extractVoltageFromOptions(
+	componentName: string,
 	entries: TikzOption[],
 	consumed: Set<string>
 ): { label: string; pos?: string; dir?: string; dist?: number; bump?: number; shift?: number; style?: string } | null {
@@ -1610,9 +1613,12 @@ function extractVoltageFromOptions(
 	let bump: number | undefined
 	let shift: number | undefined
 	let style: string | undefined
+	const distanceKey = voltageSetting(componentName, "distance from node").key
+	const bumpKey = voltageSetting(componentName, "bump b").key
 
 	for (const e of entries) {
 		const k = e.key
+		const setting = k.replace(/^(\/tikz\/)?circuitikz\//, "")
 		// Match voltage key patterns: v, v^, v_, v>, v<, v^>, v_<, v>^, v<_, etc.
 		if (/^v[_^]?[<>]?$/.test(k) || /^v[<>][_^]?$/.test(k)) {
 			if (e.value) voltageLabel = stripMathDelimiters(e.value)
@@ -1622,13 +1628,13 @@ function extractVoltageFromOptions(
 				if (ch === ">" || ch === "<") dir = ch
 			}
 			consumed.add(k)
-		} else if (k === "voltage/distance from node" && e.value) {
+		} else if (setting === distanceKey && e.value) {
 			dist = parseFloat(e.value)
 			consumed.add(k)
-		} else if (k === "voltage/bump b" && e.value) {
+		} else if (setting === bumpKey && e.value) {
 			bump = parseFloat(e.value)
 			consumed.add(k)
-		} else if (k === "voltage/shift" && e.value) {
+		} else if (setting === "voltage/shift" && e.value) {
 			shift = parseFloat(e.value)
 			consumed.add(k)
 		} else if (k === "voltage" && e.value) {
@@ -2029,7 +2035,7 @@ function buildPathSymbolSave(
 	}
 
 	// Extract voltage, current, label and colours from the option list.
-	const voltage = extractVoltageFromOptions(hit.options, consumed)
+	const voltage = extractVoltageFromOptions(hit.symbol.tikzName, hit.options, consumed)
 	const current = extractCurrentFromOptions(hit.options, consumed)
 	const pathLabel = extractPathLabelFromOptions(hit.options, consumed)
 	const colors = symbolColorsFromOptions(hit.options, consumed, ctx, stmt)
@@ -2105,7 +2111,7 @@ function buildShortOpenSave(
 		const current = extractCurrentFromOptions(entries, consumed)
 		if (current) save.current = current
 	} else {
-		const voltage = extractVoltageFromOptions(entries, consumed)
+		const voltage = extractVoltageFromOptions(kind, entries, consumed)
 		if (voltage) save.voltage = voltage
 	}
 	for (const e of entries) {

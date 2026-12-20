@@ -133,6 +133,7 @@ export class PathSymbolComponent extends Currentable(
 
 	constructor(symbol: ComponentSymbol) {
 		super()
+		this.setVoltageDefaults(symbol.tikzName)
 		this.scaleState = new SVG.Point(1, 1)
 		this.scaleProperty = new SliderProperty(
 			"Scale",

@@ -116,10 +116,10 @@ function draw(name: string, options: string[], fill: string | null, t: Placement
 				points[i] += x
 				points[i + 1] += y
 			}
-			// `color` in `to[…]` sets every color that isn't set explicitly, `fill` is only asked for by the shapes
+			// `color` in `to[…]` sets every color that isn't set explicitly (also to black), `fill` is only asked for by the shapes
 			if (o.op === "use")
 				for (const k of ["stroke", "fill"] as const)
-					if ([".", "initial", "black"].includes(o[k])) o[k] = t.color || "black"
+					if ([".", "initial", "document"].includes(o[k])) o[k] = t.color || "black"
 		}
 		return ops
 	}

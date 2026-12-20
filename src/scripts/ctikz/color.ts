@@ -27,7 +27,7 @@ const NAMED: Record<string, Rgb> = {
 
 function single(c: string, current: Rgb): Rgb {
 	if (c === ".") return current
-	if (c === "initial") return NAMED.black
+	if (c === "initial" || c === "document") return NAMED.black
 	const named = NAMED[c]
 	if (named) return named
 	const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c)

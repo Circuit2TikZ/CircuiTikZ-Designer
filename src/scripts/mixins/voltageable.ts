@@ -15,7 +15,13 @@ import {
 	labelMetrics,
 	EnvironmentVariableController,
 } from "../internal"
-import { drawVoltage, type PlacedPath, voltageDefaults, type VoltageOptions } from "../ctikz/annotations"
+import {
+	drawVoltage,
+	type PlacedPath,
+	voltageDefaults,
+	type VoltageOptions,
+	voltageSetting,
+} from "../ctikz/annotations"
 import { labelFont, moveLabel, renderAnnotation } from "../utils/symbolDrawing"
 
 export type VoltageLabel = {
@@ -75,6 +81,10 @@ export function Voltageable<TBase extends AbstractConstructor<PathComponent>>(Ba
 		protected voltageDirection: ChoiceProperty<ChoiceEntry>
 		protected voltageStyle: ChoiceProperty<ChoiceEntry>
 
+		/** The keys and defaults of "Bump" and "Distance from node", which depend on the component */
+		private bumpSetting = voltageSetting("", "bump b")
+		private distanceSetting = voltageSetting("", "distance from node")
+
 		constructor(...args: any[]) {
 			super(...args)
 			this.properties.add(
@@ -121,7 +131,7 @@ export function Voltageable<TBase extends AbstractConstructor<PathComponent>>(Ba
 				0,
 				5,
 				0.1,
-				new SVG.Number(1.5, ""),
+				new SVG.Number(this.bumpSetting.defaultValue, ""),
 				false,
 				"How much the voltage arrow should bump away from the component",
 				"voltage:bump"
@@ -134,7 +144,7 @@ export function Voltageable<TBase extends AbstractConstructor<PathComponent>>(Ba
 				0,
 				1,
 				0.1,
-				new SVG.Number(0.5, ""),
+				new SVG.Number(this.distanceSetting.defaultValue, ""),
 				true,
 				"How far away from the component the voltage arrow should start/end",
 				"voltage:distance"
@@ -154,6 +164,25 @@ export function Voltageable<TBase extends AbstractConstructor<PathComponent>>(Ba
 			)
 			this.voltageShift.addChangeListener((ev) => this.updateVoltageRender())
 			this.properties.add(PropertyCategories.voltage, this.voltageShift)
+		}
+
+		/**
+		 * Sets the properties to the defaults of a component. For the constructors of the components.
+		 *
+		 * @param name the path style
+		 */
+		protected setVoltageDefaults(name: string): void {
+			this.bumpSetting = voltageSetting(name, "bump b")
+			this.distanceSetting = voltageSetting(name, "distance from node")
+			for (const [property, { defaultValue }] of [
+				[this.voltageBumpB, this.bumpSetting],
+				[this.voltageDistanceFromNode, this.distanceSetting],
+			] as const) {
+				// setting a value builds the HTML element, which most components don't need yet
+				if (property.value.value != defaultValue) {
+					property.value = new SVG.Number(defaultValue, "")
+				}
+			}
 		}
 
 		public redrawText(): void {
@@ -184,8 +213,8 @@ export function Voltageable<TBase extends AbstractConstructor<PathComponent>>(Ba
 				direction: this.voltageDirection.value.key as VoltageOptions["direction"],
 				settings: {
 					"voltage/shift": this.voltageShift.value.value,
-					"voltage/bump b": this.voltageBumpB.value.value,
-					"voltage/distance from node": this.voltageDistanceFromNode.value.value,
+					[this.bumpSetting.key]: this.voltageBumpB.value.value,
+					[this.distanceSetting.key]: this.voltageDistanceFromNode.value.value,
 				},
 			}
 		}
@@ -213,9 +242,12 @@ export function Voltageable<TBase extends AbstractConstructor<PathComponent>>(Ba
 
 			if (this.voltageLabel.value != "") {
 				const voltageLabel: VoltageLabel = { label: this.voltageLabel.value }
-				voltageLabel.bump = this.voltageBumpB.value.value != 1.5 ? this.voltageBumpB.value.value : undefined
+				voltageLabel.bump =
+					this.voltageBumpB.value.value != this.bumpSetting.defaultValue ?
+						this.voltageBumpB.value.value
+					:	undefined
 				voltageLabel.dist =
-					this.voltageDistanceFromNode.value.value != 0.5 ?
+					this.voltageDistanceFromNode.value.value != this.distanceSetting.defaultValue ?
 						this.voltageDistanceFromNode.value.value
 					:	undefined
 				voltageLabel.shift = this.voltageShift.value.value != 0 ? this.voltageShift.value.value : undefined
@@ -243,10 +275,10 @@ export function Voltageable<TBase extends AbstractConstructor<PathComponent>>(Ba
 				if (saveObject.voltage.shift) {
 					this.voltageShift.value = new SVG.Number(saveObject.voltage.shift, "")
 				}
-				if (saveObject.voltage.bump) {
+				if (saveObject.voltage.bump != undefined) {
 					this.voltageBumpB.value = new SVG.Number(saveObject.voltage.bump, "")
 				}
-				if (saveObject.voltage.dist) {
+				if (saveObject.voltage.dist != undefined) {
 					this.voltageDistanceFromNode.value = new SVG.Number(saveObject.voltage.dist, "")
 				}
 				if (saveObject.voltage.dir) {
@@ -280,12 +312,12 @@ export function Voltageable<TBase extends AbstractConstructor<PathComponent>>(Ba
 				voltageString += "=$" + this.voltageLabel.value + "$"
 				options.push(voltageString)
 
-				if (this.voltageDistanceFromNode.value.value != 0.5) {
-					options.push("voltage/distance from node=" + this.voltageDistanceFromNode.value.value.toString())
+				if (this.voltageDistanceFromNode.value.value != this.distanceSetting.defaultValue) {
+					options.push(`${this.distanceSetting.key}=${this.voltageDistanceFromNode.value.value}`)
 				}
 
-				if (this.voltageBumpB.value.value != 1.5) {
-					options.push("voltage/bump b=" + this.voltageBumpB.value.value.toString())
+				if (this.voltageBumpB.value.value != this.bumpSetting.defaultValue) {
+					options.push(`${this.bumpSetting.key}=${this.voltageBumpB.value.value}`)
 				}
 
 				if (this.voltageShift.value.value != 0) {

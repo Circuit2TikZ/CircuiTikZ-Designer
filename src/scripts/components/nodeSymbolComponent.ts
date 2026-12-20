@@ -281,6 +281,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		const palette = {
 			current: "var(--stroke-color)",
 			initial: fill ?? defaultStroke,
+			document: defaultStroke,
 			black: defaultStroke,
 			white: "var(--background-color)",
 		}

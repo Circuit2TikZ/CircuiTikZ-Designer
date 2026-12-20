@@ -25,6 +25,7 @@ export interface Palette {
 	/** `.` */
 	current: string
 	initial: string
+	document: string
 	black: string
 	white: string
 }
@@ -33,7 +34,7 @@ const round = (n: number): string => String(Math.round(n * 1e4) / 1e4 || 0)
 
 function cssColor(c: string, palette: Palette): string {
 	if (c === ".") return palette.current
-	if (c === "initial" || c === "black" || c === "white") return palette[c]
+	if (c === "initial" || c === "document" || c === "black" || c === "white") return palette[c]
 	if (c.startsWith("var(")) return c
 	return `rgb(${toRgb(c, [0, 0, 0])
 		.map((x) => Math.round(x * 255))

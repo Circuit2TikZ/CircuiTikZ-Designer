@@ -1,14 +1,16 @@
 // usage: [ONLY=regex] [N=count] [TOP=n] node dev/annotationcheck.ts
 // Compares the app's voltages, currents and labels (src/scripts/ctikz/annotations.ts) with LaTeX's
 // `\draw (a) to[…, v=…, i=…, l=…] (b);`: all path components of the app, and N random combinations of direction,
-// mirror, invert, scale, style, convention and settings for a few components.
+// mirror, invert, scale, class scale, style, convention and settings for a few components.
 import { LIBRARY } from "../../../src/generated/ctikz/library.ts"
+import { KIND_CLASSES, OPTIONS } from "../../../src/generated/ctikz/options.ts"
 import {
 	drawCurrent,
 	drawVoltage,
 	placeLabel,
 	placePath,
 	voltageDefaults,
+	voltageSetting,
 } from "../../../src/scripts/ctikz/annotations.ts"
 import type { VoltageOptions, TextPlacement } from "../../../src/scripts/ctikz/annotations.ts"
 import { documentOptions } from "../../../src/scripts/ctikz/nodeDrawing.ts"
@@ -34,6 +36,8 @@ interface Test {
 	mirror: boolean
 	invert: boolean
 	scale: number
+	/** of the class of the component, e.g. `resistors/scale` */
+	classScale: number
 	convention: string
 	voltage: VoltageOptions
 	current: { text: string; backward?: boolean; before?: boolean; below: boolean; distance: number }
@@ -67,14 +71,21 @@ function randomTest(name: string): Test {
 	const [text, backward, before, below] = pick(CURRENTS)
 	const settings: Record<string, number> = {}
 	if (random() < 0.3) settings["voltage/shift"] = pick([-0.5, 0.5, 1.5])
-	if (random() < 0.3) settings["voltage/bump b"] = pick([0.5, 1, 3])
-	if (random() < 0.3) settings["voltage/distance from node"] = pick([0.2, 0.8])
+	// also the key which the component ignores, if it has its own value
+	for (const [setting, values] of [
+		["bump b", [0.5, 1, 3]],
+		["distance from node", [0.2, 0.8]],
+	] as const) {
+		if (random() < 0.15) settings[`voltage/${setting}`] = pick(values)
+		if (random() < 0.3) settings[voltageSetting(name, setting).key] = pick(values)
+	}
 	return {
 		name,
 		end: [point(Math.cos), point(Math.sin)],
 		mirror: random() < 0.4,
 		invert: random() < 0.4,
 		scale: pick([1, 1, 0.7, 1.5]),
+		classScale: pick([1, 1, 0.6, 1.3]),
 		convention: pick(["noold", "old", "EF", "RP"]),
 		voltage: {
 			style: pick(["american", "raised", "european", "straight"]),
@@ -109,6 +120,9 @@ const tests = [
 				"short",
 				"cute open switch",
 				"smeter",
+				"european resistor",
+				"memristor",
+				"varistor",
 				"empty thyristor",
 			])
 		)
@@ -118,6 +132,10 @@ const tests = [
 // boxes with these widths, to find the labels in the trace
 const WIDTHS = { v: 31, i: 32, l: 33 }
 const box = (key: keyof typeof WIDTHS, text: string) => `{\\hbox to ${WIDTHS[key]}pt{${text}\\hss}}`
+const classScale = (t: Test) => {
+	const name = KIND_CLASSES[OPTIONS.handlers[`/tikz/${t.name}`]?.path?.replace(/shape$/, "") ?? ""]
+	return name && t.classScale !== 1 ? `${name}/scale=${t.classScale}` : ""
+}
 const cases: Case[] = tests.flatMap((t) => {
 	const keys = [t.name]
 	if (t.mirror) keys.push("mirror")
@@ -133,7 +151,7 @@ const cases: Case[] = tests.flatMap((t) => {
 		`i${t.current.text}=${box("i", "$i$")}`,
 		`current/distance=${t.current.distance}`,
 	]
-	const doc = `${documentOptions.package}, voltage dir=${t.convention}, label/align=${t.align}`
+	const doc = `${documentOptions.package}, voltage dir=${t.convention}, label/align=${t.align}, ${classScale(t)}`
 	const code = (list: string[]) => `\\ctikzset{${doc}}\\draw (0,0) to[${list.join(", ")}] (${t.end.join()});`
 	return [
 		{ shape: "", params: {}, code: code([...keys, ...annotations]) },
@@ -170,6 +188,7 @@ tests.forEach((t, index) => {
 	if (error) errors.push(`LaTeX error: ${error}`)
 	else {
 		const to = { x: t.end[0] * CM, y: t.end[1] * CM }
+		documentOptions.defaults = classScale(t)
 		const path = placePath(t.name, [], to, {
 			mirror: t.mirror,
 			invert: t.invert,
