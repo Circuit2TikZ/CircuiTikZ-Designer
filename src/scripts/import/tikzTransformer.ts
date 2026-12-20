@@ -2361,7 +2361,7 @@ function buildMainNodeSave(
 	}
 	if (textContent.length > 0) {
 		// TikZ centres a node's text.
-		save.text = { text: textContent, align: 1, justify: 0 }
+		save.text = { text: textContent, align: "center", justify: "center" }
 	}
 	// A TikZ node only gets a border with `draw`; a plain `\node {text}` is just text.
 	if (!drawsBorder(entries)) save.stroke = { opacity: 0 }
@@ -2465,7 +2465,7 @@ function buildShapeNodeSave(
 	const extra: ComponentSaveObject[] = []
 	if (content.length > 0) {
 		const { color, body } = splitTextColor(content)
-		const text: any = { text: unescapeTikzText(body), align: 1, justify: 0 }
+		const text: any = { text: unescapeTikzText(body), align: "center", justify: "center" }
 		if (color) text.color = cssToHex(color)
 		const font = entries.find((e) => e.key.trim() === "font")
 		const fontKey = font?.value?.trim().replace(/^\\/, "")
@@ -2616,16 +2616,15 @@ function textFromNode(el: TikzPathEmbeddedNode, strokeWidthPt: number): any | un
 	const get = (k: string) => entries.find((e) => e.key.trim() === k)?.value?.trim()
 	const allowed = new Set(["anchor", "align", "text width", "inner sep", "font", "rotate"])
 	if (entries.some((e) => !allowed.has(e.key.trim()))) return undefined
-	const aligns: Record<string, number> = { left: 0, center: 1, right: 2, justify: 3 }
-	const align = aligns[get("align") ?? ""]
-	if (align === undefined) return undefined
+	const align = get("align") ?? ""
+	if (!["left", "center", "right", "justify"].includes(align)) return undefined
 	const anchor = basicDirections.find((d) => d.key !== "default" && d.name === (get("anchor") ?? "center"))
 	const justify = (anchor?.direction.y ?? 0) + 0
 
 	const { color, body } = splitTextColor(el.label)
 	const text: any = { text: unescapeTikzText(body) }
-	if (align !== 0) text.align = align
-	if (justify !== -1) text.justify = justify
+	if (align !== "left") text.align = align
+	if (justify !== -1) text.justify = justify ? "end" : "center"
 	const font = get("font")?.replace(/^\\/, "")
 	if (font && fontSizes.some((f) => f.key === font)) text.fontSize = font
 	const sep = parseDimension(get("inner sep"))

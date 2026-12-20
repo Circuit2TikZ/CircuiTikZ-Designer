@@ -24,13 +24,19 @@ export class UnknownComponent extends CircuitComponent {
 	private readonly saveObject: PositionedSaveObject
 	public readonly unknownName: string
 
-	constructor(saveObject: ComponentSaveObject) {
+	/**
+	 * @param error why the component couldn't be loaded, if its type is known
+	 */
+	constructor(
+		saveObject: ComponentSaveObject,
+		public readonly error?: string
+	) {
 		super()
 		// a copy without the selection, which undo states have
 		const { selected, ...content } = saveObject
 		this.saveObject = JSON.parse(JSON.stringify(content))
 		this.unknownName = String(this.saveObject.id ?? this.saveObject.type)
-		this.displayName = "Unknown component"
+		this.displayName = error ? "Component with an error" : "Unknown component"
 		this.snappingPoints = []
 
 		const points = this.saveObject.position ? [this.saveObject.position] : (this.saveObject.points ?? [])
@@ -59,6 +65,9 @@ export class UnknownComponent extends CircuitComponent {
 
 		this.properties.add(PropertyCategories.info, new SectionHeaderProperty("Info"))
 		this.properties.add(PropertyCategories.info, new InfoProperty("ID", this.unknownName))
+		if (error) {
+			this.properties.add(PropertyCategories.info, new InfoProperty("Error", error))
+		}
 		this.update()
 	}
 
@@ -107,7 +116,10 @@ export class UnknownComponent extends CircuitComponent {
 	}
 
 	public toTikzString(): string {
-		return "% unknown component: " + this.unknownName.replace(/\s+/g, " ")
+		return (
+			(this.error ? "% component with an error: " : "% unknown component: ") +
+			this.unknownName.replace(/\s+/g, " ")
+		)
 	}
 
 	/** The box is only for the canvas */

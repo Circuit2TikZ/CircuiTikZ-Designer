@@ -102,6 +102,14 @@ for (const [old, expected] of [
 		{ type: "group", components: [{ type: "group", components: [{ type: "path", points, id: "short" }] }] },
 	],
 	[
+		{ type: "rect", text: { text: "a", align: 1, justify: 0 } },
+		{ type: "rect", text: { text: "a", align: "center", justify: "center" } },
+	],
+	[
+		{ type: "rect", text: { text: "a", align: 3 } },
+		{ type: "rect", text: { text: "a", align: "justify" } },
+	],
+	[
 		{ type: "wire", points, directions: ["-|"] },
 		{ type: "wire", points, directions: ["-|"] },
 	],
@@ -119,16 +127,21 @@ for (const [old, expected] of [
 {
 	const old = { version: "0.1", tikzSettings: { voltages: "american" }, baseFontSize: "12", components: [] }
 	const file = convertSaveFile(old)
-	const expected = { version: currentSaveVersion, settings: old.tikzSettings, baseFontSize: "12", components: [] }
-	check(
-		["version", "settings", "baseFontSize"].every((key) => same(file[key], expected[key])),
-		"the file is converted"
-	)
+	const expected = {
+		version: currentSaveVersion,
+		settings: { voltages: "american", baseFontSize: 12 },
+		components: [],
+	}
+	const fields = (o) =>
+		Object.keys(o)
+			.sort()
+			.map((key) => [key, o[key]])
+	check(same(fields(file), fields(expected)), `the file is converted to ${JSON.stringify(file)}`)
 	check(!("tikzSettings" in file), "the old settings field is gone")
 	check(convertSaveFile(file) === file, "a current file is not converted")
 	const imported = importFromJSON(JSON.stringify(old))
 	check(
-		same(imported.tikzSettings, old.tikzSettings) && imported.baseFontSize === "12",
+		same(imported.tikzSettings, expected.settings) && imported.baseFontSize === 12,
 		"settings and font size of an old file are imported"
 	)
 }

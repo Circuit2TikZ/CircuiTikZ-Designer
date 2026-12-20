@@ -112,8 +112,7 @@ export function importFromJSON(sourceText: string): ImportResult {
 
 	const file = convertSaveFile({ ...root, components: normalizeComponentsArray(root.components, collector) }) as {
 		components: any[]
-		settings?: unknown
-		baseFontSize?: string
+		settings?: { baseFontSize?: number }
 	}
 
 	// settings: optional; if present must be an object.
@@ -131,7 +130,7 @@ export function importFromJSON(sourceText: string): ImportResult {
 		success: true,
 		components: file.components,
 		tikzSettings,
-		baseFontSize: file.baseFontSize,
+		baseFontSize: file.settings?.baseFontSize,
 		diagnostics: collector.all(),
 		sourceText,
 	}

@@ -7,7 +7,7 @@ import {
 	CircuitComponent,
 	SelectionMode,
 	MainController,
-	GlobalTikzSettings,
+	SavedSettings,
 	EnvironmentVariableController,
 	currentSaveVersion,
 	convertSaveFile,
@@ -15,14 +15,13 @@ import {
 
 export type SaveFileFormat = {
 	version: number
-	settings: GlobalTikzSettings
-	baseFontSize?: string
+	settings: SavedSettings
 	components: ComponentSaveObject[]
 }
 
 export let emtpySaveState: SaveFileFormat = {
 	version: currentSaveVersion,
-	settings: {} as GlobalTikzSettings,
+	settings: {},
 	components: [],
 }
 
@@ -52,7 +51,6 @@ export class SaveController {
 		let data: SaveFileFormat = {
 			version: currentSaveVersion,
 			settings: settingsData,
-			baseFontSize: EnvironmentVariableController.instance.getBaseFontSizeJson(),
 			components: componentArray,
 		}
 
@@ -81,7 +79,7 @@ export class SaveController {
 		// the base font size applies to the whole canvas, so it is only taken from the file if there is nothing on it.
 		// Files without it use the 10pt default.
 		if (MainController.instance.circuitComponents.length == 0) {
-			EnvironmentVariableController.instance.setBaseFontSizeFromJson(saveFile.baseFontSize)
+			EnvironmentVariableController.instance.setBaseFontSizeFromJson(saveFile.settings?.baseFontSize)
 		}
 
 		if (saveFile.settings) {

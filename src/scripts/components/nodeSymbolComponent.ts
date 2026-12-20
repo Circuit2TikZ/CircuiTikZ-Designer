@@ -165,8 +165,13 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 			return false
 		}
 
-		const drawing = drawComponent(this.referenceSymbol, tikzOptions, size, (names) =>
-			drawNode(this.referenceSymbol.tikzName, names, fill, orientation)
+		const drawing = drawComponent(
+			this.referenceSymbol,
+			tikzOptions,
+			size,
+			this.symbolOptionProperties.drawingWithOtherOptions((names) =>
+				drawNode(this.referenceSymbol.tikzName, names, fill, orientation)
+			)
 		)
 		this.isOriented = drawing.oriented
 		this.drawnKey = currentKey()
@@ -187,6 +192,15 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		this.defaultTextPosition = textPosition.point.add(mid)
 		this.snappingPoints = pins.map((pin) => new SnapPoint(this, pin.name, pin.point.add(mid)))
 		return true
+	}
+
+	/** Options of the file that this version doesn't offer, as text, or "" */
+	public get otherOptions(): string {
+		return this.symbolOptionProperties.otherDescription
+	}
+
+	public get otherOptionsDrawn(): boolean {
+		return this.symbolOptionProperties.otherDrawn
 	}
 
 	public getSnappingInfo(): SnappingInfo {

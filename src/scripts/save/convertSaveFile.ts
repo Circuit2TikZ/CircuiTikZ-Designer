@@ -8,14 +8,18 @@ type Json = Record<string, any>
  * so files without a version can be converted, too.
  */
 export function convertSaveFile<T>(file: T): T {
-	const { tikzSettings, ...rest } = file as Json
+	const { tikzSettings, baseFontSize, ...rest } = file as Json
 	if (Number(rest.version) >= currentSaveVersion) {
 		return file
+	}
+	const settings = { ...(rest.settings ?? tikzSettings) }
+	if (baseFontSize !== undefined) {
+		settings.baseFontSize = Number(baseFontSize)
 	}
 	return {
 		...rest,
 		version: currentSaveVersion,
-		settings: rest.settings ?? tikzSettings,
+		settings,
 		components: convertComponents(rest.components ?? []),
 	} as T
 }
@@ -49,6 +53,8 @@ function convertComponent<T>(component: T): T {
 			}
 			return path as T
 		}
+		case "rect":
+			return (old.text ? { ...old, text: convertText(old.text) } : old) as T
 		case "short":
 		case "open":
 			return { ...old, type: "path", id: old.type } as T
@@ -66,4 +72,11 @@ function convertOptions(old: Json): Json {
 		old.options.map((name: string) => legacyOption(old.id, name))
 	)
 	return { ...old, options }
+}
+
+/** The alignment of texts was the number of an enum */
+function convertText(text: Json): Json {
+	const align = ["left", "center", "right", "justify"][text.align]
+	const justify = { [-1]: "start", 0: "center", 1: "end" }[text.justify as number]
+	return { ...text, align: align ?? text.align, justify: justify ?? text.justify }
 }

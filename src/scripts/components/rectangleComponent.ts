@@ -29,7 +29,7 @@ import { rectRectIntersection, roundTikz } from "../utils/selectionHelper"
 
 export type RectangleSaveObject = ShapeSaveObject &
 	RoundableSaveObject & {
-		text?: Text
+		text?: SavedText
 	}
 
 export type FontSize = ChoiceEntry & {
@@ -79,6 +79,12 @@ export function setBaseFontSize(base: DocumentBaseFontSize) {
 	fontSizes.forEach((fontSize, index) => {
 		fontSize.size = table[index]
 	})
+}
+
+/** A text as it is saved */
+export type SavedText = Omit<Text, "align" | "justify"> & {
+	align?: "left" | "center" | "right" | "justify"
+	justify?: "start" | "center" | "end"
 }
 
 export type Text = {
@@ -319,17 +325,17 @@ export class RectangleComponent extends Roundable(ShapeComponent) {
 		}
 
 		if (this.textAreaProperty.value) {
-			let textData: Text = {
+			let textData: SavedText = {
 				text: undefined,
 			}
 			let hasText = false
 			if (this.textAreaProperty.value != undefined && this.textAreaProperty.value !== "") {
 				textData.text = this.textAreaProperty.value
 				if (this.textAreaAlign.value.numberID !== TextAlign.LEFT) {
-					textData.align = this.textAreaAlign.value.numberID
+					textData.align = this.textAreaAlign.value.key.toLowerCase() as SavedText["align"]
 				}
 				if (this.textAreaJustify.value.numberID !== TextJustify.START) {
-					textData.justify = this.textAreaJustify.value.numberID
+					textData.justify = this.textAreaJustify.value.key.toLowerCase() as SavedText["justify"]
 				}
 				if (this.textFontSize.value.key !== defaultFontSize.key) {
 					textData.fontSize = this.textFontSize.value.key
@@ -357,10 +363,10 @@ export class RectangleComponent extends Roundable(ShapeComponent) {
 		super.applyJson(saveObject)
 
 		if (saveObject.text) {
-			let text: Text = {
+			let text: SavedText = {
 				text: saveObject.text.text == undefined ? "" : saveObject.text.text,
-				align: saveObject.text.align ?? TextAlign.LEFT,
-				justify: saveObject.text.justify ?? TextJustify.START,
+				align: saveObject.text.align ?? "left",
+				justify: saveObject.text.justify ?? "start",
 				showPlaceholderText: saveObject.text.showPlaceholderText ?? false,
 				useHyphenation: saveObject.text.useHyphenation ?? false,
 			}
@@ -370,10 +376,10 @@ export class RectangleComponent extends Roundable(ShapeComponent) {
 			this.textAreaPlaceHolder.value = this.createAsText
 			this.textAreaHyphenation.value = this.useHyphenation
 			this.textAreaAlign.value =
-				Object.values(this.textAreaAlign.options).find((item) => item.numberID == text.align) ??
+				Object.values(this.textAreaAlign.options).find((item) => item.key.toLowerCase() == text.align) ??
 				this.textAreaAlign.options[0]
 			this.textAreaJustify.value =
-				Object.values(this.textAreaJustify.options).find((item) => item.numberID == text.justify) ??
+				Object.values(this.textAreaJustify.options).find((item) => item.key.toLowerCase() == text.justify) ??
 				this.textAreaJustify.options[0]
 
 			this.textFontSize.value =

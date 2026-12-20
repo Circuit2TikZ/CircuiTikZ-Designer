@@ -69,14 +69,7 @@ export function applyImportResult(result: ImportResult, opts: ApplyOptions): Cir
 		try {
 			const c = CircuitComponent.fromJson(saveObj)
 			hydrated.push(c)
-			for (const unknown of findUnknownComponents(c)) {
-				opts.collector.warning(`This version of the app doesn't know the component "${unknown.unknownName}".`, {
-					code: "component-unknown",
-					suggestion:
-						"It is shown as a box with a question mark and stays in the file if you save it again. " +
-						"It is missing in the exported code.",
-				})
-			}
+			reportComponent(c, i + 1, result.format == "json", opts.collector)
 		} catch (err) {
 			const msg = err instanceof Error ? err.message : String(err)
 			opts.collector.error(`Component #${i + 1} (type "${declaredType}") couldn't be loaded.`, {
@@ -118,10 +111,60 @@ export function applyImportResult(result: ImportResult, opts: ApplyOptions): Cir
 	return hydrated
 }
 
-/** The component itself or the ones in a group */
-function findUnknownComponents(component: CircuitComponent): UnknownComponent[] {
+/**
+ * Tells what of the component or the ones in its group this version can't show or change
+ *
+ * @param fromFile whether it is from a save file, which can come from another version of the app
+ */
+function reportComponent(
+	component: CircuitComponent,
+	index: number,
+	fromFile: boolean,
+	collector: DiagnosticsCollector
+) {
 	if (component instanceof GroupComponent) {
-		return component.groupedComponents.flatMap(findUnknownComponents)
+		for (const grouped of component.groupedComponents) {
+			reportComponent(grouped, index, fromFile, collector)
+		}
+	} else if (component instanceof UnknownComponent) {
+		const kept = "It is shown as a box with a question mark and stays in the file if you save it again. "
+		if (component.error) {
+			collector.warning(`Component #${index} ("${component.unknownName}") couldn't be loaded.`, {
+				code: "component-hydration",
+				suggestion: kept + "Maybe it has a value that this version doesn't know. Error: " + component.error,
+			})
+		} else {
+			collector.warning(`This version of the app doesn't know the component "${component.unknownName}".`, {
+				code: "component-unknown",
+				suggestion: kept + "It is missing in the exported code.",
+			})
+		}
+	} else if (fromFile) {
+		const name =
+			(component as { referenceSymbol?: { tikzName: string } }).referenceSymbol?.tikzName ?? component.displayName
+		const fields = Object.keys(component.unknownFields)
+		if (fields.length > 0) {
+			collector.warning(
+				`Component #${index} ("${name}") has fields that this version doesn't use: ${fields.join(", ")}.`,
+				{
+					code: "component-unknown-fields",
+					suggestion: "They stay in the file if you save it again, but have no effect here.",
+				}
+			)
+		}
+		const symbol = component as unknown as { otherOptions?: string; otherOptionsDrawn?: boolean }
+		if (symbol.otherOptions) {
+			collector.warning(
+				`Component #${index} ("${name}") has options that this version can't change: ${symbol.otherOptions}.`,
+				{
+					code: "component-other-options",
+					suggestion:
+						"They stay in the file and are in the exported code. " +
+						(symbol.otherOptionsDrawn ? "They are drawn, too." : (
+							"The drawing on the canvas is without them."
+						)),
+				}
+			)
+		}
 	}
-	return component instanceof UnknownComponent ? [component] : []
 }

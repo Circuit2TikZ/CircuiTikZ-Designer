@@ -121,6 +121,11 @@ export abstract class BipoleComponent extends PathLabelable(PathComponent) {
 		return []
 	}
 
+	/** The options of the symbol in its drawing, without the ones that the drawing code doesn't know */
+	protected drawnSymbolOptions(): string[] {
+		return this.symbolOptions()
+	}
+
 	/** How CircuiTikZ places the symbol on the path */
 	protected placement(): Omit<PathPlacement, "direction"> {
 		return {
@@ -132,7 +137,12 @@ export abstract class BipoleComponent extends PathLabelable(PathComponent) {
 	}
 
 	protected placedPath(): PlacedPath | null {
-		return this.placePath(this.tikzName, this.symbolOptions(), toTikzVector(this.referencePoints), this.placement())
+		return this.placePath(
+			this.tikzName,
+			this.drawnSymbolOptions(),
+			toTikzVector(this.referencePoints),
+			this.placement()
+		)
 	}
 
 	public flip(horizontal: boolean): void {

@@ -148,8 +148,13 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 		}
 
 		const size = { x: placement.scale, y: placement.scale }
-		const drawing = drawComponent(this.referenceSymbol, tikzOptions, size, (names) =>
-			drawPathSymbol(this.referenceSymbol.tikzName, names, fill, placement)
+		const drawing = drawComponent(
+			this.referenceSymbol,
+			tikzOptions,
+			size,
+			this.symbolOptionProperties.drawingWithOtherOptions((names) =>
+				drawPathSymbol(this.referenceSymbol.tikzName, names, fill, placement)
+			)
 		)
 		this.isOriented = drawing.oriented
 		this.drawnKey = currentKey()
@@ -170,6 +175,19 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 
 	protected symbolOptions(): string[] {
 		return this.symbolOptionProperties.tikzOptions
+	}
+
+	protected drawnSymbolOptions(): string[] {
+		return this.symbolOptionProperties.drawnTikzOptions
+	}
+
+	/** Options of the file that this version doesn't offer, as text, or "" */
+	public get otherOptions(): string {
+		return this.symbolOptionProperties.otherDescription
+	}
+
+	public get otherOptionsDrawn(): boolean {
+		return this.symbolOptionProperties.otherDrawn
 	}
 
 	protected placement() {

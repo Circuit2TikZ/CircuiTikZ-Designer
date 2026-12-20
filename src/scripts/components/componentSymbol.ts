@@ -84,9 +84,10 @@ export class ComponentSymbol {
 		return [...this.possibleOptions, ...this.possibleEnumOptions.flatMap((choice) => choice.options)]
 	}
 
-	/** The options in a save file. Unknown ones are left out. */
-	public getOptionsFromSave(saved: SavedOptions): SymbolOption[] {
+	/** The options in a save file, and the ones that this symbol doesn't offer */
+	public getOptionsFromSave(saved: SavedOptions): { options: SymbolOption[]; other: SavedOptions } {
 		const result: SymbolOption[] = []
+		const other: SavedOptions = {}
 		for (const [key, value] of Object.entries(saved)) {
 			const found = this.allOptions.find((option) => {
 				const [optionKey, optionValue] = parseOption(option.name)
@@ -95,9 +96,9 @@ export class ComponentSymbol {
 			if (found) {
 				result.push(found)
 			} else {
-				console.warn(`unknown option "${key}: ${value}" of "${this.tikzName}" in the save file`)
+				other[key] = value
 			}
 		}
-		return result
+		return { options: result, other }
 	}
 }
