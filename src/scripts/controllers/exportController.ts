@@ -7,7 +7,6 @@ import {
 	TextProperty,
 	EnvironmentVariableController,
 	getBaseFontSize,
-	resolveDrawingColors,
 	resolveSymbolColors,
 } from "../internal"
 import FileSaver from "file-saver"
@@ -251,14 +250,13 @@ export class ExportController {
 		// the labels (MathJax) inherit "currentColor", which has to follow the export mode instead of defaulting to black
 		svgObj.node.style.color = defaultStroke
 
-		// get all used node/symbol names
+		// the referenced elements, e.g. the glyphs of labels
 		let defsMap: Map<string, SVG.Element> = new Map<string, SVG.Element>()
 		let components: SVG.Element[] = []
 		for (const instance of MainController.instance.circuitComponents) {
 			components.push(instance.toSVG(defsMap))
 		}
-		resolveSymbolColors(components, defsMap)
-		resolveDrawingColors(components)
+		resolveSymbolColors(components)
 
 		// add to defs
 		if (defsMap.size > 0) {
@@ -285,7 +283,7 @@ export class ExportController {
 		}
 
 		// bounding box to include all elements. Measured in the document: svg.js measures a detached element as a clone
-		// with new ids, in which the <use> elements wouldn't find the copies of the symbols (see resolveSymbolColors)
+		// with new ids, in which the references to them (e.g. clipping paths) wouldn't work
 		const measureContainer = document.createElement("div")
 		measureContainer.style.cssText = "position: absolute; left: -100%; top: -100%; opacity: 0; overflow: hidden"
 		measureContainer.appendChild(svgObj.node)

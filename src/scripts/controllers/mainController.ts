@@ -87,7 +87,6 @@ export class MainController {
 	// controllers
 	canvasController: CanvasController
 
-	symbolsSVG: SVG.Svg
 	symbols: ComponentSymbol[]
 
 	public darkMode = true
@@ -142,7 +141,7 @@ export class MainController {
 
 		let mathJaxPromise = this.loadMathJax()
 		let canvasPromise = this.initCanvas()
-		let symbolsDBPromise = this.initSymbolDB()
+		this.symbols = LIBRARY.map((component) => new ComponentSymbol(component))
 		let fontPromise = Promise.all([document.fonts.load("1em Computer Modern Serif"), loadTextConverter()])
 
 		MainController.appVersion = version
@@ -213,7 +212,7 @@ export class MainController {
 			PropertyController.instance
 			ComponentPlacer.instance
 		})
-		this.initPromise = Promise.all([canvasPromise, symbolsDBPromise, mathJaxPromise, fontPromise]).then(() => {
+		this.initPromise = Promise.all([canvasPromise, mathJaxPromise, fontPromise]).then(() => {
 			document.getElementById("loadingSpinner")?.classList.add("d-none")
 			this.initAddComponentOffcanvas()
 			this.initShortcuts()
@@ -873,101 +872,6 @@ export class MainController {
 	private async initCanvas() {
 		let canvasElement: SVGSVGElement = await waitForElementLoaded("canvas")
 		if (canvasElement) this.canvasController = new CanvasController(new SVG.Svg(canvasElement))
-	}
-
-	/**
-	 * Fetch & parse the symbol(s) svg.
-	 */
-	private async initSymbolDB() {
-		// Fetch symbol DB
-		const symbolDBlink: HTMLLinkElement = await waitForElementLoaded("symbolDBlink")
-		const response = await fetch(symbolDBlink.href, {
-			method: "GET",
-			// must match symbolDBlink cors options in order to actually use the preloaded file
-			mode: "cors",
-			credentials: "same-origin",
-		})
-		const textContent = await response.text()
-
-		// Parse & add to DOM
-		const symbolsDocument: XMLDocument = new DOMParser().parseFromString(textContent, "image/svg+xml")
-		const symbolsSVGSVGElement: SVGSVGElement = document.adoptNode(
-			symbolsDocument.firstElementChild as SVGSVGElement
-		)
-		// not "display: none", browsers then ignore the clipping paths of the symbols. "visibility: hidden" would be
-		// inherited by the clipping paths, which then clip everything away
-		Object.assign(symbolsSVGSVGElement.style, { position: "absolute", width: "0", height: "0", overflow: "hidden" })
-		symbolsSVGSVGElement.setAttribute("aria-hidden", "true")
-		symbolsSVGSVGElement.setAttribute("id", "symbolDB")
-		document.body.appendChild(symbolsSVGSVGElement)
-
-		// Extract symbols
-		this.symbolsSVG = new SVG.Svg(symbolsSVGSVGElement)
-		this.expandDerivedVariants(symbolsSVGSVGElement)
-		// the drawings of each component, by its type and id
-		const drawings = new Map(
-			Array.from(this.symbolsSVG.node.getElementsByTagName("component"), (element) => [
-				element.getAttribute("type") + " " + element.getAttribute("tikz"),
-				element,
-			])
-		)
-		this.symbols = LIBRARY.map(
-			(component) => new ComponentSymbol(component, drawings.get(component.type + " " + component.id))
-		)
-	}
-
-	/**
-	 * Rebuilds the variants which the symbol converter stores compactly to keep the symbol database small, see
-	 * tools/symbol-convert/compaction.py. Has to run before the component metadata is read.
-	 *
-	 * Each <derived> element belongs to the <variant> which contains it (the base variant) and describes one more
-	 * variant: the same metadata with one more option. If it has "roundCaps", the drawing is a copy of the base
-	 * drawing, with rounded line caps on the listed elements. Else the drawing is stored as its own <symbol>.
-	 */
-	private expandDerivedVariants(symbolDB: SVGSVGElement) {
-		const symbols = new Map(Array.from(symbolDB.getElementsByTagName("symbol"), (symbol) => [symbol.id, symbol]))
-
-		for (const entry of Array.from(symbolDB.getElementsByTagName("derived"))) {
-			const baseVariant = entry.parentElement
-			const symbolID = entry.getAttribute("for")
-
-			if (entry.hasAttribute("roundCaps")) {
-				const baseID = baseVariant.getAttribute("for")
-				const baseSymbol = symbols.get(baseID)
-				if (!baseSymbol) {
-					throw new Error(`Symbol database: "${symbolID}" can't be rebuilt, "${baseID}" is missing`)
-				}
-				const symbol = baseSymbol.cloneNode(true) as SVGSymbolElement
-				symbol.id = symbolID
-				// the positions count all elements below the symbol in document order
-				const elements = symbol.getElementsByTagName("*")
-				for (const position of entry.getAttribute("roundCaps").split(" ")) {
-					const element = elements[Number(position)]
-					if (!element) {
-						throw new Error(
-							`Symbol database: "${symbolID}" can't be rebuilt, "${baseID}" has no element ${position}`
-						)
-					}
-					element.setAttribute("stroke-linecap", "round")
-				}
-				baseSymbol.after(symbol)
-				symbols.set(symbolID, symbol)
-			} else if (!symbols.has(symbolID)) {
-				throw new Error(`Symbol database: the drawing "${symbolID}" is missing`)
-			}
-
-			const variant = baseVariant.cloneNode(true) as Element
-			for (const child of Array.from(variant.getElementsByTagName("derived"))) {
-				child.remove()
-			}
-			variant.setAttribute("for", symbolID)
-			const option = symbolDB.ownerDocument.createElementNS(baseVariant.namespaceURI, "option")
-			option.setAttribute("name", entry.getAttribute("option"))
-			variant.prepend(option)
-			// after the base variant, because the first variant of a component is its default one
-			baseVariant.after(variant)
-			entry.remove()
-		}
 	}
 
 	/**

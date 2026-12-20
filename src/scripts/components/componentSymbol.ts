@@ -1,19 +1,6 @@
-import * as SVG from "@svgdotjs/svg.js"
-import { ensureInPx } from "../utils/impSVGNumber"
 import type { LibraryComponent } from "../ctikz/library"
 import { pinsOf } from "../ctikz/library"
-import { CanvasController, legacyOption, parseOption } from "../internal"
-
-/**
- * a point where one can snap to relative to the component position
- */
-export type TikZAnchor = {
-	name?: string
-	x: SVG.Number
-	y: SVG.Number
-	point?: SVG.Point
-	isDefault: boolean
-}
+import { legacyOption, parseOption } from "../internal"
 
 export type SymbolOption = {
 	name: string
@@ -27,23 +14,8 @@ export type EnumOption = {
 	displayName: string
 }
 
-export type Variant = {
-	mid: SVG.Point
-	viewBox: SVG.Box
-	options: SymbolOption[]
-	symbol: SVG.Symbol
-	pins: TikZAnchor[]
-	textPosition: TikZAnchor
-	maxStroke: number
-}
-
-/**
- * A component of the library. What it is called and which options and pins it has comes from the generated component list,
- * the drawings (variants) from symbols.svg.
- */
-export class ComponentSymbol extends SVG.Symbol {
-	_mapping: Map<string, Variant>
-
+/** A component of the library: what it is called and which options and pins it has, from the generated component list. */
+export class ComponentSymbol {
 	possibleOptions: SymbolOption[]
 	possibleEnumOptions: EnumOption[]
 	fillable: boolean
@@ -63,14 +35,7 @@ export class ComponentSymbol extends SVG.Symbol {
 
 	isNodeSymbol: boolean
 
-	constructor(
-		private component: LibraryComponent,
-		componentMetadata: Element
-	) {
-		const variants = componentMetadata.getElementsByTagName("variant")
-
-		const firstSymbol = componentMetadata.ownerDocument.getElementById(variants[0].getAttribute("for"))
-		super(firstSymbol)
+	constructor(private component: LibraryComponent) {
 		this.isNodeSymbol = component.type == "node"
 		this.tikzName = component.id
 		this.displayName = component.name
@@ -84,74 +49,6 @@ export class ComponentSymbol extends SVG.Symbol {
 			selectNone,
 			options: options.map(toSymbolOption),
 		}))
-
-		this._mapping = new Map<string, Variant>()
-		for (const variant of variants) {
-			// get options
-			var symbolOptions = this.getOptionsFromOptionNames(
-				Array.from(variant.getElementsByTagName("option")).map((option) => option.getAttribute("name"))
-			)
-
-			const symbolID = variant.getAttribute("for")
-			const symbol = new SVG.Symbol(componentMetadata.ownerDocument.getElementById(symbolID))
-
-			let maxStroke = 0
-			if (symbol.node.id) {
-				symbol.node.querySelectorAll("[stroke-width]").forEach((item) => {
-					let strokeWidth = Number.parseFloat(item.getAttribute("stroke-width"))
-					maxStroke = strokeWidth > maxStroke ? strokeWidth : maxStroke
-				})
-
-				// udpate the bbox for a tighter fit
-				let use = CanvasController.instance.canvas.use(symbol.node.id)
-				let usenode = use.node as SVGGraphicsElement
-				const domrect = usenode.getBBox({ stroke: true, markers: true })
-
-				let box = new SVG.Box(domrect.x, domrect.y, domrect.width, domrect.height)
-
-				variant.setAttribute("viewBox", box.toString())
-				use.remove()
-			}
-
-			let pinArray = Array.from(variant.getElementsByTagName("pin")) ?? []
-			const pins = pinArray.map(this.parseAnchor, this)
-			const textPositionElement = variant.getElementsByTagName("textpos")[0]
-			let textAnchor: TikZAnchor
-			if (textPositionElement) {
-				textAnchor = this.parseAnchor(textPositionElement)
-				textAnchor.name = "text"
-			} else {
-				textAnchor = {
-					name: "text",
-					x: new SVG.Number(),
-					y: new SVG.Number(),
-					isDefault: false,
-					point: new SVG.Point(0, 0),
-				}
-			}
-
-			var variantObject: Variant = {
-				mid: new SVG.Point(
-					ensureInPx(variant.getAttribute("x") ?? 0),
-					ensureInPx(variant.getAttribute("y") ?? 0)
-				),
-				viewBox: new SVG.Box(variant.getAttribute("viewBox")),
-				symbol: new SVG.Symbol(componentMetadata.ownerDocument.getElementById(symbolID)),
-				pins: pins,
-				textPosition: textAnchor,
-				options: symbolOptions,
-				maxStroke: maxStroke,
-			}
-
-			const clickElement = symbol
-				.rect(variantObject.viewBox.width, variantObject.viewBox.height)
-				.center(variantObject.viewBox.cx, variantObject.viewBox.cy)
-			clickElement.fill("transparent").stroke("none").addClass("clickBackground")
-
-			symbol.add(clickElement)
-
-			this._mapping.set(this.optionsToStringArray(symbolOptions).join(", "), variantObject)
-		}
 	}
 
 	/** The options of a new component: the first one of each choice that can't be empty */
@@ -182,44 +79,9 @@ export class ComponentSymbol extends SVG.Symbol {
 			})
 	}
 
-	public getVariant(options: SymbolOption[]): Variant {
-		return this._mapping.get(this.optionsToStringArray(options).join(", "))
-	}
-
-	/**
-	 * Parses an anchor (pin, anchor and textPosition). If `isDefault` is set, `this.defaultAnchor` will be set.
-	 *
-	 * @param {Element} anchorElement - the element to parse
-	 * @returns {TikZAnchor} the parsed anchor
-	 */
-	private parseAnchor(anchorElement: Element): TikZAnchor {
-		const numberRegEx = /^(\d*\.)?\d+$/ // "1", ".1", "1.1"; but not "1."
-		let anchor: TikZAnchor = {
-			name: anchorElement.getAttribute("name") || anchorElement.getAttribute("anchorname") || undefined,
-			x: new SVG.Number(anchorElement.getAttribute("x") ?? "0"),
-			y: new SVG.Number(anchorElement.getAttribute("y") ?? "0"),
-			isDefault:
-				Boolean(anchorElement.getAttribute("isDefault")) ||
-				Boolean(anchorElement.getAttribute("isdefault")) ||
-				false,
-		}
-		if (typeof anchor.x === "string" && numberRegEx.test(anchor.x)) anchor.x = new SVG.Number(anchor.x)
-		if (typeof anchor.y === "string" && numberRegEx.test(anchor.y)) anchor.y = new SVG.Number(anchor.y)
-		if (typeof anchor.isDefault !== "boolean") anchor.isDefault = anchor.isDefault === "true"
-
-		anchor.point = new SVG.Point(ensureInPx(anchor.x), ensureInPx(anchor.y))
-
-		return anchor
-	}
-
 	/** Every option of this symbol, also the ones in the choices. */
 	private get allOptions(): SymbolOption[] {
 		return [...this.possibleOptions, ...this.possibleEnumOptions.flatMap((choice) => choice.options)]
-	}
-
-	/** The options with the given CircuiTikZ names. */
-	private getOptionsFromOptionNames(names: string[]): SymbolOption[] {
-		return names.map((name) => this.allOptions.find((option) => option.name == name)).filter(Boolean)
 	}
 
 	/** The options in a save file. Unknown ones are left out. */

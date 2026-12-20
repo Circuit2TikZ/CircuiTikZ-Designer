@@ -1,17 +1,12 @@
 import * as SVG from "@svgdotjs/svg.js"
-import type { ComponentSymbol, TikZAnchor, Variant } from "../components/componentSymbol"
+import type { ComponentSymbol, SymbolOption } from "../components/componentSymbol"
 import { CanvasController, defaultFill, defaultStroke, getBaseFontSize, defaultFontSize } from "../internal"
 import type { Annotation, LabelFont, TextPlacement } from "../ctikz/annotations"
 import { drawNode, drawPathSymbol, drawPole, type NodeDrawing } from "../ctikz/nodeDrawing"
 import { outlineTexts } from "../ctikz/texts"
 import { TEXTS } from "../../generated/ctikz/texts"
+import type { PathOp } from "../ctikz/runtime"
 import { measure, type Palette, PX, type SvgElement, toSvg } from "../ctikz/svg"
-
-/**
- * Developer switch to compare the generated drawings with symbols.svg: "symbols" in this local storage item draws all
- * components with their symbols.
- */
-export const useGeneratedDrawings = localStorage.getItem("circuitikz-designer-nodes") !== "symbols"
 
 /**
  * The colors of a generated drawing on a path. The color of a component in `to[…]` applies to everything which has no
@@ -31,8 +26,90 @@ export function createDrawingIdPrefix(): string {
 	return `node-drawing-${drawingCount++}-`
 }
 
+/** A pin or the text position, relative to the origin of the drawing */
+export type SymbolAnchor = {
+	name: string
+	point: SVG.Point
+}
+
 /** The geometry of a component */
-export type SymbolGeometry = Pick<Variant, "mid" | "viewBox" | "pins" | "textPosition" | "maxStroke">
+export type SymbolGeometry = {
+	/** the origin of the drawing */
+	mid: SVG.Point
+	viewBox: SVG.Box
+	pins: SymbolAnchor[]
+	textPosition: SymbolAnchor
+	maxStroke: number
+}
+
+const reportedDrawings = new Set<string>()
+
+/**
+ * Draws a component. If the generated code can't draw it with these options (e.g. an invalid combination), it is drawn
+ * with the options of a new component, and if that fails, too, as a crossed out box. So it can always be selected,
+ * changed and deleted. Its options stay as they are.
+ *
+ * @param scale the size of the box
+ */
+export function drawComponent(
+	symbol: ComponentSymbol,
+	options: string[],
+	scale: { x: number; y: number },
+	draw: (options: string[]) => NodeDrawing | null
+): NodeDrawing {
+	const drawing = draw(options)
+	if (drawing) {
+		return drawing
+	}
+	// once, not for each step of e.g. a slider
+	const description = `"${symbol.tikzName}" with the options "${options.join(", ")}"`
+	if (!reportedDrawings.has(description)) {
+		reportedDrawings.add(description)
+		console.warn(`${description} can't be drawn, its default drawing is shown instead`)
+	}
+	return draw(optionNames(symbol.defaultOptions)) ?? createPlaceholder(scale)
+}
+
+const optionNames = (options: SymbolOption[]) => options.map((option) => option.name)
+
+/** A crossed out box with the anchors which every component needs */
+function createPlaceholder(scale: { x: number; y: number }): NodeDrawing {
+	// in pt
+	const [x, y] = [15 * scale.x, 10 * scale.y]
+	const ops: PathOp[] = [
+		{ op: "M", p: [-x, -y] },
+		{ op: "L", p: [x, -y] },
+		{ op: "L", p: [x, y] },
+		{ op: "L", p: [-x, y] },
+		{ op: "Z" },
+		{ op: "M", p: [-x, -y] },
+		{ op: "L", p: [x, y] },
+		{ op: "M", p: [-x, y] },
+		{ op: "L", p: [x, -y] },
+		{
+			op: "use",
+			mode: "stroke",
+			lw: 0.4,
+			cap: "butt",
+			join: "miter",
+			stroke: ".",
+			fill: ".",
+			strokeOpacity: 1,
+			fillOpacity: 1,
+			dash: [],
+			dashPhase: 0,
+			miter: 10,
+			evenodd: false,
+			clip: [],
+		},
+	]
+	const anchors: Record<string, { x: number; y: number }> = {
+		center: { x: 0, y: 0 },
+		left: { x: -x * PX, y: 0 },
+		right: { x: x * PX, y: 0 },
+	}
+	return { ops, oriented: false, start: "left", end: "right", anchor: (name) => anchors[name] ?? null }
+}
 
 /**
  * The geometry of a generated drawing: the box starts at (0,0).
@@ -41,13 +118,12 @@ export type SymbolGeometry = Pick<Variant, "mid" | "viewBox" | "pins" | "textPos
  */
 export function geometryOfDrawing(drawing: NodeDrawing, pinNames: string[]): SymbolGeometry {
 	const { bounds, maxStroke } = measure(drawing.ops)
-	const createAnchor = (name: string, anchorName = name): TikZAnchor[] => {
+	const createAnchor = (name: string, anchorName = name): SymbolAnchor[] => {
 		const point = drawing.anchor(anchorName)
 		if (!point) {
 			return []
 		}
-		const { x, y } = point
-		return [{ name, x: new SVG.Number(x), y: new SVG.Number(y), point: new SVG.Point(x, y), isDefault: false }]
+		return [{ name, point: new SVG.Point(point.x, point.y) }]
 	}
 	return {
 		mid: new SVG.Point(-bounds.x1, -bounds.y1),
@@ -70,7 +146,7 @@ export function geometryOfPathDrawing(drawing: NodeDrawing, pinNames: string[]):
  * Replaces the content of a group by a generated drawing.
  *
  * @param origin where the origin of the drawing goes
- * @param box this area is clickable, like in the symbols
+ * @param box this area is clickable
  */
 export function renderDrawing(
 	group: SVG.Element,
@@ -87,21 +163,13 @@ export function renderDrawing(
 
 /** The drawing of a new component in the default colors, for the library */
 export function createThumbnail(symbol: ComponentSymbol): SVG.Svg {
-	const options = symbol.defaultOptions.map((option) => option.name)
-	const drawing =
+	const placement = { direction: 0, mirror: false, invert: false, scale: 1, voltageConvention: "noold" }
+	const drawing = drawComponent(symbol, optionNames(symbol.defaultOptions), { x: 1, y: 1 }, (options) =>
 		symbol.isNodeSymbol ?
 			drawNode(symbol.tikzName, options, null)
-		:	drawPathSymbol(symbol.tikzName, options, null, {
-				direction: 0,
-				mirror: false,
-				invert: false,
-				scale: 1,
-				voltageConvention: "noold",
-			})
+		:	drawPathSymbol(symbol.tikzName, options, null, placement)
+	)
 	const svg = new SVG.Svg()
-	if (!drawing) {
-		return svg
-	}
 	const palette = { current: defaultStroke, initial: defaultStroke, black: defaultStroke, white: defaultFill }
 	svg.node.append(...toSvg(drawing.ops, palette, { x: 0, y: 0 }, createDrawingIdPrefix()).map(createSvgElement))
 	// the bounds are without the width of the lines
@@ -168,27 +236,19 @@ export function labelFont(): LabelFont {
 
 /** A pole of a path component, see movePole */
 export function createPole(name: string, scale: number): SVG.Element {
-	const drawing = useGeneratedDrawings ? drawPole(name, null, scale) : null
+	const pole = CanvasController.instance.canvas.group()
+	const drawing = drawPole(name, null, scale)
 	if (!drawing) {
-		return CanvasController.instance.canvas.use("node_" + name)
+		console.warn(`The pole "${name}" can't be drawn`)
+		return pole
 	}
 	// around the origin
 	const { x1, y1, x2, y2 } = measure(drawing.ops).bounds
 	const box = new SVG.Box(x1, y1, x2 - x1, y2 - y1)
-	const pole = CanvasController.instance.canvas.group()
 	renderDrawing(pole, drawing, pathPalette, new SVG.Point(), box, createDrawingIdPrefix())
 	return pole
 }
 
-export function movePole(pole: SVG.Element, position: SVG.Point, scale: number) {
-	if (pole instanceof SVG.G) {
-		pole.transform(new SVG.Matrix({ translate: position }))
-		return
-	}
-	// a symbol
-	const bbox = pole.bbox()
-	const point = new SVG.Point(bbox.w / 2, bbox.h / 2)
-	pole.transform(
-		new SVG.Matrix({ scale, translate: point.mul(-1), origin: point }).lmultiply({ translate: position })
-	)
+export function movePole(pole: SVG.Element, position: SVG.Point) {
+	pole.transform(new SVG.Matrix({ translate: position }))
 }

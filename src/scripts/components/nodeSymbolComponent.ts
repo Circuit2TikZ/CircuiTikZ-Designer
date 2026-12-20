@@ -26,9 +26,9 @@ import { drawNode } from "../ctikz/nodeDrawing"
 import { selectedBoxWidth } from "../utils/selectionHelper"
 import {
 	createDrawingIdPrefix,
+	drawComponent,
 	keepClipPathIds,
 	renderDrawing,
-	useGeneratedDrawings,
 	geometryOfDrawing,
 	type SymbolGeometry,
 } from "../utils/symbolDrawing"
@@ -40,7 +40,7 @@ export type NodeSymbolSaveObject = NodeSaveObject & {
 }
 
 /**
- * The class representing all node components which are based on static symbols from the symbol database, i.e. node circuitikz symbols
+ * The class representing all node components which are drawn by the generated code, i.e. node circuitikz symbols
  */
 export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	private static jsonID = "node"
@@ -54,10 +54,6 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 
 	protected optionProperties: Map<BooleanProperty, SymbolOption>
 	protected optionEnumProperties: Map<ChoiceProperty<ChoiceEntry>, EnumOption>
-	/**
-	 * The geometry and pins of the current options. Either of the generated drawing or, for nodes without one, the
-	 * variant of the symbol in symbols.svg
-	 */
 	/** the geometry of the current drawing */
 	protected componentVariant: SymbolGeometry
 	/** the selected options */
@@ -68,7 +64,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	private isOriented = false
 	/**
 	 * The scale which is already part of the drawing and its geometry: like in LaTeX, the lines of a scaled node keep
-	 * their width. 1 for symbols
+	 * their width
 	 */
 	private drawnScale = new SVG.Point(1, 1)
 	/** Prefix of the ids in the drawing (clipping paths), unique in the document */
@@ -175,14 +171,12 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 			}
 		}
 
-		// contains either the generated drawing or a <use> of the symbol, see draw
 		this.componentVisualization = CanvasController.instance.canvas.group()
 		if (symbol.fillable) {
 			this.enableFillColor()
 		}
 		this.draw()
 		this.updateSymbolColors()
-		this.updateBodyDiodeStyle()
 		this.visualization.add(this.componentVisualization)
 		this.dragElement = this.componentVisualization
 
@@ -197,21 +191,6 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 			this.update()
 		}
 		this.updateSymbolColors()
-		this.updateBodyDiodeStyle()
-	}
-
-	/**
-	 * Applies bodyDiodeSolid to a node drawn with its symbol. The symbol's body-diode shape (where tagged in
-	 * symbols.svg) references a --bodydiode-fill custom property; setting it to the stroke color fills the diode
-	 * solid in the same color as the rest of the symbol, matching CircuiTikZ's `diode/full` style.
-	 */
-	private updateBodyDiodeStyle(): void {
-		if (this.bodyDiodeSolidProperty) {
-			this.componentVisualization.node.style.setProperty(
-				"--bodydiode-fill",
-				this.bodyDiodeSolid ? "var(--stroke-color)" : "none"
-			)
-		}
 	}
 
 	protected optionsFromProperties(): SymbolOption[] {
@@ -290,30 +269,23 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		}
 
 		this.selectedOptions = options
-		const drawing =
-			useGeneratedDrawings ? drawNode(this.referenceSymbol.tikzName, tikzOptions, fill, orientation) : null
-		this.isOriented = drawing?.oriented ?? false
-		this.drawnScale = drawing ? size : new SVG.Point(1, 1)
+		const drawing = drawComponent(this.referenceSymbol, tikzOptions, size, (names) =>
+			drawNode(this.referenceSymbol.tikzName, names, fill, orientation)
+		)
+		this.isOriented = drawing.oriented
+		this.drawnScale = size
 		this.drawnKey = currentKey()
 
-		this.componentVisualization.node.replaceChildren()
-		if (drawing) {
-			this.componentVariant = geometryOfDrawing(drawing, this.referenceSymbol.pinNames(options))
-			const palette = {
-				current: "var(--stroke-color)",
-				initial: fill ?? defaultStroke,
-				black: defaultStroke,
-				white: "var(--background-color)",
-			}
-			const { mid, viewBox } = this.componentVariant
-			renderDrawing(this.componentVisualization, drawing, palette, mid, viewBox, this.idPrefix)
-		} else {
-			const symbolVariant = this.referenceSymbol.getVariant(options)
-			this.componentVariant = symbolVariant
-			this.componentVisualization.add(new SVG.Use().use(symbolVariant.symbol.id()).fill("none"))
-		}
-
+		this.componentVariant = geometryOfDrawing(drawing, this.referenceSymbol.pinNames(options))
 		const { mid, viewBox, textPosition, pins } = this.componentVariant
+		const palette = {
+			current: "var(--stroke-color)",
+			initial: fill ?? defaultStroke,
+			black: defaultStroke,
+			white: "var(--background-color)",
+		}
+		renderDrawing(this.componentVisualization, drawing, palette, mid, viewBox, this.idPrefix)
+
 		this.referencePosition = mid
 		this.size = new SVG.Point(viewBox.w, viewBox.h)
 		this.defaultTextPosition = textPosition.point.add(mid)

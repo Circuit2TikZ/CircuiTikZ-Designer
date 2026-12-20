@@ -36,12 +36,12 @@ import { lineRectIntersection, pointInsideRect, selectedBoxWidth, selectionSize 
 import {
 	createDrawingIdPrefix,
 	createPole,
+	drawComponent,
 	keepClipPathIds,
 	movePole,
 	pathPalette,
 	renderDrawing,
 	toTikzVector,
-	useGeneratedDrawings,
 	geometryOfPathDrawing,
 	type SymbolGeometry,
 } from "../utils/symbolDrawing"
@@ -116,21 +116,15 @@ export class PathSymbolComponent extends Currentable(
 
 	protected optionProperties: Map<BooleanProperty, SymbolOption>
 	protected optionEnumProperties: Map<ChoiceProperty<ChoiceEntry>, EnumOption>
-	/**
-	 * The geometry and pins of the current options. Either of the generated drawing or, for components without one, the
-	 * variant of the symbol in symbols.svg
-	 */
 	/** the geometry of the current drawing */
 	protected componentVariant: SymbolGeometry
 	/** the selected options */
 	protected selectedOptions: SymbolOption[] = []
 	/**
-	 * The scale which is already part of the drawing and its geometry: like in CircuiTikZ, a generated drawing is drawn
-	 * larger instead of being scaled, so the lines keep their width. 1 for symbols
+	 * The scale which is already part of the drawing and its geometry: like in CircuiTikZ, it is drawn larger
+	 * instead of being scaled, so the lines keep their width
 	 */
 	private drawnScale = 1
-	/** Whether the component is drawn by the generated code */
-	private isGenerated = false
 	/** Whether the drawing depends on the direction of the path, e.g. because the text in it is always upright */
 	private isOriented = false
 	/** What the visualization was drawn from, to draw it again only if that changed */
@@ -224,7 +218,6 @@ export class PathSymbolComponent extends Currentable(
 			}
 		}
 
-		// contains either the generated drawing or a <use> of the symbol, see draw
 		this.componentVisualization = CanvasController.instance.canvas.group()
 		if (symbol.fillable) {
 			this.enableFillColor()
@@ -279,11 +272,10 @@ export class PathSymbolComponent extends Currentable(
 		this.invert = new BooleanProperty("Invert", false, undefined, undefined, "manipulation:invert")
 
 		this.invert.addChangeListener((ev) => {
-			this.scaleState.x =
-				Math.abs(this.scaleState.x) * (this.invert.value ? -1 : 1) * this.voltageConventionInvert()
+			this.scaleState.x = Math.abs(this.scaleState.x) * (this.invert.value ? -1 : 1)
 			this.update()
 		})
-		this.scaleState.x = Math.abs(this.scaleState.x) * (this.invert.value ? -1 : 1) * this.voltageConventionInvert()
+		this.scaleState.x = Math.abs(this.scaleState.x) * (this.invert.value ? -1 : 1)
 		this.properties.add(PropertyCategories.manipulation, this.invert)
 
 		this.addInfo()
@@ -317,25 +309,18 @@ export class PathSymbolComponent extends Currentable(
 		}
 
 		this.selectedOptions = options
-		const drawing =
-			useGeneratedDrawings ? drawPathSymbol(this.referenceSymbol.tikzName, tikzOptions, fill, placement) : null
-		this.isGenerated = drawing !== null
-		this.isOriented = drawing?.oriented ?? false
-		this.drawnScale = drawing ? placement.scale : 1
+		const size = { x: placement.scale, y: placement.scale }
+		const drawing = drawComponent(this.referenceSymbol, tikzOptions, size, (names) =>
+			drawPathSymbol(this.referenceSymbol.tikzName, names, fill, placement)
+		)
+		this.isOriented = drawing.oriented
+		this.drawnScale = placement.scale
 		this.drawnKey = currentKey()
 
-		if (drawing) {
-			this.componentVariant = geometryOfPathDrawing(drawing, this.referenceSymbol.pinNames(options))
-			const { mid, viewBox } = this.componentVariant
-			renderDrawing(this.componentVisualization, drawing, pathPalette, mid, viewBox, this.idPrefix)
-		} else {
-			const symbolVariant = this.referenceSymbol.getVariant(options)
-			this.componentVariant = symbolVariant
-			const use = new SVG.Use().use(symbolVariant.symbol.id()).fill("none")
-			this.componentVisualization.node.replaceChildren(use.node)
-		}
+		this.componentVariant = geometryOfPathDrawing(drawing, this.referenceSymbol.pinNames(options))
+		const { mid, viewBox, pins } = this.componentVariant
+		renderDrawing(this.componentVisualization, drawing, pathPalette, mid, viewBox, this.idPrefix)
 
-		const { mid, pins } = this.componentVariant
 		this.relSymbolStart = pins.find((pin) => pin.name === "START").point
 		this.relSymbolEnd = pins.find((pin) => pin.name === "END").point
 		this.snappingPoints = [
@@ -351,25 +336,6 @@ export class PathSymbolComponent extends Currentable(
 	/** How much the drawing has to be scaled, including mirroring and inverting */
 	private drawingTransformScale(): SVG.Point {
 		return this.scaleState.div(this.drawnScale)
-	}
-
-	private voltageConventionInvert() {
-		let voltageConventionInvert = 1
-		// the generated drawing swaps the signs itself
-		if (this.isGenerated) {
-			return voltageConventionInvert
-		}
-		if (
-			this.referenceSymbol.tikzName == "american voltage source" ||
-			this.referenceSymbol.tikzName == "american controlled voltage source"
-		) {
-			// in american voltage sources, the internal + and - are inverted, i.e. the symbol is inverted, if the voltage convention is old or RP
-			const globalSettings = EnvironmentVariableController.instance.getGlobalSettings()
-			if (globalSettings.voltageConvention == "old" || globalSettings.voltageConvention == "RP") {
-				voltageConventionInvert = -1
-			}
-		}
-		return voltageConventionInvert
 	}
 
 	protected addInfo() {
@@ -507,12 +473,11 @@ export class PathSymbolComponent extends Currentable(
 	}
 
 	private updatePolePositions() {
-		const scale = Math.abs(this.scaleState.x)
 		if (this.poleStartElement) {
-			movePole(this.poleStartElement, this.referencePoints[0], scale)
+			movePole(this.poleStartElement, this.referencePoints[0])
 		}
 		if (this.poleEndElement) {
-			movePole(this.poleEndElement, this.referencePoints[1], scale)
+			movePole(this.poleEndElement, this.referencePoints[1])
 		}
 	}
 
@@ -540,8 +505,7 @@ export class PathSymbolComponent extends Currentable(
 		)
 		this.rotationDeg = (angle * 180) / Math.PI
 
-		let voltageConventionInvert = this.voltageConventionInvert() < 0
-		this.scaleState.x = Math.abs(this.scaleState.x) * (this.invert.value != voltageConventionInvert ? -1 : 1)
+		this.scaleState.x = Math.abs(this.scaleState.x) * (this.invert.value ? -1 : 1)
 
 		this.draw()
 		let m = this.getTransformMatrix()
@@ -550,7 +514,7 @@ export class PathSymbolComponent extends Currentable(
 		let startLineEndPoint = this.relSymbolStart.add(this.componentVariant.mid).transform(m)
 		let endLineStartPoint = this.relSymbolEnd.add(this.componentVariant.mid).transform(m)
 
-		if (this.invert.value != voltageConventionInvert) {
+		if (this.invert.value) {
 			let switchPos = startLineEndPoint
 			startLineEndPoint = endLineStartPoint
 			endLineStartPoint = switchPos
@@ -716,7 +680,6 @@ export class PathSymbolComponent extends Currentable(
 
 		if (this.scaleState) {
 			let scaleSave = this.scaleState.clone()
-			scaleSave.x *= this.voltageConventionInvert()
 			if (scaleSave && (scaleSave.x != 1 || scaleSave.y != 1)) {
 				data.scale = scaleSave
 			}
@@ -802,7 +765,7 @@ export class PathSymbolComponent extends Currentable(
 			this.scaleState = new SVG.Point(saveObject.scale)
 		}
 		this.mirror.value = this.scaleState.y < 0
-		this.invert.value = this.scaleState.x * this.voltageConventionInvert() < 0
+		this.invert.value = this.scaleState.x < 0
 		this.scaleProperty.value = new SVG.Number(Math.abs(this.scaleState.x))
 
 		if (saveObject.poles) {

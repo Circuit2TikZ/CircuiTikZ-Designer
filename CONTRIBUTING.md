@@ -17,7 +17,7 @@ By submitting a contribution you agree to the [Contributor License Agreement](CL
 
 Pull requests into `main` are rejected: `main` only receives the release pull request from `dev`, which is opened by a bot and merged by the maintainers. Direct pushes to `main` and `dev` are not possible.
 
-To add or change circuit symbols, see [tools/symbol-convert](tools/symbol-convert/README.md). `src/data/symbols.svg` is generated and not edited by hand.
+The circuit symbols are drawn by the code in `src/generated/ctikz/`, which is generated from the CircuiTikZ source by `tools/ctikz-transpile` and not edited by hand.
 
 ### One pull request, one change
 
@@ -68,7 +68,7 @@ npm run notices:check   # after the build: are all bundled packages in the third
 
 If the last one fails, for example after adding a dependency, see [third-party notices](MAINTAINING.md#third-party-notices).
 
-The pull request cannot be merged until the checks `check`, `build` and `pr-title` pass. The check `symbols (informative)` doesn't block merging, it only shows whether [the symbol converter should be run again](tools/symbol-convert/README.md#is-symbolssvg-up-to-date). You don't need to rebase or clean up your commits, because the maintainers squash merge.
+The pull request cannot be merged until the checks `check`, `build` and `pr-title` pass.
 
 ## How releases work
 

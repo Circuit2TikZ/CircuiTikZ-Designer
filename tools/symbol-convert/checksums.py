@@ -7,7 +7,7 @@ The check (`npm run symbols:check`) is only informative. A mismatch means:
 A match doesn't prove that the symbols are correct, and checksums.txt itself could be edited by hand.
 Tools installed on the computer (TeX, dvisvgm, Node) are not part of the check.
 
-This module must only use the standard library, CI runs it without installing anything.
+This module only uses the standard library.
 """
 
 import hashlib
@@ -20,7 +20,7 @@ from errors import ConverterError
 from toolchain import CONVERTER_DIR, REPO_ROOT
 
 CHECKSUMS_FILE = CONVERTER_DIR / "checksums.txt"
-OUTPUT_NAME = "src/data/symbols.svg"
+OUTPUT_NAME = "tools/symbol-convert/symbols.svg"
 # svgo is pinned in package.json. Its version is saved, the file also changes for unrelated dependencies.
 SVGO_NAME = "svgo"
 
@@ -36,6 +36,8 @@ IGNORED_FILES = {
 	"paths.schema.json",
 	"pyproject.toml",
 	"setup_circuitikz.py",
+	# the output itself, checked separately
+	"symbols.svg",
 }
 
 HEADER = """\
@@ -136,7 +138,7 @@ def check() -> bool:
 	if changes:
 		print("Changed since the last recorded run, consider running `npm run symbols`:")
 		print("\n".join(f"  {change}" for change in changes) + "\n")
-	print("This check is only informative, it doesn't block merging.")
+	print("This check is only informative.")
 	return False
 
 

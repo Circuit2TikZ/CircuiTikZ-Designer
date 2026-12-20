@@ -1,6 +1,6 @@
 """
-Stores the variants of the DERIVED_OPTIONS (see settings.py) compactly. The app rebuilds them while loading, see
-expandDerivedVariants() in mainController.ts. The format is described in README.md.
+Stores the variants of the DERIVED_OPTIONS (see settings.py) compactly. The format is
+described in README.md.
 
 A variant of a derived option is compared with its base variant, which has the same options without that one:
 - The metadata (everything but the symbol ID and the options) has to be equal, else the variant is kept in full.
@@ -155,7 +155,7 @@ def _expand(doc):
 
 def _content(doc) -> dict:
 	"""
-	Everything the app reads of the file, independent of the order of symbols, variants and options.
+	The whole content of the file, independent of the order of symbols, variants and options.
 	"""
 	result = {}
 	for symbol in doc.getElementsByTagName("symbol"):
@@ -164,7 +164,7 @@ def _content(doc) -> dict:
 		name = f"component {component.getAttribute('tikz')} {component.getAttribute('type')}"
 		variants = _elements(component, "variant")
 		other = tuple(_canonical(c) for c in _elements(component) if c.tagName != "variant")
-		# the app uses the first variant as the default one
+		# the first variant is the default one
 		result[name] = (_canonical(component)[1], other, variants[0].getAttribute("for"))
 		for variant in variants:
 			result["variant " + variant.getAttribute("for")] = (name, _option_names(variant), _metadata(variant))

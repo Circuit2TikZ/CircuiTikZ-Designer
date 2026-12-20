@@ -50,7 +50,7 @@ for (const shape of shapes.shapes.keys()) {
 	try {
 		components.push(...transpile([{ shape, keys: "all" }]).components)
 	} catch (err) {
-		// the app draws these with symbols.svg
+		// the app can't draw these
 		console.log(`${shape}: ${(err as Error).message.slice(0, 100)}`)
 	}
 }
@@ -77,7 +77,7 @@ const pick = (all: Record<string, OptionHandler>): Record<string, OptionHandler>
 		Object.entries(all).flatMap(([key, h]) => {
 			const set = h.set && Object.fromEntries(Object.entries(h.set).filter(([k]) => used.has(k)))
 			const restyle = h.restyle && pick(h.restyle)
-			// what a handler changes beyond the parameters stays (the app then uses symbols.svg)
+			// what a handler changes beyond the parameters stays (the app can't draw a component with it)
 			const keep = h.tikz || h.other || h.shapes || h.choice || (h.flag && used.has(h.flag))
 			const some = (x?: object) => x && Object.keys(x).length > 0
 			return keep || some(set) || some(restyle) ?

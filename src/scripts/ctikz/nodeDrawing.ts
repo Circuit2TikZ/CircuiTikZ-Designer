@@ -44,9 +44,8 @@ export interface NodeDrawing {
 }
 
 /**
- * Draws a CircuiTikZ node with the generated code. Returns null if the generated code can't draw it (yet), because it
- * draws a text that isn't in the text table or has an option which isn't modelled: such a node has to be drawn with
- * its symbol in symbols.svg.
+ * Draws a CircuiTikZ node with the generated code. Returns null if the generated code can't draw it, because it draws
+ * a text that isn't in the text table, has an option which isn't modelled or an invalid combination of options.
  *
  * @param name the first TikZ option of the node, e.g. "nmos"
  * @param options the other TikZ options, e.g. "bodydiode"

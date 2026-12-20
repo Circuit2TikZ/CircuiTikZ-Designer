@@ -17,9 +17,8 @@ export type SymbolColorInfo = {
  * symbols such as resistors, sources or ground symbols).
  *
  * Unlike {@link Fillable}/{@link Strokable}, this does not touch the rendered element directly, since the
- * component's visualization is a `<use>` referencing a symbol shared by every instance of that component
- * type. The symbols draw with CSS variables instead (written by the symbol converter, root defaults in
- * styles.scss), which `updateSymbolColors` sets on this one `<use>`: `--stroke-color` for the drawing and
+ * drawing has parts with different colors. It uses CSS variables instead (root defaults in styles.scss), which
+ * `updateSymbolColors` sets on the component's visualization: `--stroke-color` for the drawing and
  * `--fill-color` for the fillable parts. A default color removes the variable, so the root default applies.
  */
 export interface SymbolColorable {
@@ -101,7 +100,7 @@ export function SymbolColorable<TBase extends AbstractConstructor<CircuitCompone
 		}
 
 		/**
-		 * The `<use>` elements of the poles of a path component, which follow its colors, see updateSymbolColors.
+		 * The elements of the poles of a path component, which follow its colors, see updateSymbolColors.
 		 */
 		protected poleElements(): SVG.Element[] {
 			return []
@@ -157,7 +156,7 @@ export function SymbolColorable<TBase extends AbstractConstructor<CircuitCompone
 }
 
 /**
- * Sets a color variable of a symbol `<use>` element, or removes it for null, so the default from styles.scss applies.
+ * Sets a color variable of an element, or removes it for null, so the default from styles.scss applies.
  */
 function setColorVariable(element: SVG.Element, variable: string, color: string | null) {
 	if (color === null) {

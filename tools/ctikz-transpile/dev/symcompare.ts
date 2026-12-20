@@ -1,5 +1,5 @@
 // usage: [GEN=out-free/survey.ts] [ONLY=regex] [VERBOSE=1] node dev/symcompare.ts
-// Compares src/data/symbols.svg (symbol-convert: lualatex + dvisvgm + svgo) with the generated
+// Compares tools/symbol-convert/symbols.svg (symbol-convert: lualatex + dvisvgm + svgo) with the generated
 // code: each variant's shape and options are drawn by the generated draw function, and both
 // drawings are compared as geometry (svgo rewrites the path data, so the text can't be compared).
 // The distance is the largest from a point of either drawing to the other one, in px.
@@ -22,7 +22,7 @@ const root = join(here, "../../..")
 const genFile = join(here, "..", process.env.GEN ?? "out-free/survey.ts")
 const gen = (await import(pathToFileURL(genFile).href)) as Record<string, unknown>
 const table = JSON.parse(readFileSync(join(here, "../out-opt/options.json"), "utf8")) as OptionTable
-const svg = readFileSync(join(root, "src/data/symbols.svg"), "utf8")
+const svg = readFileSync(join(root, "tools/symbol-convert/symbols.svg"), "utf8")
 /** symbol-convert's unit: CSS px per TeX pt */
 const PX = 96 / 72.27
 // path components that symbol-convert draws with a wire from anchor b to a ("stroke": true)

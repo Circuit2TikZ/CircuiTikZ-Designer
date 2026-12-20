@@ -20,7 +20,6 @@ Both branches are protected by rulesets: no direct pushes, no force pushes, no d
 | `source-branch` | `source-branch.yml` | `main`        |
 
 - `check` runs the type check and the formatting check on every pull request. `build` runs the production build, the [third-party notices](#third-party-notices) check and a desktop packaging test for pull requests targeting `main` or `dev`. Neither runs for the release PR while it is a draft. Nothing runs on pushes, so a branch without a pull request is not checked.
-- `symbols (informative)` (`ci.yml`) is **not** a required check. It fails if `src/data/symbols.svg` or the symbol converter changed since the last recorded converter run, see [tools/symbol-convert](tools/symbol-convert/README.md#is-symbolssvg-up-to-date). It also runs on the draft release PR, check its result there before a release.
 - `pr-title` validates that the PR title is a conventional commit.
 - `source-branch` fails for pull requests into `main` that don't come from `dev` of this repository.
 - Do not enable "Require branches to be up to date" for `main`. After a release, `dev` is one merge commit behind `main`, and that setting would force a back-merge each time.

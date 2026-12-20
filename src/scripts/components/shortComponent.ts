@@ -181,10 +181,10 @@ export class ShortComponent extends Currentable(PathLabelable(PathComponent)) {
 
 	private updatePolePositions() {
 		if (this.poleStartElement) {
-			movePole(this.poleStartElement, this.referencePoints[0], this.scaleProperty.value.value)
+			movePole(this.poleStartElement, this.referencePoints[0])
 		}
 		if (this.poleEndElement) {
-			movePole(this.poleEndElement, this.referencePoints[1], this.scaleProperty.value.value)
+			movePole(this.poleEndElement, this.referencePoints[1])
 		}
 	}
 

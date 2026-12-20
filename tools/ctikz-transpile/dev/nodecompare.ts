@@ -1,14 +1,14 @@
 // usage: [BOX=1] [ONLY=regex] [TOP=n] node dev/nodecompare.ts
 // Compares the app's generated node drawings (src/scripts/ctikz/nodeDrawing.ts) with the metadata of
 // symbols.svg, for all node variants: pins, text position and box. The drawings themselves are
-// compared by symcompare.ts. Only a hint: the box in symbols.svg can include invisible parts, and the
-// app measures it again when it loads. Also lists the variants that still need symbols.svg.
+// compared by symcompare.ts. Only a hint: the box in symbols.svg can include invisible parts, it
+// isn't tight. Also lists the variants which the generated code can't draw.
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { drawNode } from "../../../src/scripts/ctikz/nodeDrawing.ts"
 import { measure } from "../../../src/scripts/ctikz/svg.ts"
 
-const svg = readFileSync(join(import.meta.dirname, "../../../src/data/symbols.svg"), "utf8")
+const svg = readFileSync(join(import.meta.dirname, "../../symbol-convert/symbols.svg"), "utf8")
 const only = process.env.ONLY ? new RegExp(process.env.ONLY) : undefined
 const attr = (s: string, a: string) => new RegExp(`\\b${a}="([^"]*)"`).exec(s)?.[1]
 const num = (s: string, a: string) => Number(attr(s, a) ?? 0)
@@ -61,7 +61,7 @@ for (const comp of svg.matchAll(/<component ([^>]*type="node"[^>]*)>([\s\S]*?)<\
 }
 diffs.sort((a, b) => b.d - a.d)
 const total = [...fallback.values()].reduce((a, b) => a + b, 0)
-console.log(`${drawn} variants drawn by the generated code, ${total} with symbols.svg:`)
+console.log(`${drawn} variants drawn by the generated code, ${total} not:`)
 console.log(`  ${[...fallback].map(([k, n]) => `${k} (${n})`).join(", ")}`)
 console.log(`${diffs.filter((x) => x.d < 0.01).length} of ${diffs.length} values within 0.01 px`)
 for (const [k, n] of missing) console.log(`  no anchor: ${k} (${n})`)
