@@ -7,12 +7,6 @@ export const referenceColor = "var(--bs-cyan)"
 export const hoverColor = "#FF00FF" // magenta
 
 export const selectionSize = 16
-export function pathPointSVG() {
-	let circle = CanvasController.instance.canvas.circle(selectionSize).fill("transparent")
-	circle.node.classList.add("pathPoint")
-	return circle
-}
-
 export function resizeSVG(): SVG.Element {
 	let g = CanvasController.instance.canvas.group()
 	g.add(CanvasController.instance.canvas.rect(10, 10).fill("transparent").stroke("none"))

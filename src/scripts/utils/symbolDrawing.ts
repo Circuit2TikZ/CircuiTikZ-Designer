@@ -137,12 +137,16 @@ export function geometryOfDrawing(drawing: NodeDrawing, pinNames: string[]): Sym
 	}
 }
 
-/** The same for a path component, whose ends are the pins START and END */
-export function geometryOfPathDrawing(drawing: NodeDrawing, pinNames: string[]): SymbolGeometry {
-	const geometry = geometryOfDrawing(drawing, [drawing.start, drawing.end, ...pinNames])
-	geometry.pins[0].name = "START"
-	geometry.pins[1].name = "END"
-	return geometry
+/** The geometry of a path component: also the points where its leads end, relative to the origin of the drawing */
+export type PathSymbolGeometry = SymbolGeometry & { start: SVG.Point; end: SVG.Point }
+
+/** The same for a path component */
+export function geometryOfPathDrawing(drawing: NodeDrawing, pinNames: string[]): PathSymbolGeometry {
+	return {
+		...geometryOfDrawing(drawing, pinNames),
+		start: new SVG.Point(drawing.anchor(drawing.start)),
+		end: new SVG.Point(drawing.anchor(drawing.end)),
+	}
 }
 
 /**
@@ -186,17 +190,6 @@ export function createThumbnail(symbol: ComponentSymbol): SVG.Svg {
 	const width = bounds.x2 - bounds.x1 + maxStroke
 	const height = bounds.y2 - bounds.y1 + maxStroke
 	return svg.viewbox(bounds.x1 - maxStroke / 2, bounds.y1 - maxStroke / 2, width, height).size(width, height)
-}
-
-/**
- * svg.js gives copied elements new ids, but the references to the clipping paths still have the old ones. The old ids
- * are unique in the export, since every component has its own.
- */
-export function keepClipPathIds(original: SVG.Element, copy: SVG.Element) {
-	const clipPaths = original.node.querySelectorAll("clipPath")
-	copy.node.querySelectorAll("clipPath").forEach((clipPath, index) => {
-		clipPath.id = clipPaths[index].id
-	})
 }
 
 function createSvgElement(element: SvgElement): SVGElement {

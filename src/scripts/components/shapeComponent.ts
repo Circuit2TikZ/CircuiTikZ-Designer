@@ -86,20 +86,6 @@ export abstract class ShapeComponent extends Strokable(Fillable(NodeComponent)) 
 		return data
 	}
 
-	public getTransformMatrix(): SVG.Matrix {
-		return new SVG.Matrix({
-			scaleX: this.scaleState.x,
-			scaleY: this.scaleState.y,
-			translate: [-this.referencePosition.x, -this.referencePosition.y],
-			origin: [this.referencePosition.x, this.referencePosition.y],
-		}).lmultiply(
-			new SVG.Matrix({
-				rotate: -this.rotationDeg,
-				translate: [this.position.x, this.position.y],
-			})
-		)
-	}
-
 	public update(): void {
 		let strokeWidth = this.strokeInfo.width.convertToUnit("px").value
 

@@ -56,6 +56,11 @@ export abstract class NodeComponent extends PositionLabelable(Nameable(CircuitCo
 	 */
 	public rotationDeg: number = 0
 
+	/**
+	 * The vector from (0,0) to the reference position of the component (in local coordinates, i.e. without rotation, translation and scaling)
+	 */
+	public referencePosition = new SVG.Point()
+
 	protected scaleState: SVG.Point
 	/**
 	 * the component size in local coordinates

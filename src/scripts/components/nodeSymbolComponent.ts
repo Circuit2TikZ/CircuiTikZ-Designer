@@ -3,12 +3,9 @@ import {
 	BooleanProperty,
 	buildTikzStringFromNodeCommand,
 	CanvasController,
-	ChoiceEntry,
-	ChoiceProperty,
 	CircuitComponent,
 	ComponentSymbol,
 	defaultStroke,
-	EnumOption,
 	InfoProperty,
 	MainController,
 	NodeComponent,
@@ -19,15 +16,14 @@ import {
 	SnappingInfo,
 	SnapPoint,
 	SymbolColorable,
-	SymbolOption,
 	TikzNodeCommand,
+	SymbolOptionProperties,
 } from "../internal"
 import { drawNode } from "../ctikz/nodeDrawing"
 import { selectedBoxWidth } from "../utils/selectionHelper"
 import {
 	createDrawingIdPrefix,
 	drawComponent,
-	keepClipPathIds,
 	renderDrawing,
 	geometryOfDrawing,
 	type SymbolGeometry,
@@ -52,21 +48,13 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	 */
 	public referenceSymbol: ComponentSymbol
 
-	protected optionProperties: Map<BooleanProperty, SymbolOption>
-	protected optionEnumProperties: Map<ChoiceProperty<ChoiceEntry>, EnumOption>
+	private symbolOptionProperties: SymbolOptionProperties
 	/** the geometry of the current drawing */
-	protected componentVariant: SymbolGeometry
-	/** the selected options */
-	protected selectedOptions: SymbolOption[] = []
+	protected geometry: SymbolGeometry
 	/** What the visualization was drawn from, to draw it again only if that changed */
 	private drawnKey: string
 	/** Whether the drawing depends on the orientation, e.g. because the text in it is always upright */
 	private isOriented = false
-	/**
-	 * The scale which is already part of the drawing and its geometry: like in LaTeX, the lines of a scaled node keep
-	 * their width
-	 */
-	private drawnScale = new SVG.Point(1, 1)
 	/** Prefix of the ids in the drawing (clipping paths), unique in the document */
 	private readonly idPrefix = createDrawingIdPrefix()
 
@@ -84,9 +72,6 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		super()
 		this.displayName = symbol.displayName
 		this.referenceSymbol = symbol
-
-		this.optionProperties = new Map()
-		this.optionEnumProperties = new Map()
 
 		this.scaleState = new SVG.Point(1, 1)
 		this.scaleProperty = new SliderProperty(
@@ -108,67 +93,25 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		})
 		this.properties.add(PropertyCategories.manipulation, this.scaleProperty)
 
-		// initialize UI for options handling
-		if (symbol.possibleOptions.length > 0 || symbol.possibleEnumOptions.length > 0) {
-			this.properties.add(
-				PropertyCategories.options,
-				new SectionHeaderProperty("Options", undefined, "options:header")
+		this.symbolOptionProperties = new SymbolOptionProperties(symbol, this.properties, () => this.update())
+		this.bodyDiodeOptionProperty = this.symbolOptionProperties.findFlag("bodydiode")
+		if (this.bodyDiodeOptionProperty) {
+			this.bodyDiodeSolidProperty = new BooleanProperty(
+				"solid body diode",
+				false,
+				false,
+				undefined,
+				"options:bodydiode_solid"
 			)
-			for (const option of symbol.possibleOptions) {
-				const property = new BooleanProperty(
-					option.displayName ?? option.name,
-					false,
-					false,
-					undefined,
-					"options:option" + option.name
-				)
-				if (option.name === "bodydiode") {
-					this.bodyDiodeOptionProperty = property
-				}
-				property.addChangeListener((ev) => {
-					this.updateOptions()
-				})
-				this.optionProperties.set(property, option)
-				this.properties.add(PropertyCategories.options, property)
-			}
-
-			if (this.bodyDiodeOptionProperty) {
-				this.bodyDiodeSolidProperty = new BooleanProperty(
-					"solid body diode",
-					false,
-					false,
-					undefined,
-					"options:bodydiode_solid"
-				)
-				this.bodyDiodeSolidProperty.disabled = true
-				this.bodyDiodeSolidProperty.addChangeListener((ev) => {
-					this.bodyDiodeSolid = ev.value
-					this.updateTheme()
-				})
-				this.bodyDiodeOptionProperty.addChangeListener((ev) => {
-					this.bodyDiodeSolidProperty.disabled = !ev.value
-				})
-				this.properties.add(PropertyCategories.stroke, this.bodyDiodeSolidProperty)
-			}
-			for (const enumOption of symbol.possibleEnumOptions) {
-				let choices: ChoiceEntry[] = enumOption.selectNone ? [{ key: "-", name: "--default--" }] : []
-				enumOption.options.forEach((option) => {
-					choices.push({ key: option.name, name: option.displayName ?? option.name })
-				})
-				const property = new ChoiceProperty(
-					enumOption.displayName,
-					choices,
-					choices[0],
-					undefined,
-					"options:enum_" + enumOption.displayName
-				)
-
-				property.addChangeListener((ev) => {
-					this.updateOptions()
-				})
-				this.optionEnumProperties.set(property, enumOption)
-				this.properties.add(PropertyCategories.options, property)
-			}
+			this.bodyDiodeSolidProperty.disabled = true
+			this.bodyDiodeSolidProperty.addChangeListener((ev) => {
+				this.bodyDiodeSolid = ev.value
+				this.updateTheme()
+			})
+			this.bodyDiodeOptionProperty.addChangeListener((ev) => {
+				this.bodyDiodeSolidProperty.disabled = !ev.value
+			})
+			this.properties.add(PropertyCategories.stroke, this.bodyDiodeSolidProperty)
 		}
 
 		this.componentVisualization = CanvasController.instance.canvas.group()
@@ -193,58 +136,10 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		this.updateSymbolColors()
 	}
 
-	protected optionsFromProperties(): SymbolOption[] {
-		const selectedOptions: SymbolOption[] = []
-		this.optionProperties.forEach((option, property) => {
-			if (property.value) {
-				selectedOptions.push(option)
-			}
-		})
-		this.optionEnumProperties.forEach((option, property) => {
-			if (property.value.key != "-") {
-				selectedOptions.push(
-					option.options.find((o) => {
-						return o.name == property.value.key
-					})
-				)
-			}
-		})
-		return selectedOptions
-	}
-
 	protected addInfo() {
 		this.properties.add(PropertyCategories.info, new SectionHeaderProperty("Info"))
 		// the tikz id of the component. e.g. "nmos" in "\node[nmos] at (0,0){};"
 		this.properties.add(PropertyCategories.info, new InfoProperty("ID", this.referenceSymbol.tikzName))
-	}
-
-	protected setPropertiesFromOptions(options: SymbolOption[]) {
-		this.optionProperties.forEach((value, property) => {
-			if (options.find((op) => op.name == value.name)) {
-				property.value = true
-			} else {
-				property.value = false
-			}
-		})
-		this.optionEnumProperties.forEach((enumOption, property) => {
-			let foundOption = false
-			for (const option of enumOption.options) {
-				if (options.find((op) => op.name == option.name)) {
-					foundOption = true
-					property.value = property.entries.find((entry) => entry.key == option.name)
-					break
-				}
-			}
-			if (!foundOption) {
-				property.value = property.entries[0]
-			}
-		})
-		this.updateOptions()
-	}
-
-	protected updateOptions() {
-		this.draw()
-		this.update()
 	}
 
 	/**
@@ -252,8 +147,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	 * geometry. Returns whether it was drawn again.
 	 */
 	private draw(): boolean {
-		const options = this.optionsFromProperties()
-		const tikzOptions = this.referenceSymbol.optionsToStringArray(options)
+		const tikzOptions = this.symbolOptionProperties.tikzOptions
 		if (this.bodyDiodeSolid && this.bodyDiodeOptionProperty?.value) {
 			tikzOptions.push("circuitikz/diode/full")
 		}
@@ -268,16 +162,14 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 			return false
 		}
 
-		this.selectedOptions = options
 		const drawing = drawComponent(this.referenceSymbol, tikzOptions, size, (names) =>
 			drawNode(this.referenceSymbol.tikzName, names, fill, orientation)
 		)
 		this.isOriented = drawing.oriented
-		this.drawnScale = size
 		this.drawnKey = currentKey()
 
-		this.componentVariant = geometryOfDrawing(drawing, this.referenceSymbol.pinNames(options))
-		const { mid, viewBox, textPosition, pins } = this.componentVariant
+		this.geometry = geometryOfDrawing(drawing, this.referenceSymbol.pinNames(this.symbolOptionProperties.selected))
+		const { mid, viewBox, textPosition, pins } = this.geometry
 		const palette = {
 			current: "var(--stroke-color)",
 			initial: fill ?? defaultStroke,
@@ -294,22 +186,19 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		return true
 	}
 
-	public toSVG(defs: Map<string, SVG.Element>): SVG.Element {
-		const copy = super.toSVG(defs)
-		keepClipPathIds(this.visualization, copy)
-		return copy
-	}
-
 	public getSnappingInfo(): SnappingInfo {
 		return {
 			trackedSnappingPoints: this.snappingPoints,
-			additionalSnappingPoints: [new SnapPoint(this, "center", this.componentVariant.mid)],
+			additionalSnappingPoints: [new SnapPoint(this, "center", this.geometry.mid)],
 		}
 	}
 
-	/** The drawing already has its size, only the mirroring is left */
+	/**
+	 * The drawing already has its size, only the mirroring is left: like in LaTeX, the lines of a scaled node keep their
+	 * width
+	 */
 	protected drawingTransformScale(): SVG.Point {
-		return this.scaleState.div(this.drawnScale)
+		return new SVG.Point(Math.sign(this.scaleState.x), Math.sign(this.scaleState.y))
 	}
 
 	public update() {
@@ -317,7 +206,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		this.draw()
 		let m = this.getTransformMatrix()
 		this.componentVisualization.transform(m)
-		this._bbox = this.componentVariant.viewBox.transform(m)
+		this._bbox = this.geometry.viewBox.transform(m)
 
 		this.updatePositionedLabel()
 
@@ -328,8 +217,8 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	protected recalculateSelectionVisuals(): void {
 		if (this.selectionElement) {
 			// use the saved position instead of the bounding box (bbox position fails in safari)
-			let bbox = this.componentVariant.viewBox
-			let maxStroke = this.componentVariant.maxStroke
+			let bbox = this.geometry.viewBox
+			let maxStroke = this.geometry.maxStroke
 
 			this.selectionElement
 				.size(bbox.w + maxStroke + selectedBoxWidth, bbox.h + maxStroke + selectedBoxWidth)
@@ -351,11 +240,9 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		data.type = NodeSymbolComponent.jsonID
 		data.id = this.referenceSymbol.tikzName
 
-		if (this.selectedOptions.length > 0) {
-			data.options = this.selectedOptions.map((option) => option.displayName ?? option.name)
-		}
-		if (this.name.value) {
-			data.name = this.name.value
+		const options = this.symbolOptionProperties.toJson()
+		if (options) {
+			data.options = options
 		}
 		if (this.bodyDiodeSolid) {
 			data.bodyDiodeSolid = true
@@ -374,7 +261,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	}
 
 	protected buildTikzCommand(command: TikzNodeCommand): void {
-		command.options.push(...this.referenceSymbol.optionsToStringArray(this.optionsFromProperties()))
+		command.options.push(...this.symbolOptionProperties.tikzOptions)
 		if (this.bodyDiodeSolid && this.bodyDiodeOptionProperty?.value) {
 			command.options.push("circuitikz/diode/full")
 		}
@@ -384,8 +271,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 
 	protected applyJson(saveObject: NodeSymbolSaveObject): void {
 		super.applyJson(saveObject)
-		let options = saveObject.options ?? []
-		this.setPropertiesFromOptions(this.referenceSymbol.getOptionsFromSave(options))
+		this.symbolOptionProperties.applyJson(saveObject.options)
 		this.scaleProperty.value = new SVG.Number(Math.abs(this.scaleState.x))
 		if (this.bodyDiodeSolidProperty) {
 			this.bodyDiodeSolidProperty.disabled = !this.bodyDiodeOptionProperty.value

@@ -42,9 +42,6 @@
 		<symbol id="line">
 			<path fill="none" d="M .5 0 L .5 1" />
 		</symbol>
-		<symbol id="currarrow">
-			<path stroke="none" d="M0 0 1.7.8 0 1.6Z" />
-		</symbol>
 	</defs>
 	<rect id="grid" x="0" y="0" width="100%" height="100%" fill="url(#gridPattern)" />
 	<line id="yAxis" x1="0" x2="0" y1="0" y2="100%" stroke="var(--bs-primary-text-emphasis)" stroke-width="0.3pt" />

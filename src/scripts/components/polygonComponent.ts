@@ -202,7 +202,6 @@ export class PolygonComponent extends PositionLabelable(Roundable(Strokable(Fill
 		const pathData = roundedPath(this.referencePoints, this.roundedCornersPx, true).toPathData()
 		this.dragElement.plot(pathData)
 		this.componentVisualization.plot(pathData)
-		this.referencePosition = this.position.sub(new SVG.Point(this.bbox.x, this.bbox.y))
 
 		this.recalculateSelectionVisuals()
 		this.recalculateSnappingPoints()
