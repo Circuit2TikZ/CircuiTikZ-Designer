@@ -94,6 +94,9 @@ export class MainController {
 	private currentTheme = "dark"
 
 	private tabID = -1
+	/** Whether the entry of this browser tab in the database is marked as open */
+	private isTabOpen = true
+	private tabSaveTimer: number
 
 	mode = Modes.DRAG_PAN
 
@@ -666,34 +669,61 @@ export class MainController {
 		this.broadcastChannel.postMessage(broadcastMessage)
 	}
 
+	/** Saves the circuit of this browser tab soon, e.g. because the browser could crash. Call it after every change. */
+	public scheduleTabSave() {
+		// the running timer isn't restarted, so it also saves during many changes in a row
+		this.tabSaveTimer ??= window.setTimeout(() => {
+			// also if an unload was canceled, e.g. by a download
+			this.isTabOpen = true
+			this.writeTab()
+		}, 500)
+	}
+
 	private saveCurrentState(closeTab = true) {
 		Undo.addState()
-		let tabsObjectStore = MainController.instance.db.transaction("tabs", "readwrite").objectStore("tabs")
-		tabsObjectStore.get(this.tabID).onsuccess = function (event) {
-			const data = (event.target as IDBRequest).result as TabState
-			if (closeTab) {
-				data.open = "false"
-			}
-			data.data = Undo.getCurrentState()
-			if (data.data.components.length > 0) {
-				data.settings.gridVisible = CanvasController.instance.gridVisible
-				data.settings.majorGridSizecm = CanvasController.instance.majorGridSizecm
-				data.settings.majorGridSubdivisions = CanvasController.instance.majorGridSubdivisions
-				data.settings.viewBox = CanvasController.instance.canvas.viewbox()
-				data.settings.viewZoom = CanvasController.instance.currentZoom
-				data.designName = MainController.instance.designName.value || undefined
-				tabsObjectStore.put(data).onsuccess = function () {
-					MainController.instance.sendBroadcastMessage("update")
-				}
-			} else {
-				if (closeTab) {
-					// if no data is present, delete the entry (keeps the db clean)
-					tabsObjectStore.delete(MainController.instance.tabID).onsuccess = function () {
-						MainController.instance.sendBroadcastMessage("update")
-					}
-				}
-			}
+		if (closeTab) {
+			this.isTabOpen = false
 		}
+		this.writeTab()
+	}
+
+	/**
+	 * Writes the last undo state and the settings of this browser tab into the database. While the page is unloaded, there
+	 * is no time to wait for an answer of the database. So this must not read the old entry first, and commits explicitly.
+	 */
+	private writeTab() {
+		window.clearTimeout(this.tabSaveTimer)
+		this.tabSaveTimer = undefined
+		const data = Undo.getCurrentState()
+		if (!this.db || this.tabID < 0 || !data) {
+			// not loaded yet
+			return
+		}
+
+		const transaction = this.db.transaction("tabs", "readwrite")
+		transaction.oncomplete = () => this.sendBroadcastMessage("update")
+		const tabsObjectStore = transaction.objectStore("tabs")
+		if (data.components.length == 0 && !this.isTabOpen) {
+			// if no data is present, delete the entry (keeps the db clean)
+			tabsObjectStore.delete(this.tabID)
+		} else {
+			const canvasController = CanvasController.instance
+			const tab: TabState = {
+				id: this.tabID,
+				open: String(this.isTabOpen),
+				data,
+				settings: {
+					gridVisible: canvasController.gridVisible,
+					majorGridSizecm: canvasController.majorGridSizecm,
+					majorGridSubdivisions: canvasController.majorGridSubdivisions,
+					viewBox: canvasController.canvas.viewbox(),
+					viewZoom: canvasController.currentZoom,
+				},
+				designName: this.designName.value || undefined,
+			}
+			tabsObjectStore.put(tab)
+		}
+		transaction.commit()
 	}
 
 	/**
