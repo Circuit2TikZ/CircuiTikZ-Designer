@@ -566,7 +566,7 @@ export class WireComponent extends Roundable(Strokable(PathComponent)) {
 	public toJson(): WireSaveObject {
 		let data = super.toJson() as WireSaveObject
 		data.type = WireComponent.jsonID
-		data.directions = this.wireDirections
+		data.directions = [...this.wireDirections]
 
 		if (this.arrowStartChoice.value.key !== defaultArrowTip.key) {
 			data.startArrow = this.arrowStartChoice.value.key
@@ -739,7 +739,8 @@ export class WireComponent extends Roundable(Strokable(PathComponent)) {
 
 	public applyJson(saveObject: WireSaveObject): void {
 		super.applyJson(saveObject)
-		this.wireDirections = saveObject.directions ?? []
+		// a copy, the save object can be an undo state
+		this.wireDirections = [...(saveObject.directions ?? [])]
 		while (this.wireDirections.length < this.referencePoints.length - 1) {
 			this.wireDirections.push(WireDirection.Straight)
 		}

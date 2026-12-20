@@ -355,6 +355,8 @@ export abstract class CircuitComponent {
 	/**
 	 * Converts the Component into a ComponentSaveObject or a derived type therof. This should encompass all information necessary to reproduce this component via {@link fromJson}
 	 * Override this in your subclass and call the super() method to ensure that the base class properties are also included.
+	 *
+	 * The undo states keep the returned object. So copy everything that the component changes in place, e.g. points and arrays.
 	 */
 	public toJson(): ComponentSaveObject {
 		let saveObject: ComponentSaveObject = {

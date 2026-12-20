@@ -9,7 +9,8 @@ import {
 import { roundTikz } from "../utils/selectionHelper"
 
 export type RoundableSaveObject = ComponentSaveObject & {
-	roundedCorners?: SVG.Number
+	/** a string in files, where it is converted to JSON */
+	roundedCorners?: SVG.Number | string
 }
 
 /**
@@ -57,8 +58,13 @@ export function Roundable<TBase extends AbstractConstructor<CircuitComponent>>(B
 		protected applyJson(saveObject: RoundableSaveObject): void {
 			super.applyJson(saveObject)
 			const saved = saveObject.roundedCorners
-			this.roundedCornersProperty.value =
-				saved ? new SVG.Number(saved.value, saved.unit) : new SVG.Number(0, "pt")
+			if (!saved) {
+				this.roundedCornersProperty.value = new SVG.Number(0, "pt")
+			} else if (typeof saved == "string") {
+				this.roundedCornersProperty.value = new SVG.Number(saved)
+			} else {
+				this.roundedCornersProperty.value = new SVG.Number(saved.value, saved.unit)
+			}
 		}
 
 		protected buildTikzCommand(command: { options: string[] }): void {

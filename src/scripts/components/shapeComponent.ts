@@ -82,7 +82,7 @@ export abstract class ShapeComponent extends Strokable(Fillable(NodeComponent)) 
 
 	public toJson(): ShapeSaveObject {
 		const data = super.toJson() as ShapeSaveObject
-		data.size = this.size
+		data.size = this.size.clone()
 		return data
 	}
 
