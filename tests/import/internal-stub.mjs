@@ -7,6 +7,8 @@ import { pinsOf } from "../../src/scripts/ctikz/library.ts"
 
 export { DiagnosticsCollector } from "../../src/scripts/import/diagnostics.ts"
 export { parseTikz } from "../../src/scripts/import/tikzParser.ts"
+export { convertSaveFile } from "../../src/scripts/save/convertSaveFile.ts"
+export { parseOption } from "../../src/scripts/save/legacyOptions.ts"
 export { isNewerSaveVersion } from "../../src/scripts/save/saveVersion.ts"
 
 // Types. Node doesn't know that and needs an export for each import without "type".

@@ -1,16 +1,15 @@
 import * as SVG from "@svgdotjs/svg.js"
-import { BipoleComponent, BipoleSaveObject, CanvasController } from "../internal"
+import { BipoleComponent, CanvasController } from "../internal"
 import { lineRectIntersection, selectionSize } from "../utils/selectionHelper"
-
-export type LineBipoleSaveObject = BipoleSaveObject & {
-	scale?: number
-}
 
 /**
  * The base class of short and open: there is only a line between the two points. The scale is for the poles and the
  * arrows of voltages and currents.
  */
 export abstract class LineBipoleComponent extends BipoleComponent {
+	/** The subclasses by their path style, to create them from a save file */
+	public static readonly byId = new Map<string, new () => LineBipoleComponent>()
+
 	declare public componentVisualization: SVG.Line
 	private selectionLine: SVG.Line
 	private dragLine: SVG.Line
@@ -55,20 +54,5 @@ export abstract class LineBipoleComponent extends BipoleComponent {
 
 	public isInsideSelectionRectangle(selectionRectangle: SVG.Box): boolean {
 		return lineRectIntersection(this.componentVisualization, selectionRectangle)
-	}
-
-	public toJson(): LineBipoleSaveObject {
-		const data = super.toJson() as LineBipoleSaveObject
-		if (this.scaleProperty.value.value != 1) {
-			data.scale = this.scaleProperty.value.value
-		}
-		return data
-	}
-
-	protected applyJson(saveObject: LineBipoleSaveObject): void {
-		super.applyJson(saveObject)
-		if (saveObject.scale) {
-			this.scaleProperty.value = new SVG.Number(saveObject.scale)
-		}
 	}
 }

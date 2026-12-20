@@ -9,6 +9,7 @@ import {
 	defaultStroke,
 	CircuitComponent,
 	PropertyCategories,
+	SavedOptions,
 	Nameable,
 	CircuitikzTo,
 	Voltageable,
@@ -17,6 +18,7 @@ import {
 	BipoleComponent,
 	BipoleSaveObject,
 	SymbolOptionProperties,
+	LineBipoleComponent,
 } from "../internal"
 import { drawPathSymbol } from "../ctikz/nodeDrawing"
 import { lineRectIntersection, pointInsideRect, selectedBoxWidth, selectionSize } from "../utils/selectionHelper"
@@ -30,16 +32,15 @@ import {
 } from "../utils/symbolDrawing"
 
 export type PathSymbolSaveObject = BipoleSaveObject & {
-	id: string
-	/** negative in x if it is inverted, and in y if it is mirrored */
-	scale?: SVG.Point
-	options?: string[]
+	mirror?: boolean
+	invert?: boolean
+	options?: SavedOptions
 }
 
 export class PathSymbolComponent extends Currentable(Voltageable(Nameable(SymbolColorable(BipoleComponent)))) {
-	private static jsonID = "path"
 	static {
-		CircuitComponent.jsonSaveMap.set(PathSymbolComponent.jsonID, PathSymbolComponent)
+		// also for short and open
+		CircuitComponent.jsonSaveMap.set(BipoleComponent.jsonID, PathSymbolComponent)
 	}
 	public referenceSymbol: ComponentSymbol
 
@@ -147,8 +148,13 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 		}
 
 		const size = { x: placement.scale, y: placement.scale }
-		const drawing = drawComponent(this.referenceSymbol, tikzOptions, size, (names) =>
-			drawPathSymbol(this.referenceSymbol.tikzName, names, fill, placement)
+		const drawing = drawComponent(
+			this.referenceSymbol,
+			tikzOptions,
+			size,
+			this.symbolOptionProperties.drawingWithOtherOptions((names) =>
+				drawPathSymbol(this.referenceSymbol.tikzName, names, fill, placement)
+			)
 		)
 		this.isOriented = drawing.oriented
 		this.drawnKey = currentKey()
@@ -169,6 +175,19 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 
 	protected symbolOptions(): string[] {
 		return this.symbolOptionProperties.tikzOptions
+	}
+
+	protected drawnSymbolOptions(): string[] {
+		return this.symbolOptionProperties.drawnTikzOptions
+	}
+
+	/** Options of the file that this version doesn't offer, as text, or "" */
+	public get otherOptions(): string {
+		return this.symbolOptionProperties.otherDescription
+	}
+
+	public get otherOptionsDrawn(): boolean {
+		return this.symbolOptionProperties.otherDrawn
 	}
 
 	protected placement() {
@@ -300,17 +319,16 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 
 	public toJson(): PathSymbolSaveObject {
 		let data = super.toJson() as PathSymbolSaveObject
-		data.type = PathSymbolComponent.jsonID
-		data.id = this.referenceSymbol.tikzName
-
 		const options = this.symbolOptionProperties.toJson()
 		if (options) {
 			data.options = options
 		}
 
-		const scale = this.scaleProperty.value.value
-		if (scale != 1 || this.mirror.value || this.invert.value) {
-			data.scale = new SVG.Point(this.invert.value ? -scale : scale, this.mirror.value ? -scale : scale)
+		if (this.mirror.value) {
+			data.mirror = true
+		}
+		if (this.invert.value) {
+			data.invert = true
 		}
 
 		return data
@@ -342,24 +360,17 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 	public applyJson(saveObject: PathSymbolSaveObject): void {
 		super.applyJson(saveObject)
 		this.symbolOptionProperties.applyJson(saveObject.options)
-
-		if (saveObject.scale) {
-			this.mirror.value = saveObject.scale.y < 0
-			this.invert.value = saveObject.scale.x < 0
-			this.scaleProperty.value = new SVG.Number(Math.abs(saveObject.scale.x))
-		}
-
+		this.mirror.value = saveObject.mirror ?? false
+		this.invert.value = saveObject.invert ?? false
 		this.finishLoading()
 	}
 
-	public static fromJson(saveObject: PathSymbolSaveObject): PathSymbolComponent {
-		const symbol = MainController.instance.symbols.find((symbol) => symbol.tikzName == saveObject.id)
-		if (symbol) {
-			let pathComponent: PathSymbolComponent = new PathSymbolComponent(symbol)
-			return pathComponent
-		} else {
-			console.error("no path symbol found for saveObject: " + JSON.stringify(saveObject))
-			return null
+	public static fromJson(saveObject: PathSymbolSaveObject): BipoleComponent {
+		const LineComponent = LineBipoleComponent.byId.get(saveObject.id)
+		if (LineComponent) {
+			return new LineComponent()
 		}
+		const symbol = MainController.instance.symbols.find((symbol) => symbol.tikzName == saveObject.id)
+		return symbol ? new PathSymbolComponent(symbol) : null
 	}
 }

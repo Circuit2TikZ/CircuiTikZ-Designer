@@ -11,6 +11,7 @@ import {
 	NodeComponent,
 	NodeSaveObject,
 	PropertyCategories,
+	SavedOptions,
 	SectionHeaderProperty,
 	SliderProperty,
 	SnappingInfo,
@@ -29,10 +30,12 @@ import {
 	type SymbolGeometry,
 } from "../utils/symbolDrawing"
 
+/** Not in the list of options of the symbols, since it only has an effect together with "bodydiode" */
+const solidBodyDiodeKey = "diode/full"
+
 export type NodeSymbolSaveObject = NodeSaveObject & {
 	id: string
-	options?: string[]
-	bodyDiodeSolid?: boolean
+	options?: SavedOptions
 }
 
 /**
@@ -149,7 +152,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	private draw(): boolean {
 		const tikzOptions = this.symbolOptionProperties.tikzOptions
 		if (this.bodyDiodeSolid && this.bodyDiodeOptionProperty?.value) {
-			tikzOptions.push("circuitikz/diode/full")
+			tikzOptions.push("circuitikz/" + solidBodyDiodeKey)
 		}
 		// the drawing only needs to know if there is a fill color, updateSymbolColors sets the variable
 		const fill = this.symbolFillColor === null ? null : "var(--fill-color)"
@@ -162,8 +165,13 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 			return false
 		}
 
-		const drawing = drawComponent(this.referenceSymbol, tikzOptions, size, (names) =>
-			drawNode(this.referenceSymbol.tikzName, names, fill, orientation)
+		const drawing = drawComponent(
+			this.referenceSymbol,
+			tikzOptions,
+			size,
+			this.symbolOptionProperties.drawingWithOtherOptions((names) =>
+				drawNode(this.referenceSymbol.tikzName, names, fill, orientation)
+			)
 		)
 		this.isOriented = drawing.oriented
 		this.drawnKey = currentKey()
@@ -184,6 +192,15 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		this.defaultTextPosition = textPosition.point.add(mid)
 		this.snappingPoints = pins.map((pin) => new SnapPoint(this, pin.name, pin.point.add(mid)))
 		return true
+	}
+
+	/** Options of the file that this version doesn't offer, as text, or "" */
+	public get otherOptions(): string {
+		return this.symbolOptionProperties.otherDescription
+	}
+
+	public get otherOptionsDrawn(): boolean {
+		return this.symbolOptionProperties.otherDrawn
 	}
 
 	public getSnappingInfo(): SnappingInfo {
@@ -245,7 +262,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 			data.options = options
 		}
 		if (this.bodyDiodeSolid) {
-			data.bodyDiodeSolid = true
+			data.options = { ...data.options, [solidBodyDiodeKey]: true }
 		}
 
 		return data
@@ -263,7 +280,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	protected buildTikzCommand(command: TikzNodeCommand): void {
 		command.options.push(...this.symbolOptionProperties.tikzOptions)
 		if (this.bodyDiodeSolid && this.bodyDiodeOptionProperty?.value) {
-			command.options.push("circuitikz/diode/full")
+			command.options.push("circuitikz/" + solidBodyDiodeKey)
 		}
 		command.options.push(...this.symbolColorTikzOptions())
 		super.buildTikzCommand(command)
@@ -271,11 +288,12 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 
 	protected applyJson(saveObject: NodeSymbolSaveObject): void {
 		super.applyJson(saveObject)
-		this.symbolOptionProperties.applyJson(saveObject.options)
+		const { [solidBodyDiodeKey]: solidBodyDiode, ...options } = saveObject.options ?? {}
+		this.symbolOptionProperties.applyJson(options)
 		this.scaleProperty.value = new SVG.Number(Math.abs(this.scaleState.x))
 		if (this.bodyDiodeSolidProperty) {
 			this.bodyDiodeSolidProperty.disabled = !this.bodyDiodeOptionProperty.value
-			if (saveObject.bodyDiodeSolid) {
+			if (solidBodyDiode) {
 				this.bodyDiodeSolidProperty.value = true
 				this.bodyDiodeSolid = true
 			}
@@ -286,13 +304,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 
 	public static fromJson(saveObject: NodeSymbolSaveObject): NodeSymbolComponent {
 		const symbol = MainController.instance.symbols.find((symbol) => symbol.tikzName == saveObject.id)
-		if (symbol) {
-			let nodeComponent: NodeSymbolComponent = new NodeSymbolComponent(symbol)
-			return nodeComponent
-		} else {
-			console.error("no node symbol found for saveObject: " + JSON.stringify(saveObject))
-			return null
-		}
+		return symbol ? new NodeSymbolComponent(symbol) : null
 	}
 
 	public copyForPlacement(): NodeSymbolComponent {

@@ -158,6 +158,7 @@ export class GroupComponent extends CircuitComponent {
 			componentSaveObjects.push(component.toJson())
 		}
 		let saveObject: GroupSaveObject = {
+			...structuredClone(this.unknownFields),
 			type: GroupComponent.jsonID,
 			components: componentSaveObjects,
 		}

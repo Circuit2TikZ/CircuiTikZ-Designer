@@ -5,7 +5,6 @@ import {
 	SelectionMode,
 	SaveFileFormat,
 	currentSaveVersion,
-	GlobalTikzSettings,
 	EnvironmentVariableController,
 } from "../internal"
 
@@ -30,9 +29,7 @@ export class Undo {
 
 		let currentState: SaveFileFormat = {
 			version: currentSaveVersion,
-			tikzSettings: EnvironmentVariableController.instance.toJson(),
-			// also needed here, because the browser tabs are saved with this state
-			baseFontSize: EnvironmentVariableController.instance.getBaseFontSizeJson(),
+			settings: EnvironmentVariableController.instance.toJson(),
 			components: components,
 		}
 
@@ -94,9 +91,11 @@ export class Undo {
 		// load state
 		let state = Undo.states[Undo.currentIndex].components
 
-		EnvironmentVariableController.instance.fromJson(Undo.states[Undo.currentIndex].tikzSettings)
+		EnvironmentVariableController.instance.fromJson(Undo.states[Undo.currentIndex].settings)
 		// before the components are created, their text uses it
-		EnvironmentVariableController.instance.setBaseFontSizeFromJson(Undo.states[Undo.currentIndex].baseFontSize)
+		EnvironmentVariableController.instance.setBaseFontSizeFromJson(
+			Undo.states[Undo.currentIndex].settings?.baseFontSize
+		)
 		let components = []
 
 		for (const component of state) {

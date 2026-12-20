@@ -10,6 +10,7 @@ import { readFileSync } from "node:fs"
 
 const src = new URL("../../src/", import.meta.url).href
 const { legacyOption, parseOption } = await import(`${src}scripts/save/legacyOptions.ts`)
+const { convertSaveFile } = await import(`${src}scripts/save/convertSaveFile.ts`)
 const { isNewerSaveVersion, currentSaveVersion } = await import(`${src}scripts/save/saveVersion.ts`)
 const { importFromJSON } = await import(`${src}scripts/import/jsonImporter.ts`)
 const { OPTIONS } = await import(`${src}generated/ctikz/options.ts`)
@@ -26,7 +27,7 @@ const isKnown = (key) =>
 // --- Components and options of the releases
 const saved = JSON.parse(readFileSync(new URL("./saved-options-0.1.json", import.meta.url), "utf8"))
 const symbols = new Map(MainController.instance.symbols.map((symbol) => [symbol.tikzName, symbol]))
-// CircuiTikZ draws these like without the option, so the app doesn't offer them anymore
+// CircuiTikZ draws these like without the option, so the app doesn't offer them anymore and drops them
 const NO_EFFECT = new Set(["pigfetebulk: solderdot"])
 for (const [id, options] of Object.entries(saved)) {
 	const symbol = symbols.get(id)
@@ -36,9 +37,12 @@ for (const [id, options] of Object.entries(saved)) {
 		// for the mixer, the app now has "box", which does the same in CircuiTikZ
 		const expected = parseOption(id === "mixer" && meaning === "boxed" ? "box" : meaning)
 		const option = legacyOption(id, name)
+		if (NO_EFFECT.has(`${id}: ${name}`)) {
+			check(option === null, `${id}: "${name}" is dropped`)
+			continue
+		}
 		check(same(option, expected), `${id}: "${name}" is ${JSON.stringify(option)}, not ${JSON.stringify(expected)}`)
 		check(isKnown(option[0]), `${id}: CircuiTikZ has no key "${option[0]}"`)
-		if (NO_EFFECT.has(`${id}: ${name}`)) continue
 		check(
 			offered.some((o) => same(parseOption(o.name), option)),
 			`${id}: the app has no option for "${name}"`
@@ -46,15 +50,111 @@ for (const [id, options] of Object.entries(saved)) {
 	}
 }
 
-// --- The names that the app writes today have to be in the table, too, as long as it writes version 0.1
+// --- The options in files of the current version: each one has its own key and value
 for (const [id, symbol] of symbols) {
-	for (const option of [symbol.possibleOptions, symbol.possibleEnumOptions.map((c) => c.options)].flat(2)) {
-		const name = option.displayName ?? option.name
-		check(
-			same(legacyOption(id, name), parseOption(option.name)),
-			`${id}: the label "${name}" is not in legacyOptions.ts`
-		)
+	const choices = symbol.possibleEnumOptions.map((c) => c.options)
+	const options = [symbol.possibleOptions, choices].flat(2).map((option) => parseOption(option.name))
+	for (const option of options) {
+		check(isKnown(option[0]), `${id}: CircuiTikZ has no key "${option[0]}"`)
 	}
+	check(new Set(options.map((o) => JSON.stringify(o))).size === options.length, `${id}: two options are the same`)
+	// options which can be selected together must not overwrite each other
+	const groups = [...symbol.possibleOptions.map((o) => [o]), ...choices]
+	const keys = groups.flatMap((group) => [...new Set(group.map((o) => parseOption(o.name)[0]))])
+	check(new Set(keys).size === keys.length, `${id}: options share a key`)
+}
+
+// --- Conversion of version 0.1
+const points = [
+	{ x: 0, y: 0 },
+	{ x: 80, y: 0 },
+]
+const converted = (component) =>
+	convertSaveFile({ version: "0.1", tikzSettings: {}, components: [component] }).components[0]
+for (const [old, expected] of [
+	[
+		{ type: "node", id: "pigfetebulk", options: ["bodydiode", "solderdot"] },
+		{ type: "node", id: "pigfetebulk", options: { bodydiode: true } },
+	],
+	[
+		{ type: "node", id: "nigfetebulk", options: ["solderdot"] },
+		{ type: "node", id: "nigfetebulk", options: { solderdot: true } },
+	],
+	[
+		{ type: "node", id: "nmos", options: ["bodydiode"], bodyDiodeSolid: true, scale: { x: -1, y: 1 } },
+		{ type: "node", id: "nmos", options: { "bodydiode": true, "diode/full": true }, scale: { x: -1, y: 1 } },
+	],
+	[
+		{ type: "node", id: "nmos", bodyDiodeSolid: true },
+		{ type: "node", id: "nmos", options: { "diode/full": true } },
+	],
+	[
+		{ type: "node", id: "hemt", options: ["source arrow reversed"] },
+		{ type: "node", id: "hemt", options: { "tripoles/hemt/source arrow": -1 } },
+	],
+	[
+		{ type: "path", id: "sparkgap", points, scale: { x: -1.5, y: 1.5 }, options: ["circle"] },
+		{ type: "path", id: "sparkgap", points, scale: 1.5, options: { "sparkgap/circle": true }, invert: true },
+	],
+	[
+		{ type: "path", id: "oscope", points, scale: { x: 1, y: -1 }, options: ["lissajous"] },
+		{ type: "path", id: "oscope", points, options: { "bipoles/oscope/waveform": "lissajous" }, mirror: true },
+	],
+	[
+		{ type: "short", points, scale: 2 },
+		{ type: "path", points, scale: 2, id: "short" },
+	],
+	[
+		{ type: "open", points, voltage: { label: "u" } },
+		{ type: "path", points, voltage: { label: "u" }, id: "open" },
+	],
+	[
+		{ type: "group", components: [{ type: "group", components: [{ type: "short", points }] }] },
+		{ type: "group", components: [{ type: "group", components: [{ type: "path", points, id: "short" }] }] },
+	],
+	[
+		{ type: "rect", text: { text: "a", align: 1, justify: 0 } },
+		{ type: "rect", text: { text: "a", align: "center", justify: "center" } },
+	],
+	[
+		{ type: "rect", text: { text: "a", align: 3 } },
+		{ type: "rect", text: { text: "a", align: "justify" } },
+	],
+	[
+		{ type: "wire", points, directions: ["-|"] },
+		{ type: "wire", points, directions: ["-|"] },
+	],
+	[
+		{ type: "something", a: 1 },
+		{ type: "something", a: 1 },
+	],
+]) {
+	const before = JSON.stringify(old)
+	const result = converted(old)
+	check(same(result, expected), `${before} is converted to ${JSON.stringify(result)}`)
+	check(JSON.stringify(old) === before, `${before} is not changed by the conversion`)
+	check(same(converted(result), result), `${before}: a second conversion changes nothing`)
+}
+{
+	const old = { version: "0.1", tikzSettings: { voltages: "american" }, baseFontSize: "12", components: [] }
+	const file = convertSaveFile(old)
+	const expected = {
+		version: currentSaveVersion,
+		settings: { voltages: "american", baseFontSize: 12 },
+		components: [],
+	}
+	const fields = (o) =>
+		Object.keys(o)
+			.sort()
+			.map((key) => [key, o[key]])
+	check(same(fields(file), fields(expected)), `the file is converted to ${JSON.stringify(file)}`)
+	check(!("tikzSettings" in file), "the old settings field is gone")
+	check(convertSaveFile(file) === file, "a current file is not converted")
+	const imported = importFromJSON(JSON.stringify(old))
+	check(
+		same(imported.tikzSettings, expected.settings) && imported.baseFontSize === 12,
+		"settings and font size of an old file are imported"
+	)
 }
 
 // --- Versions

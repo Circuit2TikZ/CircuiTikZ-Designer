@@ -3,10 +3,13 @@ import {
 	CircuitComponent,
 	DiagnosticsCollector,
 	EnvironmentVariableController,
+	GroupComponent,
 	GlobalTikzSettings,
 	ImportResult,
+	MainController,
 	SelectionController,
 	SelectionMode,
+	UnknownComponent,
 	Undo,
 } from "../internal"
 
@@ -39,6 +42,12 @@ export function applyImportResult(result: ImportResult, opts: ApplyOptions): Cir
 		SelectionController.instance.removeSelection()
 	}
 
+	// The base font size applies to the whole canvas, so it is only taken from a save file if there is nothing else on it.
+	// Before the components are created, their text uses it.
+	if (result.format == "json" && MainController.instance.circuitComponents.length == 0) {
+		EnvironmentVariableController.instance.setBaseFontSizeFromJson(result.baseFontSize)
+	}
+
 	// --------------------- TikZ settings ----------------------------------- //
 	if (result.tikzSettings) {
 		try {
@@ -59,30 +68,14 @@ export function applyImportResult(result: ImportResult, opts: ApplyOptions): Cir
 		const declaredType = (saveObj as { type?: string })?.type ?? "unknown"
 		try {
 			const c = CircuitComponent.fromJson(saveObj)
-			if (c) {
-				hydrated.push(c)
-			} else {
-				// fromJson returned nothing - the constructor opted out silently.
-				opts.collector.warning(
-					`Component #${i + 1} (type "${declaredType}") was skipped by the app - the format may be out of date.`,
-					{ code: "component-skipped" }
-				)
-			}
+			hydrated.push(c)
+			reportComponent(c, i + 1, result.format == "json", opts.collector)
 		} catch (err) {
 			const msg = err instanceof Error ? err.message : String(err)
-			const isUnknownType = msg.includes("no component of type")
-			opts.collector.error(
-				isUnknownType ?
-					`Component #${i + 1}: I don't recognise the type "${declaredType}".`
-				:	`Component #${i + 1} (type "${declaredType}") couldn't be loaded.`,
-				{
-					suggestion:
-						isUnknownType ?
-							"This component type isn't available in the current version. The rest of the circuit was imported."
-						:	"Raw error: " + msg,
-					code: isUnknownType ? "component-unknown-type" : "component-hydration",
-				}
-			)
+			opts.collector.error(`Component #${i + 1} (type "${declaredType}") couldn't be loaded.`, {
+				suggestion: "Raw error: " + msg,
+				code: "component-hydration",
+			})
 		}
 	}
 
@@ -116,4 +109,62 @@ export function applyImportResult(result: ImportResult, opts: ApplyOptions): Cir
 	Undo.addState()
 
 	return hydrated
+}
+
+/**
+ * Tells what of the component or the ones in its group this version can't show or change
+ *
+ * @param fromFile whether it is from a save file, which can come from another version of the app
+ */
+function reportComponent(
+	component: CircuitComponent,
+	index: number,
+	fromFile: boolean,
+	collector: DiagnosticsCollector
+) {
+	if (component instanceof GroupComponent) {
+		for (const grouped of component.groupedComponents) {
+			reportComponent(grouped, index, fromFile, collector)
+		}
+	} else if (component instanceof UnknownComponent) {
+		const kept = "It is shown as a box with a question mark and stays in the file if you save it again. "
+		if (component.error) {
+			collector.warning(`Component #${index} ("${component.unknownName}") couldn't be loaded.`, {
+				code: "component-hydration",
+				suggestion: kept + "Maybe it has a value that this version doesn't know. Error: " + component.error,
+			})
+		} else {
+			collector.warning(`This version of the app doesn't know the component "${component.unknownName}".`, {
+				code: "component-unknown",
+				suggestion: kept + "It is missing in the exported code.",
+			})
+		}
+	} else if (fromFile) {
+		const name =
+			(component as { referenceSymbol?: { tikzName: string } }).referenceSymbol?.tikzName ?? component.displayName
+		const fields = Object.keys(component.unknownFields)
+		if (fields.length > 0) {
+			collector.warning(
+				`Component #${index} ("${name}") has fields that this version doesn't use: ${fields.join(", ")}.`,
+				{
+					code: "component-unknown-fields",
+					suggestion: "They stay in the file if you save it again, but have no effect here.",
+				}
+			)
+		}
+		const symbol = component as unknown as { otherOptions?: string; otherOptionsDrawn?: boolean }
+		if (symbol.otherOptions) {
+			collector.warning(
+				`Component #${index} ("${name}") has options that this version can't change: ${symbol.otherOptions}.`,
+				{
+					code: "component-other-options",
+					suggestion:
+						"They stay in the file and are in the exported code. " +
+						(symbol.otherOptionsDrawn ? "They are drawn, too." : (
+							"The drawing on the canvas is without them."
+						)),
+				}
+			)
+		}
+	}
 }

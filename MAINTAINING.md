@@ -108,7 +108,7 @@ If `npm run ctikz` stops or prints errors:
 
 A run that stopped leaves incomplete files in `src/generated/ctikz/`, which the type check and the tests may not notice. Never commit them, fix the cause and run it again.
 
-Old save files have to keep working. If `npm run test:save` fails because CircuiTikZ renamed or removed an option, don't change the entries in `src/scripts/save/legacyOptions.ts`, files with these names exist.
+Old save files have to keep working. If `npm run test:save` fails because CircuiTikZ renamed or removed an option, don't change the entries in `src/scripts/save/legacyOptions.ts`, files with these names exist. Increase the version in `src/scripts/save/saveVersion.ts` and translate the old name in `src/scripts/save/convertSaveFile.ts`.
 
 ### Checks against LaTeX
 

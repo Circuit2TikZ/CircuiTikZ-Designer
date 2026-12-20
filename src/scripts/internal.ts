@@ -1,6 +1,7 @@
 // first, saveController.ts needs the version while it is loaded
 export * from "./save/legacyOptions"
 export * from "./save/saveVersion"
+export * from "./save/convertSaveFile"
 
 // controllers
 export * from "./controllers/mainController"
@@ -62,6 +63,7 @@ export * from "./components/polygonComponent"
 export * from "./components/groupComponent"
 export * from "./components/shortComponent"
 export * from "./components/openComponent"
+export * from "./components/unknownComponent"
 // snapDrag
 export * from "./snapDrag/dragHandlers"
 export * from "./snapDrag/snapController"

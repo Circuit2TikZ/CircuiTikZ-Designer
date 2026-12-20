@@ -7,21 +7,21 @@ import {
 	CircuitComponent,
 	SelectionMode,
 	MainController,
-	GlobalTikzSettings,
+	SavedSettings,
 	EnvironmentVariableController,
 	currentSaveVersion,
+	convertSaveFile,
 } from "../internal"
 
 export type SaveFileFormat = {
-	version: string
-	tikzSettings: GlobalTikzSettings
-	baseFontSize?: string
+	version: number
+	settings: SavedSettings
 	components: ComponentSaveObject[]
 }
 
 export let emtpySaveState: SaveFileFormat = {
 	version: currentSaveVersion,
-	tikzSettings: {} as GlobalTikzSettings,
+	settings: {},
 	components: [],
 }
 
@@ -50,8 +50,7 @@ export class SaveController {
 		let settingsData = EnvironmentVariableController.instance.toJson()
 		let data: SaveFileFormat = {
 			version: currentSaveVersion,
-			tikzSettings: settingsData,
-			baseFontSize: EnvironmentVariableController.instance.getBaseFontSizeJson(),
+			settings: settingsData,
 			components: componentArray,
 		}
 
@@ -70,6 +69,7 @@ export class SaveController {
 	}
 
 	loadFromJSON(saveFile: SaveFileFormat, selectComponents = false) {
+		saveFile = convertSaveFile(saveFile)
 		//delete current state if necessary
 		if ((document.getElementById("loadCheckRemove") as HTMLInputElement).checked) {
 			SelectionController.instance.selectAll()
@@ -79,12 +79,11 @@ export class SaveController {
 		// the base font size applies to the whole canvas, so it is only taken from the file if there is nothing on it.
 		// Files without it use the 10pt default.
 		if (MainController.instance.circuitComponents.length == 0) {
-			EnvironmentVariableController.instance.setBaseFontSizeFromJson(saveFile.baseFontSize)
+			EnvironmentVariableController.instance.setBaseFontSizeFromJson(saveFile.settings?.baseFontSize)
 		}
 
-		if (saveFile.tikzSettings) {
-			// check if tikzSettings are present and load them
-			EnvironmentVariableController.instance.fromJson(saveFile.tikzSettings)
+		if (saveFile.settings) {
+			EnvironmentVariableController.instance.fromJson(saveFile.settings)
 		}
 
 		let components = []

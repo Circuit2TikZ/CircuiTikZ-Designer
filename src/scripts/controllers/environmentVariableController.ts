@@ -18,6 +18,9 @@ type TikzSetting = {
 
 export type GlobalTikzSettings = Record<OptionsChoice, string>
 
+/** The settings in a save file. Unknown ones are kept. */
+export type SavedSettings = Partial<GlobalTikzSettings> & { baseFontSize?: number } & Record<string, unknown>
+
 // export type GlobalSettings = {
 // 	voltageStyle?: "american" | "european" | "straight" | "raised"
 // 	currentStyle?: "american" | "european"
@@ -161,6 +164,8 @@ export class EnvironmentVariableController {
 	private static _instance: EnvironmentVariableController
 
 	private globalSettings: GlobalTikzSettings
+	/** Settings of the file that this version doesn't know, e.g. from a newer version. They are saved again. */
+	private unknownSettings: Record<string, unknown> = {}
 
 	private htmlElement: HTMLDivElement
 
@@ -205,6 +210,7 @@ export class EnvironmentVariableController {
 
 			choiceProperty.addChangeListener((ev) => {
 				this.globalSettings[option.key] = ev.value.key
+				delete this.unknownSettings[option.key]
 				this.updateComponents()
 			})
 
@@ -232,6 +238,7 @@ export class EnvironmentVariableController {
 
 	private updateComponents() {
 		for (const key of this.propertyMap.keys()) {
+			delete this.unknownSettings[key]
 			this.globalSettings[key as OptionsChoice] = this.propertyMap.get(key as OptionsChoice).value.key
 		}
 		MainController.instance.circuitComponents.forEach((component) => {
@@ -319,21 +326,34 @@ export class EnvironmentVariableController {
 		return { environment, ctikzset }
 	}
 
-	public toJson() {
-		let saveSettings: GlobalTikzSettings = {} as GlobalTikzSettings
+	public toJson(): SavedSettings {
+		let saveSettings: SavedSettings = structuredClone(this.unknownSettings)
 		let defaults = STYLE_PRESETS["default"]
 		for (const key of Object.keys(this.globalSettings)) {
 			if (this.globalSettings[key as OptionsChoice] !== defaults[key as OptionsChoice]) {
 				saveSettings[key as OptionsChoice] = this.globalSettings[key as OptionsChoice]
 			}
 		}
+		const baseFontSize = this.baseFontSizeProperty.value.pt
+		if (baseFontSize != baseFontSizeChoices[0].pt) {
+			saveSettings.baseFontSize = baseFontSize
+		}
 		return saveSettings
 	}
 
-	public fromJson(saveSettings: GlobalTikzSettings) {
+	/** Applies the settings of a file, except for the base font size, see {@link setBaseFontSizeFromJson} */
+	public fromJson(saveSettings: SavedSettings = {}) {
 		let defaults = STYLE_PRESETS["default"]
 		Object.assign(this.globalSettings, defaults)
-		Object.assign(this.globalSettings, saveSettings)
+		this.unknownSettings = {}
+		for (const [key, value] of Object.entries(saveSettings)) {
+			const known = this.propertyMap.get(key as OptionsChoice)?.entries.some((entry) => entry.key === value)
+			if (known) {
+				this.globalSettings[key as OptionsChoice] = value as string
+			} else if (key != "baseFontSize") {
+				this.unknownSettings[key] = structuredClone(value)
+			}
+		}
 		for (const key of Object.keys(this.globalSettings)) {
 			let property = this.propertyMap.get(key as OptionsChoice)
 			property.updateValue(
@@ -344,14 +364,9 @@ export class EnvironmentVariableController {
 		}
 	}
 
-	// undefined means "10pt (default)", matching the other settings' convention of omitting values at their default
-	public getBaseFontSizeJson(): string | undefined {
-		const current = this.baseFontSizeProperty.value
-		return current.pt === baseFontSizeChoices[0].pt ? undefined : current.key
-	}
-
-	public setBaseFontSizeFromJson(key: string | undefined) {
-		const choice = baseFontSizeChoices.find((entry) => entry.key === key) ?? baseFontSizeChoices[0]
+	/** @param size in pt, the default if it is missing */
+	public setBaseFontSizeFromJson(size: unknown) {
+		const choice = baseFontSizeChoices.find((entry) => entry.pt === size) ?? baseFontSizeChoices[0]
 		this.baseFontSizeProperty.updateValue(choice, true, false)
 		setBaseFontSize(choice.pt)
 	}
