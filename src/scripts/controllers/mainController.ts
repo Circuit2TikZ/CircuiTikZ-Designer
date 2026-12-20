@@ -3,6 +3,8 @@ import { Button as _bootstrapButton, Collapse as _bootstrapCollapse, Offcanvas, 
 import "../utils/impSVGNumber"
 import { waitForElementLoaded } from "../utils/domWatcher"
 import hotkeys from "hotkeys-js"
+import { LIBRARY } from "../../generated/ctikz/library"
+import { createThumbnail } from "../utils/symbolDrawing"
 import { version } from "../../../package.json"
 // MathJax is bundled with the app. This is the variant with all TeX extensions included: the synchronous
 // tex2svg() used for the labels can't wait for the lazily loaded extensions of the plain tex-svg.js.
@@ -29,13 +31,13 @@ import {
 	RectangleComponent,
 	EllipseComponent,
 	defaultStroke,
-	defaultFill,
 	PolygonComponent,
 	GroupSaveObject,
 	memorySizeOf,
 	SaveFileFormat,
 	emtpySaveState,
 	currentSaveVersion,
+	isNewerSaveVersion,
 	loadTextConverter,
 	TextProperty,
 	ShortComponent,
@@ -85,7 +87,6 @@ export class MainController {
 	// controllers
 	canvasController: CanvasController
 
-	symbolsSVG: SVG.Svg
 	symbols: ComponentSymbol[]
 
 	public darkMode = true
@@ -140,7 +141,7 @@ export class MainController {
 
 		let mathJaxPromise = this.loadMathJax()
 		let canvasPromise = this.initCanvas()
-		let symbolsDBPromise = this.initSymbolDB()
+		this.symbols = LIBRARY.map((component) => new ComponentSymbol(component))
 		let fontPromise = Promise.all([document.fonts.load("1em Computer Modern Serif"), loadTextConverter()])
 
 		MainController.appVersion = version
@@ -211,7 +212,7 @@ export class MainController {
 			PropertyController.instance
 			ComponentPlacer.instance
 		})
-		this.initPromise = Promise.all([canvasPromise, symbolsDBPromise, mathJaxPromise, fontPromise]).then(() => {
+		this.initPromise = Promise.all([canvasPromise, mathJaxPromise, fontPromise]).then(() => {
 			document.getElementById("loadingSpinner")?.classList.add("d-none")
 			this.initAddComponentOffcanvas()
 			this.initShortcuts()
@@ -349,9 +350,18 @@ export class MainController {
 			tabsObjectStore.getAll().onsuccess = function (event) {
 				let allTabs: TabState[] = (event.target as IDBRequest).result
 
+				// This app would overwrite or delete the circuit of a newer app, so it uses another tab instead.
+				const isNewer = (tab: TabState) => isNewerSaveVersion(tab?.data?.version)
+				if (isNewer(allTabs.find((tab) => tab.id == requestedID))) {
+					alert(
+						"This tab was saved with a newer version of the app. Reload the page or update the app to open it."
+					)
+					requestedID = NaN
+				}
+
 				if (Number.isNaN(requestedID)) {
 					// no tabID is requested in the URL, so we need to find the first closed tab
-					requestedID = allTabs.findIndex((tab) => tab.open == "false")
+					requestedID = allTabs.findIndex((tab) => tab.open == "false" && !isNewer(tab))
 
 					if (requestedID < 0) {
 						// no closed tab found, use the next available ID
@@ -865,96 +875,6 @@ export class MainController {
 	}
 
 	/**
-	 * Fetch & parse the symbol(s) svg.
-	 */
-	private async initSymbolDB() {
-		// Fetch symbol DB
-		const symbolDBlink: HTMLLinkElement = await waitForElementLoaded("symbolDBlink")
-		const response = await fetch(symbolDBlink.href, {
-			method: "GET",
-			// must match symbolDBlink cors options in order to actually use the preloaded file
-			mode: "cors",
-			credentials: "same-origin",
-		})
-		const textContent = await response.text()
-
-		// Parse & add to DOM
-		const symbolsDocument: XMLDocument = new DOMParser().parseFromString(textContent, "image/svg+xml")
-		const symbolsSVGSVGElement: SVGSVGElement = document.adoptNode(
-			symbolsDocument.firstElementChild as SVGSVGElement
-		)
-		// not "display: none", browsers then ignore the clipping paths of the symbols. "visibility: hidden" would be
-		// inherited by the clipping paths, which then clip everything away
-		Object.assign(symbolsSVGSVGElement.style, { position: "absolute", width: "0", height: "0", overflow: "hidden" })
-		symbolsSVGSVGElement.setAttribute("aria-hidden", "true")
-		symbolsSVGSVGElement.setAttribute("id", "symbolDB")
-		document.body.appendChild(symbolsSVGSVGElement)
-
-		// Extract symbols
-		this.symbolsSVG = new SVG.Svg(symbolsSVGSVGElement)
-		this.expandDerivedVariants(symbolsSVGSVGElement)
-		const componentsMetadata = Array.from(this.symbolsSVG.node.getElementsByTagName("component"))
-
-		this.symbols = componentsMetadata.flatMap((componentMetadata) => {
-			return new ComponentSymbol(componentMetadata)
-		})
-	}
-
-	/**
-	 * Rebuilds the variants which the symbol converter stores compactly to keep the symbol database small, see
-	 * tools/symbol-convert/compaction.py. Has to run before the component metadata is read.
-	 *
-	 * Each <derived> element belongs to the <variant> which contains it (the base variant) and describes one more
-	 * variant: the same metadata with one more option. If it has "roundCaps", the drawing is a copy of the base
-	 * drawing, with rounded line caps on the listed elements. Else the drawing is stored as its own <symbol>.
-	 */
-	private expandDerivedVariants(symbolDB: SVGSVGElement) {
-		const symbols = new Map(Array.from(symbolDB.getElementsByTagName("symbol"), (symbol) => [symbol.id, symbol]))
-
-		for (const entry of Array.from(symbolDB.getElementsByTagName("derived"))) {
-			const baseVariant = entry.parentElement
-			const symbolID = entry.getAttribute("for")
-
-			if (entry.hasAttribute("roundCaps")) {
-				const baseID = baseVariant.getAttribute("for")
-				const baseSymbol = symbols.get(baseID)
-				if (!baseSymbol) {
-					throw new Error(`Symbol database: "${symbolID}" can't be rebuilt, "${baseID}" is missing`)
-				}
-				const symbol = baseSymbol.cloneNode(true) as SVGSymbolElement
-				symbol.id = symbolID
-				// the positions count all elements below the symbol in document order
-				const elements = symbol.getElementsByTagName("*")
-				for (const position of entry.getAttribute("roundCaps").split(" ")) {
-					const element = elements[Number(position)]
-					if (!element) {
-						throw new Error(
-							`Symbol database: "${symbolID}" can't be rebuilt, "${baseID}" has no element ${position}`
-						)
-					}
-					element.setAttribute("stroke-linecap", "round")
-				}
-				baseSymbol.after(symbol)
-				symbols.set(symbolID, symbol)
-			} else if (!symbols.has(symbolID)) {
-				throw new Error(`Symbol database: the drawing "${symbolID}" is missing`)
-			}
-
-			const variant = baseVariant.cloneNode(true) as Element
-			for (const child of Array.from(variant.getElementsByTagName("derived"))) {
-				child.remove()
-			}
-			variant.setAttribute("for", symbolID)
-			const option = symbolDB.ownerDocument.createElementNS(baseVariant.namespaceURI, "option")
-			option.setAttribute("name", entry.getAttribute("option"))
-			variant.prepend(option)
-			// after the base variant, because the first variant of a component is its default one
-			baseVariant.after(variant)
-			entry.remove()
-		}
-	}
-
-	/**
 	 * Init the mode change buttons.
 	 */
 	private initModeButtons() {
@@ -1411,22 +1331,7 @@ export class MainController {
 				addButton.addEventListener("mouseup", listener)
 				addButton.addEventListener("touchstart", listener, { passive: false })
 
-				let svgIcon = SVG.SVG().addTo(addButton)
-
-				let viewBox = new SVG.Box(symbol._mapping.values().toArray()[0].viewBox)
-
-				//oversize viewbox due to stroke widths
-				viewBox.width += symbol.maxStroke
-				viewBox.height += symbol.maxStroke
-				viewBox.x -= symbol.maxStroke / 2
-				viewBox.y -= symbol.maxStroke / 2
-
-				// svg icon should have new size
-				svgIcon.viewbox(viewBox).width(viewBox.width).height(viewBox.height)
-
-				let use = svgIcon.use(symbol.symbolElement.id())
-				use.width(symbol.viewBox.width).height(symbol.viewBox.height) // use should have original size values
-				use.stroke(defaultStroke).fill(defaultFill)
+				createThumbnail(symbol).addTo(addButton)
 			}
 		}
 	}

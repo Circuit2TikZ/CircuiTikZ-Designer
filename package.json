@@ -29,6 +29,8 @@
 		"update": "npx npm-check-updates -u",
 		"notices": "node scripts/generateNotices.mjs",
 		"notices:check": "node scripts/generateNotices.mjs --check",
+		"ctikz": "node tools/ctikz-transpile/src/app.ts",
+		"ctikz:setup": "node tools/ctikz-transpile/src/setup.ts",
 		"symbols": "uv run --locked --directory tools/symbol-convert convert.py",
 		"symbols:check": "uv run --locked --directory tools/symbol-convert checksums.py",
 		"symbols:setup": "uv run --locked --directory tools/symbol-convert setup_circuitikz.py",
@@ -38,7 +40,8 @@
 		"electron": "npm run build && electron .",
 		"package": "npm run build && electron-forge package",
 		"make": "npm run build && electron-forge make",
-		"test:import": "node --experimental-transform-types --import ./tests/import/register.mjs tests/import/run-import-tests.mjs"
+		"test:import": "node --experimental-transform-types --import ./tests/import/register.mjs tests/import/run-import-tests.mjs",
+		"test:save": "node --experimental-transform-types --import ./tests/import/register.mjs tests/save/run-save-tests.mjs"
 	},
 	"browserslist": "> 0.5%, last 2 versions, not dead",
 	"dependencies": {

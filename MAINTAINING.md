@@ -20,7 +20,6 @@ Both branches are protected by rulesets: no direct pushes, no force pushes, no d
 | `source-branch` | `source-branch.yml` | `main`        |
 
 - `check` runs the type check and the formatting check on every pull request. `build` runs the production build, the [third-party notices](#third-party-notices) check and a desktop packaging test for pull requests targeting `main` or `dev`. Neither runs for the release PR while it is a draft. Nothing runs on pushes, so a branch without a pull request is not checked.
-- `symbols (informative)` (`ci.yml`) is **not** a required check. It fails if `src/data/symbols.svg` or the symbol converter changed since the last recorded converter run, see [tools/symbol-convert](tools/symbol-convert/README.md#is-symbolssvg-up-to-date). It also runs on the draft release PR, check its result there before a release.
 - `pr-title` validates that the PR title is a conventional commit.
 - `source-branch` fails for pull requests into `main` that don't come from `dev` of this repository.
 - Do not enable "Require branches to be up to date" for `main`. After a release, `dev` is one merge commit behind `main`, and that setting would force a back-merge each time.
@@ -85,11 +84,53 @@ Add a label named `release-as:X.Y.Z` (for example `release-as:1.0.0`) to the rel
 - **Release notes of an old commit are missing:** the commit title wasn't conventional. Add an empty commit with a proper `fix:` or `feat:` title through a PR (this is how the Firefox label fix was kept in the notes).
 - **Release failed:** check the `Release` workflow run. Nothing is created until the last step, so fix the cause and re-run the workflow.
 
+## Updating CircuiTikZ
+
+The app draws its components with TypeScript code which `tools/ctikz-transpile` generates from the CircuiTikZ source. Dependabot can't update CircuiTikZ. Instead, the `CircuiTikZ update` workflow checks monthly for a new release and opens an issue. It reports each version once, closing the issue skips that version.
+
+You need the Node.js version in `.nvmrc` (the import check and the tests don't run with every newer one) and a TeX installation with `pdflatex`, `latex` and `dvisvgm`. The CircuiTikZ of your TeX installation is not used and not changed.
+
+1. Run the [checks](#checks-against-latex) with the current version and keep the results. A few known differences are always reported, so only new ones matter.
+2. Set `version` in `tools/ctikz-transpile/circuitikz.json` and run `npm run ctikz:setup`. It stops because of the old checksums and prints the new ones. Copy them into the file and run it again.
+3. Compare the two releases in `tools/ctikz-transpile/.circuitikz/` (e.g. `diff -r`) and read the release notes. Two things are not updated automatically:
+    - **Code that was ported by hand:** changes in `pgfcircvoltage.tex`, `pgfcirccurrent.tex` and `pgfcirclabel.tex` belong into `src/scripts/ctikz/annotations.ts`, changes of how `pgfcircpath.tex` places a component on its path into `preparePathSymbol` in `src/scripts/ctikz/nodeDrawing.ts`.
+    - **New options:** add those which the app should offer to `tools/ctikz-transpile/library.jsonc`. New components are added on their own, with the name in the manual.
+4. Run `npm run ctikz` (a few minutes). See below if it stops.
+5. Review the diff of `src/generated/ctikz/`: new, removed or renamed components and options in `library.ts` first, then the drawing code. Then run the checks again, `npm run test:import`, `npm run test:save`, and look at the changed components in the app (`npm start`).
+6. Regenerate the [third-party notices](#third-party-notices), which name the CircuiTikZ version, and update the version at the beginning of `annotations.ts`.
+7. Commit all of it together with `circuitikz.json`. Use `feat` for the title if there are new components or options, or `fix` if only drawings changed.
+
+If `npm run ctikz` stops or prints errors:
+
+- **`<shape>: <error>`, then `<component> can't be drawn with the generated code`:** CircuiTikZ uses TeX or PGF code which the transpiler doesn't know yet. It has to be added in `tools/ctikz-transpile/src/`.
+- **`library.jsonc has no group for the section …`:** the manual has a new section, add it to a group in `library.jsonc`.
+- **`the manual has no component …`, `… has no anchor …`, `the option … has no effect`:** something in `library.jsonc` was renamed or removed in CircuiTikZ.
+
+A run that stopped leaves incomplete files in `src/generated/ctikz/`, which the type check and the tests may not notice. Never commit them, fix the cause and run it again.
+
+Old save files have to keep working. If `npm run test:save` fails because CircuiTikZ renamed or removed an option, don't change the entries in `src/scripts/save/legacyOptions.ts`, files with these names exist.
+
+### Checks against LaTeX
+
+They draw the components with the app's code and with LaTeX and compare the results. Run them in `tools/ctikz-transpile`, each takes a few minutes at most:
+
+```sh
+node dev/scalecheck.ts       # nodes and their pins
+node dev/pathcheck.ts        # path components
+node dev/annotationcheck.ts  # voltages, currents and labels
+# the anchors in the TikZ import
+node --experimental-transform-types --import ../../tests/import/register.mjs dev/importanchors.ts
+```
+
+They only use each option on its own. After a change of the transpiler, `FREE=all VARIANTS=3 node src/survey.ts` also compares all shapes with random combinations of options (up to 10 minutes).
+
+`tools/symbol-convert` is the former way to create the symbols. It has its own CircuiTikZ version and doesn't have to be updated.
+
 ## Third-party notices
 
 Every build ships `src/licenses/THIRD-PARTY-NOTICES.txt` (linked from the About dialog) with the licenses of the third-party packages, fonts and icons it contains. The file is generated by `scripts/generateNotices.mjs` from the source maps of a build, so it lists exactly the packages whose code is in the bundles, plus what only the desktop app ships (`electron-squirrel-startup`) and the icon font package.
 
-- The `build` check runs `npm run notices:check`. It fails if a package is in the bundles but missing in the file, and tells you what to do. Version updates alone don't make it fail.
+- The `build` check runs `npm run notices:check`. It fails if a package is in the bundles but missing in the file, or if the CircuiTikZ version is wrong, and tells you what to do. Version updates of packages alone don't make it fail.
 - After adding a dependency (or when a new package shows up in the bundles): build into an **empty** directory and regenerate, then commit the file:
     ```sh
     npx parcel build --public-url ./ --dist-dir /tmp/notices-build
@@ -98,6 +139,7 @@ Every build ships `src/licenses/THIRD-PARTY-NOTICES.txt` (linked from the About 
     (`npm run build && npm run notices` works too if `dist/` is clean, the script refuses to read a `dist/` with the output of several builds.)
 - The script stops with an error for things it can't resolve by itself: a dependency whose code isn't in any bundle (add it to `DESKTOP_EXTRAS` if the desktop app ships it), or code that was compiled into another package (add it to `INLINED` with its license text). Packages whose metadata has a wrong license go to `OVERRIDES`.
 - Fonts, icons and other data that aren't npm packages are described in the header of the file (in the script). Add new ones there, with the license text in `src/fonts/` or `src/icons/`, and link the license from the About dialog if the license requires the text to be shown.
+- Code translated from CircuiTikZ or PGF/TikZ needs a notice at the beginning of its file, like the one in `src/scripts/ctikz/annotations.ts`, and an entry in the header of the file. The generated code gets both on its own.
 - The notices of the desktop runtime (Electron and Chromium) are the files `LICENSE` and `LICENSES.chromium.html` next to the executable, they are created by Electron's packager.
 
 ## Secrets and settings
@@ -110,13 +152,13 @@ Every build ships `src/licenses/THIRD-PARTY-NOTICES.txt` (linked from the About 
 
 - **Default branch** is `dev`, so new pull requests target it by default.
 - **Merge settings:** allow squash merging (default message: the PR title) and merge commits. Rebase merging can stay disabled.
-- **Dependabot** (`.github/dependabot.yml`) opens monthly updates against `dev`, for npm packages (grouped) and GitHub Actions. All updates of `svgo` and major updates of `typescript`, `hotkeys-js`, `electron` and `mathjax` are ignored and have to be done manually; the reasons are in the file. The Python packages of the symbol converter are not covered. CircuiTikZ is not covered either, `circuitikz-update.yml` reports new releases.
+- **Dependabot** (`.github/dependabot.yml`) opens monthly updates against `dev`, for npm packages (grouped) and GitHub Actions. All updates of `svgo` and major updates of `typescript`, `hotkeys-js`, `electron` and `mathjax` are ignored and have to be done manually; the reasons are in the file. The Python packages of the symbol converter are not covered. CircuiTikZ is not covered either, `circuitikz-update.yml` reports new releases, see [Updating CircuiTikZ](#updating-circuitikz).
 
 ## Workflows
 
 | File                    | Trigger                          | Purpose                                                    |
 | ----------------------- | -------------------------------- | ---------------------------------------------------------- |
-| `ci.yml`                | pull requests                    | type check, formatting, symbol check, build                |
+| `ci.yml`                | pull requests                    | type check, formatting, build                              |
 | `pr-title.yml`          | pull requests                    | conventional commit check for the PR title                 |
 | `source-branch.yml`     | pull requests into `main`        | only `dev` may be merged into `main`                       |
 | `release-preview.yml`   | push to `dev`, release PR events | opens/updates the draft release PR                         |

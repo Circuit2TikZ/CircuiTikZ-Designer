@@ -8,7 +8,8 @@
 # don't check icons
 /src/icons/
 # generated/vendored data and images
-/src/data/symbols.svg
+/tools/symbol-convert/symbols.svg
+/src/generated/
 /marketing/
 
 # legal text, kept byte-identical to main

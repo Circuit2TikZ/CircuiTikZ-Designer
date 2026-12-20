@@ -9,10 +9,8 @@ import {
 	MainController,
 	GlobalTikzSettings,
 	EnvironmentVariableController,
+	currentSaveVersion,
 } from "../internal"
-
-// bump this if something is removed or adjusted in how the save file is formatted. (No change necessary if something is added)
-export let currentSaveVersion = "0.1"
 
 export type SaveFileFormat = {
 	version: string
@@ -38,8 +36,6 @@ export class SaveController {
 		}
 		return SaveController._instance
 	}
-
-	public currentlyLoadedSaveVersion: string = currentSaveVersion
 
 	private constructor() {
 		// All DOM wiring for the import modal now lives in ImportController. SaveController is
@@ -86,31 +82,16 @@ export class SaveController {
 			EnvironmentVariableController.instance.setBaseFontSizeFromJson(saveFile.baseFontSize)
 		}
 
+		if (saveFile.tikzSettings) {
+			// check if tikzSettings are present and load them
+			EnvironmentVariableController.instance.fromJson(saveFile.tikzSettings)
+		}
+
 		let components = []
-
-		if (!("version" in saveFile)) {
-			// old file format
-			this.currentlyLoadedSaveVersion = ""
-			//@ts-ignore
-			for (const component of saveFile) {
-				let c = SaveController.fromJson(component)
-				if (c) {
-					components.push(c)
-				}
-			}
-		} else {
-			this.currentlyLoadedSaveVersion = saveFile.version
-
-			if (saveFile.tikzSettings) {
-				// check if tikzSettings are present and load them
-				EnvironmentVariableController.instance.fromJson(saveFile.tikzSettings)
-			}
-
-			for (const component of saveFile.components) {
-				let c = SaveController.fromJson(component)
-				if (c) {
-					components.push(c)
-				}
+		for (const component of saveFile.components) {
+			let c = SaveController.fromJson(component)
+			if (c) {
+				components.push(c)
 			}
 		}
 
@@ -120,7 +101,6 @@ export class SaveController {
 			SelectionController.instance.selectComponents(components, SelectionMode.RESET)
 		}
 		Undo.addState()
-		this.currentlyLoadedSaveVersion = currentSaveVersion
 	}
 
 	static fromJson(saveJson: ComponentSaveObject): CircuitComponent {

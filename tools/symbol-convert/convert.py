@@ -1,5 +1,5 @@
 """
-Generates src/data/symbols.svg from the components in nodes.jsonc and paths.jsonc. See README.md for the required tools.
+Generates symbols.svg from the components in nodes.jsonc and paths.jsonc. See README.md for the required tools.
 """
 
 import os

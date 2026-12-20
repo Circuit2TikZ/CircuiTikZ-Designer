@@ -21,6 +21,9 @@ import {
 	strokeStyleChoices,
 } from "../internal"
 import type { ComponentSaveObject } from "../internal"
+import type { SymbolOption } from "../components/componentSymbol"
+import { voltageSetting } from "../ctikz/annotations"
+import { drawNode } from "../ctikz/nodeDrawing"
 import { expandMacros } from "./macroExpander"
 import {
 	convertDimension,
@@ -203,11 +206,8 @@ class TransformContext {
 	private readonly symbolsByTikzName: Map<string, ComponentSymbol> = new Map()
 	/** Resolved named points (`\coordinate (p) at (0,0)` or `\node (M1) at (...)`). */
 	private readonly namedPoints: Map<string, { x: number; y: number }> = new Map()
-	/**
-	 * Anchors of named nodes, in absolute Designer pixels: the symbol's pins (`out`, `-`, `B`,
-	 * `pin 15`, ...) plus the compass anchors of its bounding box (`north`, `south west`, ...).
-	 */
-	private readonly namedAnchors: Map<string, Map<string, { x: number; y: number }>> = new Map()
+	/** Anchors of named nodes, relative to the node's position. */
+	private readonly namedAnchors: Map<string, { position: Point; anchors: Anchors }> = new Map()
 
 	constructor(public readonly collector: DiagnosticsCollector) {
 		this.symbols = MainController.instance?.symbols ?? []
@@ -259,24 +259,9 @@ class TransformContext {
 		return this.namedPoints.get(name)
 	}
 
-	/**
-	 * Remember the anchors of a named node symbol placed at `pos` with `rotationDeg` (TikZ sense,
-	 * counter-clockwise). Pins come from the symbol's default variant, which is the one the import
-	 * places. The maths mirrors NodeComponent.getTransformMatrix: pin offsets are relative to the
-	 * variant's reference point and rotate by -rotationDeg in the y-down pixel frame.
-	 */
-	rememberSymbolAnchors(
-		name: string,
-		pos: { x: number; y: number },
-		symbol: ComponentSymbol,
-		rotationDeg = 0,
-		scale: number | { x: number; y: number } = 1
-	): void {
-		const offsets = symbolAnchorOffsets(symbol, rotationDeg, scale)
-		if (!offsets) return
-		const anchors = new Map<string, { x: number; y: number }>()
-		for (const [key, o] of offsets) anchors.set(key, { x: pos.x + o.x, y: pos.y + o.y })
-		this.namedAnchors.set(name, anchors)
+	/** Remember the anchors of a named node at `position`. */
+	rememberAnchors(name: string, position: Point, anchors: Anchors): void {
+		this.namedAnchors.set(name, { position, anchors })
 	}
 
 	// ------------- Transformations (scale, shift, rotate, x/y units) ---------------------- //
@@ -508,18 +493,6 @@ class TransformContext {
 		return Object.keys(this.settings).length > 0 ? { ...this.settings } : undefined
 	}
 
-	/** Remember the compass anchors of a named text box (a rectangle centred on `pos`). */
-	rememberBoxAnchors(name: string, pos: { x: number; y: number }, size: { x: number; y: number }): void {
-		const anchors = new Map<string, { x: number; y: number }>()
-		for (const [key, [dx, dy]] of Object.entries(
-			compassOffsets(-size.x / 2, size.x / 2, -size.y / 2, size.y / 2)
-		)) {
-			anchors.set(key, { x: pos.x + dx, y: pos.y + dy })
-		}
-		anchors.set("center", { ...pos })
-		this.namedAnchors.set(name, anchors)
-	}
-
 	/**
 	 * Resolve `(name)` or `(name.anchor)`. Unknown anchors fall back to the node's position with a
 	 * warning, so the path still imports and the user sees why it may be off.
@@ -532,19 +505,12 @@ class TransformContext {
 		const base = this.namedPoints.get(name)
 		if (!base) return undefined
 		if (!anchor) return base
-		const anchors = this.namedAnchors.get(name)
+		const node = this.namedAnchors.get(name)
 		// A plain \coordinate is a point: in TikZ all of its anchors (east, north, ...) coincide.
-		if (!anchors) return base
-		// Exact name first, then ignoring case and spacing ("pin 15" / "pin15").
-		const squash = (k: string) => k.replace(/\s+/g, "").toLowerCase()
-		// A one-input gate's `in` is its `in 1` pin.
-		const wanted = anchor.trim() === "in" && !anchors.has("in") && anchors.has("in 1") ? "in 1" : anchor
-		const hit = anchors.get(wanted) ?? [...anchors.entries()].find(([k]) => squash(k) === squash(wanted))?.[1]
-		if (hit) return hit
-		const known = [...anchors.keys()]
-			.filter((k) => k !== "center")
-			.slice(0, 16)
-			.join(", ")
+		if (!node) return base
+		const offset = findAnchor(node.anchors, anchor)
+		if (offset) return { x: node.position.x + offset.x, y: node.position.y + offset.y }
+		const known = knownAnchors(node.anchors)
 		this.collector.warning(
 			`'${name}' has no anchor '${anchor}' that I know - using the position of '${name}' instead.`,
 			{
@@ -556,6 +522,11 @@ class TransformContext {
 		)
 		return base
 	}
+}
+
+interface Point {
+	x: number
+	y: number
 }
 
 /** Rotate an offset by a TikZ angle (counter-clockwise) in the Designer's y-down pixel frame. */
@@ -583,44 +554,60 @@ function compassOffsets(l: number, r: number, t: number, b: number): Record<stri
 	}
 }
 
+/** The anchors of a node relative to its position (Designer px, y down). */
+interface Anchors {
+	get(name: string): Point | undefined
+	/** The usual ones, for messages and to find another spelling. There can be more. */
+	keys(): Iterable<string>
+}
+
+/** Exact name first, then ignoring case and spacing ("pin 15" / "pin15"). */
+function findAnchor(anchors: Anchors, name: string): Point | undefined {
+	const squash = (k: string) => k.replace(/\s+/g, "").toLowerCase()
+	const exact = anchors.get(name.trim())
+	if (exact) return exact
+	const key = [...anchors.keys()].find((k) => squash(k) === squash(name))
+	// A one-input gate's `in` is its `in 1` pin.
+	return anchors.get(key ?? (name.trim() === "in" ? "in 1" : name))
+}
+
+function knownAnchors(anchors: Anchors): string {
+	return [...anchors.keys()]
+		.filter((k) => k !== "center")
+		.slice(0, 16)
+		.join(", ")
+}
+
+const COMPASS_ANCHORS = Object.keys(compassOffsets(0, 0, 0, 0))
+
 /**
- * Anchor offsets of a symbol placed at the origin (Designer px, y down): its compass anchors plus
- * its pins, rotated by `rotationDeg` (TikZ sense) and scaled. The maths mirrors
- * NodeComponent.getTransformMatrix: offsets are relative to the variant's reference point.
+ * All anchors CircuiTikZ has for a node symbol with these options, rotated by `rotation` (TikZ sense) and scaled.
+ * They are the same points as the pins of the placed component, since both come from the generated drawing.
  */
-function symbolAnchorOffsets(
+function symbolAnchors(
 	symbol: ComponentSymbol,
-	rotationDeg = 0,
-	scale: number | { x: number; y: number } = 1
-): Map<string, { x: number; y: number }> | undefined {
-	const variant = symbol.getVariant([]) ?? symbol._mapping?.values().next().value
-	if (!variant) return undefined
-	const offsets = new Map<string, { x: number; y: number }>()
-	const sx = typeof scale === "number" ? scale : scale.x
-	const sy = typeof scale === "number" ? scale : scale.y
-	const place = (dx: number, dy: number) => {
-		const [rx, ry] = rotateYDown(dx * sx, dy * sy, rotationDeg)
-		return { x: rx, y: ry }
+	options: SymbolOption[],
+	{ rotation, scale }: { rotation: number; scale: Point }
+): Anchors {
+	const orientation = { rotation, scaleX: scale.x, scaleY: scale.y }
+	const names = options.map((option) => option.name)
+	const drawing =
+		drawNode(symbol.tikzName, names, null, orientation) ?? drawNode(symbol.tikzName, [], null, orientation)
+	return {
+		get(name) {
+			const point = drawing?.anchor(name)
+			if (!point) return undefined
+			// already scaled, but not yet mirrored and rotated
+			const [x, y] = rotateYDown(point.x * Math.sign(scale.x), point.y * Math.sign(scale.y), rotation)
+			return { x, y }
+		},
+		keys: () => [...symbol.pinNames(options), ...COMPASS_ANCHORS, "center"],
 	}
-	const box = variant.viewBox
-	if (box) {
-		const l = box.x - variant.mid.x
-		const r = box.x + box.w - variant.mid.x
-		const t = box.y - variant.mid.y
-		const b = box.y + box.h - variant.mid.y
-		for (const [key, [dx, dy]] of Object.entries(compassOffsets(l, r, t, b))) offsets.set(key, place(dx, dy))
-	}
-	// Pins last, so a symbol's own pin named e.g. "north" wins over the box anchor.
-	for (const pin of variant.pins ?? []) {
-		if (pin.name && pin.point) offsets.set(pin.name, place(pin.point.x, pin.point.y))
-	}
-	offsets.set("center", { x: 0, y: 0 })
-	return offsets
 }
 
 /** Compass anchor offsets of a box of `size` centred on the origin (y down). */
-function boxAnchorOffsets(size: { x: number; y: number }): Map<string, { x: number; y: number }> {
-	const offsets = new Map<string, { x: number; y: number }>()
+function boxAnchorOffsets(size: Point): Anchors {
+	const offsets = new Map<string, Point>()
 	for (const [key, [dx, dy]] of Object.entries(compassOffsets(-size.x / 2, size.x / 2, -size.y / 2, size.y / 2))) {
 		offsets.set(key, { x: dx, y: dy })
 	}
@@ -716,20 +703,15 @@ function placementFromOptions(
 function placeNode(
 	point: { x: number; y: number },
 	placement: Placement,
-	offsets: Map<string, { x: number; y: number }> | undefined,
+	anchors: Anchors,
 	ctx: TransformContext,
 	where: { line: number; column: number }
 ): { x: number; y: number } {
 	const target = { x: point.x + placement.shift.x, y: point.y + placement.shift.y }
-	if (!placement.anchor || !offsets) return target
-	const anchor = normaliseAnchor(placement.anchor)
-	const squash = (k: string) => k.replace(/\s+/g, "").toLowerCase()
-	const offset = offsets.get(anchor) ?? [...offsets.entries()].find(([k]) => squash(k) === squash(anchor))?.[1]
+	if (!placement.anchor) return target
+	const offset = findAnchor(anchors, placement.anchor) ?? findAnchor(anchors, normaliseAnchor(placement.anchor))
 	if (!offset) {
-		const known = [...offsets.keys()]
-			.filter((k) => k !== "center")
-			.slice(0, 16)
-			.join(", ")
+		const known = knownAnchors(anchors)
 		ctx.collector.warning(`This node has no anchor '${placement.anchor}' - centred it on its position instead.`, {
 			...where,
 			code: "transform-unknown-anchor",
@@ -1615,10 +1597,12 @@ function stripMathDelimiters(s: string): string {
 /**
  * Extract voltage information from a component's option list.
  * Recognises keys: `v`, `v^`, `v_`, `v>`, `v<`, and combined forms like `v^>`, `v_<`.
- * Also captures: `voltage/distance from node`, `voltage/bump b`, `voltage/shift`, `voltage` (style).
+ * Also captures: `voltage/distance from node`, `voltage/bump b`, `voltage/shift`, `voltage` (style). Components with a
+ * value of their own only use the key `bipoles/<kind>/voltage/bump b`: the other key is reported, not imported.
  * Returns the save-object fragment that `Voltageable.applyJson()` expects, or null.
  */
 function extractVoltageFromOptions(
+	componentName: string,
 	entries: TikzOption[],
 	consumed: Set<string>
 ): { label: string; pos?: string; dir?: string; dist?: number; bump?: number; shift?: number; style?: string } | null {
@@ -1629,9 +1613,12 @@ function extractVoltageFromOptions(
 	let bump: number | undefined
 	let shift: number | undefined
 	let style: string | undefined
+	const distanceKey = voltageSetting(componentName, "distance from node").key
+	const bumpKey = voltageSetting(componentName, "bump b").key
 
 	for (const e of entries) {
 		const k = e.key
+		const setting = k.replace(/^(\/tikz\/)?circuitikz\//, "")
 		// Match voltage key patterns: v, v^, v_, v>, v<, v^>, v_<, v>^, v<_, etc.
 		if (/^v[_^]?[<>]?$/.test(k) || /^v[<>][_^]?$/.test(k)) {
 			if (e.value) voltageLabel = stripMathDelimiters(e.value)
@@ -1641,13 +1628,13 @@ function extractVoltageFromOptions(
 				if (ch === ">" || ch === "<") dir = ch
 			}
 			consumed.add(k)
-		} else if (k === "voltage/distance from node" && e.value) {
+		} else if (setting === distanceKey && e.value) {
 			dist = parseFloat(e.value)
 			consumed.add(k)
-		} else if (k === "voltage/bump b" && e.value) {
+		} else if (setting === bumpKey && e.value) {
 			bump = parseFloat(e.value)
 			consumed.add(k)
-		} else if (k === "voltage/shift" && e.value) {
+		} else if (setting === "voltage/shift" && e.value) {
 			shift = parseFloat(e.value)
 			consumed.add(k)
 		} else if (k === "voltage" && e.value) {
@@ -2048,7 +2035,7 @@ function buildPathSymbolSave(
 	}
 
 	// Extract voltage, current, label and colours from the option list.
-	const voltage = extractVoltageFromOptions(hit.options, consumed)
+	const voltage = extractVoltageFromOptions(hit.symbol.tikzName, hit.options, consumed)
 	const current = extractCurrentFromOptions(hit.options, consumed)
 	const pathLabel = extractPathLabelFromOptions(hit.options, consumed)
 	const colors = symbolColorsFromOptions(hit.options, consumed, ctx, stmt)
@@ -2076,7 +2063,7 @@ function buildPathSymbolSave(
 		id: hit.symbol.tikzName,
 		points: [start, end],
 	}
-	if (recognised.length > 0) save.options = recognised
+	if (recognised.length > 0) save.options = recognised.map(savedOptionName)
 	if (name) save.name = name
 	if (rotation !== undefined) save.rotation = rotation
 
@@ -2124,7 +2111,7 @@ function buildShortOpenSave(
 		const current = extractCurrentFromOptions(entries, consumed)
 		if (current) save.current = current
 	} else {
-		const voltage = extractVoltageFromOptions(entries, consumed)
+		const voltage = extractVoltageFromOptions(kind, entries, consumed)
 		if (voltage) save.voltage = voltage
 	}
 	for (const e of entries) {
@@ -2302,11 +2289,11 @@ function buildMainNodeSave(
 		const shape = nodeShape(entries, ctx, consumed, true)
 		const placement = placementFromOptions(entries, ctx, where)
 		for (const k of placement.keys) consumed.add(k)
-		const offsets = symbolAnchorOffsets(hit.symbol, shape.rotation, shape.scale)
-		const at = placeNode(pos, placement, offsets, ctx, where)
+		const anchors = symbolAnchors(hit.symbol, options, shape)
+		const at = placeNode(pos, placement, anchors, ctx, where)
 
 		const save: any = { type: "node", id: hit.symbol.tikzName, position: at }
-		if (options.length > 0) save.options = options
+		if (options.length > 0) save.options = options.map(savedOptionName)
 		if (spec.name) save.name = spec.name
 		if (shape.rotation) save.rotation = shape.rotation
 		if (shape.scale.x !== 1 || shape.scale.y !== 1) save.scale = shape.scale
@@ -2319,7 +2306,7 @@ function buildMainNodeSave(
 		Object.assign(save, symbolColorsFromOptions(entries, consumed, ctx, where))
 		if (spec.name) {
 			ctx.rememberPoint(spec.name, at)
-			ctx.rememberSymbolAnchors(spec.name, at, hit.symbol, shape.rotation, shape.scale)
+			ctx.rememberAnchors(spec.name, at, anchors)
 		}
 		if (spec.label && spec.label.trim().length > 0) save.label = { value: stripMathDelimiters(spec.label) }
 		reportUnconsumedOptions(entries, consumed, ctx, spec.line, spec.column)
@@ -2368,7 +2355,7 @@ function buildMainNodeSave(
 	if (spec.name) {
 		save.name = spec.name
 		ctx.rememberPoint(spec.name, at)
-		ctx.rememberBoxAnchors(spec.name, at, save.size)
+		ctx.rememberAnchors(spec.name, at, boxAnchorOffsets(save.size))
 	}
 	if (textContent.length > 0) {
 		// TikZ centres a node's text.
@@ -2469,7 +2456,7 @@ function buildShapeNodeSave(
 	}
 	if (spec.name) {
 		ctx.rememberPoint(spec.name, at)
-		ctx.rememberBoxAnchors(spec.name, at, size)
+		ctx.rememberAnchors(spec.name, at, boxAnchorOffsets(size))
 	}
 
 	// Text written inside the node itself (hand-written TikZ; the Designer exports text as a chained node).
@@ -2648,16 +2635,18 @@ function textFromNode(el: TikzPathEmbeddedNode, strokeWidthPt: number): any | un
 	return text
 }
 
+/** Save files have the name in the options panel. */
+const savedOptionName = (option: SymbolOption) => option.displayName ?? option.name
+
 /**
- * A symbol's own options as the Designer names them (`bodydiode`, `inline` for
- * `circuitikz/quadpoles style=inline`, ...). The symbol's required options are consumed too.
+ * The options of the symbol (`bodydiode`, `circuitikz/quadpoles style=inline`, ...) among a node's or path's options.
  */
 function symbolOptionsFromEntries(
 	symbol: ComponentSymbol,
 	entries: TikzOption[],
 	consumed: Set<string>,
 	matchedKey: string
-): string[] {
+): SymbolOption[] {
 	const norm = (s: string) =>
 		s
 			.replace(/\s*=\s*/g, "=")
@@ -2665,16 +2654,13 @@ function symbolOptionsFromEntries(
 			.trim()
 	const text = (e: TikzOption) => norm(e.value ? `${e.key}=${e.value}` : e.key)
 	const all = [...symbol.possibleOptions, ...symbol.possibleEnumOptions.flatMap((e) => e.options)]
-	const out: string[] = []
+	const out: SymbolOption[] = []
 	for (const e of entries) {
 		if (e.key === matchedKey || e.key === symbol.tikzName) continue
 		const opt = all.find((o) => norm(o.name) === text(e))
 		if (!opt) continue
-		out.push(opt.displayName ?? opt.name)
+		out.push(opt)
 		consumed.add(e.key)
-	}
-	for (const part of symbol.requiredTikzOptions?.split(",") ?? []) {
-		for (const e of entries) if (text(e) === norm(part)) consumed.add(e.key)
 	}
 	return out
 }

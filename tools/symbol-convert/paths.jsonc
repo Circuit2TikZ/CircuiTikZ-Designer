@@ -1270,8 +1270,7 @@
 		},
 
 		// 4.6 Instruments - done
-		// By default, CircuiTikZ keeps the inside of some instruments (graph, arrow, scale or text) horizontal. The app
-		// rotates the whole symbol, so these always need "rotated instruments".
+		// CircuiTikZ keeps the inside of some instruments (graph, arrow, scale or text) horizontal, see "rotated instruments".
 		{
 			"displayName": "Ampere meter",
 			"groupName": "Instruments",
@@ -1300,7 +1299,7 @@
 			"class": "instruments",
 			"fillable": true,
 			"drawName": "rmeter",
-			"requiredTikzOptions": ["rotated instruments"]
+			"options": [{ "name": "rotated instruments", "displayName": "Rotated instruments" }]
 		},
 		{
 			"displayName": "Generic round meter with arrow",
@@ -1308,7 +1307,7 @@
 			"class": "instruments",
 			"fillable": true,
 			"drawName": "rmeterwa",
-			"requiredTikzOptions": ["rotated instruments"]
+			"options": [{ "name": "rotated instruments", "displayName": "Rotated instruments" }]
 		},
 
 		{
@@ -1318,7 +1317,7 @@
 			"fillable": true,
 			"pins": ["in 1", "in 2"],
 			"drawName": "smeter",
-			"requiredTikzOptions": ["rotated instruments"]
+			"options": [{ "name": "rotated instruments", "displayName": "Rotated instruments" }]
 		},
 		{
 			"displayName": "QUCS-style current probe",
@@ -1350,8 +1349,8 @@
 			"fillable": true,
 			"pins": ["in 1", "in 2"],
 			"drawName": "oscope",
-			"requiredTikzOptions": ["rotated instruments"],
 			"options": [
+				{ "name": "rotated instruments", "displayName": "Rotated instruments" },
 				{
 					"enumOptions": [
 						{ "name": "bipoles/oscope/waveform=sin", "displayName": "sin" },

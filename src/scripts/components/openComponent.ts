@@ -24,7 +24,9 @@ import {
 	poleChoices,
 	Voltageable,
 } from "../internal"
+import { createPathPlacer, type PlacedPath } from "../ctikz/annotations"
 import { lineRectIntersection, selectionSize } from "../utils/selectionHelper"
+import { createPole, movePole, toTikzVector } from "../utils/symbolDrawing"
 
 export type OpenSaveObject = PathSaveObject & {
 	poles?: Pole
@@ -53,6 +55,7 @@ export class OpenComponent extends Voltageable(PathLabelable(PathComponent)) {
 
 	constructor() {
 		super()
+		this.setVoltageDefaults("open")
 
 		this.scaleProperty = new SliderProperty(
 			"Scale",
@@ -119,31 +122,6 @@ export class OpenComponent extends Voltageable(PathLabelable(PathComponent)) {
 		]
 	}
 
-	protected updateVoltageRender() {
-		this.voltageArrowRendering?.remove()
-
-		if (this.voltageLabel.value != "") {
-			let voltageArrow = this.generateVoltageArrow(
-				this.referencePoints[0],
-				this.referencePoints[1],
-				new SVG.Point(),
-				new SVG.Point(),
-				new SVG.Point(this.scaleProperty.value.value, this.scaleProperty.value.value),
-				{ isOpen: true }
-			)
-			this.voltageArrowRendering = voltageArrow.arrow
-			this.voltageRendering.add(this.voltageArrowRendering)
-
-			const voltageLabelBbox = this.voltageLabelRendering.bbox()
-			const voltageLabelReference = new SVG.Point(voltageLabelBbox.cx, voltageLabelBbox.cy).add(
-				new SVG.Point(voltageLabelBbox.w / 2, voltageLabelBbox.h / 2).mul(voltageArrow.labelAnchorDir)
-			)
-			this.voltageLabelRendering.transform(
-				new SVG.Matrix({ translate: voltageArrow.labelPos.sub(voltageLabelReference) })
-			)
-		}
-	}
-
 	protected addInfo() {
 		this.properties.add(PropertyCategories.info, new SectionHeaderProperty("Info"))
 		this.properties.add(PropertyCategories.info, new InfoProperty("ID", "short"))
@@ -187,40 +165,36 @@ export class OpenComponent extends Voltageable(PathLabelable(PathComponent)) {
 		this.poleEndElement = null
 
 		if (this.poleStart.value.key != "none") {
-			this.poleStartElement = CanvasController.instance.canvas.use("node_" + this.poleStart.value.key)
+			this.poleStartElement = createPole(this.poleStart.value.key, this.scaleProperty.value.value)
 			this.visualization.add(this.poleStartElement)
 		}
 
 		if (this.poleEnd.value.key != "none") {
-			this.poleEndElement = CanvasController.instance.canvas.use("node_" + this.poleEnd.value.key)
+			this.poleEndElement = createPole(this.poleEnd.value.key, this.scaleProperty.value.value)
 			this.visualization.add(this.poleEndElement)
 		}
 
 		this.updatePolePositions()
 	}
+
 	private updatePolePositions() {
 		if (this.poleStartElement) {
-			const bbox = this.poleStartElement.bbox()
-			const point = new SVG.Point(bbox.w / 2, bbox.h / 2)
-			this.poleStartElement.transform(
-				new SVG.Matrix({
-					scale: this.scaleProperty.value.value,
-					translate: point.mul(-1),
-					origin: point,
-				}).lmultiply({ translate: this.referencePoints[0] })
-			)
+			movePole(this.poleStartElement, this.referencePoints[0])
 		}
 		if (this.poleEndElement) {
-			const bbox = this.poleEndElement.bbox()
-			const point = new SVG.Point(bbox.w / 2, bbox.h / 2)
-			this.poleEndElement.transform(
-				new SVG.Matrix({
-					scale: this.scaleProperty.value.value,
-					translate: point.mul(-1),
-					origin: point,
-				}).lmultiply({ translate: this.referencePoints[1] })
-			)
+			movePole(this.poleEndElement, this.referencePoints[1])
 		}
+	}
+
+	private readonly placePath = createPathPlacer()
+
+	protected placedPath(): PlacedPath | null {
+		return this.placePath("open", [], toTikzVector(this.referencePoints), {
+			mirror: false,
+			invert: false,
+			scale: this.scaleProperty.value.value,
+			voltageConvention: EnvironmentVariableController.instance.getGlobalSettings().voltageConvention,
+		})
 	}
 
 	public getSnappingInfo(): SnappingInfo {
@@ -377,10 +351,6 @@ export class OpenComponent extends Voltageable(PathLabelable(PathComponent)) {
 		return new OpenComponent()
 	}
 
-	protected static idNoOptions(id: string): string {
-		return id.split("_").slice(0, 2).join("_")
-	}
-
 	public applyJson(saveObject: OpenSaveObject): void {
 		super.applyJson(saveObject)
 
@@ -404,103 +374,5 @@ export class OpenComponent extends Voltageable(PathLabelable(PathComponent)) {
 
 	public static fromJson(saveObject: OpenSaveObject): OpenComponent {
 		return new OpenComponent()
-	}
-
-	public updatePathLabel(): void {
-		if (!this.mathJaxLabel || !this.labelRendering) {
-			return
-		}
-		let labelSVG = this.labelRendering
-		// breaking points where the label is parallel to the path or to the x axis. in degrees
-		let breakVertical = 70
-		let breakHorizontal = 21
-
-		const globalSettings = EnvironmentVariableController.instance.getGlobalSettings().labelOrientation
-
-		let pathDiff = this.referencePoints[1].sub(this.referencePoints[0])
-
-		// the bounding boxes for the label and the symbol
-		let labelBBox = labelSVG.bbox()
-		let labelHalfSize = new SVG.Point(labelBBox.w, labelBBox.h).div(2)
-		let symbolBBox = this.componentVisualization.bbox()
-		let symbolHalfSize = new SVG.Point(symbolBBox.w, symbolBBox.h).div(2)
-
-		// the nominal reference point of the label (bottom center)
-		let labelRef = new SVG.Point(labelBBox.cx, labelBBox.y2)
-		// the rotation angle of the label (not always identical to the path rotation angle)
-		let rotAngle = this.rotationDeg
-		if (rotAngle > 90 || rotAngle < -90) {
-			// left halfplane -> don't show label upside down -> rotate the label by additional 180 deg
-			rotAngle += 180
-			// the dafault label reference point should now be the top center
-			labelRef.y = labelBBox.y
-		}
-
-		// mirroring the symbol should not impact the label except from shifting its position to stay close to the symbol (only relevant for asymetric symbols)
-		let referenceoffsetY = (this.labelSide.value ? -1 : 1) * -this.scaleProperty.value.value * 4
-
-		// nominally the reference point of the symbol is its center (w.r.t. the x coordinate for a path which is horizontal)
-		let referenceOffsetX = 0
-
-		let other = this.labelSide.value ? -1 : 1
-		if (other < 0) {
-			labelRef.y = labelBBox.y - labelRef.y
-			referenceoffsetY += symbolBBox.h
-		}
-
-		if (globalSettings != "rotate") {
-			if (globalSettings == "straight") {
-				breakHorizontal = 46
-				breakVertical = 46
-			}
-
-			// if the path is close to horizontal or vertical according to the break points
-			let nearHorizontal =
-				Math.abs(this.rotationDeg) < breakHorizontal || Math.abs(this.rotationDeg) > 180 - breakHorizontal
-			let nearVertical =
-				Math.abs(this.rotationDeg) > breakVertical && Math.abs(this.rotationDeg) < 180 - breakVertical
-
-			if (nearHorizontal) {
-				// the label should not be rotated w.r.t. the x axis
-				rotAngle = 0
-				let right = Math.sign(pathDiff.x)
-				let up = Math.sign(this.rotationDeg)
-				//the offset where the rotation pivot point should lie (for both label and symbol)
-				let horizontalOffset = Math.min(labelHalfSize.x, symbolHalfSize.x) * up
-				referenceOffsetX = horizontalOffset * right * other
-				labelRef.x += horizontalOffset * other
-			} else if (nearVertical) {
-				// the label should not be rotated w.r.t. the x axis
-				rotAngle = 0
-				let right = Math.sign(pathDiff.x)
-				let up = Math.sign(this.rotationDeg)
-				//the offset where the rotation pivot point should lie (for both label and symbol)
-				let verticalOffset = Math.min(labelHalfSize.y, symbolHalfSize.x) * right * other
-
-				referenceOffsetX = -verticalOffset * up
-
-				labelRef.y = labelBBox.cy + verticalOffset
-				labelRef.x += labelHalfSize.x * (up * other)
-			}
-		}
-
-		referenceoffsetY -= other * (this.labelDistance.value ? this.labelDistance.value.convertToUnit("px").value : 0)
-
-		// where the anchor point of the symbol is located relative to the midAbs point
-		let referenceOffset = new SVG.Point(referenceOffsetX, referenceoffsetY).transform(
-			new SVG.Matrix({
-				rotate: -this.rotationDeg,
-			})
-		)
-
-		// actually move and rotate the label to the correct position
-		let compRef = this.position.add(referenceOffset)
-		let movePos = compRef.sub(labelRef)
-		labelSVG.transform({
-			rotate: -rotAngle,
-			ox: labelRef.x,
-			oy: labelRef.y,
-			translate: [movePos.x, movePos.y],
-		})
 	}
 }

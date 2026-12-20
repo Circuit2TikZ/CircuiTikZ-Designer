@@ -1,6 +1,6 @@
 # Written by every successful run of `npm run symbols`, don't edit. Commit it together with symbols.svg.
 # Only informative, see `npm run symbols:check` and README.md.
-b0f12d670e776102acccfd951c8768476dda6a9afb454ca4099fc040f91f7131  src/data/symbols.svg
+b0f12d670e776102acccfd951c8768476dda6a9afb454ca4099fc040f91f7131  tools/symbol-convert/symbols.svg
 4.0.1  svgo
 7b55f8e67b5623c4bef3fa691288da9437d79d3aba156de48d481db32ac7d16d  tools/symbol-convert/.python-version
 43cd63b6473fb3d935f3fe368b77b303439adb75e91b90efc28d7e38ae099f50  tools/symbol-convert/compaction.py

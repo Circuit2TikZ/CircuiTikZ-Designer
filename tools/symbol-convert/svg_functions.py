@@ -34,7 +34,7 @@ from settings import SVGO_BASE_CONFIG, SVGO_CONFIG
 BODY_DIODE_MARKER = "#f0f"
 BODY_DIODE_FILL = "var(--bodydiode-fill, none)"
 
-# The colors of the symbols are CSS variables, which CircuiTikZ-Designer sets per component (see SymbolColorable and the
+# The colors of the symbols are CSS variables, as in the drawings of CircuiTikZ-Designer (see SymbolColorable and the
 # root defaults in styles.scss). The fallbacks keep symbols.svg readable on its own. Black is the drawing color, white
 # the background (e.g. the inside of ocirc), the fill color is only used for the fillable parts.
 STROKE_COLOR = "var(--stroke-color, #000)"

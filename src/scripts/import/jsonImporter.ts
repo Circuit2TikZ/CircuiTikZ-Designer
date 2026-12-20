@@ -1,4 +1,4 @@
-import { DiagnosticsCollector, ImportResult, currentSaveVersion } from "../internal"
+import { DiagnosticsCollector, ImportResult, isNewerSaveVersion } from "../internal"
 
 /**
  * Parse a JSON save file into an {@link ImportResult} without applying it to the canvas.
@@ -12,7 +12,7 @@ import { DiagnosticsCollector, ImportResult, currentSaveVersion } from "../inter
  *     message; we return a result with zero components so the user can retry.
  *   • Schema anomalies (missing fields, wrong types) produce warnings but we still hand back
  *     whatever components we could rescue.
- *   • Unknown save-file versions produce an info note - we don't refuse, we just flag.
+ *   • Files that are too old or come from a newer app are refused, with a message that says what to do.
  */
 export function importFromJSON(sourceText: string): ImportResult {
 	const collector = new DiagnosticsCollector(sourceText)
@@ -45,20 +45,16 @@ export function importFromJSON(sourceText: string): ImportResult {
 	}
 
 	// --------------------- Schema validation ------------------------------ //
-	// Legacy format (pre-0.6): the root is a plain array of components. We preserve support for
-	// this for backwards compatibility and flag it so the user knows to re-save.
+	// Before v0.7 the root was a plain array of components. These files are not supported since v0.9.
 	if (Array.isArray(parsed)) {
-		collector.warning(
-			"This file uses the old save format (no 'version' field). It will import, but we recommend re-saving it to avoid issues with future releases.",
-			{
-				code: "legacy-format",
-				suggestion: "After import, press Save to write a fresh file in the current format.",
-			}
-		)
+		collector.error("This file was saved with version 0.6 or older, which is not supported anymore.", {
+			code: "legacy-format",
+			suggestion: "Open it in version 0.8.2 of the app and save it again. The new file can be imported here.",
+		})
 		return {
 			format: "json",
-			success: true,
-			components: normalizeComponentsArray(parsed, collector),
+			success: false,
+			components: [],
 			diagnostics: collector.all(),
 			sourceText,
 		}
@@ -80,18 +76,23 @@ export function importFromJSON(sourceText: string): ImportResult {
 
 	const root = parsed as Record<string, unknown>
 
-	// Version check - not required for import, but the user deserves a heads-up on mismatch.
-	const version = typeof root.version === "string" ? root.version : undefined
-	if (version === undefined) {
-		collector.warning(
-			"This save file has no 'version' field - it may have been produced by an old release. Importing anyway.",
-			{ code: "schema-version", suggestion: "Re-save after import to upgrade the file to the current format." }
-		)
-	} else if (version !== currentSaveVersion) {
-		collector.info(
-			`Save-file version ${version} differs from the current ${currentSaveVersion}. Importing - we'll do our best to translate any differences.`,
-			{ code: "version-mismatch" }
-		)
+	if (isNewerSaveVersion(root.version)) {
+		collector.error("This file was saved with a newer version of the app, so this version can't read it.", {
+			code: "newer-version",
+			suggestion: "Reload the page or update the app, then import the file again.",
+		})
+		return {
+			format: "json",
+			success: false,
+			components: [],
+			diagnostics: collector.all(),
+			sourceText,
+		}
+	}
+	if (root.version === undefined) {
+		collector.warning("This save file has no 'version' field. It is read like a file of the current version.", {
+			code: "schema-version",
+		})
 	}
 
 	// Components: required array.

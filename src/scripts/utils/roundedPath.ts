@@ -1,3 +1,9 @@
+// The rounding of the corners follows pgfcorepathprocessing of PGF/TikZ 3.1 (https://github.com/pgf-tikz/pgf).
+// PGF: Copyright 2018 by Till Tantau.
+// PGF may be distributed and/or modified under the LaTeX Project Public License (1.3c) and/or the GNU General
+// Public License. This is NOT the original: the code was translated from TeX to TypeScript and changed.
+// Report problems with it to CircuiTikZ-Designer, not to the authors of the original.
+
 import * as SVG from "@svgdotjs/svg.js"
 
 /** where PGF puts the Bezier control points: this fraction of the way from each end of the arc to the corner */

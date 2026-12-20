@@ -10,7 +10,6 @@ import {
 	simpifyRotationAndScale,
 	buildTikzStringFromNodeCommand,
 	TikzNodeCommand,
-	SaveController,
 } from "../internal"
 import { CircuitComponent } from "./circuitComponent"
 
@@ -110,10 +109,16 @@ export abstract class NodeComponent extends PositionLabelable(Nameable(CircuitCo
 		this.moveTo(this.position.add(delta))
 	}
 
+	/** How much the drawing has to be scaled, including mirroring */
+	protected drawingTransformScale(): SVG.Point {
+		return this.scaleState
+	}
+
 	public getTransformMatrix(): SVG.Matrix {
+		const scale = this.drawingTransformScale()
 		return new SVG.Matrix({
-			scaleX: this.scaleState.x,
-			scaleY: this.scaleState.y,
+			scaleX: scale.x,
+			scaleY: scale.y,
 			translate: [-this.referencePosition.x, -this.referencePosition.y],
 			origin: [this.referencePosition.x, this.referencePosition.y],
 		}).lmultiply(
@@ -183,10 +188,8 @@ export abstract class NodeComponent extends PositionLabelable(Nameable(CircuitCo
 	protected applyJson(saveObject: NodeSaveObject): void {
 		super.applyJson(saveObject)
 		this.position = new SVG.Point(saveObject.position)
-		// @ts-ignore
-		if (saveObject.rotation || saveObject.rotationDeg) {
-			// @ts-ignore
-			this.rotationDeg = saveObject.rotation ?? saveObject.rotationDeg
+		if (saveObject.rotation) {
+			this.rotationDeg = saveObject.rotation
 		}
 
 		if (saveObject.scale) {

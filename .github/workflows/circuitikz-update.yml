@@ -1,7 +1,7 @@
 name: CircuiTikZ update
 
-# Opens an issue when there is a newer CircuiTikZ release than the one of the symbol converter.
-# Dependabot can't do this, the version is only a constant in tools/symbol-convert/toolchain.py.
+# Opens an issue when there is a newer CircuiTikZ release than the one the app uses.
+# Dependabot can't do this, the version is only a value in tools/ctikz-transpile/circuitikz.json.
 # Only a notification: the update needs TeX and a visual check of the symbols.
 on:
     schedule:
@@ -32,7 +32,7 @@ jobs:
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               run: |
-                  CURRENT=$(sed -n 's/^CIRCUITIKZ_VERSION = "\(.*\)"$/\1/p' tools/symbol-convert/toolchain.py)
+                  CURRENT=$(jq -r .version tools/ctikz-transpile/circuitikz.json)
                   # the latest release without drafts and pre-releases
                   TAG=$(gh api repos/circuitikz/circuitikz/releases/latest --jq .tag_name)
                   LATEST="${TAG#v}"
@@ -58,9 +58,9 @@ jobs:
                   fi
 
                   cat > body.md <<EOF
-                  CircuiTikZ [$LATEST](https://github.com/circuitikz/circuitikz/releases/tag/$TAG) is available, the symbol converter uses $CURRENT.
+                  CircuiTikZ [$LATEST](https://github.com/circuitikz/circuitikz/releases/tag/$TAG) is available, the app uses $CURRENT.
 
-                  To update, see the [symbol converter README]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/dev/tools/symbol-convert/README.md#updating-circuitikz).
+                  To update, see [Updating CircuiTikZ]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/dev/MAINTAINING.md#updating-circuitikz).
 
                   Close this issue to skip this version.
                   EOF

@@ -10,7 +10,7 @@
 //  - every npm package whose code is in the bundles of the build: read from the source maps in dist/
 //    (this also finds the Node polyfills and Parcel's runtime that are no regular dependencies)
 //  - the packages only the desktop app adds (DESKTOP_EXTRAS) and the icon font package
-// Fonts, icons and data that are no npm packages are described in the header of the file.
+// Fonts, icons, data and translated code that are no npm packages are described in the header of the file.
 // The file is shown from the About dialog and shipped with every build.
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
@@ -164,6 +164,18 @@ function licenseText(p) {
 const LINE = "=".repeat(78)
 const THIN = "-".repeat(78)
 
+const GENERATED = "src/generated/ctikz/components.ts"
+
+/** The CircuiTikZ version and the copyright lines in the header of the generated code */
+function readCircuitikz() {
+	const header = readFileSync(path.join(root, GENERATED), "utf8").slice(0, 4000)
+	const version = /from CircuiTikZ (\S+)/.exec(header)?.[1]
+	const copyright = [...header.matchAll(/^\/\/ Copyright (.+)$/gm)].map((m) => m[1])
+	if (!version || !copyright.length) throw new Error(`${GENERATED} has no CircuiTikZ version or copyright`)
+	return { version, copyright }
+}
+const CIRCUITIKZ = readCircuitikz()
+
 const HEADER = `THIRD-PARTY NOTICES
 ${LINE}
 
@@ -177,6 +189,29 @@ ${THIN}
 The desktop apps are built with Electron (MIT license) and contain Chromium and further software. Their
 license texts are in the files LICENSE and LICENSES.chromium.html next to the executable of the desktop app.
 
+CIRCUITIKZ AND PGF/TIKZ
+${THIN}
+CircuiTikZ-Designer doesn't contain these LaTeX packages, but code which was translated from their source code from
+TeX to TypeScript, restructured and changed. This code is NOT the original. Please report problems with it to
+CircuiTikZ-Designer, not to the authors of CircuiTikZ or PGF/TikZ.
+
+- CircuiTikZ ${CIRCUITIKZ.version}
+${CIRCUITIKZ.copyright.map((line) => `  Copyright ${line}`).join("\n")}
+  Original: https://github.com/circuitikz/circuitikz/tree/v${CIRCUITIKZ.version}, https://ctan.org/pkg/circuitikz
+  Used in: src/generated/ctikz/ (generated, draws the components), src/scripts/ctikz/annotations.ts (voltages,
+  currents and labels) and parts of src/scripts/ctikz/runtime.ts
+- PGF/TikZ 3.1
+  Copyright 2006, 2018, 2019 by Till Tantau
+  Original: https://github.com/pgf-tikz/pgf, https://ctan.org/pkg/pgf
+  Used in: parts of src/scripts/ctikz/runtime.ts (arcs, rounded corners, arrow tips) and
+  src/scripts/utils/roundedPath.ts
+
+Both may be distributed and/or modified under the LaTeX Project Public License (LPPL) and/or the GNU General Public
+License. The translated code is distributed under the GNU General Public License v3.0 as a part of
+CircuiTikZ-Designer, as clause 10a of the LPPL 1.3c allows. Whoever distributes it has to keep the conditions of
+clause 6 of the LPPL: keep the notices at the beginning of the files above. The license text of the LPPL is below.
+The readable source code is in the repository: https://github.com/Circuit2TikZ/CircuiTikZ-Designer
+
 FONTS, ICONS AND DATA
 ${THIN}
 - CMU Serif Roman (Computer Modern Unicode): the font of the text on the canvas, SIL Open Font License 1.1,
@@ -185,9 +220,9 @@ ${THIN}
   ${ICON_FONT_PACKAGE} further down.
 - Bootstrap Icons 1.11.3 (https://icons.getbootstrap.com/): the icons of src/icons/bootstrap-icons.svg are a
   shortened copy, MIT license, copyright The Bootstrap Authors, see the license text below.
-- Circuit symbols: src/data/symbols.svg contains symbols converted from the CircuiTikZ LaTeX package
-  (https://github.com/circuitikz/circuitikz, copyright Romano Giannetti and contributors), which may be
-  distributed under the LaTeX Project Public License and/or the GNU General Public License.
+- Computer Modern fonts: the texts in the circuit symbols are drawn with outlines of these fonts, SIL Open Font
+  License 1.1, copyright (c) 1997, 2009 American Mathematical Society (http://www.ams.org). Their license text is
+  the same as the one of CMU Serif below, except for the copyright lines.
 
 Some of the npm packages below contain the code of their own dependencies in their published files and
 the licenses of those are published by the respective projects. Examples are MathJax (it bundles
@@ -204,6 +239,10 @@ const FILES = [
 	{
 		title: "Bootstrap Icons 1.11.3 - MIT License",
 		file: "src/icons/LICENSE-bootstrap-icons.txt",
+	},
+	{
+		title: "CircuiTikZ and PGF/TikZ - LaTeX Project Public License 1.3c",
+		file: "src/licenses/LICENSE-lppl-1.3c.txt",
 	},
 ]
 
@@ -245,6 +284,13 @@ function main() {
 		if (missing.length) {
 			console.error(
 				`${path.relative(root, OUTPUT)} doesn't list: ${missing.map((p) => p.name).join(", ")}\n` +
+					"Run `npm run build && npm run notices` and commit the result."
+			)
+			process.exit(1)
+		}
+		if (!current.includes(`\n- CircuiTikZ ${CIRCUITIKZ.version}\n`)) {
+			console.error(
+				`${path.relative(root, OUTPUT)} doesn't name CircuiTikZ ${CIRCUITIKZ.version}, whose code is in ${path.dirname(GENERATED)}.\n` +
 					"Run `npm run build && npm run notices` and commit the result."
 			)
 			process.exit(1)

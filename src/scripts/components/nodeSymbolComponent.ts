@@ -7,13 +7,13 @@ import {
 	ChoiceProperty,
 	CircuitComponent,
 	ComponentSymbol,
+	defaultStroke,
 	EnumOption,
 	InfoProperty,
 	MainController,
 	NodeComponent,
 	NodeSaveObject,
 	PropertyCategories,
-	SaveController,
 	SectionHeaderProperty,
 	SliderProperty,
 	SnappingInfo,
@@ -21,11 +21,17 @@ import {
 	SymbolColorable,
 	SymbolOption,
 	TikzNodeCommand,
-	Variant,
 } from "../internal"
+import { drawNode } from "../ctikz/nodeDrawing"
 import { selectedBoxWidth } from "../utils/selectionHelper"
-
-// TODO don't use <use> element as the component visualisation, but directly the symbol's children
+import {
+	createDrawingIdPrefix,
+	drawComponent,
+	keepClipPathIds,
+	renderDrawing,
+	geometryOfDrawing,
+	type SymbolGeometry,
+} from "../utils/symbolDrawing"
 
 export type NodeSymbolSaveObject = NodeSaveObject & {
 	id: string
@@ -34,7 +40,7 @@ export type NodeSymbolSaveObject = NodeSaveObject & {
 }
 
 /**
- * The class representing all node components which are based on static symbols from the symbol database, i.e. node circuitikz symbols
+ * The class representing all node components which are drawn by the generated code, i.e. node circuitikz symbols
  */
 export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	private static jsonID = "node"
@@ -48,7 +54,21 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 
 	protected optionProperties: Map<BooleanProperty, SymbolOption>
 	protected optionEnumProperties: Map<ChoiceProperty<ChoiceEntry>, EnumOption>
-	protected componentVariant: Variant
+	/** the geometry of the current drawing */
+	protected componentVariant: SymbolGeometry
+	/** the selected options */
+	protected selectedOptions: SymbolOption[] = []
+	/** What the visualization was drawn from, to draw it again only if that changed */
+	private drawnKey: string
+	/** Whether the drawing depends on the orientation, e.g. because the text in it is always upright */
+	private isOriented = false
+	/**
+	 * The scale which is already part of the drawing and its geometry: like in LaTeX, the lines of a scaled node keep
+	 * their width
+	 */
+	private drawnScale = new SVG.Point(1, 1)
+	/** Prefix of the ids in the drawing (clipping paths), unique in the document */
+	private readonly idPrefix = createDrawingIdPrefix()
 
 	protected scaleProperty: SliderProperty
 
@@ -123,7 +143,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 				this.bodyDiodeSolidProperty.disabled = true
 				this.bodyDiodeSolidProperty.addChangeListener((ev) => {
 					this.bodyDiodeSolid = ev.value
-					this.updateBodyDiodeStyle()
+					this.updateTheme()
 				})
 				this.bodyDiodeOptionProperty.addChangeListener((ev) => {
 					this.bodyDiodeSolidProperty.disabled = !ev.value
@@ -151,48 +171,26 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 			}
 		}
 
-		this.componentVariant = symbol.getVariant(this.optionsFromProperties())
-		this.size = new SVG.Point(this.componentVariant.viewBox.w, this.componentVariant.viewBox.h)
-		this.defaultTextPosition = this.componentVariant.textPosition.point.add(this.componentVariant.mid)
-
-		this.componentVisualization = CanvasController.instance.canvas.use(this.componentVariant.symbol)
-		this.componentVisualization.fill("none")
+		this.componentVisualization = CanvasController.instance.canvas.group()
 		if (symbol.fillable) {
 			this.enableFillColor()
 		}
+		this.draw()
 		this.updateSymbolColors()
-		this.updateBodyDiodeStyle()
-		this.referencePosition = this.componentVariant.mid
 		this.visualization.add(this.componentVisualization)
 		this.dragElement = this.componentVisualization
 
 		this.addInfo()
-
-		this.snappingPoints = this.componentVariant.pins.map(
-			(pin) => new SnapPoint(this, pin.name, pin.point.add(this.componentVariant.mid))
-		)
 	}
 
 	public resizable(resize: boolean): void {}
 
 	public updateTheme(): void {
 		super.updateTheme()
-		this.updateSymbolColors()
-		this.updateBodyDiodeStyle()
-	}
-
-	/**
-	 * Applies bodyDiodeSolid to the componentVisualization. The symbol's body-diode shape (where tagged in
-	 * symbols.svg) references a --bodydiode-fill custom property; setting it to the stroke color fills the diode
-	 * solid in the same color as the rest of the symbol, matching CircuiTikZ's `diode/full` style.
-	 */
-	private updateBodyDiodeStyle(): void {
-		if (this.bodyDiodeSolidProperty) {
-			this.componentVisualization.node.style.setProperty(
-				"--bodydiode-fill",
-				this.bodyDiodeSolid ? "var(--stroke-color)" : "none"
-			)
+		if (this.draw()) {
+			this.update()
 		}
+		this.updateSymbolColors()
 	}
 
 	protected optionsFromProperties(): SymbolOption[] {
@@ -245,16 +243,61 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	}
 
 	protected updateOptions() {
-		this.componentVariant = this.referenceSymbol.getVariant(this.optionsFromProperties())
-		this.referencePosition = this.componentVariant.mid
-		this.componentVisualization.node.setAttribute("href", "#" + this.componentVariant.symbol.id())
-		this.size = new SVG.Point(this.componentVariant.viewBox.w, this.componentVariant.viewBox.h)
-		this.defaultTextPosition = this.componentVariant.textPosition.point.add(this.componentVariant.mid)
-
-		this.snappingPoints = this.componentVariant.pins.map(
-			(pin) => new SnapPoint(this, pin.name, pin.point.add(this.componentVariant.mid))
-		)
+		this.draw()
 		this.update()
+	}
+
+	/**
+	 * Draws the node with the current options and fill color, if they changed since the last time, and updates the
+	 * geometry. Returns whether it was drawn again.
+	 */
+	private draw(): boolean {
+		const options = this.optionsFromProperties()
+		const tikzOptions = this.referenceSymbol.optionsToStringArray(options)
+		if (this.bodyDiodeSolid && this.bodyDiodeOptionProperty?.value) {
+			tikzOptions.push("circuitikz/diode/full")
+		}
+		// the drawing only needs to know if there is a fill color, updateSymbolColors sets the variable
+		const fill = this.symbolFillColor === null ? null : "var(--fill-color)"
+
+		const orientation = { rotation: this.rotationDeg, scaleX: this.scaleState.x, scaleY: this.scaleState.y }
+		const size = new SVG.Point(Math.abs(this.scaleState.x), Math.abs(this.scaleState.y))
+		const currentKey = () =>
+			JSON.stringify([tikzOptions, fill, size.x, size.y, this.isOriented ? orientation : null])
+		if (currentKey() === this.drawnKey) {
+			return false
+		}
+
+		this.selectedOptions = options
+		const drawing = drawComponent(this.referenceSymbol, tikzOptions, size, (names) =>
+			drawNode(this.referenceSymbol.tikzName, names, fill, orientation)
+		)
+		this.isOriented = drawing.oriented
+		this.drawnScale = size
+		this.drawnKey = currentKey()
+
+		this.componentVariant = geometryOfDrawing(drawing, this.referenceSymbol.pinNames(options))
+		const { mid, viewBox, textPosition, pins } = this.componentVariant
+		const palette = {
+			current: "var(--stroke-color)",
+			initial: fill ?? defaultStroke,
+			document: defaultStroke,
+			black: defaultStroke,
+			white: "var(--background-color)",
+		}
+		renderDrawing(this.componentVisualization, drawing, palette, mid, viewBox, this.idPrefix)
+
+		this.referencePosition = mid
+		this.size = new SVG.Point(viewBox.w, viewBox.h)
+		this.defaultTextPosition = textPosition.point.add(mid)
+		this.snappingPoints = pins.map((pin) => new SnapPoint(this, pin.name, pin.point.add(mid)))
+		return true
+	}
+
+	public toSVG(defs: Map<string, SVG.Element>): SVG.Element {
+		const copy = super.toSVG(defs)
+		keepClipPathIds(this.visualization, copy)
+		return copy
 	}
 
 	public getSnappingInfo(): SnappingInfo {
@@ -264,7 +307,14 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		}
 	}
 
+	/** The drawing already has its size, only the mirroring is left */
+	protected drawingTransformScale(): SVG.Point {
+		return this.scaleState.div(this.drawnScale)
+	}
+
 	public update() {
+		// the size and, for some nodes, the orientation are part of the drawing
+		this.draw()
 		let m = this.getTransformMatrix()
 		this.componentVisualization.transform(m)
 		this._bbox = this.componentVariant.viewBox.transform(m)
@@ -301,8 +351,8 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		data.type = NodeSymbolComponent.jsonID
 		data.id = this.referenceSymbol.tikzName
 
-		if (this.componentVariant.options.length > 0) {
-			data.options = this.componentVariant.options.map((option) => option.displayName ?? option.name)
+		if (this.selectedOptions.length > 0) {
+			data.options = this.selectedOptions.map((option) => option.displayName ?? option.name)
 		}
 		if (this.name.value) {
 			data.name = this.name.value
@@ -325,9 +375,6 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 
 	protected buildTikzCommand(command: TikzNodeCommand): void {
 		command.options.push(...this.referenceSymbol.optionsToStringArray(this.optionsFromProperties()))
-		if (this.referenceSymbol.requiredTikzOptions) {
-			command.options.push(this.referenceSymbol.requiredTikzOptions)
-		}
 		if (this.bodyDiodeSolid && this.bodyDiodeOptionProperty?.value) {
 			command.options.push("circuitikz/diode/full")
 		}
@@ -338,7 +385,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	protected applyJson(saveObject: NodeSymbolSaveObject): void {
 		super.applyJson(saveObject)
 		let options = saveObject.options ?? []
-		this.setPropertiesFromOptions(this.referenceSymbol.getOptionsFromOptionNames(options))
+		this.setPropertiesFromOptions(this.referenceSymbol.getOptionsFromSave(options))
 		this.scaleProperty.value = new SVG.Number(Math.abs(this.scaleState.x))
 		if (this.bodyDiodeSolidProperty) {
 			this.bodyDiodeSolidProperty.disabled = !this.bodyDiodeOptionProperty.value
@@ -352,17 +399,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	}
 
 	public static fromJson(saveObject: NodeSymbolSaveObject): NodeSymbolComponent {
-		let symbol: ComponentSymbol
-
-		if (SaveController.instance.currentlyLoadedSaveVersion != "") {
-			symbol = MainController.instance.symbols.find((symbol) => symbol.tikzName == saveObject.id)
-		} else {
-			let idParts = saveObject.id.split("_")
-			symbol = MainController.instance.symbols.find(
-				(symbol) => symbol.tikzName == idParts[1].replaceAll("-", " ")
-			)
-			saveObject.options = idParts.slice(2)
-		}
+		const symbol = MainController.instance.symbols.find((symbol) => symbol.tikzName == saveObject.id)
 		if (symbol) {
 			let nodeComponent: NodeSymbolComponent = new NodeSymbolComponent(symbol)
 			return nodeComponent

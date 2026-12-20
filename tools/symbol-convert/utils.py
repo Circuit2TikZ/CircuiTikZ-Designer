@@ -3,13 +3,12 @@ import re
 import os
 import pathlib
 from svgelements import Color, Point
-from toolchain import REPO_ROOT
+from toolchain import CONVERTER_DIR
 from validation import load_components
 
 NODES_AND_PATHS = load_components()
 
-# the symbol database of CircuiTikZ-Designer
-OUTPUT_FILE = REPO_ROOT / "src" / "data" / "symbols.svg"
+OUTPUT_FILE = CONVERTER_DIR / "symbols.svg"
 
 
 # Generates a component name based on the index, id, and options.

@@ -17,7 +17,21 @@ By submitting a contribution you agree to the [Contributor License Agreement](CL
 
 Pull requests into `main` are rejected: `main` only receives the release pull request from `dev`, which is opened by a bot and merged by the maintainers. Direct pushes to `main` and `dev` are not possible.
 
-To add or change circuit symbols, see [tools/symbol-convert](tools/symbol-convert/README.md). `src/data/symbols.svg` is generated and not edited by hand.
+### Changing the components
+
+The components and the code which draws them are in `src/generated/ctikz/`. These files are generated from the CircuiTikZ source and its manual by `tools/ctikz-transpile`, so don't edit them by hand. The drawings follow CircuiTikZ: if a symbol looks the same in LaTeX, report the problem [there](https://github.com/circuitikz/circuitikz/issues).
+
+What the app wants to be different from the manual is in `tools/ctikz-transpile/library.jsonc`: names, groups, pins and the options in the properties panel. After a change of this file:
+
+```sh
+npm run ctikz:setup                        # once, downloads the CircuiTikZ source
+node tools/ctikz-transpile/src/library.ts  # after a change of names, groups, pins or labels
+npm run ctikz                              # after any other change, a few minutes
+```
+
+Save files contain the labels of the options. After adding an option or changing a label, run `npm run test:save`. It fails if `src/scripts/save/legacyOptions.ts` needs a new entry. Never change or remove the existing ones.
+
+`npm run ctikz` needs a TeX installation with `latex` and `dvisvgm`. Commit the generated files together with your change. How to update to a new CircuiTikZ release is described in [MAINTAINING.md](MAINTAINING.md#updating-circuitikz).
 
 ### One pull request, one change
 
@@ -68,7 +82,7 @@ npm run notices:check   # after the build: are all bundled packages in the third
 
 If the last one fails, for example after adding a dependency, see [third-party notices](MAINTAINING.md#third-party-notices).
 
-The pull request cannot be merged until the checks `check`, `build` and `pr-title` pass. The check `symbols (informative)` doesn't block merging, it only shows whether [the symbol converter should be run again](tools/symbol-convert/README.md#is-symbolssvg-up-to-date). You don't need to rebase or clean up your commits, because the maintainers squash merge.
+The pull request cannot be merged until the checks `check`, `build` and `pr-title` pass.
 
 ## How releases work
 

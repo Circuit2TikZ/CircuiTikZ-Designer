@@ -8,6 +8,7 @@ import {
 	SnapCursorController,
 	TikzPathCommand,
 } from "../internal"
+import type { PlacedPath } from "../ctikz/annotations"
 import { resizeSVG } from "../utils/selectionHelper"
 
 export type PathSaveObject = ComponentSaveObject & {
@@ -42,6 +43,16 @@ export abstract class PathComponent extends CircuitComponent {
 	 * if the component is currently being adjusted, i.e. the reference points are being shown
 	 */
 	protected isResizing: boolean = false
+
+	/** The path as CircuiTikZ sees it, to place labels, voltages and currents. Null if it isn't a CircuiTikZ component. */
+	protected placedPath(): PlacedPath | null {
+		return null
+	}
+
+	/** Whether the component has a voltage which is drawn backward. It changes the default direction of the current. */
+	protected voltageIsBackward(path: PlacedPath): boolean {
+		return false
+	}
 
 	constructor() {
 		super()

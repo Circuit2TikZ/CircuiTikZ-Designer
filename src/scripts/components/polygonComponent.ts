@@ -22,7 +22,6 @@ import {
 	closestBasicDirection,
 	SelectionController,
 	TikzPathCommand,
-	SaveController,
 } from "../internal"
 import { lineRectIntersection, selectedBoxWidth } from "../utils/selectionHelper"
 import { roundedPath } from "../utils/roundedPath"
@@ -129,19 +128,6 @@ export class PolygonComponent extends PositionLabelable(Roundable(Strokable(Fill
 	}
 
 	static fromJson(saveObject: PolygonSaveObject): PolygonComponent {
-		if (SaveController.instance.currentlyLoadedSaveVersion == "") {
-			//@ts-ignore
-			let rotation: number = saveObject.rotationDeg ?? 0
-			//@ts-ignore
-			let scale = saveObject.scale ? new SVG.Point(saveObject.scale) : new SVG.Point(1, 1)
-			let bbox = bboxFromPoints(saveObject.points)
-			let transformMatrix = new SVG.Matrix({
-				rotate: rotation,
-				scale: [scale.x, scale.y],
-				origin: [bbox.cx, bbox.cy],
-			})
-			saveObject.points = saveObject.points.map((point) => new SVG.Point(point).transform(transformMatrix))
-		}
 		return new PolygonComponent()
 	}
 
