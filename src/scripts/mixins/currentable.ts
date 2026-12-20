@@ -142,7 +142,7 @@ export function Currentable<TBase extends AbstractConstructor<BipoleComponent>>(
 
 			if (saveObject.current) {
 				this.currentLabel.value = saveObject.current.label
-				if (saveObject.current.dist) {
+				if (saveObject.current.dist != undefined) {
 					this.currentDistance.value = new SVG.Number(saveObject.current.dist, "")
 				}
 				this.currentDirection.value =

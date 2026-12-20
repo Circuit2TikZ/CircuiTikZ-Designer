@@ -124,7 +124,7 @@ export abstract class PathComponent extends CircuitComponent {
 						this.movePointTo(index, pos)
 					},
 					dragEnd: () => {
-						return startPositions[index].eq(this.referencePoints[index])
+						return !startPositions[index].eq(this.referencePoints[index])
 					},
 				})
 			}
