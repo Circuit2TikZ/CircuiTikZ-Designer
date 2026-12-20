@@ -131,7 +131,6 @@ export abstract class CircuitComponent {
 		MainController.instance.addComponent(this)
 		this.selectionElement = CanvasController.instance.canvas.rect(0, 0).hide()
 		this.selectionElement.node.classList.add("selectionElement")
-		this.selectionElement.node.style.pointerEvents = "none"
 
 		this.visualization = CanvasController.instance.canvas.group()
 
@@ -299,6 +298,8 @@ export abstract class CircuitComponent {
 		if (this.viewAsSelected || this.isHovered) {
 			CanvasController.instance.canvas.put(this.selectionElement)
 			this.selectionElement.show()
+			// It is drawn above the handles and must not take their mouse events. Set here, since subclasses replace it.
+			this.selectionElement.node.style.pointerEvents = "none"
 
 			const color =
 				this.isHovered ? hoverColor
