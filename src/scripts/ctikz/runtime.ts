@@ -1,3 +1,14 @@
+// Contains code translated from PGF/TikZ 3.1 (https://github.com/pgf-tikz/pgf): pgfcorepoints, pgfcorepathconstruct,
+// pgfcorepathprocessing, pgfcorepathusage, pgfcorearrows, pgflibraryarrows.meta, pgflibrarycurvilinear and
+// tikzlibrarybending, and \pgf@circ@find@linescale and the pin lists of CircuiTikZ
+// (https://github.com/circuitikz/circuitikz).
+// PGF: Copyright 2006, 2018, 2019 by Till Tantau.
+// CircuiTikZ: Copyright 2007-2026 by Massimo Redaelli, 2013-2026 by Stefan Erhardt, 2015-2026 by Stefan Lindner,
+// 2018-2026 by Romano Giannetti.
+// PGF and CircuiTikZ may be distributed and/or modified under the LaTeX Project Public License (1.3c) and/or the GNU General
+// Public License. This is NOT the original: the code was translated from TeX to TypeScript and changed.
+// Report problems with it to CircuiTikZ-Designer, not to the authors of the original.
+
 // Runtime of the generated drawing code: the part of PGF's system layer that the code calls.
 // Coordinates are in pt with y up, as in PGF. This file is hand-written (not generated).
 

@@ -159,6 +159,8 @@ const writeTexts = (table: Record<string, TypesetText>) =>
 		"texts.ts",
 		[
 			...header(version),
+			"// The outlines are those of the Computer Modern fonts, copyright (c) 1997, 2009 American Mathematical Society,",
+			"// SIL Open Font License 1.1.",
 			`import type { TypesetText } from "${RUNTIME}/texts.ts"`,
 			"",
 			"/** The texts in the symbols by their LaTeX code: the box in pt and the outlines, typeset with Computer Modern */",

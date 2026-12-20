@@ -2,9 +2,16 @@
 // This is NOT the original CircuiTikZ: its TeX code was translated to TypeScript, restructured and
 // partially evaluated. Each shape names the CircuiTikZ file and lines it was generated from.
 // The original: https://ctan.org/pkg/circuitikz, https://github.com/circuitikz/circuitikz/tree/v1.8.7
-// CircuiTikZ is copyright its authors and licensed under the LPPL 1.3c and/or the GPL.
-// The CircuiTikZ authors do not maintain or support this file; report problems to CircuiTikZ-Designer.
+// Copyright 2018-2026 by Romano Giannetti
+// Copyright 2015-2026 by Stefan Lindner
+// Copyright 2013-2026 by Stefan Erhardt
+// Copyright 2007-2026 by Massimo Redaelli
+// CircuiTikZ may be distributed and/or modified under the LaTeX Project Public License (1.3c) and/or the GNU
+// General Public License.
+// Report problems with this file to CircuiTikZ-Designer, not to the CircuiTikZ authors.
 // Do not edit: regenerate it.
+// The outlines are those of the Computer Modern fonts, copyright (c) 1997, 2009 American Mathematical Society,
+// SIL Open Font License 1.1.
 import type { TypesetText } from "../../scripts/ctikz/texts.ts"
 
 /** The texts in the symbols by their LaTeX code: the box in pt and the outlines, typeset with Computer Modern */

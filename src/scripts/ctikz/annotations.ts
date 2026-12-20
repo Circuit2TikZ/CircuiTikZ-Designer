@@ -1,3 +1,11 @@
+// Translated from pgfcircvoltage.tex, pgfcirccurrent.tex and pgfcirclabel.tex of CircuiTikZ 1.8.7
+// (https://github.com/circuitikz/circuitikz/tree/v1.8.7).
+// CircuiTikZ: Copyright 2007-2026 by Massimo Redaelli, 2013-2026 by Stefan Erhardt, 2015-2026 by Stefan Lindner,
+// 2018-2026 by Romano Giannetti.
+// CircuiTikZ may be distributed and/or modified under the LaTeX Project Public License (1.3c) and/or the GNU General
+// Public License. This is NOT the original: the code was translated from TeX to TypeScript and changed.
+// Report problems with it to CircuiTikZ-Designer, not to the authors of the original.
+
 // The annotations of a path component (hand-written): voltage, current and label, as CircuiTikZ's pgfcircvoltage.tex,
 // pgfcirccurrent.tex and pgfcirclabel.tex place them. Coordinates are in pt with y up, like in PGF.
 // tools/ctikz-transpile/dev/annotationcheck.ts compares this with LaTeX.

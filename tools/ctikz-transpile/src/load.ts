@@ -29,11 +29,20 @@ export const CTIKZ_FILES = [
 ]
 
 /** The CircuiTikZ version and date from circuitikz.sty (\pgfcircversion). */
-export function ctikzVersion(): { version: string; date: string } {
+export interface CtikzVersion {
+	version: string
+	date: string
+	/** the lines of the license header, e.g. "2018-2026 by Romano Giannetti" */
+	copyright: string[]
+}
+
+export function ctikzVersion(): CtikzVersion {
 	const sty = readFileSync(join(CTIKZ_DIR, "circuitikz.sty"), "utf8")
 	const get = (cs: string) =>
 		new RegExp(String.raw`\\def\\` + cs + String.raw`\{([^}]*)\}`).exec(sty)?.[1] ?? "unknown"
-	return { version: get("pgfcircversion"), date: get("pgfcircversiondate") }
+	const copyright = [...sty.matchAll(/^% Copyright (.+)$/gm)].map((m) => m[1].trim())
+	if (!copyright.length) throw new Error("circuitikz.sty has no copyright lines")
+	return { version: get("pgfcircversion"), date: get("pgfcircversiondate"), copyright }
 }
 
 export interface Loaded {
