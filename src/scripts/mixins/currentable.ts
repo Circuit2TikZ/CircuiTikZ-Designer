@@ -5,7 +5,7 @@ import {
 	defaultStroke,
 	generateLabelRender,
 	MathJaxProperty,
-	PathSaveObject,
+	BipoleSaveObject,
 	PropertyCategories,
 	SectionHeaderProperty,
 	SliderProperty,
@@ -121,8 +121,8 @@ export function Currentable<TBase extends AbstractConstructor<BipoleComponent>>(
 			moveLabel(this.currentLabelRendering, current.label, this.referencePoints[0])
 		}
 
-		public toJson(): PathSaveObject {
-			const data = super.toJson() as PathSaveObject & { current?: CurrentLabel }
+		public toJson(): BipoleSaveObject {
+			const data = super.toJson() as BipoleSaveObject & { current?: CurrentLabel }
 
 			if (this.currentLabel.value != "") {
 				const currentLabel: CurrentLabel = { label: this.currentLabel.value }
@@ -137,7 +137,7 @@ export function Currentable<TBase extends AbstractConstructor<BipoleComponent>>(
 			return data
 		}
 
-		protected applyJson(saveObject: PathSaveObject & { current?: CurrentLabel }): void {
+		protected applyJson(saveObject: BipoleSaveObject & { current?: CurrentLabel }): void {
 			super.applyJson(saveObject)
 
 			if (saveObject.current) {

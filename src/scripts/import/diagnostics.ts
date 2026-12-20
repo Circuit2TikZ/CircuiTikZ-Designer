@@ -62,6 +62,8 @@ export interface ImportResult {
 	 * when the source chose any, through \ctikzset or the picture's options.
 	 */
 	tikzSettings?: unknown
+	/** The base font size of a save file. Only used if there is nothing else on the canvas. */
+	baseFontSize?: string
 }
 
 /**

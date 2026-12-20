@@ -17,10 +17,11 @@ import {
 	arrowTips,
 	basicDirections,
 	fontSizes,
+	parseOption,
 	parseTikz,
 	strokeStyleChoices,
 } from "../internal"
-import type { ComponentSaveObject } from "../internal"
+import type { ComponentSaveObject, SavedOptions } from "../internal"
 import type { SymbolOption } from "../components/componentSymbol"
 import { voltageSetting } from "../ctikz/annotations"
 import { drawNode } from "../ctikz/nodeDrawing"
@@ -2040,8 +2041,7 @@ function buildPathSymbolSave(
 	const pathLabel = extractPathLabelFromOptions(hit.options, consumed)
 	const colors = symbolColorsFromOptions(hit.options, consumed, ctx, stmt)
 
-	// `mirror`, `invert` and `bipoles/length` are the path symbol's scale: the Designer writes its
-	// scale s as `/tikz/circuitikz/bipoles/length=<1.4 s>cm`.
+	// `bipoles/length` is the path symbol's scale: the Designer writes its scale s as `/tikz/circuitikz/bipoles/length=<1.4 s>cm`.
 	let size = 1
 	let mirror = false
 	let invert = false
@@ -2063,7 +2063,7 @@ function buildPathSymbolSave(
 		id: hit.symbol.tikzName,
 		points: [start, end],
 	}
-	if (recognised.length > 0) save.options = recognised.map(savedOptionName)
+	if (recognised.length > 0) save.options = savedOptions(recognised)
 	if (name) save.name = name
 	if (rotation !== undefined) save.rotation = rotation
 
@@ -2079,7 +2079,9 @@ function buildPathSymbolSave(
 	if (current) save.current = current
 	if (colors.drawColor) save.drawColor = colors.drawColor
 	if (colors.fillColor) save.fillColor = colors.fillColor
-	if (size !== 1 || mirror || invert) save.scale = { x: invert ? -size : size, y: mirror ? -size : size }
+	if (size !== 1) save.scale = size
+	if (mirror) save.mirror = true
+	if (invert) save.invert = true
 	if (poles) save.poles = { start: poles.start, end: poles.end }
 
 	// Report any options that weren't consumed by any of the above extractors.
@@ -2100,7 +2102,7 @@ function buildShortOpenSave(
 ): ComponentSaveObject {
 	const consumed = new Set<string>()
 	for (const e of entries) if (e.key.trim().toLowerCase() === kind) consumed.add(e.key)
-	const save: any = { type: kind, points: [start, end] }
+	const save: any = { type: "path", id: kind, points: [start, end] }
 	if (poles) {
 		consumed.add(poles.key)
 		save.poles = { start: poles.start, end: poles.end }
@@ -2293,13 +2295,13 @@ function buildMainNodeSave(
 		const at = placeNode(pos, placement, anchors, ctx, where)
 
 		const save: any = { type: "node", id: hit.symbol.tikzName, position: at }
-		if (options.length > 0) save.options = options.map(savedOptionName)
+		if (options.length > 0) save.options = savedOptions(options)
 		if (spec.name) save.name = spec.name
 		if (shape.rotation) save.rotation = shape.rotation
 		if (shape.scale.x !== 1 || shape.scale.y !== 1) save.scale = shape.scale
 		for (const e of entries) {
 			if (e.key.trim() === "circuitikz/diode/full" && !e.value) {
-				save.bodyDiodeSolid = true
+				save.options = { ...save.options, "diode/full": true }
 				consumed.add(e.key)
 			}
 		}
@@ -2635,8 +2637,8 @@ function textFromNode(el: TikzPathEmbeddedNode, strokeWidthPt: number): any | un
 	return text
 }
 
-/** Save files have the name in the options panel. */
-const savedOptionName = (option: SymbolOption) => option.displayName ?? option.name
+const savedOptions = (options: SymbolOption[]): SavedOptions =>
+	Object.fromEntries(options.map((option) => parseOption(option.name)))
 
 /**
  * The options of the symbol (`bodydiode`, `circuitikz/quadpoles style=inline`, ...) among a node's or path's options.

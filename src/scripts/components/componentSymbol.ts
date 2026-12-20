@@ -1,6 +1,6 @@
 import type { LibraryComponent } from "../ctikz/library"
 import { pinsOf } from "../ctikz/library"
-import { legacyOption, parseOption } from "../internal"
+import { parseOption, SavedOptions } from "../internal"
 
 export type SymbolOption = {
 	name: string
@@ -85,10 +85,9 @@ export class ComponentSymbol {
 	}
 
 	/** The options in a save file. Unknown ones are left out. */
-	public getOptionsFromSave(names: string[]): SymbolOption[] {
+	public getOptionsFromSave(saved: SavedOptions): SymbolOption[] {
 		const result: SymbolOption[] = []
-		for (const name of names) {
-			const [key, value] = legacyOption(this.tikzName, name)
+		for (const [key, value] of Object.entries(saved)) {
 			const found = this.allOptions.find((option) => {
 				const [optionKey, optionValue] = parseOption(option.name)
 				return optionKey === key && optionValue === value
@@ -96,7 +95,7 @@ export class ComponentSymbol {
 			if (found) {
 				result.push(found)
 			} else {
-				console.warn(`unknown option "${name}" of "${this.tikzName}" in the save file`)
+				console.warn(`unknown option "${key}: ${value}" of "${this.tikzName}" in the save file`)
 			}
 		}
 		return result

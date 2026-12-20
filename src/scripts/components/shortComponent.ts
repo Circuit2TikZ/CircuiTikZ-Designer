@@ -1,27 +1,18 @@
-import { CircuitComponent, Currentable, defaultStroke, LineBipoleComponent, LineBipoleSaveObject } from "../internal"
+import { BipoleSaveObject, Currentable, defaultStroke, LineBipoleComponent } from "../internal"
 
 /** A wire which can have poles, a label and a current */
 export class ShortComponent extends Currentable(LineBipoleComponent) {
-	private static jsonID = "short"
 	static {
-		CircuitComponent.jsonSaveMap.set(ShortComponent.jsonID, ShortComponent)
+		LineBipoleComponent.byId.set("short", ShortComponent)
 	}
 
 	constructor() {
 		super("short", "Short", { color: defaultStroke, width: 0.5 })
 	}
 
-	public toJson(): LineBipoleSaveObject {
-		return { ...super.toJson(), type: ShortComponent.jsonID }
-	}
-
-	protected applyJson(saveObject: LineBipoleSaveObject): void {
+	protected applyJson(saveObject: BipoleSaveObject): void {
 		super.applyJson(saveObject)
 		this.finishLoading()
-	}
-
-	public static fromJson(saveObject: LineBipoleSaveObject): ShortComponent {
-		return new ShortComponent()
 	}
 
 	public copyForPlacement(): ShortComponent {

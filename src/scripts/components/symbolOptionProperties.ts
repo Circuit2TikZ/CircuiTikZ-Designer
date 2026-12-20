@@ -4,8 +4,10 @@ import {
 	ChoiceProperty,
 	ComponentSymbol,
 	EnumOption,
+	parseOption,
 	PropertiesCollection,
 	PropertyCategories,
+	SavedOptions,
 	SectionHeaderProperty,
 	SymbolOption,
 } from "../internal"
@@ -89,17 +91,15 @@ export class SymbolOptionProperties {
 	}
 
 	/** The selected options as they are saved, in the order of the TikZ options. Undefined if there are none. */
-	public toJson(): string[] | undefined {
-		const selected = this.selected
-		// sorts them
-		this.symbol.optionsToStringArray(selected)
-		return selected.length > 0 ? selected.map((option) => option.displayName ?? option.name) : undefined
+	public toJson(): SavedOptions | undefined {
+		const options = this.tikzOptions
+		return options.length > 0 ? Object.fromEntries(options.map(parseOption)) : undefined
 	}
 
 	/** Selects the options of a save file and no others, without calling `onChange` */
-	public applyJson(names: string[] = []) {
+	public applyJson(saved: SavedOptions = {}) {
 		const isSelected = (option: SymbolOption) => options.some((other) => other.name == option.name)
-		const options = this.symbol.getOptionsFromSave(names)
+		const options = this.symbol.getOptionsFromSave(saved)
 		for (const [property, option] of this.flags) {
 			property.value = isSelected(option)
 		}

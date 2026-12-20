@@ -29,7 +29,7 @@ node tools/ctikz-transpile/src/library.ts  # after a change of names, groups, pi
 npm run ctikz                              # after any other change, a few minutes
 ```
 
-Save files contain the labels of the options. After adding an option or changing a label, run `npm run test:save`. It fails if `src/scripts/save/legacyOptions.ts` needs a new entry. Never change or remove the existing ones.
+Save files contain the CircuiTikZ names of the options, so labels can change freely. Files from v0.8.2 and older contain the labels from that time, `src/scripts/save/legacyOptions.ts` translates them. Never change or remove its entries. After a change of the options, run `npm run test:save`.
 
 `npm run ctikz` needs a TeX installation with `latex` and `dvisvgm`. Commit the generated files together with your change. How to update to a new CircuiTikZ release is described in [MAINTAINING.md](MAINTAINING.md#updating-circuitikz).
 

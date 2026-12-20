@@ -1,0 +1,69 @@
+import { legacyOption, type OptionValue } from "./legacyOptions"
+import { currentSaveVersion } from "./saveVersion"
+
+type Json = Record<string, any>
+
+/**
+ * Converts a save file of an older version to the current one. The parts that don't have the old form stay as they are,
+ * so files without a version can be converted, too.
+ */
+export function convertSaveFile<T>(file: T): T {
+	const { tikzSettings, ...rest } = file as Json
+	if (Number(rest.version) >= currentSaveVersion) {
+		return file
+	}
+	return {
+		...rest,
+		version: currentSaveVersion,
+		settings: rest.settings ?? tikzSettings,
+		components: convertComponents(rest.components ?? []),
+	} as T
+}
+
+/** Converts components of version 0.1, also the ones in groups. */
+export function convertComponents<T>(components: T[]): T[] {
+	return components.map(convertComponent)
+}
+
+function convertComponent<T>(component: T): T {
+	const old = component as Json
+	switch (old?.type) {
+		case "group":
+			return { ...old, components: convertComponents(old.components ?? []) } as T
+		case "node": {
+			const { bodyDiodeSolid, ...node } = convertOptions(old)
+			if (bodyDiodeSolid) {
+				node.options = { ...node.options, "diode/full": true }
+			}
+			return node as T
+		}
+		case "path": {
+			const path = convertOptions(old)
+			if (typeof path.scale === "object" && path.scale !== null) {
+				const { x, y } = path.scale
+				path.scale = Math.abs(x)
+				// the other fields are left out if they have their default value
+				if (path.scale === 1) delete path.scale
+				if (y < 0) path.mirror = true
+				if (x < 0) path.invert = true
+			}
+			return path as T
+		}
+		case "short":
+		case "open":
+			return { ...old, type: "path", id: old.type } as T
+		default:
+			return component
+	}
+}
+
+/** The options were a list of names, see legacyOptions.ts */
+function convertOptions(old: Json): Json {
+	if (!Array.isArray(old.options)) {
+		return { ...old }
+	}
+	const options: Record<string, OptionValue> = Object.fromEntries(
+		old.options.map((name: string) => legacyOption(old.id, name))
+	)
+	return { ...old, options }
+}

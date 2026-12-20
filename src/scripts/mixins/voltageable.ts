@@ -5,7 +5,7 @@ import {
 	defaultStroke,
 	generateLabelRender,
 	MathJaxProperty,
-	PathSaveObject,
+	BipoleSaveObject,
 	PropertyCategories,
 	SectionHeaderProperty,
 	SliderProperty,
@@ -205,8 +205,8 @@ export function Voltageable<TBase extends AbstractConstructor<BipoleComponent>>(
 			return this.voltageLabel.value != "" && voltageDefaults(path, this.voltageOptions()).backward
 		}
 
-		public toJson(): PathSaveObject {
-			const data = super.toJson() as PathSaveObject & { voltage?: VoltageLabel }
+		public toJson(): BipoleSaveObject {
+			const data = super.toJson() as BipoleSaveObject & { voltage?: VoltageLabel }
 
 			if (this.voltageLabel.value != "") {
 				const voltageLabel: VoltageLabel = { label: this.voltageLabel.value }
@@ -235,7 +235,7 @@ export function Voltageable<TBase extends AbstractConstructor<BipoleComponent>>(
 			return data
 		}
 
-		protected applyJson(saveObject: PathSaveObject & { voltage?: VoltageLabel }): void {
+		protected applyJson(saveObject: BipoleSaveObject & { voltage?: VoltageLabel }): void {
 			super.applyJson(saveObject)
 
 			if (saveObject.voltage) {

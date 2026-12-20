@@ -14,6 +14,7 @@ import {
 	SnapCursorController,
 	PropertiesCollection,
 	PropertyCategories,
+	UnknownComponent,
 } from "../internal"
 import {
 	hoverColor,
@@ -409,14 +410,18 @@ export abstract class CircuitComponent {
 	}
 
 	protected static jsonSaveMap: Map<string, Constructor<CircuitComponent>> = new Map()
+	/**
+	 * Creates the component of a save object. The result is an {@link UnknownComponent} if the type or the symbol is not
+	 * known.
+	 *
+	 * Every non-abstract class deriving from CircuitComponent (or one of its subclasses) should have a static block, which
+	 * registers it by setting the type as the key and the class itself as the value of the jsonSaveMap static variable
+	 * (see NodeSymbolComponent as a reference)
+	 */
 	public static fromJson(saveObject: ComponentSaveObject): CircuitComponent {
 		const ComponentConstructor = CircuitComponent.jsonSaveMap.get(saveObject.type)
 		if (ComponentConstructor == undefined) {
-			throw new Error(
-				'There is no component of type "' +
-					saveObject.type +
-					'" defined. Every non-abstract class deriving from CircuitComponent (or one of its subclasses) should have a static block, which registers it by setting the type as the key and the class itself as the value of the jsonSaveMap static variable (see NodeSymbolComponent as a reference)'
-			)
+			return CircuitComponent.createUnknown(saveObject)
 		}
 		if (!Object.hasOwn(ComponentConstructor, "fromJson")) {
 			throw new Error(
@@ -426,11 +431,17 @@ export abstract class CircuitComponent {
 		}
 		// @ts-ignore
 		const component: CircuitComponent = ComponentConstructor.fromJson(saveObject)
-		if (component) {
-			// only apply the json if the component was created successfully
-			component.applyJson(saveObject)
-			return component
+		if (!component) {
+			return CircuitComponent.createUnknown(saveObject)
 		}
+		component.applyJson(saveObject)
+		return component
+	}
+
+	private static createUnknown(saveObject: ComponentSaveObject): CircuitComponent {
+		const component: CircuitComponent = new UnknownComponent(saveObject)
+		component.applyJson(saveObject)
+		return component
 	}
 
 	/**

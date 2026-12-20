@@ -38,6 +38,9 @@ export type Pole = {
 }
 
 export type BipoleSaveObject = PathSaveObject & {
+	/** the path style, e.g. "american resistor" or "short" */
+	id: string
+	scale?: number
 	poles?: Pole
 }
 
@@ -48,6 +51,8 @@ export type BipoleSaveObject = PathSaveObject & {
  * At the end of their `applyJson`, the subclasses have to call {@link finishLoading}.
  */
 export abstract class BipoleComponent extends PathLabelable(PathComponent) {
+	protected static readonly jsonID = "path"
+
 	/** The direction of the path in degrees, counterclockwise */
 	protected rotationDeg = 0
 
@@ -225,6 +230,12 @@ export abstract class BipoleComponent extends PathLabelable(PathComponent) {
 
 	public toJson(): BipoleSaveObject {
 		const data = super.toJson() as BipoleSaveObject
+		data.type = BipoleComponent.jsonID
+		data.id = this.tikzName
+		const scale = this.scaleProperty.value.value
+		if (scale != 1) {
+			data.scale = scale
+		}
 		if (this.hasPoles) {
 			const keyOf = (pole: PoleEntry) => (pole.key != "none" ? pole.key : undefined)
 			data.poles = { start: keyOf(this.poleStart.value), end: keyOf(this.poleEnd.value) }
@@ -234,6 +245,9 @@ export abstract class BipoleComponent extends PathLabelable(PathComponent) {
 
 	protected applyJson(saveObject: BipoleSaveObject): void {
 		super.applyJson(saveObject)
+		if (saveObject.scale) {
+			this.scaleProperty.value = new SVG.Number(saveObject.scale)
+		}
 		if (saveObject.poles?.start != undefined) {
 			this.poleStart.value = poleChoices.find((choice) => choice.key == saveObject.poles.start)
 		}

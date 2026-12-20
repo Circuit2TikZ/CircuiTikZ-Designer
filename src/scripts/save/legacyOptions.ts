@@ -11,6 +11,9 @@ export type OptionValue = boolean | number | string
 /** A CircuiTikZ key without "circuitikz/" and its value, e.g. ["tripoles/hemt/source arrow", -1]. */
 export type OptionKey = [key: string, value: OptionValue]
 
+/** The options of a component in a save file since version 2: CircuiTikZ keys without "circuitikz/" and their values */
+export type SavedOptions = Record<string, OptionValue>
+
 const LABELS: Record<string, OptionKey> = {
 	"Add async SR": ["add async SR", true],
 	"Dot on not Q": ["dot on notQ", true],

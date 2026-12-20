@@ -3,10 +3,13 @@ import {
 	CircuitComponent,
 	DiagnosticsCollector,
 	EnvironmentVariableController,
+	GroupComponent,
 	GlobalTikzSettings,
 	ImportResult,
+	MainController,
 	SelectionController,
 	SelectionMode,
+	UnknownComponent,
 	Undo,
 } from "../internal"
 
@@ -39,6 +42,12 @@ export function applyImportResult(result: ImportResult, opts: ApplyOptions): Cir
 		SelectionController.instance.removeSelection()
 	}
 
+	// The base font size applies to the whole canvas, so it is only taken from a save file if there is nothing else on it.
+	// Before the components are created, their text uses it.
+	if (result.format == "json" && MainController.instance.circuitComponents.length == 0) {
+		EnvironmentVariableController.instance.setBaseFontSizeFromJson(result.baseFontSize)
+	}
+
 	// --------------------- TikZ settings ----------------------------------- //
 	if (result.tikzSettings) {
 		try {
@@ -59,30 +68,21 @@ export function applyImportResult(result: ImportResult, opts: ApplyOptions): Cir
 		const declaredType = (saveObj as { type?: string })?.type ?? "unknown"
 		try {
 			const c = CircuitComponent.fromJson(saveObj)
-			if (c) {
-				hydrated.push(c)
-			} else {
-				// fromJson returned nothing - the constructor opted out silently.
-				opts.collector.warning(
-					`Component #${i + 1} (type "${declaredType}") was skipped by the app - the format may be out of date.`,
-					{ code: "component-skipped" }
-				)
+			hydrated.push(c)
+			for (const unknown of findUnknownComponents(c)) {
+				opts.collector.warning(`This version of the app doesn't know the component "${unknown.unknownName}".`, {
+					code: "component-unknown",
+					suggestion:
+						"It is shown as a box with a question mark and stays in the file if you save it again. " +
+						"It is missing in the exported code.",
+				})
 			}
 		} catch (err) {
 			const msg = err instanceof Error ? err.message : String(err)
-			const isUnknownType = msg.includes("no component of type")
-			opts.collector.error(
-				isUnknownType ?
-					`Component #${i + 1}: I don't recognise the type "${declaredType}".`
-				:	`Component #${i + 1} (type "${declaredType}") couldn't be loaded.`,
-				{
-					suggestion:
-						isUnknownType ?
-							"This component type isn't available in the current version. The rest of the circuit was imported."
-						:	"Raw error: " + msg,
-					code: isUnknownType ? "component-unknown-type" : "component-hydration",
-				}
-			)
+			opts.collector.error(`Component #${i + 1} (type "${declaredType}") couldn't be loaded.`, {
+				suggestion: "Raw error: " + msg,
+				code: "component-hydration",
+			})
 		}
 	}
 
@@ -116,4 +116,12 @@ export function applyImportResult(result: ImportResult, opts: ApplyOptions): Cir
 	Undo.addState()
 
 	return hydrated
+}
+
+/** The component itself or the ones in a group */
+function findUnknownComponents(component: CircuitComponent): UnknownComponent[] {
+	if (component instanceof GroupComponent) {
+		return component.groupedComponents.flatMap(findUnknownComponents)
+	}
+	return component instanceof UnknownComponent ? [component] : []
 }

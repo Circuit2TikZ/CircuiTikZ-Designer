@@ -1,4 +1,4 @@
-import { DiagnosticsCollector, ImportResult, isNewerSaveVersion } from "../internal"
+import { convertSaveFile, DiagnosticsCollector, ImportResult, isNewerSaveVersion } from "../internal"
 
 /**
  * Parse a JSON save file into an {@link ImportResult} without applying it to the canvas.
@@ -110,24 +110,28 @@ export function importFromJSON(sourceText: string): ImportResult {
 		}
 	}
 
-	// tikzSettings: optional; if present must be an object.
-	let tikzSettings: unknown = undefined
-	if (root.tikzSettings !== undefined) {
-		if (typeof root.tikzSettings === "object" && root.tikzSettings !== null) {
-			tikzSettings = root.tikzSettings
-		} else {
-			collector.warning(
-				"The 'tikzSettings' field was present but wasn't an object - skipping it and keeping your current settings.",
-				{ code: "schema-tikzsettings" }
-			)
-		}
+	const file = convertSaveFile({ ...root, components: normalizeComponentsArray(root.components, collector) }) as {
+		components: any[]
+		settings?: unknown
+		baseFontSize?: string
+	}
+
+	// settings: optional; if present must be an object.
+	let tikzSettings = file.settings
+	if (tikzSettings !== undefined && (typeof tikzSettings !== "object" || tikzSettings === null)) {
+		tikzSettings = undefined
+		collector.warning(
+			"The settings in the file weren't an object - skipping them and keeping your current settings.",
+			{ code: "schema-settings" }
+		)
 	}
 
 	return {
 		format: "json",
 		success: true,
-		components: normalizeComponentsArray(root.components, collector),
+		components: file.components,
 		tikzSettings,
+		baseFontSize: file.baseFontSize,
 		diagnostics: collector.all(),
 		sourceText,
 	}

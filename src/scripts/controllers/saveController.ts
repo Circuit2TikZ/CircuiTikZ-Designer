@@ -10,18 +10,19 @@ import {
 	GlobalTikzSettings,
 	EnvironmentVariableController,
 	currentSaveVersion,
+	convertSaveFile,
 } from "../internal"
 
 export type SaveFileFormat = {
-	version: string
-	tikzSettings: GlobalTikzSettings
+	version: number
+	settings: GlobalTikzSettings
 	baseFontSize?: string
 	components: ComponentSaveObject[]
 }
 
 export let emtpySaveState: SaveFileFormat = {
 	version: currentSaveVersion,
-	tikzSettings: {} as GlobalTikzSettings,
+	settings: {} as GlobalTikzSettings,
 	components: [],
 }
 
@@ -50,7 +51,7 @@ export class SaveController {
 		let settingsData = EnvironmentVariableController.instance.toJson()
 		let data: SaveFileFormat = {
 			version: currentSaveVersion,
-			tikzSettings: settingsData,
+			settings: settingsData,
 			baseFontSize: EnvironmentVariableController.instance.getBaseFontSizeJson(),
 			components: componentArray,
 		}
@@ -70,6 +71,7 @@ export class SaveController {
 	}
 
 	loadFromJSON(saveFile: SaveFileFormat, selectComponents = false) {
+		saveFile = convertSaveFile(saveFile)
 		//delete current state if necessary
 		if ((document.getElementById("loadCheckRemove") as HTMLInputElement).checked) {
 			SelectionController.instance.selectAll()
@@ -82,9 +84,8 @@ export class SaveController {
 			EnvironmentVariableController.instance.setBaseFontSizeFromJson(saveFile.baseFontSize)
 		}
 
-		if (saveFile.tikzSettings) {
-			// check if tikzSettings are present and load them
-			EnvironmentVariableController.instance.fromJson(saveFile.tikzSettings)
+		if (saveFile.settings) {
+			EnvironmentVariableController.instance.fromJson(saveFile.settings)
 		}
 
 		let components = []
