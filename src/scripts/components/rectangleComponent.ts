@@ -321,7 +321,7 @@ export class RectangleComponent extends Roundable(ShapeComponent) {
 
 		if (!this.textAreaProperty.value && this.textAreaPlaceHolder.value) {
 			// save placeholder text state even if the text area is empty
-			data.text = { text: "", showPlaceholderText: true }
+			data.text = { text: "", showPlaceholderText: true, useHyphenation: this.useHyphenation || undefined }
 		}
 
 		if (this.textAreaProperty.value) {

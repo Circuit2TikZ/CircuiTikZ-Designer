@@ -69,7 +69,7 @@ function convertOptions(old: Json): Json {
 		return { ...old }
 	}
 	const options: Record<string, OptionValue> = Object.fromEntries(
-		old.options.map((name: string) => legacyOption(old.id, name))
+		old.options.map((name: string) => legacyOption(old.id, name)).filter((option: unknown) => option)
 	)
 	return { ...old, options }
 }

@@ -53,6 +53,11 @@ const COMPONENT_LABELS: Record<string, Record<string, OptionKey>> = {
 	sparkgap: { circle: ["sparkgap/circle", true] },
 }
 
+/** Options that CircuiTikZ draws like without them: older versions offered them, files of version 2 don't have them */
+const NO_EFFECT: Record<string, string[]> = {
+	pigfetebulk: ["solderdot"],
+}
+
 /** Split a CircuiTikZ option, e.g. "circuitikz/tripoles/hemt/source arrow=-1". No value means true. */
 export function parseOption(option: string): OptionKey {
 	const [, key, value] = /^(?:circuitikz\/)?([^=]*)(?:=(.*))?$/s.exec(option)
@@ -64,8 +69,10 @@ export function parseOption(option: string): OptionKey {
 /**
  * @param id the component, e.g. "nmos"
  * @param name an entry of `options` in a file of version 0.1
+ * @returns null if the option has no effect
  */
-export function legacyOption(id: string, name: string): OptionKey {
+export function legacyOption(id: string, name: string): OptionKey | null {
+	if (NO_EFFECT[id]?.includes(name)) return null
 	const labels = Object.hasOwn(COMPONENT_LABELS, id) ? COMPONENT_LABELS[id] : {}
 	if (Object.hasOwn(labels, name)) return labels[name]
 	return Object.hasOwn(LABELS, name) ? LABELS[name] : parseOption(name)

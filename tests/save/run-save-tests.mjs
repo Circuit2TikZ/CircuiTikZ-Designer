@@ -27,7 +27,7 @@ const isKnown = (key) =>
 // --- Components and options of the releases
 const saved = JSON.parse(readFileSync(new URL("./saved-options-0.1.json", import.meta.url), "utf8"))
 const symbols = new Map(MainController.instance.symbols.map((symbol) => [symbol.tikzName, symbol]))
-// CircuiTikZ draws these like without the option, so the app doesn't offer them anymore
+// CircuiTikZ draws these like without the option, so the app doesn't offer them anymore and drops them
 const NO_EFFECT = new Set(["pigfetebulk: solderdot"])
 for (const [id, options] of Object.entries(saved)) {
 	const symbol = symbols.get(id)
@@ -37,9 +37,12 @@ for (const [id, options] of Object.entries(saved)) {
 		// for the mixer, the app now has "box", which does the same in CircuiTikZ
 		const expected = parseOption(id === "mixer" && meaning === "boxed" ? "box" : meaning)
 		const option = legacyOption(id, name)
+		if (NO_EFFECT.has(`${id}: ${name}`)) {
+			check(option === null, `${id}: "${name}" is dropped`)
+			continue
+		}
 		check(same(option, expected), `${id}: "${name}" is ${JSON.stringify(option)}, not ${JSON.stringify(expected)}`)
 		check(isKnown(option[0]), `${id}: CircuiTikZ has no key "${option[0]}"`)
-		if (NO_EFFECT.has(`${id}: ${name}`)) continue
 		check(
 			offered.some((o) => same(parseOption(o.name), option)),
 			`${id}: the app has no option for "${name}"`
@@ -69,6 +72,14 @@ const points = [
 const converted = (component) =>
 	convertSaveFile({ version: "0.1", tikzSettings: {}, components: [component] }).components[0]
 for (const [old, expected] of [
+	[
+		{ type: "node", id: "pigfetebulk", options: ["bodydiode", "solderdot"] },
+		{ type: "node", id: "pigfetebulk", options: { bodydiode: true } },
+	],
+	[
+		{ type: "node", id: "nigfetebulk", options: ["solderdot"] },
+		{ type: "node", id: "nigfetebulk", options: { solderdot: true } },
+	],
 	[
 		{ type: "node", id: "nmos", options: ["bodydiode"], bodyDiodeSolid: true, scale: { x: -1, y: 1 } },
 		{ type: "node", id: "nmos", options: { "bodydiode": true, "diode/full": true }, scale: { x: -1, y: 1 } },
