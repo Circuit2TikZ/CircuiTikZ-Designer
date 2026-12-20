@@ -1,10 +1,10 @@
 import * as SVG from "@svgdotjs/svg.js"
 import {
 	AbstractConstructor,
+	BipoleComponent,
 	defaultStroke,
 	generateLabelRender,
 	MathJaxProperty,
-	PathComponent,
 	PathSaveObject,
 	PropertyCategories,
 	SectionHeaderProperty,
@@ -24,19 +24,7 @@ export type CurrentLabel = {
 	backwards?: boolean
 }
 
-export interface Currentable {
-	currentLabel: MathJaxProperty
-	currentLabelRendering: SVG.Element
-	currentArrowRendering: SVG.Element
-	currentRendering: SVG.Element
-
-	currentDistance: SliderProperty
-	currentPosition: BooleanProperty
-	currentDirection: BooleanProperty
-	currentLabelPosition: BooleanProperty
-}
-
-export function Currentable<TBase extends AbstractConstructor<PathComponent>>(Base: TBase) {
+export function Currentable<TBase extends AbstractConstructor<BipoleComponent>>(Base: TBase) {
 	abstract class Currentable extends Base {
 		protected currentLabel: MathJaxProperty
 		protected currentLabelRendering: SVG.Element
@@ -167,7 +155,13 @@ export function Currentable<TBase extends AbstractConstructor<PathComponent>>(Ba
 			}
 		}
 
-		protected buildTikzCurrent(to: CircuitikzTo): void {
+		protected updateAnnotations(): void {
+			super.updateAnnotations()
+			this.updateCurrentRender()
+		}
+
+		protected buildTikzAnnotations(to: CircuitikzTo): void {
+			super.buildTikzAnnotations(to)
 			if (this.currentLabel.value != "") {
 				const options = to.options
 

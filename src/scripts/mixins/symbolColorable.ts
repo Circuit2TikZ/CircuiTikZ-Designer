@@ -21,13 +21,6 @@ export type SymbolColorInfo = {
  * `updateSymbolColors` sets on the component's visualization: `--stroke-color` for the drawing and
  * `--fill-color` for the fillable parts. A default color removes the variable, so the root default applies.
  */
-export interface SymbolColorable {
-	drawColorInfo: SymbolColorInfo
-	fillColorInfo: SymbolColorInfo
-	drawColorProperty: ColorProperty
-	fillColorProperty: ColorProperty
-}
-
 export function SymbolColorable<TBase extends AbstractConstructor<CircuitComponent>>(Base: TBase) {
 	abstract class SymbolColorable extends Base {
 		protected drawColorInfo: SymbolColorInfo
@@ -93,16 +86,16 @@ export function SymbolColorable<TBase extends AbstractConstructor<CircuitCompone
 
 			// CircuiTikZ draws the poles of a path with the path's color, and fills open poles with its fill color
 			// instead of the background, if one is set
-			for (const pole of this.poleElements()) {
-				setColorVariable(pole, "--stroke-color", drawColor)
-				setColorVariable(pole, "--background-color", fillColor)
+			for (const element of this.coloredElements()) {
+				setColorVariable(element, "--stroke-color", drawColor)
+				setColorVariable(element, "--background-color", fillColor)
 			}
 		}
 
 		/**
-		 * The elements of the poles of a path component, which follow its colors, see updateSymbolColors.
+		 * Other elements which follow the colors of the component, e.g. the poles of a path, see updateSymbolColors.
 		 */
-		protected poleElements(): SVG.Element[] {
+		protected coloredElements(): SVG.Element[] {
 			return []
 		}
 

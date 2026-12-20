@@ -35,7 +35,6 @@ import { labelFont, moveLabel } from "../utils/symbolDrawing"
  */
 export type Label = {
 	value: string
-	rendering?: SVG.Element
 	distance?: SVG.Number
 	color?: string | "default"
 }
@@ -352,7 +351,13 @@ export function PathLabelable<TBase extends AbstractConstructor<PathComponent>>(
 			this.updateTheme()
 		}
 
-		protected buildTikzPathLabel(to: CircuitikzTo) {
+		protected updateAnnotations(): void {
+			super.updateAnnotations()
+			this.updatePathLabel()
+		}
+
+		protected buildTikzAnnotations(to: CircuitikzTo): void {
+			super.buildTikzAnnotations(to)
 			if (this.mathJaxLabel.value) {
 				let distVal = this.labelDistance.value.convertToUnit("cm").minus(0.12).value
 				let distStr = roundTikz(distVal) + "cm"
@@ -382,7 +387,7 @@ export function PathLabelable<TBase extends AbstractConstructor<PathComponent>>(
 					align: EnvironmentVariableController.instance.getGlobalSettings()
 						.labelOrientation as LabelOptions["align"],
 					below: this.labelSide.value,
-					// the gap includes the default distance, see buildTikzPathLabel
+					// the gap includes the default distance, see buildTikzAnnotations
 					distance: this.labelDistance.value.convertToUnit("cm").minus(0.12).value * UNIT_PT.cm,
 				},
 				labelMetrics(this.labelRendering),

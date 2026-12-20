@@ -142,7 +142,6 @@ export class GroupComponent extends CircuitComponent {
 		}
 		this.position = new SVG.Point(this._bbox.cx, this._bbox.cy)
 
-		this.referencePosition = this.position.sub(new SVG.Point(this._bbox.x, this._bbox.y))
 		this.recalculateSelectionVisuals()
 	}
 	protected recalculateSelectionVisuals(): void {

@@ -3,6 +3,7 @@ import {
 	AdjustDragHandler,
 	buildTikzStringFromPathCommand,
 	CircuitComponent,
+	CircuitikzTo,
 	ComponentSaveObject,
 	MainController,
 	SnapCursorController,
@@ -53,6 +54,12 @@ export abstract class PathComponent extends CircuitComponent {
 	protected voltageIsBackward(path: PlacedPath): boolean {
 		return false
 	}
+
+	/** Updates the label, the voltage and the current. The mixins for them extend this. */
+	protected updateAnnotations(): void {}
+
+	/** Adds the options of the label, the voltage and the current to `to[…]`. The mixins for them extend this. */
+	protected buildTikzAnnotations(to: CircuitikzTo): void {}
 
 	constructor() {
 		super()

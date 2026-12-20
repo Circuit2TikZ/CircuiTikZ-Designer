@@ -116,8 +116,6 @@ export class WireComponent extends Roundable(Strokable(PathComponent)) {
 	private startArrowElement: SVG.Element
 	private endArrowElement: SVG.Element
 
-	public static arrowSymbols: Map<string, SVGSymbolElement>
-
 	private onlyStraight: boolean
 	private defaultArrowHead: boolean
 
@@ -168,13 +166,6 @@ export class WireComponent extends Roundable(Strokable(PathComponent)) {
 			this.update()
 		})
 		this.properties.add(PropertyCategories.options, this.arrowEndChoice)
-
-		if (!WireComponent.arrowSymbols) {
-			WireComponent.arrowSymbols = new Map<string, SVGSymbolElement>()
-			for (const tip of arrowTips) {
-				WireComponent.arrowSymbols.set(tip.key, document.getElementById(tip.key) as any)
-			}
-		}
 	}
 
 	private lineWidthToArrowScale(): number {

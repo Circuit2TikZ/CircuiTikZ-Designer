@@ -1,10 +1,10 @@
 import * as SVG from "@svgdotjs/svg.js"
 import {
 	AbstractConstructor,
+	BipoleComponent,
 	defaultStroke,
 	generateLabelRender,
 	MathJaxProperty,
-	PathComponent,
 	PathSaveObject,
 	PropertyCategories,
 	SectionHeaderProperty,
@@ -54,20 +54,7 @@ const voltageStyleChoices: ChoiceEntry[] = [
 	{ key: "european", name: "european" },
 ]
 
-export interface Voltageable {
-	voltageLabel: MathJaxProperty
-	voltageLabelRendering: SVG.Element
-	voltageArrowRendering: SVG.Element
-	voltageRendering: SVG.Element
-
-	bumpB: SliderProperty
-	distanceFromNode: SliderProperty
-	voltageShift: SliderProperty
-	switchSide: ChoiceProperty<ChoiceEntry>
-	switchDirection: ChoiceProperty<ChoiceEntry>
-}
-
-export function Voltageable<TBase extends AbstractConstructor<PathComponent>>(Base: TBase) {
+export function Voltageable<TBase extends AbstractConstructor<BipoleComponent>>(Base: TBase) {
 	abstract class Voltageable extends Base {
 		protected voltageLabel: MathJaxProperty
 		protected voltageLabelRendering: SVG.Element
@@ -82,8 +69,8 @@ export function Voltageable<TBase extends AbstractConstructor<PathComponent>>(Ba
 		protected voltageStyle: ChoiceProperty<ChoiceEntry>
 
 		/** The keys and defaults of "Bump" and "Distance from node", which depend on the component */
-		private bumpSetting = voltageSetting("", "bump b")
-		private distanceSetting = voltageSetting("", "distance from node")
+		private bumpSetting = voltageSetting(this.tikzName, "bump b")
+		private distanceSetting = voltageSetting(this.tikzName, "distance from node")
 
 		constructor(...args: any[]) {
 			super(...args)
@@ -164,25 +151,6 @@ export function Voltageable<TBase extends AbstractConstructor<PathComponent>>(Ba
 			)
 			this.voltageShift.addChangeListener((ev) => this.updateVoltageRender())
 			this.properties.add(PropertyCategories.voltage, this.voltageShift)
-		}
-
-		/**
-		 * Sets the properties to the defaults of a component. For the constructors of the components.
-		 *
-		 * @param name the path style
-		 */
-		protected setVoltageDefaults(name: string): void {
-			this.bumpSetting = voltageSetting(name, "bump b")
-			this.distanceSetting = voltageSetting(name, "distance from node")
-			for (const [property, { defaultValue }] of [
-				[this.voltageBumpB, this.bumpSetting],
-				[this.voltageDistanceFromNode, this.distanceSetting],
-			] as const) {
-				// setting a value builds the HTML element, which most components don't need yet
-				if (property.value.value != defaultValue) {
-					property.value = new SVG.Number(defaultValue, "")
-				}
-			}
 		}
 
 		public redrawText(): void {
@@ -298,7 +266,13 @@ export function Voltageable<TBase extends AbstractConstructor<PathComponent>>(Ba
 			}
 		}
 
-		protected buildTikzVoltage(to: CircuitikzTo): void {
+		protected updateAnnotations(): void {
+			super.updateAnnotations()
+			this.updateVoltageRender()
+		}
+
+		protected buildTikzAnnotations(to: CircuitikzTo): void {
+			super.buildTikzAnnotations(to)
 			if (this.voltageLabel.value != "") {
 				const options = to.options
 

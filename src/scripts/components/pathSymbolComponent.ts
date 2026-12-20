@@ -4,75 +4,39 @@ import {
 	ComponentSymbol,
 	MainController,
 	SnapPoint,
-	SnapDragHandler,
-	SnappingInfo,
 	BooleanProperty,
-	SliderProperty,
 	SectionHeaderProperty,
 	defaultStroke,
-	SelectionController,
-	PathComponent,
-	ChoiceEntry,
-	ChoiceProperty,
-	EnumOption,
-	PathSaveObject,
-	SymbolOption,
-	PathLabelable,
-	InfoProperty,
 	CircuitComponent,
 	PropertyCategories,
 	Nameable,
-	TikzPathCommand,
 	CircuitikzTo,
-	buildTikzStringFromPathCommand,
 	Voltageable,
 	Currentable,
-	EnvironmentVariableController,
 	SymbolColorable,
+	BipoleComponent,
+	BipoleSaveObject,
+	SymbolOptionProperties,
 } from "../internal"
-import { createPathPlacer, type PlacedPath } from "../ctikz/annotations"
 import { drawPathSymbol } from "../ctikz/nodeDrawing"
 import { lineRectIntersection, pointInsideRect, selectedBoxWidth, selectionSize } from "../utils/selectionHelper"
 import {
 	createDrawingIdPrefix,
-	createPole,
 	drawComponent,
-	keepClipPathIds,
-	movePole,
 	pathPalette,
 	renderDrawing,
-	toTikzVector,
 	geometryOfPathDrawing,
-	type SymbolGeometry,
+	type PathSymbolGeometry,
 } from "../utils/symbolDrawing"
 
-//TODO: add "line join" to poles, i.e. dot (.): this is essentially just a square with side length = line width (chapter 6.4 in documentation)
-export type PoleEntry = { key: string; name: string; shortcut: string }
-export const poleChoices: PoleEntry[] = [
-	{ key: "none", name: "none", shortcut: "" },
-	{ key: "circ", name: "circ", shortcut: "*" },
-	{ key: "ocirc", name: "ocirc", shortcut: "o" },
-	{ key: "diamondpole", name: "diamond", shortcut: "d" },
-	{ key: "odiamondpole", name: "odiamond", shortcut: null },
-	{ key: "squarepole", name: "square", shortcut: null },
-	{ key: "osquarepole", name: "osquare", shortcut: null },
-]
-
-export type Pole = {
-	start?: string
-	end?: string
-}
-
-export type PathSymbolSaveObject = PathSaveObject & {
+export type PathSymbolSaveObject = BipoleSaveObject & {
 	id: string
+	/** negative in x if it is inverted, and in y if it is mirrored */
 	scale?: SVG.Point
 	options?: string[]
-	poles?: Pole
 }
 
-export class PathSymbolComponent extends Currentable(
-	Voltageable(PathLabelable(Nameable(SymbolColorable(PathComponent))))
-) {
+export class PathSymbolComponent extends Currentable(Voltageable(Nameable(SymbolColorable(BipoleComponent)))) {
 	private static jsonID = "path"
 	static {
 		CircuitComponent.jsonSaveMap.set(PathSymbolComponent.jsonID, PathSymbolComponent)
@@ -87,44 +51,12 @@ export class PathSymbolComponent extends Currentable(
 	private dragStartLine: SVG.Line
 	private dragEndLine: SVG.Line
 
-	private poleStartElement: SVG.Element
-	private poleEndElement: SVG.Element
-	/**
-	 * the vector in local coordinates from componentVariant.mid to the point where the first half of the path line should end
-	 */
-	private relSymbolStart: SVG.Point
-	/**
-	 * the vector in local coordinates from componentVariant.mid to the point where the second half of the path line should start
-	 */
-	private relSymbolEnd: SVG.Point
-
-	private rotationDeg: number = 0
-
 	private mirror: BooleanProperty
 	private invert: BooleanProperty
 
-	private poleStart: ChoiceProperty<PoleEntry>
-	private poleEnd: ChoiceProperty<PoleEntry>
-
-	protected scaleProperty: SliderProperty
-
-	/**
-	 * the scale of the component, i.e. how much it is scaled compared to the original symbol size. this also includes mirroring and inverting.
-	 * It is greatly discouraged to use this property to scale the component, since an elegant solution in tikz does not exist for that.
-	 */
-	protected scaleState: SVG.Point
-
-	protected optionProperties: Map<BooleanProperty, SymbolOption>
-	protected optionEnumProperties: Map<ChoiceProperty<ChoiceEntry>, EnumOption>
+	private symbolOptionProperties: SymbolOptionProperties
 	/** the geometry of the current drawing */
-	protected componentVariant: SymbolGeometry
-	/** the selected options */
-	protected selectedOptions: SymbolOption[] = []
-	/**
-	 * The scale which is already part of the drawing and its geometry: like in CircuiTikZ, it is drawn larger
-	 * instead of being scaled, so the lines keep their width
-	 */
-	private drawnScale = 1
+	protected geometry: PathSymbolGeometry
 	/** Whether the drawing depends on the direction of the path, e.g. because the text in it is always upright */
 	private isOriented = false
 	/** What the visualization was drawn from, to draw it again only if that changed */
@@ -132,92 +64,8 @@ export class PathSymbolComponent extends Currentable(
 	private readonly idPrefix = createDrawingIdPrefix()
 
 	constructor(symbol: ComponentSymbol) {
-		super()
-		this.setVoltageDefaults(symbol.tikzName)
-		this.scaleState = new SVG.Point(1, 1)
-		this.scaleProperty = new SliderProperty(
-			"Scale",
-			0.1,
-			10,
-			0.01,
-			new SVG.Number(1),
-			true,
-			undefined,
-			"manipulation:scale"
-		)
-		this.scaleProperty.addChangeListener((ev) => {
-			this.scaleState = new SVG.Point(
-				Math.sign(this.scaleState.x) * ev.value.value,
-				Math.sign(this.scaleState.y) * ev.value.value
-			)
-			this.update()
-			this.updatePoles()
-		})
-		this.properties.add(PropertyCategories.manipulation, this.scaleProperty)
-
-		this.optionProperties = new Map()
-		this.optionEnumProperties = new Map()
-
-		this.properties.add(
-			PropertyCategories.options,
-			new SectionHeaderProperty("Poles", undefined, "options:poles_header")
-		)
-		this.poleStart = new ChoiceProperty<PoleEntry>(
-			"Start",
-			poleChoices,
-			poleChoices[0],
-			undefined,
-			"options:poles_start"
-		)
-		this.poleEnd = new ChoiceProperty<PoleEntry>("End", poleChoices, poleChoices[0], undefined, "options:poles_end")
-		this.poleStart.addChangeListener((ev) => {
-			this.updatePoles()
-		})
-		this.poleEnd.addChangeListener((ev) => {
-			this.updatePoles()
-		})
-		this.properties.add(PropertyCategories.options, this.poleStart)
-		this.properties.add(PropertyCategories.options, this.poleEnd)
-
-		if (symbol.possibleOptions.length > 0 || symbol.possibleEnumOptions.length > 0) {
-			this.properties.add(
-				PropertyCategories.options,
-				new SectionHeaderProperty("Options", undefined, "options:header")
-			)
-			for (const option of symbol.possibleOptions) {
-				const property = new BooleanProperty(
-					option.displayName ?? option.name,
-					false,
-					false,
-					undefined,
-					"options:option" + option.name
-				)
-				property.addChangeListener((ev) => {
-					this.updateOptions()
-				})
-				this.optionProperties.set(property, option)
-				this.properties.add(PropertyCategories.options, property)
-			}
-			for (const enumOption of symbol.possibleEnumOptions) {
-				let choices: ChoiceEntry[] = enumOption.selectNone ? [{ key: "-", name: "--default--" }] : []
-				enumOption.options.forEach((option) => {
-					choices.push({ key: option.name, name: option.displayName ?? option.name })
-				})
-				const property = new ChoiceProperty(
-					enumOption.displayName,
-					choices,
-					choices[0],
-					undefined,
-					"options:enum_" + enumOption.displayName
-				)
-
-				property.addChangeListener((ev) => {
-					this.updateOptions()
-				})
-				this.optionEnumProperties.set(property, enumOption)
-				this.properties.add(PropertyCategories.options, property)
-			}
-		}
+		super(symbol.tikzName)
+		this.symbolOptionProperties = new SymbolOptionProperties(symbol, this.properties, () => this.update())
 
 		this.componentVisualization = CanvasController.instance.canvas.group()
 		if (symbol.fillable) {
@@ -226,7 +74,6 @@ export class PathSymbolComponent extends Currentable(
 
 		this.displayName = symbol.displayName
 		this.referenceSymbol = symbol
-		this.scaleState = new SVG.Point(1, 1)
 
 		this.startLine = CanvasController.instance.canvas
 			.line()
@@ -265,7 +112,6 @@ export class PathSymbolComponent extends Currentable(
 
 		this.mirror = new BooleanProperty("Mirror", false, undefined, undefined, "manipulation:mirror")
 		this.mirror.addChangeListener((ev) => {
-			this.scaleState.y *= -1
 			this.update()
 		})
 		this.properties.add(PropertyCategories.manipulation, this.mirror)
@@ -273,10 +119,8 @@ export class PathSymbolComponent extends Currentable(
 		this.invert = new BooleanProperty("Invert", false, undefined, undefined, "manipulation:invert")
 
 		this.invert.addChangeListener((ev) => {
-			this.scaleState.x = Math.abs(this.scaleState.x) * (this.invert.value ? -1 : 1)
 			this.update()
 		})
-		this.scaleState.x = Math.abs(this.scaleState.x) * (this.invert.value ? -1 : 1)
 		this.properties.add(PropertyCategories.manipulation, this.invert)
 
 		this.addInfo()
@@ -290,17 +134,10 @@ export class PathSymbolComponent extends Currentable(
 	 * it was drawn again.
 	 */
 	private draw(): boolean {
-		const options = this.optionsFromProperties()
-		const tikzOptions = this.referenceSymbol.optionsToStringArray(options)
+		const tikzOptions = this.symbolOptions()
 		// the drawing only needs to know if there is a fill color, updateSymbolColors sets the variable
 		const fill = this.symbolFillColor === null ? null : "var(--fill-color)"
-		const placement = {
-			direction: this.rotationDeg,
-			mirror: this.mirror.value,
-			invert: this.invert.value,
-			scale: Math.abs(this.scaleState.x),
-			voltageConvention: EnvironmentVariableController.instance.getGlobalSettings().voltageConvention,
-		}
+		const placement = { ...this.placement(), direction: this.rotationDeg }
 		const currentKey = () => {
 			const { direction, mirror, ...always } = placement
 			return JSON.stringify([tikzOptions, fill, always, this.isOriented ? [direction, mirror] : null])
@@ -309,272 +146,79 @@ export class PathSymbolComponent extends Currentable(
 			return false
 		}
 
-		this.selectedOptions = options
 		const size = { x: placement.scale, y: placement.scale }
 		const drawing = drawComponent(this.referenceSymbol, tikzOptions, size, (names) =>
 			drawPathSymbol(this.referenceSymbol.tikzName, names, fill, placement)
 		)
 		this.isOriented = drawing.oriented
-		this.drawnScale = placement.scale
 		this.drawnKey = currentKey()
 
-		this.componentVariant = geometryOfPathDrawing(drawing, this.referenceSymbol.pinNames(options))
-		const { mid, viewBox, pins } = this.componentVariant
+		this.geometry = geometryOfPathDrawing(
+			drawing,
+			this.referenceSymbol.pinNames(this.symbolOptionProperties.selected)
+		)
+		const { mid, viewBox, pins } = this.geometry
 		renderDrawing(this.componentVisualization, drawing, pathPalette, mid, viewBox, this.idPrefix)
 
-		this.relSymbolStart = pins.find((pin) => pin.name === "START").point
-		this.relSymbolEnd = pins.find((pin) => pin.name === "END").point
 		this.snappingPoints = [
-			new SnapPoint(this, null, new SVG.Point(0, 0)),
-			new SnapPoint(this, null, new SVG.Point(0, 0)),
-			...pins
-				.filter((pin) => pin.name !== "START" && pin.name !== "END")
-				.map((pin) => new SnapPoint(this, pin.name, pin.point.add(mid))),
+			...this.createEndSnapPoints(),
+			...pins.map((pin) => new SnapPoint(this, pin.name, pin.point.add(mid))),
 		]
 		return true
 	}
 
-	/** How much the drawing has to be scaled, including mirroring and inverting */
-	private drawingTransformScale(): SVG.Point {
-		return this.scaleState.div(this.drawnScale)
+	protected symbolOptions(): string[] {
+		return this.symbolOptionProperties.tikzOptions
 	}
 
-	protected addInfo() {
-		this.properties.add(PropertyCategories.info, new SectionHeaderProperty("Info"))
-		this.properties.add(PropertyCategories.info, new InfoProperty("ID", this.referenceSymbol.tikzName))
-	}
-
-	protected optionsFromProperties(): SymbolOption[] {
-		const selectedOptions: SymbolOption[] = []
-		this.optionProperties.forEach((option, property) => {
-			if (property.value) {
-				selectedOptions.push(option)
-			}
-		})
-		this.optionEnumProperties.forEach((option, property) => {
-			if (property.value.key != "-") {
-				selectedOptions.push(
-					option.options.find((o) => {
-						return o.name == property.value.key
-					})
-				)
-			}
-		})
-		return selectedOptions
-	}
-
-	protected setPropertiesFromOptions(options: SymbolOption[]) {
-		this.optionProperties.forEach((value, property) => {
-			if (options.find((op) => op.name == value.name)) {
-				property.value = true
-			} else {
-				property.value = false
-			}
-		})
-		this.optionEnumProperties.forEach((enumOption, property) => {
-			let foundOption = false
-			for (const option of enumOption.options) {
-				if (options.find((op) => op.name == option.name)) {
-					foundOption = true
-					property.value = property.entries.find((entry) => entry.key == option.name)
-					break
-				}
-			}
-			if (!foundOption) {
-				property.value = property.entries[0]
-			}
-		})
-		this.updateOptions()
-	}
-
-	public moveStartTo(position: SVG.Point) {
-		this.referencePoints[0] = position
-		this.update()
-	}
-
-	public moveEndTo(position: SVG.Point) {
-		this.referencePoints[1] = position
-		this.update()
+	protected placement() {
+		return { ...super.placement(), mirror: this.mirror.value, invert: this.invert.value }
 	}
 
 	public flip(horizontal: boolean): void {
-		let newPos1 = new SVG.Point(this.referencePoints[0].x, this.referencePoints[1].y)
-		let newPos2 = new SVG.Point(this.referencePoints[1].x, this.referencePoints[0].y)
-		if (horizontal) {
-			this.referencePoints[0] = newPos1
-			this.referencePoints[1] = newPos2
-		} else {
-			this.referencePoints[0] = newPos2
-			this.referencePoints[1] = newPos1
-		}
+		super.flip(horizontal)
 		this.mirror.updateValue(!this.mirror.value)
-
-		this.update()
 	}
 
-	public recalculateSnappingPoints(): void {
-		const inverseTransform = this.getTransformMatrix().inverse()
-		this.snappingPoints[0].updateRelPosition(this.referencePoints[0].transform(inverseTransform))
-		this.snappingPoints[1].updateRelPosition(this.referencePoints[1].transform(inverseTransform))
-		super.recalculateSnappingPoints()
-	}
-
-	protected updateOptions(): void {
-		this.update()
-	}
-
-	public toSVG(defs: Map<string, SVG.Element>): SVG.Element {
-		const copy = super.toSVG(defs)
-		keepClipPathIds(this.visualization, copy)
-		return copy
-	}
-
-	private readonly placePath = createPathPlacer()
-
-	protected placedPath(): PlacedPath | null {
-		const options = this.referenceSymbol.optionsToStringArray(this.optionsFromProperties())
-		return this.placePath(this.referenceSymbol.tikzName, options, toTikzVector(this.referencePoints), {
-			mirror: this.mirror.value,
-			invert: this.invert.value,
-			scale: Math.abs(this.scaleState.x),
-			voltageConvention: EnvironmentVariableController.instance.getGlobalSettings().voltageConvention,
-		})
-	}
-
-	private updatePoles() {
-		this.poleStartElement?.remove()
-		this.poleEndElement?.remove()
-		this.poleStartElement = null
-		this.poleEndElement = null
-
-		this.poleStartElement = this.createPole(this.poleStart.value.key)
-		this.poleEndElement = this.createPole(this.poleEnd.value.key)
-
-		this.updatePolePositions()
+	protected updatePoles() {
+		super.updatePoles()
 		this.updateSymbolColors()
 	}
 
-	protected poleElements(): SVG.Element[] {
+	protected coloredElements(): SVG.Element[] {
 		return [
-			this.poleStartElement,
-			this.poleEndElement,
+			...this.poleElements,
 			// their arrow tips have the color of the component
 			this.voltageRendering,
 			this.currentRendering,
 		].filter((element) => element)
 	}
 
-	private createPole(name: string): SVG.Element | null {
-		if (name == "none") {
-			return null
-		}
-		const pole = createPole(name, Math.abs(this.scaleState.x))
-		this.visualization.add(pole)
-		return pole
-	}
-
-	private updatePolePositions() {
-		if (this.poleStartElement) {
-			movePole(this.poleStartElement, this.referencePoints[0])
-		}
-		if (this.poleEndElement) {
-			movePole(this.poleEndElement, this.referencePoints[1])
-		}
-	}
-
-	public getSnappingInfo(): SnappingInfo {
-		if (this.finishedPlacing) {
-			return {
-				trackedSnappingPoints: this.snappingPoints,
-				additionalSnappingPoints: [],
-			}
-		} else {
-			return {
-				trackedSnappingPoints: [],
-				additionalSnappingPoints:
-					this.referencePoints.length > 0 ? [new SnapPoint(this, "", new SVG.Point())] : [],
-			}
-		}
-	}
-
-	public update(): void {
-		this.position = this.referencePoints[0].add(this.referencePoints[1]).div(2)
-
-		const angle = Math.atan2(
-			this.referencePoints[0].y - this.referencePoints[1].y,
-			this.referencePoints[1].x - this.referencePoints[0].x
-		)
-		this.rotationDeg = (angle * 180) / Math.PI
-
-		this.scaleState.x = Math.abs(this.scaleState.x) * (this.invert.value ? -1 : 1)
-
+	protected updateSymbol(): void {
 		this.draw()
 		let m = this.getTransformMatrix()
 		this.componentVisualization.transform(m)
 
-		let startLineEndPoint = this.relSymbolStart.add(this.componentVariant.mid).transform(m)
-		let endLineStartPoint = this.relSymbolEnd.add(this.componentVariant.mid).transform(m)
+		let startLineEndPoint = this.geometry.start.add(this.geometry.mid).transform(m)
+		let endLineStartPoint = this.geometry.end.add(this.geometry.mid).transform(m)
 
 		if (this.invert.value) {
-			let switchPos = startLineEndPoint
-			startLineEndPoint = endLineStartPoint
-			endLineStartPoint = switchPos
+			;[startLineEndPoint, endLineStartPoint] = [endLineStartPoint, startLineEndPoint]
 		}
 
-		this.recalculateResizePoints()
-		this.startLine.plot(
-			this.referencePoints[0].x,
-			this.referencePoints[0].y,
-			startLineEndPoint.x,
-			startLineEndPoint.y
-		)
-		this.endLine.plot(
-			this.referencePoints[1].x,
-			this.referencePoints[1].y,
-			endLineStartPoint.x,
-			endLineStartPoint.y
-		)
-		this.startLineSelection.plot(
-			this.referencePoints[0].x,
-			this.referencePoints[0].y,
-			startLineEndPoint.x,
-			startLineEndPoint.y
-		)
-		this.endLineSelection.plot(
-			this.referencePoints[1].x,
-			this.referencePoints[1].y,
-			endLineStartPoint.x,
-			endLineStartPoint.y
-		)
-		this.dragStartLine.plot(
-			this.referencePoints[0].x,
-			this.referencePoints[0].y,
-			startLineEndPoint.x,
-			startLineEndPoint.y
-		)
-		this.dragEndLine.plot(
-			this.referencePoints[1].x,
-			this.referencePoints[1].y,
-			endLineStartPoint.x,
-			endLineStartPoint.y
-		)
-
-		this.updatePolePositions()
-
-		this.updatePathLabel()
-		this.updateVoltageRender()
-		this.updateCurrentRender()
-		this._bbox = this.visualization.bbox()
-		this.referencePosition = this.position.sub(new SVG.Point(this._bbox.x, this._bbox.y))
-
-		this.recalculateSelectionVisuals()
-		this.recalculateSnappingPoints()
+		const [start, end] = this.referencePoints
+		for (const line of [this.startLine, this.startLineSelection, this.dragStartLine]) {
+			line.plot(start.x, start.y, startLineEndPoint.x, startLineEndPoint.y)
+		}
+		for (const line of [this.endLine, this.endLineSelection, this.dragEndLine]) {
+			line.plot(end.x, end.y, endLineStartPoint.x, endLineStartPoint.y)
+		}
 	}
 
 	protected recalculateSelectionVisuals(): void {
 		if (this.selectionElement) {
 			// use the saved position instead of the bounding box (bbox position fails in safari)
-			let bbox = this.componentVariant.viewBox
+			let bbox = this.geometry.viewBox
 			this.selectionRect
 				.center(bbox.cx, bbox.cy)
 				.size(bbox.w + selectedBoxWidth, bbox.h + selectedBoxWidth)
@@ -582,36 +226,20 @@ export class PathSymbolComponent extends Currentable(
 		}
 	}
 
-	public viewSelected(show: boolean): void {
-		super.viewSelected(show)
-		this.resizable(this.isSelected && show && SelectionController.instance.currentlySelectedComponents.length == 1)
-	}
-
-	/**
-	 * For tikz path symbols, this getTransformMatrix returns the transformation necessary for the symbol from local symbol coodinates to world coordinates
-	 */
+	/** From the coordinates of the drawing to world coordinates */
 	public getTransformMatrix(): SVG.Matrix {
-		const symbolRel = this.componentVariant.mid
-		const scale = this.drawingTransformScale()
+		const symbolRel = this.geometry.mid
 		return new SVG.Matrix({
-			scaleX: scale.x,
-			scaleY: scale.y,
+			// the size is already part of the drawing: like in CircuiTikZ, its lines keep their width
+			scaleX: this.invert.value ? -1 : 1,
+			scaleY: this.mirror.value ? -1 : 1,
 			translate: [-symbolRel.x, -symbolRel.y],
 			origin: [symbolRel.x, symbolRel.y],
-		}).lmultiply(
-			new SVG.Matrix({
-				rotate: -this.rotationDeg,
-				translate: [this.position.x, this.position.y],
-			})
-		)
+		}).lmultiply(super.getTransformMatrix())
 	}
 
 	public updateTheme() {
-		let labelColor = defaultStroke
-		if (this.labelColor && this.labelColor.value) {
-			labelColor = this.labelColor.value.toString()
-		}
-		this.labelRendering?.fill(labelColor)
+		super.updateTheme()
 		if (this.draw() && this.referencePoints.length >= 2) {
 			this.update()
 		}
@@ -627,7 +255,7 @@ export class PathSymbolComponent extends Currentable(
 			return true
 		}
 
-		const bbox = this.componentVariant.viewBox
+		const bbox = this.geometry.viewBox
 		// get the corner points of the bounding box and rotate each of them to their proper positions
 		const transform = this.getTransformMatrix()
 		const boxPoints = [
@@ -675,82 +303,36 @@ export class PathSymbolComponent extends Currentable(
 		data.type = PathSymbolComponent.jsonID
 		data.id = this.referenceSymbol.tikzName
 
-		if (this.selectedOptions.length > 0) {
-			data.options = this.selectedOptions.map((option) => option.displayName ?? option.name)
+		const options = this.symbolOptionProperties.toJson()
+		if (options) {
+			data.options = options
 		}
 
-		if (this.scaleState) {
-			let scaleSave = this.scaleState.clone()
-			if (scaleSave && (scaleSave.x != 1 || scaleSave.y != 1)) {
-				data.scale = scaleSave
-			}
-		}
-
-		if (this.poleStartElement || this.poleEndElement) {
-			const poles: Pole = {
-				start: this.poleStart.value.key != "none" ? this.poleStart.value.key : undefined,
-				end: this.poleEnd.value.key != "none" ? this.poleEnd.value.key : undefined,
-			}
-			data.poles = poles
+		const scale = this.scaleProperty.value.value
+		if (scale != 1 || this.mirror.value || this.invert.value) {
+			data.scale = new SVG.Point(this.invert.value ? -scale : scale, this.mirror.value ? -scale : scale)
 		}
 
 		return data
 	}
 
-	public toTikzString(): string {
-		let command: TikzPathCommand = {
-			options: ["draw"],
-			additionalNodes: [],
-			coordinates: [],
-			connectors: [],
-		}
-		this.buildTikzCommand(command)
-		return buildTikzStringFromPathCommand(command)
-	}
-
-	protected buildTikzCommand(command: TikzPathCommand): void {
-		super.buildTikzCommand(command)
-		let options: string[] = [this.referenceSymbol.tikzName]
-		options.push(...this.referenceSymbol.optionsToStringArray(this.optionsFromProperties()))
-		// pushed onto the symbol's own to[...] options rather than the enclosing \draw command's options,
+	protected styleOptions(): string[] {
+		// these are the symbol's own to[...] options rather than the enclosing \draw command's options,
 		// since the latter would also color the straight wire leads connecting to the symbol; "color" (not
 		// "draw") is the key that actually colors the symbol's outline in this scope, see symbolColorTikzOptions
-		options.push(...this.symbolColorTikzOptions("color"))
+		const options = this.symbolColorTikzOptions("color")
 		if (this.mirror.value) {
 			options.push("mirror")
 		}
 		if (this.invert.value) {
 			options.push("invert")
 		}
-
-		if (this.poleStartElement || this.poleEndElement) {
-			if (this.poleStart.value.shortcut != null && this.poleEnd.value.shortcut != null) {
-				options.push(this.poleStart.value.shortcut + "-" + this.poleEnd.value.shortcut)
-			} else {
-				options.push("bipole nodes={" + this.poleStart.value.key + "}{" + this.poleEnd.value.key + "}")
-			}
-		}
-
-		const scaleFactor =
-			this.scaleProperty.value.value != 1 ? new SVG.Number(this.scaleProperty.value.value * 1.4, "cm") : undefined
-		if (scaleFactor) {
-			options.push("/tikz/circuitikz/bipoles/length=" + scaleFactor.value.toPrecision(3) + scaleFactor.unit)
-		}
-
-		let to: CircuitikzTo = { options: options, name: this.name.value }
-		this.buildTikzPathLabel(to)
-		this.buildTikzVoltage(to)
-		this.buildTikzCurrent(to)
-		command.connectors.push(to)
+		return options
 	}
 
-	public remove(): void {
-		SnapDragHandler.snapDrag(this, false)
-		this.resizable(false)
-		this.viewSelected(false)
-		this.visualization.remove()
-		this.selectionElement?.remove()
-		this.labelRendering?.remove()
+	protected buildTikzAnnotations(to: CircuitikzTo): void {
+		to.name = this.name.value
+		super.buildTikzAnnotations(to)
 	}
 
 	public copyForPlacement(): PathSymbolComponent {
@@ -759,29 +341,15 @@ export class PathSymbolComponent extends Currentable(
 
 	public applyJson(saveObject: PathSymbolSaveObject): void {
 		super.applyJson(saveObject)
-		let options = saveObject.options ?? []
-		this.setPropertiesFromOptions(this.referenceSymbol.getOptionsFromSave(options))
+		this.symbolOptionProperties.applyJson(saveObject.options)
 
 		if (saveObject.scale) {
-			this.scaleState = new SVG.Point(saveObject.scale)
-		}
-		this.mirror.value = this.scaleState.y < 0
-		this.invert.value = this.scaleState.x < 0
-		this.scaleProperty.value = new SVG.Number(Math.abs(this.scaleState.x))
-
-		if (saveObject.poles) {
-			if (saveObject.poles.start != undefined) {
-				this.poleStart.value = poleChoices.find((choice) => choice.key == saveObject.poles.start)
-			}
-			if (saveObject.poles.end != undefined) {
-				this.poleEnd.value = poleChoices.find((choice) => choice.key == saveObject.poles.end)
-			}
+			this.mirror.value = saveObject.scale.y < 0
+			this.invert.value = saveObject.scale.x < 0
+			this.scaleProperty.value = new SVG.Number(Math.abs(saveObject.scale.x))
 		}
 
-		this.update()
-		this.visualization.show()
-		this.updatePoles()
-		this.updateTheme()
+		this.finishLoading()
 	}
 
 	public static fromJson(saveObject: PathSymbolSaveObject): PathSymbolComponent {

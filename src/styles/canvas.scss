@@ -26,12 +26,6 @@ svg.mainCanvas {
 	cursor: crosshair; // higher prio than .draggable
 }
 
-.draggable.pathPoint:hover {
-	stroke: var(--bs-cyan);
-	stroke-dasharray: 3;
-	cursor: grab;
-}
-
 .eraseCursor,
 .eraseCursor * {
 	cursor:

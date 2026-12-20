@@ -10,7 +10,6 @@ import {
 	SectionHeaderProperty,
 	GroupComponent,
 	Undo,
-	EditableProperty,
 	SnapDragHandler,
 	SnapCursorController,
 	PropertiesCollection,
@@ -42,11 +41,6 @@ export abstract class CircuitComponent {
 	 * the position of the component reference point in world coordinates
 	 */
 	public position: SVG.Point
-
-	/**
-	 * The vector from (0,0) to the reference position of the component (in local coordinates, i.e. without rotation, translation and scaling)
-	 */
-	public referencePosition: SVG.Point
 
 	/**
 	 * all properties, which should be able to be edited in the properties window have to be included here
@@ -116,11 +110,6 @@ export abstract class CircuitComponent {
 	 */
 	public snappingPoints: SnapPoint[]
 
-	/**
-	 * A map of all the properties which are used by this component. The key is the ID of the property, which can be used to filter for multi-component editing
-	 */
-	public componentProperties: Map<string, EditableProperty<any>> = new Map()
-
 	private _isHovered = false
 
 	public get isHovered(): boolean {
@@ -138,7 +127,6 @@ export abstract class CircuitComponent {
 	public constructor() {
 		this.position = new SVG.Point()
 		this.finishedPlacing = false
-		this.referencePosition = new SVG.Point()
 		//every time a component is initialized, it should be added to the component list for housekeeping
 		MainController.instance.addComponent(this)
 		this.selectionElement = CanvasController.instance.canvas.rect(0, 0).hide()
@@ -391,7 +379,8 @@ export abstract class CircuitComponent {
 	 * @param defs which definitions this component uses should be added to the map<id, element>. defs should be checked before adding to avoid duplicates
 	 */
 	public toSVG(defs: Map<string, SVG.Element>): SVG.Element {
-		const copiedSVG = this.visualization.clone(true)
+		// with the ids, since clipping paths are referenced by them
+		const copiedSVG = this.visualization.clone(true, false)
 		for (const use of copiedSVG.find("use")) {
 			let id = use.node.getAttribute("xlink:href") ?? use.node.getAttribute("href")
 			if (id) {
