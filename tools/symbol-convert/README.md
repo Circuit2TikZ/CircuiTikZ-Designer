@@ -59,7 +59,7 @@ This downloads the release, verifies its files with a checksum and puts them int
 
 #### Updating CircuiTikZ
 
-Dependabot can't update CircuiTikZ. Instead, the [`CircuiTikZ update`](../../.github/workflows/circuitikz-update.yml) workflow checks monthly for a newer release and opens an issue. You can also start it by hand in the Actions tab. It reports each version once, closing the issue skips that version.
+The version is independent of the one which the app uses, see [Updating CircuiTikZ](../../MAINTAINING.md#updating-circuitikz) for that one. To compare the two, both should be the same.
 
 1. Set `CIRCUITIKZ_VERSION` in [`toolchain.py`](toolchain.py) to the new version.
 2. Run `npm run symbols:setup`. It fails because of the old checksum, and prints the checksum of the download as `found`. Set `CIRCUITIKZ_CHECKSUM` to it and run the command again.

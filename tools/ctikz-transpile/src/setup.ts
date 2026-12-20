@@ -37,12 +37,13 @@ function check(directory: string, manual: string) {
 		checksum: directoryChecksum(directory),
 		manualChecksum: sha256(readFileSync(manual)).toString("hex"),
 	}
-	for (const key of ["checksum", "manualChecksum"] as const) {
-		if (found[key] !== RELEASE[key]) {
-			throw new Error(
-				`Wrong "${key}" in circuitikz.json or wrong files.\nexpected: ${RELEASE[key]}\nfound:    ${found[key]}`
-			)
-		}
+	// all at once, so both can be copied after a change of the version
+	const keys = ["checksum", "manualChecksum"] as const
+	if (keys.some((key) => found[key] !== RELEASE[key])) {
+		const list = (checksums: typeof found) => keys.map((key) => `\n\t"${key}": "${checksums[key]}"`).join(",")
+		throw new Error(
+			`Wrong checksums in circuitikz.json or wrong files.\nexpected:${list(RELEASE)}\nfound:${list(found)}`
+		)
 	}
 }
 

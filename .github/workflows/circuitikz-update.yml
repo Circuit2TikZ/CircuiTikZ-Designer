@@ -60,7 +60,7 @@ jobs:
                   cat > body.md <<EOF
                   CircuiTikZ [$LATEST](https://github.com/circuitikz/circuitikz/releases/tag/$TAG) is available, the app uses $CURRENT.
 
-                  To update, see the [symbol converter README]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/dev/tools/symbol-convert/README.md#updating-circuitikz).
+                  To update, see [Updating CircuiTikZ]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/dev/MAINTAINING.md#updating-circuitikz).
 
                   Close this issue to skip this version.
                   EOF
