@@ -256,8 +256,6 @@ export class RectangleComponent extends Roundable(ShapeComponent) {
 			this.updateText()
 		})
 		this.properties.add(PropertyCategories.text, this.textColor)
-
-		this.selectionElement = CanvasController.instance.canvas.rect(0, 0).hide()
 	}
 
 	public recalculateSnappingPoints(matrix?: SVG.Matrix): void {
