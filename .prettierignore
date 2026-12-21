@@ -3,7 +3,6 @@
 /xmlSchema/svg.xsd
 /xmlSchema/xlink.xsd
 /xmlSchema/catalog.xml
-/xmlSchema/metadataSchema.xsd
 
 # don't check icons
 /src/icons/
