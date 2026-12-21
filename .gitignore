@@ -86,8 +86,6 @@
 !/.vscode/launch.json
 !/.vscode/extensions.json
 !/.vscode/*.code-snippets
-# config file for shell inside vscode:
-!/.vscode/.bashrc
 
 # Local History for Visual Studio Code
 /.history/

@@ -118,7 +118,6 @@ TODO         text eol=lf
 .gitattributes text eol=lf
 .gitconfig     text eol=lf
 .htaccess      text eol=lf
-*.npmignore    text eol=lf
 *.yaml         text eol=lf
 *.yml          text eol=lf
 browserslist   text eol=lf
