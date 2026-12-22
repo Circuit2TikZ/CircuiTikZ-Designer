@@ -234,6 +234,17 @@ export abstract class NodeComponent extends PositionLabelable(Nameable(CircuitCo
 		}
 	}
 
+	/**
+	 * The real CircuiTikZ anchor point of this component for a named direction (e.g. "north", "south east"), in the
+	 * same local coordinate space as {@link defaultTextPosition} (i.e. relative to the viewBox's origin, before
+	 * {@link getTransformMatrix}). Returns null if this component doesn't know (e.g. it isn't a generated symbol, or
+	 * the symbol doesn't define that particular anchor), in which case callers fall back to approximating it from the
+	 * bounding box — which is only exact for symmetric/rectangular shapes, see issue #58.
+	 */
+	protected namedAnchor(name: string): SVG.Point | null {
+		return null
+	}
+
 	public updatePositionedLabel(): void {
 		if (!this.mathJaxLabel.value || !this.labelRendering) {
 			return
@@ -267,7 +278,11 @@ export abstract class NodeComponent extends PositionLabelable(Nameable(CircuitCo
 				this.labelPos = this.positionChoice.value
 			}
 			textDir = this.labelPos.direction
-			textPos = halfSize.add(textDir.mul(halfSize)).transform(transformMatrix)
+			// prefer the real CircuiTikZ anchor for this direction (e.g. a transistor's "east" sits near its body,
+			// not at the edge of the bounding box, since pin leads aren't counted the same way in every direction,
+			// see issue #58); only approximate from the bounding box if this shape doesn't define that anchor
+			let realAnchor = this.namedAnchor(this.labelPos.name)
+			textPos = (realAnchor ?? halfSize.add(textDir.mul(halfSize))).transform(transformMatrix)
 		}
 
 		let labelBBox = labelSVG.bbox()

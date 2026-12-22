@@ -43,6 +43,12 @@ export type SymbolGeometry = {
 	pins: SymbolAnchor[]
 	textPosition: SymbolAnchor
 	maxStroke: number
+	/**
+	 * The real CircuiTikZ anchor point for an arbitrary named anchor (e.g. "north", "south east"), relative to the
+	 * origin of the drawing like {@link pins} and {@link textPosition} (add {@link mid} to get viewBox-relative
+	 * coordinates). Null if this shape doesn't define that anchor.
+	 */
+	namedAnchor(name: string): SVG.Point | null
 }
 
 const reportedDrawings = new Set<string>()
@@ -134,6 +140,10 @@ export function geometryOfDrawing(drawing: NodeDrawing, pinNames: string[]): Sym
 		pins: pinNames.flatMap((name) => createAnchor(name)),
 		textPosition: createAnchor("text")[0] ?? createAnchor("center")[0],
 		maxStroke,
+		namedAnchor: (name: string) => {
+			const point = drawing.anchor(name)
+			return point ? new SVG.Point(point.x, point.y) : null
+		},
 	}
 }
 
