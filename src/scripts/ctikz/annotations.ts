@@ -11,7 +11,7 @@
 // tools/ctikz-transpile/dev/annotationcheck.ts compares this with LaTeX.
 import { ANNOTATION_SETTINGS, OPTIONS, SHAPE_CLASSES } from "../../generated/ctikz/options.ts"
 import { TEXTS } from "../../generated/ctikz/texts.ts"
-import { preparePathSymbol, prepareArrow, type PathPlacement } from "./nodeDrawing.ts"
+import { documentOptions, preparePathSymbol, prepareArrow, type PathPlacement } from "./nodeDrawing.ts"
 import { Runtime, type Op, type Point, type TextMetrics } from "./runtime.ts"
 
 /** The signs of american voltages (`voltage/american plus`, `voltage/american minus`) */
@@ -113,12 +113,12 @@ const towards = (a: Point, distance: number, b: Point, angle = 0): Point =>
 /** The small offset is for the rounding errors of multiples of 45 degrees, see preparePathSymbol */
 const stripDecimals = (angle: number) => Math.trunc(angle + Math.sign(angle) * 1e-6)
 
-/** placePath for a component which asks repeatedly: keeps the last result until an argument changes */
+/** placePath for a component which asks repeatedly: keeps the last result until an argument or a global default changes */
 export function createPathPlacer(): typeof placePath {
 	let lastKey: string
 	let last: PlacedPath | null
 	return (...args) => {
-		const key = JSON.stringify(args)
+		const key = JSON.stringify([args, documentOptions.defaults])
 		if (key !== lastKey) {
 			last = placePath(...args)
 			lastKey = key

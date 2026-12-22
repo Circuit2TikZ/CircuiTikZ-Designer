@@ -17,7 +17,7 @@ import {
 	TikzPathCommand,
 } from "../internal"
 import { createPathPlacer, type PlacedPath } from "../ctikz/annotations"
-import type { PathPlacement } from "../ctikz/nodeDrawing"
+import { documentOptions, type PathPlacement } from "../ctikz/nodeDrawing"
 import { createPole, movePole, toTikzVector } from "../utils/symbolDrawing"
 
 //TODO: add "line join" to poles, i.e. dot (.): this is essentially just a square with side length = line width (chapter 6.4 in documentation)
@@ -182,7 +182,11 @@ export abstract class BipoleComponent extends PathLabelable(PathComponent) {
 		return [this.poleStartElement, this.poleEndElement].filter((element) => element)
 	}
 
+	/** The global defaults that the poles were drawn with */
+	private polesDefaults: string
+
 	protected updatePoles() {
+		this.polesDefaults = documentOptions.defaults
 		const replacePole = (element: SVG.Element, name: string) => {
 			element?.remove()
 			if (name == "none") {
@@ -213,6 +217,9 @@ export abstract class BipoleComponent extends PathLabelable(PathComponent) {
 
 		this.updateSymbol()
 		this.recalculateResizePoints()
+		if (this.polesDefaults !== undefined && this.polesDefaults !== documentOptions.defaults) {
+			this.updatePoles()
+		}
 		this.updatePolePositions()
 		this.updateAnnotations()
 		this._bbox = this.visualization.bbox()

@@ -20,7 +20,7 @@ import {
 	TikzNodeCommand,
 	SymbolOptionProperties,
 } from "../internal"
-import { drawNode } from "../ctikz/nodeDrawing"
+import { documentOptions, drawNode } from "../ctikz/nodeDrawing"
 import { selectedBoxWidth } from "../utils/selectionHelper"
 import {
 	createDrawingIdPrefix,
@@ -160,7 +160,14 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		const orientation = { rotation: this.rotationDeg, scaleX: this.scaleState.x, scaleY: this.scaleState.y }
 		const size = new SVG.Point(Math.abs(this.scaleState.x), Math.abs(this.scaleState.y))
 		const currentKey = () =>
-			JSON.stringify([tikzOptions, fill, size.x, size.y, this.isOriented ? orientation : null])
+			JSON.stringify([
+				tikzOptions,
+				fill,
+				size.x,
+				size.y,
+				this.isOriented ? orientation : null,
+				documentOptions.defaults,
+			])
 		if (currentKey() === this.drawnKey) {
 			return false
 		}

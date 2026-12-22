@@ -20,7 +20,7 @@ import {
 	SymbolOptionProperties,
 	LineBipoleComponent,
 } from "../internal"
-import { drawPathSymbol } from "../ctikz/nodeDrawing"
+import { documentOptions, drawPathSymbol } from "../ctikz/nodeDrawing"
 import { lineRectIntersection, pointInsideRect, selectedBoxWidth, selectionSize } from "../utils/selectionHelper"
 import {
 	createDrawingIdPrefix,
@@ -141,7 +141,13 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 		const placement = { ...this.placement(), direction: this.rotationDeg }
 		const currentKey = () => {
 			const { direction, mirror, ...always } = placement
-			return JSON.stringify([tikzOptions, fill, always, this.isOriented ? [direction, mirror] : null])
+			return JSON.stringify([
+				tikzOptions,
+				fill,
+				always,
+				this.isOriented ? [direction, mirror] : null,
+				documentOptions.defaults,
+			])
 		}
 		if (currentKey() === this.drawnKey) {
 			return false
