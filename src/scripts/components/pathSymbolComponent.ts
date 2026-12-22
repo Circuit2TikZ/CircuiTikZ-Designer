@@ -164,6 +164,8 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 		)
 		this.isOriented = drawing.oriented
 		this.drawnKey = currentKey()
+		// what "default" means may have changed
+		this.symbolOptionProperties.updateDefaults()
 
 		this.geometry = geometryOfPathDrawing(
 			drawing,

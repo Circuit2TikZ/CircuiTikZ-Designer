@@ -177,6 +177,85 @@ export function classOf(type: "node" | "path", name: string, options: string[]):
 	return SHAPE_CLASSES[shapeOf(type, name, options) ?? ""]
 }
 
+/** The prepared shape of a component without options, as shapeOf */
+function prepareWithoutOptions(type: "node" | "path", name: string): PreparedShape | null {
+	return type === "node" ?
+			prepareNode(name, [], null, UPRIGHT)
+		:	preparePathSymbol(name, [], null, {
+				direction: 0,
+				mirror: false,
+				invert: false,
+				scale: 1,
+				voltageConvention: "noold",
+			})
+}
+
+/** Whether an option changes nothing in the parameters of a prepared shape */
+function changesNothing(type: "node" | "path", prepared: PreparedShape, option: string): boolean {
+	const params = { ...prepared.params }
+	const applied = applyOptions(params, option, OPTIONS, type === "node" ? "/tikz" : "/tikz/circuitikz")
+	if (applied.unknown.length > 0 || applied.ignored.length > 0) {
+		return false
+	}
+	if (Object.entries(applied.shapes).some(([shape, drawn]) => shape === prepared.shape && drawn !== shape)) {
+		return false
+	}
+	return Object.keys(params).every((key) => params[key] === prepared.params[key])
+}
+
+/**
+ * Whether an option of a component is what it has without it, with the options of the document (package options,
+ * style preset, global defaults): for an on/off option whether it is on, for a value whether it is the one in effect.
+ * This is what "default" means in the properties panel.
+ *
+ * @param option e.g. "bodydiode" or "circuitikz/tripoles/european not symbol=circle"
+ */
+export function isDefaultOption(type: "node" | "path", name: string, option: string): boolean {
+	// the panel asks for each option at each redraw, preparing a shape takes a while
+	const key = JSON.stringify([type, name, option, documentOptions])
+	let result = defaultOptionCache.get(key)
+	if (result === undefined) {
+		const prepared = prepareWithoutOptions(type, name)
+		result = prepared !== null && changesNothing(type, prepared, option)
+		if (defaultOptionCache.size > 10000) {
+			defaultOptionCache.clear()
+		}
+		defaultOptionCache.set(key, result)
+	}
+	return result
+}
+
+const defaultOptionCache = new Map<string, boolean>()
+
+/**
+ * CircuiTikZ's own value of a key for a component, without the style preset and the global defaults, e.g. "triangle"
+ * for `tripoles/european not symbol`. Undefined if it can't be found.
+ */
+export function circuitikzValue(type: "node" | "path", name: string, key: string): string | number | undefined {
+	// the document's options are left out for the moment, nothing else runs in between
+	const { preset, defaults } = documentOptions
+	documentOptions.preset = documentOptions.defaults = ""
+	try {
+		const prepared = prepareWithoutOptions(type, name)
+		if (!prepared) {
+			return undefined
+		}
+		const value = prepared.params[key]
+		if (typeof value === "string" || typeof value === "number") {
+			return value
+		}
+		// a choice: the value whose handler changes nothing
+		const prefix = `/tikz/circuitikz/${key}/`
+		return Object.keys(OPTIONS.handlers)
+			.filter((handler) => handler.startsWith(prefix))
+			.map((handler) => handler.slice(prefix.length))
+			.find((value) => changesNothing(type, prepared, `/tikz/circuitikz/${key}=${value}`))
+	} finally {
+		documentOptions.preset = preset
+		documentOptions.defaults = defaults
+	}
+}
+
 /** The texts (LaTeX code) in the drawing of a node or a path component, also those which are not in the text table */
 export function textsOf(type: "node" | "path", name: string, options: string[]): string[] {
 	const texts = new Set<string>()

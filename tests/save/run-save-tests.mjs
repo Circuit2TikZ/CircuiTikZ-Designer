@@ -64,6 +64,71 @@ for (const [id, symbol] of symbols) {
 	check(new Set(keys).size === keys.length, `${id}: options share a key`)
 }
 
+// --- On/off options: "off" undoes "on", so an option can be set off against a global default
+{
+	const { offValue, switchedOption, OFF_KEYS } = await import(`${src}scripts/ctikz/optionSwitches.ts`)
+	const { applyOptions } = await import(`${src}scripts/ctikz/optstore.ts`)
+	const { DEFAULTS } = await import(`${src}generated/ctikz/components.ts`)
+	// CircuiTikZ has no "off" for these, so they can't follow a global default
+	const NO_OFF = [
+		"add async SR",
+		"box",
+		"boxed",
+		"dot on notQ",
+		"en amp text A",
+		"filament",
+		"nobase",
+		"nogate",
+		"photo",
+	]
+	const params = (options) => {
+		const p = { ...DEFAULTS }
+		const applied = applyOptions(p, options, OPTIONS, "/tikz/circuitikz")
+		return applied.unknown.length === 0 ? p : null
+	}
+	const written = (key, value) => {
+		const [k, v] = switchedOption(key, value)
+		return v === true ? k : `${k}=${v}`
+	}
+	const flags = new Set()
+	for (const symbol of symbols.values())
+		for (const option of symbol.possibleOptions)
+			if (typeof parseOption(option.name)[1] === "boolean") flags.add(option.name)
+	const used = new Set()
+	for (const name of flags) {
+		const off = offValue(name)
+		if (off === undefined) {
+			check(NO_OFF.includes(name), `"${name}" has no "off": add it to OFF_KEYS or NO_OFF`)
+			continue
+		}
+		const [key, on] = parseOption(name)
+		if (key in OFF_KEYS) used.add(key)
+		const onOff = params(`${written(key, on)}, ${written(key, off)}`)
+		check(onOff && same(onOff, DEFAULTS), `"${name}", then ${written(key, off)}: CircuiTikZ's defaults`)
+		check(!same(params(written(key, on)), DEFAULTS), `"${name}" changes something`)
+	}
+	for (const key of Object.keys(OFF_KEYS)) check(used.has(key), `the pair "${key}" is offered by a component`)
+	check(written("bodydiode", false) === "nobodydiode", "bodydiode: false is written as nobodydiode")
+	check(written("tr circle", false) === "tr circle=false", "tr circle: false is written with =false")
+
+	// what "default" means follows the global defaults
+	const { isDefaultOption, circuitikzValue, documentOptions } = await import(`${src}scripts/ctikz/nodeDrawing.ts`)
+	check(!isDefaultOption("node", "nmos", "bodydiode"), "the body diode is off by default")
+	documentOptions.defaults = "bodydiode, tripoles/european not symbol=circle"
+	check(isDefaultOption("node", "nmos", "bodydiode"), "a global default switches the body diode on")
+	check(
+		isDefaultOption("node", "european nand port", "circuitikz/tripoles/european not symbol=circle"),
+		"a global default sets the not symbol"
+	)
+	check(
+		circuitikzValue("node", "european nand port", "tripoles/european not symbol") === "triangle",
+		"CircuiTikZ's own not symbol doesn't depend on the global defaults"
+	)
+	documentOptions.defaults = ""
+	check(circuitikzValue("path", "oscope", "bipoles/oscope/waveform") === "ramps", "CircuiTikZ's waveform")
+	check(circuitikzValue("node", "hemt", "tripoles/hemt/source arrow") === 0, "CircuiTikZ's source arrow")
+}
+
 // --- Conversion of version 0.1
 const points = [
 	{ x: 0, y: 0 },

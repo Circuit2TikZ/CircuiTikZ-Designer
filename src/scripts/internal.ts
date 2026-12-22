@@ -26,6 +26,7 @@ export * from "./controllers/environmentVariableController"
 // properties
 export * from "./properties/editableProperty"
 export * from "./properties/booleanProperty"
+export * from "./properties/defaultableSwitchProperty"
 export * from "./properties/choiceProperty"
 export * from "./properties/textProperty"
 export * from "./properties/textAreaProperty"

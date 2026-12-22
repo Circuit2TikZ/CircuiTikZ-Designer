@@ -845,6 +845,28 @@ summary("Transformer: global defaults")
 	}
 }
 
+// --- Transformer: on/off options that are off ------------------------------------------- //
+
+summary("Transformer: on/off options that are off")
+{
+	const { transformTikz } = await import(`${rootSrc}/import/tikzTransformer.ts`)
+	for (const [source, expected] of [
+		["\\node[nmos, bodydiode] at (0,0) {};", { bodydiode: true }],
+		["\\node[nmos, nobodydiode] at (0,0) {};", { bodydiode: false }],
+		["\\node[npn, tr circle=false, nosolderdot] at (0,0) {};", { "tr circle": false }],
+		["\\draw (0,0) to[rmeter, straight instruments] (2,0);", { "rotated instruments": false }],
+		["\\node[nmos] at (0,0) {};", undefined],
+	]) {
+		const { components } = transformTikz(source)
+		const options = components.find((c) => c.type === "node" || c.type === "path")?.options
+		assert(
+			eqDeep(options, expected),
+			`${JSON.stringify(source)} gives ${JSON.stringify(expected)}`,
+			`got ${JSON.stringify(options)}`
+		)
+	}
+}
+
 // --- Done -------------------------------------------------------------------------------- //
 
 console.log(`\n${passes} passed, ${failures} failed`)

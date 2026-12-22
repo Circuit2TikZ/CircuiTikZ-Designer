@@ -25,6 +25,7 @@ import type { ComponentSaveObject, SavedOptions } from "../internal"
 import type { SymbolOption } from "../components/componentSymbol"
 import { voltageSetting } from "../ctikz/annotations"
 import { drawNode } from "../ctikz/nodeDrawing"
+import { offValue, switchedOption } from "../ctikz/optionSwitches"
 import { expandMacros } from "./macroExpander"
 import {
 	convertDimension,
@@ -2009,7 +2010,7 @@ function buildPathSymbolSave(
 	}
 
 	// The symbol's own options (`box`, `bodydiode`, ...).
-	const recognised = symbolOptionsFromEntries(hit.symbol, hit.options, consumed, hit.matchedKey)
+	const recognised = symbolOptionsFromEntries(hit.symbol, hit.options, consumed, hit.matchedKey).saved
 
 	// Capture `name=...` where present.
 	let name: string | undefined
@@ -2063,7 +2064,7 @@ function buildPathSymbolSave(
 		id: hit.symbol.tikzName,
 		points: [start, end],
 	}
-	if (recognised.length > 0) save.options = savedOptions(recognised)
+	if (Object.keys(recognised).length > 0) save.options = recognised
 	if (name) save.name = name
 	if (rotation !== undefined) save.rotation = rotation
 
@@ -2287,7 +2288,12 @@ function buildMainNodeSave(
 	if (hit) {
 		consumed.add(hit.matchedKey)
 		if (hit.symbol.tikzName && hit.symbol.tikzName !== hit.matchedKey) consumed.add(hit.symbol.tikzName)
-		const options = symbolOptionsFromEntries(hit.symbol, entries, consumed, hit.matchedKey)
+		const { drawn: options, saved: savedOptions } = symbolOptionsFromEntries(
+			hit.symbol,
+			entries,
+			consumed,
+			hit.matchedKey
+		)
 		const shape = nodeShape(entries, ctx, consumed, true)
 		const placement = placementFromOptions(entries, ctx, where)
 		for (const k of placement.keys) consumed.add(k)
@@ -2295,7 +2301,7 @@ function buildMainNodeSave(
 		const at = placeNode(pos, placement, anchors, ctx, where)
 
 		const save: any = { type: "node", id: hit.symbol.tikzName, position: at }
-		if (options.length > 0) save.options = savedOptions(options)
+		if (Object.keys(savedOptions).length > 0) save.options = savedOptions
 		if (spec.name) save.name = spec.name
 		if (shape.rotation) save.rotation = shape.rotation
 		if (shape.scale.x !== 1 || shape.scale.y !== 1) save.scale = shape.scale
@@ -2636,18 +2642,16 @@ function textFromNode(el: TikzPathEmbeddedNode, strokeWidthPt: number): any | un
 	return text
 }
 
-const savedOptions = (options: SymbolOption[]): SavedOptions =>
-	Object.fromEntries(options.map((option) => parseOption(option.name)))
-
 /**
- * The options of the symbol (`bodydiode`, `circuitikz/quadpoles style=inline`, ...) among a node's or path's options.
+ * The options of the symbol (`bodydiode`, `circuitikz/quadpoles style=inline`, ...) among a node's or path's options,
+ * also an on/off option that is switched off (`nobodydiode`, `tr circle=false`). `drawn` has the ones that are on.
  */
 function symbolOptionsFromEntries(
 	symbol: ComponentSymbol,
 	entries: TikzOption[],
 	consumed: Set<string>,
 	matchedKey: string
-): SymbolOption[] {
+): { drawn: SymbolOption[]; saved: SavedOptions } {
 	const norm = (s: string) =>
 		s
 			.replace(/\s*=\s*/g, "=")
@@ -2655,15 +2659,30 @@ function symbolOptionsFromEntries(
 			.trim()
 	const text = (e: TikzOption) => norm(e.value ? `${e.key}=${e.value}` : e.key)
 	const all = [...symbol.possibleOptions, ...symbol.possibleEnumOptions.flatMap((e) => e.options)]
-	const out: SymbolOption[] = []
+	/** How an option that is off is written, with and without "circuitikz/" */
+	const offTexts = (option: SymbolOption): string[] => {
+		const off = offValue(option.name)
+		if (off === undefined) return []
+		const [key, value] = switchedOption(parseOption(option.name)[0], off)
+		const written = norm(value === true ? key : `${key}=${value}`)
+		return [written, "circuitikz/" + written]
+	}
+	const drawn: SymbolOption[] = []
+	const saved: SavedOptions = {}
 	for (const e of entries) {
 		if (e.key === matchedKey || e.key === symbol.tikzName) continue
-		const opt = all.find((o) => norm(o.name) === text(e))
-		if (!opt) continue
-		out.push(opt)
+		const on = all.find((o) => norm(o.name) === text(e))
+		const off = on ? undefined : all.find((o) => offTexts(o).includes(text(e)))
+		if (on) {
+			drawn.push(on)
+			const [key, value] = parseOption(on.name)
+			saved[key] = value
+		} else if (off) {
+			saved[parseOption(off.name)[0]] = offValue(off.name)
+		} else continue
 		consumed.add(e.key)
 	}
-	return out
+	return { drawn, saved }
 }
 
 /**
