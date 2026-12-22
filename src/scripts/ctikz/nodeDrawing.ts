@@ -370,9 +370,11 @@ function prepareShape(
 		...generated.DEFAULTS,
 		...(functions[functionName(shape, "defaults")] as Params | undefined),
 	}
+	// shapes which a style swaps, e.g. `european xnor style=direct` as a global default: the component's own win
+	const shapes: Record<string, string> = {}
 	for (const list of [documentOptions.package, documentOptions.preset, documentOptions.defaults, settings]) {
 		// options which don't belong to the generated shapes are no reason for the fallback here
-		applyOptions(params, list, OPTIONS, "/tikz/circuitikz")
+		Object.assign(shapes, applyOptions(params, list, OPTIONS, "/tikz/circuitikz").shapes)
 	}
 	const applied = applyOptions(params, options.join(", "), OPTIONS, path)
 	if (applied.unknown.length > 0 || applied.ignored.some((key) => key !== `/tikz/${name}`)) {
@@ -382,7 +384,8 @@ function prepareShape(
 		setComponentFill(params, fill)
 	}
 
-	shape = applied.shapes[shape] ?? shape
+	Object.assign(shapes, applied.shapes)
+	shape = shapes[shape] ?? shape
 	const draw = functions[functionName(shape, "draw")] as DrawFunction
 
 	Object.assign(params, own)

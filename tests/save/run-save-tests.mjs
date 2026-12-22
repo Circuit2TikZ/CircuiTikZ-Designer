@@ -124,6 +124,19 @@ for (const [id, symbol] of symbols) {
 		circuitikzValue("node", "european nand port", "tripoles/european not symbol") === "triangle",
 		"CircuiTikZ's own not symbol doesn't depend on the global defaults"
 	)
+	// a global style that declares a shape again swaps it, the component's own value wins
+	const { prepareNode } = await import(`${src}scripts/ctikz/nodeDrawing.ts`)
+	const upright = { rotation: 0, scaleX: 1, scaleY: 1 }
+	documentOptions.defaults = "european xnor style=direct"
+	check(
+		prepareNode("european xnor port", [], null, upright)?.shape === "european xnor port direct",
+		"a global shape swap"
+	)
+	check(
+		prepareNode("european xnor port", ["circuitikz/european xnor style=default"], null, upright)?.shape ===
+			"european xnor port",
+		"the component's own style undoes a global shape swap"
+	)
 	documentOptions.defaults = ""
 	check(circuitikzValue("path", "oscope", "bipoles/oscope/waveform") === "ramps", "CircuiTikZ's waveform")
 	check(circuitikzValue("node", "hemt", "tripoles/hemt/source arrow") === 0, "CircuiTikZ's source arrow")

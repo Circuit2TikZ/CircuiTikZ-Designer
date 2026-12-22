@@ -126,25 +126,26 @@ function keep(component: Saved, key: string, sourceValue: unknown): boolean {
 /** Whether the drawing of a component reads a key */
 function affects(component: Saved, key: string): boolean {
 	const type = component.type as "node" | "path"
-	const name = component.id
+	const name = component.id ?? ""
 	if (component.options && key in component.options) {
 		return false
 	}
 	if (type === "path") {
-		const voltage = component.voltage !== undefined
-		const current = component.current !== undefined
+		const { voltage, current } = component
 		if (key === "voltage") {
-			return voltage && !component.voltage.style
+			return voltage !== undefined && !voltage.style
 		}
 		if (VOLTAGE_KEYS.has(key)) {
 			const field = VOLTAGE_FIELDS[key]
-			return voltage && !hasOwnVoltageKey(component, key) && (!field || component.voltage[field] === undefined)
+			return (
+				voltage !== undefined && !hasOwnVoltageKey(component, key) && (!field || voltage[field] === undefined)
+			)
 		}
 		if (key === "current/distance") {
-			return current && component.current.dist === undefined
+			return current !== undefined && current.dist === undefined
 		}
 		if (ARROW_KEYS.has(key)) {
-			return voltage || current
+			return voltage !== undefined || current !== undefined
 		}
 	}
 	const written = Object.entries(component.options ?? {})
@@ -192,7 +193,7 @@ function circuitikzDefault(component: Saved, key: string): OptionValue | undefin
 	}
 	const handler = OPTIONS.handlers[`/tikz/circuitikz/${key}`]
 	if (handler?.choice) {
-		return circuitikzValue(component.type as "node" | "path", component.id, key)
+		return circuitikzValue(component.type as "node" | "path", component.id ?? "", key)
 	}
 	if (key in ANNOTATION_SETTINGS) {
 		return ANNOTATION_SETTINGS[key]
