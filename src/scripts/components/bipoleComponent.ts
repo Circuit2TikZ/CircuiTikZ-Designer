@@ -183,16 +183,26 @@ export abstract class BipoleComponent extends PathLabelable(PathComponent) {
 	}
 
 	/** The global defaults that the poles were drawn with */
-	private polesDefaults: string
+	/** The global defaults and the settings of the component that the poles were drawn with */
+	private polesDrawnWith: string
+
+	/** `\ctikzset` keys of the component which its poles read, e.g. "nodes width=0.1" */
+	protected poleSettings(): string {
+		return ""
+	}
+
+	private get polesKey(): string {
+		return JSON.stringify([documentOptions.defaults, this.poleSettings()])
+	}
 
 	protected updatePoles() {
-		this.polesDefaults = documentOptions.defaults
+		this.polesDrawnWith = this.polesKey
 		const replacePole = (element: SVG.Element, name: string) => {
 			element?.remove()
 			if (name == "none") {
 				return null
 			}
-			const pole = createPole(name, this.scaleProperty.value.value)
+			const pole = createPole(name, this.scaleProperty.value.value, this.poleSettings())
 			this.visualization.add(pole)
 			return pole
 		}
@@ -217,7 +227,7 @@ export abstract class BipoleComponent extends PathLabelable(PathComponent) {
 
 		this.updateSymbol()
 		this.recalculateResizePoints()
-		if (this.polesDefaults !== undefined && this.polesDefaults !== documentOptions.defaults) {
+		if (this.polesDrawnWith !== undefined && this.polesDrawnWith !== this.polesKey) {
 			this.updatePoles()
 		}
 		this.updatePolePositions()

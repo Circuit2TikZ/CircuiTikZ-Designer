@@ -245,9 +245,10 @@ export function labelFont(): LabelFont {
 }
 
 /** A pole of a path component, see movePole */
-export function createPole(name: string, scale: number): SVG.Element {
+/** @param settings `\ctikzset` keys of the component, see preparePole */
+export function createPole(name: string, scale: number, settings = ""): SVG.Element {
 	const pole = CanvasController.instance.canvas.group()
-	const drawing = drawPole(name, null, scale)
+	const drawing = drawPole(name, null, scale, settings) ?? drawPole(name, null, scale)
 	if (!drawing) {
 		console.warn(`The pole "${name}" can't be drawn`)
 		return pole

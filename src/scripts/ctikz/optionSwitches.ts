@@ -59,3 +59,36 @@ const VALUE_NAMES: Record<string, Record<string, string>> = {
 export function valueName(key: string, value: OptionValue): string {
 	return VALUE_NAMES[key]?.[String(value)] ?? String(value)
 }
+
+/**
+ * An option as it is written in TikZ code. Keys are relative to /tikz/circuitikz, then /tikz, like in `to[…]`, so the
+ * options of nodes need "circuitikz/" if there is no /tikz key with this name. An option that is off is written with
+ * its key for "off", if it has one (`nobodydiode`).
+ */
+export function tikzOption(onKey: string, onValue: OptionValue, isNode: boolean): string {
+	const [key, value] = switchedOption(onKey, onValue)
+	const fullKey =
+		isNode && !(OPTIONS.handlers["/tikz/" + key] && !OPTIONS.handlers["/tikz/circuitikz/" + key]) ?
+			"circuitikz/" + key
+		:	key
+	if (value === true) {
+		return fullKey
+	}
+	const text = String(value)
+	return fullKey + "=" + (/[,=\[\]{}]/.test(text) ? `{${text}}` : text)
+}
+
+/**
+ * Whether the drawing and the export know a global default: a choice needs one of its values, other keys a boolean, a
+ * number or a string. Keys are relative to /tikz/circuitikz.
+ */
+export function isKnownDefault(key: string, value: unknown): value is OptionValue {
+	const handler = OPTIONS.handlers[`/tikz/circuitikz/${key}`]
+	if (handler?.choice) {
+		return `/tikz/circuitikz/${key}/${value}` in OPTIONS.handlers
+	}
+	return (
+		(key in OPTIONS.params || handler !== undefined) &&
+		(typeof value === "boolean" || typeof value === "number" || typeof value === "string")
+	)
+}

@@ -13,6 +13,7 @@ import {
 	UnknownComponent,
 	Undo,
 } from "../internal"
+import { keepLook } from "../ctikz/keepLook"
 
 export interface ApplyOptions {
 	/** Clear the existing scene before applying the import (the "Remove existing components" checkbox). */
@@ -43,17 +44,31 @@ export function applyImportResult(result: ImportResult, opts: ApplyOptions): Cir
 		SelectionController.instance.removeSelection()
 	}
 
-	// The base font size and the global defaults apply to the whole canvas, so they are only taken from the import if
+	// The base font size and the global defaults apply to the whole canvas, so they are only taken from a save file if
 	// there is nothing else on it. Before the components are created, they use them. A save file without them has
-	// the 10pt default and CircuiTikZ's defaults.
-	if (MainController.instance.circuitComponents.length == 0) {
-		if (result.format == "json") {
-			EnvironmentVariableController.instance.setBaseFontSizeFromJson(result.baseFontSize)
-			GlobalDefaults.instance.fromJson(result.defaults)
-		} else if (result.defaults) {
-			GlobalDefaults.instance.fromJson(result.defaults)
-		}
+	// the 10pt default and CircuiTikZ's defaults. Otherwise, and always for TikZ, the defaults of the source that
+	// differ are written into the components, so they keep their look and the rest of the project doesn't change.
+	let components = result.components
+	if (result.format == "json" && MainController.instance.circuitComponents.length == 0) {
+		EnvironmentVariableController.instance.setBaseFontSizeFromJson(result.baseFontSize)
+		GlobalDefaults.instance.fromJson(result.defaults)
 		EnvironmentVariableController.instance.showDefaults()
+	} else {
+		const source = isObject(result.defaults) ? result.defaults : {}
+		const kept = keepLook(components, source, GlobalDefaults.instance.toJson())
+		components = kept.components
+		for (const key of kept.notKept) {
+			const value = source[key]
+			const setting = value === undefined ? `CircuiTikZ's ${key}` : `${key}=${value}`
+			opts.collector.warning(
+				`The components can't keep ${setting} of the source: it applies to the whole picture.`,
+				{
+					suggestion:
+						"Set it in the Global defaults dialog (settings panel), if the whole picture should use it.",
+					code: "defaults-not-kept",
+				}
+			)
+		}
 	}
 	if (result.settings) {
 		EnvironmentVariableController.instance.fromJson(result.settings as SavedSettings)
@@ -61,8 +76,8 @@ export function applyImportResult(result: ImportResult, opts: ApplyOptions): Cir
 
 	// --------------------- Per-component hydration ------------------------- //
 	const hydrated: CircuitComponent[] = []
-	for (let i = 0; i < result.components.length; i++) {
-		const saveObj = result.components[i]
+	for (let i = 0; i < components.length; i++) {
+		const saveObj = components[i]
 		const declaredType = (saveObj as { type?: string })?.type ?? "unknown"
 		try {
 			const c = CircuitComponent.fromJson(saveObj)
@@ -165,4 +180,8 @@ function reportComponent(
 			)
 		}
 	}
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value !== null && !Array.isArray(value)
 }

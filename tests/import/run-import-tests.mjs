@@ -835,6 +835,17 @@ summary("Transformer: global defaults")
 		[`\\ctikzset{voltage dir=RP, label/align=rotate}\n${draw}`, { "voltage dir": "RP", "label/align": "rotate" }],
 		[`\\begin{circuitikz}[american voltages]\n${draw}\n\\end{circuitikz}`, { voltage: "american" }],
 		[`\\ctikzset{voltage=raised}\n${draw}`, { voltage: "raised" }],
+		// any key the drawing knows, with off keys, numbers, choices and colors
+		[
+			`\\ctikzset{resistors/scale=1.5, nobodydiode, thyristor style=compact, RF/fill={rgb,255:red,1;green,2;blue,3}}\n${draw}`,
+			{
+				"resistors/scale": 1.5,
+				"bodydiode": false,
+				"thyristor style": "compact",
+				"RF/fill": "rgb,255:red,1;green,2;blue,3",
+			},
+		],
+		[`\\ctikzset{/tikz/circuitikz/tr circle, unknown key=3}\n${draw}`, { "tr circle": true }],
 	]) {
 		const { defaults } = transformTikz(source)
 		assert(

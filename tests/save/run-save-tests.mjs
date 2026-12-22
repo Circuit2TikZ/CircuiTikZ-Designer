@@ -148,6 +148,66 @@ for (const [id, symbol] of symbols) {
 		)
 	}
 
+	// components keep their look when they come from other global defaults
+	const { keepLook } = await import(`${src}scripts/ctikz/keepLook.ts`)
+	const nmos = { type: "node", id: "nmos", position: { x: 0, y: 0 } }
+	const resistor = {
+		type: "path",
+		id: "american resistor",
+		points: [],
+		voltage: { label: "u" },
+		poles: { start: "ocirc" },
+	}
+	const generic = { type: "path", id: "generic", points: [], voltage: { label: "u" } }
+	const kept = (components, source, target = {}) => keepLook(components, source, target)
+	const optionsOf = (result) => result.components.map((c) => c.options ?? null)
+	check(
+		same(optionsOf(kept([nmos, resistor], { bodydiode: true })), [{ bodydiode: true }, null]),
+		"the body diode, only the nmos"
+	)
+	check(
+		same(optionsOf(kept([nmos], {}, { bodydiode: true })), [{ bodydiode: false }]),
+		"against the target's default"
+	)
+	check(
+		same(optionsOf(kept([{ ...nmos, options: { bodydiode: false } }], { bodydiode: true })), [
+			{ bodydiode: false },
+		]),
+		"a value the component sets stays"
+	)
+	check(
+		same(optionsOf(kept([resistor, nmos], { "resistors/scale": 2 })), [{ "resistors/scale": 2 }, null]),
+		"a class key"
+	)
+	check(
+		same(optionsOf(kept([resistor], {}, { "resistors/scale": 2 })), [{ "resistors/scale": 1 }]),
+		"CircuiTikZ's class scale"
+	)
+	check(same(optionsOf(kept([resistor], { "nodes width": 0.1 })), [{ "nodes width": 0.1 }]), "a key of the poles")
+	const shifted = kept([resistor, generic], {
+		"voltage/shift": 1,
+		"voltage/bump b": 3,
+		"voltage": "american",
+	}).components
+	check(
+		same(shifted[0].voltage, { label: "u", shift: 1, bump: 3, style: "american" }),
+		"voltage fields",
+		JSON.stringify(shifted[0].voltage)
+	)
+	check(
+		same(shifted[1].voltage, { label: "u", shift: 1, style: "american" }),
+		"an own bump stays",
+		JSON.stringify(shifted[1].voltage)
+	)
+	check(same(kept([resistor], { "voltage dir": "EF" }).notKept, ["voltage dir"]), "voltage dir can't be kept")
+	check(
+		kept([nmos], { bodydiode: true }, { bodydiode: true }).components[0] === nmos,
+		"nothing to do: the same objects"
+	)
+	const group = kept([{ type: "group", components: [nmos] }], { bodydiode: true }).components[0]
+	check(same(group.components[0].options, { bodydiode: true }), "into groups")
+	check(nmos.options === undefined, "the components given aren't changed")
+
 	// the dialog saves colors in xcolor's form, the drawing reads it
 	const { toRgb } = await import(`${src}scripts/ctikz/color.ts`)
 	check(same(toRgb("rgb,255:red,255;green,0;blue,51", [0, 0, 0]), [1, 0, 0.2]), "xcolor's rgb,255 form")

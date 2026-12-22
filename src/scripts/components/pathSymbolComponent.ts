@@ -19,8 +19,11 @@ import {
 	BipoleSaveObject,
 	SymbolOptionProperties,
 	LineBipoleComponent,
+	OptionValue,
+	poleChoices,
 } from "../internal"
-import { documentOptions, drawPathSymbol } from "../ctikz/nodeDrawing"
+import { documentOptions, drawPathSymbol, keysRead } from "../ctikz/nodeDrawing"
+import { isKnownDefault, tikzOption } from "../ctikz/optionSwitches"
 import { lineRectIntersection, pointInsideRect, selectedBoxWidth, selectionSize } from "../utils/selectionHelper"
 import {
 	createDrawingIdPrefix,
@@ -187,6 +190,15 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 
 	protected drawnSymbolOptions(): string[] {
 		return this.symbolOptionProperties.drawnTikzOptions
+	}
+
+	/** The options which the poles read, e.g. `nodes width` that a pasted component keeps (keepLook.ts) */
+	protected poleSettings(): string {
+		const read = poleKeys()
+		return Object.entries(this.symbolOptionProperties?.toJson() ?? {})
+			.filter(([key, value]) => read.has(key) && isKnownDefault(key, value))
+			.map(([key, value]) => tikzOption(key, value as OptionValue, false))
+			.join(", ")
 	}
 
 	/** Options of the file that this version doesn't offer, as text, or "" */
@@ -381,4 +393,13 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 		const symbol = MainController.instance.symbols.find((symbol) => symbol.tikzName == saveObject.id)
 		return symbol ? new PathSymbolComponent(symbol) : null
 	}
+}
+
+let poleKeysCache: Set<string> | undefined
+/** The keys which the poles read */
+function poleKeys(): Set<string> {
+	poleKeysCache ??= new Set(
+		poleChoices.filter((pole) => pole.key != "none").flatMap((pole) => keysRead("node", pole.key, []))
+	)
+	return poleKeysCache
 }

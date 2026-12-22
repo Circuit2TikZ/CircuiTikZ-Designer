@@ -14,6 +14,7 @@ import {
 	currentSaveVersion,
 	convertSaveFile,
 } from "../internal"
+import { keepLook } from "../ctikz/keepLook"
 
 export type SaveFileFormat = {
 	version: number
@@ -89,10 +90,14 @@ export class SaveController {
 
 		// the base font size and the global defaults apply to the whole canvas, so they are only taken from the file if
 		// there is nothing on it. Files without them use the 10pt default and CircuiTikZ's defaults.
+		// otherwise the components keep their look, see keepLook
+		let saved = saveFile.components
 		if (MainController.instance.circuitComponents.length == 0) {
 			EnvironmentVariableController.instance.setBaseFontSizeFromJson(saveFile.settings?.baseFontSize)
 			GlobalDefaults.instance.fromJson(saveFile.defaults)
 			EnvironmentVariableController.instance.showDefaults()
+		} else {
+			saved = keepLook(saved, saveFile.defaults, GlobalDefaults.instance.toJson()).components
 		}
 
 		if (saveFile.settings) {
@@ -100,7 +105,7 @@ export class SaveController {
 		}
 
 		let components = []
-		for (const component of saveFile.components) {
+		for (const component of saved) {
 			let c = SaveController.fromJson(component)
 			if (c) {
 				components.push(c)

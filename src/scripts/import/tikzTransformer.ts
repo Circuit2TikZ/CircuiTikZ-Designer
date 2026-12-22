@@ -25,7 +25,9 @@ import type { ComponentSaveObject, SavedOptions } from "../internal"
 import type { SymbolOption } from "../components/componentSymbol"
 import { voltageSetting } from "../ctikz/annotations"
 import { drawNode } from "../ctikz/nodeDrawing"
-import { offValue, switchedOption } from "../ctikz/optionSwitches"
+import { isKnownDefault, OFF_KEYS, offValue, switchedOption } from "../ctikz/optionSwitches"
+import { OPTIONS } from "../../generated/ctikz/options"
+import type { OptionValue } from "../save/legacyOptions"
 import { expandMacros } from "./macroExpander"
 import {
 	convertDimension,
@@ -383,7 +385,7 @@ class TransformContext {
 	/** Symbol style chosen with \ctikzset or environment options, e.g. european resistors. */
 	private readonly stylePrefs: Partial<Record<StyleFamily, string>> = {}
 	/** Global defaults of the source that the Designer has (voltage style, direction convention, label alignment) */
-	private readonly defaults: Partial<Record<"voltage" | "voltage dir" | "label/align", string>> = {}
+	private readonly defaults: Record<string, OptionValue> = {}
 
 	/**
 	 * Apply one global setting (`european`, `resistor=american`, `voltage dir=RP`, ...). Returns a
@@ -484,6 +486,34 @@ class TransformContext {
 		return undefined
 	}
 
+	/**
+	 * Any other `\ctikzset` key the drawing knows (`resistors/scale=1.2`, `bodydiode`, `nobodydiode`): it becomes a
+	 * global default of the source, which the components then keep (keepLook.ts). Returns a description, or undefined.
+	 */
+	applyKnownDefault(rawKey: string, rawValue: string | undefined): string | undefined {
+		const key = rawKey.trim().replace(/^(\/tikz\/circuitikz\/|circuitikz\/)/, "")
+		const text = rawValue
+			?.trim()
+			.replace(/^\{(.*)\}$/, "$1")
+			.trim()
+		const onKey = Object.entries(OFF_KEYS).find(([, off]) => off === key)?.[0]
+		let parsed: [string, OptionValue]
+		if (text === undefined) {
+			parsed = onKey ? [onKey, false] : [key, true]
+		} else if (OPTIONS.handlers[`/tikz/circuitikz/${key}`]?.choice) {
+			parsed = [key, text]
+		} else if (text === "true" || text === "false") {
+			parsed = [key, text === "true"]
+		} else {
+			parsed = [key, /^-?(\d+\.?\d*|\.\d+)$/.test(text) ? Number(text) : text]
+		}
+		if (!isKnownDefault(...parsed)) {
+			return undefined
+		}
+		this.defaults[parsed[0]] = parsed[1]
+		return "written into the components that use it"
+	}
+
 	/** The style family an alias belongs to, so `R` can pick the european resistor when asked. */
 	preferredStyle(alias: string): string | undefined {
 		const family = ALIAS_STYLE_FAMILY[alias.toLowerCase()]
@@ -491,7 +521,7 @@ class TransformContext {
 	}
 
 	/** The global defaults of the source, or undefined when it set none */
-	globalDefaults(): Record<string, string> | undefined {
+	globalDefaults(): Record<string, OptionValue> | undefined {
 		return Object.keys(this.defaults).length > 0 ? { ...this.defaults } : undefined
 	}
 
@@ -915,7 +945,7 @@ function transformStatement(stmt: TikzStatement, ctx: TransformContext): Compone
 			const csStmt = stmt as CtikzsetStatement
 			for (const opt of csStmt.options.entries) {
 				const val = opt.value ? `=${opt.value}` : ""
-				const done = ctx.applyGlobalOption(opt.key, opt.value)
+				const done = ctx.applyGlobalOption(opt.key, opt.value) ?? ctx.applyKnownDefault(opt.key, opt.value)
 				if (done) {
 					ctx.collector.info(`Applied \\ctikzset option "${opt.key}${val}" (${done}).`, {
 						line: stmt.line,

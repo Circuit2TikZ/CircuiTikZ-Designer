@@ -1,6 +1,7 @@
 import { circuitikzValue, isDefaultOption, type NodeDrawing } from "../ctikz/nodeDrawing"
-import { OPTIONS } from "../../generated/ctikz/options"
-import { offValue, switchedOption, valueName } from "../ctikz/optionSwitches"
+import { offValue, switchedOption, tikzOption, valueName } from "../ctikz/optionSwitches"
+
+export { tikzOption }
 import { choiceValues, isStyleChoice, STYLE_CHOICES } from "../ctikz/styleChoices"
 import {
 	BooleanProperty,
@@ -65,7 +66,11 @@ export class SymbolOptionProperties {
 		properties: PropertiesCollection,
 		onChange: () => void
 	) {
-		this.otherInfo = new InfoProperty("Other options", "", "Options of the file that this version can't change")
+		this.otherInfo = new InfoProperty(
+			"Other options",
+			"",
+			"Options which the panel doesn't offer: from a newer version, or kept from where the component came from (other global defaults)"
+		)
 		this.properties = properties
 		if (symbol.possibleOptions.length == 0 && symbol.possibleEnumOptions.length == 0) {
 			return
@@ -334,22 +339,4 @@ export class SymbolOptionProperties {
 		}
 		this.updateDefaults()
 	}
-}
-
-/**
- * An option as it is written in TikZ code. Keys are relative to /tikz/circuitikz, then /tikz, like in `to[…]`, so the
- * options of nodes need "circuitikz/" if there is no /tikz key with this name. An option that is off is written with
- * its key for "off", if it has one (`nobodydiode`).
- */
-export function tikzOption(onKey: string, onValue: OptionValue, isNode: boolean): string {
-	const [key, value] = switchedOption(onKey, onValue)
-	const fullKey =
-		isNode && !(OPTIONS.handlers["/tikz/" + key] && !OPTIONS.handlers["/tikz/circuitikz/" + key]) ?
-			"circuitikz/" + key
-		:	key
-	if (value === true) {
-		return fullKey
-	}
-	const text = String(value)
-	return fullKey + "=" + (/[,=\[\]{}]/.test(text) ? `{${text}}` : text)
 }

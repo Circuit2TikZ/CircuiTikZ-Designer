@@ -97,12 +97,13 @@ export function drawPathSymbol(
  *
  * @param scale the scale of the component
  */
-export function drawPole(name: string, fill: string | null, scale: number): NodeDrawing | null {
-	return drawPrepared(preparePole(name, fill, scale))
+export function drawPole(name: string, fill: string | null, scale: number, settings = ""): NodeDrawing | null {
+	return drawPrepared(preparePole(name, fill, scale, settings))
 }
 
-export function preparePole(name: string, fill: string | null, scale: number): PreparedShape | null {
-	return prepareShape(name, name, [], "/tikz", fill, UPRIGHT, poleParameters(scale))
+/** @param settings `\ctikzset` keys of the component, e.g. "nodes width=0.1": its poles use them */
+export function preparePole(name: string, fill: string | null, scale: number, settings = ""): PreparedShape | null {
+	return prepareShape(name, name, [], "/tikz", fill, UPRIGHT, poleParameters(scale), settings)
 }
 
 /** The arrow tip of voltages and currents. The scale is the one of the component. */

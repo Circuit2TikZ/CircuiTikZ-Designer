@@ -1,6 +1,6 @@
 import { documentOptions } from "../ctikz/nodeDrawing"
-import { OPTIONS } from "../../generated/ctikz/options"
-import { OptionValue, tikzOption } from "../internal"
+import { isKnownDefault, tikzOption } from "../ctikz/optionSwitches"
+import { OptionValue } from "../internal"
 
 /**
  * The global defaults in a save file: `\ctikzset` keys without "circuitikz/" and their values, e.g.
@@ -48,11 +48,7 @@ export class GlobalDefaults {
 	 * boolean, a number or a string. The others are only kept.
 	 */
 	public static isKnown(key: string, value: unknown): value is OptionValue {
-		const handler = OPTIONS.handlers[`/tikz/circuitikz/${key}`]
-		if (handler?.choice) {
-			return `/tikz/circuitikz/${key}/${value}` in OPTIONS.handlers
-		}
-		return (key in OPTIONS.params || handler !== undefined) && isOptionValue(value)
+		return isKnownDefault(key, value)
 	}
 
 	/** Sets every key that this version knows to CircuiTikZ's default. The others are kept. */
