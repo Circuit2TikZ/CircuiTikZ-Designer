@@ -47,8 +47,8 @@ export interface CurrentOptions {
 	backward?: boolean
 	before?: boolean
 	below: boolean
-	/** `current/distance` */
-	distance: number
+	/** `current/distance`, undefined for the global default */
+	distance?: number
 }
 
 export interface LabelOptions {
@@ -430,7 +430,15 @@ export function drawVoltage(path: PlacedPath, options: VoltageOptions, size: Tex
 			: "american"
 		} label distance`
 	)
-	const labelDistance = isRaised && kindDistance !== undefined ? 1.4 : (kindDistance ?? 1.4)
+	// without a value of its own the component uses the global one, e.g. `voltage/european label distance`
+	const globalDistance = path.setting(
+		`voltage/${
+			isStraight ? "straight"
+			: isEuropean ? "european"
+			: "american"
+		} label distance`
+	)
+	const labelDistance = isRaised && kindDistance !== undefined ? 1.4 : (kindDistance ?? globalDistance ?? 1.4)
 	const height = path.setting(`bipoles/${path.kind}/height`) ?? 1
 	const labelShift = (labelDistance - (path.isVoltage ? 1.2 : 1.4)) * 0.5 * height * path.scaledLength
 	vLabel = towards(vLabel, labelShift, ahead, turn)
@@ -470,7 +478,7 @@ export function drawCurrent(
 		path.kind === "short" ? [path.from, path.to]
 		: before ? [path.from, path.nodeStart]
 		: [path.nodeEnd, path.to]
-	const position = between(start, options.distance, end)
+	const position = between(start, options.distance ?? path.setting("current/distance") ?? 0.5, end)
 	const rotation = backward ? stripDecimals(path.direction - 180) : path.direction
 	// CircuiTikZ asks for the border of the arrow, but this shape has none: that is its center
 	const separation = 0.3333 * font.size + OUTER_SEP

@@ -915,6 +915,77 @@ Example (CircuiTikZ):
 			</div>
 		</div>
 
+		<!-- Modal global defaults -->
+		<div
+			class="modal fade"
+			id="globalDefaultsModal"
+			tabindex="-1"
+			aria-labelledby="globalDefaultsModalLabel"
+			aria-hidden="true"
+			role="dialog">
+			<div class="modal-dialog modal-dialog-scrollable modal-xl">
+				<div class="modal-content">
+					<div class="modal-header flex-column align-items-stretch gap-2">
+						<div class="d-flex align-items-center">
+							<h1 class="modal-title fs-3 flex-grow-1" id="globalDefaultsModalLabel">Global defaults</h1>
+							<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+						</div>
+						<p class="mb-0 text-body-secondary">
+							They apply to every component that doesn't set its own value, and are exported as one
+							<code>\ctikzset</code> at the start of the picture. Empty fields use CircuiTi<i>k</i>Z's
+							value.
+						</p>
+						<ul class="nav nav-tabs" role="tablist">
+							<li class="nav-item" role="presentation">
+								<button
+									class="nav-link active"
+									id="globalDefaultsDocumentTab"
+									data-bs-toggle="tab"
+									data-bs-target="#globalDefaultsDocument"
+									type="button"
+									role="tab">
+									Document
+								</button>
+							</li>
+							<li class="nav-item" role="presentation">
+								<button
+									class="nav-link"
+									id="globalDefaultsClassesTab"
+									data-bs-toggle="tab"
+									data-bs-target="#globalDefaultsClasses"
+									type="button"
+									role="tab">
+									Classes
+								</button>
+							</li>
+							<li class="nav-item" role="presentation">
+								<button
+									class="nav-link"
+									id="globalDefaultsOptionsTab"
+									data-bs-toggle="tab"
+									data-bs-target="#globalDefaultsOptions"
+									type="button"
+									role="tab">
+									Options
+								</button>
+							</li>
+						</ul>
+					</div>
+					<div class="modal-body tab-content">
+						<div class="tab-pane fade show active" id="globalDefaultsDocument" role="tabpanel"></div>
+						<div class="tab-pane fade" id="globalDefaultsClasses" role="tabpanel"></div>
+						<div class="tab-pane fade" id="globalDefaultsOptions" role="tabpanel"></div>
+					</div>
+					<div class="modal-footer justify-content-between">
+						<button type="button" class="btn btn-outline-danger" id="globalDefaultsReset">
+							Reset all to CircuiTi<i>k</i>Z
+						</button>
+						<button type="button" class="btn btn-primary" data-bs-dismiss="modal">Close</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
 		<!-- Modal help -->
 		<div
 			class="modal fade"

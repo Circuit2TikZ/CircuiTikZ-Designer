@@ -5,6 +5,7 @@ import {
 	DocumentBaseFontSize,
 	getBaseFontSize,
 	GlobalDefaults,
+	GlobalDefaultsDialog,
 	MainController,
 	SectionHeaderProperty,
 	setBaseFontSize,
@@ -178,8 +179,17 @@ export class EnvironmentVariableController {
 		this.updateComponents()
 	}
 
-	/** Shows the current global defaults in the panel, e.g. after loading a file */
+	/** The choices of voltage style, voltage direction and label orientation, shown in the global defaults dialog */
+	public get globalOptionProperties(): { property: ChoiceProperty<ChoiceEntry>; key: string }[] {
+		return [...this.propertyMap].map(([option, property]) => ({
+			property,
+			key: this.optionsMap.get(option).ctikzKey,
+		}))
+	}
+
+	/** Shows the current global defaults in the panel and the dialog, e.g. after loading a file or an undo */
 	public showDefaults() {
+		GlobalDefaultsDialog.instance.refresh()
 		const settings = this.getGlobalSettings()
 		for (const [key, property] of this.propertyMap) {
 			property.updateValue(
@@ -223,10 +233,15 @@ export class EnvironmentVariableController {
 
 		this.htmlElement.appendChild(presetButtons.getHTMLElement())
 
-		this.htmlElement.appendChild(new SectionHeaderProperty("Change environment variables").getHTMLElement())
-		for (const property of this.propertyMap.values()) {
-			this.htmlElement.appendChild(property.getHTMLElement())
-		}
+		const dialogButton = new ButtonGridProperty(
+			1,
+			[["Global defaults…", "tune"]],
+			[() => GlobalDefaultsDialog.instance.open()],
+			false,
+			["Voltages, labels, sizes and options for all components"],
+			"globalDefaultsButton"
+		)
+		this.htmlElement.appendChild(dialogButton.getHTMLElement())
 
 		return this.htmlElement
 	}

@@ -1,6 +1,7 @@
 import { circuitikzValue, isDefaultOption, type NodeDrawing } from "../ctikz/nodeDrawing"
 import { OPTIONS } from "../../generated/ctikz/options"
-import { offValue, switchedOption } from "../ctikz/optionSwitches"
+import { offValue, switchedOption, valueName } from "../ctikz/optionSwitches"
+import { choiceValues, isStyleChoice, STYLE_CHOICES } from "../ctikz/styleChoices"
 import {
 	BooleanProperty,
 	ChoiceEntry,
@@ -70,7 +71,27 @@ export class SymbolOptionProperties {
 			return
 		}
 		properties.add(PropertyCategories.options, new SectionHeaderProperty("Options", undefined, "options:header"))
-		for (const option of symbol.possibleOptions) {
+		// an option which is a value of a style, e.g. `quadpoles style=inline`, is a list of the style's values: the
+		// component can then follow the global default, or set another value against it
+		const styles: EnumOption[] = []
+		const isStyle = (option: SymbolOption) => {
+			const [key, value] = parseOption(option.name)
+			return typeof value !== "boolean" && isStyleChoice(key)
+		}
+		for (const option of symbol.possibleOptions.filter(isStyle)) {
+			const [key, offered] = parseOption(option.name)
+			const prefix = option.name.slice(0, option.name.indexOf(key))
+			styles.push({
+				displayName: STYLE_CHOICES.find((choice) => choice.key === key).label,
+				selectNone: true,
+				options: choiceValues(key).map((value) =>
+					value === offered ? option : (
+						{ name: `${prefix}${key}=${value}`, displayName: valueName(key, value) }
+					)
+				),
+			})
+		}
+		for (const option of symbol.possibleOptions.filter((option) => !isStyle(option))) {
 			const label = option.displayName ?? option.name
 			const id = "options:option" + option.name
 			if (offValue(option.name) !== undefined) {
@@ -85,7 +106,7 @@ export class SymbolOptionProperties {
 				properties.add(PropertyCategories.options, property)
 			}
 		}
-		for (const choice of symbol.possibleEnumOptions) {
+		for (const choice of [...styles, ...symbol.possibleEnumOptions]) {
 			const valueChoice = choice.selectNone ? this.asValueChoice(choice) : undefined
 			const entries: ChoiceEntry[] = choice.selectNone ? [{ key: DEFAULT_ENTRY, name: "--default--" }] : []
 			for (const option of choice.options) {
@@ -131,7 +152,7 @@ export class SymbolOptionProperties {
 		// written like the offered options, e.g. with "circuitikz/" for a node
 		const first = choice.options[0].name
 		const name = first.slice(0, first.indexOf(key)) + key + "=" + value
-		return { key, circuitikzOption: { name, displayName: `${value} (CircuiTikZ)` } }
+		return { key, circuitikzOption: { name, displayName: `${valueName(key, value)} (CircuiTikZ)` } }
 	}
 
 	/** Shows what "default" means for the options that follow the global defaults. Call it when they change. */

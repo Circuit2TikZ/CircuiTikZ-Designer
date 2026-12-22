@@ -127,6 +127,31 @@ for (const [id, symbol] of symbols) {
 	documentOptions.defaults = ""
 	check(circuitikzValue("path", "oscope", "bipoles/oscope/waveform") === "ramps", "CircuiTikZ's waveform")
 	check(circuitikzValue("node", "hemt", "tripoles/hemt/source arrow") === 0, "CircuiTikZ's source arrow")
+
+	// style choices: CircuiTikZ's value, derived from the handlers, is the one the drawing has
+	const { STYLE_CHOICES, choiceValues, circuitikzChoiceValue } = await import(`${src}scripts/ctikz/styleChoices.ts`)
+	for (const { key } of STYLE_CHOICES) {
+		const values = choiceValues(key)
+		check(values.length >= 2, `${key}: has values`, JSON.stringify(values))
+		check(values.includes(circuitikzChoiceValue(key)), `${key}: CircuiTikZ's value is one of them`)
+	}
+	for (const [type, name, key] of [
+		["node", "transformer", "quadpoles style"],
+		["path", "empty thyristor", "thyristor style"],
+		["node", "american or port", "american or shape"],
+		["node", "american and port", "logic ports origin"],
+	]) {
+		check(
+			circuitikzValue(type, name, key) === circuitikzChoiceValue(key),
+			`${key}: the drawing of ${name} agrees`,
+			`${circuitikzValue(type, name, key)} / ${circuitikzChoiceValue(key)}`
+		)
+	}
+
+	// the dialog saves colors in xcolor's form, the drawing reads it
+	const { toRgb } = await import(`${src}scripts/ctikz/color.ts`)
+	check(same(toRgb("rgb,255:red,255;green,0;blue,51", [0, 0, 0]), [1, 0, 0.2]), "xcolor's rgb,255 form")
+	check(same(toRgb("{rgb,255:red,0;green,255;blue,0}", [0, 0, 0]), [0, 1, 0]), "xcolor's rgb,255 form in braces")
 }
 
 // --- Conversion of version 0.1

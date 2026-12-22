@@ -55,6 +55,14 @@ export class GlobalDefaults {
 		return (key in OPTIONS.params || handler !== undefined) && isOptionValue(value)
 	}
 
+	/** Sets every key that this version knows to CircuiTikZ's default. The others are kept. */
+	public clearKnown() {
+		this.values = Object.fromEntries(
+			Object.entries(this.values).filter(([key, value]) => !GlobalDefaults.isKnown(key, value))
+		)
+		this.updateDrawing()
+	}
+
 	/** The known defaults as `\ctikzset` options, e.g. "voltage=american" */
 	public ctikzset(): string[] {
 		return Object.entries(this.values)

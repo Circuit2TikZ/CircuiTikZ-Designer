@@ -47,3 +47,15 @@ export function offValue(name: string): boolean | undefined {
 export function switchedOption(key: string, value: OptionValue): OptionKey {
 	return value === false && key in OFF_KEYS ? [OFF_KEYS[key], true] : [key, value]
 }
+
+/** Names of CircuiTikZ's own values which the library doesn't offer and which don't read well as they are */
+const VALUE_NAMES: Record<string, Record<string, string>> = {
+	"tripoles/hemt/source arrow": { "0": "no arrow" },
+	"logic ports draw input leads": { true: "drawn", false: "not drawn" },
+	"logic ports draw output leads": { true: "drawn", false: "not drawn" },
+}
+
+/** How a value of a choice is shown, e.g. "no arrow" for `tripoles/hemt/source arrow=0` */
+export function valueName(key: string, value: OptionValue): string {
+	return VALUE_NAMES[key]?.[String(value)] ?? String(value)
+}
