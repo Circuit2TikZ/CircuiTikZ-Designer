@@ -6,6 +6,8 @@ import {
 	SaveFileFormat,
 	currentSaveVersion,
 	EnvironmentVariableController,
+	GlobalDefaults,
+	savedDefaults,
 } from "../internal"
 
 /**
@@ -30,6 +32,7 @@ export class Undo {
 		let currentState: SaveFileFormat = {
 			version: currentSaveVersion,
 			settings: EnvironmentVariableController.instance.toJson(),
+			...savedDefaults(),
 			components: components,
 		}
 
@@ -92,6 +95,8 @@ export class Undo {
 		let state = Undo.states[Undo.currentIndex].components
 
 		EnvironmentVariableController.instance.fromJson(Undo.states[Undo.currentIndex].settings)
+		GlobalDefaults.instance.fromJson(Undo.states[Undo.currentIndex].defaults)
+		EnvironmentVariableController.instance.showDefaults()
 		// before the components are created, their text uses it
 		EnvironmentVariableController.instance.setBaseFontSizeFromJson(
 			Undo.states[Undo.currentIndex].settings?.baseFontSize

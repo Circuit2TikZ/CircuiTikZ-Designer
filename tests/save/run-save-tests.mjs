@@ -140,7 +140,8 @@ for (const [old, expected] of [
 	const file = convertSaveFile(old)
 	const expected = {
 		version: currentSaveVersion,
-		settings: { voltages: "american", baseFontSize: 12 },
+		settings: { baseFontSize: 12 },
+		defaults: { voltage: "american" },
 		components: [],
 	}
 	const fields = (o) =>
@@ -152,8 +153,53 @@ for (const [old, expected] of [
 	check(convertSaveFile(file) === file, "a current file is not converted")
 	const imported = importFromJSON(JSON.stringify(old))
 	check(
-		same(imported.tikzSettings, expected.settings) && imported.baseFontSize === 12,
-		"settings and font size of an old file are imported"
+		same(imported.settings, expected.settings) &&
+			same(imported.defaults, expected.defaults) &&
+			imported.baseFontSize === 12,
+		"settings, global defaults and font size of an old file are imported"
+	)
+}
+// The settings which are global defaults now, in files of version 2 from before the release
+for (const [settings, defaults, expectedSettings, expectedDefaults] of [
+	[
+		{ voltages: "raised", voltageConvention: "RP", labelOrientation: "rotate", other: 1 },
+		undefined,
+		{ other: 1 },
+		{ "voltage": "raised", "voltage dir": "RP", "label/align": "rotate" },
+	],
+	// a value in defaults wins
+	[
+		{ voltages: "raised" },
+		{ "voltage": "american", "resistors/scale": 2 },
+		{},
+		{ "voltage": "american", "resistors/scale": 2 },
+	],
+	[{ baseFontSize: 11 }, { "label/align": "straight" }, { baseFontSize: 11 }, { "label/align": "straight" }],
+]) {
+	const file = { version: currentSaveVersion, settings, ...(defaults ? { defaults } : {}), components: [] }
+	const before = JSON.stringify(file)
+	const result = convertSaveFile(file)
+	check(
+		same(result.settings, expectedSettings) && same(result.defaults, expectedDefaults),
+		`${before} is converted to ${JSON.stringify(result)}`
+	)
+	check(JSON.stringify(file) === before, `${before} is not changed by the conversion`)
+	check(same(convertSaveFile(result), result), `${before}: a second conversion changes nothing`)
+}
+for (const [defaults, code] of [
+	[{ voltage: "american" }, []],
+	[["voltage=american"], ["warning schema-defaults"]],
+	["voltage=american", ["warning schema-defaults"]],
+]) {
+	const result = importFromJSON(
+		JSON.stringify({ version: currentSaveVersion, defaults, components: [{ type: "wire" }] })
+	)
+	check(
+		same(
+			result.diagnostics.map((d) => `${d.severity} ${d.code}`),
+			code
+		) && same(result.defaults, code.length ? undefined : defaults),
+		`defaults ${JSON.stringify(defaults)}: ${JSON.stringify(result.defaults)}, messages ${code}`
 	)
 }
 

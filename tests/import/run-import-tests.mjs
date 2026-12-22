@@ -824,6 +824,27 @@ summary("Transformer: anchors of named nodes")
 	})
 }
 
+// --- Transformer: global defaults -------------------------------------------------------- //
+
+summary("Transformer: global defaults")
+{
+	const { transformTikz } = await import(`${rootSrc}/import/tikzTransformer.ts`)
+	const draw = "\\draw (0,0) to[R] (2,0);"
+	for (const [source, expected] of [
+		[draw, undefined],
+		[`\\ctikzset{voltage dir=RP, label/align=rotate}\n${draw}`, { "voltage dir": "RP", "label/align": "rotate" }],
+		[`\\begin{circuitikz}[american voltages]\n${draw}\n\\end{circuitikz}`, { voltage: "american" }],
+		[`\\ctikzset{voltage=raised}\n${draw}`, { voltage: "raised" }],
+	]) {
+		const { defaults } = transformTikz(source)
+		assert(
+			eqDeep(defaults, expected),
+			`${JSON.stringify(source)} gives ${JSON.stringify(expected)}`,
+			`got ${JSON.stringify(defaults)}`
+		)
+	}
+}
+
 // --- Done -------------------------------------------------------------------------------- //
 
 console.log(`\n${passes} passed, ${failures} failed`)

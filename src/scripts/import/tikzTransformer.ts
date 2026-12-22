@@ -119,15 +119,15 @@ export function transformTikz(sourceText: string): ImportResult {
 	}
 
 	const hasErrors = collector.hasErrors()
-	const settings = ctx.designerSettings()
+	const defaults = ctx.globalDefaults()
 	return {
 		format: "tikz",
 		success: components.length > 0 && !hasErrors ? true : components.length > 0,
 		components,
 		diagnostics: collector.all(),
 		sourceText,
-		// Only set when the source chose any: applying them replaces the Designer's settings.
-		...(settings ? { tikzSettings: settings } : {}),
+		// only set when the source chose any
+		...(defaults ? { defaults } : {}),
 	}
 }
 
@@ -381,8 +381,8 @@ class TransformContext {
 
 	/** Symbol style chosen with \ctikzset or environment options, e.g. european resistors. */
 	private readonly stylePrefs: Partial<Record<StyleFamily, string>> = {}
-	/** Designer environment settings (voltage style, direction convention, label alignment). */
-	private readonly settings: Partial<Record<"voltages" | "voltageConvention" | "labelOrientation", string>> = {}
+	/** Global defaults of the source that the Designer has (voltage style, direction convention, label alignment) */
+	private readonly defaults: Partial<Record<"voltage" | "voltage dir" | "label/align", string>> = {}
 
 	/**
 	 * Apply one global setting (`european`, `resistor=american`, `voltage dir=RP`, ...). Returns a
@@ -402,7 +402,7 @@ class TransformContext {
 			style("voltage source", k)
 			style("current source", k)
 			style("logic port", k)
-			this.settings.voltages = k
+			this.defaults["voltage"] = k
 			return `${k} style (resistors, inductors, sources, voltages, logic ports)`
 		}
 		// `american ports`, `european ports`, `ieee ports`
@@ -428,7 +428,7 @@ class TransformContext {
 			if (what === "voltages") {
 				if (s === "american" || s === "european") style("voltage source", s)
 				if (s === "american" || s === "european" || s === "straight" || s === "raised") {
-					this.settings.voltages = s
+					this.defaults["voltage"] = s
 					return `${s} voltages`
 				}
 			}
@@ -462,18 +462,18 @@ class TransformContext {
 				v
 			]
 			if (!conv) return undefined
-			this.settings.voltageConvention = conv
+			this.defaults["voltage dir"] = conv
 			return `voltage dir=${conv}`
 		}
 		if (k === "label/align") {
 			if (v !== "smart" && v !== "rotate" && v !== "straight") return undefined
-			this.settings.labelOrientation = v
+			this.defaults["label/align"] = v
 			return `label/align=${v}`
 		}
 		if (k === "voltage" || k === "voltages") {
 			if (v !== "american" && v !== "european" && v !== "straight" && v !== "raised") return undefined
 			if (v === "american" || v === "european") style("voltage source", v)
-			this.settings.voltages = v
+			this.defaults["voltage"] = v
 			return `${v} voltages`
 		}
 		if (k === "current" || k === "currents") {
@@ -489,9 +489,9 @@ class TransformContext {
 		return family ? this.stylePrefs[family] : undefined
 	}
 
-	/** Settings for the Designer's environment panel, or undefined when the source set none. */
-	designerSettings(): Record<string, string> | undefined {
-		return Object.keys(this.settings).length > 0 ? { ...this.settings } : undefined
+	/** The global defaults of the source, or undefined when it set none */
+	globalDefaults(): Record<string, string> | undefined {
+		return Object.keys(this.defaults).length > 0 ? { ...this.defaults } : undefined
 	}
 
 	/**

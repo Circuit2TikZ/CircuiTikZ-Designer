@@ -69,9 +69,10 @@ for (const { shape, key, value, as } of REDECLARED) {
 
 // only the options of these shapes
 const used = new Set(components.flatMap((c) => Object.keys(c.params)))
-// what annotations.ts reads
+// what annotations.ts reads (label/align as the alignment of labels, also a global default)
 for (const k of Object.keys(params))
-	if (/^bipole\/is (voltage|current|voltageoutsideofsymbol)$|^voltage\/|^current\/distance$/.test(k)) used.add(k)
+	if (/^bipole\/is (voltage|current|voltageoutsideofsymbol)$|^voltage\/|^current\/distance$|^label\/align$/.test(k))
+		used.add(k)
 const pick = (all: Record<string, OptionHandler>): Record<string, OptionHandler> =>
 	Object.fromEntries(
 		Object.entries(all).flatMap(([key, h]) => {

@@ -8,7 +8,9 @@ import {
 	SelectionMode,
 	MainController,
 	SavedSettings,
+	SavedDefaults,
 	EnvironmentVariableController,
+	GlobalDefaults,
 	currentSaveVersion,
 	convertSaveFile,
 } from "../internal"
@@ -16,7 +18,15 @@ import {
 export type SaveFileFormat = {
 	version: number
 	settings: SavedSettings
+	/** left out if there are none */
+	defaults?: SavedDefaults
 	components: ComponentSaveObject[]
+}
+
+/** The global defaults for a save file: left out if there are none */
+export function savedDefaults(): Pick<SaveFileFormat, "defaults"> {
+	const defaults = GlobalDefaults.instance.toJson()
+	return Object.keys(defaults).length > 0 ? { defaults } : {}
 }
 
 export let emtpySaveState: SaveFileFormat = {
@@ -51,6 +61,7 @@ export class SaveController {
 		let data: SaveFileFormat = {
 			version: currentSaveVersion,
 			settings: settingsData,
+			...savedDefaults(),
 			components: componentArray,
 		}
 
@@ -76,10 +87,12 @@ export class SaveController {
 			SelectionController.instance.removeSelection()
 		}
 
-		// the base font size applies to the whole canvas, so it is only taken from the file if there is nothing on it.
-		// Files without it use the 10pt default.
+		// the base font size and the global defaults apply to the whole canvas, so they are only taken from the file if
+		// there is nothing on it. Files without them use the 10pt default and CircuiTikZ's defaults.
 		if (MainController.instance.circuitComponents.length == 0) {
 			EnvironmentVariableController.instance.setBaseFontSizeFromJson(saveFile.settings?.baseFontSize)
+			GlobalDefaults.instance.fromJson(saveFile.defaults)
+			EnvironmentVariableController.instance.showDefaults()
 		}
 
 		if (saveFile.settings) {

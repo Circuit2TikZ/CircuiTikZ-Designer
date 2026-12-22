@@ -57,11 +57,15 @@ export interface ImportResult {
 	 */
 	sourceText: string
 	/**
-	 * Optional Designer environment settings (voltage style, voltage direction, label alignment),
-	 * applied by applyImportResult. A JSON save file carries its own; a TikZ import sets them only
-	 * when the source chose any, through \ctikzset or the picture's options.
+	 * The settings of a save file that this version doesn't know, they are kept. The base font size and the global
+	 * defaults are fields of their own.
 	 */
-	tikzSettings?: unknown
+	settings?: unknown
+	/**
+	 * The global defaults (`\ctikzset` keys and values) of a save file, or those that a TikZ source chose through
+	 * `\ctikzset` or the picture's options. Only used if there is nothing else on the canvas.
+	 */
+	defaults?: unknown
 	/** The base font size of a save file. Only used if there is nothing else on the canvas. */
 	baseFontSize?: number
 }

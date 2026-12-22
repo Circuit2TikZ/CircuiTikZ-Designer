@@ -5,7 +5,7 @@ import {
 	defaultStroke,
 	defaultFill,
 	TextProperty,
-	EnvironmentVariableController,
+	GlobalDefaults,
 	getBaseFontSize,
 	resolveSymbolColors,
 } from "../internal"
@@ -201,10 +201,10 @@ export class ExportController {
 					"\\usetikzlibrary{" + requiredTikzLibraries.values().toArray().join(", ") + "}"
 				:	""
 
-			const tikzSettings = EnvironmentVariableController.instance.getTikzSettings()
+			const defaults = GlobalDefaults.instance.ctikzset()
 			let arr = [
-				"\\begin{tikzpicture}" + "[" + ["transform shape"].concat(tikzSettings.environment).join(", ") + "]",
-				...tikzSettings.ctikzset.map((setting) => "\t\\ctikzset{" + setting + "}"),
+				"\\begin{tikzpicture}[transform shape]",
+				...(defaults.length > 0 ? ["\t\\ctikzset{" + defaults.join(", ") + "}"] : []),
 				"\t% Paths, nodes and wires:",
 				...circuitElements,
 				"\\end{tikzpicture}",

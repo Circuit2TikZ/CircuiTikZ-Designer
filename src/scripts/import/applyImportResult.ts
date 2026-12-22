@@ -4,8 +4,9 @@ import {
 	DiagnosticsCollector,
 	EnvironmentVariableController,
 	GroupComponent,
-	GlobalTikzSettings,
+	GlobalDefaults,
 	ImportResult,
+	SavedSettings,
 	MainController,
 	SelectionController,
 	SelectionMode,
@@ -42,23 +43,20 @@ export function applyImportResult(result: ImportResult, opts: ApplyOptions): Cir
 		SelectionController.instance.removeSelection()
 	}
 
-	// The base font size applies to the whole canvas, so it is only taken from a save file if there is nothing else on it.
-	// Before the components are created, their text uses it.
-	if (result.format == "json" && MainController.instance.circuitComponents.length == 0) {
-		EnvironmentVariableController.instance.setBaseFontSizeFromJson(result.baseFontSize)
-	}
-
-	// --------------------- TikZ settings ----------------------------------- //
-	if (result.tikzSettings) {
-		try {
-			EnvironmentVariableController.instance.fromJson(result.tikzSettings as GlobalTikzSettings)
-		} catch (err) {
-			const msg = err instanceof Error ? err.message : String(err)
-			opts.collector.warning("Couldn't apply imported TikZ settings - keeping your current ones.", {
-				suggestion: "Raw error: " + msg,
-				code: "tikzsettings-apply",
-			})
+	// The base font size and the global defaults apply to the whole canvas, so they are only taken from the import if
+	// there is nothing else on it. Before the components are created, they use them. A save file without them has
+	// the 10pt default and CircuiTikZ's defaults.
+	if (MainController.instance.circuitComponents.length == 0) {
+		if (result.format == "json") {
+			EnvironmentVariableController.instance.setBaseFontSizeFromJson(result.baseFontSize)
+			GlobalDefaults.instance.fromJson(result.defaults)
+		} else if (result.defaults) {
+			GlobalDefaults.instance.fromJson(result.defaults)
 		}
+		EnvironmentVariableController.instance.showDefaults()
+	}
+	if (result.settings) {
+		EnvironmentVariableController.instance.fromJson(result.settings as SavedSettings)
 	}
 
 	// --------------------- Per-component hydration ------------------------- //
