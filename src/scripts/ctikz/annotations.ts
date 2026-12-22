@@ -9,7 +9,7 @@
 // The annotations of a path component (hand-written): voltage, current and label, as CircuiTikZ's pgfcircvoltage.tex,
 // pgfcirccurrent.tex and pgfcirclabel.tex place them. Coordinates are in pt with y up, like in PGF.
 // tools/ctikz-transpile/dev/annotationcheck.ts compares this with LaTeX.
-import { ANNOTATION_SETTINGS, KIND_CLASSES, OPTIONS } from "../../generated/ctikz/options.ts"
+import { ANNOTATION_SETTINGS, OPTIONS, SHAPE_CLASSES } from "../../generated/ctikz/options.ts"
 import { TEXTS } from "../../generated/ctikz/texts.ts"
 import { preparePathSymbol, prepareArrow, type PathPlacement } from "./nodeDrawing.ts"
 import { Runtime, type Op, type Point, type TextMetrics } from "./runtime.ts"
@@ -154,7 +154,7 @@ export function placePath(
 	const { params } = symbol
 	const kind = symbol.shape.replace(/shape$/, "")
 	const length = params["bipoles/length"] as number
-	const classScale = Number(params[`${KIND_CLASSES[kind]}/scale`] ?? 1)
+	const classScale = Number(params[`${SHAPE_CLASSES[symbol.shape]}/scale`] ?? 1)
 	return {
 		from: { x: 0, y: 0 },
 		to,

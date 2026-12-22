@@ -1,5 +1,5 @@
 import * as generated from "../../generated/ctikz/components.ts"
-import { OPTIONS } from "../../generated/ctikz/options.ts"
+import { OPTIONS, SHAPE_CLASSES } from "../../generated/ctikz/options.ts"
 import { TEXTS } from "../../generated/ctikz/texts.ts"
 import { applyOptions, setComponentFill } from "./optstore.ts"
 import { Runtime, type Op, type PathOp, type Point, type TextMetrics } from "./runtime.ts"
@@ -143,6 +143,38 @@ function drawPrepared(node: PreparedShape | null): NodeDrawing | null {
 			}
 		},
 	}
+}
+
+/** CircuiTikZ's name of the shape that draws a component. Options can select another shape. */
+function shapeOf(type: "node" | "path", name: string, options: string[]): string | undefined {
+	const prepared =
+		type === "node" ?
+			prepareNode(name, options, null, UPRIGHT)
+		:	preparePathSymbol(name, options, null, {
+				direction: 0,
+				mirror: false,
+				invert: false,
+				scale: 1,
+				voltageConvention: "noold",
+			})
+	return prepared?.shape
+}
+
+/**
+ * The `\ctikzset` keys which the drawing of a node or a path component reads, e.g. `resistors/scale`: the global
+ * defaults that change it. Also the keys of parts which only some options draw, e.g. `diodes/scale` of a transistor's
+ * body diode. Empty if the generated code can't draw it.
+ */
+export function keysRead(type: "node" | "path", name: string, options: string[]): string[] {
+	return (generated.READS[shapeOf(type, name, options) ?? ""] ?? []).map((i) => generated.READ_KEYS[i])
+}
+
+/**
+ * CircuiTikZ's class of a node or a path component, e.g. `transistors` for `nmos`: its keys `<class>/scale`,
+ * `<class>/thickness` and `<class>/fill`. Undefined for components without a class (poles, crossings).
+ */
+export function classOf(type: "node" | "path", name: string, options: string[]): string | undefined {
+	return SHAPE_CLASSES[shapeOf(type, name, options) ?? ""]
 }
 
 /** The texts (LaTeX code) in the drawing of a node or a path component, also those which are not in the text table */
