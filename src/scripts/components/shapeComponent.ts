@@ -82,22 +82,8 @@ export abstract class ShapeComponent extends Strokable(Fillable(NodeComponent)) 
 
 	public toJson(): ShapeSaveObject {
 		const data = super.toJson() as ShapeSaveObject
-		data.size = this.size
+		data.size = this.size.clone()
 		return data
-	}
-
-	public getTransformMatrix(): SVG.Matrix {
-		return new SVG.Matrix({
-			scaleX: this.scaleState.x,
-			scaleY: this.scaleState.y,
-			translate: [-this.referencePosition.x, -this.referencePosition.y],
-			origin: [this.referencePosition.x, this.referencePosition.y],
-		}).lmultiply(
-			new SVG.Matrix({
-				rotate: -this.rotationDeg,
-				translate: [this.position.x, this.position.y],
-			})
-		)
 	}
 
 	public update(): void {

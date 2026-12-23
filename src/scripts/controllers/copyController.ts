@@ -1,6 +1,9 @@
 import { Point } from "@svgdotjs/svg.js"
 import {
 	ComponentSaveObject,
+	convertSaveFile,
+	currentSaveVersion,
+	isNewerSaveVersion,
 	MainController,
 	MessageData,
 	SaveController,
@@ -10,6 +13,7 @@ import {
 } from "../internal"
 
 type Clipboard = {
+	version: number
 	components: ComponentSaveObject[]
 	selectionPos: Point
 }
@@ -36,6 +40,7 @@ export class CopyPaste {
 			let bbox = SelectionController.instance.getOverallBoundingBox()
 
 			CopyPaste.clipboard = {
+				version: currentSaveVersion,
 				components: components,
 				selectionPos: new Point(bbox.cx, bbox.cy),
 			}
@@ -44,8 +49,11 @@ export class CopyPaste {
 		}
 	}
 
+	/** Takes over what was copied in another tab, where another version of the app can be open */
 	public static setClipboard(clipboard: Clipboard) {
-		this.clipboard = clipboard
+		if (!isNewerSaveVersion(clipboard.version)) {
+			this.clipboard = convertSaveFile(clipboard)
+		}
 	}
 
 	public static paste() {

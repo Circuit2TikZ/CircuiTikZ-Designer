@@ -3,11 +3,13 @@ import {
 	AdjustDragHandler,
 	buildTikzStringFromPathCommand,
 	CircuitComponent,
+	CircuitikzTo,
 	ComponentSaveObject,
 	MainController,
 	SnapCursorController,
 	TikzPathCommand,
 } from "../internal"
+import type { PlacedPath } from "../ctikz/annotations"
 import { resizeSVG } from "../utils/selectionHelper"
 
 export type PathSaveObject = ComponentSaveObject & {
@@ -42,6 +44,22 @@ export abstract class PathComponent extends CircuitComponent {
 	 * if the component is currently being adjusted, i.e. the reference points are being shown
 	 */
 	protected isResizing: boolean = false
+
+	/** The path as CircuiTikZ sees it, to place labels, voltages and currents. Null if it isn't a CircuiTikZ component. */
+	protected placedPath(): PlacedPath | null {
+		return null
+	}
+
+	/** Whether the component has a voltage which is drawn backward. It changes the default direction of the current. */
+	protected voltageIsBackward(path: PlacedPath): boolean {
+		return false
+	}
+
+	/** Updates the label, the voltage and the current. The mixins for them extend this. */
+	protected updateAnnotations(): void {}
+
+	/** Adds the options of the label, the voltage and the current to `to[…]`. The mixins for them extend this. */
+	protected buildTikzAnnotations(to: CircuitikzTo): void {}
 
 	constructor() {
 		super()
@@ -106,7 +124,7 @@ export abstract class PathComponent extends CircuitComponent {
 						this.movePointTo(index, pos)
 					},
 					dragEnd: () => {
-						return startPositions[index].eq(this.referencePoints[index])
+						return !startPositions[index].eq(this.referencePoints[index])
 					},
 				})
 			}

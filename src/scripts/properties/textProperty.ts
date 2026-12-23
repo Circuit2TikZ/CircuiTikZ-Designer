@@ -63,7 +63,7 @@ export class TextProperty extends EditableProperty<string> {
 			//first set what you see to the last known value, which should always be a valid value
 			this.updateHTML()
 			this.changeInvalidStatus("")
-			if (this.value && previousState !== this.value) {
+			if (previousState !== this.value) {
 				Undo.addState()
 			}
 		})

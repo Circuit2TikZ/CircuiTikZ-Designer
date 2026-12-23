@@ -1,21 +1,20 @@
 import * as SVG from "@svgdotjs/svg.js"
 import {
 	AbstractConstructor,
-	CanvasController,
+	BipoleComponent,
 	defaultStroke,
 	generateLabelRender,
 	MathJaxProperty,
-	PathComponent,
-	PathSaveObject,
+	BipoleSaveObject,
 	PropertyCategories,
 	SectionHeaderProperty,
 	SliderProperty,
 	CircuitikzTo,
-	approxCompare,
-	interpolate,
+	labelMetrics,
 	BooleanProperty,
-	EnvironmentVariableController,
 } from "../internal"
+import { currentDefaults, drawCurrent } from "../ctikz/annotations"
+import { labelFont, moveLabel, renderAnnotation } from "../utils/symbolDrawing"
 
 export type CurrentLabel = {
 	label: string
@@ -25,29 +24,7 @@ export type CurrentLabel = {
 	backwards?: boolean
 }
 
-export type CurrentOptions = {
-	isVoltageSource?: boolean
-	isShort?: boolean
-}
-
-const arrowStrokeWidth = 0.5
-const currentArrowScale = 16
-const defaultRlen = 1.4
-const cmtopx = 4800 / 127 // 96px/2.54
-
-export interface Currentable {
-	currentLabel: MathJaxProperty
-	currentLabelRendering: SVG.Element
-	currentArrowRendering: SVG.Element
-	currentRendering: SVG.Element
-
-	currentDistance: SliderProperty
-	currentPosition: BooleanProperty
-	currentDirection: BooleanProperty
-	currentLabelPosition: BooleanProperty
-}
-
-export function Currentable<TBase extends AbstractConstructor<PathComponent>>(Base: TBase) {
+export function Currentable<TBase extends AbstractConstructor<BipoleComponent>>(Base: TBase) {
 	abstract class Currentable extends Base {
 		protected currentLabel: MathJaxProperty
 		protected currentLabelRendering: SVG.Element
@@ -58,9 +35,6 @@ export function Currentable<TBase extends AbstractConstructor<PathComponent>>(Ba
 		protected currentPosition: BooleanProperty
 		protected currentDirection: BooleanProperty
 		protected currentLabelPosition: BooleanProperty
-
-		private defaultDirectionIsBackwards = false
-		private defaultPositionIsAtStart = false
 
 		constructor(...args: any[]) {
 			super(...args)
@@ -103,10 +77,19 @@ export function Currentable<TBase extends AbstractConstructor<PathComponent>>(Ba
 			this.properties.add(PropertyCategories.current, this.currentDistance)
 		}
 
+		public redrawText(): void {
+			if (this.currentLabelRendering) {
+				this.generateCurrentRender()
+			}
+			super.redrawText()
+		}
+
 		protected generateCurrentRender(): void {
 			this.currentLabelRendering = generateLabelRender(this.currentLabelRendering, this.currentLabel)
 			this.currentLabelRendering.fill(defaultStroke)
 
+			// the group of the previous rendering, its label was already removed
+			this.currentRendering?.remove()
 			this.currentRendering = new SVG.G()
 			this.currentRendering.add(this.currentLabelRendering)
 			this.visualization.add(this.currentRendering)
@@ -114,98 +97,32 @@ export function Currentable<TBase extends AbstractConstructor<PathComponent>>(Ba
 			this.updateTheme()
 		}
 
-		protected abstract updateCurrentRender(): void
-
-		protected generateCurrentArrow(
-			start: SVG.Point,
-			end: SVG.Point,
-			northwestDelta: SVG.Point,
-			southeastDelta: SVG.Point,
-			scale: SVG.Point,
-			options?: CurrentOptions
-		): { arrow: SVG.Element; labelPos: SVG.Point; labelAnchorDir: SVG.Point } {
-			if (!options) {
-				options = {}
+		protected updateCurrentRender(): void {
+			this.currentArrowRendering?.remove()
+			this.currentArrowRendering = null
+			const path = this.placedPath()
+			if (this.currentLabel.value == "" || !this.currentLabelRendering || !path) {
+				return
 			}
-
-			const group = new SVG.G()
-
-			const scaleFactor = Math.abs(scale.x)
-
-			let distance = this.currentDistance.value.value
-
-			const globalSettings = EnvironmentVariableController.instance.getGlobalSettings()
-			const globalVoltageConvention = globalSettings.voltageConvention
-
-			// overwrite default values if voltage source and voltage convention is noold or EF
-			const currentFlip =
-				options.isVoltageSource && (globalVoltageConvention == "noold" || globalVoltageConvention == "EF")
-			this.defaultDirectionIsBackwards = currentFlip
-			this.defaultPositionIsAtStart = currentFlip
-
-			// init default values
-			let directionBackwards = this.defaultDirectionIsBackwards
-			let positionStart = this.defaultPositionIsAtStart
-			let labelPositionBelow = this.currentLabelPosition.value
-
-			// overwrite default values for position and direction if set explicitly
-			if (this.currentPosition.value != null) {
-				positionStart = this.currentPosition.value
-			}
-			if (this.currentDirection.value != null) {
-				directionBackwards = this.currentDirection.value
-			}
-
-			let labelBelow = labelPositionBelow ? -1 : 1
-
-			let diff = end.sub(start)
-			let angle = Math.atan2(diff.y, diff.x)
-			let endTrans = end.rotate(angle, start, true)
-
-			// in which direction the anchor of the current label should point
-			const sin4 = 0.06976 // the sin of 4 degrees
-			let labelAnchor = new SVG.Point(
-				approxCompare(Math.sin(angle), 0, sin4),
-				-approxCompare(Math.cos(angle), 0, sin4)
-			).mul(-labelBelow)
-
-			const midTrans = start.add(endTrans).div(2)
-			const compStart = midTrans.add(new SVG.Point(northwestDelta.x * scaleFactor, 0))
-			const compEnd = midTrans.add(new SVG.Point(southeastDelta.x * scaleFactor, 0))
-
-			const arrowScale = (cmtopx * defaultRlen) / (currentArrowScale / scaleFactor) + 2 * arrowStrokeWidth
-
-			let arrowPositionTrans =
-				positionStart ? interpolate(start, compStart, distance) : interpolate(compEnd, endTrans, distance)
-			if (options.isShort) {
-				arrowPositionTrans = interpolate(start, endTrans, distance)
-			}
-			const arrowPos = arrowPositionTrans.rotate(-angle, start, true)
-
-			const labelOffset = new SVG.Point(0, -labelBelow * 0.12 * cmtopx)
-			let labPos: SVG.Point = arrowPos.add(labelOffset.rotate(-angle, undefined, true))
-
-			const arrowTip = CanvasController.instance.canvas.use("currarrow").fill(defaultStroke)
-			const arrowAngle = angle + (directionBackwards ? Math.PI : 0)
-			const arrowTipTransform = new SVG.Matrix({
-				translate: [-0.85, -0.8],
-			}).lmultiply({
-				scale: arrowScale,
-				rotate: (180 * arrowAngle) / Math.PI,
-				translate: arrowPos,
-			})
-			arrowTip.transform(arrowTipTransform)
-			group.add(arrowTip)
-
-			return {
-				arrow: group,
-				labelPos: labPos,
-				labelAnchorDir: labelAnchor,
-			}
+			const current = drawCurrent(
+				path,
+				{
+					backward: this.currentDirection.value ?? undefined,
+					before: this.currentPosition.value ?? undefined,
+					below: this.currentLabelPosition.value,
+					distance: this.currentDistance.value.value,
+				},
+				this.voltageIsBackward(path),
+				labelMetrics(this.currentLabelRendering),
+				labelFont()
+			)
+			this.currentArrowRendering = renderAnnotation(current, this.referencePoints[0])
+			this.currentRendering.add(this.currentArrowRendering)
+			moveLabel(this.currentLabelRendering, current.label, this.referencePoints[0])
 		}
 
-		public toJson(): PathSaveObject {
-			const data = super.toJson() as PathSaveObject & { current?: CurrentLabel }
+		public toJson(): BipoleSaveObject {
+			const data = super.toJson() as BipoleSaveObject & { current?: CurrentLabel }
 
 			if (this.currentLabel.value != "") {
 				const currentLabel: CurrentLabel = { label: this.currentLabel.value }
@@ -220,12 +137,12 @@ export function Currentable<TBase extends AbstractConstructor<PathComponent>>(Ba
 			return data
 		}
 
-		protected applyJson(saveObject: PathSaveObject & { current?: CurrentLabel }): void {
+		protected applyJson(saveObject: BipoleSaveObject & { current?: CurrentLabel }): void {
 			super.applyJson(saveObject)
 
 			if (saveObject.current) {
 				this.currentLabel.value = saveObject.current.label
-				if (saveObject.current.dist) {
+				if (saveObject.current.dist != undefined) {
 					this.currentDistance.value = new SVG.Number(saveObject.current.dist, "")
 				}
 				this.currentDirection.value =
@@ -238,54 +155,30 @@ export function Currentable<TBase extends AbstractConstructor<PathComponent>>(Ba
 			}
 		}
 
-		protected buildTikzCurrent(to: CircuitikzTo): void {
+		protected updateAnnotations(): void {
+			super.updateAnnotations()
+			this.updateCurrentRender()
+		}
+
+		protected buildTikzAnnotations(to: CircuitikzTo): void {
+			super.buildTikzAnnotations(to)
 			if (this.currentLabel.value != "") {
 				const options = to.options
 
-				// init default values
-				let directionBackwards = this.defaultDirectionIsBackwards
-				let positionStart = this.defaultPositionIsAtStart
-				let labelPositionBelow = this.currentLabelPosition.value
+				const path = this.placedPath()
+				const defaults = path ? currentDefaults(path, this.voltageIsBackward(path)) : null
+				const backward = this.currentDirection.value ?? defaults?.backward ?? false
+				const before = this.currentPosition.value ?? defaults?.before ?? false
+				const below = this.currentLabelPosition.value
 
-				// overwrite default values for position and direction if set explicitly
-				if (this.currentPosition.value != null) {
-					positionStart = this.currentPosition.value
-				}
-				if (this.currentDirection.value != null) {
-					directionBackwards = this.currentDirection.value
-				}
-
+				// the default direction and position of the arrow, and the default side of the label, are left out
+				const side = below ? "_" : "^"
+				const direction = backward ? "<" : ">"
 				let currentString = "i"
-				let labelPosString = labelPositionBelow ? "_" : "^"
-				let dirString = directionBackwards ? "<" : ">"
-
-				if (
-					positionStart == this.defaultPositionIsAtStart &&
-					directionBackwards == this.defaultDirectionIsBackwards
-				) {
-					// only the label is required if both the direction and the position are default
-					if (!labelPositionBelow) {
-						// if the label position is default above, the label is also not required
-						labelPosString = ""
-					}
-					currentString += labelPosString
-				} else {
-					// the direction and the label position are required with their order being determined by position
-
-					if (
-						!labelPositionBelow &&
-						directionBackwards == positionStart &&
-						positionStart == this.defaultPositionIsAtStart
-					) {
-						// exception: the label position is not required if the label position is default above and the direction is the same as the position
-						labelPosString = ""
-					}
-
-					if (positionStart) {
-						currentString += dirString + labelPosString
-					} else {
-						currentString += labelPosString + dirString
-					}
+				if (before != (defaults?.before ?? false) || backward != (defaults?.backward ?? false)) {
+					currentString += before ? direction + side : side + direction
+				} else if (below != (defaults?.below ?? false)) {
+					currentString += side
 				}
 
 				currentString += "=$" + this.currentLabel.value + "$"

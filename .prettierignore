@@ -2,6 +2,14 @@
 /xmlSchema/namespace.xsd
 /xmlSchema/svg.xsd
 /xmlSchema/xlink.xsd
+/xmlSchema/catalog.xml
 
 # don't check icons
 /src/icons/
+# generated/vendored data and images
+/tools/symbol-convert/symbols.svg
+/src/generated/
+/marketing/
+
+# legal text, kept byte-identical to main
+CLA.md

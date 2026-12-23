@@ -3,10 +3,12 @@
 	"compilerOptions": {
 		"allowJs": true,
 		"module": "NodeNext",
-		"target": "ESNext", 
+		"target": "ESNext",
 		"noEmit": true,
+		"allowImportingTsExtensions": true,
 		"strictNullChecks": false,
-		"resolveJsonModule": true
+		"resolveJsonModule": true,
+		"skipLibCheck": true
 	},
 	"exclude": [],
 	"include": ["src/**/*"]

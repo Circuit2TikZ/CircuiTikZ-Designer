@@ -3,13 +3,20 @@ import { Button as _bootstrapButton, Collapse as _bootstrapCollapse, Offcanvas, 
 import "../utils/impSVGNumber"
 import { waitForElementLoaded } from "../utils/domWatcher"
 import hotkeys from "hotkeys-js"
+import { LIBRARY } from "../../generated/ctikz/library"
+import { createThumbnail } from "../utils/symbolDrawing"
 import { version } from "../../../package.json"
+// MathJax is bundled with the app. This is the variant with all TeX extensions included: the synchronous
+// tex2svg() used for the labels can't wait for the lazily loaded extensions of the plain tex-svg.js.
+import mathJaxUrl from "url:mathjax/es5/tex-svg-full.js"
 
 import {
 	CanvasController,
 	ExportController,
 	SelectionController,
 	SaveController,
+	ImportController,
+	ImportReportController,
 	Undo,
 	CopyPaste,
 	PropertyController,
@@ -24,13 +31,13 @@ import {
 	RectangleComponent,
 	EllipseComponent,
 	defaultStroke,
-	defaultFill,
 	PolygonComponent,
 	GroupSaveObject,
 	memorySizeOf,
 	SaveFileFormat,
 	emtpySaveState,
 	currentSaveVersion,
+	isNewerSaveVersion,
 	loadTextConverter,
 	TextProperty,
 	ShortComponent,
@@ -80,7 +87,6 @@ export class MainController {
 	// controllers
 	canvasController: CanvasController
 
-	symbolsSVG: SVG.Svg
 	symbols: ComponentSymbol[]
 
 	public darkMode = true
@@ -88,6 +94,9 @@ export class MainController {
 	private currentTheme = "dark"
 
 	private tabID = -1
+	/** Whether the entry of this browser tab in the database is marked as open */
+	private isTabOpen = true
+	private tabSaveTimer: number
 
 	mode = Modes.DRAG_PAN
 
@@ -135,7 +144,7 @@ export class MainController {
 
 		let mathJaxPromise = this.loadMathJax()
 		let canvasPromise = this.initCanvas()
-		let symbolsDBPromise = this.initSymbolDB()
+		this.symbols = LIBRARY.map((component) => new ComponentSymbol(component))
 		let fontPromise = Promise.all([document.fonts.load("1em Computer Modern Serif"), loadTextConverter()])
 
 		MainController.appVersion = version
@@ -195,13 +204,18 @@ export class MainController {
 			passive: true,
 		})
 
+		// Construct the import controllers now so the Load modal and the report are wired before
+		// the first import.
+		ImportController.instance
+		ImportReportController.instance
+
 		canvasPromise.then(() => {
 			EraseController.instance
 			SelectionController.instance
 			PropertyController.instance
 			ComponentPlacer.instance
 		})
-		this.initPromise = Promise.all([canvasPromise, symbolsDBPromise, mathJaxPromise, fontPromise]).then(() => {
+		this.initPromise = Promise.all([canvasPromise, mathJaxPromise, fontPromise]).then(() => {
 			document.getElementById("loadingSpinner")?.classList.add("d-none")
 			this.initAddComponentOffcanvas()
 			this.initShortcuts()
@@ -212,11 +226,6 @@ export class MainController {
 				.addEventListener("contextmenu", (evt) => evt.preventDefault(), { passive: false })
 
 			this.addSaveStateManagement()
-
-			// prepare symbolDB for colorTheme
-			for (const g of this.symbolsSVG.defs().node.querySelectorAll("symbol>g")) {
-				this.preprocessSymbolColors(g)
-			}
 
 			const htmlElement = document.documentElement
 			const switchElement = document.getElementById("darkModeSwitch") as HTMLInputElement
@@ -266,7 +275,7 @@ export class MainController {
 	}
 
 	private async loadMathJax() {
-		var promise = new Promise((resolve) => {
+		var promise = new Promise((resolve, reject) => {
 			if (!("MathJax" in window)) {
 				;(window as any).MathJax = {
 					tex: {
@@ -275,13 +284,20 @@ export class MainController {
 				}
 			}
 			var script = document.createElement("script")
-			script.src = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"
+			script.src = mathJaxUrl
 			document.head.appendChild(script)
 
 			script.addEventListener(
 				"load",
 				function () {
 					resolve("")
+				},
+				false
+			)
+			script.addEventListener(
+				"error",
+				function () {
+					reject(new Error("MathJax could not be loaded"))
 				},
 				false
 			)
@@ -337,9 +353,18 @@ export class MainController {
 			tabsObjectStore.getAll().onsuccess = function (event) {
 				let allTabs: TabState[] = (event.target as IDBRequest).result
 
+				// This app would overwrite or delete the circuit of a newer app, so it uses another tab instead.
+				const isNewer = (tab: TabState) => isNewerSaveVersion(tab?.data?.version)
+				if (isNewer(allTabs.find((tab) => tab.id == requestedID))) {
+					alert(
+						"This tab was saved with a newer version of the app. Reload the page or update the app to open it."
+					)
+					requestedID = NaN
+				}
+
 				if (Number.isNaN(requestedID)) {
 					// no tabID is requested in the URL, so we need to find the first closed tab
-					requestedID = allTabs.findIndex((tab) => tab.open == "false")
+					requestedID = allTabs.findIndex((tab) => tab.open == "false" && !isNewer(tab))
 
 					if (requestedID < 0) {
 						// no closed tab found, use the next available ID
@@ -644,34 +669,61 @@ export class MainController {
 		this.broadcastChannel.postMessage(broadcastMessage)
 	}
 
+	/** Saves the circuit of this browser tab soon, e.g. because the browser could crash. Call it after every change. */
+	public scheduleTabSave() {
+		// the running timer isn't restarted, so it also saves during many changes in a row
+		this.tabSaveTimer ??= window.setTimeout(() => {
+			// also if an unload was canceled, e.g. by a download
+			this.isTabOpen = true
+			this.writeTab()
+		}, 500)
+	}
+
 	private saveCurrentState(closeTab = true) {
 		Undo.addState()
-		let tabsObjectStore = MainController.instance.db.transaction("tabs", "readwrite").objectStore("tabs")
-		tabsObjectStore.get(this.tabID).onsuccess = function (event) {
-			const data = (event.target as IDBRequest).result as TabState
-			if (closeTab) {
-				data.open = "false"
-			}
-			data.data = Undo.getCurrentState()
-			if (data.data.components.length > 0) {
-				data.settings.gridVisible = CanvasController.instance.gridVisible
-				data.settings.majorGridSizecm = CanvasController.instance.majorGridSizecm
-				data.settings.majorGridSubdivisions = CanvasController.instance.majorGridSubdivisions
-				data.settings.viewBox = CanvasController.instance.canvas.viewbox()
-				data.settings.viewZoom = CanvasController.instance.currentZoom
-				data.designName = MainController.instance.designName.value || undefined
-				tabsObjectStore.put(data).onsuccess = function () {
-					MainController.instance.sendBroadcastMessage("update")
-				}
-			} else {
-				if (closeTab) {
-					// if no data is present, delete the entry (keeps the db clean)
-					tabsObjectStore.delete(MainController.instance.tabID).onsuccess = function () {
-						MainController.instance.sendBroadcastMessage("update")
-					}
-				}
-			}
+		if (closeTab) {
+			this.isTabOpen = false
 		}
+		this.writeTab()
+	}
+
+	/**
+	 * Writes the last undo state and the settings of this browser tab into the database. While the page is unloaded, there
+	 * is no time to wait for an answer of the database. So this must not read the old entry first, and commits explicitly.
+	 */
+	private writeTab() {
+		window.clearTimeout(this.tabSaveTimer)
+		this.tabSaveTimer = undefined
+		const data = Undo.getCurrentState()
+		if (!this.db || this.tabID < 0 || !data) {
+			// not loaded yet
+			return
+		}
+
+		const transaction = this.db.transaction("tabs", "readwrite")
+		transaction.oncomplete = () => this.sendBroadcastMessage("update")
+		const tabsObjectStore = transaction.objectStore("tabs")
+		if (data.components.length == 0 && !this.isTabOpen) {
+			// if no data is present, delete the entry (keeps the db clean)
+			tabsObjectStore.delete(this.tabID)
+		} else {
+			const canvasController = CanvasController.instance
+			const tab: TabState = {
+				id: this.tabID,
+				open: String(this.isTabOpen),
+				data,
+				settings: {
+					gridVisible: canvasController.gridVisible,
+					majorGridSizecm: canvasController.majorGridSizecm,
+					majorGridSubdivisions: canvasController.majorGridSubdivisions,
+					viewBox: canvasController.canvas.viewbox(),
+					viewZoom: canvasController.currentZoom,
+				},
+				designName: this.designName.value || undefined,
+			}
+			tabsObjectStore.put(tab)
+		}
+		transaction.commit()
 	}
 
 	/**
@@ -770,6 +822,10 @@ export class MainController {
 			SaveController.instance.load()
 			return false
 		})
+		hotkeys("ctrl+shift+o,command+shift+o", () => {
+			ImportController.instance.open("paste")
+			return false
+		})
 		hotkeys("ctrl+e,command+e", () => {
 			ExportController.instance.exportCircuiTikZ()
 			return false
@@ -846,38 +902,6 @@ export class MainController {
 	private async initCanvas() {
 		let canvasElement: SVGSVGElement = await waitForElementLoaded("canvas")
 		if (canvasElement) this.canvasController = new CanvasController(new SVG.Svg(canvasElement))
-	}
-
-	/**
-	 * Fetch & parse the symbol(s) svg.
-	 */
-	private async initSymbolDB() {
-		// Fetch symbol DB
-		const symbolDBlink: HTMLLinkElement = await waitForElementLoaded("symbolDBlink")
-		const response = await fetch(symbolDBlink.href, {
-			method: "GET",
-			// must match symbolDBlink cors options in order to actually use the preloaded file
-			mode: "cors",
-			credentials: "same-origin",
-		})
-		const textContent = await response.text()
-
-		// Parse & add to DOM
-		const symbolsDocument: XMLDocument = new DOMParser().parseFromString(textContent, "image/svg+xml")
-		const symbolsSVGSVGElement: SVGSVGElement = document.adoptNode(
-			symbolsDocument.firstElementChild as SVGSVGElement
-		)
-		symbolsSVGSVGElement.style.display = "none"
-		symbolsSVGSVGElement.setAttribute("id", "symbolDB")
-		document.body.appendChild(symbolsSVGSVGElement)
-
-		// Extract symbols
-		this.symbolsSVG = new SVG.Svg(symbolsSVGSVGElement)
-		const componentsMetadata = Array.from(this.symbolsSVG.node.getElementsByTagName("component"))
-
-		this.symbols = componentsMetadata.flatMap((componentMetadata) => {
-			return new ComponentSymbol(componentMetadata)
-		})
 	}
 
 	/**
@@ -1337,22 +1361,7 @@ export class MainController {
 				addButton.addEventListener("mouseup", listener)
 				addButton.addEventListener("touchstart", listener, { passive: false })
 
-				let svgIcon = SVG.SVG().addTo(addButton)
-
-				let viewBox = new SVG.Box(symbol._mapping.values().toArray()[0].viewBox)
-
-				//oversize viewbox due to stroke widths
-				viewBox.width += symbol.maxStroke
-				viewBox.height += symbol.maxStroke
-				viewBox.x -= symbol.maxStroke / 2
-				viewBox.y -= symbol.maxStroke / 2
-
-				// svg icon should have new size
-				svgIcon.viewbox(viewBox).width(viewBox.width).height(viewBox.height)
-
-				let use = svgIcon.use(symbol.symbolElement.id())
-				use.width(symbol.viewBox.width).height(symbol.viewBox.height) // use should have original size values
-				use.stroke(defaultStroke).fill(defaultFill).node.style.color = defaultStroke
+				createThumbnail(symbol).addTo(addButton)
 			}
 		}
 	}
@@ -1481,65 +1490,6 @@ export class MainController {
 		}
 
 		this.darkModeLast = this.darkMode
-	}
-
-	/**
-	 * add missing fill attributes to all symbol db entries where fill is undefined --> needs explicit setting, otherwise the color theme change does strange things.
-	 * called once on initialization
-	 * @param {Element} node
-	 */
-	private preprocessSymbolColors(node: Element) {
-		//exchange all explicit blacks with defaultStroke and all explicit whites with defaultFill
-		node.querySelectorAll("[fill]").forEach((elem) => {
-			if (elem.getAttribute("fill") == "#000") {
-				elem.setAttribute("fill", defaultStroke)
-			} else if (elem.getAttribute("fill") == "#fff") {
-				elem.setAttribute("fill", defaultFill)
-			}
-		})
-		node.querySelectorAll("[stroke]").forEach((elem) => {
-			if (elem.getAttribute("stroke") == "#000") {
-				elem.setAttribute("stroke", defaultStroke)
-			} else if (elem.getAttribute("stroke") == "#fff") {
-				elem.setAttribute("stroke", defaultFill)
-			}
-		})
-
-		node.querySelectorAll(".fillable").forEach((elem) => {
-			if (elem.getAttribute("fill") == "none") {
-				elem.setAttribute("fill", "currentFill")
-			}
-		})
-
-		if (node.getAttribute("fill") == "#000") {
-			node.setAttribute("fill", defaultStroke)
-		} else if (node.getAttribute("fill") == "#fff") {
-			node.setAttribute("fill", defaultFill)
-		}
-
-		if (node.getAttribute("stroke") == "#000") {
-			node.setAttribute("stroke", defaultStroke)
-		} else if (node.getAttribute("stroke") == "#fff") {
-			node.setAttribute("stroke", defaultFill)
-		}
-
-		this.addFill(node)
-	}
-
-	private addFill(node: Element) {
-		let hasFill = node.getAttribute("fill") !== null
-		if (hasFill) {
-			return
-		}
-		for (const element of node.children) {
-			if (element.nodeName === "g") {
-				this.addFill(element)
-			} else {
-				if (!element.getAttribute("fill")) {
-					element.setAttribute("fill", "currentColor")
-				}
-			}
-		}
 	}
 
 	/**

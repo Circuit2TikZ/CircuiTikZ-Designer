@@ -10,7 +10,6 @@ import {
 	PathComponent,
 	PathSaveObject,
 	PropertyCategories,
-	SaveController,
 	SectionHeaderProperty,
 	SelectionController,
 	SnappingInfo,
@@ -18,6 +17,8 @@ import {
 	Strokable,
 	StrokeInfo,
 	TikzPathCommand,
+	Roundable,
+	RoundableSaveObject,
 } from "../internal"
 import { AdjustDragHandler } from "../snapDrag/dragHandlers"
 import {
@@ -27,6 +28,7 @@ import {
 	selectedBoxWidth,
 	selectionSize,
 } from "../utils/selectionHelper"
+import { roundedPath } from "../utils/roundedPath"
 
 /**
  * how the wire should be drawn. horizontal then vertical, vertical then horizontal or straight
@@ -51,12 +53,13 @@ function oppositeDirection(direction: WireDirection): WireDirection {
 /**
  * a wire has directions between points
  */
-export type WireSaveObject = PathSaveObject & {
-	directions: WireDirection[]
-	startArrow?: string
-	endArrow?: string
-	stroke?: StrokeInfo
-}
+export type WireSaveObject = PathSaveObject &
+	RoundableSaveObject & {
+		directions: WireDirection[]
+		startArrow?: string
+		endArrow?: string
+		stroke?: StrokeInfo
+	}
 
 export type ArrowTip = ChoiceEntry & {
 	tikz: string
@@ -86,7 +89,7 @@ export const defaultArrowTip = arrowTips[0]
 /**
  * The component responsible for multi segmented wires (polylines)/wires
  */
-export class WireComponent extends Strokable(PathComponent) {
+export class WireComponent extends Roundable(Strokable(PathComponent)) {
 	private static jsonID = "wire"
 	static {
 		CircuitComponent.jsonSaveMap.set(WireComponent.jsonID, WireComponent)
@@ -101,9 +104,9 @@ export class WireComponent extends Strokable(PathComponent) {
 	private previousPlacingDirection = new SVG.Point(1, 0)
 
 	// essentially the main visualisation
-	private wire: SVG.Polyline
+	private wire: SVG.Path
 	// a wider copy of wire, but invisible, Meant for dragging the wire
-	private draggableWire: SVG.Polyline
+	private draggableWire: SVG.Path
 
 	// the svg elements where adjusting the wire is possible
 	private adjustmentPoints: SVG.Element[] = []
@@ -112,8 +115,6 @@ export class WireComponent extends Strokable(PathComponent) {
 	public arrowStartChoice: ChoiceProperty<ArrowTip>
 	private startArrowElement: SVG.Element
 	private endArrowElement: SVG.Element
-
-	public static arrowSymbols: Map<string, SVGSymbolElement>
 
 	private onlyStraight: boolean
 	private defaultArrowHead: boolean
@@ -127,10 +128,10 @@ export class WireComponent extends Strokable(PathComponent) {
 		this.wireDirections = []
 		this.displayName = "Wire"
 
-		this.wire = CanvasController.instance.canvas.polyline()
+		this.wire = CanvasController.instance.canvas.path()
 		this.wire.fill("none")
 
-		this.draggableWire = CanvasController.instance.canvas.polyline()
+		this.draggableWire = CanvasController.instance.canvas.path()
 		this.draggableWire.attr({
 			"fill": "none",
 			"stroke": "transparent",
@@ -165,13 +166,6 @@ export class WireComponent extends Strokable(PathComponent) {
 			this.update()
 		})
 		this.properties.add(PropertyCategories.options, this.arrowEndChoice)
-
-		if (!WireComponent.arrowSymbols) {
-			WireComponent.arrowSymbols = new Map<string, SVGSymbolElement>()
-			for (const tip of arrowTips) {
-				WireComponent.arrowSymbols.set(tip.key, document.getElementById(tip.key) as any)
-			}
-		}
 	}
 
 	private lineWidthToArrowScale(): number {
@@ -396,48 +390,61 @@ export class WireComponent extends Strokable(PathComponent) {
 		// generate all the points in the wire from the corner points and the wire directions
 		let pointArray = this.pointsFromCornerPoints()
 
+		const path = roundedPath(pointArray, this.roundedCornersPx, false)
+
 		let startArrowRef = pointArray.at(1).clone()
 		startArrowRef =
 			startArrowRef.eq(this.referencePoints.at(0)) ? (pointArray.at(2) ?? new SVG.Point()).clone() : startArrowRef
 		let endArrowRef = pointArray.at(-2).clone()
 		endArrowRef =
 			endArrowRef.eq(this.referencePoints.at(-1)) ? (pointArray.at(-3) ?? new SVG.Point()).clone() : endArrowRef
+		// with rounded corners, the first/last straight part of the path starts at an arc. If the segment is shorter than
+		// the rounding, that part points backwards and, just like in TikZ, so does the arrow tip
+		const startArc = path.arcs.at(0)
+		if (startArc && !startArc.start.eq(pointArray.at(0))) {
+			startArrowRef = startArc.start
+		}
+		const endArc = path.arcs.at(-1)
+		if (endArc && !endArc.end.eq(pointArray.at(-1))) {
+			endArrowRef = endArc.end
+		}
 
 		// first update the relative positions of the snapping points w.r.t. the wire, i.e. the start and end positions
 		let pointsNoArrow = pointArray.map((point) => point.clone())
 
-		// adjust end points for arrow heads
+		// adjust end points for arrow heads. Like PGF, this is done after rounding the corners
 		const arrowSize = this.lineWidthToArrowScale()
+		const setBackEndPoint = (point: SVG.Point, reference: SVG.Point, tip: ArrowTip) => {
+			const direction = reference.sub(point)
+			const length = direction.abs()
+			return length > 0 ? point.add(direction.div(length).mul(arrowSize * tip.setBack)) : point
+		}
+		let startPoint = pointsNoArrow.at(0)
 		if (this.arrowStartChoice.value.key !== defaultArrowTip.key) {
-			let firstRef = pointArray[1].sub(pointArray[0])
-			let firstRefLength = firstRef.abs()
-			if (firstRefLength > 0) {
-				pointArray[0] = pointArray[0].add(
-					firstRef.div(firstRefLength).mul(arrowSize * this.arrowStartChoice.value.setBack)
-				)
-			}
+			startPoint = setBackEndPoint(
+				startPoint,
+				startArc ? startArrowRef : pointArray[1],
+				this.arrowStartChoice.value
+			)
+			pointArray[0] = startPoint
 		}
 
+		let endPoint = pointsNoArrow.at(-1)
 		if (this.arrowEndChoice.value.key !== defaultArrowTip.key) {
-			let numPoints = pointArray.length - 1
-			let secondRef = pointArray[numPoints - 1].sub(pointArray[numPoints])
-			let secondRefLength = secondRef.abs()
-			if (secondRefLength > 0) {
-				pointArray[numPoints] = pointArray[numPoints].add(
-					secondRef.div(secondRefLength).mul(arrowSize * this.arrowEndChoice.value.setBack)
-				)
-			}
+			endPoint = setBackEndPoint(endPoint, endArc ? endArrowRef : pointArray.at(-2), this.arrowEndChoice.value)
+			pointArray[pointArray.length - 1] = endPoint
 		}
 
 		//update arrows. has to be done before bbox calculation, otherwise, the arrow tips are not shown in the bounding box
 		this.updateArrowTransforms(startArrowRef, endArrowRef)
 
-		// actually plot the points
-		let plotPoints = new SVG.PointArray(pointArray.map((val) => val.toArray()))
-		this.wire.clear()
-		this.wire.plot(plotPoints)
-		this.draggableWire.clear()
-		this.draggableWire.plot(plotPoints)
+		// actually plot the points. Without arcs, the shortened ends have to be part of the points themselves
+		const pathData =
+			path.arcs.length > 0 ?
+				path.toPathData(startPoint, endPoint)
+			:	roundedPath(pointArray, 0, false).toPathData()
+		this.wire.plot(pathData)
+		this.draggableWire.plot(pathData)
 
 		//recalculate the snapping point offsets
 		if (this.snappingPoints.length == pointsNoArrow.length) {
@@ -559,7 +566,7 @@ export class WireComponent extends Strokable(PathComponent) {
 	public toJson(): WireSaveObject {
 		let data = super.toJson() as WireSaveObject
 		data.type = WireComponent.jsonID
-		data.directions = this.wireDirections
+		data.directions = [...this.wireDirections]
 
 		if (this.arrowStartChoice.value.key !== defaultArrowTip.key) {
 			data.startArrow = this.arrowStartChoice.value.key
@@ -573,22 +580,8 @@ export class WireComponent extends Strokable(PathComponent) {
 	}
 
 	public static fromJson(saveObject: WireSaveObject): WireComponent {
-		if (SaveController.instance.currentlyLoadedSaveVersion == "") {
-			//@ts-ignore
-			let points: SVG.Point[] = [saveObject.start]
-			let directions: WireDirection[] = []
-			//@ts-ignore
-			for (const segment of saveObject.segments) {
-				points.push(segment.endPoint || segment.position)
-				directions.push(segment.direction)
-			}
-
-			saveObject.points = points
-			saveObject.directions = directions
-		} else {
-			if (saveObject.points == undefined || saveObject.points.length < 2) {
-				return null
-			}
+		if (saveObject.points == undefined || saveObject.points.length < 2) {
+			return null
 		}
 		return new WireComponent()
 	}
@@ -746,7 +739,8 @@ export class WireComponent extends Strokable(PathComponent) {
 
 	public applyJson(saveObject: WireSaveObject): void {
 		super.applyJson(saveObject)
-		this.wireDirections = saveObject.directions ?? []
+		// a copy, the save object can be an undo state
+		this.wireDirections = [...(saveObject.directions ?? [])]
 		while (this.wireDirections.length < this.referencePoints.length - 1) {
 			this.wireDirections.push(WireDirection.Straight)
 		}

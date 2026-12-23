@@ -124,6 +124,13 @@ export class GroupComponent extends CircuitComponent {
 		}
 		this.update()
 	}
+	public redrawText(): void {
+		// update() of a group doesn't update its components
+		for (const component of this.groupedComponents) {
+			component.redrawText()
+		}
+		this.update()
+	}
 	public update(): void {
 		this._bbox = undefined
 		for (const component of this.groupedComponents) {
@@ -135,7 +142,6 @@ export class GroupComponent extends CircuitComponent {
 		}
 		this.position = new SVG.Point(this._bbox.cx, this._bbox.cy)
 
-		this.referencePosition = this.position.sub(new SVG.Point(this._bbox.x, this._bbox.y))
 		this.recalculateSelectionVisuals()
 	}
 	protected recalculateSelectionVisuals(): void {
@@ -152,6 +158,7 @@ export class GroupComponent extends CircuitComponent {
 			componentSaveObjects.push(component.toJson())
 		}
 		let saveObject: GroupSaveObject = {
+			...structuredClone(this.unknownFields),
 			type: GroupComponent.jsonID,
 			components: componentSaveObjects,
 		}

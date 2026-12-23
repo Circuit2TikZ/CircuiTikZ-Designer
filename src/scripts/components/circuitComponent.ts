@@ -10,11 +10,11 @@ import {
 	SectionHeaderProperty,
 	GroupComponent,
 	Undo,
-	EditableProperty,
 	SnapDragHandler,
 	SnapCursorController,
 	PropertiesCollection,
 	PropertyCategories,
+	UnknownComponent,
 } from "../internal"
 import {
 	hoverColor,
@@ -42,11 +42,6 @@ export abstract class CircuitComponent {
 	 * the position of the component reference point in world coordinates
 	 */
 	public position: SVG.Point
-
-	/**
-	 * The vector from (0,0) to the reference position of the component (in local coordinates, i.e. without rotation, translation and scaling)
-	 */
-	public referencePosition: SVG.Point
 
 	/**
 	 * all properties, which should be able to be edited in the properties window have to be included here
@@ -116,11 +111,6 @@ export abstract class CircuitComponent {
 	 */
 	public snappingPoints: SnapPoint[]
 
-	/**
-	 * A map of all the properties which are used by this component. The key is the ID of the property, which can be used to filter for multi-component editing
-	 */
-	public componentProperties: Map<string, EditableProperty<any>> = new Map()
-
 	private _isHovered = false
 
 	public get isHovered(): boolean {
@@ -138,12 +128,10 @@ export abstract class CircuitComponent {
 	public constructor() {
 		this.position = new SVG.Point()
 		this.finishedPlacing = false
-		this.referencePosition = new SVG.Point()
 		//every time a component is initialized, it should be added to the component list for housekeeping
 		MainController.instance.addComponent(this)
 		this.selectionElement = CanvasController.instance.canvas.rect(0, 0).hide()
 		this.selectionElement.node.classList.add("selectionElement")
-		this.selectionElement.node.style.pointerEvents = "none"
 
 		this.visualization = CanvasController.instance.canvas.group()
 
@@ -311,6 +299,8 @@ export abstract class CircuitComponent {
 		if (this.viewAsSelected || this.isHovered) {
 			CanvasController.instance.canvas.put(this.selectionElement)
 			this.selectionElement.show()
+			// It is drawn above the handles and must not take their mouse events. Set here, since subclasses replace it.
+			this.selectionElement.node.style.pointerEvents = "none"
 
 			const color =
 				this.isHovered ? hoverColor
@@ -352,6 +342,14 @@ export abstract class CircuitComponent {
 	}
 
 	/**
+	 * Redraws all text of this component, needed after the font sizes changed. update() only moves labels, so
+	 * components with labels override this to render them again (remember to call super.redrawText()).
+	 */
+	public redrawText(): void {
+		this.update()
+	}
+
+	/**
 	 * update the visuals to comply with dark/light mode
 	 */
 	public abstract updateTheme()
@@ -359,12 +357,32 @@ export abstract class CircuitComponent {
 	/**
 	 * Converts the Component into a ComponentSaveObject or a derived type therof. This should encompass all information necessary to reproduce this component via {@link fromJson}
 	 * Override this in your subclass and call the super() method to ensure that the base class properties are also included.
+	 *
+	 * The undo states keep the returned object. So copy everything that the component changes in place, e.g. points and arrays.
 	 */
 	public toJson(): ComponentSaveObject {
 		let saveObject: ComponentSaveObject = {
+			...structuredClone(this.unknownFields),
 			type: "component",
 		}
 		return saveObject
+	}
+
+	/** Fields of the save object that this version doesn't use, e.g. from a newer version. They are saved again. */
+	public unknownFields: Record<string, unknown> = {}
+
+	/**
+	 * Keeps the fields of the save object that this version doesn't use
+	 *
+	 * @param read the fields that the component read while it was loaded
+	 */
+	private keepUnknownFields(saveObject: ComponentSaveObject, read: Set<string>) {
+		const written = this.toJson()
+		for (const [key, value] of Object.entries(saveObject)) {
+			if (!read.has(key) && !(key in written) && key != "selected" && value !== undefined) {
+				this.unknownFields[key] = structuredClone(value)
+			}
+		}
 	}
 	/**
 	 * convert this component into a draw command for CircuiTikz
@@ -383,7 +401,8 @@ export abstract class CircuitComponent {
 	 * @param defs which definitions this component uses should be added to the map<id, element>. defs should be checked before adding to avoid duplicates
 	 */
 	public toSVG(defs: Map<string, SVG.Element>): SVG.Element {
-		const copiedSVG = this.visualization.clone(true)
+		// with the ids, since clipping paths are referenced by them
+		const copiedSVG = this.visualization.clone(true, false)
 		for (const use of copiedSVG.find("use")) {
 			let id = use.node.getAttribute("xlink:href") ?? use.node.getAttribute("href")
 			if (id) {
@@ -409,14 +428,18 @@ export abstract class CircuitComponent {
 	}
 
 	protected static jsonSaveMap: Map<string, Constructor<CircuitComponent>> = new Map()
+	/**
+	 * Creates the component of a save object. The result is an {@link UnknownComponent} if the type or the symbol is not
+	 * known.
+	 *
+	 * Every non-abstract class deriving from CircuitComponent (or one of its subclasses) should have a static block, which
+	 * registers it by setting the type as the key and the class itself as the value of the jsonSaveMap static variable
+	 * (see NodeSymbolComponent as a reference)
+	 */
 	public static fromJson(saveObject: ComponentSaveObject): CircuitComponent {
 		const ComponentConstructor = CircuitComponent.jsonSaveMap.get(saveObject.type)
 		if (ComponentConstructor == undefined) {
-			throw new Error(
-				'There is no component of type "' +
-					saveObject.type +
-					'" defined. Every non-abstract class deriving from CircuitComponent (or one of its subclasses) should have a static block, which registers it by setting the type as the key and the class itself as the value of the jsonSaveMap static variable (see NodeSymbolComponent as a reference)'
-			)
+			return CircuitComponent.createUnknown(saveObject)
 		}
 		if (!Object.hasOwn(ComponentConstructor, "fromJson")) {
 			throw new Error(
@@ -424,13 +447,45 @@ export abstract class CircuitComponent {
 					" does not implement a fromJson method! See CircuitComponent.applyJson for more info."
 			)
 		}
-		// @ts-ignore
-		const component: CircuitComponent = ComponentConstructor.fromJson(saveObject)
-		if (component) {
-			// only apply the json if the component was created successfully
-			component.applyJson(saveObject)
-			return component
+		let component: CircuitComponent
+		// the fields that the component reads, the others are kept unchanged
+		const read = new Set<string>()
+		const tracked = new Proxy(saveObject, {
+			get(target, key, receiver) {
+				if (typeof key == "string") read.add(key)
+				return Reflect.get(target, key, receiver)
+			},
+		})
+		try {
+			// @ts-ignore
+			component = ComponentConstructor.fromJson(tracked)
+			if (!component) {
+				return CircuitComponent.createUnknown(saveObject)
+			}
+			component.applyJson(tracked)
+		} catch (error) {
+			// e.g. a value that this version doesn't know. The component is kept, like an unknown one.
+			console.error(error)
+			if (component) {
+				try {
+					MainController.instance.removeComponent(component)
+				} catch {
+					// it is only half built
+				}
+			}
+			return CircuitComponent.createUnknown(saveObject, error instanceof Error ? error.message : String(error))
 		}
+		component.keepUnknownFields(saveObject, read)
+		return component
+	}
+
+	/**
+	 * @param error why a component of a known type couldn't be loaded
+	 */
+	private static createUnknown(saveObject: ComponentSaveObject, error?: string): CircuitComponent {
+		const component = new UnknownComponent(saveObject, error)
+		component.applyJson(saveObject)
+		return component
 	}
 
 	/**

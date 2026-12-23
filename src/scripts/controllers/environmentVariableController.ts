@@ -1,4 +1,13 @@
-import { ButtonGridProperty, ChoiceEntry, ChoiceProperty, MainController, SectionHeaderProperty } from "../internal"
+import {
+	ButtonGridProperty,
+	ChoiceEntry,
+	ChoiceProperty,
+	DocumentBaseFontSize,
+	getBaseFontSize,
+	MainController,
+	SectionHeaderProperty,
+	setBaseFontSize,
+} from "../internal"
 
 export type StylePreset = "default" | "american" | "european"
 
@@ -8,6 +17,9 @@ type TikzSetting = {
 }
 
 export type GlobalTikzSettings = Record<OptionsChoice, string>
+
+/** The settings in a save file. Unknown ones are kept. */
+export type SavedSettings = Partial<GlobalTikzSettings> & { baseFontSize?: number } & Record<string, unknown>
 
 // export type GlobalSettings = {
 // 	voltageStyle?: "american" | "european" | "straight" | "raised"
@@ -95,7 +107,7 @@ const voltageConventionOption: GlobalOption = {
 		{ key: "old", name: "Old Voltage Direction Convention", tikz: "voltage dir=old" },
 		{ key: "RP", name: "RP Voltage Direction Convention", tikz: "voltage dir=RP" },
 		{ key: "EF", name: "EF Voltage Direction Convention", tikz: "voltage dir=EF" },
-		{ key: "noold", name: "No Old Voltage Direction Convention", tikz: "voltage dir=nold" },
+		{ key: "noold", name: "No Old Voltage Direction Convention", tikz: "voltage dir=noold" },
 	],
 }
 
@@ -109,6 +121,18 @@ const labelOrientationOption: GlobalOption = {
 		{ key: "straight", name: "Straight Label Orientation", tikz: "label/align=straight" },
 	],
 }
+
+// the base font size (LaTeX \documentclass option) of the document the exported diagram is designed to be
+// included in. unlike the options above, this is not a tikzpicture option: it only determines the pt sizes
+// used to preview \tiny .. \Huge text on the canvas (see setBaseFontSize), so that they match once the
+// exported code (which keeps using the relative \tiny .. \Huge commands) is embedded in a document with the
+// same base font size.
+type BaseFontSizeChoice = ChoiceEntry & { pt: DocumentBaseFontSize }
+const baseFontSizeChoices: BaseFontSizeChoice[] = [
+	{ key: "10", name: "10pt (default)", pt: 10 },
+	{ key: "11", name: "11pt", pt: 11 },
+	{ key: "12", name: "12pt", pt: 12 },
+]
 
 const STYLE_PRESETS: Record<StylePreset, Partial<Record<OptionsChoice, string>>> = {
 	default: {
@@ -140,11 +164,15 @@ export class EnvironmentVariableController {
 	private static _instance: EnvironmentVariableController
 
 	private globalSettings: GlobalTikzSettings
+	/** Settings of the file that this version doesn't know, e.g. from a newer version. They are saved again. */
+	private unknownSettings: Record<string, unknown> = {}
 
 	private htmlElement: HTMLDivElement
 
 	private propertyMap: Map<OptionsChoice, ChoiceProperty<ChoiceEntry>> = new Map()
 	private optionsMap: Map<OptionsChoice, GlobalOption> = new Map()
+
+	private baseFontSizeProperty: ChoiceProperty<BaseFontSizeChoice>
 
 	public static get instance(): EnvironmentVariableController {
 		if (!EnvironmentVariableController._instance) {
@@ -182,11 +210,26 @@ export class EnvironmentVariableController {
 
 			choiceProperty.addChangeListener((ev) => {
 				this.globalSettings[option.key] = ev.value.key
+				delete this.unknownSettings[option.key]
 				this.updateComponents()
 			})
 
 			this.optionsMap.set(option.key, option)
 		}
+
+		this.baseFontSizeProperty = new ChoiceProperty(
+			"Base Font Size",
+			baseFontSizeChoices,
+			baseFontSizeChoices.find((choice) => choice.pt === getBaseFontSize()),
+			"The base font size of the document this diagram will be included in (the \\documentclass[...] option). " +
+				"Text on the canvas and the \\tiny .. \\Huge commands in the exported code are sized to match, so they " +
+				"come out correctly once the diagram is embedded in a document using this base font size.",
+			"baseFontSize"
+		)
+		this.baseFontSizeProperty.addChangeListener((ev) => {
+			setBaseFontSize(ev.value.pt)
+			MainController.instance.circuitComponents.forEach((component) => component.redrawText())
+		})
 	}
 
 	public getGlobalSettings(): GlobalTikzSettings {
@@ -195,6 +238,7 @@ export class EnvironmentVariableController {
 
 	private updateComponents() {
 		for (const key of this.propertyMap.keys()) {
+			delete this.unknownSettings[key]
 			this.globalSettings[key as OptionsChoice] = this.propertyMap.get(key as OptionsChoice).value.key
 		}
 		MainController.instance.circuitComponents.forEach((component) => {
@@ -221,6 +265,9 @@ export class EnvironmentVariableController {
 		this.htmlElement = document.createElement("div")
 		this.htmlElement.id = "envVarView"
 		this.htmlElement.classList.add("container-fluid", "w-100", "m-0", "gap-3", "px-0")
+
+		this.htmlElement.appendChild(new SectionHeaderProperty("Document Font Size").getHTMLElement())
+		this.htmlElement.appendChild(this.baseFontSizeProperty.getHTMLElement())
 
 		this.htmlElement.appendChild(new SectionHeaderProperty("Environment Variable Presets").getHTMLElement())
 		let presetButtons = new ButtonGridProperty(
@@ -279,21 +326,34 @@ export class EnvironmentVariableController {
 		return { environment, ctikzset }
 	}
 
-	public toJson() {
-		let saveSettings: GlobalTikzSettings = {} as GlobalTikzSettings
+	public toJson(): SavedSettings {
+		let saveSettings: SavedSettings = structuredClone(this.unknownSettings)
 		let defaults = STYLE_PRESETS["default"]
 		for (const key of Object.keys(this.globalSettings)) {
 			if (this.globalSettings[key as OptionsChoice] !== defaults[key as OptionsChoice]) {
 				saveSettings[key as OptionsChoice] = this.globalSettings[key as OptionsChoice]
 			}
 		}
+		const baseFontSize = this.baseFontSizeProperty.value.pt
+		if (baseFontSize != baseFontSizeChoices[0].pt) {
+			saveSettings.baseFontSize = baseFontSize
+		}
 		return saveSettings
 	}
 
-	public fromJson(saveSettings: GlobalTikzSettings) {
+	/** Applies the settings of a file, except for the base font size, see {@link setBaseFontSizeFromJson} */
+	public fromJson(saveSettings: SavedSettings = {}) {
 		let defaults = STYLE_PRESETS["default"]
 		Object.assign(this.globalSettings, defaults)
-		Object.assign(this.globalSettings, saveSettings)
+		this.unknownSettings = {}
+		for (const [key, value] of Object.entries(saveSettings)) {
+			const known = this.propertyMap.get(key as OptionsChoice)?.entries.some((entry) => entry.key === value)
+			if (known) {
+				this.globalSettings[key as OptionsChoice] = value as string
+			} else if (key != "baseFontSize") {
+				this.unknownSettings[key] = structuredClone(value)
+			}
+		}
 		for (const key of Object.keys(this.globalSettings)) {
 			let property = this.propertyMap.get(key as OptionsChoice)
 			property.updateValue(
@@ -302,5 +362,12 @@ export class EnvironmentVariableController {
 				false
 			)
 		}
+	}
+
+	/** @param size in pt, the default if it is missing */
+	public setBaseFontSizeFromJson(size: unknown) {
+		const choice = baseFontSizeChoices.find((entry) => entry.pt === size) ?? baseFontSizeChoices[0]
+		this.baseFontSizeProperty.updateValue(choice, true, false)
+		setBaseFontSize(choice.pt)
 	}
 }
