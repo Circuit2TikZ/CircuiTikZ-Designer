@@ -210,6 +210,10 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		}
 	}
 
+	protected namedAnchor(name: string): SVG.Point | null {
+		return this.geometry.namedAnchor(name)?.add(this.geometry.mid) ?? null
+	}
+
 	/**
 	 * The drawing already has its size, only the mirroring is left: like in LaTeX, the lines of a scaled node keep their
 	 * width
