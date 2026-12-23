@@ -182,13 +182,18 @@ export abstract class BipoleComponent extends PathLabelable(PathComponent) {
 		return [this.poleStartElement, this.poleEndElement].filter((element) => element)
 	}
 
+	/** The line width poles are drawn with, matching the component's own stroke. 0.4pt (`\pgflinewidth`'s default) unless overridden. */
+	protected poleLineWidth(): number {
+		return 0.4
+	}
+
 	protected updatePoles() {
 		const replacePole = (element: SVG.Element, name: string) => {
 			element?.remove()
 			if (name == "none") {
 				return null
 			}
-			const pole = createPole(name, this.scaleProperty.value.value)
+			const pole = createPole(name, this.scaleProperty.value.value, this.poleLineWidth())
 			this.visualization.add(pole)
 			return pole
 		}

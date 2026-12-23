@@ -21,6 +21,7 @@ import {
 	LineBipoleComponent,
 } from "../internal"
 import { drawPathSymbol } from "../ctikz/nodeDrawing"
+import { PX } from "../ctikz/svg"
 import { lineRectIntersection, pointInsideRect, selectedBoxWidth, selectionSize } from "../utils/selectionHelper"
 import {
 	createDrawingIdPrefix,
@@ -79,7 +80,7 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 		this.startLine = CanvasController.instance.canvas
 			.line()
 			.fill("none")
-			.stroke({ color: defaultStroke, width: 0.5 })
+			.stroke({ color: defaultStroke, width: this.symbolLineWidth * PX })
 		this.endLine = this.startLine.clone(true)
 
 		this.dragStartLine = CanvasController.instance.canvas
@@ -141,7 +142,13 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 		const placement = { ...this.placement(), direction: this.rotationDeg }
 		const currentKey = () => {
 			const { direction, mirror, ...always } = placement
-			return JSON.stringify([tikzOptions, fill, always, this.isOriented ? [direction, mirror] : null])
+			return JSON.stringify([
+				tikzOptions,
+				fill,
+				always,
+				this.isOriented ? [direction, mirror] : null,
+				this.symbolLineWidth,
+			])
 		}
 		if (currentKey() === this.drawnKey) {
 			return false
@@ -153,7 +160,7 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 			tikzOptions,
 			size,
 			this.symbolOptionProperties.drawingWithOtherOptions((names) =>
-				drawPathSymbol(this.referenceSymbol.tikzName, names, fill, placement)
+				drawPathSymbol(this.referenceSymbol.tikzName, names, fill, placement, this.symbolLineWidth)
 			)
 		)
 		this.isOriented = drawing.oriented
@@ -204,6 +211,14 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 		this.updateSymbolColors()
 	}
 
+	protected poleLineWidth(): number {
+		return this.symbolLineWidth
+	}
+
+	protected onSymbolLineWidthChanged(): void {
+		this.updatePoles()
+	}
+
 	protected coloredElements(): SVG.Element[] {
 		return [
 			...this.poleElements,
@@ -217,6 +232,11 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 		this.draw()
 		let m = this.getTransformMatrix()
 		this.componentVisualization.transform(m)
+
+		// the leads are plain SVG lines, not part of the generated drawing: keep their width matching it
+		const leadWidth = this.symbolLineWidth * PX
+		this.startLine.stroke({ width: leadWidth })
+		this.endLine.stroke({ width: leadWidth })
 
 		let startLineEndPoint = this.geometry.start.add(this.geometry.mid).transform(m)
 		let endLineStartPoint = this.geometry.end.add(this.geometry.mid).transform(m)

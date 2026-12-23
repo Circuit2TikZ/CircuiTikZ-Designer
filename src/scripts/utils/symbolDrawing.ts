@@ -245,9 +245,9 @@ export function labelFont(): LabelFont {
 }
 
 /** A pole of a path component, see movePole */
-export function createPole(name: string, scale: number): SVG.Element {
+export function createPole(name: string, scale: number, lineWidth = 0.4): SVG.Element {
 	const pole = CanvasController.instance.canvas.group()
-	const drawing = drawPole(name, null, scale)
+	const drawing = drawPole(name, null, scale, lineWidth)
 	if (!drawing) {
 		console.warn(`The pole "${name}" can't be drawn`)
 		return pole

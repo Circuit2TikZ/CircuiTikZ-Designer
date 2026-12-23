@@ -160,7 +160,14 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		const orientation = { rotation: this.rotationDeg, scaleX: this.scaleState.x, scaleY: this.scaleState.y }
 		const size = new SVG.Point(Math.abs(this.scaleState.x), Math.abs(this.scaleState.y))
 		const currentKey = () =>
-			JSON.stringify([tikzOptions, fill, size.x, size.y, this.isOriented ? orientation : null])
+			JSON.stringify([
+				tikzOptions,
+				fill,
+				size.x,
+				size.y,
+				this.isOriented ? orientation : null,
+				this.symbolLineWidth,
+			])
 		if (currentKey() === this.drawnKey) {
 			return false
 		}
@@ -170,7 +177,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 			tikzOptions,
 			size,
 			this.symbolOptionProperties.drawingWithOtherOptions((names) =>
-				drawNode(this.referenceSymbol.tikzName, names, fill, orientation)
+				drawNode(this.referenceSymbol.tikzName, names, fill, orientation, this.symbolLineWidth)
 			)
 		)
 		this.isOriented = drawing.oriented

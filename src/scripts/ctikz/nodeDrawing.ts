@@ -52,14 +52,16 @@ export interface NodeDrawing {
  * @param fill the fill color, if the node has one
  * @param orientation the rotation and the scale of the node. The drawing already has its size, since the lines keep
  *   their width. The caller still has to mirror it (if a scale is negative) and then to rotate it.
+ * @param lineWidth the line width (`\pgflinewidth`, in pt) that the node's own strokes are drawn with
  */
 export function drawNode(
 	name: string,
 	options: string[],
 	fill: string | null,
-	orientation: Orientation = UPRIGHT
+	orientation: Orientation = UPRIGHT,
+	lineWidth = 0.4
 ): NodeDrawing | null {
-	return drawPrepared(prepareNode(name, options, fill, orientation))
+	return drawPrepared(prepareNode(name, options, fill, orientation, lineWidth))
 }
 
 /** How a path component is placed, see drawPathSymbol */
@@ -82,27 +84,30 @@ const BIPOLE_LENGTH = (1.4 * 72.27) / 2.54
  * @param name the path style, e.g. "american resistor"
  * @param options the options after it in `to[…]`
  * @param fill the fill color, if the component has one
+ * @param lineWidth the line width (`\pgflinewidth`, in pt) that the symbol's own strokes are drawn with
  */
 export function drawPathSymbol(
 	name: string,
 	options: string[],
 	fill: string | null,
-	placement: PathPlacement
+	placement: PathPlacement,
+	lineWidth = 0.4
 ): NodeDrawing | null {
-	return drawPrepared(preparePathSymbol(name, options, fill, placement))
+	return drawPrepared(preparePathSymbol(name, options, fill, placement, lineWidth))
 }
 
 /**
  * Draws a pole of a path component, e.g. "ocirc"
  *
  * @param scale the scale of the component
+ * @param lineWidth the line width (`\pgflinewidth`, in pt) that the pole's own strokes are drawn with
  */
-export function drawPole(name: string, fill: string | null, scale: number): NodeDrawing | null {
-	return drawPrepared(preparePole(name, fill, scale))
+export function drawPole(name: string, fill: string | null, scale: number, lineWidth = 0.4): NodeDrawing | null {
+	return drawPrepared(preparePole(name, fill, scale, lineWidth))
 }
 
-export function preparePole(name: string, fill: string | null, scale: number): PreparedShape | null {
-	return prepareShape(name, name, [], "/tikz", fill, UPRIGHT, poleParameters(scale))
+export function preparePole(name: string, fill: string | null, scale: number, lineWidth = 0.4): PreparedShape | null {
+	return prepareShape(name, name, [], "/tikz", fill, UPRIGHT, { ...poleParameters(scale), lineWidth })
 }
 
 /** The arrow tip of voltages and currents. The scale is the one of the component. */
@@ -177,7 +182,8 @@ export function prepareNode(
 	name: string,
 	options: string[],
 	fill: string | null,
-	orientation: Orientation
+	orientation: Orientation,
+	lineWidth = 0.4
 ): PreparedShape | null {
 	let shape = name
 	let nodeOptions = options
@@ -190,14 +196,15 @@ export function prepareNode(
 		shape = style.tikz[0].replace(/^\/tikz\//, "")
 		nodeOptions = [name, ...options]
 	}
-	return prepareShape(shape, name, nodeOptions, "/tikz", fill, orientation, {})
+	return prepareShape(shape, name, nodeOptions, "/tikz", fill, orientation, { lineWidth })
 }
 
 export function preparePathSymbol(
 	name: string,
 	options: string[],
 	fill: string | null,
-	{ direction, mirror, invert, scale, voltageConvention }: PathPlacement
+	{ direction, mirror, invert, scale, voltageConvention }: PathPlacement,
+	lineWidth = 0.4
 ): PreparedShape | null {
 	const style = OPTIONS.handlers[`/tikz/${name}`]
 	if (!style?.path) {
@@ -213,6 +220,7 @@ export function preparePathSymbol(
 		{ rotation: direction, scaleX: invert ? -1 : 1, scaleY: mirror ? -1 : 1 },
 		{
 			...poleParameters(scale),
+			lineWidth,
 			"bipole/inverted": invert,
 			// the shapes cut off the decimals. The small offset is for the rounding errors of multiples of 45 degrees
 			"direction": Math.floor((((direction + 1e-6) % 360) + 360) % 360),
