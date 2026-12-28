@@ -180,11 +180,11 @@ function reportComponent(
 		const symbol = component as unknown as { otherOptions?: string; otherOptionsDrawn?: boolean }
 		if (symbol.otherOptions) {
 			collector.warning(
-				`Component #${index} ("${name}") has options that this version can't change: ${symbol.otherOptions}.`,
+				`Component #${index} ("${name}") has options that the panel doesn't offer: ${symbol.otherOptions}.`,
 				{
 					code: "component-other-options",
 					suggestion:
-						"They stay in the file and are in the exported code. " +
+						'You can remove them under "Imported options" in the properties. They are in the exported code. ' +
 						(symbol.otherOptionsDrawn ? "They are drawn, too." : (
 							"The drawing on the canvas is without them."
 						)),

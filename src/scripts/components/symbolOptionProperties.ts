@@ -12,7 +12,7 @@ import {
 	DefaultableSliderProperty,
 	DefaultableSwitchProperty,
 	EnumOption,
-	InfoProperty,
+	ImportedOptionsProperty,
 	OptionValue,
 	parseOption,
 	PropertiesCollection,
@@ -53,31 +53,30 @@ export class SymbolOptionProperties {
 	/** Relative to the line width. A missing one follows the global default. */
 	private thickness: DefaultableSliderProperty | undefined
 	/**
-	 * Options of the save file that the panel doesn't offer, e.g. from a newer version of the app. They are saved again,
+	 * Options that the panel doesn't offer, e.g. from a TikZ import or a newer version of the app. They are saved again,
 	 * exported and drawn, if the drawing code knows them.
 	 */
-	private other: SavedOptions = {}
-	/** Whether the other options could be drawn the last time */
-	public otherDrawn = true
-	private otherInfo: InfoProperty
+	private readonly imported: ImportedOptionsProperty
 
 	/**
 	 * @param properties the properties are added to it
 	 * @param onChange is called when the user changes an option
 	 */
-	private readonly properties: PropertiesCollection
-
 	constructor(
 		private readonly symbol: ComponentSymbol,
 		properties: PropertiesCollection,
 		onChange: () => void
 	) {
-		this.otherInfo = new InfoProperty(
-			"Other options",
-			"",
-			"Options which the panel doesn't offer: from a newer version, or kept from where the component came from (other global defaults)"
+		this.imported = new ImportedOptionsProperty(
+			"Imported options",
+			"Options which the panel doesn't offer, kept from where the component came from. Without them, it follows the global defaults.",
+			"options:imported"
 		)
-		this.properties = properties
+		this.imported.addChangeListener(() => {
+			this.imported.drawn = true
+			onChange()
+		})
+		properties.add(PropertyCategories.info, this.imported)
 		this.thicknessKey = thicknessKey(this.type, symbol.tikzName)
 		if (this.thicknessKey) {
 			this.thickness = new DefaultableSliderProperty(
@@ -296,6 +295,15 @@ export class SymbolOptionProperties {
 		return Object.entries(this.other).map(([key, value]) => tikzOption(key, value, this.symbol.isNodeSymbol))
 	}
 
+	private get other(): SavedOptions {
+		return this.imported.value
+	}
+
+	/** Whether the other options could be drawn the last time */
+	public get otherDrawn(): boolean {
+		return this.imported.drawn
+	}
+
 	/** The options as they are saved, in the order of the TikZ options. Undefined if there are none. */
 	public toJson(): SavedOptions | undefined {
 		const options = {
@@ -322,10 +330,8 @@ export class SymbolOptionProperties {
 		return (options) => {
 			const drawing = draw(options)
 			if (options.length > 0 && options.at(-1) === this.otherTikzOptions.at(-1)) {
-				this.otherDrawn = drawing !== null
+				this.imported.drawn = drawing !== null
 				if (!drawing) {
-					const info = this.otherDescription + " (not drawn)"
-					this.otherInfo.updateValue(info, true, false)
 					return draw(this.offeredTikzOptions)
 				}
 			}
@@ -367,14 +373,8 @@ export class SymbolOptionProperties {
 				delete rest[this.thicknessKey]
 			}
 		}
-		this.other = rest
-		this.otherDrawn = true
-		if (Object.keys(rest).length > 0) {
-			this.otherInfo.updateValue(this.otherDescription, true, false)
-			if (![...this.properties.values()].flat().includes(this.otherInfo)) {
-				this.properties.add(PropertyCategories.info, this.otherInfo)
-			}
-		}
+		this.imported.updateValue(rest, false, false)
+		this.imported.drawn = true
 		this.updateDefaults()
 	}
 }

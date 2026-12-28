@@ -48,6 +48,8 @@ export interface TikzToken {
 	parsed?: { numeric?: number; unit?: string; name?: string }
 }
 
+const STATEMENT_COMMANDS = new Set(["draw", "path", "fill", "filldraw", "node", "coordinate", "begin", "end"])
+
 /**
  * Tokenize CircuiTikZ/TikZ source text into a flat list of tokens.
  *
@@ -60,6 +62,10 @@ export function tokenizeTikz(source: string, collector: DiagnosticsCollector): T
 	let i = 0
 	let line = 1
 	let col = 1
+	// where a character may be part of a text or of an arrow tip: `{Größe}`, `$u'(t)$`, `[|-|]`
+	let braces = 0
+	let brackets = 0
+	let math = false
 
 	const push = (
 		type: TikzTokenType,
@@ -128,6 +134,11 @@ export function tokenizeTikz(source: string, collector: DiagnosticsCollector): T
 			if (i < source.length && source[i] === "*") advance()
 			const name = source.slice(start + 1, i)
 			push("COMMAND", start, startLine, startCol, { name })
+			// a new statement, also after a missing brace or inside of \resizebox{…}{…}
+			if (STATEMENT_COMMANDS.has(name)) {
+				braces = brackets = 0
+				math = false
+			}
 			continue
 		}
 
@@ -212,18 +223,22 @@ export function tokenizeTikz(source: string, collector: DiagnosticsCollector): T
 			case "{":
 				advance()
 				push("LBRACE", start, startLine, startCol)
+				braces++
 				continue
 			case "}":
 				advance()
 				push("RBRACE", start, startLine, startCol)
+				braces = Math.max(0, braces - 1)
 				continue
 			case "[":
 				advance()
 				push("LBRACKET", start, startLine, startCol)
+				brackets++
 				continue
 			case "]":
 				advance()
 				push("RBRACKET", start, startLine, startCol)
+				brackets = Math.max(0, brackets - 1)
 				continue
 			case "(":
 				advance()
@@ -271,6 +286,7 @@ export function tokenizeTikz(source: string, collector: DiagnosticsCollector): T
 				continue
 			case "$":
 				advance()
+				math = !math
 				push("DOLLAR", start, startLine, startCol)
 				continue
 		}
@@ -321,6 +337,7 @@ export function tokenizeTikz(source: string, collector: DiagnosticsCollector): T
 		// ---------- Unrecognised character ------------------------------- //
 		advance()
 		push("ILLEGAL", start, startLine, startCol)
+		if (braces > 0 || math || (ch === "|" && brackets > 0)) continue
 		collector.warning(`Unrecognised character '${ch}' - ignored.`, {
 			line: startLine,
 			column: startCol,
