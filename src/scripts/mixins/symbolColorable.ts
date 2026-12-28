@@ -13,10 +13,10 @@ export type SymbolColorInfo = {
 }
 
 /**
- * Adds a draw (outline) color and an optional fill color to symbol-based components (path and node
- * symbols such as resistors, sources or ground symbols).
+ * Adds a draw (outline) color and an optional fill color to symbol-based components (path and node symbols such as
+ * resistors, sources or ground symbols).
  *
- * Unlike {@link Fillable}/{@link Strokable}, this does not touch the rendered element directly, since the
+ * Unlike {@link Fillable}/{@link Strokable}, the color does not touch the rendered element directly, since the
  * drawing has parts with different colors. It uses CSS variables instead (root defaults in styles.scss), which
  * `updateSymbolColors` sets on the component's visualization: `--stroke-color` for the drawing and
  * `--fill-color` for the fillable parts. A default color removes the variable, so the root default applies.
@@ -100,7 +100,10 @@ export function SymbolColorable<TBase extends AbstractConstructor<CircuitCompone
 		}
 
 		public toJson(): ComponentSaveObject {
-			const data = super.toJson() as ComponentSaveObject & { drawColor?: string; fillColor?: string }
+			const data = super.toJson() as ComponentSaveObject & {
+				drawColor?: string
+				fillColor?: string
+			}
 			if (this.drawColorInfo.color !== "default") {
 				data.drawColor = this.drawColorInfo.color
 			}

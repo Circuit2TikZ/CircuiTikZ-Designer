@@ -8,6 +8,7 @@ import {
 	ComponentSymbol,
 	defaultStroke,
 	InfoProperty,
+	LineWidthable,
 	MainController,
 	NodeComponent,
 	NodeSaveObject,
@@ -42,7 +43,7 @@ export type NodeSymbolSaveObject = NodeSaveObject & {
 /**
  * The class representing all node components which are drawn by the generated code, i.e. node circuitikz symbols
  */
-export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
+export class NodeSymbolComponent extends LineWidthable(SymbolColorable(NodeComponent)) {
 	private static jsonID = "node"
 	static {
 		CircuitComponent.jsonSaveMap.set(NodeSymbolComponent.jsonID, NodeSymbolComponent)
@@ -167,6 +168,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 				size.x,
 				size.y,
 				this.isOriented ? orientation : null,
+				this.lineWidth,
 				documentOptions.defaults,
 			])
 		if (currentKey() === this.drawnKey) {
@@ -178,7 +180,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 			tikzOptions,
 			size,
 			this.symbolOptionProperties.drawingWithOtherOptions((names) =>
-				drawNode(this.referenceSymbol.tikzName, names, fill, orientation)
+				drawNode(this.referenceSymbol.tikzName, names, fill, orientation, this.lineWidth)
 			)
 		)
 		this.isOriented = drawing.oriented

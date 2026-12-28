@@ -19,11 +19,13 @@ import {
 	BipoleSaveObject,
 	SymbolOptionProperties,
 	LineBipoleComponent,
+	LineWidthable,
 	OptionValue,
 	poleChoices,
 } from "../internal"
 import { documentOptions, drawPathSymbol, keysRead } from "../ctikz/nodeDrawing"
 import { isKnownDefault, tikzOption } from "../ctikz/optionSwitches"
+import { PX } from "../ctikz/svg"
 import { lineRectIntersection, pointInsideRect, selectedBoxWidth, selectionSize } from "../utils/selectionHelper"
 import {
 	createDrawingIdPrefix,
@@ -40,7 +42,9 @@ export type PathSymbolSaveObject = BipoleSaveObject & {
 	options?: SavedOptions
 }
 
-export class PathSymbolComponent extends Currentable(Voltageable(Nameable(SymbolColorable(BipoleComponent)))) {
+export class PathSymbolComponent extends Currentable(
+	Voltageable(Nameable(LineWidthable(SymbolColorable(BipoleComponent))))
+) {
 	static {
 		// also for short and open
 		CircuitComponent.jsonSaveMap.set(BipoleComponent.jsonID, PathSymbolComponent)
@@ -79,10 +83,7 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 		this.displayName = symbol.displayName
 		this.referenceSymbol = symbol
 
-		this.startLine = CanvasController.instance.canvas
-			.line()
-			.fill("none")
-			.stroke({ color: defaultStroke, width: 0.5 })
+		this.startLine = CanvasController.instance.canvas.line().fill("none").stroke({ color: defaultStroke })
 		this.endLine = this.startLine.clone(true)
 
 		this.dragStartLine = CanvasController.instance.canvas
@@ -211,7 +212,12 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 	}
 
 	protected placement() {
-		return { ...super.placement(), mirror: this.mirror.value, invert: this.invert.value }
+		return {
+			...super.placement(),
+			mirror: this.mirror.value,
+			invert: this.invert.value,
+			lineWidth: this.lineWidth,
+		}
 	}
 
 	public flip(horizontal: boolean): void {
@@ -237,6 +243,11 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 		this.draw()
 		let m = this.getTransformMatrix()
 		this.componentVisualization.transform(m)
+
+		// the leads aren't part of the generated drawing
+		const leadWidth = this.lineWidth * PX
+		this.startLine.stroke({ width: leadWidth })
+		this.endLine.stroke({ width: leadWidth })
 
 		let startLineEndPoint = this.geometry.start.add(this.geometry.mid).transform(m)
 		let endLineStartPoint = this.geometry.end.add(this.geometry.mid).transform(m)

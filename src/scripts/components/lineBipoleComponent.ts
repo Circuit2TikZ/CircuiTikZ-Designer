@@ -1,12 +1,13 @@
 import * as SVG from "@svgdotjs/svg.js"
-import { BipoleComponent, CanvasController } from "../internal"
+import { BipoleComponent, CanvasController, LineWidthable } from "../internal"
+import { PX } from "../ctikz/svg"
 import { lineRectIntersection, selectionSize } from "../utils/selectionHelper"
 
 /**
  * The base class of short and open: there is only a line between the two points. The scale is for the poles and the
  * arrows of voltages and currents.
  */
-export abstract class LineBipoleComponent extends BipoleComponent {
+export abstract class LineBipoleComponent extends LineWidthable(BipoleComponent) {
 	/** The subclasses by their path style, to create them from a save file */
 	public static readonly byId = new Map<string, new () => LineBipoleComponent>()
 
@@ -15,19 +16,14 @@ export abstract class LineBipoleComponent extends BipoleComponent {
 	private dragLine: SVG.Line
 
 	/**
-	 * @param stroke how the line is drawn
+	 * @param stroke the color of the line
 	 */
-	constructor(tikzName: string, displayName: string, stroke: SVG.StrokeData | "none") {
+	constructor(tikzName: string, displayName: string, stroke: string) {
 		super(tikzName)
 		this.displayName = displayName
 
 		const canvas = CanvasController.instance.canvas
-		this.componentVisualization = canvas.line().fill("none")
-		if (stroke == "none") {
-			this.componentVisualization.stroke("none")
-		} else {
-			this.componentVisualization.stroke(stroke)
-		}
+		this.componentVisualization = canvas.line().fill("none").stroke({ color: stroke })
 		this.dragLine = canvas.line().fill("none").stroke({ width: selectionSize, color: "transparent" })
 
 		this.selectionElement.remove()
@@ -43,7 +39,12 @@ export abstract class LineBipoleComponent extends BipoleComponent {
 		this.snappingPoints = this.createEndSnapPoints()
 	}
 
+	protected placement() {
+		return { ...super.placement(), lineWidth: this.lineWidth }
+	}
+
 	protected updateSymbol(): void {
+		this.componentVisualization.stroke({ width: this.lineWidth * PX })
 		const [start, end] = this.referencePoints
 		for (const line of [this.componentVisualization, this.selectionLine, this.dragLine]) {
 			line.plot(start.x, start.y, end.x, end.y)

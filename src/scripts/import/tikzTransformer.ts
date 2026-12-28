@@ -24,8 +24,9 @@ import {
 import type { ComponentSaveObject, SavedOptions } from "../internal"
 import type { SymbolOption } from "../components/componentSymbol"
 import { voltageSetting } from "../ctikz/annotations"
-import { drawNode } from "../ctikz/nodeDrawing"
-import { isKnownDefault, OFF_KEYS, offValue, switchedOption } from "../ctikz/optionSwitches"
+import { symbolThickness, thicknessKey } from "../ctikz/classKeys"
+import { DEFAULT_LINE_WIDTH, documentOptions, drawNode } from "../ctikz/nodeDrawing"
+import { isKnownDefault, OFF_KEYS, offValue, switchedOption, tikzOption } from "../ctikz/optionSwitches"
 import { OPTIONS } from "../../generated/ctikz/options"
 import type { OptionValue } from "../save/legacyOptions"
 import { expandMacros } from "./macroExpander"
@@ -512,6 +513,19 @@ class TransformContext {
 		}
 		this.defaults[parsed[0]] = parsed[1]
 		return "written into the components that use it"
+	}
+
+	/** The thickness of a symbol which sets none itself, with the `\ctikzset` keys so far */
+	symbolThickness(type: "node" | "path", id: string): number {
+		const { defaults } = documentOptions
+		documentOptions.defaults = Object.entries(this.defaults)
+			.map(([key, value]) => tikzOption(key, value, false))
+			.join(", ")
+		try {
+			return symbolThickness(type, id)
+		} finally {
+			documentOptions.defaults = defaults
+		}
 	}
 
 	/** The style family an alias belongs to, so `R` can pick the european resistor when asked. */
@@ -1012,6 +1026,12 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext): ComponentSav
 
 	// 1. Resolve all coordinates in order and note which connector separates each pair.
 	const resolved = resolvePathElements(stmt.elements, ctx, stmt.line)
+	const pathLineWidth = lineWidthFromOptions(stmt.options?.entries ?? [])
+	// the nodes on the path have its line width, too, unless they set their own
+	for (const { el, saves } of resolved.embeddedSources) {
+		if (lineWidthFromOptions(el.options?.entries ?? []) !== undefined) continue
+		for (const save of saves) if (save.type === "node") saveLineWidth(save, pathLineWidth)
+	}
 	if (resolved.points.length < 2) {
 		// Nothing drawable. If there's an embedded node, emit that; otherwise warn.
 		if (resolved.embeddedNodes.length > 0) {
@@ -1825,6 +1845,49 @@ const WIDTH_KEYWORDS: Record<string, number> = {
 	"ultra thick": 1.6,
 }
 
+/** The line width in pt that an option sets (`line width=1pt`, `thick`), or undefined */
+function lineWidthOf(e: TikzOption): number | undefined {
+	const k = e.key.trim()
+	const v = e.value?.trim()
+	if (k === "line width" && v) {
+		const d = parseDimension(v)
+		const width = d && convertDimension(d, "pt")
+		return width >= 0 ? width : undefined
+	}
+	return !v && Object.hasOwn(WIDTH_KEYWORDS, k) ? WIDTH_KEYWORDS[k] : undefined
+}
+
+/** The line width in pt of a list of options: the last one that sets it */
+function lineWidthFromOptions(entries: TikzOption[], consumed?: Set<string>): number | undefined {
+	let width: number | undefined
+	for (const e of entries) {
+		const own = lineWidthOf(e)
+		if (own === undefined) continue
+		width = own
+		consumed?.add(e.key)
+	}
+	return width
+}
+
+/** `<class>/thickness=4` of a symbol, e.g. `resistors/thickness`, if it changes the symbol */
+function thicknessFromOptions(key: string | undefined, entries: TikzOption[], consumed: Set<string>) {
+	let thickness: number | undefined
+	for (const e of entries) {
+		const value = e.value?.trim()
+		if (e.key.trim().replace(/^(\/tikz\/)?circuitikz\//, "") !== key || !/^(\d+\.?\d*|\.\d+)$/.test(value ?? "")) {
+			continue
+		}
+		thickness = Number(value)
+		consumed.add(e.key)
+	}
+	return thickness
+}
+
+/** Saves the line width of a symbol, a missing one is TikZ's default */
+function saveLineWidth(save: any, width: number | undefined) {
+	if (width !== undefined && width !== DEFAULT_LINE_WIDTH) save.lineWidth = roundTo(width, 6) + "pt"
+}
+
 const DASH_KEYWORDS: Record<string, string> = {
 	"solid": "solid",
 	"dotted": "dotted",
@@ -1866,11 +1929,8 @@ function extractStrokeFromOptions(
 		} else if ((k === "draw opacity" || k === "opacity") && v) {
 			const o = parseFloat(v)
 			if (Number.isFinite(o)) stroke.opacity = o
-		} else if (k === "line width" && v) {
-			const d = parseDimension(v)
-			if (d) widthPt = convertDimension(d, "pt")
-		} else if (k in WIDTH_KEYWORDS && !v) {
-			widthPt = WIDTH_KEYWORDS[k]
+		} else if (lineWidthOf(e) !== undefined) {
+			widthPt = lineWidthOf(e)
 		} else if (k in DASH_KEYWORDS && !v) {
 			stroke.style = DASH_KEYWORDS[k]
 		} else if (k === "dash pattern" && v) {
@@ -2072,6 +2132,24 @@ function buildPathSymbolSave(
 	const pathLabel = extractPathLabelFromOptions(hit.options, consumed)
 	const colors = symbolColorsFromOptions(hit.options, consumed, ctx, stmt)
 
+	// `line width` on the path is the one of the component. In `to[…]` it changes only the symbol, which the Designer
+	// (like the manual of CircuiTikZ) sets with the thickness of its class, relative to the line width of the path.
+	const pathWidth = lineWidthFromOptions(stmt.options?.entries ?? [])
+	const thicknessOption = thicknessKey("path", hit.symbol.tikzName)
+	let thickness = thicknessFromOptions(thicknessOption, hit.options, consumed)
+	if (hit.options === stmt.options?.entries) {
+		// `\draw[R, line width=1pt]`: these are the options of the path
+		lineWidthFromOptions(hit.options, consumed)
+	} else if (thicknessOption) {
+		const symbolWidth = lineWidthFromOptions(hit.options, consumed)
+		const lineWidth = pathWidth ?? DEFAULT_LINE_WIDTH
+		if (symbolWidth !== undefined && symbolWidth !== lineWidth && lineWidth > 0) {
+			thickness ??= ctx.symbolThickness("path", hit.symbol.tikzName)
+			thickness = roundTo((thickness * symbolWidth) / lineWidth, 4)
+		}
+	}
+	if (thickness !== undefined) recognised[thicknessOption] = thickness
+
 	// `bipoles/length` is the path symbol's scale: the Designer writes its scale s as `/tikz/circuitikz/bipoles/length=<1.4 s>cm`.
 	let size = 1
 	let mirror = false
@@ -2110,6 +2188,7 @@ function buildPathSymbolSave(
 	if (current) save.current = current
 	if (colors.drawColor) save.drawColor = colors.drawColor
 	if (colors.fillColor) save.fillColor = colors.fillColor
+	saveLineWidth(save, pathWidth)
 	if (size !== 1) save.scale = size
 	if (mirror) save.mirror = true
 	if (invert) save.invert = true
@@ -2134,6 +2213,7 @@ function buildShortOpenSave(
 	const consumed = new Set<string>()
 	for (const e of entries) if (e.key.trim().toLowerCase() === kind) consumed.add(e.key)
 	const save: any = { type: "path", id: kind, points: [start, end] }
+	saveLineWidth(save, lineWidthFromOptions(stmt.options?.entries ?? []))
 	if (poles) {
 		consumed.add(poles.key)
 		save.poles = { start: poles.start, end: poles.end }
@@ -2342,6 +2422,10 @@ function buildMainNodeSave(
 			}
 		}
 		Object.assign(save, symbolColorsFromOptions(entries, consumed, ctx, where))
+		saveLineWidth(save, lineWidthFromOptions(entries, consumed))
+		const thicknessOption = thicknessKey("node", hit.symbol.tikzName)
+		const thickness = thicknessFromOptions(thicknessOption, entries, consumed)
+		if (thickness !== undefined) save.options = { ...save.options, [thicknessOption]: thickness }
 		if (spec.name) {
 			ctx.rememberPoint(spec.name, at)
 			ctx.rememberAnchors(spec.name, at, anchors)

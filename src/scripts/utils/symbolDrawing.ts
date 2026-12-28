@@ -244,11 +244,15 @@ export function labelFont(): LabelFont {
 	return { size: defaultFontSize.size, baselineskip: { 10: 12, 11: 13.6, 12: 14.5 }[getBaseFontSize()] }
 }
 
-/** A pole of a path component, see movePole */
-/** @param settings `\ctikzset` keys of the component, see preparePole */
-export function createPole(name: string, scale: number, settings = ""): SVG.Element {
+/**
+ * A pole of a path component, see movePole
+ *
+ * @param settings `\ctikzset` keys of the component, see preparePole
+ * @param lineWidth `line width` of the path in pt
+ */
+export function createPole(name: string, scale: number, settings = "", lineWidth?: number): SVG.Element {
 	const pole = CanvasController.instance.canvas.group()
-	const drawing = drawPole(name, null, scale, settings) ?? drawPole(name, null, scale)
+	const drawing = drawPole(name, null, scale, settings, lineWidth) ?? drawPole(name, null, scale, "", lineWidth)
 	if (!drawing) {
 		console.warn(`The pole "${name}" can't be drawn`)
 		return pole

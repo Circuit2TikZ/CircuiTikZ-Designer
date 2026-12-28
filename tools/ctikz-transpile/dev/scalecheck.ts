@@ -1,9 +1,11 @@
 // usage: [ONLY=regex] [TOP=n] node dev/scalecheck.ts
 // Compares the app's scaled nodes (src/scripts/ctikz/nodeDrawing.ts) with LaTeX: drawings and pins of all nodes in
-// the app, with each option on its own, scaled, mirrored and rotated. The lines have to keep their width.
+// the app, with each option on its own, scaled, mirrored and rotated, with line widths and thicknesses. The lines have
+// to keep their width.
 import * as generated from "../../../src/generated/ctikz/components.ts"
 import { LIBRARY } from "../../../src/generated/ctikz/library.ts"
 import { pinsOf } from "../../../src/scripts/ctikz/library.ts"
+import { thicknessKey } from "../../../src/scripts/ctikz/classKeys.ts"
 import { documentOptions, prepareNode } from "../../../src/scripts/ctikz/nodeDrawing.ts"
 import { OUTER } from "../src/ir.ts"
 import { compare, runGenerated, runOracle, turnPoint, unordered, type Case } from "../src/oracle.ts"
@@ -13,10 +15,10 @@ const only = process.env.ONLY ? new RegExp(process.env.ONLY) : undefined
 const fns = generated as unknown as Record<string, any>
 
 const TURNS = [
-	{ rotation: 0, scaleX: 2, scaleY: 2 },
-	{ rotation: 0, scaleX: 0.5, scaleY: -0.5 },
-	{ rotation: 30, scaleX: -1.5, scaleY: 1.5 },
-	{ rotation: 90, scaleX: 2, scaleY: 1 },
+	{ rotation: 0, scaleX: 2, scaleY: 2, lineWidth: 0.4 },
+	{ rotation: 0, scaleX: 0.5, scaleY: -0.5, lineWidth: 2 },
+	{ rotation: 30, scaleX: -1.5, scaleY: 1.5, lineWidth: 1, thickness: 4 },
+	{ rotation: 90, scaleX: 2, scaleY: 1, lineWidth: 0.4, thickness: 1 },
 ]
 const cases: (Case & { label: string; turn: number; name: string; list: string[] })[] = []
 for (const node of nodes) {
@@ -24,8 +26,17 @@ for (const node of nodes) {
 	// The options last: `european xnor style=direct` changes the shape for the rest of the LaTeX document.
 	const options = [...node.choices.flatMap((choice) => choice.options), ...node.options].map((o) => o.name)
 	for (const list of [[], ...options.map((o) => [o])])
-		TURNS.forEach(({ rotation, scaleX, scaleY }, turn) => {
-			const keys = [node.id, ...list, `rotate=${rotation}`, `xscale=${scaleX}`, `yscale=${scaleY}`]
+		TURNS.forEach(({ rotation, scaleX, scaleY, lineWidth, thickness }, turn) => {
+			const key = thickness && thicknessKey("node", node.id)
+			const drawn = key ? [...list, `circuitikz/${key}=${thickness}`] : list
+			const keys = [
+				node.id,
+				...drawn,
+				`line width=${lineWidth}pt`,
+				`rotate=${rotation}`,
+				`xscale=${scaleX}`,
+				`yscale=${scaleY}`,
+			]
 			cases.push({
 				shape: "",
 				params: {},
@@ -34,7 +45,7 @@ for (const node of nodes) {
 				label: keys.join(", "),
 				turn,
 				name: node.id,
-				list,
+				list: drawn,
 			})
 		})
 }
@@ -49,7 +60,7 @@ cases.forEach((c, i) => {
 	const [cos, sin] = [Math.cos((rotation * Math.PI) / 180), Math.sin((rotation * Math.PI) / 180)]
 	const outer = [cos * scaleX, sin * scaleX, -sin * scaleY, cos * scaleY]
 	let diff = traces[i].error && `LaTeX error: ${traces[i].error}`
-	const node = diff ? null : prepareNode(c.name, c.list, null, TURNS[c.turn])
+	const node = diff ? null : prepareNode(c.name, c.list, null, TURNS[c.turn], TURNS[c.turn].lineWidth)
 	if (!node) diff ??= "not drawn"
 	else {
 		const params = { ...(node.params as Case["params"]), ...Object.fromEntries(OUTER.map((k, j) => [k, outer[j]])) }

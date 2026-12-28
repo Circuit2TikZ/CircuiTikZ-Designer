@@ -56,7 +56,71 @@ export function classKeyComponents(): Map<string, Affected> {
 	return result
 }
 
-function changingKeys(component: Component, options: string[], keys: Set<string>): string[] {
+const thicknessKeys = new Map<string, string | undefined>()
+
+/**
+ * The key for how thick the lines of a symbol are, relative to the line width, e.g. `resistors/thickness`. Undefined if
+ * CircuiTikZ has none that changes it, e.g. for poles and varcaps.
+ */
+export function thicknessKey(type: "node" | "path", id: string): string | undefined {
+	const cacheKey = `${type} ${id}`
+	if (!thicknessKeys.has(cacheKey)) {
+		const key = `${classOf(type, id, [])}/thickness`
+		const changes = DEFAULTS[key] !== undefined && changingKeys({ type, id }, [], new Set([key])).length > 0
+		thicknessKeys.set(cacheKey, changes ? key : undefined)
+	}
+	return thicknessKeys.get(cacheKey)
+}
+
+const thicknesses = new Map<string, number>()
+
+/**
+ * The thickness of a symbol that sets none itself, with the options of the document. Without a value for the class it is
+ * the one of a group of shapes, e.g. `tripoles/thickness`: the value which changes nothing if the class has it. A few
+ * shapes have lines of several thicknesses, then it is CircuiTikZ's usual 2.
+ *
+ * @param options other options of the component
+ */
+export function symbolThickness(type: "node" | "path", id: string, options: string[] = []): number {
+	const cacheKey = JSON.stringify([type, id, options, documentOptions])
+	let result = thicknesses.get(cacheKey)
+	if (result === undefined) {
+		result = findThickness(type, id, options)
+		if (thicknesses.size > 10000) {
+			thicknesses.clear()
+		}
+		thicknesses.set(cacheKey, result)
+	}
+	return result
+}
+
+function findThickness(type: "node" | "path", id: string, options: string[]): number {
+	const usual = 2
+	const key = thicknessKey(type, id)
+	const prepared = prepareUpright(type, id, options) ?? prepareUpright(type, id)
+	if (!key || !prepared) {
+		return usual
+	}
+	const { params, shape } = prepared
+	// a value from the options is a text
+	if (params[key] !== "none") {
+		return Number(params[key])
+	}
+	const candidates = (READS[shape] ?? [])
+		.map((i) => READ_KEYS[i])
+		.filter((read) => read.endsWith("/thickness"))
+		.map((read) => params[read])
+		.filter((value) => typeof value === "number")
+	const draw = () => JSON.stringify(prepared.draw(() => ({ w: 5, h: 5, d: 0 })))
+	const drawn = draw()
+	const found = [...new Set([...candidates, usual])].find((value) => {
+		params[key] = value
+		return draw() === drawn
+	})
+	return found ?? usual
+}
+
+function changingKeys(component: Pick<Component, "type" | "id">, options: string[], keys: Set<string>): string[] {
 	const prepared = prepareUpright(component.type, component.id, options)
 	if (!prepared) {
 		return []

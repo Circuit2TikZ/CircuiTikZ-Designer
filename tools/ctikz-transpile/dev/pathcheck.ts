@@ -1,9 +1,10 @@
 // usage: [ONLY=regex] [TOP=n] node dev/pathcheck.ts
 // Compares the app's path components (src/scripts/ctikz/nodeDrawing.ts: symbol, leads, poles) with LaTeX's
 // `\draw (a) to[…] (b);`, for all path components of the app with each option on its own, and changing directions,
-// `mirror`, `invert`, scales, poles, colors and voltage conventions. Texts are compared by the survey.
+// `mirror`, `invert`, scales, line widths, thicknesses, poles, colors and voltage conventions. Texts are compared by the survey.
 import * as generated from "../../../src/generated/ctikz/components.ts"
 import { LIBRARY } from "../../../src/generated/ctikz/library.ts"
+import { thicknessKey } from "../../../src/scripts/ctikz/classKeys.ts"
 import { documentOptions, preparePathSymbol, preparePole } from "../../../src/scripts/ctikz/nodeDrawing.ts"
 import { Runtime, type Op } from "../../../src/scripts/ctikz/runtime.ts"
 import { OUTER } from "../src/ir.ts"
@@ -19,6 +20,9 @@ interface Placement {
 	mirror: boolean
 	invert: boolean
 	scale: number
+	lineWidth: number
+	/** of the symbol, relative to the line width */
+	thickness?: number
 	poles: [string, string]
 	color: string
 	fill: boolean
@@ -30,6 +34,7 @@ const TURNS: Placement[] = [
 		mirror: false,
 		invert: false,
 		scale: 1,
+		lineWidth: 0.4,
 		poles: ["none", "none"],
 		color: "",
 		fill: false,
@@ -40,6 +45,7 @@ const TURNS: Placement[] = [
 		mirror: true,
 		invert: false,
 		scale: 1,
+		lineWidth: 2,
 		poles: ["circ", "ocirc"],
 		color: "blue",
 		fill: false,
@@ -50,6 +56,8 @@ const TURNS: Placement[] = [
 		mirror: false,
 		invert: true,
 		scale: 1.5,
+		lineWidth: 1,
+		thickness: 4,
 		poles: ["ocirc", "odiamondpole"],
 		color: "",
 		fill: true,
@@ -60,6 +68,8 @@ const TURNS: Placement[] = [
 		mirror: true,
 		invert: true,
 		scale: 0.7,
+		lineWidth: 0.4,
+		thickness: 1,
 		poles: ["squarepole", "osquarepole"],
 		color: "blue",
 		fill: true,
@@ -75,7 +85,9 @@ for (const p of paths) {
 	for (const list of [[], ...options.map((o) => [o])])
 		for (const t of TURNS) {
 			const fill = t.fill && p.fillable ? "red" : null
-			const keys = [p.id, ...list]
+			const thickness = t.thickness && thicknessKey("path", p.id)
+			const drawn = thickness ? [...list, `${thickness}=${t.thickness}`] : list
+			const keys = [p.id, ...drawn]
 			if (t.color) keys.push(`color=${t.color}`)
 			if (fill) keys.push(`fill=${fill}`)
 			if (t.mirror) keys.push("mirror")
@@ -86,9 +98,13 @@ for (const p of paths) {
 			cases.push({
 				shape: "",
 				params: {},
-				code: `\\ctikzset{${doc}}\\draw (0,0) to[${keys.join(", ")}] (${t.end.join()});`,
+				// LaTeX boxes the poles before the path sets its line width: in the PDF they have it, but the trace only
+				// knows it if it is set before
+				code:
+					`\\ctikzset{${doc}}\\begin{pgfscope}\\pgfsetlinewidth{${t.lineWidth}pt}` +
+					`\\draw[line width=${t.lineWidth}pt] (0,0) to[${keys.join(", ")}] (${t.end.join()});\\end{pgfscope}`,
 			})
-			mine.push({ label: keys.join(", "), ops: () => draw(p.id, list, fill, t) })
+			mine.push({ label: keys.join(", "), ops: () => draw(p.id, drawn, fill, t) })
 		}
 }
 
@@ -100,6 +116,7 @@ function draw(name: string, options: string[], fill: string | null, t: Placement
 		mirror: t.mirror,
 		invert: t.invert,
 		scale: t.scale,
+		lineWidth: t.lineWidth,
 		voltageConvention: t.convention,
 	})
 	if (!symbol) return "not drawn"
@@ -133,7 +150,7 @@ function draw(name: string, options: string[], fill: string | null, t: Placement
 		return [outer[0] * a.x + outer[2] * a.y + mid[0], outer[1] * a.x + outer[3] * a.y + mid[1]]
 	}
 	const [first, second] = t.invert ? [...symbol.pathAnchors].reverse() : symbol.pathAnchors
-	const rt = new Runtime()
+	const rt = new Runtime(t.lineWidth)
 	rt.moveto(0, 0)
 	rt.lineto(...leadEnd(first))
 	rt.moveto(...leadEnd(second))
@@ -141,7 +158,7 @@ function draw(name: string, options: string[], fill: string | null, t: Placement
 	rt.usePath("stroke")
 	const poles = t.poles.flatMap((pole, i) => {
 		if (pole === "none") return []
-		const prepared = preparePole(pole, fill, t.scale)
+		const prepared = preparePole(pole, fill, t.scale, "", t.lineWidth)
 		return prepared ?
 				place(runGenerated(fns[`${prepared.id}_draw`], prepared.params as Case["params"]), i ? end : [0, 0])
 			:	[]

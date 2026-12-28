@@ -11,7 +11,13 @@
 // tools/ctikz-transpile/dev/annotationcheck.ts compares this with LaTeX.
 import { ANNOTATION_SETTINGS, OPTIONS, SHAPE_CLASSES } from "../../generated/ctikz/options.ts"
 import { TEXTS } from "../../generated/ctikz/texts.ts"
-import { documentOptions, preparePathSymbol, prepareArrow, type PathPlacement } from "./nodeDrawing.ts"
+import {
+	DEFAULT_LINE_WIDTH,
+	documentOptions,
+	preparePathSymbol,
+	prepareArrow,
+	type PathPlacement,
+} from "./nodeDrawing.ts"
 import { Runtime, type Op, type Point, type TextMetrics } from "./runtime.ts"
 
 /** The signs of american voltages (`voltage/american plus`, `voltage/american minus`) */
@@ -71,6 +77,8 @@ export interface PlacedPath {
 	mirror: boolean
 	invert: boolean
 	scale: number
+	/** `line width` of the path in pt */
+	lineWidth: number
 	/** \pgf@circ@Rlen */
 	length: number
 	/** \pgf@circ@scaled@Rlen: also with the scale of the class, e.g. `resistors/scale` */
@@ -140,7 +148,7 @@ export function placePath(
 	placement: Omit<PathPlacement, "direction">
 ): PlacedPath | null {
 	const direction = (angleOf(to) + 360) % 360
-	const { mirror, invert, scale } = placement
+	const { mirror, invert, scale, lineWidth = DEFAULT_LINE_WIDTH } = placement
 	const symbol = preparePathSymbol(name, options, null, { ...placement, direction })
 	if (!symbol) {
 		return null
@@ -164,6 +172,7 @@ export function placePath(
 		mirror,
 		invert,
 		scale,
+		lineWidth,
 		length,
 		scaledLength: classScale * length,
 		kind,
@@ -225,8 +234,8 @@ function textInNode(size: TextMetrics, anchor: string | number, separation: numb
 
 /** 1ex of Computer Modern at 10pt */
 const EX = 4.30554
-/** The outer sep of a node: half of the line width */
-const OUTER_SEP = 0.2
+/** The outer sep of a node on the path: half of the line width */
+const outerSep = (path: PlacedPath) => path.lineWidth / 2
 
 /** The anchor of the label of a voltage or current: the side or corner which points to the path */
 function labelAnchor(direction: number, below: boolean): string {
@@ -246,7 +255,7 @@ function labelAnchor(direction: number, below: boolean): string {
 
 /** The arrow tip of voltages and currents: a node with the shape `currarrow` */
 function drawArrow(path: PlacedPath, at: Point, rotation: number, anchorName: string): Op[] {
-	const arrow = prepareArrow(path.scale)
+	const arrow = prepareArrow(path.scale, path.lineWidth)
 	const tip = rotate(
 		arrow.anchor(() => undefined, anchorName),
 		rotation
@@ -312,7 +321,7 @@ export function drawVoltage(path: PlacedPath, options: VoltageOptions, size: Tex
 	const turn = below ? -90 : 90
 
 	const ops: Op[] = []
-	const runtime = new Runtime()
+	const runtime = new Runtime(path.lineWidth)
 	// a line belongs to the path of the component: it doesn't get the color of the component, unlike the arrow
 	runtime.setStrokeColor("black")
 	const sign = (text: string, at: Point, signAnchor: string, separation: number) => {
@@ -418,7 +427,7 @@ export function drawVoltage(path: PlacedPath, options: VoltageOptions, size: Tex
 			runtime.usePath("stroke")
 			ops.push(...runtime.ops, ...drawArrow(path, end, angleOf(sub(end, start)), "tip"))
 		} else if (!isEuropean) {
-			signs(vFrom, vTo, path.oldVoltageDirection === backward, anchor, OUTER_SEP)
+			signs(vFrom, vTo, path.oldVoltageDirection === backward, anchor, outerSep(path))
 		}
 	}
 
@@ -445,7 +454,7 @@ export function drawVoltage(path: PlacedPath, options: VoltageOptions, size: Tex
 	if (isOpen && !isEuropean) {
 		vLabel = between(vFrom, 0.5, vTo)
 	}
-	return { ops, label: { ...add(vLabel, textInNode(size, anchor, 2 + OUTER_SEP, font)), rotation: 0 } }
+	return { ops, label: { ...add(vLabel, textInNode(size, anchor, 2 + outerSep(path), font)), rotation: 0 } }
 }
 
 /** Whether the arrow of a current is backward, before the symbol, and its label below by default: the key `i` */
@@ -481,7 +490,7 @@ export function drawCurrent(
 	const position = between(start, options.distance ?? path.setting("current/distance") ?? 0.5, end)
 	const rotation = backward ? stripDecimals(path.direction - 180) : path.direction
 	// CircuiTikZ asks for the border of the arrow, but this shape has none: that is its center
-	const separation = 0.3333 * font.size + OUTER_SEP
+	const separation = 0.3333 * font.size + outerSep(path)
 	const label = add(position, textInNode(size, labelAnchor(path.direction, options.below), separation, font))
 	return { ops: drawArrow(path, position, rotation, "center"), label: { ...label, rotation: 0 } }
 }
@@ -509,7 +518,7 @@ export function placeLabel(path: PlacedPath, options: LabelOptions, size: TextMe
 		}
 		const rotation = upsideDown ? stripDecimals(direction - 180) : angle
 		const at = add(border, polar(stripDecimals(direction + position), distance))
-		const start = rotate(textInNode(size, "mid", 0.3333 * font.size + OUTER_SEP, font), rotation)
+		const start = rotate(textInNode(size, "mid", 0.3333 * font.size + outerSep(path), font), rotation)
 		return { ...add(at, start), rotation }
 	}
 
