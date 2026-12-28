@@ -129,7 +129,7 @@ export function Voltageable<TBase extends AbstractConstructor<BipoleComponent>>(
 			this.properties.add(PropertyCategories.voltage, this.voltageBumpB)
 
 			this.voltageDistanceFromNode = new DefaultableSliderProperty(
-				"Distance from node",
+				"Node distance",
 				0,
 				// at 1, both ends are at the nodes: CircuiTikZ has no direction to move the voltage away from the line
 				0.99,

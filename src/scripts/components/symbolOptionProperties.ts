@@ -81,7 +81,7 @@ export class SymbolOptionProperties {
 		this.thicknessKey = thicknessKey(this.type, symbol.tikzName)
 		if (this.thicknessKey) {
 			this.thickness = new DefaultableSliderProperty(
-				"Symbol thickness",
+				"Thickness",
 				0,
 				20,
 				0.1,

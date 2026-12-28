@@ -2057,16 +2057,30 @@ function arrowsFromOptions(entries: TikzOption[], consumed: Set<string>): { star
 	return undefined
 }
 
+/** @param pathStyle the name of the component, if it is a path component */
 function reportUnconsumedOptions(
 	entries: TikzOption[],
 	consumed: Set<string>,
 	ctx: TransformContext,
 	line: number,
-	column?: number
+	column?: number,
+	pathStyle?: string
 ): void {
 	for (const e of entries) {
 		if (consumed.has(e.key)) continue
 		const val = e.value ? `=${e.value}` : ""
+		// CircuiTikZ ignores the general key if the component has its own: the drawing is right without it
+		const setting = (["bump b", "distance from node"] as const).find((name) => e.key.trim() === `voltage/${name}`)
+		const ownKey = pathStyle && setting && voltageSetting(pathStyle, setting).key
+		if (ownKey && ownKey !== e.key.trim()) {
+			ctx.collector.info(`Option "${e.key}${val}" has no effect on '${pathStyle}', in CircuiTikZ either.`, {
+				line,
+				column,
+				code: "option-without-effect",
+				suggestion: `This component has a key of its own: ${ownKey}.`,
+			})
+			continue
+		}
 		ctx.collector.info(
 			`Option "${e.key}${val}" was not imported - this property is not yet supported by the importer.`,
 			{
@@ -2119,11 +2133,23 @@ function buildPathSymbolSave(
 		}
 	}
 
-	// Extract rotation from options.
-	const rotation = numericOption(hit.options, "rotate") ?? numericOption(hit.options, "rotation")
-	if (rotation !== undefined) {
-		consumed.add("rotate")
-		consumed.add("rotation")
+	const rotate = hit.options.find((o) => o.key.trim() === "rotate")
+	if (rotate) {
+		consumed.add(rotate.key)
+		// The options of the path (`\draw[R, rotate=30]`) are already in the coordinates. In `to[…]`, TikZ turns the
+		// position of the symbol around the origin, but not the symbol, and tears the lead off the start.
+		if (hit.options !== stmt.options?.entries && Number(rotate.value) !== 0) {
+			ctx.collector.warning(
+				`Option "rotate=${rotate.value ?? ""}" of '${hit.symbol.tikzName}' was ignored: ` +
+					"the direction of a path component comes from its two points.",
+				{
+					line: stmt.line,
+					column: stmt.column,
+					code: "ignored-rotation",
+					suggestion: "To turn the component, move one of its points.",
+				}
+			)
+		}
 	}
 
 	// Extract voltage, current, label and colours from the option list.
@@ -2174,7 +2200,6 @@ function buildPathSymbolSave(
 	}
 	if (Object.keys(recognised).length > 0) save.options = recognised
 	if (name) save.name = name
-	if (rotation !== undefined) save.rotation = rotation
 
 	// Label: prefer the explicit `l=` label if present; fall back to the "R=1k" primary label.
 	if (pathLabel) {
@@ -2195,7 +2220,7 @@ function buildPathSymbolSave(
 	if (poles) save.poles = { start: poles.start, end: poles.end }
 
 	// Report any options that weren't consumed by any of the above extractors.
-	reportUnconsumedOptions(hit.options, consumed, ctx, stmt.line, stmt.column)
+	reportUnconsumedOptions(hit.options, consumed, ctx, stmt.line, stmt.column, hit.symbol.tikzName)
 
 	return save as ComponentSaveObject
 }
@@ -2234,7 +2259,7 @@ function buildShortOpenSave(
 			consumed.add(e.key)
 		}
 	}
-	reportUnconsumedOptions(entries, consumed, ctx, stmt.line, stmt.column)
+	reportUnconsumedOptions(entries, consumed, ctx, stmt.line, stmt.column, kind)
 	return save as ComponentSaveObject
 }
 
@@ -2771,6 +2796,8 @@ function symbolOptionsFromEntries(
 			.replace(/\s*=\s*/g, "=")
 			.replace(/\s+/g, " ")
 			.trim()
+			// CircuiTikZ has two names for the same option
+			.replace(/^boxed(?= only$|$)/, "box")
 	const text = (e: TikzOption) => norm(e.value ? `${e.key}=${e.value}` : e.key)
 	const all = [...symbol.possibleOptions, ...symbol.possibleEnumOptions.flatMap((e) => e.options)]
 	/** How an option that is off is written, with and without "circuitikz/" */

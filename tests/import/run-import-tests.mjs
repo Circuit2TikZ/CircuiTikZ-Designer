@@ -928,6 +928,58 @@ summary("Transformer: line width and thickness of symbols")
 	}
 }
 
+// --- Transformer: voltage keys that a component ignores --------------------------------- //
+
+summary("Transformer: voltage keys that a component ignores")
+{
+	const { transformTikz } = await import(`${rootSrc}/import/tikzTransformer.ts`)
+	for (const [name, key, ownKey] of [
+		["open", "voltage/distance from node", "bipoles/open/voltage/distance from node"],
+		["generic", "voltage/bump b", "bipoles/generic/voltage/bump b"],
+		["american resistor", "voltage/distance from node", undefined],
+	]) {
+		const { diagnostics } = transformTikz(`\\draw (0,0) to[${name}, v=$u$, ${key}=0.2] (2,0);`)
+		const notes = diagnostics.filter((d) => /option/.test(d.code)).map((d) => [d.code, d.suggestion])
+		const expected = ownKey ? [["option-without-effect", `This component has a key of its own: ${ownKey}.`]] : []
+		assert(eqDeep(notes, expected), `${key} of ${name}`, `got ${JSON.stringify(notes)}`)
+	}
+}
+
+// --- Transformer: rotate on path components ---------------------------------------------- //
+
+summary("Transformer: rotate on path components")
+{
+	const { transformTikz } = await import(`${rootSrc}/import/tikzTransformer.ts`)
+	for (const [code, warnings] of [
+		["\\draw (0,0) to[R, rotate=30] (2,0);", 1],
+		["\\draw (0,0) to[R, rotate=0] (2,0);", 0],
+		["\\draw[rotate=30] (0,0) to[R] (2,0);", 0],
+		["\\draw[R, rotate=30] (0,0) to (2,0);", 0],
+	]) {
+		const { diagnostics } = transformTikz(code)
+		const found = diagnostics.filter((d) => d.code === "ignored-rotation").length
+		assert(found === warnings, code, `got ${JSON.stringify(diagnostics)}`)
+	}
+}
+
+// --- Transformer: box and boxed are the same option -------------------------------------- //
+
+summary("Transformer: box and boxed are the same option")
+{
+	const { transformTikz } = await import(`${rootSrc}/import/tikzTransformer.ts`)
+	for (const [code, option] of [
+		["\\draw (0,0) to[amp, box] (2,0);", "boxed"],
+		["\\draw (0,0) to[amp, boxed] (2,0);", "boxed"],
+		["\\draw (0,0) to[vco, boxed] (2,0);", "box"],
+		["\\node[mixer, boxed only] at (0,0) {};", "box only"],
+	]) {
+		const result = transformTikz(code)
+		const text = JSON.stringify(result)
+		const unsupported = result.diagnostics.some((d) => d.code === "unsupported-option")
+		assert(text.includes(`"options":{"${option}":true}`) && !unsupported, code, `got ${text}`)
+	}
+}
+
 // --- Done -------------------------------------------------------------------------------- //
 
 console.log(`\n${passes} passed, ${failures} failed`)

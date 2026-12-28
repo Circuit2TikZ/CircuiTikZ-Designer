@@ -996,6 +996,23 @@ Example (CircuiTikZ):
 					</div>
 				</div>
 			</div>
+			<dialog
+				id="globalDefaultsConfirmReset"
+				class="border-0 p-0 bg-transparent"
+				style="max-width: min(30rem, 90vw)"
+				aria-labelledby="globalDefaultsConfirmResetLabel">
+				<form method="dialog" class="modal-content p-3 gap-3">
+					<h2 class="fs-4 m-0" id="globalDefaultsConfirmResetLabel">Reset all global defaults?</h2>
+					<p class="m-0">
+						All values under Document, Classes and Options go back to CircuiTi<i>k</i>Z's, and the document
+						font size to 10pt. Values that components set themselves stay.
+					</p>
+					<div class="d-flex justify-content-end gap-2">
+						<button type="submit" class="btn btn-secondary" value="cancel" autofocus>Cancel</button>
+						<button type="submit" class="btn btn-danger" value="reset">Reset all</button>
+					</div>
+				</form>
+			</dialog>
 		</div>
 
 		<!-- Modal help -->
