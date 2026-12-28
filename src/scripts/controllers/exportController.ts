@@ -2,9 +2,9 @@ import { Modal, Tooltip } from "bootstrap"
 import {
 	SelectionController,
 	MainController,
+	namesInUse,
 	defaultStroke,
 	defaultFill,
-	TextProperty,
 	GlobalDefaults,
 	getBaseFontSize,
 	resolveSymbolColors,
@@ -89,22 +89,10 @@ export class ExportController {
 		} else {
 			currentID = 1
 		}
-		while (this.isIDUsed(prefix + currentID)) currentID++
+		const names = namesInUse()
+		while (names.has(prefix + currentID)) currentID++
 		this.usedIDs.set(prefix, currentID)
 		return prefix + currentID
-	}
-
-	private isIDUsed(id: string): boolean {
-		for (const component of MainController.instance.circuitComponents) {
-			// check if another component with the same name already exists
-			if ("name" in component) {
-				let name = component.name as TextProperty
-				if (name.value == id) {
-					return true
-				}
-			}
-		}
-		return false
 	}
 
 	/**

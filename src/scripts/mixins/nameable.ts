@@ -2,6 +2,7 @@ import {
 	AbstractConstructor,
 	CircuitComponent,
 	PropertyCategories,
+	GroupComponent,
 	SectionHeaderProperty,
 	ComponentSaveObject,
 	TextProperty,
@@ -13,6 +14,29 @@ import {
  * names cannot contain punctuation, parentheses and some other symbols
  */
 const invalidNameRegEx = /[\t\r\n\v.,:;()-]/
+
+/**
+ * The names of the components on the canvas, also of the ones in groups
+ *
+ * @param except leave out the name of this component
+ */
+export function namesInUse(except?: CircuitComponent): Set<string> {
+	const names = new Set<string>()
+	const collect = (components: CircuitComponent[]) => {
+		for (const component of components) {
+			if (component instanceof GroupComponent) {
+				collect(component.groupedComponents)
+			} else if (component != except && "name" in component) {
+				const name = (component.name as TextProperty).value
+				if (name) {
+					names.add(name)
+				}
+			}
+		}
+	}
+	collect(MainController.instance.circuitComponents)
+	return names
+}
 
 export function Nameable<TBase extends AbstractConstructor<CircuitComponent>>(Base: TBase) {
 	abstract class Nameable extends Base {
@@ -33,18 +57,9 @@ export function Nameable<TBase extends AbstractConstructor<CircuitComponent>>(Ba
 					// check if characters are valid
 					return "Contains forbidden characters!"
 				}
-				for (const component of MainController.instance.circuitComponents) {
-					// check if another component with the same name already exists
-					if (component != this && "name" in component) {
-						let otherName = component.name as TextProperty
-						if (text !== "" && otherName.value == text) {
-							return "Name is already taken!"
-						}
-					}
-				}
-				return ""
+				return namesInUse(this).has(text) ? "Name is already taken!" : ""
 			}
-			this.name = new TextProperty("Name", "", "", validator, "info:name")
+			this.name = new TextProperty("Name", "", "", validator, "info:name", true)
 			this.properties.add(
 				PropertyCategories.info,
 				new SectionHeaderProperty("TikZ name", undefined, "info:nameHeader")
