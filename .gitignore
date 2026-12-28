@@ -86,8 +86,6 @@
 !/.vscode/launch.json
 !/.vscode/extensions.json
 !/.vscode/*.code-snippets
-# config file for shell inside vscode:
-!/.vscode/.bashrc
 
 # Local History for Visual Studio Code
 /.history/
@@ -106,3 +104,14 @@
 *.7z
 *.zip
 /out
+
+# CircuiTikZ for the transpiler (npm run ctikz:setup)
+/tools/ctikz-transpile/.circuitikz/
+
+# Symbol converter, see tools/symbol-convert/README.md (here and not in a nested .gitignore, Prettier only reads this one)
+/tools/symbol-convert/build/
+/tools/symbol-convert/.venv/
+/tools/symbol-convert/.circuitikz/
+__pycache__/
+# temporary svgo configs, left over if a conversion fails
+/tools/symbol-convert/**/*.config.js

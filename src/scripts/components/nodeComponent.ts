@@ -10,7 +10,6 @@ import {
 	simpifyRotationAndScale,
 	buildTikzStringFromNodeCommand,
 	TikzNodeCommand,
-	SaveController,
 } from "../internal"
 import { CircuitComponent } from "./circuitComponent"
 
@@ -56,6 +55,11 @@ export abstract class NodeComponent extends PositionLabelable(Nameable(CircuitCo
 	 * the current rotation angle in degrees
 	 */
 	public rotationDeg: number = 0
+
+	/**
+	 * The vector from (0,0) to the reference position of the component (in local coordinates, i.e. without rotation, translation and scaling)
+	 */
+	public referencePosition = new SVG.Point()
 
 	protected scaleState: SVG.Point
 	/**
@@ -110,10 +114,16 @@ export abstract class NodeComponent extends PositionLabelable(Nameable(CircuitCo
 		this.moveTo(this.position.add(delta))
 	}
 
+	/** How much the drawing has to be scaled, including mirroring */
+	protected drawingTransformScale(): SVG.Point {
+		return this.scaleState
+	}
+
 	public getTransformMatrix(): SVG.Matrix {
+		const scale = this.drawingTransformScale()
 		return new SVG.Matrix({
-			scaleX: this.scaleState.x,
-			scaleY: this.scaleState.y,
+			scaleX: scale.x,
+			scaleY: scale.y,
 			translate: [-this.referencePosition.x, -this.referencePosition.y],
 			origin: [this.referencePosition.x, this.referencePosition.y],
 		}).lmultiply(
@@ -174,7 +184,7 @@ export abstract class NodeComponent extends PositionLabelable(Nameable(CircuitCo
 			data.rotation = this.rotationDeg
 		}
 		if (this.scaleState && (this.scaleState.x != 1 || this.scaleState.y != 1)) {
-			data.scale = this.scaleState
+			data.scale = this.scaleState.clone()
 		}
 
 		return data
@@ -183,10 +193,8 @@ export abstract class NodeComponent extends PositionLabelable(Nameable(CircuitCo
 	protected applyJson(saveObject: NodeSaveObject): void {
 		super.applyJson(saveObject)
 		this.position = new SVG.Point(saveObject.position)
-		// @ts-ignore
-		if (saveObject.rotation || saveObject.rotationDeg) {
-			// @ts-ignore
-			this.rotationDeg = saveObject.rotation ?? saveObject.rotationDeg
+		if (saveObject.rotation) {
+			this.rotationDeg = saveObject.rotation
 		}
 
 		if (saveObject.scale) {
@@ -226,6 +234,17 @@ export abstract class NodeComponent extends PositionLabelable(Nameable(CircuitCo
 		}
 	}
 
+	/**
+	 * The real CircuiTikZ anchor point of this component for a named direction (e.g. "north", "south east"), in the
+	 * same local coordinate space as {@link defaultTextPosition} (i.e. relative to the viewBox's origin, before
+	 * {@link getTransformMatrix}). Returns null if this component doesn't know (e.g. it isn't a generated symbol, or
+	 * the symbol doesn't define that particular anchor), in which case callers fall back to approximating it from the
+	 * bounding box — which is only exact for symmetric/rectangular shapes, see issue #58.
+	 */
+	protected namedAnchor(name: string): SVG.Point | null {
+		return null
+	}
+
 	public updatePositionedLabel(): void {
 		if (!this.mathJaxLabel.value || !this.labelRendering) {
 			return
@@ -259,10 +278,23 @@ export abstract class NodeComponent extends PositionLabelable(Nameable(CircuitCo
 				this.labelPos = this.positionChoice.value
 			}
 			textDir = this.labelPos.direction
-			textPos = halfSize.add(textDir.mul(halfSize)).transform(transformMatrix)
+			// prefer the real CircuiTikZ anchor for this direction (e.g. a transistor's "east" sits near its body,
+			// not at the edge of the bounding box, since pin leads aren't counted the same way in every direction,
+			// see issue #58); only approximate from the bounding box if this shape doesn't define that anchor
+			let realAnchor = this.namedAnchor(this.labelPos.name)
+			textPos = (realAnchor ?? halfSize.add(textDir.mul(halfSize))).transform(transformMatrix)
 		}
 
 		let labelBBox = labelSVG.bbox()
+
+		if (labelBBox.w === 0 && labelBBox.h === 0) {
+			// In Firefox, a freshly inserted label (glyphs referenced via <use> from shared
+			// <defs>) can briefly report a zero bbox before layout catches up, e.g. right after
+			// bulk component recreation on undo/redo or loading a save file. Retry once the
+			// browser has settled rather than positioning the label from bogus geometry.
+			requestAnimationFrame(() => this.updatePositionedLabel())
+			return
+		}
 
 		// calculate where on the label the anchor point should be
 		let labelDist = this.labelDistance.value.convertToUnit("px").value ?? 0

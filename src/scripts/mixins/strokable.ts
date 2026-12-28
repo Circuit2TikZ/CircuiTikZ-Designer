@@ -39,14 +39,6 @@ export const strokeStyleChoices: StrokeStyle[] = [
 ]
 export const defaultStrokeStyleChoice = strokeStyleChoices[0]
 
-export interface Strokable {
-	strokeInfo: StrokeInfo
-	strokeColorProperty: ColorProperty
-	strokeOpacityProperty: SliderProperty
-	strokeWidthProperty: SliderProperty
-	strokeStyleProperty: ChoiceProperty<StrokeStyle>
-}
-
 export function Strokable<TBase extends AbstractConstructor<CircuitComponent>>(Base: TBase) {
 	abstract class Strokable extends Base {
 		protected strokeInfo: StrokeInfo

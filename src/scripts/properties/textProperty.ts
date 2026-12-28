@@ -8,16 +8,21 @@ export class TextProperty extends EditableProperty<string> {
 
 	private validator = (value: string) => ""
 
+	/** Whether two components can't have the same text, so that multi-edit can only clear it */
+	private unique: boolean
+
 	public constructor(
 		label: string,
 		initalValue?: string,
 		tooltip = "",
 		validator = (value: string) => "",
-		id: string = ""
+		id: string = "",
+		unique = false
 	) {
 		super(initalValue, tooltip, id)
 		this.label = label
 		this.validator = validator
+		this.unique = unique
 	}
 
 	public buildHTML(): HTMLElement {
@@ -63,7 +68,7 @@ export class TextProperty extends EditableProperty<string> {
 			//first set what you see to the last known value, which should always be a valid value
 			this.updateHTML()
 			this.changeInvalidStatus("")
-			if (this.value && previousState !== this.value) {
+			if (previousState !== this.value) {
 				Undo.addState()
 			}
 		})
@@ -102,7 +107,12 @@ export class TextProperty extends EditableProperty<string> {
 	public getMultiEditVersion(properties: TextProperty[]): TextProperty {
 		let allEqual = this.equivalent(properties)
 
-		const result = new TextProperty(this.label, allEqual ? this.value : "*", this.tooltip, this.validator, this.id)
+		const validator =
+			this.unique && properties.length > 1 ?
+				(value: string) =>
+					value === "" ? "" : `Several components can't have the same ${this.label.toLowerCase()}!`
+			:	this.validator
+		const result = new TextProperty(this.label, allEqual ? this.value : "*", this.tooltip, validator, this.id)
 
 		result.addChangeListener((ev) => {
 			let invalid = false

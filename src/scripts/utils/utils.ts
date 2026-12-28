@@ -5,8 +5,9 @@ export type AbstractConstructor<T = {}> = abstract new (...args: any[]) => T
 
 // utility values
 
-export const defaultStroke = "var(--bs-emphasis-color)"
-export const defaultFill = "var(--bs-body-bg)"
+// the theme colors, see :root in styles.scss. The SVG export replaces these strings with the colors of the export mode
+export const defaultStroke = "var(--default-stroke-color)"
+export const defaultFill = "var(--default-background-color)"
 
 // Utility functions for components
 
@@ -32,18 +33,6 @@ export function simpifyRotationAndScale(rotation: number, scale: SVG.Point): [nu
 		s.y *= -1
 	}
 	return [rotation, s]
-}
-
-export function approxCompare(value1: number, value2: number, eps: number = 1e-7) {
-	return (
-		value1 > value2 + eps ? 1
-		: value1 < value2 - eps ? -1
-		: 0
-	)
-}
-
-export function interpolate(a: SVG.Point, b: SVG.Point, t: number) {
-	return a.add(b.sub(a).mul(t))
 }
 
 export function closestBasicDirection(direction: SVG.Point): DirectionInfo {

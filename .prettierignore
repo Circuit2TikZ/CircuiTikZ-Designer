@@ -2,6 +2,16 @@
 /xmlSchema/namespace.xsd
 /xmlSchema/svg.xsd
 /xmlSchema/xlink.xsd
+/xmlSchema/catalog.xml
 
 # don't check icons
 /src/icons/
+# generated/vendored data and images
+/tools/symbol-convert/symbols.svg
+/src/generated/
+# local output of the transpiler and its checks
+/tools/ctikz-transpile/out*/
+/marketing/
+
+# legal text, kept byte-identical to main
+CLA.md

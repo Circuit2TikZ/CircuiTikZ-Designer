@@ -106,8 +106,38 @@ export class CanvasController {
 			CanvasController.instance.draggingFromInput = null
 		})
 
+		// The canvas handlers call preventDefault() on mousedown/touchstart, which also keeps the focus in a
+		// previously used input field, where all keyboard shortcuts are ignored. So release the focus manually.
+		// Capture phase: runs before any other handler, so the field's focusout still sees the old selection.
+		this.canvas.node.addEventListener(
+			"pointerdown",
+			() => {
+				const focused = document.activeElement
+				if (focused instanceof HTMLElement && focused.matches("input, textarea, select")) {
+					focused.blur()
+				}
+			},
+			{ capture: true }
+		)
+
 		const panFactor = 20
 		let body = document.getElementsByTagName("body")[0]
+		// A held arrow key repeats keydown, so the undo state is only added on release: one step per key press.
+		let movedByArrowKey = false
+		const addArrowMoveState = () => {
+			if (movedByArrowKey) {
+				movedByArrowKey = false
+				Undo.addState()
+			}
+		}
+		document.addEventListener("keyup", (ev) => {
+			if (ev.key?.startsWith("Arrow")) {
+				addArrowMoveState()
+			}
+		})
+		// the keyup is lost if the window loses the focus while the key is held
+		window.addEventListener("blur", addArrowMoveState)
+
 		document.addEventListener("keydown", (ev) => {
 			// pan canvas manually/ move selection slightly
 			if (!ev.key) {
@@ -126,6 +156,7 @@ export class CanvasController {
 
 				if (SelectionController.instance.hasSelection()) {
 					SelectionController.instance.moveSelectionRel(direction.mul(1 / this.zoomCurrent))
+					movedByArrowKey = true
 				} else {
 					//move canvas
 					let currentViewBox = this.canvas.viewbox()

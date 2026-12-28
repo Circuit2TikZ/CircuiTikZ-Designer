@@ -9,12 +9,17 @@
 	resize: none;
 }
 
+// keep the dialog within the viewport when the SVG options take up additional space
+#exportSVGOptions:not(.d-none) + div #exportedContent {
+	max-height: calc(100vh - 305px);
+}
+
 .copyContentIcon {
 	@extend .user-select-none;
 	cursor: pointer;
 	position: absolute;
-	top: 22px;
-	right: 34px;
+	top: 6px;
+	right: 18px;
 	width: 30px;
 	height: 30px;
 	border-radius: 10px;
@@ -37,4 +42,16 @@
 	width: 60px;
 	--bs-body-color: #{$secondary};
 	--bs-border-color: #{$secondary};
+}
+
+// the group has no fixed width or height, so the picker would collapse with the default input group styles
+#exportSVGBackgroundColor {
+	flex: 0 0 auto;
+	width: 3rem;
+	height: auto;
+}
+
+#exportSVGBackgroundHex {
+	flex: 0 0 auto;
+	width: 6.5rem;
 }

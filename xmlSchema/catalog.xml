@@ -22,5 +22,4 @@
 	<!-- <public publicId="http://www.w3.org/2000/svg" uri="http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" /> -->
 	<!-- <public publicId="http://www.w3.org/2000/svg" uri="https://github.com/dumistoklus/svg-xsd-schema/raw/master/svg.xsd" /> -->
 	<public publicId="http://www.w3.org/2000/svg" uri="../xmlSchema/svg.xsd" />
-	<public publicId="urn:uuid:c93d8327-175d-40b7-bdf7-03205e4f8fc3" uri="../xmlSchema/metadataSchema.xsd" />
 </catalog>

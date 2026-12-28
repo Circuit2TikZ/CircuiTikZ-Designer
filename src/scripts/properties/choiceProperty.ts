@@ -62,6 +62,19 @@ export class ChoiceProperty<T extends ChoiceEntry> extends EditableProperty<T> {
 	protected disable(disabled = true): void {
 		this.selectElement.disabled = disabled
 	}
+
+	/** Changes the name of an entry, e.g. what "default" means */
+	public renameEntry(key: string, name: string) {
+		const entry = this.choiceOptions.find((entry) => entry.key == key)
+		if (!entry || entry.name == name) {
+			return
+		}
+		entry.name = name
+		const optionElement = [...(this.selectElement?.options ?? [])].find((option) => option.value == key)
+		if (optionElement) {
+			optionElement.textContent = name
+		}
+	}
 	public updateHTML(): void {
 		if (this.selectElement) {
 			for (const optionElement of this.selectElement.children) {
@@ -74,22 +87,18 @@ export class ChoiceProperty<T extends ChoiceEntry> extends EditableProperty<T> {
 	public getMultiEditVersion(properties: ChoiceProperty<T>[]): ChoiceProperty<T> {
 		let allEqual = this.equivalent(properties)
 
-		const options: ChoiceEntry[] = allEqual ? [indeterminateChoice] : []
-		options.push(...this.choiceOptions)
-
 		const result = new ChoiceProperty<T>(
 			this.label,
-			this.choiceOptions,
+			allEqual ? this.choiceOptions : [indeterminateChoice as T, ...this.choiceOptions],
 			allEqual ? properties[0].value : (indeterminateChoice as T),
 			this.tooltip,
 			this.id
 		)
 
-		let removedUndeterminedChoice = false
 		result.addChangeListener((ev) => {
-			if (!removedUndeterminedChoice && ev.previousValue.key == "undetermined") {
-				removedUndeterminedChoice = true
-				this.selectElement.removeChild(this.selectElement.firstChild)
+			if (ev.previousValue.key == indeterminateChoice.key) {
+				// "choose one" is only shown until something is chosen
+				result.selectElement.firstElementChild.remove()
 			}
 			for (const property of properties) {
 				property.updateValue(ev.value, true, true)

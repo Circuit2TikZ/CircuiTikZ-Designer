@@ -14,13 +14,6 @@ export type FillInfo = {
 	opacity?: number
 }
 
-export interface Fillable {
-	fillInfo: FillInfo
-
-	fillColorProperty: ColorProperty
-	fillOpacityProperty: SliderProperty
-}
-
 export function Fillable<TBase extends AbstractConstructor<CircuitComponent>>(Base: TBase) {
 	abstract class Fillable extends Base {
 		protected fillInfo: FillInfo
