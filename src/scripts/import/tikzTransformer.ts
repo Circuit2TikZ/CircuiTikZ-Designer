@@ -916,9 +916,9 @@ function transformStatement(stmt: TikzStatement, ctx: TransformContext): Compone
 	switch (stmt.kind) {
 		case "draw": {
 			// \draw[scale=2, shift={(1,0)}] transforms the path's own coordinates.
-			ctx.pushTransform(stmt.options?.entries, stmt)
+			const used = ctx.pushTransform(stmt.options?.entries, stmt)
 			try {
-				return transformDraw(stmt, ctx)
+				return transformDraw(stmt, ctx, used)
 			} finally {
 				ctx.popTransform()
 			}
@@ -1021,7 +1021,7 @@ function transformStatement(stmt: TikzStatement, ctx: TransformContext): Compone
  *  • one or more wire segments joined at corner points,
  *  • embedded node components for any inline `node[...]{...}` in the path.
  */
-function transformDraw(stmt: DrawStatement, ctx: TransformContext): ComponentSaveObject[] {
+function transformDraw(stmt: DrawStatement, ctx: TransformContext, transformKeys: Set<string>): ComponentSaveObject[] {
 	const produced: ComponentSaveObject[] = []
 
 	// 1. Resolve all coordinates in order and note which connector separates each pair.
@@ -1050,13 +1050,16 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext): ComponentSav
 	// `\path` only with a `draw` option; `\fill` / `\filldraw` fill.
 	const where = { line: stmt.line, column: stmt.column }
 	const pathEntries = stmt.options?.entries ?? []
-	const styleKeys = new Set<string>()
+	const styleKeys = new Set([...transformKeys, "-"])
+	const fillKeys = new Set<string>()
 	const drawn = /^(draw|filldraw)/.test(stmt.command) || drawsBorder(pathEntries)
 	const pathStroke = extractStrokeFromOptions(pathEntries, drawn, styleKeys, ctx, where)
-	const pathFill = extractFillFromOptions(pathEntries, styleKeys, ctx, where, /^fill/.test(stmt.command))
+	const pathFill = extractFillFromOptions(pathEntries, fillKeys, ctx, where, /^fill/.test(stmt.command))
 	const pathArrows = arrowsFromOptions(pathEntries, styleKeys)
 	const corners = roundedCornersFromOptions(pathEntries, styleKeys)
+	const reportPathOptions = () => reportUnconsumedOptions(pathEntries, styleKeys, ctx, stmt.line, stmt.column)
 	const styled = (save: any) => {
+		fillKeys.forEach((key) => styleKeys.add(key))
 		if (pathStroke) save.stroke = pathStroke
 		if (corners && save.type !== "ellipse") save.roundedCorners = corners
 		if (pathFill) save.fill = pathFill
@@ -1073,6 +1076,7 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext): ComponentSav
 		} else {
 			produced.push(styled(buildEllipseSave(resolved.points[0], resolved.points[1], strokePx)))
 		}
+		reportPathOptions()
 		for (const en of resolved.embeddedNodes) produced.push(en)
 		return produced
 	}
@@ -1104,7 +1108,7 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext): ComponentSav
 				if (i >= 0) resolved.embeddedNodes.splice(i, 1)
 			}
 		}
-		reportUnconsumedOptions(pathEntries, styleKeys, ctx, stmt.line, stmt.column)
+		reportPathOptions()
 		produced.push(save as ComponentSaveObject)
 		for (const en of resolved.embeddedNodes) produced.push(en)
 		return produced
@@ -1228,6 +1232,8 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext): ComponentSav
 							"Check the spelling, or use a supported CircuiTikZ component (see the Help tab for the list). Any label/annotation on this segment was dropped.",
 					}
 				)
+			} else {
+				reportUnconsumedOptions(c.toOptions.entries, new Set(["short", "-"]), ctx, c.line, c.column)
 			}
 		}
 
@@ -1252,6 +1258,11 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext): ComponentSav
 		wireDirs.push(dir)
 	}
 	flushWire(resolved.points.length - 1)
+	// the options of `\draw[R] (a) -- (b)` are already reported with the component; wires have no fill
+	if (!topLevelApplied) {
+		if (!pathFill) fillKeys.forEach((key) => styleKeys.add(key))
+		reportPathOptions()
+	}
 
 	for (const en of resolved.embeddedNodes) produced.push(en)
 	return produced
