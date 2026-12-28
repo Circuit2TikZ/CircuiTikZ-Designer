@@ -2133,11 +2133,23 @@ function buildPathSymbolSave(
 		}
 	}
 
-	// Extract rotation from options.
-	const rotation = numericOption(hit.options, "rotate") ?? numericOption(hit.options, "rotation")
-	if (rotation !== undefined) {
-		consumed.add("rotate")
-		consumed.add("rotation")
+	const rotate = hit.options.find((o) => o.key.trim() === "rotate")
+	if (rotate) {
+		consumed.add(rotate.key)
+		// The options of the path (`\draw[R, rotate=30]`) are already in the coordinates. In `to[…]`, TikZ turns the
+		// position of the symbol around the origin, but not the symbol, and tears the lead off the start.
+		if (hit.options !== stmt.options?.entries && Number(rotate.value) !== 0) {
+			ctx.collector.warning(
+				`Option "rotate=${rotate.value ?? ""}" of '${hit.symbol.tikzName}' was ignored: ` +
+					"the direction of a path component comes from its two points.",
+				{
+					line: stmt.line,
+					column: stmt.column,
+					code: "ignored-rotation",
+					suggestion: "To turn the component, move one of its points.",
+				}
+			)
+		}
 	}
 
 	// Extract voltage, current, label and colours from the option list.
@@ -2188,7 +2200,6 @@ function buildPathSymbolSave(
 	}
 	if (Object.keys(recognised).length > 0) save.options = recognised
 	if (name) save.name = name
-	if (rotation !== undefined) save.rotation = rotation
 
 	// Label: prefer the explicit `l=` label if present; fall back to the "R=1k" primary label.
 	if (pathLabel) {
@@ -2785,6 +2796,8 @@ function symbolOptionsFromEntries(
 			.replace(/\s*=\s*/g, "=")
 			.replace(/\s+/g, " ")
 			.trim()
+			// CircuiTikZ has two names for the same option
+			.replace(/^boxed(?= only$|$)/, "box")
 	const text = (e: TikzOption) => norm(e.value ? `${e.key}=${e.value}` : e.key)
 	const all = [...symbol.possibleOptions, ...symbol.possibleEnumOptions.flatMap((e) => e.options)]
 	/** How an option that is off is written, with and without "circuitikz/" */
