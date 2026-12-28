@@ -1,6 +1,6 @@
 import * as SVG from "@svgdotjs/svg.js"
 import TextToSVG from "text-to-svg"
-import { CanvasController, fontSizes, Text, TextAlign } from "../internal"
+import { fontSizes, Text, TextAlign } from "../internal"
 // Parcel bundles the font and returns its URL (see src/fonts/README.md)
 import fontUrl from "url:../../fonts/cmunrm.woff"
 
@@ -363,13 +363,9 @@ export function renderMathJax(text: string, fontSize = 10): MathJaxRenderInfo {
 		}
 	}
 
-	// move the label definitions to the overall definitions of the canvas
-	let backgroundDefs = CanvasController.instance.canvas.findOne("#backgroundDefs") as SVG.Defs
-	let defs = svgElement.findOne("defs") as SVG.Defs
-	for (const def of defs.children()) {
-		backgroundDefs.put(def)
-	}
-	defs.remove()
+	// the glyphs stay with the formula, so they are removed with it. CircuitComponent.toSVG collects them for the export
+	const glyphs = svgElement.findOne("defs") as SVG.Defs
+	glyphs.addClass("glyphs")
 
 	// 1.971 magic number (how large 1em, i.e. font size, is in terms of ex) for the font used in MathJax.
 	// 1.137 is a correction factor to make the normal text ex align with the mathjax ex (looks better). this is a bit of a hack

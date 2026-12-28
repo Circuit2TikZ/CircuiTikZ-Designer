@@ -413,6 +413,8 @@ export abstract class CircuitComponent {
 				}
 			}
 		}
+		// the glyphs of formulas are in `defs` now
+		copiedSVG.find("defs.glyphs").forEach((glyphs) => glyphs.remove())
 		return copiedSVG
 	}
 	/**
