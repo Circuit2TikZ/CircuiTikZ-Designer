@@ -928,6 +928,34 @@ summary("Transformer: line width and thickness of symbols")
 	}
 }
 
+// --- Transformer: name and color of short and open --------------------------------------- //
+
+summary("Transformer: name and color of short and open")
+{
+	const { transformTikz } = await import(`${rootSrc}/import/tikzTransformer.ts`)
+	const u = { voltage: { label: "u" } }
+	const i = { current: { label: "i" } }
+	const red = "rgb(255,0,0)"
+	for (const [source, expected, reported = 0] of [
+		["\\draw (0,0) to[short, i=$i$, name=S] (2,0);", { id: "short", name: "S", ...i }],
+		["\\draw (0,0) to[open, v=$u$, name=O] (2,0);", { id: "open", name: "O", ...u }],
+		["\\draw (0,0) to[short, name=S] (2,0);", { id: "short", name: "S" }],
+		// as the app exports it
+		["\\draw[draw={rgb,255:red,255;green,0;blue,0}] (0,0) to[short, *-o] (2,0);", { id: "short", drawColor: red }],
+		["\\draw[red] (0,0) to[open, v=$u$] (2,0);", { id: "open", drawColor: red, ...u }],
+		// in LaTeX, the line stays black
+		["\\draw (0,0) to[short, i=$i$, color=red] (2,0);", { id: "short", ...i }, 1],
+	]) {
+		const { components, diagnostics } = transformTikz(source)
+		const { type, points, poles, ...got } = components[0]
+		// written in different ways
+		if (got.drawColor) got.drawColor = `rgb(${got.drawColor.match(/\d+/g).join()})`
+		const notes = diagnostics.filter((d) => d.code === "unsupported-option").length
+		const equal = Object.keys({ ...got, ...expected }).every((key) => eqDeep(got[key], expected[key]))
+		assert(type === "path" && equal && notes === reported, source, `got ${JSON.stringify([components[0], notes])}`)
+	}
+}
+
 // --- Transformer: voltage keys that a component ignores --------------------------------- //
 
 summary("Transformer: voltage keys that a component ignores")
