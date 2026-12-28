@@ -1,5 +1,5 @@
 import * as generated from "../../generated/ctikz/components.ts"
-import { OPTIONS } from "../../generated/ctikz/options.ts"
+import { OPTIONS, SHAPE_CLASSES } from "../../generated/ctikz/options.ts"
 import { TEXTS } from "../../generated/ctikz/texts.ts"
 import { applyOptions, setComponentFill } from "./optstore.ts"
 import { Runtime, type Op, type PathOp, type Point, type TextMetrics } from "./runtime.ts"
@@ -102,12 +102,25 @@ export function drawPathSymbol(
  * @param scale the scale of the component
  * @param lineWidth the line width (`\pgflinewidth`, in pt) that the pole's own strokes are drawn with
  */
-export function drawPole(name: string, fill: string | null, scale: number, lineWidth = 0.4): NodeDrawing | null {
-	return drawPrepared(preparePole(name, fill, scale, lineWidth))
+export function drawPole(
+	name: string,
+	fill: string | null,
+	scale: number,
+	settings = "",
+	lineWidth = 0.4
+): NodeDrawing | null {
+	return drawPrepared(preparePole(name, fill, scale, settings, lineWidth))
 }
 
-export function preparePole(name: string, fill: string | null, scale: number, lineWidth = 0.4): PreparedShape | null {
-	return prepareShape(name, name, [], "/tikz", fill, UPRIGHT, { ...poleParameters(scale), lineWidth })
+/** @param settings `\ctikzset` keys of the component, e.g. "nodes width=0.1": its poles use them */
+export function preparePole(
+	name: string,
+	fill: string | null,
+	scale: number,
+	settings = "",
+	lineWidth = 0.4
+): PreparedShape | null {
+	return prepareShape(name, name, [], "/tikz", fill, UPRIGHT, { ...poleParameters(scale), lineWidth }, settings)
 }
 
 /** The arrow tip of voltages and currents. The scale is the one of the component. */
@@ -147,6 +160,107 @@ function drawPrepared(node: PreparedShape | null): NodeDrawing | null {
 				return null
 			}
 		},
+	}
+}
+
+/** CircuiTikZ's name of the shape that draws a component. Options can select another shape. */
+function shapeOf(type: "node" | "path", name: string, options: string[]): string | undefined {
+	return prepareUpright(type, name, options)?.shape
+}
+
+/**
+ * The `\ctikzset` keys which the drawing of a node or a path component reads, e.g. `resistors/scale`: the global
+ * defaults that change it. Also the keys of parts which only some options draw, e.g. `diodes/scale` of a transistor's
+ * body diode. Empty if the generated code can't draw it.
+ */
+export function keysRead(type: "node" | "path", name: string, options: string[]): string[] {
+	return (generated.READS[shapeOf(type, name, options) ?? ""] ?? []).map((i) => generated.READ_KEYS[i])
+}
+
+/**
+ * CircuiTikZ's class of a node or a path component, e.g. `transistors` for `nmos`: its keys `<class>/scale`,
+ * `<class>/thickness` and `<class>/fill`. Undefined for components without a class (poles, crossings).
+ */
+export function classOf(type: "node" | "path", name: string, options: string[]): string | undefined {
+	return SHAPE_CLASSES[shapeOf(type, name, options) ?? ""]
+}
+
+/** The prepared shape of a component which is neither rotated nor scaled */
+export function prepareUpright(type: "node" | "path", name: string, options: string[] = []): PreparedShape | null {
+	return type === "node" ?
+			prepareNode(name, options, null, UPRIGHT)
+		:	preparePathSymbol(name, options, null, {
+				direction: 0,
+				mirror: false,
+				invert: false,
+				scale: 1,
+				voltageConvention: "noold",
+			})
+}
+
+/** Whether an option changes nothing in the parameters of a prepared shape */
+function changesNothing(type: "node" | "path", prepared: PreparedShape, option: string): boolean {
+	const params = { ...prepared.params }
+	const applied = applyOptions(params, option, OPTIONS, type === "node" ? "/tikz" : "/tikz/circuitikz")
+	if (applied.unknown.length > 0 || applied.ignored.length > 0) {
+		return false
+	}
+	if (Object.entries(applied.shapes).some(([shape, drawn]) => shape === prepared.shape && drawn !== shape)) {
+		return false
+	}
+	return Object.keys(params).every((key) => params[key] === prepared.params[key])
+}
+
+/**
+ * Whether an option of a component is what it has without it, with the options of the document (package options,
+ * style preset, global defaults): for an on/off option whether it is on, for a value whether it is the one in effect.
+ * This is what "default" means in the properties panel.
+ *
+ * @param option e.g. "bodydiode" or "circuitikz/tripoles/european not symbol=circle"
+ */
+export function isDefaultOption(type: "node" | "path", name: string, option: string): boolean {
+	// the panel asks for each option at each redraw, preparing a shape takes a while
+	const key = JSON.stringify([type, name, option, documentOptions])
+	let result = defaultOptionCache.get(key)
+	if (result === undefined) {
+		const prepared = prepareUpright(type, name)
+		result = prepared !== null && changesNothing(type, prepared, option)
+		if (defaultOptionCache.size > 10000) {
+			defaultOptionCache.clear()
+		}
+		defaultOptionCache.set(key, result)
+	}
+	return result
+}
+
+const defaultOptionCache = new Map<string, boolean>()
+
+/**
+ * CircuiTikZ's own value of a key for a component, without the style preset and the global defaults, e.g. "triangle"
+ * for `tripoles/european not symbol`. Undefined if it can't be found.
+ */
+export function circuitikzValue(type: "node" | "path", name: string, key: string): string | number | undefined {
+	// the document's options are left out for the moment, nothing else runs in between
+	const { preset, defaults } = documentOptions
+	documentOptions.preset = documentOptions.defaults = ""
+	try {
+		const prepared = prepareUpright(type, name)
+		if (!prepared) {
+			return undefined
+		}
+		const value = prepared.params[key]
+		if (typeof value === "string" || typeof value === "number") {
+			return value
+		}
+		// a choice: the value whose handler changes nothing
+		const prefix = `/tikz/circuitikz/${key}/`
+		return Object.keys(OPTIONS.handlers)
+			.filter((handler) => handler.startsWith(prefix))
+			.map((handler) => handler.slice(prefix.length))
+			.find((value) => changesNothing(type, prepared, `/tikz/circuitikz/${key}=${value}`))
+	} finally {
+		documentOptions.preset = preset
+		documentOptions.defaults = defaults
 	}
 }
 
@@ -266,9 +380,11 @@ function prepareShape(
 		...generated.DEFAULTS,
 		...(functions[functionName(shape, "defaults")] as Params | undefined),
 	}
+	// shapes which a style swaps, e.g. `european xnor style=direct` as a global default: the component's own win
+	const shapes: Record<string, string> = {}
 	for (const list of [documentOptions.package, documentOptions.preset, documentOptions.defaults, settings]) {
 		// options which don't belong to the generated shapes are no reason for the fallback here
-		applyOptions(params, list, OPTIONS, "/tikz/circuitikz")
+		Object.assign(shapes, applyOptions(params, list, OPTIONS, "/tikz/circuitikz").shapes)
 	}
 	const applied = applyOptions(params, options.join(", "), OPTIONS, path)
 	if (applied.unknown.length > 0 || applied.ignored.some((key) => key !== `/tikz/${name}`)) {
@@ -278,7 +394,8 @@ function prepareShape(
 		setComponentFill(params, fill)
 	}
 
-	shape = applied.shapes[shape] ?? shape
+	Object.assign(shapes, applied.shapes)
+	shape = shapes[shape] ?? shape
 	const draw = functions[functionName(shape, "draw")] as DrawFunction
 
 	Object.assign(params, own)

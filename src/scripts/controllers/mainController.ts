@@ -13,6 +13,7 @@ import mathJaxUrl from "url:mathjax/es5/tex-svg-full.js"
 import {
 	CanvasController,
 	ExportController,
+	GlobalDefaultsDialog,
 	SelectionController,
 	SaveController,
 	ImportController,
@@ -226,6 +227,10 @@ export class MainController {
 				.addEventListener("contextmenu", (evt) => evt.preventDefault(), { passive: false })
 
 			this.addSaveStateManagement()
+
+			document
+				.getElementById("globalDefaultsButton")
+				.addEventListener("click", () => GlobalDefaultsDialog.instance.open())
 
 			const htmlElement = document.documentElement
 			const switchElement = document.getElementById("darkModeSwitch") as HTMLInputElement
@@ -730,6 +735,13 @@ export class MainController {
 	 * initialises keyboard shortcuts
 	 */
 	private initShortcuts() {
+		// Behind an open dialog only undo and redo work: "Del" on one of its buttons would delete the selection
+		const acceptsShortcuts = hotkeys.filter
+		hotkeys.filter = (event) =>
+			acceptsShortcuts(event) &&
+			(!document.querySelector(".modal.show") ||
+				((event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase())))
+
 		// stop reload behaviour
 		hotkeys("ctrl+r,command+r", () => false)
 

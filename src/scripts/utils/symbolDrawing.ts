@@ -43,6 +43,12 @@ export type SymbolGeometry = {
 	pins: SymbolAnchor[]
 	textPosition: SymbolAnchor
 	maxStroke: number
+	/**
+	 * The real CircuiTikZ anchor point for an arbitrary named anchor (e.g. "north", "south east"), relative to the
+	 * origin of the drawing like {@link pins} and {@link textPosition} (add {@link mid} to get viewBox-relative
+	 * coordinates). Null if this shape doesn't define that anchor.
+	 */
+	namedAnchor(name: string): SVG.Point | null
 }
 
 const reportedDrawings = new Set<string>()
@@ -134,6 +140,10 @@ export function geometryOfDrawing(drawing: NodeDrawing, pinNames: string[]): Sym
 		pins: pinNames.flatMap((name) => createAnchor(name)),
 		textPosition: createAnchor("text")[0] ?? createAnchor("center")[0],
 		maxStroke,
+		namedAnchor: (name: string) => {
+			const point = drawing.anchor(name)
+			return point ? new SVG.Point(point.x, point.y) : null
+		},
 	}
 }
 
@@ -235,9 +245,10 @@ export function labelFont(): LabelFont {
 }
 
 /** A pole of a path component, see movePole */
-export function createPole(name: string, scale: number, lineWidth = 0.4): SVG.Element {
+/** @param settings `\ctikzset` keys of the component, see preparePole */
+export function createPole(name: string, scale: number, settings = "", lineWidth = 0.4): SVG.Element {
 	const pole = CanvasController.instance.canvas.group()
-	const drawing = drawPole(name, null, scale, lineWidth)
+	const drawing = drawPole(name, null, scale, settings, lineWidth) ?? drawPole(name, null, scale, "", lineWidth)
 	if (!drawing) {
 		console.warn(`The pole "${name}" can't be drawn`)
 		return pole

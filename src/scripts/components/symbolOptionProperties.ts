@@ -1,10 +1,14 @@
-import type { NodeDrawing } from "../ctikz/nodeDrawing"
-import { OPTIONS } from "../../generated/ctikz/options"
+import { circuitikzValue, isDefaultOption, type NodeDrawing } from "../ctikz/nodeDrawing"
+import { offValue, switchedOption, tikzOption, valueName } from "../ctikz/optionSwitches"
+
+export { tikzOption }
+import { choiceValues, isStyleChoice, STYLE_CHOICES } from "../ctikz/styleChoices"
 import {
 	BooleanProperty,
 	ChoiceEntry,
 	ChoiceProperty,
 	ComponentSymbol,
+	DefaultableSwitchProperty,
 	EnumOption,
 	InfoProperty,
 	OptionValue,
@@ -16,10 +20,32 @@ import {
 	SymbolOption,
 } from "../internal"
 
-/** The properties for the options of a symbol: a checkbox for each option and a list for each choice */
+const toKeyValue = (name: string) => {
+	const [key, value] = parseOption(name)
+	return { key, value }
+}
+
+/** The entry of a choice for "none of its options": it follows the global default if the choice can have one */
+const DEFAULT_ENTRY = "-"
+
+/** A choice between values of one key, e.g. `tripoles/european not symbol`. It can follow a global default. */
+interface ValueChoice {
+	key: string
+	/** CircuiTikZ's own value as an option, if none of the offered ones is it, e.g. "…not symbol=triangle" */
+	circuitikzOption?: SymbolOption
+}
+
+/**
+ * The properties for the options of a symbol: a switch for each option and a list for each choice. Options that
+ * CircuiTikZ can switch off, and choices between values of one key, can follow the global defaults (their value isn't
+ * saved then). The others are off or have none of their options selected.
+ */
 export class SymbolOptionProperties {
+	/** options without an "off" in CircuiTikZ (`box`, `photo`, …) */
 	private readonly flags = new Map<BooleanProperty, SymbolOption>()
+	private readonly switches = new Map<DefaultableSwitchProperty, SymbolOption>()
 	private readonly choices = new Map<ChoiceProperty<ChoiceEntry>, EnumOption>()
+	private readonly valueChoices = new Map<ChoiceProperty<ChoiceEntry>, ValueChoice>()
 	/**
 	 * Options of the save file that the panel doesn't offer, e.g. from a newer version of the app. They are saved again,
 	 * exported and drawn, if the drawing code knows them.
@@ -40,28 +66,60 @@ export class SymbolOptionProperties {
 		properties: PropertiesCollection,
 		onChange: () => void
 	) {
-		this.otherInfo = new InfoProperty("Other options", "", "Options of the file that this version can't change")
+		this.otherInfo = new InfoProperty(
+			"Other options",
+			"",
+			"Options which the panel doesn't offer: from a newer version, or kept from where the component came from (other global defaults)"
+		)
 		this.properties = properties
 		if (symbol.possibleOptions.length == 0 && symbol.possibleEnumOptions.length == 0) {
 			return
 		}
 		properties.add(PropertyCategories.options, new SectionHeaderProperty("Options", undefined, "options:header"))
-		for (const option of symbol.possibleOptions) {
-			const property = new BooleanProperty(
-				option.displayName ?? option.name,
-				false,
-				false,
-				undefined,
-				"options:option" + option.name
-			)
-			property.addChangeListener((ev) => onChange())
-			this.flags.set(property, option)
-			properties.add(PropertyCategories.options, property)
+		// an option which is a value of a style, e.g. `quadpoles style=inline`, is a list of the style's values: the
+		// component can then follow the global default, or set another value against it
+		const styles: EnumOption[] = []
+		const isStyle = (option: SymbolOption) => {
+			const [key, value] = parseOption(option.name)
+			return typeof value !== "boolean" && isStyleChoice(key)
 		}
-		for (const choice of symbol.possibleEnumOptions) {
-			const entries: ChoiceEntry[] = choice.selectNone ? [{ key: "-", name: "--default--" }] : []
+		for (const option of symbol.possibleOptions.filter(isStyle)) {
+			const [key, offered] = parseOption(option.name)
+			const prefix = option.name.slice(0, option.name.indexOf(key))
+			styles.push({
+				displayName: STYLE_CHOICES.find((choice) => choice.key === key).label,
+				selectNone: true,
+				options: choiceValues(key).map((value) =>
+					value === offered ? option : (
+						{ name: `${prefix}${key}=${value}`, displayName: valueName(key, value) }
+					)
+				),
+			})
+		}
+		for (const option of symbol.possibleOptions.filter((option) => !isStyle(option))) {
+			const label = option.displayName ?? option.name
+			const id = "options:option" + option.name
+			if (offValue(option.name) !== undefined) {
+				const property = new DefaultableSwitchProperty(label, null, () => this.isDefault(option), undefined, id)
+				property.addChangeListener(() => onChange())
+				this.switches.set(property, option)
+				properties.add(PropertyCategories.options, property)
+			} else {
+				const property = new BooleanProperty(label, false, false, undefined, id)
+				property.addChangeListener(() => onChange())
+				this.flags.set(property, option)
+				properties.add(PropertyCategories.options, property)
+			}
+		}
+		for (const choice of [...styles, ...symbol.possibleEnumOptions]) {
+			const valueChoice = choice.selectNone ? this.asValueChoice(choice) : undefined
+			const entries: ChoiceEntry[] = choice.selectNone ? [{ key: DEFAULT_ENTRY, name: "--default--" }] : []
 			for (const option of choice.options) {
 				entries.push({ key: option.name, name: option.displayName ?? option.name })
+			}
+			if (valueChoice?.circuitikzOption) {
+				const { name, displayName } = valueChoice.circuitikzOption
+				entries.push({ key: name, name: displayName })
 			}
 			const property = new ChoiceProperty(
 				choice.displayName,
@@ -70,15 +128,55 @@ export class SymbolOptionProperties {
 				undefined,
 				"options:enum_" + choice.displayName
 			)
-			property.addChangeListener((ev) => onChange())
+			property.addChangeListener(() => onChange())
 			this.choices.set(property, choice)
+			if (valueChoice) {
+				this.valueChoices.set(property, valueChoice)
+			}
 			properties.add(PropertyCategories.options, property)
+		}
+		this.updateDefaults()
+	}
+
+	/** Whether an option is in effect without being set on the component, see isDefaultOption */
+	private isDefault(option: SymbolOption): boolean {
+		return isDefaultOption(this.symbol.isNodeSymbol ? "node" : "path", this.symbol.tikzName, option.name)
+	}
+
+	/** A choice between values of one key, or undefined, e.g. for `nocircle`/`emptycircle` */
+	private asValueChoice(choice: EnumOption): ValueChoice | undefined {
+		const parsed = choice.options.map((option) => parseOption(option.name))
+		const key = parsed[0][0]
+		if (parsed.some(([other, value]) => other !== key || typeof value === "boolean")) {
+			return undefined
+		}
+		const value = circuitikzValue(this.symbol.isNodeSymbol ? "node" : "path", this.symbol.tikzName, key)
+		if (value === undefined || parsed.some(([, other]) => other === value)) {
+			return { key }
+		}
+		// written like the offered options, e.g. with "circuitikz/" for a node
+		const first = choice.options[0].name
+		const name = first.slice(0, first.indexOf(key)) + key + "=" + value
+		return { key, circuitikzOption: { name, displayName: `${valueName(key, value)} (CircuiTikZ)` } }
+	}
+
+	/** Shows what "default" means for the options that follow the global defaults. Call it when they change. */
+	public updateDefaults() {
+		for (const property of this.switches.keys()) {
+			property.updateHTML()
+		}
+		for (const [property, valueChoice] of this.valueChoices) {
+			const inEffect = property.entries.find(
+				(entry) => entry.key !== DEFAULT_ENTRY && this.isDefault({ name: entry.key })
+			)
+			const name = inEffect ? `Default (${inEffect.name.replace(/ \(CircuiTikZ\)$/, "")})` : "Default"
+			property.renameEntry(DEFAULT_ENTRY, name)
 		}
 	}
 
-	/** The checkbox of an option, if the symbol has it */
-	public findFlag(name: string): BooleanProperty | undefined {
-		for (const [property, option] of this.flags) {
+	/** The switch of an option, if the symbol has it and the option can follow the global defaults */
+	public findSwitch(name: string): DefaultableSwitchProperty | undefined {
+		for (const [property, option] of this.switches) {
 			if (option.name == name) {
 				return property
 			}
@@ -86,6 +184,7 @@ export class SymbolOptionProperties {
 		return undefined
 	}
 
+	/** The options which are drawn: set on the component, or in effect through the global defaults */
 	public get selected(): SymbolOption[] {
 		const selected: SymbolOption[] = []
 		for (const [property, option] of this.flags) {
@@ -93,21 +192,73 @@ export class SymbolOptionProperties {
 				selected.push(option)
 			}
 		}
+		for (const [property, option] of this.switches) {
+			if (property.effective) {
+				selected.push(option)
+			}
+		}
 		for (const [property, choice] of this.choices) {
-			if (property.value.key != "-") {
-				selected.push(choice.options.find((option) => option.name == property.value.key))
+			const key = property.value.key
+			if (key != DEFAULT_ENTRY) {
+				selected.push(choice.options.find((option) => option.name == key) ?? { name: key })
+			} else if (this.valueChoices.has(property)) {
+				const inEffect = choice.options.find((option) => this.isDefault(option))
+				if (inEffect) {
+					selected.push(inEffect)
+				}
 			}
 		}
 		return selected
 	}
 
-	/** The selected options as TikZ options, sorted, then the other ones */
+	/**
+	 * The options which are set on the component: their key and value like in a save file, and how they are written in
+	 * TikZ, sorted by that. An option that is on is written as the library offers it.
+	 */
+	private get setOptions(): { key: string; value: OptionValue; written: string }[] {
+		const set: { key: string; value: OptionValue; written: string }[] = []
+		const add = (name: string) => set.push({ ...toKeyValue(name), written: name })
+		for (const [property, option] of this.flags) {
+			if (property.value) {
+				add(option.name)
+			}
+		}
+		for (const [property, option] of this.switches) {
+			if (property.value === true) {
+				add(option.name)
+			} else if (property.value === false) {
+				const { key } = toKeyValue(option.name)
+				const value = offValue(option.name)
+				// like the "on" option, e.g. with "circuitikz/" for a node
+				const [offKey, offText] = switchedOption(key, value)
+				const prefix = option.name.slice(0, option.name.indexOf(key))
+				set.push({ key, value, written: prefix + (offText === true ? offKey : `${offKey}=${offText}`) })
+			}
+		}
+		for (const property of this.choices.keys()) {
+			if (property.value.key != DEFAULT_ENTRY) {
+				add(property.value.key)
+			}
+		}
+		return set.sort((a, b) =>
+			a.written < b.written ? -1
+			: a.written > b.written ? 1
+			: 0
+		)
+	}
+
+	/** The options which are set, as TikZ options, sorted, then the other ones */
 	public get tikzOptions(): string[] {
 		return [...this.offeredTikzOptions, ...this.otherTikzOptions]
 	}
 
+	/** The options that the drawing could use */
+	public get drawnTikzOptions(): string[] {
+		return this.otherDrawn ? this.tikzOptions : this.offeredTikzOptions
+	}
+
 	private get offeredTikzOptions(): string[] {
-		return this.symbol.optionsToStringArray(this.selected)
+		return this.setOptions.map((option) => option.written)
 	}
 
 	private get otherTikzOptions(): string[] {
@@ -116,7 +267,10 @@ export class SymbolOptionProperties {
 
 	/** The options as they are saved, in the order of the TikZ options. Undefined if there are none. */
 	public toJson(): SavedOptions | undefined {
-		const options = { ...Object.fromEntries(this.offeredTikzOptions.map(parseOption)), ...this.other }
+		const options = {
+			...Object.fromEntries(this.setOptions.map(({ key, value }) => [key, value])),
+			...this.other,
+		}
 		return Object.keys(options).length > 0 ? options : undefined
 	}
 
@@ -148,45 +302,41 @@ export class SymbolOptionProperties {
 		}
 	}
 
-	/** The options that the drawing could use */
-	public get drawnTikzOptions(): string[] {
-		return this.otherDrawn ? this.tikzOptions : this.offeredTikzOptions
-	}
-
-	/** Selects the options of a save file and no others, without calling `onChange` */
+	/** Sets the options of a save file and no others, without calling `onChange`. Missing ones follow the defaults. */
 	public applyJson(saved: SavedOptions = {}) {
-		const isSelected = (option: SymbolOption) => options.some((other) => other.name == option.name)
-		const { options, other } = this.symbol.getOptionsFromSave(saved)
-		this.other = other
+		const rest: SavedOptions = { ...saved }
+		/** Takes a key and its value out of `rest`, if it is there */
+		const take = (key: string, value: OptionValue | undefined) => {
+			if (value === undefined || !Object.hasOwn(rest, key) || rest[key] !== value) {
+				return false
+			}
+			delete rest[key]
+			return true
+		}
+		for (const [property, option] of this.flags) {
+			property.value = take(...parseOption(option.name))
+		}
+		for (const [property, option] of this.switches) {
+			const [key, onValue] = parseOption(option.name)
+			property.value =
+				take(key, onValue) ? true
+				: take(key, offValue(option.name)) ? false
+				: null
+		}
+		for (const [property] of this.choices) {
+			const entry = property.entries.find(
+				(entry) => entry.key != DEFAULT_ENTRY && take(...parseOption(entry.key))
+			)
+			property.value = entry ?? property.entries[0]
+		}
+		this.other = rest
 		this.otherDrawn = true
-		if (Object.keys(other).length > 0) {
+		if (Object.keys(rest).length > 0) {
 			this.otherInfo.updateValue(this.otherDescription, true, false)
 			if (![...this.properties.values()].flat().includes(this.otherInfo)) {
 				this.properties.add(PropertyCategories.info, this.otherInfo)
 			}
 		}
-		for (const [property, option] of this.flags) {
-			property.value = isSelected(option)
-		}
-		for (const [property, choice] of this.choices) {
-			const option = choice.options.find(isSelected)
-			property.value = property.entries.find((entry) => entry.key == option?.name) ?? property.entries[0]
-		}
+		this.updateDefaults()
 	}
-}
-
-/**
- * An option as it is written in TikZ code. Keys are relative to /tikz/circuitikz, then /tikz, like in `to[…]`, so the
- * options of nodes need "circuitikz/" if there is no /tikz key with this name.
- */
-export function tikzOption(key: string, value: OptionValue, isNode: boolean): string {
-	const fullKey =
-		isNode && !(OPTIONS.handlers["/tikz/" + key] && !OPTIONS.handlers["/tikz/circuitikz/" + key]) ?
-			"circuitikz/" + key
-		:	key
-	if (value === true) {
-		return fullKey
-	}
-	const text = String(value)
-	return fullKey + "=" + (/[,=\[\]{}]/.test(text) ? `{${text}}` : text)
 }

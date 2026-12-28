@@ -113,15 +113,25 @@ export function importFromJSON(sourceText: string): ImportResult {
 	const file = convertSaveFile({ ...root, components: normalizeComponentsArray(root.components, collector) }) as {
 		components: any[]
 		settings?: { baseFontSize?: number }
+		defaults?: unknown
 	}
 
-	// settings: optional; if present must be an object.
-	let tikzSettings = file.settings
-	if (tikzSettings !== undefined && (typeof tikzSettings !== "object" || tikzSettings === null)) {
-		tikzSettings = undefined
+	// settings and defaults: optional; if present must be objects.
+	const isObject = (value: unknown) => typeof value === "object" && value !== null && !Array.isArray(value)
+	let settings = file.settings
+	if (settings !== undefined && !isObject(settings)) {
+		settings = undefined
 		collector.warning(
 			"The settings in the file weren't an object - skipping them and keeping your current settings.",
 			{ code: "schema-settings" }
+		)
+	}
+	let defaults = file.defaults
+	if (defaults !== undefined && !isObject(defaults)) {
+		defaults = undefined
+		collector.warning(
+			"The global defaults in the file weren't an object - skipping them and keeping your current ones.",
+			{ code: "schema-defaults" }
 		)
 	}
 
@@ -129,8 +139,9 @@ export function importFromJSON(sourceText: string): ImportResult {
 		format: "json",
 		success: true,
 		components: file.components,
-		tikzSettings,
-		baseFontSize: file.settings?.baseFontSize,
+		settings,
+		defaults,
+		baseFontSize: settings?.baseFontSize,
 		diagnostics: collector.all(),
 		sourceText,
 	}

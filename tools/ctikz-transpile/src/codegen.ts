@@ -284,6 +284,21 @@ export function generate(
 		`export const ORIENTED = new Set(${JSON.stringify(oriented)})`,
 		""
 	)
+	// c.params holds exactly the keys the shape reads. As indices into READ_KEYS, which keeps the file small.
+	const readKeys = Object.keys(defaults).sort()
+	const index = new Map(readKeys.map((k, i) => [k, i]))
+	const reads = components.map((c) => [
+		c.name,
+		Object.keys(c.params)
+			.map((k) => index.get(k)!)
+			.sort((a, b) => a - b),
+	])
+	out.push(
+		"/** The keys that the shapes read, e.g. `resistors/scale`: which shapes a global default changes */",
+		`export const READ_KEYS: string[] = ${JSON.stringify(readKeys)}`,
+		`export const READS: Record<string, number[]> = ${JSON.stringify(Object.fromEntries(reads))}`,
+		""
+	)
 	// the functions, collected so that shareFunctions can generate alike ones once
 	const fns: Fn[] = []
 	for (const c of components) {

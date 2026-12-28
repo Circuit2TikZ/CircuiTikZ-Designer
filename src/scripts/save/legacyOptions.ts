@@ -60,7 +60,8 @@ const NO_EFFECT: Record<string, string[]> = {
 
 /** Split a CircuiTikZ option, e.g. "circuitikz/tripoles/hemt/source arrow=-1". No value means true. */
 export function parseOption(option: string): OptionKey {
-	const [, key, value] = /^(?:circuitikz\/)?([^=]*)(?:=(.*))?$/s.exec(option)
+	// always matches
+	const [, key, value] = /^(?:circuitikz\/)?([^=]*)(?:=(.*))?$/s.exec(option)!
 	if (value === undefined || value === "true") return [key, true]
 	if (value === "false") return [key, false]
 	return [key, /^[-+]?(\d+\.?\d*|\.\d+)$/.test(value) ? Number(value) : value]

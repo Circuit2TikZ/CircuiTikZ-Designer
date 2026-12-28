@@ -824,6 +824,60 @@ summary("Transformer: anchors of named nodes")
 	})
 }
 
+// --- Transformer: global defaults -------------------------------------------------------- //
+
+summary("Transformer: global defaults")
+{
+	const { transformTikz } = await import(`${rootSrc}/import/tikzTransformer.ts`)
+	const draw = "\\draw (0,0) to[R] (2,0);"
+	for (const [source, expected] of [
+		[draw, undefined],
+		[`\\ctikzset{voltage dir=RP, label/align=rotate}\n${draw}`, { "voltage dir": "RP", "label/align": "rotate" }],
+		[`\\begin{circuitikz}[american voltages]\n${draw}\n\\end{circuitikz}`, { voltage: "american" }],
+		[`\\ctikzset{voltage=raised}\n${draw}`, { voltage: "raised" }],
+		// any key the drawing knows, with off keys, numbers, choices and colors
+		[
+			`\\ctikzset{resistors/scale=1.5, nobodydiode, thyristor style=compact, RF/fill={rgb,255:red,1;green,2;blue,3}}\n${draw}`,
+			{
+				"resistors/scale": 1.5,
+				"bodydiode": false,
+				"thyristor style": "compact",
+				"RF/fill": "rgb,255:red,1;green,2;blue,3",
+			},
+		],
+		[`\\ctikzset{/tikz/circuitikz/tr circle, unknown key=3}\n${draw}`, { "tr circle": true }],
+	]) {
+		const { defaults } = transformTikz(source)
+		assert(
+			eqDeep(defaults, expected),
+			`${JSON.stringify(source)} gives ${JSON.stringify(expected)}`,
+			`got ${JSON.stringify(defaults)}`
+		)
+	}
+}
+
+// --- Transformer: on/off options that are off ------------------------------------------- //
+
+summary("Transformer: on/off options that are off")
+{
+	const { transformTikz } = await import(`${rootSrc}/import/tikzTransformer.ts`)
+	for (const [source, expected] of [
+		["\\node[nmos, bodydiode] at (0,0) {};", { bodydiode: true }],
+		["\\node[nmos, nobodydiode] at (0,0) {};", { bodydiode: false }],
+		["\\node[npn, tr circle=false, nosolderdot] at (0,0) {};", { "tr circle": false }],
+		["\\draw (0,0) to[rmeter, straight instruments] (2,0);", { "rotated instruments": false }],
+		["\\node[nmos] at (0,0) {};", undefined],
+	]) {
+		const { components } = transformTikz(source)
+		const options = components.find((c) => c.type === "node" || c.type === "path")?.options
+		assert(
+			eqDeep(options, expected),
+			`${JSON.stringify(source)} gives ${JSON.stringify(expected)}`,
+			`got ${JSON.stringify(options)}`
+		)
+	}
+}
+
 // --- Done -------------------------------------------------------------------------------- //
 
 console.log(`\n${passes} passed, ${failures} failed`)

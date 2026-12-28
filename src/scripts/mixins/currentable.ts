@@ -8,7 +8,7 @@ import {
 	BipoleSaveObject,
 	PropertyCategories,
 	SectionHeaderProperty,
-	SliderProperty,
+	DefaultableSliderProperty,
 	CircuitikzTo,
 	labelMetrics,
 	BooleanProperty,
@@ -31,7 +31,8 @@ export function Currentable<TBase extends AbstractConstructor<BipoleComponent>>(
 		protected currentArrowRendering: SVG.Element
 		protected currentRendering: SVG.Element
 
-		protected currentDistance: SliderProperty
+		/** null: it follows the global default */
+		protected currentDistance: DefaultableSliderProperty
 		protected currentPosition: BooleanProperty
 		protected currentDirection: BooleanProperty
 		protected currentLabelPosition: BooleanProperty
@@ -63,12 +64,13 @@ export function Currentable<TBase extends AbstractConstructor<BipoleComponent>>(
 			this.currentPosition.addChangeListener((ev) => this.updateCurrentRender())
 			this.properties.add(PropertyCategories.current, this.currentPosition)
 
-			this.currentDistance = new SliderProperty(
+			this.currentDistance = new DefaultableSliderProperty(
 				"Distance",
 				0,
 				1,
 				0.1,
-				new SVG.Number(0.5, ""),
+				null,
+				() => this.placedPath()?.setting("current/distance") ?? 0.5,
 				true,
 				"How far along the line the current arrow is.",
 				"current:distance"
@@ -101,6 +103,8 @@ export function Currentable<TBase extends AbstractConstructor<BipoleComponent>>(
 			this.currentArrowRendering?.remove()
 			this.currentArrowRendering = null
 			const path = this.placedPath()
+			// what "default" means may have changed
+			this.currentDistance.updateHTML()
 			if (this.currentLabel.value == "" || !this.currentLabelRendering || !path) {
 				return
 			}
@@ -110,7 +114,7 @@ export function Currentable<TBase extends AbstractConstructor<BipoleComponent>>(
 					backward: this.currentDirection.value ?? undefined,
 					before: this.currentPosition.value ?? undefined,
 					below: this.currentLabelPosition.value,
-					distance: this.currentDistance.value.value,
+					distance: this.currentDistance.value ?? undefined,
 				},
 				this.voltageIsBackward(path),
 				labelMetrics(this.currentLabelRendering),
@@ -126,8 +130,8 @@ export function Currentable<TBase extends AbstractConstructor<BipoleComponent>>(
 
 			if (this.currentLabel.value != "") {
 				const currentLabel: CurrentLabel = { label: this.currentLabel.value }
-				currentLabel.dist =
-					this.currentDistance.value.value != 0.5 ? this.currentDistance.value.value : undefined
+				// a missing distance follows the global default
+				currentLabel.dist = this.currentDistance.value ?? undefined
 				currentLabel.backwards = this.currentDirection.value != null ? this.currentDirection.value : undefined
 				currentLabel.start = this.currentPosition.value != null ? this.currentPosition.value : undefined
 				currentLabel.below = this.currentLabelPosition.value ? true : undefined
@@ -142,9 +146,7 @@ export function Currentable<TBase extends AbstractConstructor<BipoleComponent>>(
 
 			if (saveObject.current) {
 				this.currentLabel.value = saveObject.current.label
-				if (saveObject.current.dist != undefined) {
-					this.currentDistance.value = new SVG.Number(saveObject.current.dist, "")
-				}
+				this.currentDistance.value = saveObject.current.dist ?? null
 				this.currentDirection.value =
 					saveObject.current.backwards != undefined ? saveObject.current.backwards : null
 				this.currentPosition.value = saveObject.current.start != undefined ? saveObject.current.start : null
@@ -184,8 +186,9 @@ export function Currentable<TBase extends AbstractConstructor<BipoleComponent>>(
 				currentString += "=$" + this.currentLabel.value + "$"
 				options.push(currentString)
 
-				if (this.currentDistance.value.value != 0.5) {
-					options.push("current/distance=" + this.currentDistance.value.value.toString())
+				// written even if it is CircuiTikZ's: the global default may differ
+				if (this.currentDistance.value !== null) {
+					options.push("current/distance=" + this.currentDistance.value.toString())
 				}
 			}
 		}

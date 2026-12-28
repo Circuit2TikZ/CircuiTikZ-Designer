@@ -3,7 +3,9 @@ import {
 	ComponentSaveObject,
 	convertSaveFile,
 	currentSaveVersion,
+	GlobalDefaults,
 	isNewerSaveVersion,
+	SavedDefaults,
 	MainController,
 	MessageData,
 	SaveController,
@@ -11,11 +13,14 @@ import {
 	SelectionMode,
 	Undo,
 } from "../internal"
+import { keepLook } from "../ctikz/keepLook"
 
 type Clipboard = {
 	version: number
 	components: ComponentSaveObject[]
 	selectionPos: Point
+	/** the global defaults of the tab it was copied in, missing in older versions: CircuiTikZ's */
+	defaults?: SavedDefaults
 }
 
 /**
@@ -43,6 +48,7 @@ export class CopyPaste {
 				version: currentSaveVersion,
 				components: components,
 				selectionPos: new Point(bbox.cx, bbox.cy),
+				defaults: GlobalDefaults.instance.toJson(),
 			}
 
 			MainController.instance.sendBroadcastMessage("clipboard", CopyPaste.clipboard)
@@ -70,7 +76,14 @@ export class CopyPaste {
 
 		let allComponents = []
 
-		for (const component of CopyPaste.clipboard.components) {
+		// from another tab with other global defaults: the components keep their look. What they can't keep
+		// (`voltage dir`) is the target's, as before.
+		const { components } = keepLook(
+			CopyPaste.clipboard.components,
+			CopyPaste.clipboard.defaults,
+			GlobalDefaults.instance.toJson()
+		)
+		for (const component of components) {
 			allComponents.push(SaveController.fromJson(component))
 		}
 
