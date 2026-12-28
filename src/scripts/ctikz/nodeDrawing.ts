@@ -10,6 +10,9 @@ type Params = Record<string, unknown>
 type DrawFunction = (rt: Runtime, p: Params) => void
 type AnchorFunction = (rt: Runtime, p: Params, name: string) => Point
 
+/** TikZ's default line width (`\pgflinewidth`) in pt */
+export const DEFAULT_LINE_WIDTH = 0.4
+
 const functions = generated as unknown as Record<string, DrawFunction | AnchorFunction | Params>
 
 /** The package options which the app assumes (see the help page): \usepackage[european]{circuitikz} */
@@ -52,14 +55,14 @@ export interface NodeDrawing {
  * @param fill the fill color, if the node has one
  * @param orientation the rotation and the scale of the node. The drawing already has its size, since the lines keep
  *   their width. The caller still has to mirror it (if a scale is negative) and then to rotate it.
- * @param lineWidth the line width (`\pgflinewidth`, in pt) that the node's own strokes are drawn with
+ * @param lineWidth `line width` of the node in pt. CircuiTikZ's thicknesses are relative to it.
  */
 export function drawNode(
 	name: string,
 	options: string[],
 	fill: string | null,
 	orientation: Orientation = UPRIGHT,
-	lineWidth = 0.4
+	lineWidth = DEFAULT_LINE_WIDTH
 ): NodeDrawing | null {
 	return drawPrepared(prepareNode(name, options, fill, orientation, lineWidth))
 }
@@ -73,6 +76,8 @@ export interface PathPlacement {
 	/** the scale of the component: exported as the key `bipoles/length`, so the lines keep their width */
 	scale: number
 	voltageConvention: string
+	/** `line width` of the path in pt, 0.4 if missing. CircuiTikZ's thicknesses are relative to it. */
+	lineWidth?: number
 }
 
 /** CircuiTikZ's default of `bipoles/length` (1.4cm) in pt */
@@ -84,30 +89,28 @@ const BIPOLE_LENGTH = (1.4 * 72.27) / 2.54
  * @param name the path style, e.g. "american resistor"
  * @param options the options after it in `to[…]`
  * @param fill the fill color, if the component has one
- * @param lineWidth the line width (`\pgflinewidth`, in pt) that the symbol's own strokes are drawn with
  */
 export function drawPathSymbol(
 	name: string,
 	options: string[],
 	fill: string | null,
-	placement: PathPlacement,
-	lineWidth = 0.4
+	placement: PathPlacement
 ): NodeDrawing | null {
-	return drawPrepared(preparePathSymbol(name, options, fill, placement, lineWidth))
+	return drawPrepared(preparePathSymbol(name, options, fill, placement))
 }
 
 /**
  * Draws a pole of a path component, e.g. "ocirc"
  *
  * @param scale the scale of the component
- * @param lineWidth the line width (`\pgflinewidth`, in pt) that the pole's own strokes are drawn with
+ * @param lineWidth `line width` of the path in pt
  */
 export function drawPole(
 	name: string,
 	fill: string | null,
 	scale: number,
 	settings = "",
-	lineWidth = 0.4
+	lineWidth = DEFAULT_LINE_WIDTH
 ): NodeDrawing | null {
 	return drawPrepared(preparePole(name, fill, scale, settings, lineWidth))
 }
@@ -118,14 +121,14 @@ export function preparePole(
 	fill: string | null,
 	scale: number,
 	settings = "",
-	lineWidth = 0.4
+	lineWidth = DEFAULT_LINE_WIDTH
 ): PreparedShape | null {
 	return prepareShape(name, name, [], "/tikz", fill, UPRIGHT, { ...poleParameters(scale), lineWidth }, settings)
 }
 
-/** The arrow tip of voltages and currents. The scale is the one of the component. */
-export function prepareArrow(scale: number): PreparedShape {
-	return prepareShape("currarrow", "currarrow", [], "/tikz", null, UPRIGHT, poleParameters(scale))!
+/** The arrow tip of voltages and currents. The scale and the line width are the ones of the component. */
+export function prepareArrow(scale: number, lineWidth = DEFAULT_LINE_WIDTH): PreparedShape {
+	return prepareShape("currarrow", "currarrow", [], "/tikz", null, UPRIGHT, { ...poleParameters(scale), lineWidth })!
 }
 
 const UPRIGHT: Orientation = { rotation: 0, scaleX: 1, scaleY: 1 }
@@ -297,7 +300,7 @@ export function prepareNode(
 	options: string[],
 	fill: string | null,
 	orientation: Orientation,
-	lineWidth = 0.4
+	lineWidth = DEFAULT_LINE_WIDTH
 ): PreparedShape | null {
 	let shape = name
 	let nodeOptions = options
@@ -317,8 +320,7 @@ export function preparePathSymbol(
 	name: string,
 	options: string[],
 	fill: string | null,
-	{ direction, mirror, invert, scale, voltageConvention }: PathPlacement,
-	lineWidth = 0.4
+	{ direction, mirror, invert, scale, voltageConvention, lineWidth = DEFAULT_LINE_WIDTH }: PathPlacement
 ): PreparedShape | null {
 	const style = OPTIONS.handlers[`/tikz/${name}`]
 	if (!style?.path) {
@@ -414,7 +416,8 @@ function prepareShape(
 	const anchor = functions[functionName(shape, "anchor")] as AnchorFunction
 	const [scaleX, scaleY] = [Math.abs(orientation.scaleX), Math.abs(orientation.scaleY)]
 	const createRuntime = (metrics: Metrics) => {
-		const runtime = new Runtime(undefined, scaleX, scaleY)
+		// parts without a thickness of their own (leads, poles) have the plain line width
+		const runtime = new Runtime(params.lineWidth as number, scaleX, scaleY)
 		runtime.metrics = metrics
 		return runtime
 	}

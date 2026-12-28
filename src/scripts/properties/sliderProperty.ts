@@ -81,6 +81,7 @@ export class SliderProperty extends EditableProperty<SVG.Number> {
 
 		this.numberInput = document.createElement("input") as HTMLInputElement
 		this.numberInput.classList.add("form-control", "fs-6")
+		this.numberInput.style.minWidth = "4.5rem"
 		this.numberInput.type = "number"
 		this.numberInput.value = !Number.isNaN(this.value.value) ? this.value.value.toString() : "*"
 		this.numberInput.min = this.min.toString()

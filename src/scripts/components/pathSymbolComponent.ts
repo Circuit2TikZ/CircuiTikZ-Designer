@@ -21,6 +21,7 @@ import {
 	LineBipoleComponent,
 	OptionValue,
 	poleChoices,
+	TikzPathCommand,
 } from "../internal"
 import { documentOptions, drawPathSymbol, keysRead } from "../ctikz/nodeDrawing"
 import { isKnownDefault, tikzOption } from "../ctikz/optionSwitches"
@@ -80,10 +81,7 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 		this.displayName = symbol.displayName
 		this.referenceSymbol = symbol
 
-		this.startLine = CanvasController.instance.canvas
-			.line()
-			.fill("none")
-			.stroke({ color: defaultStroke, width: this.symbolLineWidth * PX })
+		this.startLine = CanvasController.instance.canvas.line().fill("none").stroke({ color: defaultStroke })
 		this.endLine = this.startLine.clone(true)
 
 		this.dragStartLine = CanvasController.instance.canvas
@@ -150,7 +148,6 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 				fill,
 				always,
 				this.isOriented ? [direction, mirror] : null,
-				this.symbolLineWidth,
 				documentOptions.defaults,
 			])
 		}
@@ -164,7 +161,7 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 			tikzOptions,
 			size,
 			this.symbolOptionProperties.drawingWithOtherOptions((names) =>
-				drawPathSymbol(this.referenceSymbol.tikzName, names, fill, placement, this.symbolLineWidth)
+				drawPathSymbol(this.referenceSymbol.tikzName, names, fill, placement)
 			)
 		)
 		this.isOriented = drawing.oriented
@@ -213,7 +210,12 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 	}
 
 	protected placement() {
-		return { ...super.placement(), mirror: this.mirror.value, invert: this.invert.value }
+		return {
+			...super.placement(),
+			mirror: this.mirror.value,
+			invert: this.invert.value,
+			lineWidth: this.symbolLineWidth,
+		}
 	}
 
 	public flip(horizontal: boolean): void {
@@ -224,14 +226,6 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 	protected updatePoles() {
 		super.updatePoles()
 		this.updateSymbolColors()
-	}
-
-	protected poleLineWidth(): number {
-		return this.symbolLineWidth
-	}
-
-	protected onSymbolLineWidthChanged(): void {
-		this.updatePoles()
 	}
 
 	protected coloredElements(): SVG.Element[] {
@@ -248,7 +242,7 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 		let m = this.getTransformMatrix()
 		this.componentVisualization.transform(m)
 
-		// the leads are plain SVG lines, not part of the generated drawing: keep their width matching it
+		// the leads aren't part of the generated drawing
 		const leadWidth = this.symbolLineWidth * PX
 		this.startLine.stroke({ width: leadWidth })
 		this.endLine.stroke({ width: leadWidth })
@@ -381,6 +375,12 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 			options.push("invert")
 		}
 		return options
+	}
+
+	protected buildTikzCommand(command: TikzPathCommand): void {
+		super.buildTikzCommand(command)
+		// unlike the colors on the \draw: the leads, the poles and the arrows have this width, too
+		command.options.push(...this.lineWidthTikzOptions())
 	}
 
 	protected buildTikzAnnotations(to: CircuitikzTo): void {

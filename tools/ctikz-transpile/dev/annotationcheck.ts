@@ -1,7 +1,7 @@
 // usage: [ONLY=regex] [N=count] [TOP=n] node dev/annotationcheck.ts
 // Compares the app's voltages, currents and labels (src/scripts/ctikz/annotations.ts) with LaTeX's
 // `\draw (a) to[…, v=…, i=…, l=…] (b);`: all path components of the app, and N random combinations of direction,
-// mirror, invert, scale, class scale, style, convention and settings for a few components.
+// mirror, invert, scale, line width, class scale, style, convention and settings for a few components.
 import { LIBRARY } from "../../../src/generated/ctikz/library.ts"
 import { OPTIONS, SHAPE_CLASSES } from "../../../src/generated/ctikz/options.ts"
 import {
@@ -36,6 +36,7 @@ interface Test {
 	mirror: boolean
 	invert: boolean
 	scale: number
+	lineWidth: number
 	/** of the class of the component, e.g. `resistors/scale` */
 	classScale: number
 	convention: string
@@ -85,6 +86,7 @@ function randomTest(name: string): Test {
 		mirror: random() < 0.4,
 		invert: random() < 0.4,
 		scale: pick([1, 1, 0.7, 1.5]),
+		lineWidth: pick([0.4, 0.4, 1, 2]),
 		classScale: pick([1, 1, 0.6, 1.3]),
 		convention: pick(["noold", "old", "EF", "RP"]),
 		voltage: {
@@ -152,7 +154,8 @@ const cases: Case[] = tests.flatMap((t) => {
 		`current/distance=${t.current.distance}`,
 	]
 	const doc = `${documentOptions.package}, voltage dir=${t.convention}, label/align=${t.align}, ${classScale(t)}`
-	const code = (list: string[]) => `\\ctikzset{${doc}}\\draw (0,0) to[${list.join(", ")}] (${t.end.join()});`
+	const code = (list: string[]) =>
+		`\\ctikzset{${doc}}\\draw[line width=${t.lineWidth}pt] (0,0) to[${list.join(", ")}] (${t.end.join()});`
 	return [
 		{ shape: "", params: {}, code: code([...keys, ...annotations]) },
 		{ shape: "", params: {}, code: code(keys) },
@@ -193,6 +196,7 @@ tests.forEach((t, index) => {
 			mirror: t.mirror,
 			invert: t.invert,
 			scale: t.scale,
+			lineWidth: t.lineWidth,
 			voltageConvention: t.convention,
 		})
 		if (!path) errors.push("not modelled")

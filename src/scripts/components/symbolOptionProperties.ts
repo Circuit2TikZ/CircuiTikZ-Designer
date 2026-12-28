@@ -1,3 +1,4 @@
+import { symbolThickness, thicknessKey } from "../ctikz/classKeys"
 import { circuitikzValue, isDefaultOption, type NodeDrawing } from "../ctikz/nodeDrawing"
 import { offValue, switchedOption, tikzOption, valueName } from "../ctikz/optionSwitches"
 
@@ -8,6 +9,7 @@ import {
 	ChoiceEntry,
 	ChoiceProperty,
 	ComponentSymbol,
+	DefaultableSliderProperty,
 	DefaultableSwitchProperty,
 	EnumOption,
 	InfoProperty,
@@ -46,6 +48,10 @@ export class SymbolOptionProperties {
 	private readonly switches = new Map<DefaultableSwitchProperty, SymbolOption>()
 	private readonly choices = new Map<ChoiceProperty<ChoiceEntry>, EnumOption>()
 	private readonly valueChoices = new Map<ChoiceProperty<ChoiceEntry>, ValueChoice>()
+	/** The class key for the thickness of the symbol, e.g. `resistors/thickness`. Undefined if it changes nothing. */
+	private readonly thicknessKey: string | undefined
+	/** Relative to the line width. A missing one follows the global default. */
+	private thickness: DefaultableSliderProperty | undefined
 	/**
 	 * Options of the save file that the panel doesn't offer, e.g. from a newer version of the app. They are saved again,
 	 * exported and drawn, if the drawing code knows them.
@@ -72,6 +78,22 @@ export class SymbolOptionProperties {
 			"Options which the panel doesn't offer: from a newer version, or kept from where the component came from (other global defaults)"
 		)
 		this.properties = properties
+		this.thicknessKey = thicknessKey(this.type, symbol.tikzName)
+		if (this.thicknessKey) {
+			this.thickness = new DefaultableSliderProperty(
+				"Symbol thickness",
+				0,
+				20,
+				0.1,
+				null,
+				() => symbolThickness(this.type, symbol.tikzName, this.otherTikzOptions),
+				true,
+				"How thick the lines of the symbol are, relative to the line width",
+				"options:thickness"
+			)
+			this.thickness.addChangeListener(() => onChange())
+			properties.add(PropertyCategories.stroke, this.thickness)
+		}
 		if (symbol.possibleOptions.length == 0 && symbol.possibleEnumOptions.length == 0) {
 			return
 		}
@@ -138,9 +160,13 @@ export class SymbolOptionProperties {
 		this.updateDefaults()
 	}
 
+	private get type(): "node" | "path" {
+		return this.symbol.isNodeSymbol ? "node" : "path"
+	}
+
 	/** Whether an option is in effect without being set on the component, see isDefaultOption */
 	private isDefault(option: SymbolOption): boolean {
-		return isDefaultOption(this.symbol.isNodeSymbol ? "node" : "path", this.symbol.tikzName, option.name)
+		return isDefaultOption(this.type, this.symbol.tikzName, option.name)
 	}
 
 	/** A choice between values of one key, or undefined, e.g. for `nocircle`/`emptycircle` */
@@ -150,7 +176,7 @@ export class SymbolOptionProperties {
 		if (parsed.some(([other, value]) => other !== key || typeof value === "boolean")) {
 			return undefined
 		}
-		const value = circuitikzValue(this.symbol.isNodeSymbol ? "node" : "path", this.symbol.tikzName, key)
+		const value = circuitikzValue(this.type, this.symbol.tikzName, key)
 		if (value === undefined || parsed.some(([, other]) => other === value)) {
 			return { key }
 		}
@@ -162,6 +188,7 @@ export class SymbolOptionProperties {
 
 	/** Shows what "default" means for the options that follow the global defaults. Call it when they change. */
 	public updateDefaults() {
+		this.thickness?.updateHTML()
 		for (const property of this.switches.keys()) {
 			property.updateHTML()
 		}
@@ -239,6 +266,10 @@ export class SymbolOptionProperties {
 			if (property.value.key != DEFAULT_ENTRY) {
 				add(property.value.key)
 			}
+		}
+		if (typeof this.thickness?.value === "number") {
+			const [key, value] = [this.thicknessKey, this.thickness.value]
+			set.push({ key, value, written: tikzOption(key, value, this.symbol.isNodeSymbol) })
 		}
 		return set.sort((a, b) =>
 			a.written < b.written ? -1
@@ -328,6 +359,13 @@ export class SymbolOptionProperties {
 				(entry) => entry.key != DEFAULT_ENTRY && take(...parseOption(entry.key))
 			)
 			property.value = entry ?? property.entries[0]
+		}
+		if (this.thickness) {
+			const value = rest[this.thicknessKey]
+			this.thickness.value = typeof value === "number" ? value : null
+			if (typeof value === "number") {
+				delete rest[this.thicknessKey]
+			}
 		}
 		this.other = rest
 		this.otherDrawn = true

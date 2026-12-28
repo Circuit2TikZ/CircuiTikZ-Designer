@@ -46,7 +46,8 @@ export class DefaultableSliderProperty extends EditableProperty<number | null> {
 		col.classList.add("col-12", "my-0", "input-group")
 
 		const labelElement = document.createElement("label")
-		labelElement.classList.add("input-group-text", "fs-6")
+		// on a line of its own: with "(default)" it leaves no room for the fields
+		labelElement.classList.add("input-group-text", "fs-6", "w-100", "rounded-top", "rounded-bottom-0")
 		labelElement.innerHTML = this.label
 		this.labelNote = document.createElement("span")
 		this.labelNote.classList.add("text-body-secondary", "ms-1")
@@ -55,7 +56,16 @@ export class DefaultableSliderProperty extends EditableProperty<number | null> {
 		col.appendChild(labelElement)
 
 		this.sliderInput = document.createElement("input")
-		this.sliderInput.classList.add("form-range", "w-25", "flex-grow-1", "h-100", "px-2", "border")
+		this.sliderInput.classList.add(
+			"form-range",
+			"w-25",
+			"flex-grow-1",
+			"h-auto",
+			"px-2",
+			"border",
+			"border-top-0",
+			"rounded-0"
+		)
 		this.sliderInput.type = "range"
 		this.sliderInput.min = String(this.min)
 		this.sliderInput.max = String(this.max)
@@ -66,6 +76,7 @@ export class DefaultableSliderProperty extends EditableProperty<number | null> {
 
 		this.numberInput = document.createElement("input")
 		this.numberInput.classList.add("form-control", "fs-6")
+		this.numberInput.style.minWidth = "4.5rem"
 		this.numberInput.type = "number"
 		this.numberInput.min = String(this.min)
 		this.numberInput.max = String(this.max)

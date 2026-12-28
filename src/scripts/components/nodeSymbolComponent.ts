@@ -300,7 +300,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		if (this.bodyDiodeSolid && this.bodyDiodeOptionProperty?.effective) {
 			command.options.push("circuitikz/" + solidBodyDiodeKey)
 		}
-		command.options.push(...this.symbolColorTikzOptions())
+		command.options.push(...this.symbolColorTikzOptions(), ...this.lineWidthTikzOptions())
 		super.buildTikzCommand(command)
 	}
 

@@ -1,4 +1,5 @@
 import * as SVG from "@svgdotjs/svg.js"
+import { DEFAULT_LINE_WIDTH } from "../ctikz/nodeDrawing"
 import {
 	AbstractConstructor,
 	CircuitComponent,
@@ -13,9 +14,6 @@ export type SymbolColorInfo = {
 	color?: string | "default"
 }
 
-/** CircuiTikZ's/pgf's default line width (`\pgflinewidth`), in pt */
-export const defaultSymbolLineWidth = 0.4
-
 /**
  * Adds a draw (outline) color, an optional fill color and a line width to symbol-based components (path and
  * node symbols such as resistors, sources or ground symbols).
@@ -24,8 +22,9 @@ export const defaultSymbolLineWidth = 0.4
  * drawing has parts with different colors. It uses CSS variables instead (root defaults in styles.scss), which
  * `updateSymbolColors` sets on the component's visualization: `--stroke-color` for the drawing and
  * `--fill-color` for the fillable parts. A default color removes the variable, so the root default applies.
- * The line width, in contrast, is part of the generated drawing itself (passed to drawNode/drawPathSymbol as
- * CircuiTikZ's `\pgflinewidth`), since it changes the geometry, not just the color.
+ * The line width is part of the generated drawing instead, since it changes the geometry. It is TikZ's `line width` of
+ * the whole component, which CircuiTikZ's thicknesses are relative to. How thick only the symbol is, is
+ * `<class>/thickness`, see SymbolOptionProperties.
  */
 export function SymbolColorable<TBase extends AbstractConstructor<CircuitComponent>>(Base: TBase) {
 	abstract class SymbolColorable extends Base {
@@ -42,7 +41,7 @@ export function SymbolColorable<TBase extends AbstractConstructor<CircuitCompone
 			super(...args)
 			this.drawColorInfo = { color: "default" }
 			this.fillColorInfo = { color: "default" }
-			this.strokeWidthInfo = new SVG.Number(defaultSymbolLineWidth, "pt")
+			this.strokeWidthInfo = new SVG.Number(DEFAULT_LINE_WIDTH, "pt")
 
 			this.properties.add(
 				PropertyCategories.stroke,
@@ -55,19 +54,18 @@ export function SymbolColorable<TBase extends AbstractConstructor<CircuitCompone
 			})
 			this.properties.add(PropertyCategories.stroke, this.drawColorProperty)
 			this.strokeWidthProperty = new SliderProperty(
-				"Width",
+				"Line width",
 				0.1,
 				5,
 				0.1,
 				this.strokeWidthInfo,
-				undefined,
-				undefined,
+				true,
+				"The width of all lines of the component. The thickness of the symbol is relative to it.",
 				"symbolcolor:width"
 			)
 			this.strokeWidthProperty.addChangeListener((ev) => {
 				this.strokeWidthInfo = ev.value
 				this.update()
-				this.onSymbolLineWidthChanged()
 			})
 			this.properties.add(PropertyCategories.stroke, this.strokeWidthProperty)
 
@@ -98,17 +96,10 @@ export function SymbolColorable<TBase extends AbstractConstructor<CircuitCompone
 			return this.fillColorEnabled && this.fillColorInfo.color !== "default" ? this.fillColorInfo.color : null
 		}
 
-		/** The line width (`\pgflinewidth`, in pt) to draw this symbol's own strokes with. */
+		/** `line width` of the component in pt */
 		protected get symbolLineWidth(): number {
 			return this.strokeWidthInfo.convertToUnit("pt").value
 		}
-
-		/**
-		 * Called after the line width changes and update() redrew the symbol with it. A plain update() doesn't
-		 * redraw other elements which depend on the line width but aren't recreated by it, e.g. a path
-		 * component's poles (see BipoleComponent.updatePoles) — override this to also refresh those.
-		 */
-		protected onSymbolLineWidthChanged(): void {}
 
 		/**
 		 * Applies drawColorInfo/fillColorInfo to componentVisualization. Call this from updateTheme() and
@@ -148,7 +139,7 @@ export function SymbolColorable<TBase extends AbstractConstructor<CircuitCompone
 			if (this.fillColorEnabled && this.fillColorInfo.color !== "default") {
 				data.fillColor = this.fillColorInfo.color
 			}
-			if (!this.strokeWidthInfo.eq(new SVG.Number(defaultSymbolLineWidth, "pt"))) {
+			if (this.symbolLineWidth !== DEFAULT_LINE_WIDTH) {
 				data.lineWidth = this.strokeWidthInfo.toString()
 			}
 			return data
@@ -192,10 +183,12 @@ export function SymbolColorable<TBase extends AbstractConstructor<CircuitCompone
 			if (this.fillColorEnabled && this.fillColorInfo.color !== "default") {
 				options.push("fill=" + new SVG.Color(this.fillColorInfo.color).toTikzString())
 			}
-			if (this.symbolLineWidth !== defaultSymbolLineWidth) {
-				options.push("line width=" + this.symbolLineWidth + "pt")
-			}
 			return options
+		}
+
+		/** The option of the node or of the `\draw` for the line width, if it isn't TikZ's default */
+		protected lineWidthTikzOptions(): string[] {
+			return this.symbolLineWidth === DEFAULT_LINE_WIDTH ? [] : [`line width=${this.symbolLineWidth}pt`]
 		}
 	}
 	return SymbolColorable

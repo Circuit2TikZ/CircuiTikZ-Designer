@@ -878,6 +878,54 @@ summary("Transformer: on/off options that are off")
 	}
 }
 
+// --- Transformer: line width and thickness of symbols ----------------------------------- //
+
+summary("Transformer: line width and thickness of symbols")
+{
+	const { transformTikz } = await import(`${rootSrc}/import/tikzTransformer.ts`)
+	const R = "american resistor"
+	const thickness = (value) => ({ "resistors/thickness": value })
+	for (const [source, lineWidth, options, reported = 0] of [
+		// on the path or the node: the whole component
+		[`\\draw[line width=2pt] (0,0) to[${R}] (2,0);`, "2pt"],
+		[`\\draw[thick] (0,0) to[${R}] (2,0);`, "0.8pt"],
+		[`\\draw[line width=0.4pt] (0,0) to[${R}] (2,0);`],
+		["\\node[npn, line width=1pt] at (0,0) {};", "1pt"],
+		["\\draw[line width=1pt] (0,0) node[npn]{};", "1pt"],
+		["\\draw[line width=1pt] (0,0) node[npn, thin]{};"],
+		// the thickness of the symbol, as the app exports it
+		[`\\draw[line width=1pt] (0,0) to[${R}, resistors/thickness=4] (2,0);`, "1pt", thickness(4)],
+		[
+			"\\node[npn, line width=1pt, circuitikz/transistors/thickness=4] at (0,0) {};",
+			"1pt",
+			{ "transistors/thickness": 4 },
+		],
+		// a line width of only the symbol becomes its thickness, relative to the path
+		[`\\draw (0,0) to[${R}, line width=2pt] (2,0);`, undefined, thickness(10)],
+		[`\\draw[line width=1pt] (0,0) to[${R}, line width=2pt] (2,0);`, "1pt", thickness(4)],
+		[`\\draw (0,0) to[${R}, resistors/thickness=1, line width=2pt] (2,0);`, undefined, thickness(5)],
+		[`\\ctikzset{bipoles/thickness=3}\\draw (0,0) to[${R}, line width=2pt] (2,0);`, undefined, thickness(15)],
+		[`\\ctikzset{resistors/thickness=1}\\draw (0,0) to[${R}, line width=2pt] (2,0);`, undefined, thickness(5)],
+		// not possible: thickness of another class, a symbol without a thickness, short
+		[`\\draw (0,0) to[${R}, diodes/thickness=4] (2,0);`, undefined, undefined, 1],
+		["\\draw (0,0) to[empty varcap, line width=2pt] (2,0);", undefined, undefined, 1],
+		["\\draw[line width=2pt] (0,0) to[short, *-o] (2,0);", undefined, undefined, 1],
+	]) {
+		const { components, diagnostics } = transformTikz(source)
+		const component = components.find((c) => c.type === "node" || c.type === "path")
+		const got = [
+			component?.lineWidth,
+			component?.options,
+			diagnostics.filter((d) => d.code === "unsupported-option").length,
+		]
+		assert(
+			eqDeep(got, [lineWidth, options, reported]),
+			`${JSON.stringify(source)} gives ${JSON.stringify([lineWidth, options, reported])}`,
+			`got ${JSON.stringify(got)}`
+		)
+	}
+}
+
 // --- Done -------------------------------------------------------------------------------- //
 
 console.log(`\n${passes} passed, ${failures} failed`)

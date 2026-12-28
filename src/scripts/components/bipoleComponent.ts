@@ -182,13 +182,7 @@ export abstract class BipoleComponent extends PathLabelable(PathComponent) {
 		return [this.poleStartElement, this.poleEndElement].filter((element) => element)
 	}
 
-	/** The line width poles are drawn with, matching the component's own stroke. 0.4pt (`\pgflinewidth`'s default) unless overridden. */
-	protected poleLineWidth(): number {
-		return 0.4
-	}
-
-	/** The global defaults that the poles were drawn with */
-	/** The global defaults and the settings of the component that the poles were drawn with */
+	/** The global defaults, the settings and the line width of the component that the poles were drawn with */
 	private polesDrawnWith: string
 
 	/** `\ctikzset` keys of the component which its poles read, e.g. "nodes width=0.1" */
@@ -197,7 +191,7 @@ export abstract class BipoleComponent extends PathLabelable(PathComponent) {
 	}
 
 	private get polesKey(): string {
-		return JSON.stringify([documentOptions.defaults, this.poleSettings(), this.poleLineWidth()])
+		return JSON.stringify([documentOptions.defaults, this.poleSettings(), this.placement().lineWidth])
 	}
 
 	protected updatePoles() {
@@ -207,7 +201,8 @@ export abstract class BipoleComponent extends PathLabelable(PathComponent) {
 			if (name == "none") {
 				return null
 			}
-			const pole = createPole(name, this.scaleProperty.value.value, this.poleSettings(), this.poleLineWidth())
+			const { scale, lineWidth } = this.placement()
+			const pole = createPole(name, scale, this.poleSettings(), lineWidth)
 			this.visualization.add(pole)
 			return pole
 		}

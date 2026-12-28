@@ -238,6 +238,48 @@ for (const [id, symbol] of symbols) {
 	check(!listed.has("batteries/fill"), "batteries have no fill")
 	check(listed.get("diodes/scale")?.withOption.includes("NMOS"), "the body diode of a transistor")
 
+	// the thickness of a symbol: its class key, and the value while it follows the defaults
+	const { symbolThickness, thicknessKey } = await import(`${src}scripts/ctikz/classKeys.ts`)
+	const { LIBRARY: library } = await import(`${src}generated/ctikz/library.ts`)
+	for (const { type, id, name } of library) {
+		const inDialog = [...listed].find(
+			([key, { always }]) => key === thicknessKey(type, id) && always.includes(name)
+		)
+		check(!thicknessKey(type, id) || inDialog, `${id}: thickness as in the global defaults dialog`)
+	}
+	check(library.filter(({ type, id }) => !thicknessKey(type, id)).length === 41, "components without a thickness")
+	for (const [defaults, type, id, expected] of [
+		["", "path", "american resistor", 2],
+		["resistors/thickness=3.5", "path", "american resistor", 3.5],
+		["bipoles/thickness=3, tripoles/thickness=4", "path", "american resistor", 3],
+		["bipoles/thickness=3, tripoles/thickness=4", "node", "npn", 4],
+		["bipoles/thickness=3, tripoles/thickness=4, transistors/thickness=1", "node", "npn", 1],
+		["bipoles/thickness=3", "node", "ground", 2],
+	]) {
+		documentOptions.defaults = defaults
+		const thickness = symbolThickness(type, id)
+		check(thickness === expected, `thickness of ${id} with "${defaults}"`, String(thickness))
+	}
+	documentOptions.defaults = ""
+
+	// everything that has the plain line width follows it, e.g. the leads of a transistor and the poles
+	const { drawNode, drawPathSymbol, drawPole } = await import(`${src}scripts/ctikz/nodeDrawing.ts`)
+	const widths = (drawing) => new Set(drawing.ops.filter((op) => op.op === "use" && op.stroke).map((op) => op.lw))
+	const onPath = { direction: 0, mirror: false, invert: false, scale: 1, voltageConvention: "noold" }
+	for (const [name, draw] of [
+		["npn", (lineWidth) => drawNode("npn", [], null, { rotation: 0, scaleX: 1, scaleY: 1 }, lineWidth)],
+		["ground", (lineWidth) => drawNode("ground", [], null, { rotation: 0, scaleX: 1, scaleY: 1 }, lineWidth)],
+		["ocirc", (lineWidth) => drawPole("ocirc", null, 1, "", lineWidth)],
+		["resistor", (lineWidth) => drawPathSymbol("american resistor", [], null, { ...onPath, lineWidth })],
+	]) {
+		const [thin, thick] = [draw(0.4), draw(2)].map((drawing) => [...widths(drawing)])
+		check(
+			thin.length > 0 && thin.every((width, i) => Math.abs(width * 5 - thick[i]) < 1e-9),
+			`${name}: all lines follow the line width`,
+			`${thin} / ${thick}`
+		)
+	}
+
 	// the dialog saves colors in xcolor's form, the drawing reads it
 	const { toRgb } = await import(`${src}scripts/ctikz/color.ts`)
 	check(same(toRgb("rgb,255:red,255;green,0;blue,51", [0, 0, 0]), [1, 0, 0.2]), "xcolor's rgb,255 form")
