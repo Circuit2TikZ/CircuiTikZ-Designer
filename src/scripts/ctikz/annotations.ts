@@ -255,7 +255,7 @@ function labelAnchor(direction: number, below: boolean): string {
 
 /** The arrow tip of voltages and currents: a node with the shape `currarrow` */
 function drawArrow(path: PlacedPath, at: Point, rotation: number, anchorName: string): Op[] {
-	const arrow = prepareArrow(path.scale, path.lineWidth)
+	const arrow = prepareArrow(path.scale, path.lineWidth, path.setting("current arrow scale"))
 	const tip = rotate(
 		arrow.anchor(() => undefined, anchorName),
 		rotation

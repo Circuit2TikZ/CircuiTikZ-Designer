@@ -23,8 +23,9 @@ import {
 } from "../internal"
 import type { ComponentSaveObject, SavedOptions } from "../internal"
 import type { SymbolOption } from "../components/componentSymbol"
-import { voltageSetting } from "../ctikz/annotations"
+import { currentDefaults, placePath, voltageDefaults, voltageSetting, type VoltageOptions } from "../ctikz/annotations"
 import { symbolThickness, thicknessKey } from "../ctikz/classKeys"
+import { keptAsOption } from "../ctikz/keepLook"
 import { DEFAULT_LINE_WIDTH, documentOptions, drawNode } from "../ctikz/nodeDrawing"
 import { isKnownDefault, OFF_KEYS, offValue, switchedOption, tikzOption } from "../ctikz/optionSwitches"
 import { OPTIONS } from "../../generated/ctikz/options"
@@ -495,23 +496,8 @@ class TransformContext {
 	 * global default of the source, which the components then keep (keepLook.ts). Returns a description, or undefined.
 	 */
 	applyKnownDefault(rawKey: string, rawValue: string | undefined): string | undefined {
-		const key = rawKey.trim().replace(/^(\/tikz\/circuitikz\/|circuitikz\/)/, "")
-		const text = rawValue
-			?.trim()
-			.replace(/^\{(.*)\}$/, "$1")
-			.trim()
-		const onKey = Object.entries(OFF_KEYS).find(([, off]) => off === key)?.[0]
-		let parsed: [string, OptionValue]
-		if (text === undefined) {
-			parsed = onKey ? [onKey, false] : [key, true]
-		} else if (OPTIONS.handlers[`/tikz/circuitikz/${key}`]?.choice) {
-			parsed = [key, text]
-		} else if (text === "true" || text === "false") {
-			parsed = [key, text === "true"]
-		} else {
-			parsed = [key, /^-?(\d+\.?\d*|\.\d+)$/.test(text) ? Number(text) : text]
-		}
-		if (!isKnownDefault(...parsed)) {
+		const parsed = parseKnownOption(rawKey, rawValue)
+		if (!parsed) {
 			return undefined
 		}
 		this.defaults[parsed[0]] = parsed[1]
@@ -529,6 +515,17 @@ class TransformContext {
 		} finally {
 			documentOptions.defaults = defaults
 		}
+	}
+
+	/** Whether the current of a component has its label below if the key doesn't say it (`i=`, not `i_=` or `i^=`) */
+	currentIsBelow(save: any): boolean {
+		const { id, points, mirror = false, invert = false, voltage } = save
+		const to = { x: points[1].x - points[0].x, y: points[0].y - points[1].y }
+		const voltageConvention = String(this.defaults["voltage dir"] ?? "noold")
+		const path = placePath(id, [], to, { mirror, invert, scale: 1, voltageConvention })
+		if (!path) return false
+		const options = { position: voltage?.pos ?? "", direction: voltage?.dir ?? "" } as VoltageOptions
+		return currentDefaults(path, voltage !== undefined && voltageDefaults(path, options).backward).below
 	}
 
 	/** The style family an alias belongs to, so `R` can pick the european resistor when asked. */
@@ -1058,8 +1055,10 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext): ComponentSav
 	const pathStroke = extractStrokeFromOptions(pathEntries, drawn, styleKeys, ctx, where)
 	const pathFill = extractFillFromOptions(pathEntries, styleKeys, ctx, where, /^fill/.test(stmt.command))
 	const pathArrows = arrowsFromOptions(pathEntries, styleKeys)
+	const corners = roundedCornersFromOptions(pathEntries, styleKeys)
 	const styled = (save: any) => {
 		if (pathStroke) save.stroke = pathStroke
+		if (corners && save.type !== "ellipse") save.roundedCorners = corners
 		if (pathFill) save.fill = pathFill
 		return save
 	}
@@ -1148,6 +1147,7 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext): ComponentSav
 			if (startArrow) save.startArrow = startArrow
 			if (endArrow) save.endArrow = endArrow
 			if (pathStroke) save.stroke = pathStroke
+			if (corners) save.roundedCorners = corners
 			produced.push(save as ComponentSaveObject)
 		}
 		wireStart = -1
@@ -1895,6 +1895,18 @@ function thicknessFromOptions(key: string | undefined, entries: TikzOption[], co
 	return thickness
 }
 
+/** `rounded corners`, without a value TikZ's default */
+function roundedCornersFromOptions(
+	entries: TikzOption[],
+	consumed: Set<string>
+): { value: number; unit: "pt" } | undefined {
+	const corners = entries.find((e) => e.key.trim() === "rounded corners")
+	if (!corners) return undefined
+	consumed.add(corners.key)
+	const d = parseDimension(corners.value) ?? { value: 4, unit: "pt" }
+	return { value: roundTo(convertDimension(d, "pt"), 6), unit: "pt" }
+}
+
 /** Saves the line width of a symbol, a missing one is TikZ's default */
 function saveLineWidth(save: any, width: number | undefined) {
 	if (width !== undefined && width !== DEFAULT_LINE_WIDTH) save.lineWidth = roundTo(width, 6) + "pt"
@@ -2069,6 +2081,49 @@ function arrowsFromOptions(entries: TikzOption[], consumed: Set<string>): { star
 	return undefined
 }
 
+/** A key of CircuiTikZ that the drawing knows, with its value: `nobodydiode` is `bodydiode: false` */
+function parseKnownOption(rawKey: string, rawValue: string | undefined): [string, OptionValue] | undefined {
+	const key = rawKey.trim().replace(/^(\/tikz\/)?circuitikz\//, "")
+	const text = rawValue
+		?.trim()
+		.replace(/^\{(.*)\}$/, "$1")
+		.trim()
+	const onKey = Object.entries(OFF_KEYS).find(([, off]) => off === key)?.[0]
+	let parsed: [string, OptionValue]
+	if (text === undefined) {
+		parsed = onKey ? [onKey, false] : [key, true]
+	} else if (OPTIONS.handlers[`/tikz/circuitikz/${key}`]?.choice) {
+		parsed = [key, text]
+	} else if (text === "true" || text === "false") {
+		parsed = [key, text === "true"]
+	} else {
+		parsed = [key, /^-?(\d+\.?\d*|\.\d+)$/.test(text) ? Number(text) : text]
+	}
+	return isKnownDefault(...parsed) ? parsed : undefined
+}
+
+/**
+ * Saves the options which the library doesn't list but the symbol reads: CircuiTikZ's own value of a choice
+ * (`thyristor style=legacy`) and the settings that keepLook writes into a component (`bipoles/thickness=5`).
+ */
+function saveOtherOptions(save: any, entries: TikzOption[], consumed: Set<string>, symbol?: ComponentSymbol): void {
+	const offered = new Set(
+		symbol?.possibleEnumOptions.flatMap((choice) => choice.options.map((o) => parseOption(o.name)[0]))
+	)
+	for (const e of entries) {
+		if (consumed.has(e.key)) continue
+		const parsed = parseKnownOption(e.key, e.value)
+		if (!parsed) continue
+		const [key, value] = parsed
+		// the options of a node aren't searched in /tikz/circuitikz, so the key has to say it
+		const written = e.key.trim().replace(/^\/tikz\//, "")
+		if (save.type === "node" && written !== tikzOption(key, value, true).split("=")[0]) continue
+		if (!offered.has(key) && !keptAsOption(save, key)) continue
+		save.options = { ...save.options, [key]: value }
+		consumed.add(e.key)
+	}
+}
+
 /** @param pathStyle the name of the component, if it is a path component */
 function reportUnconsumedOptions(
 	entries: TikzOption[],
@@ -2230,6 +2285,8 @@ function buildPathSymbolSave(
 	if (mirror) save.mirror = true
 	if (invert) save.invert = true
 	if (poles) save.poles = { start: poles.start, end: poles.end }
+	if (current && current.below === undefined && ctx.currentIsBelow(save)) current.below = true
+	saveOtherOptions(save, hit.options, consumed, hit.symbol)
 
 	// Report any options that weren't consumed by any of the above extractors.
 	reportUnconsumedOptions(hit.options, consumed, ctx, stmt.line, stmt.column, hit.symbol.tikzName)
@@ -2282,6 +2339,7 @@ function buildShortOpenSave(
 			consumed.add(e.key)
 		}
 	}
+	saveOtherOptions(save, entries, consumed)
 	reportUnconsumedOptions(entries, consumed, ctx, stmt.line, stmt.column, kind)
 	return save as ComponentSaveObject
 }
@@ -2479,6 +2537,7 @@ function buildMainNodeSave(
 			ctx.rememberAnchors(spec.name, at, anchors)
 		}
 		if (spec.label && spec.label.trim().length > 0) save.label = { value: stripMathDelimiters(spec.label) }
+		saveOtherOptions(save, entries, consumed, hit.symbol)
 		reportUnconsumedOptions(entries, consumed, ctx, spec.line, spec.column)
 		return { save, extra: [], textBox: false, strokeWidthPt: 0 }
 	}
@@ -2660,12 +2719,8 @@ function buildShapeNodeSave(
 	save.stroke = stroke
 	if (fill) save.fill = fill
 	if (kind === "rect") {
-		const corners = entries.find((e) => e.key.trim() === "rounded corners")
-		if (corners) {
-			const d = parseDimension(corners.value) ?? { value: 4, unit: "pt" }
-			save.roundedCorners = { value: roundTo(convertDimension(d, "pt"), 6), unit: "pt" }
-			consumed.add(corners.key)
-		}
+		const corners = roundedCornersFromOptions(entries, consumed)
+		if (corners) save.roundedCorners = corners
 	}
 	if (spec.name) {
 		ctx.rememberPoint(spec.name, at)

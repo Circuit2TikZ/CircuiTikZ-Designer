@@ -127,8 +127,13 @@ export function preparePole(
 }
 
 /** The arrow tip of voltages and currents. The scale and the line width are the ones of the component. */
-export function prepareArrow(scale: number, lineWidth = DEFAULT_LINE_WIDTH): PreparedShape {
-	return prepareShape("currarrow", "currarrow", [], "/tikz", null, UPRIGHT, { ...poleParameters(scale), lineWidth })!
+export function prepareArrow(scale: number, lineWidth = DEFAULT_LINE_WIDTH, arrowScale?: number): PreparedShape {
+	const own: Params = { ...poleParameters(scale), lineWidth }
+	// set on the path component, the arrow inherits it
+	if (arrowScale !== undefined) {
+		own["current arrow scale"] = arrowScale
+	}
+	return prepareShape("currarrow", "currarrow", [], "/tikz", null, UPRIGHT, own)!
 }
 
 const UPRIGHT: Orientation = { rotation: 0, scaleX: 1, scaleY: 1 }

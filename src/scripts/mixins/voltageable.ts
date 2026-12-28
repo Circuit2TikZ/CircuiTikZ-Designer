@@ -14,6 +14,7 @@ import {
 	ChoiceEntry,
 	labelMetrics,
 	EnvironmentVariableController,
+	tikzMath,
 } from "../internal"
 import {
 	drawVoltage,
@@ -297,7 +298,7 @@ export function Voltageable<TBase extends AbstractConstructor<BipoleComponent>>(
 				if (this.voltageDirection.value.key != voltageDirectionChoices[0].key) {
 					voltageString += this.voltageDirection.value.key
 				}
-				voltageString += "=$" + this.voltageLabel.value + "$"
+				voltageString += "=" + tikzMath(this.voltageLabel.value)
 				options.push(voltageString)
 
 				// a value the component sets is written even if it is CircuiTikZ's: the global defaults may differ

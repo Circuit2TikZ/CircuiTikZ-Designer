@@ -12,6 +12,7 @@ import {
 	CircuitikzTo,
 	labelMetrics,
 	BooleanProperty,
+	tikzMath,
 } from "../internal"
 import { currentDefaults, drawCurrent } from "../ctikz/annotations"
 import { labelFont, moveLabel, renderAnnotation } from "../utils/symbolDrawing"
@@ -183,7 +184,7 @@ export function Currentable<TBase extends AbstractConstructor<BipoleComponent>>(
 					currentString += side
 				}
 
-				currentString += "=$" + this.currentLabel.value + "$"
+				currentString += "=" + tikzMath(this.currentLabel.value)
 				options.push(currentString)
 
 				// written even if it is CircuiTikZ's: the global default may differ
