@@ -110,9 +110,8 @@ export class Undo {
 			}
 		}
 
-		if (components.length > 0) {
-			SelectionController.instance.selectComponents(components, SelectionMode.RESET)
-		}
+		// also without a selection: otherwise the removed components stay selected and in the properties panel
+		SelectionController.instance.selectComponents(components, SelectionMode.RESET)
 		MainController.instance.scheduleTabSave()
 	}
 }
