@@ -96,7 +96,7 @@ You need the Node.js version in `.nvmrc` (the import check and the tests don't r
     - **Code that was ported by hand:** changes in `pgfcircvoltage.tex`, `pgfcirccurrent.tex` and `pgfcirclabel.tex` belong into `src/scripts/ctikz/annotations.ts`, changes of how `pgfcircpath.tex` places a component on its path into `preparePathSymbol` in `src/scripts/ctikz/nodeDrawing.ts`.
     - **New options:** add those which the app should offer to `tools/ctikz-transpile/library.jsonc`. New components are added on their own, with the name in the manual.
 4. Run `npm run ctikz` (a few minutes). See below if it stops.
-5. Review the diff of `src/generated/ctikz/`: new, removed or renamed components and options in `library.ts` first, then the drawing code. Then run the checks again, `npm run test:import`, `npm run test:save`, and look at the changed components in the app (`npm start`).
+5. Review the diff of `src/generated/ctikz/`: new, removed or renamed components and options in `library.ts` first, then the drawing code. Then run the checks again, `npm test`, and look at the changed components in the app (`npm start`).
 6. Regenerate the [third-party notices](#third-party-notices), which name the CircuiTikZ version, and update the version at the beginning of `annotations.ts`.
 7. Commit all of it together with `circuitikz.json`. Use `feat` for the title if there are new components or options, or `fix` if only drawings changed.
 
@@ -108,7 +108,7 @@ If `npm run ctikz` stops or prints errors:
 
 A run that stopped leaves incomplete files in `src/generated/ctikz/`, which the type check and the tests may not notice. Never commit them, fix the cause and run it again.
 
-Old save files have to keep working. If `npm run test:save` fails because CircuiTikZ renamed or removed an option, don't change the entries in `src/scripts/save/legacyOptions.ts`, files with these names exist. Increase the version in `src/scripts/save/saveVersion.ts` and translate the old name in `src/scripts/save/convertSaveFile.ts`.
+Old save files have to keep working. If `npm test` fails because CircuiTikZ renamed or removed an option, don't change the entries in `src/scripts/save/legacyOptions.ts`, files with these names exist. Increase the version in `src/scripts/save/saveVersion.ts` and translate the old name in `src/scripts/save/convertSaveFile.ts`.
 
 ### Checks against LaTeX
 

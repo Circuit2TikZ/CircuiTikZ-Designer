@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Checks for loading save files: npm run test:save (Node 24)
+ * Checks for loading save files: npm test (Node 24 or newer)
  *
  * saved-options-0.1.json has all components of the releases since v0.7.0 and of the development version when the table
  * in legacyOptions.ts was made: for each one the option names in the save files and the CircuiTikZ options they stood

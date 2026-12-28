@@ -29,7 +29,7 @@ node tools/ctikz-transpile/src/library.ts  # after a change of names, groups, pi
 npm run ctikz                              # after any other change, a few minutes
 ```
 
-Save files contain the CircuiTikZ names of the options, so labels can change freely. Files from v0.8.2 and older contain the labels from that time, `src/scripts/save/legacyOptions.ts` translates them. Never change or remove its entries. After a change of the options, run `npm run test:save`.
+Save files contain the CircuiTikZ names of the options, so labels can change freely. Files from v0.8.2 and older contain the labels from that time, `src/scripts/save/legacyOptions.ts` translates them. Never change or remove its entries. After a change of the options, run `npm test`.
 
 `npm run ctikz` needs a TeX installation with `latex` and `dvisvgm`. Commit the generated files together with your change. How to update to a new CircuiTikZ release is described in [MAINTAINING.md](MAINTAINING.md#updating-circuitikz).
 
@@ -76,11 +76,14 @@ Before pushing, you can run the checks that every pull request has to pass (you 
 npm ci
 npx tsc --noEmit        # type check
 npx prettier --check .  # formatting, fix with: npx prettier --write .
+npm test                # tests, need Node.js 24 or newer
 npm run build           # production build
 npm run notices:check   # after the build: are all bundled packages in the third-party notices?
 ```
 
 If the last one fails, for example after adding a dependency, see [third-party notices](MAINTAINING.md#third-party-notices).
+
+To add tests, create a file in `tests/` whose name ends with `.test.mjs` or `.test.ts`. `npm test` and the CI find it on their own. Use [`node:test`](https://nodejs.org/api/test.html), or a script that exits with an error code if something is wrong. Node runs the TypeScript files directly and only removes the types, so the code that tests load can't use enums or parameter properties (`constructor(private x: X)`).
 
 The pull request cannot be merged until the checks `check`, `build` and `pr-title` pass.
 

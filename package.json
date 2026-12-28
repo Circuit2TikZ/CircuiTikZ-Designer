@@ -40,8 +40,7 @@
 		"electron": "npm run build && electron .",
 		"package": "npm run build && electron-forge package",
 		"make": "npm run build && electron-forge make",
-		"test:import": "node --experimental-transform-types --import ./tests/import/register.mjs tests/import/run-import-tests.mjs",
-		"test:save": "node --experimental-transform-types --import ./tests/import/register.mjs tests/save/run-save-tests.mjs"
+		"test": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/import/register.mjs --test \"tests/**/*.test.{mjs,ts}\""
 	},
 	"browserslist": "> 0.5%, last 2 versions, not dead",
 	"dependencies": {

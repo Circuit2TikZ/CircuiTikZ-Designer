@@ -2,16 +2,13 @@
 /**
  * Minimal fixture harness for the TikZ import pipeline.
  *
- * Runs on Node 22's native TypeScript support (`--experimental-strip-types`). We deliberately
+ * Runs on Node's native TypeScript support, with `npm test` (Node 24 or newer). We deliberately
  * bypass the `internal.ts` barrel because it re-exports DOM-only modules (SVG.js controllers)
  * that break under Node. Instead we import tikzLexer.ts / tikzParser.ts / diagnostics.ts
  * directly and provide hand-written fixtures.
  *
- * To run:
- *   node --experimental-strip-types tests/import/run-import-tests.mjs
- *
- * The harness returns a non-zero exit code on any assertion failure so it's trivially wireable
- * into CI. No external test framework required.
+ * The harness returns a non-zero exit code on any assertion failure, which is
+ * what Node's test runner checks. No external test framework required.
  */
 
 // --- Local import paths (bypass barrel) ------------------------------------------------ //
