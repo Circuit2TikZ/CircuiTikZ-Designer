@@ -2491,28 +2491,29 @@ function buildMainNodeSave(
 	// Fall-back: a plain node with a label renders as a rectangle with text.
 	const textContent = spec.label ?? ""
 
-	// An EMPTY node carrying bracket options (e.g. `\node[nonexistentsymbol] at (..) {}`) was almost
-	// certainly meant to be a symbol that we didn't recognise - don't drop it into an empty box
-	// silently. A node WITH text is a legitimate label, and a `[draw]`/shape box is deliberate, so
-	// only warn for the empty, non-box case. (reviewer: imports must never fail silently.)
-	if (textContent.trim().length === 0 && entries.length > 0) {
-		const BOX_KEYS = new Set(["draw", "fill"])
-		const isDeliberateBox = entries.some((e) => BOX_KEYS.has(e.key.trim().toLowerCase()))
-		// Placement and shifts (anchor=west, above, xshift=2mm) don't name a symbol.
-		const placementKeys = placementFromOptions(entries, undefined, where).keys
-		const symbolish = entries.filter((e) => !placementKeys.has(e.key) && !consumed.has(e.key))
-		if (!isDeliberateBox && symbolish.length > 0) {
-			const key = symbolish[0]?.key?.trim() || "?"
-			ctx.collector.warning(
-				`I don't recognise the node symbol '${key}' - importing it as an empty text box instead.`,
-				{
-					...where,
-					code: "transform-unknown-node-symbol",
-					suggestion:
-						"Check the spelling, or use a supported node symbol (transistors, grounds, sources - see the Help tab).",
-				}
-			)
-		}
+	// Options which are neither placement nor (with a text) styling probably name a symbol that we don't have. A
+	// `[draw]`/shape box is deliberate. (reviewer: imports must never fail silently.)
+	const hasText = textContent.trim().length > 0
+	const isDeliberateBox = entries.some((e) => ["draw", "fill"].includes(e.key.trim().toLowerCase()))
+	// Placement and shifts (anchor=west, above, xshift=2mm) don't name a symbol.
+	const placementKeys = placementFromOptions(entries, undefined, where).keys
+	const others = entries.filter((e) => !placementKeys.has(e.key) && !consumed.has(e.key))
+	const unknown = unknownNodeStyle(others)
+	if (hasText && unknown) {
+		ctx.collector.warning(
+			`I don't recognise the node symbol or style '${unknown}' - importing only the node's text.`,
+			{
+				...where,
+				code: "transform-unknown-node-symbol",
+				suggestion: UNKNOWN_SYMBOL_SUGGESTION,
+			}
+		)
+	} else if (!hasText && !isDeliberateBox && others.length > 0) {
+		const key = unknown ?? (others[0].key.trim() || "?")
+		ctx.collector.warning(
+			`I don't recognise the node symbol '${key}' - importing it as an empty text box instead.`,
+			{ ...where, code: "transform-unknown-node-symbol", suggestion: UNKNOWN_SYMBOL_SUGGESTION }
+		)
 	}
 
 	const size = { x: estimateTextWidthPx(textContent), y: 24 }
@@ -2534,6 +2535,48 @@ function buildMainNodeSave(
 	// A TikZ node only gets a border with `draw`; a plain `\node {text}` is just text.
 	if (!drawsBorder(entries)) save.stroke = { opacity: 0 }
 	return { save, extra: [], textBox: false, strokeWidthPt: 0 }
+}
+
+const UNKNOWN_SYMBOL_SUGGESTION =
+	"Check the spelling, or use a supported node symbol (transistors, grounds, sources - see the Help tab)."
+
+/** TikZ options without a value that only style or place a node, besides colours, line widths and dashes */
+const NODE_STYLE_FLAGS = new Set([
+	"draw",
+	"fill",
+	"text",
+	"sloped",
+	"auto",
+	"swap",
+	"allow upside down",
+	"transform shape",
+	"overlay",
+	"rounded corners",
+	"sharp corners",
+	"transparent",
+	"ultra nearly transparent",
+	"very nearly transparent",
+	"nearly transparent",
+	"semitransparent",
+	"nearly opaque",
+	"very nearly opaque",
+	"ultra nearly opaque",
+	"opaque",
+])
+
+/** The first option that can name a symbol or a style of the user: `dipchip`, `shape=dipchip`, but not `red` or `thick` */
+function unknownNodeStyle(entries: TikzOption[]): string | undefined {
+	for (const e of entries) {
+		const key = e.key.trim()
+		const value = e.value?.trim()
+		if (key === "shape" && value) return value
+		if (!key || value || NODE_STYLE_FLAGS.has(key)) continue
+		if (Object.hasOwn(WIDTH_KEYWORDS, key) || Object.hasOwn(DASH_KEYWORDS, key)) continue
+		// a mixture is a colour, even if its names are unknown
+		if (key.includes("!") || tikzColorToCss(key)) continue
+		return key
+	}
+	return undefined
 }
 
 /** `shape=rectangle`, `circle`, `ellipse`, ... - the TikZ node shapes the Designer has. */
