@@ -7,7 +7,7 @@ export class ShortComponent extends Currentable(LineBipoleComponent) {
 	}
 
 	constructor() {
-		super("short", "Short", { color: defaultStroke, width: 0.5 })
+		super("short", "Short", defaultStroke)
 	}
 
 	protected applyJson(saveObject: BipoleSaveObject): void {

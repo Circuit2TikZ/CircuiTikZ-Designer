@@ -893,6 +893,9 @@ summary("Transformer: line width and thickness of symbols")
 		["\\node[npn, line width=1pt] at (0,0) {};", "1pt"],
 		["\\draw[line width=1pt] (0,0) node[npn]{};", "1pt"],
 		["\\draw[line width=1pt] (0,0) node[npn, thin]{};"],
+		["\\draw[line width=2pt] (0,0) to[short, *-o] (2,0);", "2pt"],
+		["\\draw[line width=2pt] (0,0) to[open, v=$u$] (2,0);", "2pt"],
+		["\\draw (0,0) to[short, *-o] (2,0);"],
 		// the thickness of the symbol, as the app exports it
 		[`\\draw[line width=1pt] (0,0) to[${R}, resistors/thickness=4] (2,0);`, "1pt", thickness(4)],
 		[
@@ -906,10 +909,9 @@ summary("Transformer: line width and thickness of symbols")
 		[`\\draw (0,0) to[${R}, resistors/thickness=1, line width=2pt] (2,0);`, undefined, thickness(5)],
 		[`\\ctikzset{bipoles/thickness=3}\\draw (0,0) to[${R}, line width=2pt] (2,0);`, undefined, thickness(15)],
 		[`\\ctikzset{resistors/thickness=1}\\draw (0,0) to[${R}, line width=2pt] (2,0);`, undefined, thickness(5)],
-		// not possible: thickness of another class, a symbol without a thickness, short
+		// not possible: thickness of another class, a symbol without a thickness
 		[`\\draw (0,0) to[${R}, diodes/thickness=4] (2,0);`, undefined, undefined, 1],
 		["\\draw (0,0) to[empty varcap, line width=2pt] (2,0);", undefined, undefined, 1],
-		["\\draw[line width=2pt] (0,0) to[short, *-o] (2,0);", undefined, undefined, 1],
 	]) {
 		const { components, diagnostics } = transformTikz(source)
 		const component = components.find((c) => c.type === "node" || c.type === "path")

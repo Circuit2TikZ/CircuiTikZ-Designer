@@ -1182,12 +1182,6 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext): ComponentSav
 		if (poles || has("open") || (has("short") && annotated)) {
 			flushWire(i)
 			const kind = has("open") ? "open" : "short"
-			if (pathLineWidth !== undefined && pathLineWidth !== DEFAULT_LINE_WIDTH) {
-				ctx.collector.info(`The line width of a '${kind}' was not imported - the Designer can't set it yet.`, {
-					...where,
-					code: "unsupported-option",
-				})
-			}
 			produced.push(
 				buildShortOpenSave(kind, entries, resolved.points[i], resolved.points[i + 1], poles, ctx, stmt)
 			)
@@ -2219,6 +2213,7 @@ function buildShortOpenSave(
 	const consumed = new Set<string>()
 	for (const e of entries) if (e.key.trim().toLowerCase() === kind) consumed.add(e.key)
 	const save: any = { type: "path", id: kind, points: [start, end] }
+	saveLineWidth(save, lineWidthFromOptions(stmt.options?.entries ?? []))
 	if (poles) {
 		consumed.add(poles.key)
 		save.poles = { start: poles.start, end: poles.end }

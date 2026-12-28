@@ -1,5 +1,4 @@
 import * as SVG from "@svgdotjs/svg.js"
-import { DEFAULT_LINE_WIDTH } from "../ctikz/nodeDrawing"
 import {
 	AbstractConstructor,
 	CircuitComponent,
@@ -7,7 +6,6 @@ import {
 	ComponentSaveObject,
 	PropertyCategories,
 	SectionHeaderProperty,
-	SliderProperty,
 } from "../internal"
 
 export type SymbolColorInfo = {
@@ -15,33 +13,27 @@ export type SymbolColorInfo = {
 }
 
 /**
- * Adds a draw (outline) color, an optional fill color and a line width to symbol-based components (path and
- * node symbols such as resistors, sources or ground symbols).
+ * Adds a draw (outline) color and an optional fill color to symbol-based components (path and node symbols such as
+ * resistors, sources or ground symbols).
  *
  * Unlike {@link Fillable}/{@link Strokable}, the color does not touch the rendered element directly, since the
  * drawing has parts with different colors. It uses CSS variables instead (root defaults in styles.scss), which
  * `updateSymbolColors` sets on the component's visualization: `--stroke-color` for the drawing and
  * `--fill-color` for the fillable parts. A default color removes the variable, so the root default applies.
- * The line width is part of the generated drawing instead, since it changes the geometry. It is TikZ's `line width` of
- * the whole component, which CircuiTikZ's thicknesses are relative to. How thick only the symbol is, is
- * `<class>/thickness`, see SymbolOptionProperties.
  */
 export function SymbolColorable<TBase extends AbstractConstructor<CircuitComponent>>(Base: TBase) {
 	abstract class SymbolColorable extends Base {
 		protected drawColorInfo: SymbolColorInfo
 		protected fillColorInfo: SymbolColorInfo
-		protected strokeWidthInfo: SVG.Number
 
 		protected drawColorProperty: ColorProperty
 		protected fillColorProperty: ColorProperty
-		protected strokeWidthProperty: SliderProperty
 		private fillColorEnabled = false
 
 		constructor(...args: any[]) {
 			super(...args)
 			this.drawColorInfo = { color: "default" }
 			this.fillColorInfo = { color: "default" }
-			this.strokeWidthInfo = new SVG.Number(DEFAULT_LINE_WIDTH, "pt")
 
 			this.properties.add(
 				PropertyCategories.stroke,
@@ -53,21 +45,6 @@ export function SymbolColorable<TBase extends AbstractConstructor<CircuitCompone
 				this.updateTheme()
 			})
 			this.properties.add(PropertyCategories.stroke, this.drawColorProperty)
-			this.strokeWidthProperty = new SliderProperty(
-				"Line width",
-				0.1,
-				5,
-				0.1,
-				this.strokeWidthInfo,
-				true,
-				"The width of all lines of the component. The thickness of the symbol is relative to it.",
-				"symbolcolor:width"
-			)
-			this.strokeWidthProperty.addChangeListener((ev) => {
-				this.strokeWidthInfo = ev.value
-				this.update()
-			})
-			this.properties.add(PropertyCategories.stroke, this.strokeWidthProperty)
 
 			// created eagerly so applyJson can restore it even for older/other instances, but only added to the
 			// properties panel via enableFillColor() for symbols whose shape actually supports being filled
@@ -94,11 +71,6 @@ export function SymbolColorable<TBase extends AbstractConstructor<CircuitCompone
 		/** The fill color as a CSS color, null if the component has none. */
 		protected get symbolFillColor(): string | null {
 			return this.fillColorEnabled && this.fillColorInfo.color !== "default" ? this.fillColorInfo.color : null
-		}
-
-		/** `line width` of the component in pt */
-		protected get symbolLineWidth(): number {
-			return this.strokeWidthInfo.convertToUnit("pt").value
 		}
 
 		/**
@@ -131,7 +103,6 @@ export function SymbolColorable<TBase extends AbstractConstructor<CircuitCompone
 			const data = super.toJson() as ComponentSaveObject & {
 				drawColor?: string
 				fillColor?: string
-				lineWidth?: string
 			}
 			if (this.drawColorInfo.color !== "default") {
 				data.drawColor = this.drawColorInfo.color
@@ -139,15 +110,10 @@ export function SymbolColorable<TBase extends AbstractConstructor<CircuitCompone
 			if (this.fillColorEnabled && this.fillColorInfo.color !== "default") {
 				data.fillColor = this.fillColorInfo.color
 			}
-			if (this.symbolLineWidth !== DEFAULT_LINE_WIDTH) {
-				data.lineWidth = this.strokeWidthInfo.toString()
-			}
 			return data
 		}
 
-		protected applyJson(
-			saveObject: ComponentSaveObject & { drawColor?: string; fillColor?: string; lineWidth?: string }
-		): void {
+		protected applyJson(saveObject: ComponentSaveObject & { drawColor?: string; fillColor?: string }): void {
 			super.applyJson(saveObject)
 			if (saveObject.drawColor) {
 				this.drawColorInfo.color = saveObject.drawColor
@@ -156,10 +122,6 @@ export function SymbolColorable<TBase extends AbstractConstructor<CircuitCompone
 			if (saveObject.fillColor) {
 				this.fillColorInfo.color = saveObject.fillColor
 				this.fillColorProperty.value = new SVG.Color(saveObject.fillColor)
-			}
-			if (saveObject.lineWidth) {
-				this.strokeWidthInfo = new SVG.Number(saveObject.lineWidth)
-				this.strokeWidthProperty.value = this.strokeWidthInfo
 			}
 		}
 
@@ -184,11 +146,6 @@ export function SymbolColorable<TBase extends AbstractConstructor<CircuitCompone
 				options.push("fill=" + new SVG.Color(this.fillColorInfo.color).toTikzString())
 			}
 			return options
-		}
-
-		/** The option of the node or of the `\draw` for the line width, if it isn't TikZ's default */
-		protected lineWidthTikzOptions(): string[] {
-			return this.symbolLineWidth === DEFAULT_LINE_WIDTH ? [] : [`line width=${this.symbolLineWidth}pt`]
 		}
 	}
 	return SymbolColorable

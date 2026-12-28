@@ -19,9 +19,9 @@ import {
 	BipoleSaveObject,
 	SymbolOptionProperties,
 	LineBipoleComponent,
+	LineWidthable,
 	OptionValue,
 	poleChoices,
-	TikzPathCommand,
 } from "../internal"
 import { documentOptions, drawPathSymbol, keysRead } from "../ctikz/nodeDrawing"
 import { isKnownDefault, tikzOption } from "../ctikz/optionSwitches"
@@ -42,7 +42,9 @@ export type PathSymbolSaveObject = BipoleSaveObject & {
 	options?: SavedOptions
 }
 
-export class PathSymbolComponent extends Currentable(Voltageable(Nameable(SymbolColorable(BipoleComponent)))) {
+export class PathSymbolComponent extends Currentable(
+	Voltageable(Nameable(LineWidthable(SymbolColorable(BipoleComponent))))
+) {
 	static {
 		// also for short and open
 		CircuitComponent.jsonSaveMap.set(BipoleComponent.jsonID, PathSymbolComponent)
@@ -214,7 +216,7 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 			...super.placement(),
 			mirror: this.mirror.value,
 			invert: this.invert.value,
-			lineWidth: this.symbolLineWidth,
+			lineWidth: this.lineWidth,
 		}
 	}
 
@@ -243,7 +245,7 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 		this.componentVisualization.transform(m)
 
 		// the leads aren't part of the generated drawing
-		const leadWidth = this.symbolLineWidth * PX
+		const leadWidth = this.lineWidth * PX
 		this.startLine.stroke({ width: leadWidth })
 		this.endLine.stroke({ width: leadWidth })
 
@@ -375,12 +377,6 @@ export class PathSymbolComponent extends Currentable(Voltageable(Nameable(Symbol
 			options.push("invert")
 		}
 		return options
-	}
-
-	protected buildTikzCommand(command: TikzPathCommand): void {
-		super.buildTikzCommand(command)
-		// unlike the colors on the \draw: the leads, the poles and the arrows have this width, too
-		command.options.push(...this.lineWidthTikzOptions())
 	}
 
 	protected buildTikzAnnotations(to: CircuitikzTo): void {
