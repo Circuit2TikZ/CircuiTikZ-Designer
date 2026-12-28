@@ -148,17 +148,7 @@ function drawPrepared(node: PreparedShape | null): NodeDrawing | null {
 
 /** CircuiTikZ's name of the shape that draws a component. Options can select another shape. */
 function shapeOf(type: "node" | "path", name: string, options: string[]): string | undefined {
-	const prepared =
-		type === "node" ?
-			prepareNode(name, options, null, UPRIGHT)
-		:	preparePathSymbol(name, options, null, {
-				direction: 0,
-				mirror: false,
-				invert: false,
-				scale: 1,
-				voltageConvention: "noold",
-			})
-	return prepared?.shape
+	return prepareUpright(type, name, options)?.shape
 }
 
 /**
@@ -178,11 +168,11 @@ export function classOf(type: "node" | "path", name: string, options: string[]):
 	return SHAPE_CLASSES[shapeOf(type, name, options) ?? ""]
 }
 
-/** The prepared shape of a component without options, as shapeOf */
-function prepareWithoutOptions(type: "node" | "path", name: string): PreparedShape | null {
+/** The prepared shape of a component which is neither rotated nor scaled */
+export function prepareUpright(type: "node" | "path", name: string, options: string[] = []): PreparedShape | null {
 	return type === "node" ?
-			prepareNode(name, [], null, UPRIGHT)
-		:	preparePathSymbol(name, [], null, {
+			prepareNode(name, options, null, UPRIGHT)
+		:	preparePathSymbol(name, options, null, {
 				direction: 0,
 				mirror: false,
 				invert: false,
@@ -216,7 +206,7 @@ export function isDefaultOption(type: "node" | "path", name: string, option: str
 	const key = JSON.stringify([type, name, option, documentOptions])
 	let result = defaultOptionCache.get(key)
 	if (result === undefined) {
-		const prepared = prepareWithoutOptions(type, name)
+		const prepared = prepareUpright(type, name)
 		result = prepared !== null && changesNothing(type, prepared, option)
 		if (defaultOptionCache.size > 10000) {
 			defaultOptionCache.clear()
@@ -237,7 +227,7 @@ export function circuitikzValue(type: "node" | "path", name: string, key: string
 	const { preset, defaults } = documentOptions
 	documentOptions.preset = documentOptions.defaults = ""
 	try {
-		const prepared = prepareWithoutOptions(type, name)
+		const prepared = prepareUpright(type, name)
 		if (!prepared) {
 			return undefined
 		}

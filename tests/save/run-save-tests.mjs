@@ -212,6 +212,11 @@ for (const [id, symbol] of symbols) {
 		"an own bump stays",
 		JSON.stringify(shifted[1].voltage)
 	)
+	const arrow = { "current arrow scale": 7 }
+	const source = { type: "path", id: "american current source", points: [] }
+	check(same(optionsOf(kept([source], arrow)), [arrow]), "the arrow that a symbol draws")
+	check(same(optionsOf(kept([{ ...source, id: "qiprobe" }], arrow)), [arrow]), "the arrow of a probe")
+	check(same(optionsOf(kept([{ ...resistor, voltage: undefined }], arrow)), [null]), "no arrow")
 	check(same(kept([resistor], { "voltage dir": "EF" }).notKept, ["voltage dir"]), "voltage dir can't be kept")
 	check(
 		kept([nmos], { bodydiode: true }, { bodydiode: true }).components[0] === nmos,
@@ -220,6 +225,18 @@ for (const [id, symbol] of symbols) {
 	const group = kept([{ type: "group", components: [nmos] }], { bodydiode: true }).components[0]
 	check(same(group.components[0].options, { bodydiode: true }), "into groups")
 	check(nmos.options === undefined, "the components given aren't changed")
+
+	// numbers without exponents, TeX can't read them
+	const { tikzOption } = await import(`${src}scripts/ctikz/optionSwitches.ts`)
+	check(tikzOption("resistors/scale", 1e-7, false) === "resistors/scale=0.000000", "no exponent")
+
+	// the components listed for a class key are the ones it changes
+	const { classKeyComponents } = await import(`${src}scripts/ctikz/classKeys.ts`)
+	const listed = classKeyComponents()
+	check(listed.get("resistors/scale")?.always.includes("Wilkinson divider"), "a second class")
+	check(listed.get("inductors/fill")?.always.length === 1, "only one inductor has a fill")
+	check(!listed.has("batteries/fill"), "batteries have no fill")
+	check(listed.get("diodes/scale")?.withOption.includes("NMOS"), "the body diode of a transistor")
 
 	// the dialog saves colors in xcolor's form, the drawing reads it
 	const { toRgb } = await import(`${src}scripts/ctikz/color.ts`)

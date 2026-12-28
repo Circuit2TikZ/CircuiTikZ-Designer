@@ -74,7 +74,8 @@ export function tikzOption(onKey: string, onValue: OptionValue, isNode: boolean)
 	if (value === true) {
 		return fullKey
 	}
-	const text = String(value)
+	// TeX can't read exponents (1e-7)
+	const text = typeof value === "number" && Math.abs(value) < 1e-6 ? value.toFixed(6) : String(value)
 	return fullKey + "=" + (/[,=\[\]{}]/.test(text) ? `{${text}}` : text)
 }
 

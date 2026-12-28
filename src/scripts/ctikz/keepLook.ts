@@ -144,8 +144,9 @@ function affects(component: Saved, key: string): boolean {
 		if (key === "current/distance") {
 			return current !== undefined && current.dist === undefined
 		}
-		if (ARROW_KEYS.has(key)) {
-			return voltage !== undefined || current !== undefined
+		// some symbols draw the arrow themselves, e.g. american current sources: they are found below
+		if (ARROW_KEYS.has(key) && (voltage !== undefined || current !== undefined)) {
+			return true
 		}
 	}
 	const written = Object.entries(component.options ?? {})

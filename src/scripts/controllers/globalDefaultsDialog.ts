@@ -3,7 +3,8 @@ import { DEFAULTS } from "../../generated/ctikz/components"
 import { ANNOTATION_SETTINGS } from "../../generated/ctikz/options"
 import { LIBRARY } from "../../generated/ctikz/library"
 import { toRgb } from "../ctikz/color"
-import { circuitikzValue, classOf, keysRead } from "../ctikz/nodeDrawing"
+import { type Affected, classKeyComponents } from "../ctikz/classKeys"
+import { circuitikzValue, keysRead } from "../ctikz/nodeDrawing"
 import { choiceTargets, choiceValues, circuitikzChoiceValue, STYLE_CHOICES } from "../ctikz/styleChoices"
 import { offValue, valueName } from "../ctikz/optionSwitches"
 import {
@@ -33,7 +34,7 @@ const ANNOTATION_NUMBERS: { key: string; label: string; hint: string }[] = [
 		label: "Voltage shift",
 		hint: "moves the voltage away from the line, 1 is twice the distance",
 	},
-	{ key: "voltage/distance from node", label: "Voltage distance from the ends", hint: "0 to 1, of the line" },
+	{ key: "voltage/distance from node", label: "Voltage distance from the ends", hint: "of the line" },
 	{
 		key: "voltage/distance from line",
 		label: "Voltage distance from the line",
@@ -44,10 +45,31 @@ const ANNOTATION_NUMBERS: { key: string; label: string; hint: string }[] = [
 	{ key: "voltage/european label distance", label: "European label distance", hint: "of the voltage label" },
 	{ key: "voltage/american label distance", label: "American label distance", hint: "of the voltage label" },
 	{ key: "voltage/straight label distance", label: "Straight label distance", hint: "of the voltage label" },
-	{ key: "current/distance", label: "Current arrow position", hint: "0 to 1, along the line beside the symbol" },
+	{ key: "current/distance", label: "Current arrow position", hint: "along the line beside the symbol" },
 ]
 
 // `bipoles/length` isn't offered: a scaled path component writes its own length, so a global one wouldn't scale it
+
+/**
+ * The range of a number, by its key or the end of it. Outside of them LaTeX fails (a scale of 0, transistors at 10), an
+ * arrow gets longer than its line (a small arrow scale), or CircuiTikZ has no direction left to place a voltage (a
+ * distance of 1 from the ends).
+ */
+const LIMITS: Record<string, [min: number, max: number]> = {
+	"scale": [0.1, 5],
+	"thickness": [0, 20],
+	"current arrow scale": [4, 100],
+	"nodes width": [0.01, 1],
+	"voltage/shift": [-10, 10],
+	"voltage/distance from node": [0, 0.99],
+	"voltage/distance from line": [0, 5],
+	"voltage/bump a": [0.1, 10],
+	"voltage/bump b": [0, 10],
+	"voltage/european label distance": [-10, 10],
+	"voltage/american label distance": [-10, 10],
+	"voltage/straight label distance": [-10, 10],
+	"current/distance": [0, 1],
+}
 
 const DOCUMENT_COLORS: { key: string; label: string }[] = [{ key: "open poles fill", label: "Fill of open poles" }]
 
@@ -157,7 +179,7 @@ export class GlobalDefaultsDialog {
 		}
 		pane.appendChild(new SectionHeaderProperty("Sizes").getHTMLElement())
 		for (const { key, label, hint } of DOCUMENT_NUMBERS) {
-			pane.appendChild(this.row(label, key, this.numberField(key), hint))
+			pane.appendChild(this.row(label, key, this.numberField(key), `${rangeText(key)}, ${hint}`))
 		}
 		pane.appendChild(new SectionHeaderProperty("Placement of voltages and currents").getHTMLElement())
 		const note = document.createElement("p")
@@ -167,7 +189,7 @@ export class GlobalDefaultsDialog {
 			"CircuiTikZ, e.g. the generic bipoles for the distance from the ends: they keep them, too."
 		pane.appendChild(note)
 		for (const { key, label, hint } of ANNOTATION_NUMBERS) {
-			pane.appendChild(this.row(label, key, this.numberField(key), hint))
+			pane.appendChild(this.row(label, key, this.numberField(key), `${rangeText(key)}, ${hint}`))
 		}
 		pane.appendChild(new SectionHeaderProperty("Colors").getHTMLElement())
 		for (const { key, label } of DOCUMENT_COLORS) {
@@ -176,15 +198,10 @@ export class GlobalDefaultsDialog {
 	}
 
 	private buildClasses(pane: HTMLElement) {
-		const classes = new Map<string, string[]>()
-		for (const component of LIBRARY) {
-			const name = classOf(component.type, component.id, [])
-			if (name) {
-				classes.set(name, [...(classes.get(name) ?? []), component.name])
-			}
-		}
+		const affected = classKeyComponents()
+		const classes = new Set([...affected.keys()].map((key) => key.slice(0, key.lastIndexOf("/"))))
 		// "default" is the class of the shapes without one
-		const names = [...classes.keys()].sort((a, b) =>
+		const names = [...classes].sort((a, b) =>
 			a == "default" ? 1
 			: b == "default" ? -1
 			: a.localeCompare(b)
@@ -208,7 +225,8 @@ export class GlobalDefaultsDialog {
 			"</tr></thead>"
 		const body = document.createElement("tbody")
 		for (const name of names) {
-			const components = classes.get(name)
+			// every component that has a thickness or a fill has a scale, too
+			const { always, withOption } = affected.get(`${name}/scale`)
 			const tr = document.createElement("tr")
 			const nameCell = document.createElement("th")
 			nameCell.appendChild(keyCode(name))
@@ -218,8 +236,8 @@ export class GlobalDefaultsDialog {
 			tr.appendChild(nameCell)
 			const list = document.createElement("td")
 			list.classList.add("small", "text-body-secondary")
-			list.textContent = components.slice(0, 4).join(", ") + (components.length > 4 ? ", …" : "")
-			list.title = components.join(", ")
+			list.textContent = always.slice(0, 4).join(", ") + (always.length + withOption.length > 4 ? ", …" : "")
+			list.title = listComponents(affected.get(`${name}/scale`))
 			tr.appendChild(list)
 			for (const [suffix, field] of [
 				["scale", (key: string) => this.numberField(key)],
@@ -229,9 +247,9 @@ export class GlobalDefaultsDialog {
 				const key = `${name}/${suffix}`
 				const cell = document.createElement("td")
 				cell.classList.add("text-nowrap")
-				cell.title = `\\ctikzset{${key}=…}`
-				// CircuiTikZ doesn't have every key for every class, e.g. no fill for batteries
-				if (DEFAULTS[key] !== undefined) {
+				// not every key changes something, e.g. no fill for batteries
+				if (affected.has(key)) {
+					cell.title = `\\ctikzset{${key}=…}${suffix == "fill" ? "" : ` (${rangeText(key)})`} for ${listComponents(affected.get(key))}`
 					cell.appendChild(field(key))
 				}
 				tr.appendChild(cell)
@@ -355,6 +373,9 @@ export class GlobalDefaultsDialog {
 		const input = document.createElement("input")
 		input.type = "number"
 		input.step = "any"
+		const [min, max] = limitsOf(key)
+		input.min = String(min)
+		input.max = String(max)
 		input.classList.add("form-control")
 		input.style.maxWidth = "8rem"
 		input.style.minWidth = "5rem"
@@ -362,11 +383,13 @@ export class GlobalDefaultsDialog {
 		input.setAttribute("aria-label", key)
 		input.addEventListener("change", () => {
 			const text = input.value.trim()
-			const value = text === "" ? undefined : Number(text)
-			if (value !== undefined && !Number.isFinite(value)) {
+			// a browser gives an empty text for something that isn't a number, too
+			if (input.validity.badInput) {
 				this.refresh()
 				return
 			}
+			// TeX's lengths have about five decimals
+			const value = text === "" ? undefined : Number(Math.min(Math.max(Number(text), min), max).toFixed(4))
 			this.set(key, value === circuitikz ? undefined : value)
 		})
 		const reset = this.resetButton(key)
@@ -489,6 +512,16 @@ export class GlobalDefaultsDialog {
 		button.addEventListener("click", () => this.set(key, undefined))
 		return button
 	}
+}
+
+const limitsOf = (key: string) => LIMITS[key] ?? LIMITS[key.slice(key.lastIndexOf("/") + 1)]
+
+const rangeText = (key: string) => limitsOf(key).join(" to ")
+
+function listComponents({ always, withOption }: Affected): string {
+	return [always.join(", "), withOption.length > 0 ? `with some options: ${withOption.join(", ")}` : ""]
+		.filter(Boolean)
+		.join("; ")
 }
 
 /** A `\ctikzset` key, shown next to its field */
