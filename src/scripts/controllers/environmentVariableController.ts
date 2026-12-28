@@ -1,5 +1,4 @@
 import {
-	ButtonGridProperty,
 	ChoiceEntry,
 	ChoiceProperty,
 	DocumentBaseFontSize,
@@ -7,11 +6,8 @@ import {
 	GlobalDefaults,
 	GlobalDefaultsDialog,
 	MainController,
-	SectionHeaderProperty,
 	setBaseFontSize,
 } from "../internal"
-
-export type StylePreset = "default" | "american" | "european"
 
 export type GlobalTikzSettings = Record<OptionsChoice, string>
 
@@ -75,19 +71,11 @@ const baseFontSizeChoices: BaseFontSizeChoice[] = [
 	{ key: "12", name: "12pt", pt: 12 },
 ]
 
-// "default" are CircuiTikZ's defaults with the package options of the app (`documentOptions.package`): they aren't saved
-const STYLE_PRESETS: Record<StylePreset, Partial<Record<OptionsChoice, string>>> = {
-	default: {
-		voltages: "european",
-		voltageConvention: "noold",
-		labelOrientation: "smart",
-	},
-	american: {
-		voltages: "american",
-	},
-	european: {
-		voltages: "european",
-	},
+// CircuiTikZ's defaults with the package options of the app (`documentOptions.package`): they aren't saved
+const CIRCUITIKZ_VALUES: GlobalTikzSettings = {
+	voltages: "european",
+	voltageConvention: "noold",
+	labelOrientation: "smart",
 }
 
 export class EnvironmentVariableController {
@@ -95,8 +83,6 @@ export class EnvironmentVariableController {
 
 	/** Settings of the file that this version doesn't know, e.g. from a newer version. They are saved again. */
 	private unknownSettings: Record<string, unknown> = {}
-
-	private htmlElement: HTMLDivElement
 
 	private propertyMap: Map<OptionsChoice, ChoiceProperty<ChoiceEntry>> = new Map()
 	private optionsMap: Map<OptionsChoice, GlobalOption> = new Map()
@@ -115,13 +101,11 @@ export class EnvironmentVariableController {
 
 		const allOptions = [voltageOption, voltageConventionOption, labelOrientationOption]
 
-		let defaults = STYLE_PRESETS["default"]
-
 		for (const option of allOptions) {
 			let choiceProperty = new ChoiceProperty(
 				option.name,
 				option.choices,
-				option.choices.find((choice) => choice.key === defaults[option.key])
+				option.choices.find((choice) => choice.key === CIRCUITIKZ_VALUES[option.key])
 			)
 			this.propertyMap.set(option.key, choiceProperty)
 
@@ -148,35 +132,26 @@ export class EnvironmentVariableController {
 		})
 	}
 
-	/** The values of the global defaults that this panel sets, CircuiTikZ's if they aren't set */
+	/** The values of the global defaults that are set here, CircuiTikZ's if they aren't set */
 	public getGlobalSettings(): GlobalTikzSettings {
 		const settings = {} as GlobalTikzSettings
 		for (const option of this.optionsMap.values()) {
 			const value = GlobalDefaults.instance.get(option.ctikzKey)
 			const known = option.choices.some((choice) => choice.key === value)
-			settings[option.key] = known ? String(value) : STYLE_PRESETS["default"][option.key]
+			settings[option.key] = known ? String(value) : CIRCUITIKZ_VALUES[option.key]
 		}
 		return settings
 	}
 
 	/** Sets a global default, CircuiTikZ's default isn't stored */
 	private setDefault(option: GlobalOption, value: string) {
-		GlobalDefaults.instance.set(option.ctikzKey, value === STYLE_PRESETS["default"][option.key] ? undefined : value)
+		GlobalDefaults.instance.set(option.ctikzKey, value === CIRCUITIKZ_VALUES[option.key] ? undefined : value)
 	}
 
 	private updateComponents() {
 		MainController.instance.circuitComponents.forEach((component) => {
 			component.update()
 		})
-	}
-
-	private applyStylePreset = (style: StylePreset) => {
-		let preset = STYLE_PRESETS[style]
-		for (const key of Object.keys(preset)) {
-			this.setDefault(this.optionsMap.get(key as OptionsChoice), preset[key as OptionsChoice])
-		}
-		this.showDefaults()
-		this.updateComponents()
 	}
 
 	/** The choices of voltage style, voltage direction and label orientation, shown in the global defaults dialog */
@@ -187,7 +162,17 @@ export class EnvironmentVariableController {
 		}))
 	}
 
-	/** Shows the current global defaults in the panel and the dialog, e.g. after loading a file or an undo */
+	/** The choice of the document's font size, shown in the global defaults dialog, although it isn't one */
+	public get baseFontSizeElement(): HTMLElement {
+		return this.baseFontSizeProperty.getHTMLElement()
+	}
+
+	/** Sets the document's font size to LaTeX's 10pt and redraws the texts */
+	public resetBaseFontSize() {
+		this.baseFontSizeProperty.updateValue(baseFontSizeChoices[0], true)
+	}
+
+	/** Shows the current global defaults in the dialog, e.g. after loading a file or an undo */
 	public showDefaults() {
 		GlobalDefaultsDialog.instance.refresh()
 		const settings = this.getGlobalSettings()
@@ -198,52 +183,6 @@ export class EnvironmentVariableController {
 				false
 			)
 		}
-	}
-
-	public getHTML(): HTMLDivElement {
-		if (this.htmlElement) return this.htmlElement
-
-		this.htmlElement = document.createElement("div")
-		this.htmlElement.id = "envVarView"
-		this.htmlElement.classList.add("container-fluid", "w-100", "m-0", "gap-3", "px-0")
-
-		this.htmlElement.appendChild(new SectionHeaderProperty("Document Font Size").getHTMLElement())
-		this.htmlElement.appendChild(this.baseFontSizeProperty.getHTMLElement())
-
-		this.htmlElement.appendChild(new SectionHeaderProperty("Environment Variable Presets").getHTMLElement())
-		let presetButtons = new ButtonGridProperty(
-			3,
-			[
-				["Default", "reset_settings"],
-				["American", "attach_money"],
-				["European", "euro"],
-			],
-			[
-				(ev) => {
-					this.applyStylePreset("default")
-				},
-				(ev) => {
-					this.applyStylePreset("american")
-				},
-				(ev) => {
-					this.applyStylePreset("european")
-				},
-			]
-		)
-
-		this.htmlElement.appendChild(presetButtons.getHTMLElement())
-
-		const dialogButton = new ButtonGridProperty(
-			1,
-			[["Global defaults…", "tune"]],
-			[() => GlobalDefaultsDialog.instance.open()],
-			false,
-			["Voltages, labels, sizes and options for all components"],
-			"globalDefaultsButton"
-		)
-		this.htmlElement.appendChild(dialogButton.getHTMLElement())
-
-		return this.htmlElement
 	}
 
 	public toJson(): SavedSettings {

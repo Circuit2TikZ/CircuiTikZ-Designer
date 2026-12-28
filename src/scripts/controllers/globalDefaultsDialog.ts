@@ -10,6 +10,7 @@ import {
 	EnvironmentVariableController,
 	GlobalDefaults,
 	MainController,
+	Modes,
 	OptionValue,
 	parseOption,
 	SectionHeaderProperty,
@@ -91,11 +92,14 @@ export class GlobalDefaultsDialog {
 		this.modal = new Modal(element)
 		document.getElementById("globalDefaultsReset").addEventListener("click", () => {
 			GlobalDefaults.instance.clearKnown()
+			EnvironmentVariableController.instance.resetBaseFontSize()
 			this.changed()
 		})
 	}
 
 	public open() {
+		// as for every change of a property: a component that is being placed isn't part of the circuit yet
+		MainController.instance.switchMode(Modes.DRAG_PAN)
 		if (!this.built) {
 			this.build()
 			this.built = true
@@ -130,15 +134,26 @@ export class GlobalDefaultsDialog {
 	}
 
 	private buildDocument(pane: HTMLElement) {
-		pane.appendChild(new SectionHeaderProperty("Voltages and labels").getHTMLElement())
-		for (const { property, key } of EnvironmentVariableController.instance.globalOptionProperties) {
-			const element = property.getHTMLElement()
+		const addChoice = (element: HTMLElement, code: string) => {
 			const label = element.querySelector("label")
 			if (label && !label.querySelector("code")) {
 				label.classList.add("gap-3")
-				label.appendChild(keyCode(key))
+				label.appendChild(keyCode(code))
 			}
 			pane.appendChild(element)
+		}
+		pane.appendChild(new SectionHeaderProperty("Document font size").getHTMLElement())
+		const fontNote = document.createElement("p")
+		fontNote.classList.add("small", "text-body-secondary", "mb-1")
+		fontNote.textContent =
+			"Choose the font size of the LaTeX document that will contain the circuit, so that texts have the right " +
+			"size here. It isn't exported."
+		pane.appendChild(fontNote)
+		addChoice(EnvironmentVariableController.instance.baseFontSizeElement, "\\documentclass[…pt]")
+
+		pane.appendChild(new SectionHeaderProperty("Voltages and labels").getHTMLElement())
+		for (const { property, key } of EnvironmentVariableController.instance.globalOptionProperties) {
+			addChoice(property.getHTMLElement(), key)
 		}
 		pane.appendChild(new SectionHeaderProperty("Sizes").getHTMLElement())
 		for (const { key, label, hint } of DOCUMENT_NUMBERS) {
