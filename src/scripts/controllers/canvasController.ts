@@ -206,6 +206,7 @@ export class CanvasController {
 		}
 
 		let gridVisibleToggle = document.getElementById("gridVisible") as HTMLInputElement
+		gridVisibleToggle.checked = this.gridVisible
 
 		gridVisibleToggle.addEventListener("change", (ev) => {
 			this.gridVisible = gridVisibleToggle.checked
@@ -223,7 +224,7 @@ export class CanvasController {
 		this.majorGridSizecm = settings.majorGridSizecm || this.majorGridSizecm
 		this.majorGridSubdivisions = settings.majorGridSubdivisions || this.majorGridSubdivisions
 		PropertyController.instance.setSliderValues(this.majorGridSizecm, this.majorGridSubdivisions)
-		this.gridVisible = settings.gridVisible || this.gridVisible
+		this.gridVisible = settings.gridVisible ?? this.gridVisible
 		let gridVisibleToggle = document.getElementById("gridVisible") as HTMLInputElement
 		gridVisibleToggle.checked = this.gridVisible
 		if (!this.gridVisible) {
