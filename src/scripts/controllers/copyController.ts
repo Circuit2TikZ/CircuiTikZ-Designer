@@ -14,7 +14,9 @@ import {
 	Undo,
 } from "../internal"
 import { keepLook } from "../ctikz/keepLook"
+import { countChangedByConvention } from "../ctikz/voltageConvention"
 import { removeNames } from "../utils/uniqueNames"
+import { showWarning } from "../utils/warningToast"
 
 type Clipboard = {
 	version: number
@@ -75,12 +77,10 @@ export class CopyPaste {
 		let allComponents = []
 
 		// from another tab with other global defaults: the components keep their look. What they can't keep
-		// (`voltage dir`) is the target's, as before.
-		const { components } = keepLook(
-			CopyPaste.clipboard.components,
-			CopyPaste.clipboard.defaults,
-			GlobalDefaults.instance.toJson()
-		)
+		// (`voltage dir`) is the target's.
+		const source = CopyPaste.clipboard.defaults ?? {}
+		const target = GlobalDefaults.instance.toJson()
+		const { components, notKept } = keepLook(CopyPaste.clipboard.components, source, target)
 		for (const component of components) {
 			allComponents.push(SaveController.fromJson(component))
 		}
@@ -90,6 +90,27 @@ export class CopyPaste {
 		}
 		SelectionController.instance.moveSelectionTo(new Point(CopyPaste.clipboard.selectionPos).add(new Point(20, 20)))
 		Undo.addState()
+
+		if (notKept.includes("voltage dir")) {
+			CopyPaste.warnAboutConvention(components, source, target)
+		}
+	}
+
+	/** Voltages and currents can point the other way with the voltage convention of this project */
+	private static warnAboutConvention(
+		components: ComponentSaveObject[],
+		source: SavedDefaults,
+		target: SavedDefaults
+	) {
+		const [from, to] = [source, target].map((defaults) => String(defaults["voltage dir"] ?? "noold"))
+		const count = countChangedByConvention(components, from, to, target["voltage"] as string)
+		if (count > 0) {
+			showWarning(
+				`The voltage or current of ${count == 1 ? "a pasted component" : `${count} pasted components`} is drawn ` +
+					`differently here: this project uses another voltage convention (${to} instead of ${from}). ` +
+					"Check the directions and signs."
+			)
+		}
 	}
 
 	public static cut() {

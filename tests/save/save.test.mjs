@@ -218,6 +218,30 @@ for (const [id, symbol] of symbols) {
 	check(same(optionsOf(kept([{ ...source, id: "qiprobe" }], arrow)), [arrow]), "the arrow of a probe")
 	check(same(optionsOf(kept([{ ...resistor, voltage: undefined }], arrow)), [null]), "no arrow")
 	check(same(kept([resistor], { "voltage dir": "EF" }).notKept, ["voltage dir"]), "voltage dir can't be kept")
+
+	// which components another voltage convention changes, for the warning on paste
+	const { countChangedByConvention } = await import(`${src}scripts/ctikz/voltageConvention.ts`)
+	const path = (id, fields) => ({ type: "path", id, points: [], ...fields })
+	const u = (fields) => ({ voltage: { label: "u", ...fields } })
+	const i = (fields) => ({ current: { label: "i", ...fields } })
+	for (const [label, component, to, expected] of [
+		["a european voltage", path("american resistor", u()), "RP", 1],
+		["the convention doesn't differ", path("american resistor", u()), "noold", 0],
+		["an american voltage of a resistor is the same", path("american resistor", u({ style: "american" })), "RP", 0],
+		["with a direction, its signs change", path("american resistor", u({ style: "american", dir: "<" })), "RP", 1],
+		["a european voltage with a direction is the same", path("american resistor", u({ dir: "<" })), "RP", 0],
+		["no voltage", path("american resistor"), "RP", 0],
+		["the current of a resistor", path("american resistor", i()), "RP", 0],
+		["the current of a voltage source", path("european voltage source", i()), "RP", 1],
+		["its direction is set", path("european voltage source", i({ backwards: false, start: false })), "RP", 0],
+		["open", path("open", u()), "RP", 1],
+		["a node", nmos, "RP", 0],
+		["in groups", { type: "group", components: [resistor, { type: "group", components: [resistor] }] }, "RP", 2],
+	]) {
+		const count = countChangedByConvention([component], "noold", to)
+		check(count === expected, `voltage convention: ${label}, got ${count}`)
+	}
+	check(countChangedByConvention([resistor], "noold", "RP", "american") === 0, "voltage convention: global style")
 	check(
 		kept([nmos], { bodydiode: true }, { bodydiode: true }).components[0] === nmos,
 		"nothing to do: the same objects"
