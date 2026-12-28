@@ -78,8 +78,10 @@ export interface ImportResult {
 export class DiagnosticsCollector {
 	private readonly items: ImportDiagnostic[] = []
 	private readonly sourceLines: string[]
+	public readonly sourceText: string
 
-	constructor(public readonly sourceText: string) {
+	constructor(sourceText: string) {
+		this.sourceText = sourceText
 		this.sourceLines = sourceText.split(/\r?\n/)
 	}
 

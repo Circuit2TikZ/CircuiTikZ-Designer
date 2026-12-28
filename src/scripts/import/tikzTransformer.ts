@@ -214,7 +214,10 @@ class TransformContext {
 	/** Anchors of named nodes, relative to the node's position. */
 	private readonly namedAnchors: Map<string, { position: Point; anchors: Anchors }> = new Map()
 
-	constructor(public readonly collector: DiagnosticsCollector) {
+	public readonly collector: DiagnosticsCollector
+
+	constructor(collector: DiagnosticsCollector) {
+		this.collector = collector
 		this.symbols = MainController.instance?.symbols ?? []
 		for (const s of this.symbols) {
 			if (s.tikzName) {

@@ -268,11 +268,13 @@ export function parseTikz(source: string, collector: DiagnosticsCollector): Tikz
 
 class TikzParser {
 	private pos = 0
+	private readonly tokens: TikzToken[]
+	private readonly collector: DiagnosticsCollector
 
-	constructor(
-		private readonly tokens: TikzToken[],
-		private readonly collector: DiagnosticsCollector
-	) {}
+	constructor(tokens: TikzToken[], collector: DiagnosticsCollector) {
+		this.tokens = tokens
+		this.collector = collector
+	}
 
 	// ------------- Document level ---------------------------------------------------------- //
 

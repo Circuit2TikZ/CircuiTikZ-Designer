@@ -32,6 +32,9 @@ jobs:
               run: npx tsc --noEmit
             - name: Check formatting
               run: npx prettier --check .
+            # finds all test files itself, see CONTRIBUTING.md
+            - name: Test
+              run: npm test
 
     build:
         name: build
