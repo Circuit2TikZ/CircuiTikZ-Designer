@@ -86,12 +86,37 @@ function walk(ops: PathOp[], visit: (o: PathOp, i: number, cmd: string, p: numbe
 
 const emptyBounds = (): Bounds => ({ x1: Infinity, y1: Infinity, x2: -Infinity, y2: -Infinity })
 
+/** Whether a point is inside a polygon: a ray from it crosses the outline an odd number of times */
+function isInside({ x, y }: Point, polygon: Point[]): boolean {
+	let inside = false
+	polygon.forEach((a, i) => {
+		const b = polygon[(i + 1) % polygon.length]
+		if (a.y > y !== b.y > y && x < a.x + ((y - a.y) / (b.y - a.y)) * (b.x - a.x)) inside = !inside
+	})
+	return inside
+}
+
+/** Points along a line (two points) or a cubic curve (four points), close enough for a box */
+function samples(points: Point[]): Point[] {
+	const [a, b, c, d] = points.length === 4 ? points : [points[0], points[0], points[1], points[1]]
+	return Array.from({ length: 101 }, (_, i) => {
+		const [t, u] = [i / 100, 1 - i / 100]
+		const at = (k: "x" | "y") => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k]
+		return { x: at("x"), y: at("y") }
+	})
+}
+
 /** The box of the visible path geometry in px, without the line widths (like getBBox), and the widest line. */
 export function measure(ops: PathOp[]): { bounds: Bounds; maxStroke: number } {
 	const all = emptyBounds()
 	let path = emptyBounds()
 	// the area which each clip leaves visible
 	const clips = new Map<number, Bounds>()
+	// the outlines of the clips with only straight lines, with the ones they are in. The box of a triangle is much larger
+	// than what it leaves visible of the arcs of an antenna.
+	const polygons = new Map<number, Point[][]>()
+	let lines: Point[][] = []
+	let outline: Point[] | undefined = []
 	let maxStroke = 0
 	const extend = (b: Bounds, xs: number[], ys: number[]) => {
 		b.x1 = Math.min(b.x1, ...xs)
@@ -100,22 +125,46 @@ export function measure(ops: PathOp[]): { bounds: Bounds; maxStroke: number } {
 		b.y2 = Math.max(b.y2, ...ys)
 	}
 	walk(ops, (o, i, cmd, p, cur) => {
+		if (cmd === "L" || cmd === "C") {
+			const points = [cur]
+			for (let j = 0; j < p.length; j += 2) points.push({ x: p[j], y: p[j + 1] })
+			lines.push(points)
+			outline = cmd === "L" ? outline?.concat(points[1]) : undefined
+		} else if (cmd === "M") {
+			// a polygon has one part
+			outline = outline?.length === 0 ? [{ x: p[0], y: p[1] }] : undefined
+		}
 		if (cmd === "L") extend(path, [cur.x, p[0]], [cur.y, p[1]])
 		else if (cmd === "C") extend(path, curveExtent(cur.x, p[0], p[2], p[4]), curveExtent(cur.y, p[1], p[3], p[5]))
 		else if (o.op === "use") {
 			const outer = clips.get(o.clip[o.clip.length - 1])
+			const around = polygons.get(o.clip[o.clip.length - 1]) ?? []
+			if (around.length > 0 && o.mode === "stroke") {
+				const visible = lines.flatMap(samples).filter((point) => around.every((area) => isInside(point, area)))
+				path = emptyBounds()
+				extend(
+					path,
+					visible.map((point) => point.x),
+					visible.map((point) => point.y)
+				)
+			}
 			if (outer) {
 				path.x1 = Math.max(path.x1, outer.x1)
 				path.y1 = Math.max(path.y1, outer.y1)
 				path.x2 = Math.min(path.x2, outer.x2)
 				path.y2 = Math.min(path.y2, outer.y2)
 			}
-			if (o.mode.includes("clip")) clips.set(i, path)
+			if (o.mode.includes("clip")) {
+				clips.set(i, path)
+				polygons.set(i, outline?.length > 2 ? [...around, outline] : around)
+			}
 			if (o.mode !== "clip" && path.x1 <= path.x2 && path.y1 <= path.y2) {
 				extend(all, [path.x1, path.x2], [path.y1, path.y2])
 				if (o.mode.includes("stroke")) maxStroke = Math.max(maxStroke, o.lw * PX)
 			}
 			path = emptyBounds()
+			lines = []
+			outline = []
 		}
 	})
 	return { bounds: all.x1 <= all.x2 ? all : { x1: 0, y1: 0, x2: 0, y2: 0 }, maxStroke }

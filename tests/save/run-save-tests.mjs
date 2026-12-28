@@ -280,6 +280,12 @@ for (const [id, symbol] of symbols) {
 		)
 	}
 
+	// arcs behind a triangle: only what is visible belongs to the box
+	const { measure } = await import(`${src}scripts/ctikz/svg.ts`)
+	const { x1, y1, x2, y2 } = measure(drawNode("waves", [], null).ops).bounds
+	const tight = [-14.5, -22.8, 26.5, 22.8].every((edge, i) => Math.abs(edge - [x1, y1, x2, y2][i]) < 0.5)
+	check(tight, "the box of the waves is tight", [x1, y1, x2, y2].join())
+
 	// the dialog saves colors in xcolor's form, the drawing reads it
 	const { toRgb } = await import(`${src}scripts/ctikz/color.ts`)
 	check(same(toRgb("rgb,255:red,255;green,0;blue,51", [0, 0, 0]), [1, 0, 0.2]), "xcolor's rgb,255 form")

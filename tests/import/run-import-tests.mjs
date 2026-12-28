@@ -928,6 +928,23 @@ summary("Transformer: line width and thickness of symbols")
 	}
 }
 
+// --- Transformer: voltage keys that a component ignores --------------------------------- //
+
+summary("Transformer: voltage keys that a component ignores")
+{
+	const { transformTikz } = await import(`${rootSrc}/import/tikzTransformer.ts`)
+	for (const [name, key, ownKey] of [
+		["open", "voltage/distance from node", "bipoles/open/voltage/distance from node"],
+		["generic", "voltage/bump b", "bipoles/generic/voltage/bump b"],
+		["american resistor", "voltage/distance from node", undefined],
+	]) {
+		const { diagnostics } = transformTikz(`\\draw (0,0) to[${name}, v=$u$, ${key}=0.2] (2,0);`)
+		const notes = diagnostics.filter((d) => /option/.test(d.code)).map((d) => [d.code, d.suggestion])
+		const expected = ownKey ? [["option-without-effect", `This component has a key of its own: ${ownKey}.`]] : []
+		assert(eqDeep(notes, expected), `${key} of ${name}`, `got ${JSON.stringify(notes)}`)
+	}
+}
+
 // --- Done -------------------------------------------------------------------------------- //
 
 console.log(`\n${passes} passed, ${failures} failed`)

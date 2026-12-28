@@ -2057,16 +2057,30 @@ function arrowsFromOptions(entries: TikzOption[], consumed: Set<string>): { star
 	return undefined
 }
 
+/** @param pathStyle the name of the component, if it is a path component */
 function reportUnconsumedOptions(
 	entries: TikzOption[],
 	consumed: Set<string>,
 	ctx: TransformContext,
 	line: number,
-	column?: number
+	column?: number,
+	pathStyle?: string
 ): void {
 	for (const e of entries) {
 		if (consumed.has(e.key)) continue
 		const val = e.value ? `=${e.value}` : ""
+		// CircuiTikZ ignores the general key if the component has its own: the drawing is right without it
+		const setting = (["bump b", "distance from node"] as const).find((name) => e.key.trim() === `voltage/${name}`)
+		const ownKey = pathStyle && setting && voltageSetting(pathStyle, setting).key
+		if (ownKey && ownKey !== e.key.trim()) {
+			ctx.collector.info(`Option "${e.key}${val}" has no effect on '${pathStyle}', in CircuiTikZ either.`, {
+				line,
+				column,
+				code: "option-without-effect",
+				suggestion: `This component has a key of its own: ${ownKey}.`,
+			})
+			continue
+		}
 		ctx.collector.info(
 			`Option "${e.key}${val}" was not imported - this property is not yet supported by the importer.`,
 			{
@@ -2195,7 +2209,7 @@ function buildPathSymbolSave(
 	if (poles) save.poles = { start: poles.start, end: poles.end }
 
 	// Report any options that weren't consumed by any of the above extractors.
-	reportUnconsumedOptions(hit.options, consumed, ctx, stmt.line, stmt.column)
+	reportUnconsumedOptions(hit.options, consumed, ctx, stmt.line, stmt.column, hit.symbol.tikzName)
 
 	return save as ComponentSaveObject
 }
@@ -2234,7 +2248,7 @@ function buildShortOpenSave(
 			consumed.add(e.key)
 		}
 	}
-	reportUnconsumedOptions(entries, consumed, ctx, stmt.line, stmt.column)
+	reportUnconsumedOptions(entries, consumed, ctx, stmt.line, stmt.column, kind)
 	return save as ComponentSaveObject
 }
 
