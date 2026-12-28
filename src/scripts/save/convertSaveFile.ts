@@ -10,18 +10,48 @@ type Json = Record<string, any>
 export function convertSaveFile<T>(file: T): T {
 	const { tikzSettings, baseFontSize, ...rest } = file as Json
 	if (Number(rest.version) >= currentSaveVersion) {
-		return file
+		return moveSettingsToDefaults(file)
 	}
 	const settings = { ...(rest.settings ?? tikzSettings) }
 	if (baseFontSize !== undefined) {
 		settings.baseFontSize = Number(baseFontSize)
 	}
-	return {
+	return moveSettingsToDefaults({
 		...rest,
 		version: currentSaveVersion,
 		settings,
 		components: convertComponents(rest.components ?? []),
-	} as T
+	} as T)
+}
+
+/** The settings which are global defaults since version 2, and their CircuiTikZ keys */
+const SETTINGS_TO_DEFAULTS: Record<string, string> = {
+	voltages: "voltage",
+	voltageConvention: "voltage dir",
+	labelOrientation: "label/align",
+}
+
+/**
+ * Moves the settings that are global defaults now into `defaults`. Also in files of version 2: the builds of the
+ * development branch wrote them into `settings` before the release.
+ */
+function moveSettingsToDefaults<T>(file: T): T {
+	const { settings, defaults, ...rest } = file as Json
+	if (typeof settings !== "object" || settings === null) {
+		return file
+	}
+	const moved = Object.keys(SETTINGS_TO_DEFAULTS).filter((key) => key in settings)
+	if (moved.length == 0) {
+		return file
+	}
+	const newSettings = { ...settings }
+	const newDefaults = typeof defaults === "object" && defaults !== null ? { ...defaults } : {}
+	for (const key of moved) {
+		// a value in defaults is newer
+		newDefaults[SETTINGS_TO_DEFAULTS[key]] ??= settings[key]
+		delete newSettings[key]
+	}
+	return { ...rest, settings: newSettings, defaults: newDefaults } as T
 }
 
 /** Converts components of version 0.1, also the ones in groups. */

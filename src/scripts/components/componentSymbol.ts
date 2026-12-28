@@ -1,6 +1,5 @@
 import type { LibraryComponent } from "../ctikz/library"
 import { pinsOf } from "../ctikz/library"
-import { parseOption, SavedOptions } from "../internal"
 
 export type SymbolOption = {
 	name: string
@@ -62,43 +61,5 @@ export class ComponentSymbol {
 			this.component,
 			options.map((option) => option.name)
 		)
-	}
-
-	public optionsToStringArray(options: SymbolOption[]) {
-		return options
-			.sort((a, b) => {
-				if (a.name < b.name) {
-					return -1
-				} else if (a.name > b.name) {
-					return 1
-				}
-				return 0
-			})
-			.map((option) => {
-				return option.name
-			})
-	}
-
-	/** Every option of this symbol, also the ones in the choices. */
-	private get allOptions(): SymbolOption[] {
-		return [...this.possibleOptions, ...this.possibleEnumOptions.flatMap((choice) => choice.options)]
-	}
-
-	/** The options in a save file, and the ones that this symbol doesn't offer */
-	public getOptionsFromSave(saved: SavedOptions): { options: SymbolOption[]; other: SavedOptions } {
-		const result: SymbolOption[] = []
-		const other: SavedOptions = {}
-		for (const [key, value] of Object.entries(saved)) {
-			const found = this.allOptions.find((option) => {
-				const [optionKey, optionValue] = parseOption(option.name)
-				return optionKey === key && optionValue === value
-			})
-			if (found) {
-				result.push(found)
-			} else {
-				other[key] = value
-			}
-		}
-		return { options: result, other }
 	}
 }

@@ -62,6 +62,19 @@ export class ChoiceProperty<T extends ChoiceEntry> extends EditableProperty<T> {
 	protected disable(disabled = true): void {
 		this.selectElement.disabled = disabled
 	}
+
+	/** Changes the name of an entry, e.g. what "default" means */
+	public renameEntry(key: string, name: string) {
+		const entry = this.choiceOptions.find((entry) => entry.key == key)
+		if (!entry || entry.name == name) {
+			return
+		}
+		entry.name = name
+		const optionElement = [...(this.selectElement?.options ?? [])].find((option) => option.value == key)
+		if (optionElement) {
+			optionElement.textContent = name
+		}
+	}
 	public updateHTML(): void {
 		if (this.selectElement) {
 			for (const optionElement of this.selectElement.children) {

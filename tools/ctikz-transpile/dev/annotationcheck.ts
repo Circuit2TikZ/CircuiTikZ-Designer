@@ -3,7 +3,7 @@
 // `\draw (a) to[…, v=…, i=…, l=…] (b);`: all path components of the app, and N random combinations of direction,
 // mirror, invert, scale, class scale, style, convention and settings for a few components.
 import { LIBRARY } from "../../../src/generated/ctikz/library.ts"
-import { KIND_CLASSES, OPTIONS } from "../../../src/generated/ctikz/options.ts"
+import { OPTIONS, SHAPE_CLASSES } from "../../../src/generated/ctikz/options.ts"
 import {
 	drawCurrent,
 	drawVoltage,
@@ -133,7 +133,7 @@ const tests = [
 const WIDTHS = { v: 31, i: 32, l: 33 }
 const box = (key: keyof typeof WIDTHS, text: string) => `{\\hbox to ${WIDTHS[key]}pt{${text}\\hss}}`
 const classScale = (t: Test) => {
-	const name = KIND_CLASSES[OPTIONS.handlers[`/tikz/${t.name}`]?.path?.replace(/shape$/, "") ?? ""]
+	const name = SHAPE_CLASSES[OPTIONS.handlers[`/tikz/${t.name}`]?.path ?? ""]
 	return name && t.classScale !== 1 ? `${name}/scale=${t.classScale}` : ""
 }
 const cases: Case[] = tests.flatMap((t) => {

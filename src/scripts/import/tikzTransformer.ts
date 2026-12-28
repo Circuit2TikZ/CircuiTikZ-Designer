@@ -25,6 +25,9 @@ import type { ComponentSaveObject, SavedOptions } from "../internal"
 import type { SymbolOption } from "../components/componentSymbol"
 import { voltageSetting } from "../ctikz/annotations"
 import { drawNode } from "../ctikz/nodeDrawing"
+import { isKnownDefault, OFF_KEYS, offValue, switchedOption } from "../ctikz/optionSwitches"
+import { OPTIONS } from "../../generated/ctikz/options"
+import type { OptionValue } from "../save/legacyOptions"
 import { expandMacros } from "./macroExpander"
 import {
 	convertDimension,
@@ -119,15 +122,15 @@ export function transformTikz(sourceText: string): ImportResult {
 	}
 
 	const hasErrors = collector.hasErrors()
-	const settings = ctx.designerSettings()
+	const defaults = ctx.globalDefaults()
 	return {
 		format: "tikz",
 		success: components.length > 0 && !hasErrors ? true : components.length > 0,
 		components,
 		diagnostics: collector.all(),
 		sourceText,
-		// Only set when the source chose any: applying them replaces the Designer's settings.
-		...(settings ? { tikzSettings: settings } : {}),
+		// only set when the source chose any
+		...(defaults ? { defaults } : {}),
 	}
 }
 
@@ -381,8 +384,8 @@ class TransformContext {
 
 	/** Symbol style chosen with \ctikzset or environment options, e.g. european resistors. */
 	private readonly stylePrefs: Partial<Record<StyleFamily, string>> = {}
-	/** Designer environment settings (voltage style, direction convention, label alignment). */
-	private readonly settings: Partial<Record<"voltages" | "voltageConvention" | "labelOrientation", string>> = {}
+	/** Global defaults of the source that the Designer has (voltage style, direction convention, label alignment) */
+	private readonly defaults: Record<string, OptionValue> = {}
 
 	/**
 	 * Apply one global setting (`european`, `resistor=american`, `voltage dir=RP`, ...). Returns a
@@ -402,7 +405,7 @@ class TransformContext {
 			style("voltage source", k)
 			style("current source", k)
 			style("logic port", k)
-			this.settings.voltages = k
+			this.defaults["voltage"] = k
 			return `${k} style (resistors, inductors, sources, voltages, logic ports)`
 		}
 		// `american ports`, `european ports`, `ieee ports`
@@ -428,7 +431,7 @@ class TransformContext {
 			if (what === "voltages") {
 				if (s === "american" || s === "european") style("voltage source", s)
 				if (s === "american" || s === "european" || s === "straight" || s === "raised") {
-					this.settings.voltages = s
+					this.defaults["voltage"] = s
 					return `${s} voltages`
 				}
 			}
@@ -462,18 +465,18 @@ class TransformContext {
 				v
 			]
 			if (!conv) return undefined
-			this.settings.voltageConvention = conv
+			this.defaults["voltage dir"] = conv
 			return `voltage dir=${conv}`
 		}
 		if (k === "label/align") {
 			if (v !== "smart" && v !== "rotate" && v !== "straight") return undefined
-			this.settings.labelOrientation = v
+			this.defaults["label/align"] = v
 			return `label/align=${v}`
 		}
 		if (k === "voltage" || k === "voltages") {
 			if (v !== "american" && v !== "european" && v !== "straight" && v !== "raised") return undefined
 			if (v === "american" || v === "european") style("voltage source", v)
-			this.settings.voltages = v
+			this.defaults["voltage"] = v
 			return `${v} voltages`
 		}
 		if (k === "current" || k === "currents") {
@@ -483,15 +486,43 @@ class TransformContext {
 		return undefined
 	}
 
+	/**
+	 * Any other `\ctikzset` key the drawing knows (`resistors/scale=1.2`, `bodydiode`, `nobodydiode`): it becomes a
+	 * global default of the source, which the components then keep (keepLook.ts). Returns a description, or undefined.
+	 */
+	applyKnownDefault(rawKey: string, rawValue: string | undefined): string | undefined {
+		const key = rawKey.trim().replace(/^(\/tikz\/circuitikz\/|circuitikz\/)/, "")
+		const text = rawValue
+			?.trim()
+			.replace(/^\{(.*)\}$/, "$1")
+			.trim()
+		const onKey = Object.entries(OFF_KEYS).find(([, off]) => off === key)?.[0]
+		let parsed: [string, OptionValue]
+		if (text === undefined) {
+			parsed = onKey ? [onKey, false] : [key, true]
+		} else if (OPTIONS.handlers[`/tikz/circuitikz/${key}`]?.choice) {
+			parsed = [key, text]
+		} else if (text === "true" || text === "false") {
+			parsed = [key, text === "true"]
+		} else {
+			parsed = [key, /^-?(\d+\.?\d*|\.\d+)$/.test(text) ? Number(text) : text]
+		}
+		if (!isKnownDefault(...parsed)) {
+			return undefined
+		}
+		this.defaults[parsed[0]] = parsed[1]
+		return "written into the components that use it"
+	}
+
 	/** The style family an alias belongs to, so `R` can pick the european resistor when asked. */
 	preferredStyle(alias: string): string | undefined {
 		const family = ALIAS_STYLE_FAMILY[alias.toLowerCase()]
 		return family ? this.stylePrefs[family] : undefined
 	}
 
-	/** Settings for the Designer's environment panel, or undefined when the source set none. */
-	designerSettings(): Record<string, string> | undefined {
-		return Object.keys(this.settings).length > 0 ? { ...this.settings } : undefined
+	/** The global defaults of the source, or undefined when it set none */
+	globalDefaults(): Record<string, OptionValue> | undefined {
+		return Object.keys(this.defaults).length > 0 ? { ...this.defaults } : undefined
 	}
 
 	/**
@@ -914,7 +945,7 @@ function transformStatement(stmt: TikzStatement, ctx: TransformContext): Compone
 			const csStmt = stmt as CtikzsetStatement
 			for (const opt of csStmt.options.entries) {
 				const val = opt.value ? `=${opt.value}` : ""
-				const done = ctx.applyGlobalOption(opt.key, opt.value)
+				const done = ctx.applyGlobalOption(opt.key, opt.value) ?? ctx.applyKnownDefault(opt.key, opt.value)
 				if (done) {
 					ctx.collector.info(`Applied \\ctikzset option "${opt.key}${val}" (${done}).`, {
 						line: stmt.line,
@@ -2009,7 +2040,7 @@ function buildPathSymbolSave(
 	}
 
 	// The symbol's own options (`box`, `bodydiode`, ...).
-	const recognised = symbolOptionsFromEntries(hit.symbol, hit.options, consumed, hit.matchedKey)
+	const recognised = symbolOptionsFromEntries(hit.symbol, hit.options, consumed, hit.matchedKey).saved
 
 	// Capture `name=...` where present.
 	let name: string | undefined
@@ -2063,7 +2094,7 @@ function buildPathSymbolSave(
 		id: hit.symbol.tikzName,
 		points: [start, end],
 	}
-	if (recognised.length > 0) save.options = savedOptions(recognised)
+	if (Object.keys(recognised).length > 0) save.options = recognised
 	if (name) save.name = name
 	if (rotation !== undefined) save.rotation = rotation
 
@@ -2287,7 +2318,12 @@ function buildMainNodeSave(
 	if (hit) {
 		consumed.add(hit.matchedKey)
 		if (hit.symbol.tikzName && hit.symbol.tikzName !== hit.matchedKey) consumed.add(hit.symbol.tikzName)
-		const options = symbolOptionsFromEntries(hit.symbol, entries, consumed, hit.matchedKey)
+		const { drawn: options, saved: savedOptions } = symbolOptionsFromEntries(
+			hit.symbol,
+			entries,
+			consumed,
+			hit.matchedKey
+		)
 		const shape = nodeShape(entries, ctx, consumed, true)
 		const placement = placementFromOptions(entries, ctx, where)
 		for (const k of placement.keys) consumed.add(k)
@@ -2295,7 +2331,7 @@ function buildMainNodeSave(
 		const at = placeNode(pos, placement, anchors, ctx, where)
 
 		const save: any = { type: "node", id: hit.symbol.tikzName, position: at }
-		if (options.length > 0) save.options = savedOptions(options)
+		if (Object.keys(savedOptions).length > 0) save.options = savedOptions
 		if (spec.name) save.name = spec.name
 		if (shape.rotation) save.rotation = shape.rotation
 		if (shape.scale.x !== 1 || shape.scale.y !== 1) save.scale = shape.scale
@@ -2636,18 +2672,16 @@ function textFromNode(el: TikzPathEmbeddedNode, strokeWidthPt: number): any | un
 	return text
 }
 
-const savedOptions = (options: SymbolOption[]): SavedOptions =>
-	Object.fromEntries(options.map((option) => parseOption(option.name)))
-
 /**
- * The options of the symbol (`bodydiode`, `circuitikz/quadpoles style=inline`, ...) among a node's or path's options.
+ * The options of the symbol (`bodydiode`, `circuitikz/quadpoles style=inline`, ...) among a node's or path's options,
+ * also an on/off option that is switched off (`nobodydiode`, `tr circle=false`). `drawn` has the ones that are on.
  */
 function symbolOptionsFromEntries(
 	symbol: ComponentSymbol,
 	entries: TikzOption[],
 	consumed: Set<string>,
 	matchedKey: string
-): SymbolOption[] {
+): { drawn: SymbolOption[]; saved: SavedOptions } {
 	const norm = (s: string) =>
 		s
 			.replace(/\s*=\s*/g, "=")
@@ -2655,15 +2689,30 @@ function symbolOptionsFromEntries(
 			.trim()
 	const text = (e: TikzOption) => norm(e.value ? `${e.key}=${e.value}` : e.key)
 	const all = [...symbol.possibleOptions, ...symbol.possibleEnumOptions.flatMap((e) => e.options)]
-	const out: SymbolOption[] = []
+	/** How an option that is off is written, with and without "circuitikz/" */
+	const offTexts = (option: SymbolOption): string[] => {
+		const off = offValue(option.name)
+		if (off === undefined) return []
+		const [key, value] = switchedOption(parseOption(option.name)[0], off)
+		const written = norm(value === true ? key : `${key}=${value}`)
+		return [written, "circuitikz/" + written]
+	}
+	const drawn: SymbolOption[] = []
+	const saved: SavedOptions = {}
 	for (const e of entries) {
 		if (e.key === matchedKey || e.key === symbol.tikzName) continue
-		const opt = all.find((o) => norm(o.name) === text(e))
-		if (!opt) continue
-		out.push(opt)
+		const on = all.find((o) => norm(o.name) === text(e))
+		const off = on ? undefined : all.find((o) => offTexts(o).includes(text(e)))
+		if (on) {
+			drawn.push(on)
+			const [key, value] = parseOption(on.name)
+			saved[key] = value
+		} else if (off) {
+			saved[parseOption(off.name)[0]] = offValue(off.name)
+		} else continue
 		consumed.add(e.key)
 	}
-	return out
+	return { drawn, saved }
 }
 
 /**

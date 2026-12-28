@@ -1,124 +1,61 @@
 import {
-	ButtonGridProperty,
 	ChoiceEntry,
 	ChoiceProperty,
 	DocumentBaseFontSize,
 	getBaseFontSize,
+	GlobalDefaults,
+	GlobalDefaultsDialog,
 	MainController,
-	SectionHeaderProperty,
 	setBaseFontSize,
 } from "../internal"
-
-export type StylePreset = "default" | "american" | "european"
-
-type TikzSetting = {
-	environment: string[]
-	ctikzset: string[]
-}
 
 export type GlobalTikzSettings = Record<OptionsChoice, string>
 
 /** The settings in a save file. Unknown ones are kept. */
-export type SavedSettings = Partial<GlobalTikzSettings> & { baseFontSize?: number } & Record<string, unknown>
+export type SavedSettings = { baseFontSize?: number } & Record<string, unknown>
 
-// export type GlobalSettings = {
-// 	voltageStyle?: "american" | "european" | "straight" | "raised"
-// 	currentStyle?: "american" | "european"
-// 	voltageConvention?: "old" |"noold" |"RP" |"EF"
-// }
-
-type OptionsChoice =
-	| "voltages"
-	// | "currents"
-	// | "resistors"
-	// | "inductors"
-	// | "logic"
-	| "voltageConvention"
-	| "labelOrientation"
+type OptionsChoice = "voltages" | "voltageConvention" | "labelOrientation"
 
 type GlobalOption = {
 	key: OptionsChoice
 	name: string
-	tikz: "environment" | "ctikzset"
-	choices: { key: string; name: string; tikz: string }[]
+	/** the global default it sets, the keys of the choices are its values */
+	ctikzKey: string
+	choices: { key: string; name: string }[]
 }
-
-// const globalSettings:Record<OptionsChoice, GlobalOption> = {} as any
 
 const voltageOption: GlobalOption = {
 	key: "voltages",
 	name: "Voltage Style",
-	tikz: "environment",
+	ctikzKey: "voltage",
 	choices: [
-		{ key: "american", name: "American Voltages", tikz: "american voltages" },
-		{ key: "european", name: "European Voltages", tikz: "european voltages" },
-		{ key: "straight", name: "Straight Voltages", tikz: "straight voltages" },
-		{ key: "raised", name: "Raised Voltages", tikz: "raised voltages" },
+		{ key: "american", name: "American Voltages" },
+		{ key: "european", name: "European Voltages" },
+		{ key: "straight", name: "Straight Voltages" },
+		{ key: "raised", name: "Raised Voltages" },
 	],
 }
-
-// const currentOption: GlobalOption = {
-// 	key: "currents",
-// 	name: "Current Style",
-// 	tikz: "environment",
-// 	choices: [
-// 		{ key: "american", name: "American Currents", tikz: "american currents" },
-// 		{ key: "european", name: "European Currents", tikz: "european currents" },
-// 	],
-// }
-
-// const resistorOption: GlobalOption = {
-// 	key: "resistors",
-// 	name: "Resistor Style",
-// 	tikz: "environment",
-// 	choices: [
-// 		{ key: "american", name: "American Resistors", tikz: "american resistors" },
-// 		{ key: "european", name: "European Resistors", tikz: "european resistors" },
-// 	],
-// }
-
-// const inductorOption: GlobalOption = {
-// 	key: "inductors",
-// 	name: "Inductor Style",
-// 	tikz: "environment",
-// 	choices: [
-// 		{ key: "cute", name: "Cute Inductors", tikz: "cute inductors" },
-// 		{ key: "american", name: "American Inductors", tikz: "american inductors" },
-// 		{ key: "european", name: "European Inductors", tikz: "european inductors" },
-// 	],
-// }
-
-// const logicOption: GlobalOption = {
-// 	key: "logic",
-// 	name: "Logic Style",
-// 	tikz: "environment",
-// 	choices: [
-// 		{ key: "american", name: "American Logic Gates", tikz: "american ports" },
-// 		{ key: "european", name: "European Logic Gates", tikz: "european ports" },
-// 		{ key: "ieeestd", name: "IEEE Std Logic Gates", tikz: "ieeestd ports" },
-// 	],
-// }
 
 const voltageConventionOption: GlobalOption = {
 	key: "voltageConvention",
 	name: "Voltage Convention",
-	tikz: "environment",
+	ctikzKey: "voltage dir",
 	choices: [
-		{ key: "old", name: "Old Voltage Direction Convention", tikz: "voltage dir=old" },
-		{ key: "RP", name: "RP Voltage Direction Convention", tikz: "voltage dir=RP" },
-		{ key: "EF", name: "EF Voltage Direction Convention", tikz: "voltage dir=EF" },
-		{ key: "noold", name: "No Old Voltage Direction Convention", tikz: "voltage dir=noold" },
+		{ key: "old", name: "Old Voltage Direction Convention" },
+		{ key: "RP", name: "RP Voltage Direction Convention" },
+		{ key: "EF", name: "EF Voltage Direction Convention" },
+		{ key: "noold", name: "No Old Voltage Direction Convention" },
 	],
 }
 
 const labelOrientationOption: GlobalOption = {
 	key: "labelOrientation",
 	name: "Label Orientation",
-	tikz: "ctikzset",
+	ctikzKey: "label/align",
 	choices: [
-		{ key: "smart", name: "Smart Label Orientation", tikz: "label/align=smart" },
-		{ key: "rotate", name: "Rotated Label Orientation", tikz: "label/align=rotate" },
-		{ key: "straight", name: "Straight Label Orientation", tikz: "label/align=straight" },
+		{ key: "smart", name: "Smart Label Orientation" },
+		{ key: "rotate", name: "Rotated Label Orientation" },
+		{ key: "straight", name: "Straight Label Orientation" },
 	],
 }
 
@@ -134,40 +71,18 @@ const baseFontSizeChoices: BaseFontSizeChoice[] = [
 	{ key: "12", name: "12pt", pt: 12 },
 ]
 
-const STYLE_PRESETS: Record<StylePreset, Partial<Record<OptionsChoice, string>>> = {
-	default: {
-		voltages: "european",
-		// currents: "european",
-		// resistors: "american",
-		// inductors: "cute",
-		// logic: "american",
-		voltageConvention: "noold",
-		labelOrientation: "smart",
-	},
-	american: {
-		// currents: "american",
-		voltages: "american",
-		// resistors: "american",
-		// inductors: "american",
-		// logic: "american",
-	},
-	european: {
-		// currents: "european",
-		voltages: "european",
-		// resistors: "european",
-		// inductors: "european",
-		// logic: "european",
-	},
+// CircuiTikZ's defaults with the package options of the app (`documentOptions.package`): they aren't saved
+const CIRCUITIKZ_VALUES: GlobalTikzSettings = {
+	voltages: "european",
+	voltageConvention: "noold",
+	labelOrientation: "smart",
 }
 
 export class EnvironmentVariableController {
 	private static _instance: EnvironmentVariableController
 
-	private globalSettings: GlobalTikzSettings
 	/** Settings of the file that this version doesn't know, e.g. from a newer version. They are saved again. */
 	private unknownSettings: Record<string, unknown> = {}
-
-	private htmlElement: HTMLDivElement
 
 	private propertyMap: Map<OptionsChoice, ChoiceProperty<ChoiceEntry>> = new Map()
 	private optionsMap: Map<OptionsChoice, GlobalOption> = new Map()
@@ -184,33 +99,18 @@ export class EnvironmentVariableController {
 	private constructor() {
 		// Initialization code here
 
-		const allOptions = [
-			voltageOption,
-			// currentOption,
-			// resistorOption,
-			// inductorOption,
-			// logicOption,
-			voltageConventionOption,
-			labelOrientationOption,
-		]
-
-		let defaults = STYLE_PRESETS["default"]
-
-		this.globalSettings = {} as GlobalTikzSettings
+		const allOptions = [voltageOption, voltageConventionOption, labelOrientationOption]
 
 		for (const option of allOptions) {
 			let choiceProperty = new ChoiceProperty(
 				option.name,
 				option.choices,
-				option.choices.find((choice) => choice.key === defaults[option.key])
+				option.choices.find((choice) => choice.key === CIRCUITIKZ_VALUES[option.key])
 			)
 			this.propertyMap.set(option.key, choiceProperty)
 
-			this.globalSettings[option.key] = defaults[option.key]
-
 			choiceProperty.addChangeListener((ev) => {
-				this.globalSettings[option.key] = ev.value.key
-				delete this.unknownSettings[option.key]
+				this.setDefault(option, ev.value.key)
 				this.updateComponents()
 			})
 
@@ -232,108 +132,61 @@ export class EnvironmentVariableController {
 		})
 	}
 
+	/** The values of the global defaults that are set here, CircuiTikZ's if they aren't set */
 	public getGlobalSettings(): GlobalTikzSettings {
-		return this.globalSettings
+		const settings = {} as GlobalTikzSettings
+		for (const option of this.optionsMap.values()) {
+			const value = GlobalDefaults.instance.get(option.ctikzKey)
+			const known = option.choices.some((choice) => choice.key === value)
+			settings[option.key] = known ? String(value) : CIRCUITIKZ_VALUES[option.key]
+		}
+		return settings
+	}
+
+	/** Sets a global default, CircuiTikZ's default isn't stored */
+	private setDefault(option: GlobalOption, value: string) {
+		GlobalDefaults.instance.set(option.ctikzKey, value === CIRCUITIKZ_VALUES[option.key] ? undefined : value)
 	}
 
 	private updateComponents() {
-		for (const key of this.propertyMap.keys()) {
-			delete this.unknownSettings[key]
-			this.globalSettings[key as OptionsChoice] = this.propertyMap.get(key as OptionsChoice).value.key
-		}
 		MainController.instance.circuitComponents.forEach((component) => {
 			component.update()
 		})
 	}
 
-	private applyStylePreset = (style: StylePreset) => {
-		let preset = STYLE_PRESETS[style]
-		for (const key of Object.keys(preset)) {
-			const property = this.propertyMap.get(key as OptionsChoice)
+	/** The choices of voltage style, voltage direction and label orientation, shown in the global defaults dialog */
+	public get globalOptionProperties(): { property: ChoiceProperty<ChoiceEntry>; key: string }[] {
+		return [...this.propertyMap].map(([option, property]) => ({
+			property,
+			key: this.optionsMap.get(option).ctikzKey,
+		}))
+	}
+
+	/** The choice of the document's font size, shown in the global defaults dialog, although it isn't one */
+	public get baseFontSizeElement(): HTMLElement {
+		return this.baseFontSizeProperty.getHTMLElement()
+	}
+
+	/** Sets the document's font size to LaTeX's 10pt and redraws the texts */
+	public resetBaseFontSize() {
+		this.baseFontSizeProperty.updateValue(baseFontSizeChoices[0], true)
+	}
+
+	/** Shows the current global defaults in the dialog, e.g. after loading a file or an undo */
+	public showDefaults() {
+		GlobalDefaultsDialog.instance.refresh()
+		const settings = this.getGlobalSettings()
+		for (const [key, property] of this.propertyMap) {
 			property.updateValue(
-				property.entries.find((entry) => entry.key === preset[key as OptionsChoice]),
+				property.entries.find((entry) => entry.key === settings[key]),
 				true,
 				false
 			)
 		}
-		this.updateComponents()
-	}
-
-	public getHTML(): HTMLDivElement {
-		if (this.htmlElement) return this.htmlElement
-
-		this.htmlElement = document.createElement("div")
-		this.htmlElement.id = "envVarView"
-		this.htmlElement.classList.add("container-fluid", "w-100", "m-0", "gap-3", "px-0")
-
-		this.htmlElement.appendChild(new SectionHeaderProperty("Document Font Size").getHTMLElement())
-		this.htmlElement.appendChild(this.baseFontSizeProperty.getHTMLElement())
-
-		this.htmlElement.appendChild(new SectionHeaderProperty("Environment Variable Presets").getHTMLElement())
-		let presetButtons = new ButtonGridProperty(
-			3,
-			[
-				["Default", "reset_settings"],
-				["American", "attach_money"],
-				["European", "euro"],
-			],
-			[
-				(ev) => {
-					this.applyStylePreset("default")
-				},
-				(ev) => {
-					this.applyStylePreset("american")
-				},
-				(ev) => {
-					this.applyStylePreset("european")
-				},
-			]
-		)
-
-		this.htmlElement.appendChild(presetButtons.getHTMLElement())
-
-		this.htmlElement.appendChild(new SectionHeaderProperty("Change environment variables").getHTMLElement())
-		for (const property of this.propertyMap.values()) {
-			this.htmlElement.appendChild(property.getHTMLElement())
-		}
-
-		return this.htmlElement
-	}
-
-	public getTikzSettings(): TikzSetting {
-		let environment: string[] = []
-		let ctikzset: string[] = []
-
-		let defaults = STYLE_PRESETS["default"]
-		for (const key of Object.keys(defaults)) {
-			if (defaults[key] !== this.globalSettings[key as OptionsChoice]) {
-				if (this.optionsMap.get(key as OptionsChoice).tikz === "environment") {
-					environment.push(
-						this.optionsMap
-							.get(key as OptionsChoice)
-							.choices.find((choice) => choice.key === this.globalSettings[key as OptionsChoice])!.tikz
-					)
-				} else {
-					ctikzset.push(
-						this.optionsMap
-							.get(key as OptionsChoice)
-							.choices.find((choice) => choice.key === this.globalSettings[key as OptionsChoice])!.tikz
-					)
-				}
-			}
-		}
-
-		return { environment, ctikzset }
 	}
 
 	public toJson(): SavedSettings {
 		let saveSettings: SavedSettings = structuredClone(this.unknownSettings)
-		let defaults = STYLE_PRESETS["default"]
-		for (const key of Object.keys(this.globalSettings)) {
-			if (this.globalSettings[key as OptionsChoice] !== defaults[key as OptionsChoice]) {
-				saveSettings[key as OptionsChoice] = this.globalSettings[key as OptionsChoice]
-			}
-		}
 		const baseFontSize = this.baseFontSizeProperty.value.pt
 		if (baseFontSize != baseFontSizeChoices[0].pt) {
 			saveSettings.baseFontSize = baseFontSize
@@ -341,27 +194,13 @@ export class EnvironmentVariableController {
 		return saveSettings
 	}
 
-	/** Applies the settings of a file, except for the base font size, see {@link setBaseFontSizeFromJson} */
+	/**
+	 * Keeps the settings of a file that this version doesn't know. The base font size is set by
+	 * {@link setBaseFontSizeFromJson}, the global defaults by {@link GlobalDefaults}.
+	 */
 	public fromJson(saveSettings: SavedSettings = {}) {
-		let defaults = STYLE_PRESETS["default"]
-		Object.assign(this.globalSettings, defaults)
-		this.unknownSettings = {}
-		for (const [key, value] of Object.entries(saveSettings)) {
-			const known = this.propertyMap.get(key as OptionsChoice)?.entries.some((entry) => entry.key === value)
-			if (known) {
-				this.globalSettings[key as OptionsChoice] = value as string
-			} else if (key != "baseFontSize") {
-				this.unknownSettings[key] = structuredClone(value)
-			}
-		}
-		for (const key of Object.keys(this.globalSettings)) {
-			let property = this.propertyMap.get(key as OptionsChoice)
-			property.updateValue(
-				property.entries.find((entry) => entry.key === this.globalSettings[key as OptionsChoice]),
-				true,
-				false
-			)
-		}
+		const { baseFontSize, ...unknown } = saveSettings
+		this.unknownSettings = structuredClone(unknown)
 	}
 
 	/** @param size in pt, the default if it is missing */

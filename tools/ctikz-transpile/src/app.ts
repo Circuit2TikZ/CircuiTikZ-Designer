@@ -69,9 +69,10 @@ for (const { shape, key, value, as } of REDECLARED) {
 
 // only the options of these shapes
 const used = new Set(components.flatMap((c) => Object.keys(c.params)))
-// what annotations.ts reads
+// what annotations.ts reads (label/align as the alignment of labels, also a global default)
 for (const k of Object.keys(params))
-	if (/^bipole\/is (voltage|current|voltageoutsideofsymbol)$|^voltage\/|^current\/distance$/.test(k)) used.add(k)
+	if (/^bipole\/is (voltage|current|voltageoutsideofsymbol)$|^voltage\/|^current\/distance$|^label\/align$/.test(k))
+		used.add(k)
 const pick = (all: Record<string, OptionHandler>): Record<string, OptionHandler> =>
 	Object.fromEntries(
 		Object.entries(all).flatMap(([key, h]) => {
@@ -108,16 +109,22 @@ for (const name of engine.st.meanings.keys()) {
 const voltageFile = readFileSync(join(CTIKZ_DIR, "pgfcircvoltage.tex"), "utf8").replace(/(^|[^\\])%.*$/gm, "$1")
 for (const [, key, value] of voltageFile.matchAll(/\\ctikzset\{([^{}]+)\/\.initial=([^{}]+)\}/g)) addSetting(key, value)
 
-// The class of each kind of path component: the saved macro \ctikzclass of its shape, the last one wins
-const kindClasses: Record<string, string> = {}
-for (const kind of kindsOfPaths) {
+// The class of a shape: its saved macro \ctikzclass, the last one wins. Undefined for shapes without a class.
+const classOf = (shape: string) => {
 	const saved = shapes.shapes
-		.get(`${kind}shape`)
+		.get(shape)
 		?.saved.filter((s) => s.kind === "macro" && s.cs.k === "cs" && s.cs.name === "ctikzclass")
 	const name =
 		saved?.length && /\\edef\s*\\ctikzclass\s*\{([^{}]+)\}/.exec(toksToString(saved[saved.length - 1].code))?.[1]
-	if (name) kindClasses[kind] = name
-	else if (saved?.length) console.log(`the class of ${kind} isn't known`)
+	if (!name && saved?.length) console.log(`the class of ${shape} isn't known`)
+	return name || undefined
+}
+// of each generated shape, e.g. `resistors` for `resistors/scale`. A redeclared shape has the class of the one it redeclares.
+const shapeClasses: Record<string, string> = {}
+const redeclares = new Map(REDECLARED.map(({ shape, as }) => [as, shape]))
+for (const c of components) {
+	const name = classOf(redeclares.get(c.name) ?? c.name)
+	if (name) shapeClasses[c.name] = name
 }
 
 const out = join(root, "src/generated/ctikz")
@@ -147,8 +154,8 @@ write(
 		"/** The defaults of the settings for voltages, currents and labels */",
 		`export const ANNOTATION_SETTINGS: Record<string, number> = ${JSON.stringify(annotationSettings)}`,
 		"",
-		"/** The classes of the path components, e.g. for `resistors/scale` */",
-		`export const KIND_CLASSES: Record<string, string> = ${JSON.stringify(kindClasses)}`,
+		"/** The classes of the generated shapes, e.g. `transistors` for `nmos`. Shapes without a class are missing. */",
+		`export const SHAPE_CLASSES: Record<string, string> = ${JSON.stringify(shapeClasses)}`,
 		"",
 	].join("\n")
 )

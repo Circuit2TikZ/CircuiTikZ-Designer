@@ -8,7 +8,7 @@ import {
 	BipoleSaveObject,
 	PropertyCategories,
 	SectionHeaderProperty,
-	SliderProperty,
+	DefaultableSliderProperty,
 	CircuitikzTo,
 	ChoiceProperty,
 	ChoiceEntry,
@@ -61,9 +61,10 @@ export function Voltageable<TBase extends AbstractConstructor<BipoleComponent>>(
 		protected voltageArrowRendering: SVG.Element
 		protected voltageRendering: SVG.Element
 
-		protected voltageBumpB: SliderProperty
-		protected voltageDistanceFromNode: SliderProperty
-		protected voltageShift: SliderProperty
+		// null: they follow the global defaults
+		protected voltageBumpB: DefaultableSliderProperty
+		protected voltageDistanceFromNode: DefaultableSliderProperty
+		protected voltageShift: DefaultableSliderProperty
 		protected voltagePosition: ChoiceProperty<ChoiceEntry>
 		protected voltageDirection: ChoiceProperty<ChoiceEntry>
 		protected voltageStyle: ChoiceProperty<ChoiceEntry>
@@ -113,12 +114,13 @@ export function Voltageable<TBase extends AbstractConstructor<BipoleComponent>>(
 			this.voltageDirection.addChangeListener((ev) => this.updateVoltageRender())
 			this.properties.add(PropertyCategories.voltage, this.voltageDirection)
 
-			this.voltageBumpB = new SliderProperty(
+			this.voltageBumpB = new DefaultableSliderProperty(
 				"Bump",
 				0,
 				5,
 				0.1,
-				new SVG.Number(this.bumpSetting.defaultValue, ""),
+				null,
+				() => this.voltageSettingInEffect(this.bumpSetting),
 				false,
 				"How much the voltage arrow should bump away from the component",
 				"voltage:bump"
@@ -126,12 +128,14 @@ export function Voltageable<TBase extends AbstractConstructor<BipoleComponent>>(
 			this.voltageBumpB.addChangeListener((ev) => this.updateVoltageRender())
 			this.properties.add(PropertyCategories.voltage, this.voltageBumpB)
 
-			this.voltageDistanceFromNode = new SliderProperty(
+			this.voltageDistanceFromNode = new DefaultableSliderProperty(
 				"Distance from node",
 				0,
-				1,
+				// at 1, both ends are at the nodes: CircuiTikZ has no direction to move the voltage away from the line
+				0.99,
 				0.1,
-				new SVG.Number(this.distanceSetting.defaultValue, ""),
+				null,
+				() => this.voltageSettingInEffect(this.distanceSetting),
 				true,
 				"How far away from the component the voltage arrow should start/end",
 				"voltage:distance"
@@ -139,12 +143,13 @@ export function Voltageable<TBase extends AbstractConstructor<BipoleComponent>>(
 			this.voltageDistanceFromNode.addChangeListener((ev) => this.updateVoltageRender())
 			this.properties.add(PropertyCategories.voltage, this.voltageDistanceFromNode)
 
-			this.voltageShift = new SliderProperty(
+			this.voltageShift = new DefaultableSliderProperty(
 				"Voltage shift",
 				-1,
 				2,
 				0.1,
-				new SVG.Number(0, ""),
+				null,
+				() => this.voltageSettingInEffect({ key: "voltage/shift", defaultValue: 0 }),
 				false,
 				undefined,
 				"voltage:shift"
@@ -173,17 +178,33 @@ export function Voltageable<TBase extends AbstractConstructor<BipoleComponent>>(
 			this.updateTheme()
 		}
 
+		/** The value of a setting while the component follows the global defaults */
+		private voltageSettingInEffect(setting: { key: string; defaultValue: number }): number {
+			return this.placedPath()?.setting(setting.key) ?? setting.defaultValue
+		}
+
+		/** The settings which the component sets itself, the others follow the global defaults */
+		private ownVoltageSettings(): Record<string, number> {
+			const settings: Record<string, number> = {}
+			for (const [key, property] of [
+				["voltage/shift", this.voltageShift],
+				[this.bumpSetting.key, this.voltageBumpB],
+				[this.distanceSetting.key, this.voltageDistanceFromNode],
+			] as const) {
+				if (property.value !== null) {
+					settings[key] = property.value
+				}
+			}
+			return settings
+		}
+
 		private voltageOptions(): VoltageOptions {
 			return {
 				style: (this.voltageStyle.value.key ||
 					EnvironmentVariableController.instance.getGlobalSettings().voltages) as VoltageOptions["style"],
 				position: this.voltagePosition.value.key as VoltageOptions["position"],
 				direction: this.voltageDirection.value.key as VoltageOptions["direction"],
-				settings: {
-					"voltage/shift": this.voltageShift.value.value,
-					[this.bumpSetting.key]: this.voltageBumpB.value.value,
-					[this.distanceSetting.key]: this.voltageDistanceFromNode.value.value,
-				},
+				settings: this.ownVoltageSettings(),
 			}
 		}
 
@@ -191,6 +212,10 @@ export function Voltageable<TBase extends AbstractConstructor<BipoleComponent>>(
 			this.voltageArrowRendering?.remove()
 			this.voltageArrowRendering = null
 			const path = this.placedPath()
+			// what "default" means may have changed
+			for (const property of [this.voltageShift, this.voltageBumpB, this.voltageDistanceFromNode]) {
+				property.updateHTML()
+			}
 			if (this.voltageLabel.value == "" || !this.voltageLabelRendering || !path) {
 				return
 			}
@@ -210,15 +235,10 @@ export function Voltageable<TBase extends AbstractConstructor<BipoleComponent>>(
 
 			if (this.voltageLabel.value != "") {
 				const voltageLabel: VoltageLabel = { label: this.voltageLabel.value }
-				voltageLabel.bump =
-					this.voltageBumpB.value.value != this.bumpSetting.defaultValue ?
-						this.voltageBumpB.value.value
-					:	undefined
-				voltageLabel.dist =
-					this.voltageDistanceFromNode.value.value != this.distanceSetting.defaultValue ?
-						this.voltageDistanceFromNode.value.value
-					:	undefined
-				voltageLabel.shift = this.voltageShift.value.value != 0 ? this.voltageShift.value.value : undefined
+				// a missing value follows the global defaults
+				voltageLabel.bump = this.voltageBumpB.value ?? undefined
+				voltageLabel.dist = this.voltageDistanceFromNode.value ?? undefined
+				voltageLabel.shift = this.voltageShift.value ?? undefined
 				voltageLabel.dir =
 					this.voltageDirection.value.key != voltageDirectionChoices[0].key ?
 						this.voltageDirection.value.key
@@ -240,15 +260,9 @@ export function Voltageable<TBase extends AbstractConstructor<BipoleComponent>>(
 
 			if (saveObject.voltage) {
 				this.voltageLabel.value = saveObject.voltage.label
-				if (saveObject.voltage.shift) {
-					this.voltageShift.value = new SVG.Number(saveObject.voltage.shift, "")
-				}
-				if (saveObject.voltage.bump != undefined) {
-					this.voltageBumpB.value = new SVG.Number(saveObject.voltage.bump, "")
-				}
-				if (saveObject.voltage.dist != undefined) {
-					this.voltageDistanceFromNode.value = new SVG.Number(saveObject.voltage.dist, "")
-				}
+				this.voltageShift.value = saveObject.voltage.shift ?? null
+				this.voltageBumpB.value = saveObject.voltage.bump ?? null
+				this.voltageDistanceFromNode.value = saveObject.voltage.dist ?? null
 				if (saveObject.voltage.dir) {
 					this.voltageDirection.value = voltageDirectionChoices.find(
 						(value) => value.key == saveObject.voltage.dir
@@ -286,16 +300,17 @@ export function Voltageable<TBase extends AbstractConstructor<BipoleComponent>>(
 				voltageString += "=$" + this.voltageLabel.value + "$"
 				options.push(voltageString)
 
-				if (this.voltageDistanceFromNode.value.value != this.distanceSetting.defaultValue) {
-					options.push(`${this.distanceSetting.key}=${this.voltageDistanceFromNode.value.value}`)
+				// a value the component sets is written even if it is CircuiTikZ's: the global defaults may differ
+				if (this.voltageDistanceFromNode.value !== null) {
+					options.push(`${this.distanceSetting.key}=${this.voltageDistanceFromNode.value}`)
 				}
 
-				if (this.voltageBumpB.value.value != this.bumpSetting.defaultValue) {
-					options.push(`${this.bumpSetting.key}=${this.voltageBumpB.value.value}`)
+				if (this.voltageBumpB.value !== null) {
+					options.push(`${this.bumpSetting.key}=${this.voltageBumpB.value}`)
 				}
 
-				if (this.voltageShift.value.value != 0) {
-					options.push("voltage/shift=" + this.voltageShift.value.value.toString())
+				if (this.voltageShift.value !== null) {
+					options.push("voltage/shift=" + this.voltageShift.value.toString())
 				}
 
 				if (this.voltageStyle.value.key != voltageStyleChoices[0].key) {

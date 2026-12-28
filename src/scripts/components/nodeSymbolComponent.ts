@@ -1,6 +1,7 @@
 import * as SVG from "@svgdotjs/svg.js"
 import {
 	BooleanProperty,
+	DefaultableSwitchProperty,
 	buildTikzStringFromNodeCommand,
 	CanvasController,
 	CircuitComponent,
@@ -20,7 +21,7 @@ import {
 	TikzNodeCommand,
 	SymbolOptionProperties,
 } from "../internal"
-import { drawNode } from "../ctikz/nodeDrawing"
+import { documentOptions, drawNode } from "../ctikz/nodeDrawing"
 import { selectedBoxWidth } from "../utils/selectionHelper"
 import {
 	createDrawingIdPrefix,
@@ -69,7 +70,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	 */
 	private bodyDiodeSolid = false
 	private bodyDiodeSolidProperty: BooleanProperty
-	private bodyDiodeOptionProperty: BooleanProperty
+	private bodyDiodeOptionProperty: DefaultableSwitchProperty
 
 	constructor(symbol: ComponentSymbol) {
 		super()
@@ -97,7 +98,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		this.properties.add(PropertyCategories.manipulation, this.scaleProperty)
 
 		this.symbolOptionProperties = new SymbolOptionProperties(symbol, this.properties, () => this.update())
-		this.bodyDiodeOptionProperty = this.symbolOptionProperties.findFlag("bodydiode")
+		this.bodyDiodeOptionProperty = this.symbolOptionProperties.findSwitch("bodydiode")
 		if (this.bodyDiodeOptionProperty) {
 			this.bodyDiodeSolidProperty = new BooleanProperty(
 				"solid body diode",
@@ -111,8 +112,8 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 				this.bodyDiodeSolid = ev.value
 				this.updateTheme()
 			})
-			this.bodyDiodeOptionProperty.addChangeListener((ev) => {
-				this.bodyDiodeSolidProperty.disabled = !ev.value
+			this.bodyDiodeOptionProperty.addChangeListener(() => {
+				this.bodyDiodeSolidProperty.disabled = !this.bodyDiodeOptionProperty.effective
 			})
 			this.properties.add(PropertyCategories.stroke, this.bodyDiodeSolidProperty)
 		}
@@ -151,7 +152,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 	 */
 	private draw(): boolean {
 		const tikzOptions = this.symbolOptionProperties.tikzOptions
-		if (this.bodyDiodeSolid && this.bodyDiodeOptionProperty?.value) {
+		if (this.bodyDiodeSolid && this.bodyDiodeOptionProperty?.effective) {
 			tikzOptions.push("circuitikz/" + solidBodyDiodeKey)
 		}
 		// the drawing only needs to know if there is a fill color, updateSymbolColors sets the variable
@@ -160,7 +161,14 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		const orientation = { rotation: this.rotationDeg, scaleX: this.scaleState.x, scaleY: this.scaleState.y }
 		const size = new SVG.Point(Math.abs(this.scaleState.x), Math.abs(this.scaleState.y))
 		const currentKey = () =>
-			JSON.stringify([tikzOptions, fill, size.x, size.y, this.isOriented ? orientation : null])
+			JSON.stringify([
+				tikzOptions,
+				fill,
+				size.x,
+				size.y,
+				this.isOriented ? orientation : null,
+				documentOptions.defaults,
+			])
 		if (currentKey() === this.drawnKey) {
 			return false
 		}
@@ -175,6 +183,11 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		)
 		this.isOriented = drawing.oriented
 		this.drawnKey = currentKey()
+		// what "default" means may have changed
+		this.symbolOptionProperties.updateDefaults()
+		if (this.bodyDiodeSolidProperty) {
+			this.bodyDiodeSolidProperty.disabled = !this.bodyDiodeOptionProperty.effective
+		}
 
 		this.geometry = geometryOfDrawing(drawing, this.referenceSymbol.pinNames(this.symbolOptionProperties.selected))
 		const { mid, viewBox, textPosition, pins } = this.geometry
@@ -283,7 +296,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 
 	protected buildTikzCommand(command: TikzNodeCommand): void {
 		command.options.push(...this.symbolOptionProperties.tikzOptions)
-		if (this.bodyDiodeSolid && this.bodyDiodeOptionProperty?.value) {
+		if (this.bodyDiodeSolid && this.bodyDiodeOptionProperty?.effective) {
 			command.options.push("circuitikz/" + solidBodyDiodeKey)
 		}
 		command.options.push(...this.symbolColorTikzOptions())
@@ -296,7 +309,7 @@ export class NodeSymbolComponent extends SymbolColorable(NodeComponent) {
 		this.symbolOptionProperties.applyJson(options)
 		this.scaleProperty.value = new SVG.Number(Math.abs(this.scaleState.x))
 		if (this.bodyDiodeSolidProperty) {
-			this.bodyDiodeSolidProperty.disabled = !this.bodyDiodeOptionProperty.value
+			this.bodyDiodeSolidProperty.disabled = !this.bodyDiodeOptionProperty.effective
 			if (solidBodyDiode) {
 				this.bodyDiodeSolidProperty.value = true
 				this.bodyDiodeSolid = true

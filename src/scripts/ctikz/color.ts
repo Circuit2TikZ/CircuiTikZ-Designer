@@ -34,6 +34,12 @@ function single(c: string, current: Rgb): Rgb {
 	if (hex) return hex.slice(1).map((x) => parseInt(x, 16) / 255) as Rgb
 	const rgb = /^rgb\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*\)$/.exec(c)
 	if (rgb) return rgb.slice(1).map((x) => Number(x) / 255) as Rgb
+	// xcolor's form, which the app exports: `rgb,255:red,R;green,G;blue,B`
+	const xcolor =
+		/^\{?\s*rgb\s*,\s*255\s*:\s*red\s*,\s*([\d.]+)\s*;\s*green\s*,\s*([\d.]+)\s*;\s*blue\s*,\s*([\d.]+)\s*\}?$/.exec(
+			c
+		)
+	if (xcolor) return xcolor.slice(1).map((x) => Number(x) / 255) as Rgb
 	throw new Error(`unknown color ${c}`)
 }
 
