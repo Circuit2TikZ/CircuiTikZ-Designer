@@ -8,12 +8,14 @@ import {
 	ImportResult,
 	SavedSettings,
 	MainController,
+	namesInUse,
 	SelectionController,
 	SelectionMode,
 	UnknownComponent,
 	Undo,
 } from "../internal"
 import { keepLook } from "../ctikz/keepLook"
+import { makeNamesUnique } from "../utils/uniqueNames"
 
 export interface ApplyOptions {
 	/** Clear the existing scene before applying the import (the "Remove existing components" checkbox). */
@@ -72,6 +74,16 @@ export function applyImportResult(result: ImportResult, opts: ApplyOptions): Cir
 	}
 	if (result.settings) {
 		EnvironmentVariableController.instance.fromJson(result.settings as SavedSettings)
+	}
+
+	const unique = makeNamesUnique(components, namesInUse())
+	components = unique.components
+	if (unique.renamed.length > 0) {
+		const names = unique.renamed.map(({ from, to }) => `${from} → ${to}`).join(", ")
+		opts.collector.warning(`Some names were already taken, so these components have a new one: ${names}.`, {
+			code: "renamed",
+			suggestion: "If your own TikZ code refers to one of them, use the new name there.",
+		})
 	}
 
 	// --------------------- Per-component hydration ------------------------- //

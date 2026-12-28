@@ -452,6 +452,32 @@ for (const [data, code] of [
 check(load({ components: [wire] }).components.length === 1, "a file without version, but with components, is read")
 check(!isNewerSaveVersion(undefined) && !isNewerSaveVersion(currentSaveVersion), "only newer versions are newer")
 
+// --- Names that are already taken
+const { makeNamesUnique, removeNames } = await import(`${src}scripts/utils/uniqueNames.ts`)
+const named = (...names) => names.map((name) => (Array.isArray(name) ? { components: named(...name) } : { name }))
+for (const [names, taken, expected, count] of [
+	[["A", "B"], [], ["A", "B"], 0],
+	[["A", "B"], ["A"], ["A_2", "B"], 1],
+	[["A", "A", "A"], [], ["A", "A_2", "A_3"], 2],
+	// also in groups
+	[["A", ["A", ["A"]]], ["A"], ["A_2", ["A_3", ["A_4"]]], 3],
+	// not the new name of another component or of one that comes later
+	[["A", "A_2"], ["A"], ["A_3", "A_2"], 1],
+	[["A"], ["A", "A_2"], ["A_3"], 1],
+	[[undefined, undefined, "", ""], ["A"], [undefined, undefined, "", ""], 0],
+]) {
+	const components = named(...names)
+	const before = JSON.stringify(components)
+	const result = makeNamesUnique(components, taken)
+	const label = `names ${JSON.stringify(names)} with ${JSON.stringify(taken)} taken`
+	check(same(result.components, named(...expected)), `${label} gives ${JSON.stringify(result.components)}`)
+	check(result.renamed.length === count, `${label}: ${JSON.stringify(result.renamed)} renamed`)
+	check(JSON.stringify(components) === before, `${label}: the source is not changed`)
+}
+const copied = { name: "G", components: [{ name: "A", id: "x" }, { components: [{ name: "B" }] }] }
+removeNames(copied)
+check(same(copied, { components: [{ id: "x" }, { components: [{}] }] }), "a copy has no names, also in groups")
+
 for (const failure of failures) console.log(`  ✗ ${failure}`)
 console.log(`${passes} passed, ${failures.length} failed`)
 if (failures.length > 0) process.exit(1)

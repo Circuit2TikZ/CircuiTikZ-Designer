@@ -14,6 +14,7 @@ import {
 	Undo,
 } from "../internal"
 import { keepLook } from "../ctikz/keepLook"
+import { removeNames } from "../utils/uniqueNames"
 
 type Clipboard = {
 	version: number
@@ -35,10 +36,7 @@ export class CopyPaste {
 			let components: ComponentSaveObject[] = []
 			for (const component of SelectionController.instance.currentlySelectedComponents) {
 				let componentObject = component.toJson()
-				if ("name" in componentObject) {
-					componentObject.name = ""
-				}
-
+				removeNames(componentObject)
 				components.push(componentObject)
 			}
 
