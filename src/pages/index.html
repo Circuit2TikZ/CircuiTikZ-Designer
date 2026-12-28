@@ -643,22 +643,19 @@ Example (CircuiTikZ):
 			tabindex="-1"
 			role="dialog">
 			<div class="modal-dialog modal-xl modal-dialog-scrollable">
-				<div class="modal-content">
+				<div class="modal-content h-100">
 					<div class="modal-header">
 						<h1 class="modal-title fs-3" id="importReportModalLabel">Import report</h1>
 						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 					</div>
-					<div class="modal-body">
+					<div class="modal-body d-flex flex-column">
 						<div id="importReportSummary" class="alert mb-3" role="alert"></div>
-						<div class="row g-3">
-							<div class="col-12 col-lg-6">
+						<div id="importReportColumns">
+							<div>
 								<h5 class="mb-2">Issues</h5>
-								<div
-									id="importReportDiagnostics"
-									class="list-group"
-									style="max-height: 420px; overflow-y: auto"></div>
+								<div id="importReportDiagnostics" class="list-group"></div>
 							</div>
-							<div class="col-12 col-lg-6">
+							<div>
 								<div class="d-flex justify-content-between align-items-center mb-2">
 									<h5 class="m-0">Source</h5>
 									<small class="text-muted">Click any issue to jump to its line</small>
@@ -666,7 +663,6 @@ Example (CircuiTikZ):
 								<textarea
 									id="importReportSource"
 									class="form-control font-monospace"
-									rows="18"
 									spellcheck="false"
 									readonly></textarea>
 							</div>

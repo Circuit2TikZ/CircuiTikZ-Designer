@@ -1005,6 +1005,32 @@ summary("Transformer: box and boxed are the same option")
 	}
 }
 
+// --- Transformer: unknown symbols are reported -------------------------------------------- //
+
+summary("Transformer: unknown symbols are reported")
+{
+	const { transformTikz } = await import(`${rootSrc}/import/tikzTransformer.ts`)
+	for (const [code, unknown] of [
+		["\\node[dipchip, num pins=12] at (0,0) {IC1};", "dipchip"],
+		["\\node[num pins=12, dipchip, anchor=west] at (0,0) {IC1};", "dipchip"],
+		["\\node[shape=dipchip] at (0,0) {IC1};", "dipchip"],
+		["\\draw (0,0) node[dipchip]{IC1} to[R] (2,0);", "dipchip"],
+		["\\node[muxdemux] at (0,0) {};", "muxdemux"],
+		// a text with placement and style only
+		["\\node at (0,0) {A};"],
+		["\\node[above left, xshift=2mm, red, thick, dashed, sloped, font=\\small] at (0,0) {A};"],
+		["\\node[rose!50, align=center, text width=2cm, rotate=90] at (0,0) {A};"],
+		["\\draw (0,0) to[R] (2,0) node[midway, above]{A};"],
+		["\\node[draw, rounded corners] at (0,0) {A};"],
+		["\\node[nmos] at (0,0) {A};"],
+	]) {
+		const { diagnostics } = transformTikz(code)
+		const found = diagnostics.filter((d) => d.code === "transform-unknown-node-symbol")
+		const ok = unknown ? found.length === 1 && found[0].message.includes(`'${unknown}'`) : found.length === 0
+		assert(ok, `${code} reports ${unknown ?? "nothing"}`, `got ${JSON.stringify(found.map((d) => d.message))}`)
+	}
+}
+
 // --- Done -------------------------------------------------------------------------------- //
 
 console.log(`\n${passes} passed, ${failures} failed`)
