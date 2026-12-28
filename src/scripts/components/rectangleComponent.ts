@@ -596,16 +596,6 @@ export class RectangleComponent extends Roundable(ShapeComponent) {
 			const textPos = this.position.sub(new SVG.Point(w > 0 ? w : 0, h > 0 ? h : 0).div(2))
 			const textBox = new SVG.Box(textPos.x, textPos.y, w > 0 ? w : 0, h > 0 ? h : 0)
 
-			if (this.textSVG) {
-				let removeIDs = new Set<string>()
-				for (const element of this.textSVG.find("use")) {
-					removeIDs.add(element.node.getAttribute("xlink:href"))
-				}
-
-				for (const id of removeIDs) {
-					CanvasController.instance.canvas.find(id)[0]?.remove()
-				}
-			}
 			this.textSVG = convertTextToNativeSVGText(textData, textBox, this.useHyphenation)
 
 			let transformMatrix = new SVG.Matrix({

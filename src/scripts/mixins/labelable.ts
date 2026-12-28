@@ -3,7 +3,6 @@ import {
 	AbstractConstructor,
 	basicDirections,
 	BooleanProperty,
-	CanvasController,
 	ChoiceEntry,
 	ChoiceProperty,
 	CircuitComponent,
@@ -407,18 +406,7 @@ export function labelMetrics(labelRendering: SVG.Element): TextMetrics {
 }
 
 export function generateLabelRender(labelRendering: SVG.Element, mathJaxLabel: MathJaxProperty): SVG.Element {
-	// if a previous label was rendered, remove everything concerning that rendering
-	if (labelRendering) {
-		let removeIDs = new Set<string>()
-		for (const element of labelRendering.find("use")) {
-			removeIDs.add(element.node.getAttribute("xlink:href"))
-		}
-
-		for (const id of removeIDs) {
-			CanvasController.instance.canvas.find(id)[0]?.remove()
-		}
-		labelRendering.remove()
-	}
+	labelRendering?.remove()
 	// CircuiTikZ sets labels in the font size of the document, i.e. \normalsize
 	const transformGroup = renderMathJax(mathJaxLabel.value, defaultFontSize.size)
 	// remove the current label and substitute with a new group element
