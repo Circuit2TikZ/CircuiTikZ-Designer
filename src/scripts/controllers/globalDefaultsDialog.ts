@@ -112,11 +112,26 @@ export class GlobalDefaultsDialog {
 	private constructor() {
 		const element = document.getElementById("globalDefaultsModal")
 		this.modal = new Modal(element)
+		// a <dialog>, since Bootstrap doesn't support a modal on top of another one
+		const confirmation = document.getElementById("globalDefaultsConfirmReset") as HTMLDialogElement
 		document.getElementById("globalDefaultsReset").addEventListener("click", () => {
-			GlobalDefaults.instance.clearKnown()
-			EnvironmentVariableController.instance.resetBaseFontSize()
-			this.changed()
+			// Escape keeps the last value
+			confirmation.returnValue = ""
+			confirmation.showModal()
 		})
+		// Escape should only close the confirmation, not the modal around it
+		confirmation.addEventListener("keydown", (ev) => ev.stopPropagation())
+		confirmation.addEventListener("close", () => {
+			if (confirmation.returnValue === "reset") {
+				this.resetAll()
+			}
+		})
+	}
+
+	private resetAll() {
+		GlobalDefaults.instance.clearKnown()
+		EnvironmentVariableController.instance.resetBaseFontSize()
+		this.changed()
 	}
 
 	public open() {
