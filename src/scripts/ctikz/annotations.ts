@@ -322,8 +322,11 @@ export function drawVoltage(path: PlacedPath, options: VoltageOptions, size: Tex
 
 	const ops: Op[] = []
 	const runtime = new Runtime(path.lineWidth)
-	// a line belongs to the path of the component: it doesn't get the color of the component, unlike the arrow
-	runtime.setStrokeColor("black")
+	// a line belongs to the path of the component: it doesn't get the color of the component, unlike the arrow.
+	// The color of an open is the one of the path.
+	if (!isOpen) {
+		runtime.setStrokeColor("black")
+	}
 	const sign = (text: string, at: Point, signAnchor: string, separation: number) => {
 		const scale = font.size / 10
 		const { w, h, d } = TEXTS[text] ?? { w: 0, h: 0, d: 0 }

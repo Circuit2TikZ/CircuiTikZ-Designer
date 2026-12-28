@@ -21,7 +21,8 @@ const variablePattern = /var\((--[\w-]+)(?:,[^)]*)?\)/g
  */
 export function resolveSymbolColors(elements: SVG.Element[]) {
 	for (const element of elements) {
-		for (const path of Array.from(element.node.querySelectorAll<SVGElement>("path"))) {
+		// a short is a line
+		for (const path of Array.from(element.node.querySelectorAll<SVGElement>("path, line"))) {
 			for (const attribute of ["fill", "stroke"]) {
 				const value = path.getAttribute(attribute)
 				if (value?.includes("var(")) {

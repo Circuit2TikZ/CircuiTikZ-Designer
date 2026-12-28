@@ -1174,16 +1174,25 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext): ComponentSav
 		}
 
 		// `to[short, -o]` (or just `to[-o]`) is a wire with end markers: the Designer's short
-		// (or open) component carries poles, labels and a length, a plain wire doesn't. `to[open]`
+		// (or open) component carries poles, labels, a name and a length, a plain wire doesn't. `to[open]`
 		// draws no line at all, so it is always an open.
 		const entries = c.toOptions?.entries ?? []
 		const has = (k: string) => entries.some((e) => e.key.trim().toLowerCase() === k)
-		const annotated = entries.some((e) => /^([lvi][_^<>]*|bipole nodes|.*bipoles\/length)$/.test(e.key.trim()))
+		const annotated = entries.some((e) => /^([lvi][_^<>]*|name|bipole nodes|.*bipoles\/length)$/.test(e.key.trim()))
 		if (poles || has("open") || (has("short") && annotated)) {
 			flushWire(i)
 			const kind = has("open") ? "open" : "short"
 			produced.push(
-				buildShortOpenSave(kind, entries, resolved.points[i], resolved.points[i + 1], poles, ctx, stmt)
+				buildShortOpenSave(
+					kind,
+					entries,
+					resolved.points[i],
+					resolved.points[i + 1],
+					poles,
+					pathStroke.color,
+					ctx,
+					stmt
+				)
 			)
 			continue
 		}
@@ -2225,13 +2234,18 @@ function buildPathSymbolSave(
 	return save as ComponentSaveObject
 }
 
-/** `to[short, ...]` / `to[open, ...]` with poles, a label, a current or voltage, or a length. */
+/**
+ * `to[short, ...]` / `to[open, ...]` with poles, a name, a label, a current or voltage, or a length.
+ *
+ * @param color the color of the path. One in `to[…]` doesn't color the line, so it isn't imported.
+ */
 function buildShortOpenSave(
 	kind: "short" | "open",
 	entries: TikzOption[],
 	start: { x: number; y: number },
 	end: { x: number; y: number },
 	poles: { start?: string; end?: string; key: string } | undefined,
+	color: string | undefined,
 	ctx: TransformContext,
 	stmt: DrawStatement
 ): ComponentSaveObject {
@@ -2239,6 +2253,12 @@ function buildShortOpenSave(
 	for (const e of entries) if (e.key.trim().toLowerCase() === kind) consumed.add(e.key)
 	const save: any = { type: "path", id: kind, points: [start, end] }
 	saveLineWidth(save, lineWidthFromOptions(stmt.options?.entries ?? []))
+	if (color) save.drawColor = color
+	const name = entries.find((e) => e.key.trim() === "name" && e.value)
+	if (name) {
+		save.name = name.value
+		consumed.add(name.key)
+	}
 	if (poles) {
 		consumed.add(poles.key)
 		save.poles = { start: poles.start, end: poles.end }

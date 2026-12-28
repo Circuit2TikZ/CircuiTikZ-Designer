@@ -1,5 +1,13 @@
 import * as SVG from "@svgdotjs/svg.js"
-import { BipoleComponent, CanvasController, LineWidthable } from "../internal"
+import {
+	BipoleComponent,
+	CanvasController,
+	CircuitikzTo,
+	LineWidthable,
+	Nameable,
+	SymbolColorable,
+	TikzPathCommand,
+} from "../internal"
 import { PX } from "../ctikz/svg"
 import { lineRectIntersection, selectionSize } from "../utils/selectionHelper"
 
@@ -7,7 +15,7 @@ import { lineRectIntersection, selectionSize } from "../utils/selectionHelper"
  * The base class of short and open: there is only a line between the two points. The scale is for the poles and the
  * arrows of voltages and currents.
  */
-export abstract class LineBipoleComponent extends LineWidthable(BipoleComponent) {
+export abstract class LineBipoleComponent extends Nameable(LineWidthable(SymbolColorable(BipoleComponent))) {
 	/** The subclasses by their path style, to create them from a save file */
 	public static readonly byId = new Map<string, new () => LineBipoleComponent>()
 
@@ -43,6 +51,20 @@ export abstract class LineBipoleComponent extends LineWidthable(BipoleComponent)
 		return { ...super.placement(), lineWidth: this.lineWidth }
 	}
 
+	protected coloredElements(): SVG.Element[] {
+		return this.poleElements
+	}
+
+	protected updatePoles() {
+		super.updatePoles()
+		this.updateSymbolColors()
+	}
+
+	public updateTheme() {
+		super.updateTheme()
+		this.updateSymbolColors()
+	}
+
 	protected updateSymbol(): void {
 		this.componentVisualization.stroke({ width: this.lineWidth * PX })
 		const [start, end] = this.referencePoints
@@ -55,5 +77,16 @@ export abstract class LineBipoleComponent extends LineWidthable(BipoleComponent)
 
 	public isInsideSelectionRectangle(selectionRectangle: SVG.Box): boolean {
 		return lineRectIntersection(this.componentVisualization, selectionRectangle)
+	}
+
+	protected buildTikzCommand(command: TikzPathCommand): void {
+		super.buildTikzCommand(command)
+		// on the path: in `to[…]`, only the poles and the arrow tips would get the color, not the line
+		command.options.push(...this.symbolColorTikzOptions("draw"))
+	}
+
+	protected buildTikzAnnotations(to: CircuitikzTo): void {
+		to.name = this.name.value
+		super.buildTikzAnnotations(to)
 	}
 }
