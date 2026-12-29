@@ -25,12 +25,12 @@ export class InfoProperty extends EditableProperty<string> {
 
 		this.labelElement = document.createElement("span") as HTMLSpanElement
 		this.labelElement.classList.add("text-start", "col-auto", "me-3")
-		this.labelElement.innerHTML = this.labelString || "Label"
+		this.labelElement.textContent = this.labelString || "Label"
 		row.appendChild(this.labelElement)
 
 		this.valueElement = document.createElement("span") as HTMLSpanElement
 		this.valueElement.classList.add("text-end", "col")
-		this.valueElement.innerHTML = this.value || ""
+		this.valueElement.textContent = this.value || ""
 		row.appendChild(this.valueElement)
 
 		return row
@@ -41,7 +41,7 @@ export class InfoProperty extends EditableProperty<string> {
 	}
 	public updateHTML(): void {
 		if (this.valueElement) {
-			this.valueElement.innerHTML = this.value ?? ""
+			this.valueElement.textContent = this.value ?? ""
 		}
 	}
 

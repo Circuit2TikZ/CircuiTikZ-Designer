@@ -95,6 +95,11 @@ function convertPathCommand(command: TikzPathCommand): string {
 	return outputString.join("")
 }
 
+/** A formula as the value of an option. A comma or bracket in it would end the option without braces. */
+export function tikzMath(formula: string): string {
+	return /[,[\]]/.test(formula) ? `{$${formula}$}` : `$${formula}$`
+}
+
 function coordToString(coord: string | SVG.Point) {
 	if (typeof coord == "string") {
 		return coord

@@ -1,3 +1,5 @@
+const { execFileSync } = require("node:child_process")
+const path = require("node:path")
 const { FusesPlugin } = require("@electron-forge/plugin-fuses")
 const { FuseV1Options, FuseVersion } = require("@electron/fuses")
 const { version } = require("./package.json")
@@ -48,6 +50,19 @@ module.exports = {
 		},
 	},
 	rebuildConfig: {},
+	hooks: {
+		// The packager changes the Info.plist files after the fuses plugin has signed the app, which breaks the signature:
+		// macOS then calls a downloaded app "damaged". So sign everything again, ad hoc (without a certificate).
+		// With a certificate (packagerConfig.osxSign) this has to go, it would replace the real signature.
+		postPackage: async (_forgeConfig, { platform, outputPaths }) => {
+			// codesign only exists on macOS
+			if (platform !== "darwin" || process.platform !== "darwin") return
+			for (const outputPath of outputPaths) {
+				const app = path.join(outputPath, "CircuiTikZ-Designer.app")
+				execFileSync("codesign", ["--force", "--deep", "--sign", "-", app], { stdio: "inherit" })
+			}
+		},
+	},
 	makers: [
 		// all platforms
 		{ name: "@electron-forge/maker-zip", config: {} },

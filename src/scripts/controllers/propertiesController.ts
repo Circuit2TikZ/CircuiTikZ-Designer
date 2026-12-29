@@ -85,6 +85,17 @@ export class PropertyController {
 		;(document.getElementById("fitViewButton") as HTMLButtonElement).addEventListener("click", (ev) => {
 			CanvasController.instance.fitView()
 		})
+
+		let minorSlider = document.getElementById("minorSliderInput") as HTMLInputElement
+		let majorSlider = document.getElementById("majorSliderInput") as HTMLInputElement
+
+		minorSlider.addEventListener("input", (ev) => {
+			this.changeGrid(CanvasController.instance.majorGridSizecm, Number.parseFloat(minorSlider.value))
+		})
+
+		majorSlider.addEventListener("input", (ev) => {
+			this.changeGrid(Number.parseFloat(majorSlider.value), CanvasController.instance.majorGridSubdivisions)
+		})
 	}
 
 	update() {
@@ -310,14 +321,6 @@ export class PropertyController {
 
 		let majorSlider = document.getElementById("majorSliderInput") as HTMLInputElement
 		majorSlider.value = CanvasController.instance.majorGridSizecm.toString()
-
-		minorSlider.addEventListener("input", (ev) => {
-			this.changeGrid(CanvasController.instance.majorGridSizecm, Number.parseFloat(minorSlider.value))
-		})
-
-		majorSlider.addEventListener("input", (ev) => {
-			this.changeGrid(Number.parseFloat(majorSlider.value), CanvasController.instance.majorGridSubdivisions)
-		})
 
 		this.changeGrid(CanvasController.instance.majorGridSizecm, CanvasController.instance.majorGridSubdivisions)
 	}

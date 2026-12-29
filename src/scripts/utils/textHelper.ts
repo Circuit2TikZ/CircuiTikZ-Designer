@@ -1,6 +1,6 @@
 import * as SVG from "@svgdotjs/svg.js"
 import TextToSVG from "text-to-svg"
-import { CanvasController, fontSizes, Text, TextAlign } from "../internal"
+import { fontSizes, Text, TextAlign } from "../internal"
 // Parcel bundles the font and returns its URL (see src/fonts/README.md)
 import fontUrl from "url:../../fonts/cmunrm.woff"
 
@@ -84,8 +84,7 @@ function layoutText(lines: LineInfo[], text: Text, textBox: SVG.Box): SVG.G {
 	const group = new SVG.G()
 	const renderedElements = new SVG.G()
 	renderedElements.fill(text.color == "default" ? "black" : text.color)
-	let tspans = []
-	let lineTspans = []
+	const svgText = new SVG.Text()
 
 	const defaultTextMetrics = getTextMetrics("pH", fontSize)
 	const defaultAscent = defaultTextMetrics.actualBoundingBoxAscent
@@ -115,9 +114,12 @@ function layoutText(lines: LineInfo[], text: Text, textBox: SVG.Box): SVG.G {
 			const element = line.elements[elementIndex]
 
 			if (typeof element.element == "string") {
-				lineTspans.push(
-					`<tspan x="${xoffset + currentXPos}" y="${currentBaselineYPos}" >${element.element}</tspan>`
-				)
+				// not as markup: the text can come from a file of someone else
+				const tspan = document.createElementNS("http://www.w3.org/2000/svg", "tspan")
+				tspan.setAttribute("x", String(xoffset + currentXPos))
+				tspan.setAttribute("y", String(currentBaselineYPos))
+				tspan.textContent = element.element
+				svgText.node.append(tspan)
 			} else {
 				const renderedElement = element.element
 				const containerGroup = new SVG.G()
@@ -131,18 +133,17 @@ function layoutText(lines: LineInfo[], text: Text, textBox: SVG.Box): SVG.G {
 			currentXPos += currentSpaceWidth + element.width
 		}
 
-		tspans.push(lineTspans.join(""))
-		lineTspans = []
+		if (index < lines.length - 1) {
+			svgText.node.append("\n")
+		}
 		currentBaselineYPos += line.descent + (index < lines.length - 1 ? fontSizepx * lineSpacing : 0)
 	}
 
 	const ypos = textBox.y + ((text.justify + 1) / 2) * (textBox.h - currentBaselineYPos)
 
 	const textPos = new SVG.Point(textBox.x, ypos)
-	let svgText = new SVG.Text()
 	svgText.transform({ translateX: textPos.x, translateY: textPos.y })
 	svgText.fill(text.color == "default" ? "black" : text.color)
-	svgText.node.innerHTML = tspans.join("\n")
 	svgText.attr("font-family", "Computer Modern Serif")
 	svgText.stroke("none")
 	svgText.attr("font-size", fontSize)
@@ -353,13 +354,18 @@ export function renderMathJax(text: string, fontSize = 10): MathJaxRenderInfo {
 	// mathjax renders the text via an svg container. That container also contains definitions and SVG.Use elements. get that container
 	let svgElement = new SVG.Svg(node.querySelector("svg"))
 
-	// move the label definitions to the overall definitions of the canvas
-	let backgroundDefs = CanvasController.instance.canvas.findOne("#backgroundDefs") as SVG.Defs
-	let defs = svgElement.findOne("defs") as SVG.Defs
-	for (const def of defs.children()) {
-		backgroundDefs.put(def)
+	// \href can also run code: only links to other pages stay
+	for (const link of svgElement.node.querySelectorAll("a")) {
+		for (const attribute of [...link.attributes]) {
+			if (/(^|:)href$/i.test(attribute.name) && !/^(https?:|mailto:)/i.test(attribute.value)) {
+				link.removeAttributeNode(attribute)
+			}
+		}
 	}
-	defs.remove()
+
+	// the glyphs stay with the formula, so they are removed with it. CircuitComponent.toSVG collects them for the export
+	const glyphs = svgElement.findOne("defs") as SVG.Defs
+	glyphs.addClass("glyphs")
 
 	// 1.971 magic number (how large 1em, i.e. font size, is in terms of ex) for the font used in MathJax.
 	// 1.137 is a correction factor to make the normal text ex align with the mathjax ex (looks better). this is a bit of a hack

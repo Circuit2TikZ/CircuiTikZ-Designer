@@ -123,6 +123,14 @@ function keep(component: Saved, key: string, sourceValue: unknown): boolean {
 	return true
 }
 
+/** Whether a key belongs into the options of a component: its drawing reads it, and it has no field of its own */
+export function keptAsOption(component: Saved, key: string): boolean {
+	const hasField = key === "voltage" || key === "current/distance" || key in VOLTAGE_FIELDS
+	// also parameters of the drawing, but keys of TikZ
+	const isTikz = ["color", "lineWidth", "name", "dashed"].includes(key)
+	return !hasField && !isTikz && !DOCUMENT_ONLY_KEYS.includes(key) && affects(component, key)
+}
+
 /** Whether the drawing of a component reads a key */
 function affects(component: Saved, key: string): boolean {
 	const type = component.type as "node" | "path"
