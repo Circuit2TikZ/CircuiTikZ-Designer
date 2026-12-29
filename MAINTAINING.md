@@ -19,7 +19,7 @@ Both branches are protected by rulesets: no direct pushes, no force pushes, no d
 | `pr-title`      | `pr-title.yml`      | `dev`, `main` |
 | `source-branch` | `source-branch.yml` | `main`        |
 
-- `check` runs the type check and the formatting check on every pull request. `build` runs the production build, the [third-party notices](#third-party-notices) check and a desktop packaging test for pull requests targeting `main` or `dev`. Neither runs for the release PR while it is a draft. Nothing runs on pushes, so a branch without a pull request is not checked.
+- `check` runs the type check and the formatting check on every pull request. `build` runs the production build, the [third-party notices](#third-party-notices) check and a desktop packaging and start test for pull requests targeting `main` or `dev`. Neither runs for the release PR while it is a draft. Nothing runs on pushes, so a branch without a pull request is not checked.
 - `pr-title` validates that the PR title is a conventional commit.
 - `source-branch` fails for pull requests into `main` that don't come from `dev` of this repository.
 - Do not enable "Require branches to be up to date" for `main`. After a release, `dev` is one merge commit behind `main`, and that setting would force a back-merge each time.
@@ -39,7 +39,7 @@ Everything except the final merge and the website deployment is automatic.
 
 1. Whenever `dev` contains a releasable change (`feat`, `fix`, `perf` or a breaking change since the last release), the `Release preview` workflow opens a **draft** pull request `chore(release): vX.Y.Z` from `dev` to `main`. On every further push to `dev` it updates the title with the next version and the description with the version and the notes. With only `chore`, `ci`, `docs`, `refactor`, `test` or `build` changes, no PR is opened.
 2. When you want to release, review the version and notes in the description, mark the PR **Ready for review** (this starts `check` and `build`), wait for the checks and merge it with a **merge commit**.
-3. The `Release` workflow runs on the push to `main`. It computes the version and the notes again, builds the website and the desktop app, and only when every build succeeded creates the tag and the GitHub release (with the notes and all files). If a build fails, nothing is released: fix the cause, or re-run the failed jobs from the Actions tab, and the release follows.
+3. The `Release` workflow runs on the push to `main`. It computes the version and the notes again, builds the website and the desktop app, and only when every build succeeded creates the tag and the GitHub release (with the notes and all files). If a build or the start check of a desktop app fails, nothing is released: fix the cause, or re-run the failed jobs from the Actions tab, and the release follows.
 4. Deploy the website manually: download the zip from the release and upload it to the server.
 
 The release contains:
@@ -55,11 +55,11 @@ The release contains:
 | `CircuiTikZ-Designer-darwin-arm64-X.Y.Z.zip`  | macOS (Apple Silicon)                 |
 | `SHA256SUMS.txt`                              | checksums of all files above          |
 
-The desktop apps are **not code signed**. Windows shows a SmartScreen warning ("Windows protected your PC", then "More info", then "Run anyway") and macOS refuses to open the unsigned app at first (right click the app, "Open", or remove the quarantine flag). Signing needs a paid Apple Developer account for macOS and a certificate (or a signing service) for Windows, and is not set up yet. There is no Intel macOS or arm64 Linux build yet.
+The desktop apps are **not code signed**. Windows shows a SmartScreen warning ("Windows protected your PC", then "More info", then "Run anyway") and macOS refuses to open the app at first (try to open it, then "Open Anyway" in System Settings > Privacy & Security). The macOS app only has an ad hoc signature, made in `forge.config.js`. It has to be valid, otherwise macOS reports the downloaded app as damaged and offers no way to open it. Signing needs a paid Apple Developer account for macOS and a certificate (or a signing service) for Windows, and is not set up yet. There is no Intel macOS or arm64 Linux build yet.
 
 **Dry run:** to test the builds without releasing, run the `Release` workflow manually (Actions tab → Release → Run workflow, optionally with a dummy version). It builds the website and the desktop apps for all platforms and keeps the files as workflow artifacts for 3 days. It creates no tag and no release. Do this after changing the desktop packaging or the release workflow.
 
-The desktop packaging is configured in `forge.config.js`, the icons are in `src/icons/` (`app.ico` and `app.icns` are generated from `android-icon-512x512.png`). Pull requests only run a packaging smoke test on Linux (`electron-forge package` in the `build` check), the installers are built by the release workflow. To try the packaging locally: `npm run package` (`npm run make` also creates the installers, which needs `dpkg`, `fakeroot` and `rpmbuild` on Linux). The source maps in `dist/` are not packaged into the desktop apps. The website zip contains them, so that errors on the deployed website can be debugged.
+The desktop packaging is configured in `forge.config.js`, the icons are in `src/icons/` (`app.ico` and `app.icns` are generated from `android-icon-512x512.png`). Pull requests only package and start the app on Linux (in the `build` check), the installers are built by the release workflow. It also unpacks the portable zip of each platform and checks with `scripts/checkDesktop.mjs` that the app starts, on macOS also its signature. The deb is installed and checked the same way, the rpm and the Windows installer are not tested. To try the packaging locally: `npm run package` (then `node scripts/checkDesktop.mjs out/<folder>` starts the app and checks it; `npm run make` also creates the installers, which needs `dpkg`, `fakeroot` and `rpmbuild` on Linux). The source maps in `dist/` are not packaged into the desktop apps. The website zip contains them, so that errors on the deployed website can be debugged.
 
 No commit is made for a release: the version in `package.json` (and the lockfile) is the placeholder `0.0.0` and is intentionally never changed. The tag is the source of truth. The website and desktop jobs of the release workflow run `npm version <version> --no-git-tag-version` in the CI workspace before building, so only the released builds contain the real version. Local and development builds show `v0.0.0`. Do not run `npm version` yourself or commit a version bump. A new build job in the release workflow needs the same step before it builds.
 
@@ -158,7 +158,7 @@ Every build ships `src/licenses/THIRD-PARTY-NOTICES.txt` (linked from the About 
 
 | File                    | Trigger                          | Purpose                                                    |
 | ----------------------- | -------------------------------- | ---------------------------------------------------------- |
-| `ci.yml`                | pull requests                    | type check, formatting, build                              |
+| `ci.yml`                | pull requests                    | type check, formatting, tests, build                       |
 | `pr-title.yml`          | pull requests                    | conventional commit check for the PR title                 |
 | `source-branch.yml`     | pull requests into `main`        | only `dev` may be merged into `main`                       |
 | `release-preview.yml`   | push to `dev`, release PR events | opens/updates the draft release PR                         |
