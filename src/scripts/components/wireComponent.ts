@@ -100,6 +100,9 @@ export class WireComponent extends Roundable(Strokable(PathComponent)) {
 	 */
 	private wireDirections: WireDirection[]
 
+	/** While the wire can be adjusted: the direction in which each segment starts, as a vector */
+	private adjustDirections: SVG.Point[] = []
+
 	// useful for placing
 	private previousPlacingDirection = new SVG.Point(1, 0)
 
@@ -292,7 +295,7 @@ export class WireComponent extends Roundable(Strokable(PathComponent)) {
 		this.isResizing = resize
 		if (resize) {
 			// pre calculate the direction of the wire as a vector from the wiredirection objects
-			let dirs: SVG.Point[] = []
+			const dirs: SVG.Point[] = (this.adjustDirections = [])
 			for (let index = 0; index < this.wireDirections.length; index++) {
 				let rel = this.referencePoints[index + 1].sub(this.referencePoints[index])
 				dirs[index] =
@@ -380,6 +383,16 @@ export class WireComponent extends Roundable(Strokable(PathComponent)) {
 			this.wireDirections = this.wireDirections.map(oppositeDirection)
 		}
 		this.update()
+	}
+
+	public flip(horizontalAxis: boolean): void {
+		// Horizontal parts stay horizontal, so the wire directions don't change. The vectors do: with the old ones,
+		// dragging a point afterwards would bend the wire the other way.
+		for (const direction of this.adjustDirections) {
+			if (horizontalAxis) direction.y *= -1
+			else direction.x *= -1
+		}
+		super.flip(horizontalAxis)
 	}
 
 	public update(): void {

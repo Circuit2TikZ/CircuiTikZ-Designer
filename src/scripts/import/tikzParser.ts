@@ -194,6 +194,10 @@ export interface TikzPathUnknown extends BaseNode {
 	kind: "unknown-element"
 	source: string
 	reason: string
+	/** `circle[radius=1]` */
+	options?: TikzOptionList
+	/** What is in the parentheses of `circle (1)`, `ellipse (2 and 1)` and `arc (0:90:1)`: not a coordinate */
+	argument?: string
 }
 
 // ------------ Coordinates & options --------------------------------------------------------- //
@@ -690,9 +694,20 @@ class TikzParser {
 			) {
 				this.advance()
 			}
+			const source = this.sourceBetween(start, this.previousEnd())
+			const options = this.check("LBRACKET") ? this.parseOptionList() : undefined
+			let argument: string | undefined
+			if (["circle", "ellipse", "arc"].includes(source.trim()) && this.match("LPAREN")) {
+				const argumentStart = this.peek().offset
+				while (!this.isAtEnd() && !this.check("RPAREN") && !this.check("SEMICOLON")) this.advance()
+				argument = this.sourceBetween(argumentStart, this.previousEnd())
+				this.match("RPAREN")
+			}
 			return {
 				kind: "unknown-element",
-				source: this.sourceBetween(start, this.previousEnd()),
+				source,
+				options,
+				argument,
 				reason: `unrecognised keyword in path`,
 				line: tok.line,
 				column: tok.column,

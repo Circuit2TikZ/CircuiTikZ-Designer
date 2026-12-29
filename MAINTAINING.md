@@ -40,7 +40,7 @@ Everything except the final merge and the website deployment is automatic.
 1. Whenever `dev` contains a releasable change (`feat`, `fix`, `perf` or a breaking change since the last release), the `Release preview` workflow opens a **draft** pull request `chore(release): vX.Y.Z` from `dev` to `main`. On every further push to `dev` it updates the title with the next version and the description with the version and the notes. With only `chore`, `ci`, `docs`, `refactor`, `test` or `build` changes, no PR is opened.
 2. When you want to release, review the version and notes in the description, mark the PR **Ready for review** (this starts `check` and `build`), wait for the checks and merge it with a **merge commit**.
 3. The `Release` workflow runs on the push to `main`. It computes the version and the notes again, builds the website and the desktop app, and only when every build succeeded creates the tag and the GitHub release (with the notes and all files). If a build or the start check of a desktop app fails, nothing is released: fix the cause, or re-run the failed jobs from the Actions tab, and the release follows.
-4. Deploy the website manually: download the zip from the release and upload it to the server.
+4. Deploy the website manually: download the zip from the release and unpack it on the server. It contains a hidden file `.htaccess` (from `src/website/`), which has to be next to `index.html`: it turns on compression and caching. File managers and `cp folder/*` skip hidden files. To check it: `curl -sI -H 'Accept-Encoding: gzip' https://circuit2tikz.tf.fau.de/designer/` should show `Content-Encoding: gzip`.
 
 The release contains:
 
