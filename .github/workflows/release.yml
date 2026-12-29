@@ -115,8 +115,11 @@ jobs:
               run: npm version "$VERSION" --no-git-tag-version
             - name: Build
               run: npm run build
+            # the settings of the web server are only for the website, not for the desktop apps
             - name: Package website
-              run: (cd dist && zip -r "../circuitikz-designer-web-v$VERSION.zip" .)
+              run: |
+                  cp src/website/.htaccess dist/
+                  (cd dist && zip -r "../circuitikz-designer-web-v$VERSION.zip" .)
             - uses: actions/upload-artifact@v7
               with:
                   name: web
