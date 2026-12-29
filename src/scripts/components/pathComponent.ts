@@ -151,7 +151,13 @@ export abstract class PathComponent extends CircuitComponent {
 		this.referencePoints = this.referencePoints.map((point) => point.rotate(angleDeg, this.position))
 		this.update()
 	}
-	public flip(horizontalAxis: boolean): void {}
+	public flip(horizontalAxis: boolean): void {
+		const { x, y } = this.position
+		this.referencePoints = this.referencePoints.map((point) =>
+			horizontalAxis ? new SVG.Point(point.x, 2 * y - point.y) : new SVG.Point(2 * x - point.x, point.y)
+		)
+		this.update()
+	}
 
 	public placeMove(pos: SVG.Point, ev?: Event): void {
 		if (this.referencePoints.length > 0) {
