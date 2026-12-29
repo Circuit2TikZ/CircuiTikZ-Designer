@@ -21,7 +21,7 @@ import {
 	parseTikz,
 	strokeStyleChoices,
 } from "../internal"
-import type { ComponentSaveObject, SavedOptions } from "../internal"
+import type { ComponentSaveObject, SavedOptions, TikzPathUnknown } from "../internal"
 import type { SymbolOption } from "../components/componentSymbol"
 import { currentDefaults, placePath, voltageDefaults, voltageSetting, type VoltageOptions } from "../ctikz/annotations"
 import { symbolThickness, thicknessKey } from "../ctikz/classKeys"
@@ -358,6 +358,32 @@ class TransformContext {
 
 	popTransform(): void {
 		if (this.transformStack.length > 1) this.transformStack.pop()
+	}
+
+	/** The style that the picture and each enclosing scope pass on, innermost last */
+	private readonly styleStack: TikzOption[][] = [[]]
+
+	/** Push the style of a picture or scope. Returns the keys it used. Always pair with {@link popStyle}. */
+	pushStyle(entries: TikzOption[] | undefined): Set<string> {
+		const own = (entries ?? []).filter((e) => styleGroup(e))
+		this.styleStack.push([...notOverridden(this.styleStack.at(-1), own), ...own])
+		return new Set(own.map((e) => e.key))
+	}
+
+	popStyle(): void {
+		if (this.styleStack.length > 1) this.styleStack.pop()
+	}
+
+	/**
+	 * The options of a path or node after the ones it inherits. An inherited fill colour alone doesn't fill anything.
+	 *
+	 * @param filled whether it is filled in the current colour (`\fill`, or `fill` without a colour)
+	 */
+	withInheritedStyle(own: TikzOption[], filled = false): TikzOption[] {
+		const inherited = notOverridden(this.styleStack.at(-1), own).filter(
+			(e) => filled || !styleGroup(e).startsWith("fill")
+		)
+		return [...inherited, ...own]
 	}
 
 	/** Map a TikZ canvas point (px, y up) through the current transformation into Designer px (y down). */
@@ -936,6 +962,7 @@ function transformStatement(stmt: TikzStatement, ctx: TransformContext): Compone
 				const done = ctx.applyGlobalOption(opt.key, opt.value)
 				if (done) applied.push(done)
 			}
+			ctx.pushStyle(stmt.options?.entries)
 			if (applied.length > 0) {
 				ctx.collector.info(`Applied the picture's style options: ${applied.join(", ")}.`, {
 					line: stmt.line,
@@ -945,12 +972,17 @@ function transformStatement(stmt: TikzStatement, ctx: TransformContext): Compone
 			}
 			return null
 		}
-		case "begin-scope":
-			ctx.pushTransform(stmt.options?.entries, stmt)
+		case "begin-scope": {
+			const entries = stmt.options?.entries ?? []
+			const used = new Set([...ctx.pushTransform(entries, stmt), ...ctx.pushStyle(entries)])
+			// without a colour, these change nothing in TikZ either
+			reportUnconsumedOptions(entries, used.add("draw").add("fill"), ctx, stmt.line, stmt.column)
 			return null
+		}
 		case "end-tikzpicture":
 		case "end-scope":
 			ctx.popTransform()
+			ctx.popStyle()
 			return null
 		case "ctikzset": {
 			// Settings the Designer has an equivalent for (resistor/inductor/diode style, voltage
@@ -1026,13 +1058,19 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext, transformKeys
 
 	// 1. Resolve all coordinates in order and note which connector separates each pair.
 	const resolved = resolvePathElements(stmt.elements, ctx, stmt.line)
-	const pathLineWidth = lineWidthFromOptions(stmt.options?.entries ?? [])
+	const pathEntries = stmt.options?.entries ?? []
+	const filledByCommand = /^fill/.test(stmt.command)
+	const styleEntries = ctx.withInheritedStyle(
+		pathEntries,
+		filledByCommand || pathEntries.some((e) => e.key.trim() === "fill" && !e.value)
+	)
+	const pathLineWidth = lineWidthFromOptions(styleEntries)
 	// the nodes on the path have its line width, too, unless they set their own
 	for (const { el, saves } of resolved.embeddedSources) {
 		if (lineWidthFromOptions(el.options?.entries ?? []) !== undefined) continue
 		for (const save of saves) if (save.type === "node") saveLineWidth(save, pathLineWidth)
 	}
-	if (resolved.points.length < 2) {
+	if (resolved.parts.length === 0) {
 		// Nothing drawable. If there's an embedded node, emit that; otherwise warn.
 		if (resolved.embeddedNodes.length > 0) {
 			for (const en of resolved.embeddedNodes) produced.push(en)
@@ -1049,14 +1087,13 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext, transformKeys
 	// Outline and fill of the path's own lines (wires, polygons, shapes). `\draw` strokes them,
 	// `\path` only with a `draw` option; `\fill` / `\filldraw` fill.
 	const where = { line: stmt.line, column: stmt.column }
-	const pathEntries = stmt.options?.entries ?? []
 	const styleKeys = new Set([...transformKeys, "-"])
 	const fillKeys = new Set<string>()
 	const drawn = /^(draw|filldraw)/.test(stmt.command) || drawsBorder(pathEntries)
-	const pathStroke = extractStrokeFromOptions(pathEntries, drawn, styleKeys, ctx, where)
-	const pathFill = extractFillFromOptions(pathEntries, fillKeys, ctx, where, /^fill/.test(stmt.command))
-	const pathArrows = arrowsFromOptions(pathEntries, styleKeys)
-	const corners = roundedCornersFromOptions(pathEntries, styleKeys)
+	const pathStroke = extractStrokeFromOptions(styleEntries, drawn, styleKeys, ctx, where)
+	const pathFill = extractFillFromOptions(styleEntries, fillKeys, ctx, where, filledByCommand)
+	const pathArrows = arrowsFromOptions(styleEntries, styleKeys)
+	const corners = roundedCornersFromOptions(styleEntries, styleKeys)
 	const reportPathOptions = () => reportUnconsumedOptions(pathEntries, styleKeys, ctx, stmt.line, stmt.column)
 	const styled = (save: any) => {
 		fillKeys.forEach((key) => styleKeys.add(key))
@@ -1066,28 +1103,33 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext, transformKeys
 		return save
 	}
 
-	// 2. Shape detection - `(a) rectangle (b)` produces a RectangleComponent.
-	const shapeElem = resolved.connectors.find((c) => c.keyword === "rectangle" || c.keyword === "circle")
-	if (shapeElem && resolved.points.length === 2) {
-		// An undrawn outline keeps the Designer's default 1pt, which its size still counts.
-		const strokePx = convertDimension(parseDimension(pathStroke.width) ?? { value: 1, unit: "pt" }, "px")
-		if (shapeElem.keyword === "rectangle") {
-			produced.push(styled(buildRectangleSave(resolved.points[0], resolved.points[1], strokePx)))
-		} else {
-			produced.push(styled(buildEllipseSave(resolved.points[0], resolved.points[1], strokePx)))
-		}
-		reportPathOptions()
-		for (const en of resolved.embeddedNodes) produced.push(en)
-		return produced
-	}
+	// An undrawn outline keeps the Designer's default 1pt, which its size still counts.
+	const strokePx = convertDimension(parseDimension(pathStroke.width) ?? { value: 1, unit: "pt" }, "px")
+	const topLevelHit = stmt.options ? findSymbolInOptions(stmt.options.entries, ctx, false) : null
+	let topLevelApplied = false
 
-	// 2b. `(a) -- (b) -- (c) -- cycle` is a polygon. A label node written after it (the way the
+	// 2. Each part is a shape, a polygon, or a run of wires and components.
+	for (const part of resolved.parts) {
+		if (part.kind === "rectangle") produced.push(styled(buildRectangleSave(part.from, part.to, strokePx)))
+		else if (part.kind === "ellipse") produced.push(styled(buildEllipseSave(part, strokePx)))
+		else if (!addPolygon(part)) addLines(part)
+	}
+	// the options of `\draw[R] (a) -- (b)` are already reported with the component; wires have no fill
+	if (!topLevelApplied) {
+		if (!pathFill) fillKeys.forEach((key) => styleKeys.add(key))
+		reportPathOptions()
+	}
+	for (const en of resolved.embeddedNodes) produced.push(en)
+	return produced
+
+	// `(a) -- (b) -- (c) -- cycle` is a polygon. A label node written after it (the way the
 	// Designer exports a polygon's label) becomes the polygon's label.
-	const straight = resolved.connectors.every((c) => c.operator === "--" && !c.toOptions && !c.keyword)
-	if (resolved.closed && straight && resolved.points.length >= 3) {
-		const save: any = styled({ type: "polygon", points: resolved.points })
-		const xs = resolved.points.map((p) => p.x)
-		const ys = resolved.points.map((p) => p.y)
+	function addPolygon({ points, connectors, closing }: PathLines): boolean {
+		const straight = (c: ResolvedConnector) => c.operator === "--" && !c.toOptions && !c.keyword
+		if (!closing || !straight(closing) || !connectors.every(straight) || points.length < 3) return false
+		const save: any = styled({ type: "polygon", points })
+		const xs = points.map((p) => p.x)
+		const ys = points.map((p) => p.y)
 		const centre = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 }
 		const half = { x: (Math.max(...xs) - Math.min(...xs)) / 2, y: (Math.max(...ys) - Math.min(...ys)) / 2 }
 		const positionOf = (p: { x: number; y: number }) => {
@@ -1108,184 +1150,202 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext, transformKeys
 				if (i >= 0) resolved.embeddedNodes.splice(i, 1)
 			}
 		}
-		reportPathOptions()
 		produced.push(save as ComponentSaveObject)
-		for (const en of resolved.embeddedNodes) produced.push(en)
-		return produced
-	}
-	if (resolved.closed) {
-		ctx.collector.info("Closed the path with a wire back to its start point ('cycle').", {
-			...where,
-			code: "transform-cycle",
-		})
-		resolved.points.push({ ...resolved.points[0] })
-		resolved.connectors.push({ operator: "--", line: stmt.line, column: stmt.column })
+		return true
 	}
 
-	// 3. Walk the connector list and emit a path-symbol for each `to[Symbol=...]` clause, grouping
+	// Walk the connector list and emit a path-symbol for each `to[Symbol=...]` clause, grouping
 	// runs of plain connectors (--, -|, |-) into wires. This handles both the simple
 	//   \draw (a) to[R=1k] (b);
 	// and the chained CircuiTikZ idiom
 	//   \draw (a) to[V] (b) to[R] (c) to[R] (d) -- (a);
 	// without the chained form collapsing into a single unadorned wire.
-	const topLevelHit = stmt.options ? findSymbolInOptions(stmt.options.entries, ctx, false) : null
-	let topLevelApplied = false
-
-	// Wire-run buffer state.
-	let wireStart = -1
-	let wireDirs: string[] = []
-	let wireStartArrow: string | undefined
-	let wireEndArrow: string | undefined
-
-	const flushWire = (endPointIdx: number) => {
-		if (wireStart === -1) return
-		const segPoints = resolved.points.slice(wireStart, endPointIdx + 1)
-		if (segPoints.length >= 2) {
-			const save: any = {
-				type: "wire",
-				points: segPoints,
-				directions: wireDirs.slice(),
+	function addLines(part: PathLines) {
+		const points = [...part.points]
+		const connectors = [...part.connectors]
+		if (part.closing) {
+			if (!part.closing.toOptions) {
+				ctx.collector.info("Closed the path with a wire back to its start point ('cycle').", {
+					...where,
+					code: "transform-cycle",
+				})
 			}
-			const startArrow = pathArrows?.start ?? wireStartArrow
-			const endArrow = pathArrows?.end ?? wireEndArrow
-			if (startArrow) save.startArrow = startArrow
-			if (endArrow) save.endArrow = endArrow
-			if (pathStroke) save.stroke = pathStroke
-			if (corners) save.roundedCorners = corners
-			produced.push(save as ComponentSaveObject)
+			points.push({ ...points[0] })
+			connectors.push(part.closing)
 		}
-		wireStart = -1
-		wireDirs = []
-		wireStartArrow = undefined
-		wireEndArrow = undefined
-	}
+		// TikZ only draws arrow tips on the last part of a path, and not if it is closed
+		const arrows = part === resolved.parts.at(-1) && !part.closing ? pathArrows : undefined
 
-	for (let i = 0; i < resolved.connectors.length; i++) {
-		const c = resolved.connectors[i]
-		let symbolHit: { symbol: ComponentSymbol; options: TikzOption[]; matchedKey: string } | null = null
-		if (c.toOptions) symbolHit = findSymbolInOptions(c.toOptions.entries, ctx, false)
-		// `\draw[R] (a) -- (b)` idiom: top-level symbol applies to the single segment if no
-		// to-clause claimed it. We only apply it once.
-		if (!symbolHit && topLevelHit && !topLevelApplied && resolved.connectors.length === 1) {
-			symbolHit = topLevelHit
-			topLevelApplied = true
+		// Wire-run buffer state.
+		let wireStart = -1
+		let wireDirs: string[] = []
+		let wireStartArrow: string | undefined
+		let wireEndArrow: string | undefined
+
+		const flushWire = (endPointIdx: number) => {
+			if (wireStart === -1) return
+			const segPoints = points.slice(wireStart, endPointIdx + 1)
+			if (segPoints.length >= 2) {
+				const save: any = {
+					type: "wire",
+					points: segPoints,
+					directions: wireDirs.slice(),
+				}
+				const startArrow = arrows?.start ?? wireStartArrow
+				const endArrow = arrows?.end ?? wireEndArrow
+				if (startArrow) save.startArrow = startArrow
+				if (endArrow) save.endArrow = endArrow
+				if (pathStroke) save.stroke = pathStroke
+				if (corners) save.roundedCorners = corners
+				produced.push(save as ComponentSaveObject)
+			}
+			wireStart = -1
+			wireDirs = []
+			wireStartArrow = undefined
+			wireEndArrow = undefined
 		}
 
-		// End markers: `to[R, *-o]` puts a dot at the start and an open circle at the end.
-		const poles = polesFromOptions(c.toOptions?.entries)
+		for (let i = 0; i < connectors.length; i++) {
+			const c = connectors[i]
+			let symbolHit: { symbol: ComponentSymbol; options: TikzOption[]; matchedKey: string } | null = null
+			if (c.toOptions) symbolHit = findSymbolInOptions(c.toOptions.entries, ctx, false)
+			// `\draw[R] (a) -- (b)` idiom: top-level symbol applies to the single segment if no
+			// to-clause claimed it. We only apply it once.
+			if (
+				!symbolHit &&
+				topLevelHit &&
+				!topLevelApplied &&
+				resolved.parts.length === 1 &&
+				connectors.length === 1
+			) {
+				symbolHit = topLevelHit
+				topLevelApplied = true
+			}
 
-		if (symbolHit) {
-			flushWire(i)
-			produced.push(buildPathSymbolSave(symbolHit, resolved.points[i], resolved.points[i + 1], stmt, ctx, poles))
-			continue
-		}
+			// End markers: `to[R, *-o]` puts a dot at the start and an open circle at the end.
+			const poles = polesFromOptions(c.toOptions?.entries)
 
-		// `to[short, -o]` (or just `to[-o]`) is a wire with end markers: the Designer's short
-		// (or open) component carries poles, labels, a name and a length, a plain wire doesn't. `to[open]`
-		// draws no line at all, so it is always an open.
-		const entries = c.toOptions?.entries ?? []
-		const has = (k: string) => entries.some((e) => e.key.trim().toLowerCase() === k)
-		const annotated = entries.some((e) => /^([lvi][_^<>]*|name|bipole nodes|.*bipoles\/length)$/.test(e.key.trim()))
-		if (poles || has("open") || (has("short") && annotated)) {
-			flushWire(i)
-			const kind = has("open") ? "open" : "short"
-			produced.push(
-				buildShortOpenSave(
-					kind,
-					entries,
-					resolved.points[i],
-					resolved.points[i + 1],
-					poles,
-					pathStroke.color,
-					ctx,
-					stmt
+			if (symbolHit) {
+				flushWire(i)
+				produced.push(
+					buildPathSymbolSave(symbolHit, points[i], points[i + 1], stmt, ctx, poles, pathStroke.color)
 				)
-			)
-			continue
-		}
+				continue
+			}
 
-		// `.. controls (.) and (.) ..` - the Designer has no curve component, so the segment
-		// becomes a straight wire and the report says so.
-		if (c.operator === "spline") {
-			ctx.collector.info(
-				"Imported a curved segment (.. controls ..) as a straight wire - the Designer has no curves.",
-				{
+			// `to[short, -o]` (or just `to[-o]`) is a wire with end markers: the Designer's short
+			// (or open) component carries poles, labels, a name and a length, a plain wire doesn't. `to[open]`
+			// draws no line at all, so it is always an open.
+			const entries = c.toOptions?.entries ?? []
+			const has = (k: string) => entries.some((e) => e.key.trim().toLowerCase() === k)
+			const annotated = entries.some((e) =>
+				/^([lvi][_^<>]*|name|bipole nodes|.*bipoles\/length)$/.test(e.key.trim())
+			)
+			if (poles || has("open") || (has("short") && annotated)) {
+				flushWire(i)
+				const kind = has("open") ? "open" : "short"
+				produced.push(
+					buildShortOpenSave(kind, entries, points[i], points[i + 1], poles, pathStroke.color, ctx, stmt)
+				)
+				continue
+			}
+
+			if (c.keyword === "arc") {
+				ctx.collector.info("Imported an arc as a straight wire - the Designer has no curves.", {
 					line: c.line,
 					column: c.column,
 					code: "transform-curve",
-				}
-			)
-		}
+				})
+			}
 
-		// A `to[...]` clause that named options but matched NO known component would otherwise be
-		// degraded to a plain wire without a word. Surface it - imports must never fail silently.
-		if (c.toOptions && c.toOptions.entries.length > 0) {
-			const unknown = firstUnrecognisedComponentKey(c.toOptions.entries)
-			if (unknown) {
-				ctx.collector.warning(
-					`I don't recognise the component '${unknown}' in to[...] - importing this segment as a plain wire instead.`,
+			// `.. controls (.) and (.) ..` - the Designer has no curve component, so the segment
+			// becomes a straight wire and the report says so.
+			if (c.operator === "spline") {
+				ctx.collector.info(
+					"Imported a curved segment (.. controls ..) as a straight wire - the Designer has no curves.",
 					{
 						line: c.line,
 						column: c.column,
-						code: "transform-unknown-component",
-						suggestion:
-							"Check the spelling, or use a supported CircuiTikZ component (see the Help tab for the list). Any label/annotation on this segment was dropped.",
+						code: "transform-curve",
 					}
 				)
-			} else {
-				reportUnconsumedOptions(c.toOptions.entries, new Set(["short", "-"]), ctx, c.line, c.column)
 			}
-		}
 
-		// Plain connector - extend the current wire run.
-		if (wireStart === -1) wireStart = i
-		const op = c.operator
-		let dir = "--"
-		if (op === "-|") dir = "-|"
-		else if (op === "|-") dir = "|-"
-		else if (op === "->") wireEndArrow = wireEndArrow ?? "to"
-		else if (op === "<-") wireStartArrow = wireStartArrow ?? "to"
-		else if (op === "<->") {
-			wireStartArrow = wireStartArrow ?? "to"
-			wireEndArrow = wireEndArrow ?? "to"
-		} else if (op !== "--" && op !== "to" && op !== "spline") {
-			ctx.collector.info(`Treating path connector '${op}' as a straight wire.`, {
-				line: c.line,
-				column: c.column,
-				code: "transform-connector",
-			})
-		}
-		wireDirs.push(dir)
-	}
-	flushWire(resolved.points.length - 1)
-	// the options of `\draw[R] (a) -- (b)` are already reported with the component; wires have no fill
-	if (!topLevelApplied) {
-		if (!pathFill) fillKeys.forEach((key) => styleKeys.add(key))
-		reportPathOptions()
-	}
+			// A `to[...]` clause that named options but matched NO known component would otherwise be
+			// degraded to a plain wire without a word. Surface it - imports must never fail silently.
+			if (c.toOptions && c.toOptions.entries.length > 0) {
+				const unknown = firstUnrecognisedComponentKey(c.toOptions.entries)
+				if (unknown) {
+					ctx.collector.warning(
+						`I don't recognise the component '${unknown}' in to[...] - importing this segment as a plain wire instead.`,
+						{
+							line: c.line,
+							column: c.column,
+							code: "transform-unknown-component",
+							suggestion:
+								"Check the spelling, or use a supported CircuiTikZ component (see the Help tab for the list). Any label/annotation on this segment was dropped.",
+						}
+					)
+				} else {
+					reportUnconsumedOptions(c.toOptions.entries, new Set(["short", "-"]), ctx, c.line, c.column)
+				}
+			}
 
-	for (const en of resolved.embeddedNodes) produced.push(en)
-	return produced
+			// Plain connector - extend the current wire run.
+			if (wireStart === -1) wireStart = i
+			const op = c.operator
+			let dir = "--"
+			if (op === "-|") dir = "-|"
+			else if (op === "|-") dir = "|-"
+			else if (op === "->") wireEndArrow = wireEndArrow ?? "to"
+			else if (op === "<-") wireStartArrow = wireStartArrow ?? "to"
+			else if (op === "<->") {
+				wireStartArrow = wireStartArrow ?? "to"
+				wireEndArrow = wireEndArrow ?? "to"
+			} else if (op !== "--" && op !== "to" && op !== "spline") {
+				ctx.collector.info(`Treating path connector '${op}' as a straight wire.`, {
+					line: c.line,
+					column: c.column,
+					code: "transform-connector",
+				})
+			}
+			wireDirs.push(dir)
+		}
+		flushWire(points.length - 1)
+	}
 }
 
 // ------------- Resolve a path's elements into a coord / connector sequence --------------- //
 
-interface ResolvedPath {
-	/** Concrete points in Designer pixel space - first to last along the path. */
-	points: { x: number; y: number }[]
-	/** One less than `points.length`; describes what joined points[i] to points[i+1]. */
+/** Lines and components from point to point, without a gap */
+interface PathLines {
+	kind: "lines"
+	/** Concrete points in Designer pixel space */
+	points: Point[]
+	/** One less than `points`: what joins points[i] to points[i+1] */
 	connectors: ResolvedConnector[]
+	/** What joins the last point to the first one, if the part ends with `cycle` */
+	closing?: ResolvedConnector
+}
+
+/** What a path draws, in the order it is written */
+type PathPart =
+	| PathLines
+	| { kind: "rectangle"; from: Point; to: Point }
+	/** `rx` and `ry` go from the centre to the outline, along the ellipse's own axes */
+	| { kind: "ellipse"; center: Point; rx: Point; ry: Point }
+
+interface ResolvedPath {
+	parts: PathPart[]
 	/** Embedded `node[...]{...}` save-objects picked up along the path. */
 	embeddedNodes: ComponentSaveObject[]
 	/** The embedded nodes as written, with their positions (same order as their save objects). */
 	embeddedSources: { el: TikzPathEmbeddedNode; pos: { x: number; y: number }; saves: ComponentSaveObject[] }[]
-	/** True when the path ends with `-- cycle`. */
-	closed: boolean
 }
 
 interface ResolvedConnector {
 	operator: string
-	/** A path-keyword picked up between coordinates, e.g. "to", "rectangle", "circle". */
+	/** A path-keyword picked up between coordinates, e.g. "to", "rectangle", "arc". */
 	keyword?: string
 	toOptions?: TikzOptionList
 	/** Filled in for `.. controls (c1) and (c2) ..` segments. Both points in Designer pixel space. */
@@ -1295,11 +1355,14 @@ interface ResolvedConnector {
 }
 
 function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext, stmtLine: number): ResolvedPath {
-	const points: { x: number; y: number }[] = []
-	const connectors: ResolvedConnector[] = []
+	const parts: PathPart[] = []
+	let lines: PathLines = { kind: "lines", points: [], connectors: [] }
+	/** TikZ's current point, and the one before it: nodes are placed between them */
+	let last: Point | undefined
+	let prev: Point | undefined
+	let inPlot = false
 	const embeddedNodes: ComponentSaveObject[] = []
 	const embeddedSources: ResolvedPath["embeddedSources"] = []
-	let closed = false
 	// Nodes written between a connector and its end point (`-- node[midway]{a} (1,0)`) wait for that point.
 	let waitingNodes: TikzPathEmbeddedNode[] = []
 	const placeEmbedded = (el: TikzPathEmbeddedNode, pos: { x: number; y: number }) => {
@@ -1313,17 +1376,75 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 		embeddedSources.push({ el, pos, saves })
 	}
 	const flushWaiting = () => {
-		const n = points.length
 		for (const el of waitingNodes) {
 			const t = nodePathPosition(el) ?? 1
-			const a = points[n - 2] ?? points[n - 1]
-			const b = points[n - 1]
+			const a = prev ?? last
+			const b = last
 			placeEmbedded(el, { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
 		}
 		waitingNodes = []
 	}
 	// Pending connector bookkeeping - the operator/keyword collected since the last coordinate.
 	let pendingConn: ResolvedConnector | null = null
+
+	/** Ends the lines so far. A single point draws nothing. */
+	const finishLines = () => {
+		if (lines.connectors.length > 0) parts.push(lines)
+		lines = { kind: "lines", points: [], connectors: [] }
+	}
+	/** The path goes on to `p`, joined by the pending connector. Without one, the pen is lifted. */
+	const goTo = (p: Point) => {
+		const conn = pendingConn ?? (inPlot && lines.points.length > 0 ? { operator: "--", line: 0, column: 0 } : null)
+		if (conn?.keyword === "rectangle" && last) {
+			finishLines()
+			parts.push({ kind: "rectangle", from: last, to: p })
+		} else if (conn && conn.keyword !== "grid" && last) {
+			// after a shape or `cycle`, the lines go on from the current point
+			if (lines.points.length === 0) lines.points.push(last)
+			lines.points.push(p)
+			lines.connectors.push(conn)
+		} else {
+			finishLines()
+			lines.points.push(p)
+		}
+		prev = last
+		last = p
+		pendingConn = null
+		flushWaiting()
+	}
+	const addArcOrEllipse = (el: TikzPathUnknown, keyword: string) => {
+		if (!last) return
+		const shape = roundShape(el, keyword, ctx)
+		if (!shape) {
+			ctx.collector.warning(`Couldn't read the size of the ${keyword} - skipping it.`, {
+				line: el.line,
+				column: el.column,
+				code: "transform-round-shape",
+				suggestion: "Supported forms are `circle[radius=1]`, `ellipse (2 and 1)` and `arc (0:90:1)`.",
+			})
+			return
+		}
+		const { rx, ry, start, end } = shape
+		const onEllipse = (deg: number) => {
+			const angle = (deg * Math.PI) / 180
+			return ctx.vectorToDesigner(rx * Math.cos(angle), ry * Math.sin(angle))
+		}
+		// an arc begins at the current point, a circle and an ellipse are around it
+		const from = keyword === "arc" ? onEllipse(start) : { x: 0, y: 0 }
+		const center = { x: last.x - from.x, y: last.y - from.y }
+		if (keyword !== "arc" || Math.abs(end - start) >= 360) {
+			parts.push({
+				kind: "ellipse",
+				center,
+				rx: ctx.vectorToDesigner(rx, 0),
+				ry: ctx.vectorToDesigner(0, ry),
+			})
+		}
+		if (keyword !== "arc" || (end - start) % 360 === 0) return
+		const to = onEllipse(end)
+		pendingConn = { operator: "--", keyword: "arc", line: el.line, column: el.column }
+		goTo({ x: center.x + to.x, y: center.y + to.y })
+	}
 
 	const flushPendingIfCoordinatePresent = () => {
 		// When a connector was declared but didn't get a trailing coordinate (e.g. trailing "--"),
@@ -1333,20 +1454,9 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 
 	for (let i = 0; i < elements.length; i++) {
 		const el = elements[i]
+		if (el.kind === "connector" || el.kind === "to" || el.kind === "controls") inPlot = false
 		switch (el.kind) {
 			case "coord": {
-				const last = points[points.length - 1]
-				// `(c) circle (r)`: the radius, kept as a point on the circle to the right of c.
-				if (pendingConn?.keyword === "circle" && el.coord.kind === "raw" && last) {
-					const r = dimensionToPx(el.coord.raw, "cm")
-					if (r !== undefined) {
-						const v = ctx.vectorToDesigner(r, 0)
-						points.push({ x: last.x + Math.hypot(v.x, v.y), y: last.y })
-						connectors.push(pendingConn)
-						pendingConn = null
-						break
-					}
-				}
 				const isRelative =
 					el.relative && !!last && el.coord.kind !== "named" && el.coord.kind !== "intersection"
 				const abs = coordToAbsolute(el.coord, ctx, last, el.line, isRelative)
@@ -1354,12 +1464,7 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 				// Apply ++ relative semantics.
 				let p = abs
 				if (isRelative) p = { x: last.x + abs.x, y: last.y + abs.y }
-				points.push(p)
-				if (pendingConn && points.length > 1) {
-					connectors.push(pendingConn)
-					pendingConn = null
-				}
-				flushWaiting()
+				goTo(p)
 				break
 			}
 			case "named-point": {
@@ -1376,17 +1481,18 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 					flushPendingIfCoordinatePresent()
 					break
 				}
-				points.push(pt)
-				if (pendingConn && points.length > 1) {
-					connectors.push(pendingConn)
-					pendingConn = null
-				}
-				flushWaiting()
+				goTo(pt)
 				break
 			}
 			case "cycle": {
-				closed = true
+				if (lines.connectors.length > 0) {
+					lines.closing = pendingConn ?? { operator: "--", line: el.line, column: el.column }
+					prev = last
+					last = lines.points[0]
+					finishLines()
+				}
 				pendingConn = null
+				flushWaiting()
 				break
 			}
 			case "connector": {
@@ -1410,8 +1516,8 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 				// `.. controls (c1) and (c2) ..` - resolve both control points into Designer pixel
 				// space and attach to a pending connector with operator "spline". transformDraw
 				// imports it as a straight wire and notes that in the report.
-				const c1 = coordToAbsolute(el.c1, ctx, points[points.length - 1], el.line)
-				const c2 = coordToAbsolute(el.c2, ctx, points[points.length - 1], el.line)
+				const c1 = coordToAbsolute(el.c1, ctx, last, el.line)
+				const c2 = coordToAbsolute(el.c2, ctx, last, el.line)
 				if (c1 && c2) {
 					pendingConn = {
 						operator: "spline",
@@ -1438,14 +1544,12 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 					break
 				}
 				// `-- node[midway]{a} (1,0)`: the node belongs to the segment that is still being written.
-				if (pendingConn && points.length > 0 && el.command === "node") {
+				if (pendingConn && last && el.command === "node") {
 					waitingNodes.push(el)
 					break
 				}
 				// `(1,0) node[near end]{a}` sits on the segment that just ended; without `pos` it sits on the point.
 				const t = el.command === "node" ? nodePathPosition(el) : undefined
-				const last = points[points.length - 1]
-				const prev = points[points.length - 2]
 				const pos =
 					t !== undefined && prev && last ?
 						{ x: prev.x + (last.x - prev.x) * t, y: prev.y + (last.y - prev.y) * t }
@@ -1468,27 +1572,43 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 				break
 			}
 			case "unknown-element": {
-				// A stray keyword - "rectangle", "circle", "arc", etc. Tag as the connector's
-				// keyword so shape detection can use it.
+				const keyword = el.source.trim()
+				if (inPlot && keyword.startsWith("coordinates")) break
+				const where = { line: el.line, column: el.column }
+				if (keyword === "circle" || keyword === "ellipse" || keyword === "arc") {
+					addArcOrEllipse(el, keyword)
+					break
+				}
+				reportUnconsumedOptions(el.options?.entries ?? [], new Set(), ctx, el.line, el.column)
+				if (keyword === "rectangle") {
+					pendingConn = { operator: "--", keyword, ...where }
+					break
+				}
+				if (keyword === "grid") {
+					ctx.collector.warning("Skipped a grid - the Designer has no component for it.", {
+						...where,
+						code: "transform-grid",
+					})
+					pendingConn = { operator: "--", keyword, ...where }
+					break
+				}
+				if (keyword.startsWith("plot")) {
+					inPlot = true
+					ctx.collector.info("Imported a plot as straight wires between its points.", {
+						...where,
+						code: "transform-path-keyword",
+					})
+					break
+				}
+				// Any other keyword is a straight connection.
 				if (pendingConn) {
-					pendingConn.keyword = el.source.trim() || pendingConn.keyword
+					pendingConn.keyword = keyword || pendingConn.keyword
 				} else {
-					pendingConn = {
-						operator: "--",
-						keyword: el.source.trim(),
-						line: el.line,
-						column: el.column,
-					}
-					if (el.source.trim() !== "rectangle" && el.source.trim() !== "circle") {
-						ctx.collector.info(
-							`Path keyword '${el.source.trim()}' isn't fully supported - treating it as a straight connection.`,
-							{
-								line: el.line,
-								column: el.column,
-								code: "transform-path-keyword",
-							}
-						)
-					}
+					pendingConn = { operator: "--", keyword, ...where }
+					ctx.collector.info(
+						`Path keyword '${keyword}' isn't fully supported - treating it as a straight connection.`,
+						{ ...where, code: "transform-path-keyword" }
+					)
 				}
 				break
 			}
@@ -1496,12 +1616,56 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 	}
 
 	// Nodes still waiting for an end point that never came sit on the last point.
-	if (waitingNodes.length > 0 && points.length > 0) {
-		const last = points[points.length - 1]
+	finishLines()
+	if (waitingNodes.length > 0 && last) {
 		for (const el of waitingNodes) placeEmbedded(el, last)
 	}
 	void stmtLine // reserved for future "path didn't start with a coordinate" diagnostics
-	return { points, connectors, embeddedNodes, embeddedSources, closed }
+	return { parts, embeddedNodes, embeddedSources }
+}
+
+/**
+ * The radii (px) and angles (degrees) of `circle (1)`, `ellipse (2 and 1)`, `arc (0:90:1)` and their forms with options,
+ * e.g. `circle[radius=1]`. Undefined if something is missing.
+ */
+function roundShape(
+	el: TikzPathUnknown,
+	keyword: string,
+	ctx: TransformContext
+): { rx: number; ry: number; start: number; end: number } | undefined {
+	let radii = el.argument
+	let start: number | undefined
+	let end: number | undefined
+	if (keyword === "arc" && radii !== undefined) {
+		const [from, to, ...rest] = radii.split(":")
+		start = Number(from)
+		end = Number(to)
+		radii = rest.join(":")
+	}
+	const [x, y] = radii?.split(/\s+and\s+/) ?? []
+	let rx = x === undefined ? undefined : dimensionToPx(x, "cm")
+	let ry = y === undefined ? rx : dimensionToPx(y, "cm")
+	let delta: number | undefined
+	const consumed = new Set<string>()
+	for (const e of el.options?.entries ?? []) {
+		const key = e.key.trim()
+		const length = dimensionToPx(e.value ?? "", "cm")
+		if (key === "radius") rx = ry = length
+		else if (key === "x radius") rx = length
+		else if (key === "y radius") ry = length
+		else if (key === "start angle") start = Number(e.value)
+		else if (key === "end angle") end = Number(e.value)
+		else if (key === "delta angle") delta = Number(e.value)
+		else continue
+		consumed.add(e.key)
+	}
+	reportUnconsumedOptions(el.options?.entries ?? [], consumed, ctx, el.line, el.column)
+	if (keyword !== "arc") start = end = 0
+	else if (delta !== undefined) {
+		if (start === undefined) start = end - delta
+		else end ??= start + delta
+	}
+	return [rx, ry, start, end].every(Number.isFinite) ? { rx, ry, start, end } : undefined
 }
 
 /** Where along its segment `midway`, `near end`, `pos=0.3`, ... put a node (0 = start, 1 = end). */
@@ -1911,7 +2075,7 @@ function roundedCornersFromOptions(
 	entries: TikzOption[],
 	consumed: Set<string>
 ): { value: number; unit: "pt" } | undefined {
-	const corners = entries.find((e) => e.key.trim() === "rounded corners")
+	const corners = entries.findLast((e) => e.key.trim() === "rounded corners")
 	if (!corners) return undefined
 	consumed.add(corners.key)
 	const d = parseDimension(corners.value) ?? { value: 4, unit: "pt" }
@@ -2029,8 +2193,12 @@ function extractFillFromOptions(
 	}
 	// `fill` without a colour uses the current colour: a bare colour option, else black.
 	if (filled && !color) {
-		const bare = entries.find((e) => !e.value && tikzColorToCss(e.key.trim()))
-		color = bare ? tikzColorToCss(bare.key.trim()) : "rgb(0,0,0)"
+		const cssOf = (e: TikzOption) =>
+			e.key.trim() === "color" ? tikzColorToCss(e.value)
+			: e.value ? undefined
+			: tikzColorToCss(e.key.trim())
+		const bare = entries.find(cssOf)
+		color = bare ? cssOf(bare) : "rgb(0,0,0)"
 		if (bare) consumed.add(bare.key)
 	}
 
@@ -2066,6 +2234,28 @@ function symbolColorsFromOptions(
 		}
 	}
 	return out
+}
+
+/** What an option sets that a scope passes on to its paths and nodes, or undefined */
+function styleGroup(e: TikzOption): string | undefined {
+	const k = e.key.trim()
+	const v = e.value?.trim()
+	if (lineWidthOf(e) !== undefined) return "width"
+	if (k === "dash pattern" || (k in DASH_KEYWORDS && !v)) return "dash"
+	if (k === "rounded corners" || k === "sharp corners") return "corners"
+	// only the colours: `draw` and `fill` of a scope don't draw or fill its paths
+	if (k === "color" || k === "draw" || k === "fill") return v && v !== "none" ? k : undefined
+	if (k === "opacity" || k === "draw opacity" || k === "fill opacity") return v ? k : undefined
+	if (v) return undefined
+	if (k === "-" || arrowsFromOptions([e], new Set())) return "arrows"
+	return tikzColorToCss(k) ? "color" : undefined
+}
+
+/** The inherited options that the own ones don't replace. As in TikZ, `red` also replaces `draw=…` and `fill=…`. */
+function notOverridden(inherited: TikzOption[], own: TikzOption[]): TikzOption[] {
+	const groups = new Set(own.map(styleGroup))
+	if (groups.has("color")) groups.add("draw").add("fill")
+	return inherited.filter((e) => !groups.has(styleGroup(e)))
 }
 
 /** Arrow tips written as an option, e.g. `stealth-stealth reversed`, `-latex`, `->`. */
@@ -2179,7 +2369,9 @@ function buildPathSymbolSave(
 	end: { x: number; y: number },
 	stmt: DrawStatement,
 	ctx: TransformContext,
-	poles?: { start?: string; end?: string; key: string }
+	poles?: { start?: string; end?: string; key: string },
+	/** the color of the path, which the symbol has, too, unless it sets its own */
+	pathColor?: string
 ): ComponentSaveObject {
 	// Track which option keys have been consumed so we can report the rest.
 	const consumed = new Set<string>()
@@ -2238,7 +2430,7 @@ function buildPathSymbolSave(
 
 	// `line width` on the path is the one of the component. In `to[…]` it changes only the symbol, which the Designer
 	// (like the manual of CircuiTikZ) sets with the thickness of its class, relative to the line width of the path.
-	const pathWidth = lineWidthFromOptions(stmt.options?.entries ?? [])
+	const pathWidth = lineWidthFromOptions(ctx.withInheritedStyle(stmt.options?.entries ?? []))
 	const thicknessOption = thicknessKey("path", hit.symbol.tikzName)
 	let thickness = thicknessFromOptions(thicknessOption, hit.options, consumed)
 	if (hit.options === stmt.options?.entries) {
@@ -2289,7 +2481,8 @@ function buildPathSymbolSave(
 	// Voltage, current, colours, scale - attach if extracted.
 	if (voltage) save.voltage = voltage
 	if (current) save.current = current
-	if (colors.drawColor) save.drawColor = colors.drawColor
+	const drawColor = colors.drawColor ?? pathColor
+	if (drawColor) save.drawColor = drawColor
 	if (colors.fillColor) save.fillColor = colors.fillColor
 	saveLineWidth(save, pathWidth)
 	if (size !== 1) save.scale = size
@@ -2323,7 +2516,7 @@ function buildShortOpenSave(
 	const consumed = new Set<string>()
 	for (const e of entries) if (e.key.trim().toLowerCase() === kind) consumed.add(e.key)
 	const save: any = { type: "path", id: kind, points: [start, end] }
-	saveLineWidth(save, lineWidthFromOptions(stmt.options?.entries ?? []))
+	saveLineWidth(save, lineWidthFromOptions(ctx.withInheritedStyle(stmt.options?.entries ?? [])))
 	if (color) save.drawColor = color
 	const name = entries.find((e) => e.key.trim() === "name" && e.value)
 	if (name) {
@@ -2373,18 +2566,18 @@ function buildRectangleSave(
 	} as unknown as ComponentSaveObject
 }
 
-/** `(c) circle (r)`: `b` is a point on the circle (see resolvePathElements). */
-function buildEllipseSave(
-	a: { x: number; y: number },
-	b: { x: number; y: number },
-	strokePx: number
-): ComponentSaveObject {
-	const d = 2 * Math.hypot(b.x - a.x, b.y - a.y) + strokePx
-	return {
+/** `(c) circle (r)` and `(c) ellipse (a and b)`, turned if the coordinates are */
+function buildEllipseSave({ center, rx, ry }: PathPart & { kind: "ellipse" }, strokePx: number): ComponentSaveObject {
+	const a = Math.hypot(rx.x, rx.y)
+	const b = Math.hypot(ry.x, ry.y)
+	const save: any = {
 		type: "ellipse",
-		position: { x: a.x, y: a.y },
-		size: { x: d, y: d },
-	} as unknown as ComponentSaveObject
+		position: { x: center.x, y: center.y },
+		size: { x: 2 * a + strokePx, y: 2 * b + strokePx },
+	}
+	const rotation = roundTo((Math.atan2(-rx.y, rx.x) * 180) / Math.PI, 6) % 180
+	if (rotation && roundTo(a - b, 6) !== 0) save.rotation = rotation
+	return save
 }
 
 // ===================================================================================== //
@@ -2538,8 +2731,9 @@ function buildMainNodeSave(
 				consumed.add(e.key)
 			}
 		}
-		Object.assign(save, symbolColorsFromOptions(entries, consumed, ctx, where))
-		saveLineWidth(save, lineWidthFromOptions(entries, consumed))
+		const styled = ctx.withInheritedStyle(entries)
+		Object.assign(save, symbolColorsFromOptions(styled, consumed, ctx, where))
+		saveLineWidth(save, lineWidthFromOptions(styled, consumed))
 		const thicknessOption = thicknessKey("node", hit.symbol.tikzName)
 		const thickness = thicknessFromOptions(thicknessOption, entries, consumed)
 		if (thickness !== undefined) save.options = { ...save.options, [thicknessOption]: thickness }
@@ -2691,11 +2885,13 @@ function buildShapeNodeSave(
 	const entries = spec.options?.entries ?? []
 	const where = { line: spec.line, column: spec.column }
 	const drawn = drawsBorder(entries)
-	const stroke = extractStrokeFromOptions(entries, drawn, consumed, ctx, where)
+	const filled = entries.some((e) => e.key.trim() === "fill" && !e.value)
+	const styled = ctx.withInheritedStyle(entries, filled)
+	const stroke = extractStrokeFromOptions(styled, drawn, consumed, ctx, where)
 	// An outline that isn't drawn keeps the Designer's default 1pt width.
 	const strokeWidthPt = drawn ? parseFloat(stroke.width ?? "0.4") : 1
 	const strokePx = convertDimension({ value: strokeWidthPt, unit: "pt" }, "px")
-	const fill = extractFillFromOptions(entries, consumed, ctx, where)
+	const fill = extractFillFromOptions(styled, consumed, ctx, where)
 
 	const dimension = (key: string) => {
 		const e = entries.find((o) => o.key.trim() === key)
@@ -2730,7 +2926,7 @@ function buildShapeNodeSave(
 	save.stroke = stroke
 	if (fill) save.fill = fill
 	if (kind === "rect") {
-		const corners = roundedCornersFromOptions(entries, consumed)
+		const corners = roundedCornersFromOptions(styled, consumed)
 		if (corners) save.roundedCorners = corners
 	}
 	if (spec.name) {
