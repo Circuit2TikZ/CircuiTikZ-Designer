@@ -57,3 +57,9 @@ jobs:
             # are only built by the release workflow
             - name: Package desktop app (smoke test)
               run: npx electron-forge package
+            # Windows and macOS are checked by the release workflow
+            - name: Check that the desktop app starts
+              run: |
+                  # Ubuntu blocks Chromium's sandbox for apps that aren't installed
+                  sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+                  xvfb-run --auto-servernum node scripts/checkDesktop.mjs out/CircuiTikZ-Designer-linux-x64

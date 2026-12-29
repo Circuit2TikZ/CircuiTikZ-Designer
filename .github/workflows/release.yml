@@ -156,6 +156,20 @@ jobs:
             # builds the web app first, then packages it and creates the installers for this OS
             - name: Build desktop app
               run: npm run make
+            # The portable zip of each OS and the installed deb. The rpm would need another distribution, and the
+            # Windows installer contains the same app as the zip.
+            - name: Check that the desktop app starts
+              run: |
+                  if [ "$RUNNER_OS" = "Linux" ]; then
+                    # The deb first, with Ubuntu's normal restrictions: it installs its own sandbox helper
+                    sudo apt-get install -y ./out/make/deb/x64/*.deb
+                    xvfb-run --auto-servernum node scripts/checkDesktop.mjs /usr/lib/circuitikz-designer
+                    # Ubuntu blocks Chromium's sandbox for apps that aren't installed
+                    sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+                    xvfb-run --auto-servernum node scripts/checkDesktop.mjs
+                  else
+                    node scripts/checkDesktop.mjs
+                  fi
             - uses: actions/upload-artifact@v7
               with:
                   name: desktop-${{ runner.os }}
