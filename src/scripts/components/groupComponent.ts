@@ -179,6 +179,9 @@ export class GroupComponent extends CircuitComponent {
 		}
 		return outStr.join("\n\t")
 	}
+	public requiredTikzLibraries(): string[] {
+		return this.groupedComponents.flatMap((component) => component.requiredTikzLibraries())
+	}
 	public toSVG(defs: Map<string, SVG.Element>): SVG.Element {
 		let group = new SVG.G()
 		for (const element of this.groupedComponents) {
