@@ -19,7 +19,7 @@ Both branches are protected by rulesets: no direct pushes, no force pushes, no d
 | `pr-title`      | `pr-title.yml`      | `dev`, `main` |
 | `source-branch` | `source-branch.yml` | `main`        |
 
-- `check` runs the type check and the formatting check on every pull request. `build` runs the production build, the [third-party notices](#third-party-notices) check and a desktop packaging and start test for pull requests targeting `main` or `dev`. Neither runs for the release PR while it is a draft. Nothing runs on pushes, so a branch without a pull request is not checked.
+- `check` runs the type check and the formatting check on every pull request. `build` runs the production build, the [third-party notices](#third-party-notices) check and a desktop packaging and start test for pull requests targeting `main` or `dev`. `browser-tests` builds the app and tests its main workflows in Chromium, for the same pull requests as `build`. None of them runs for the release PR while it is a draft. Nothing runs on pushes, so a branch without a pull request is not checked.
 - `pr-title` validates that the PR title is a conventional commit.
 - `source-branch` fails for pull requests into `main` that don't come from `dev` of this repository.
 - Do not enable "Require branches to be up to date" for `main`. After a release, `dev` is one merge commit behind `main`, and that setting would force a back-merge each time.
@@ -158,7 +158,7 @@ Every build ships `src/licenses/THIRD-PARTY-NOTICES.txt` (linked from the About 
 
 | File                    | Trigger                          | Purpose                                                    |
 | ----------------------- | -------------------------------- | ---------------------------------------------------------- |
-| `ci.yml`                | pull requests                    | type check, formatting, tests, build                       |
+| `ci.yml`                | pull requests                    | type check, formatting, tests, browser tests, build        |
 | `pr-title.yml`          | pull requests                    | conventional commit check for the PR title                 |
 | `source-branch.yml`     | pull requests into `main`        | only `dev` may be merged into `main`                       |
 | `release-preview.yml`   | push to `dev`, release PR events | opens/updates the draft release PR                         |

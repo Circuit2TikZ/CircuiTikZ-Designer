@@ -77,6 +77,7 @@ npm ci
 npx tsc --noEmit        # type check
 npx prettier --check .  # formatting, fix with: npx prettier --write .
 npm test                # tests, need Node.js 24 or newer
+npm run test:browser    # builds the app and tests it in Chromium, once before: npx playwright install --only-shell chromium
 npm run build           # production build
 npm run notices:check   # after the build: are all bundled packages in the third-party notices?
 ```
@@ -84,6 +85,8 @@ npm run notices:check   # after the build: are all bundled packages in the third
 If the last one fails, for example after adding a dependency, see [third-party notices](MAINTAINING.md#third-party-notices).
 
 To add tests, create a file in `tests/` whose name ends with `.test.mjs` or `.test.ts`. `npm test` and the CI find it on their own. Use [`node:test`](https://nodejs.org/api/test.html), or a script that exits with an error code if something is wrong. Node runs the TypeScript files directly and only removes the types, so the code that tests load can't use enums or parameter properties (`constructor(private x: X)`).
+
+Tests that need the interface are in `tests/browser/` and end with `.spec.ts`. They use [Playwright](https://playwright.dev/docs/writing-tests) and the helper in `tests/browser/app.ts`, and also fail if the app logs an error. To repeat them without a new build, run `npx playwright test`, with `--ui` to watch them.
 
 The pull request cannot be merged until the checks `check`, `build` and `pr-title` pass.
 

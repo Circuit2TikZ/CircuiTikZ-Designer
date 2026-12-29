@@ -66,6 +66,10 @@
 /.parcel-cache
 /dist/
 
+# browser tests (Playwright)
+/test-results/
+/playwright-report/
+
 # yarn v2 - unused
 #.yarn/cache
 #/.yarn/unplugged
