@@ -144,3 +144,41 @@ test("changed labels leave no glyphs behind", async ({ app, page }) => {
 	await app.press("Delete")
 	expect(await glyphs()).toBe(before)
 })
+
+test("numbers change a component and its pins, and come back from the exported code", async ({ app }) => {
+	await app.importText("\\node[rotary switch <->=4 in 60 wiper 20] at (4,4) {};")
+	expect(await app.hasReport()).toBe(false)
+	const contacts = () => app.page.locator("#canvas > g.draggable use, #canvas > g.draggable path").count()
+	const before = await contacts()
+	const start = await app.components()
+	const positions = app.property("Positions", 'input[type="number"]')
+	await expect(positions).toHaveValue("4")
+	await app.fill(positions, "9")
+	await app.fill(app.property("Wiper angle", 'input[type="number"]'), "-45")
+	expect(await contacts()).toBeGreaterThan(before)
+	const changed = await app.components()
+	expect(changed[0].options).toEqual({
+		"multipoles/rotary/channels": 9,
+		"multipoles/rotary/angle": 60,
+		"multipoles/rotary/wiper": -45,
+		"multipoles/rotary/arrow": "both",
+	})
+
+	// a wire snaps to the third contact, 30 degrees up, which isn't on the grid
+	const tikz = await app.exportTikz()
+	await app.resetView()
+	await app.press("w")
+	await app.click(7, 4)
+	await app.click(4.36, 4.38)
+	await app.press("Enter")
+	await app.press("Escape")
+	const wire = (await app.components())[1]
+	expect((-wire.points.at(-1).y / 96) * 2.54).toBeCloseTo(4.363, 2)
+
+	for (let i = 0; i < 3; i++) await app.press("Control+z")
+	expect(await app.components()).toEqual(start)
+	await app.clear()
+	await app.importText(tikz)
+	expect(await app.hasReport()).toBe(false)
+	expect(await app.components()).toEqual(changed)
+})

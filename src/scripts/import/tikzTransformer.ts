@@ -3129,9 +3129,34 @@ function textFromNode(el: TikzPathEmbeddedNode, strokeWidthPt: number): any | un
 	return text
 }
 
+const ROTARY_ARROWS: Record<string, string> = { "-": "none", "<-": "ccw", "->": "cw", "<->": "both" }
+
+/**
+ * CircuiTikZ's short way to write a rotary switch, with the options that it stands for: `rotary switch <-=8 in 120 wiper 40`
+ * has 8 positions in 120 degrees to both sides, and an arrow. Undefined if it is something else.
+ */
+function expandRotarySwitch(e: TikzOption): TikzOption[] | undefined {
+	const match = /^rotary switch(?: (-|<-|->|<->))?$/.exec(e.key.trim().replace(/\s+/g, " "))
+	if (!match) return undefined
+	const arrow = match[1]
+	const shape = { ...e, key: "rotaryswitch", value: undefined }
+	const text = (e.value ?? "5 in 60 wiper 20").trim().replace(/^\{(.*)\}$/s, "$1")
+	const numbers = /^([^a-z]+)in([^a-z]+)wiper([^a-z]+)$/.exec(text)?.slice(1)
+	// what can't be read is reported
+	if (!numbers) return [shape, e]
+	const options = Object.entries({ channels: numbers[0], angle: numbers[1], wiper: numbers[2] })
+	if (arrow) options.push(["arrow", ROTARY_ARROWS[arrow]])
+	return [
+		shape,
+		...options.map(([key, value]) => ({ ...e, key: `circuitikz/multipoles/rotary/${key}`, value: value.trim() })),
+	]
+}
+
 /** Replaces lists of other keys by these: `muxdemux def={NL=2}` by `circuitikz/multipoles/muxdemux/NL=2` */
 function expandLists(entries: TikzOption[]): TikzOption[] {
 	return entries.flatMap((e) => {
+		const rotarySwitch = expandRotarySwitch(e)
+		if (rotarySwitch) return rotarySwitch
 		const list = OPTIONS.handlers[`/tikz/${e.key.trim()}`]?.list
 		if (list === undefined || !e.value) return [e]
 		const items = splitOptions(e.value.trim().replace(/^\{(.*)\}$/s, "$1"))
