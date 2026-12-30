@@ -179,27 +179,6 @@ const interruptions: Record<string, (app: App) => Promise<unknown>> = {
 	"smaller window": (app) => app.page.setViewportSize({ width: 900, height: 600 }),
 }
 
-// Known bugs, see known-bugs.spec.ts: these combinations are left out until they are fixed
-const knownBugs: Record<string, string[]> = {
-	// the resistor has no points yet, but is already part of the circuit
-	"placing a resistor, no click yet": [
-		"select all, copy, paste",
-		"select all and cut",
-		"export TikZ",
-		"another browser tab",
-	],
-	// the canvas doesn't notice that the mouse is released
-	"dragging a selection box": [
-		"Delete",
-		"another resistor",
-		"a wire",
-		"the library",
-		"save",
-		"export TikZ",
-		"export SVG",
-	],
-}
-
 // One page per gesture for all interruptions, loading the app each time would take most of the time
 for (const [gesture, begin] of Object.entries(gestures)) {
 	test(`nothing interrupts ${gesture} badly`, async ({ app, page, errors }) => {
@@ -207,7 +186,6 @@ for (const [gesture, begin] of Object.entries(gestures)) {
 		const empty = await countDrawn(app)
 		const viewport = page.viewportSize()
 		for (const [interruption, interrupt] of Object.entries(interruptions)) {
-			if (knownBugs[gesture]?.includes(interruption)) continue
 			try {
 				await app.importText(circuit)
 				// something to undo

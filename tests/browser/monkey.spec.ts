@@ -27,8 +27,7 @@ for (const seed of seeds) {
 		const empty = await countDrawn(app)
 		const random = randomFrom(seed)
 		const pick = <T>(list: readonly T[]) => list[Math.floor(random() * list.length)]
-		// not at the origin, see "a click on the empty canvas" in known-bugs.spec.ts
-		const point = (): [number, number] => [1 + Math.round(random() * 32) / 4, 1 + Math.round(random() * 24) / 4]
+		const point = (): [number, number] => [Math.round(random() * 36) / 4, Math.round(random() * 28) / 4]
 		const keys = (...names: string[]) => names.map((name) => [name, () => app.press(name)] as const)
 
 		const shape = async (title: string, points: number) => {

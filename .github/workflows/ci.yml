@@ -50,7 +50,7 @@ jobs:
             - run: npm ci
             - name: Install Chromium
               run: npx playwright install --with-deps --only-shell chromium
-            - name: Test the app in the browser (✘ is expected for known-bugs)
+            - name: Test the app in the browser
               run: npm run test:browser
             # recording every step takes much longer, so only the failed tests are recorded, by running them again
             - name: Record the failed tests

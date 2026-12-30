@@ -43,6 +43,7 @@ import {
 	TextProperty,
 	ShortComponent,
 	OpenComponent,
+	completeMathJaxRanges,
 } from "../internal"
 
 type TabState = {
@@ -110,7 +111,13 @@ export class MainController {
 	initPromise: Promise<any>
 	isInitDone: boolean = false
 
+	/** Contains also the component that is being placed. Usually, {@link placedComponents} is what you need. */
 	circuitComponents: CircuitComponent[] = []
+
+	/** Everything that belongs to the circuit, without the component that is being placed: it could have no points yet */
+	public get placedComponents(): CircuitComponent[] {
+		return this.circuitComponents.filter((component) => component !== ComponentPlacer.instance.component)
+	}
 	// instances: ComponentInstance[] = [];
 	// lines: Line[] = [];
 
@@ -279,6 +286,7 @@ export class MainController {
 		}
 	}
 
+	/** Loads MathJax, which is used for the labels */
 	private async loadMathJax() {
 		var promise = new Promise((resolve, reject) => {
 			if (!("MathJax" in window)) {
@@ -295,6 +303,7 @@ export class MainController {
 			script.addEventListener(
 				"load",
 				function () {
+					completeMathJaxRanges()
 					resolve("")
 				},
 				false
@@ -400,6 +409,8 @@ export class MainController {
 						settings: defaultSettings,
 					}
 					MainController.instance.tabID = requestedID
+					// the empty canvas, so that the first change can be undone
+					Undo.addState()
 					tabsObjectStore.add(newEntry).onsuccess = (event) => {
 						// as soon as the tab is created and saved in the db, we can notify the other tabs
 						MainController.instance.sendBroadcastMessage("update")

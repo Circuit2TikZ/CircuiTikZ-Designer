@@ -55,7 +55,7 @@ export class SaveController {
 
 	save() {
 		let componentArray = []
-		for (const component of MainController.instance.circuitComponents) {
+		for (const component of MainController.instance.placedComponents) {
 			componentArray.push(component.toJson())
 		}
 		let settingsData = EnvironmentVariableController.instance.toJson()
@@ -92,7 +92,7 @@ export class SaveController {
 		// there is nothing on it. Files without them use the 10pt default and CircuiTikZ's defaults.
 		// otherwise the components keep their look, see keepLook
 		let saved = saveFile.components
-		if (MainController.instance.circuitComponents.length == 0) {
+		if (MainController.instance.placedComponents.length == 0) {
 			EnvironmentVariableController.instance.setBaseFontSizeFromJson(saveFile.settings?.baseFontSize)
 			GlobalDefaults.instance.fromJson(saveFile.defaults)
 			EnvironmentVariableController.instance.showDefaults()

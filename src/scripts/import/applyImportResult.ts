@@ -51,7 +51,7 @@ export function applyImportResult(result: ImportResult, opts: ApplyOptions): Cir
 	// the 10pt default and CircuiTikZ's defaults. Otherwise, and always for TikZ, the defaults of the source that
 	// differ are written into the components, so they keep their look and the rest of the project doesn't change.
 	let components = result.components
-	if (result.format == "json" && MainController.instance.circuitComponents.length == 0) {
+	if (result.format == "json" && MainController.instance.placedComponents.length == 0) {
 		EnvironmentVariableController.instance.setBaseFontSizeFromJson(result.baseFontSize)
 		GlobalDefaults.instance.fromJson(result.defaults)
 		EnvironmentVariableController.instance.showDefaults()

@@ -59,6 +59,9 @@ function stopDragOfLibrary() {
 
 let currentlyDragging: CircuitComponent = null
 
+/** If a component or one of its handles is being dragged */
+export const isDragging = () => currentlyDragging !== null
+
 export class SnapDragHandler {
 	private componentReference: CircuitComponent
 	private element: SVG.Element

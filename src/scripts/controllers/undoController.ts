@@ -1,5 +1,5 @@
 import {
-	ComponentPlacer,
+	EraseController,
 	MainController,
 	SelectionController,
 	SaveController,
@@ -9,6 +9,7 @@ import {
 	EnvironmentVariableController,
 	GlobalDefaults,
 	savedDefaults,
+	isDragging,
 } from "../internal"
 
 /**
@@ -24,11 +25,7 @@ export class Undo {
 	public static addState() {
 		// get json object
 		let components = []
-		for (const component of MainController.instance.circuitComponents) {
-			if (component === ComponentPlacer.instance.component) {
-				// isn't placed yet, but already in the list
-				continue
-			}
+		for (const component of MainController.instance.placedComponents) {
 			let componentObject = component.toJson()
 			componentObject.selected = component.isSelected
 			components.push(componentObject)
@@ -73,6 +70,10 @@ export class Undo {
 	}
 
 	public static undo() {
+		// What a held mouse button changed until now has no state yet. It is the step to undo.
+		if (isDragging() || EraseController.instance.isErasing) {
+			Undo.addState()
+		}
 		Undo.currentIndex -= 1
 		if (Undo.currentIndex < 0) {
 			Undo.currentIndex = 0

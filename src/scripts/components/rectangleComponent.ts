@@ -420,7 +420,7 @@ export class RectangleComponent extends Roundable(ShapeComponent) {
 	 */
 	public placeFinish(): void {
 		super.placeFinish()
-		if (this.createAsText) {
+		if (this.createAsText && this.finishedPlacing) {
 			this.strokeOpacityProperty.value = new SVG.Number(0, "%")
 			this.strokeInfo.opacity = this.strokeOpacityProperty.value.value / 100
 			this.updateTheme()
