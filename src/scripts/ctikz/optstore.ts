@@ -3,7 +3,8 @@
 // table that options.ts generates. Keys are resolved like pgfkeys: relative to /tikz (node
 // options) or /tikz/circuitikz (\ctikzset).
 
-export type ParamKind = "number" | "length" | "flag" | "choice" | "string"
+/** A "count" is a whole number, mostly of things that are drawn in a loop, e.g. `multipoles/dipchip/num pins` */
+export type ParamKind = "number" | "count" | "length" | "flag" | "choice" | "string"
 
 /**
  * A computed value (`capacitors/width` sets `piezoelectric/width` to 2·#1): an expression of the
@@ -25,6 +26,8 @@ export interface OptionHandler {
 	tikz?: string[]
 	/** a path style: the shape on the path */
 	path?: string
+	/** the value is a list of keys below this path, e.g. `muxdemux def={NL=2, NR=1}` */
+	list?: string
 	other?: string[]
 }
 
@@ -32,6 +35,15 @@ export interface OptionTable {
 	/** every parameter and its kind */
 	params: Record<string, ParamKind>
 	handlers: Record<string, OptionHandler>
+}
+
+/** Larger counts, e.g. from a broken file, would only freeze the app: it draws them in a loop */
+const MAX_COUNT = 1000
+
+/** Whether a count can be drawn: a whole number that isn't negative or huge */
+export function isCount(value: unknown): boolean {
+	const text = String(value).trim()
+	return /^\+?\d+$/.test(text) && Number(text) <= MAX_COUNT
 }
 
 /** TeX units in pt */
@@ -122,7 +134,7 @@ export function evalExpr(x: ValueExpr, value: string, p: Record<string, unknown>
 }
 
 export interface ApplyResult {
-	/** keys that no handler or parameter knows */
+	/** keys that no handler or parameter knows, or whose value can't be used (`scale=abc`) */
 	unknown: string[]
 	/** keys that act on TikZ state or on fixed macros, which the generated shapes don't model */
 	ignored: string[]
@@ -149,6 +161,9 @@ export function applyOptions(
 			case "number":
 				if (!/^\s*[-+]?(\d+\.?\d*|\.\d+)\s*$/.test(v)) throw new Error(`${param}: not a number: ${v}`)
 				return Number(v)
+			case "count":
+				if (!isCount(v)) throw new Error(`${param}: not a count: ${v}`)
+				return Number(v)
 			case "length":
 				return /^\s*[-+]?(\d+\.?\d*|\.\d+)\s*$/.test(v) ? Number(v) : toPt(v)
 			case "flag":
@@ -163,6 +178,11 @@ export function applyOptions(
 			if (h.choice) {
 				if (value === undefined) throw new Error(`${full} needs a value`)
 				return apply(`${full}/${value}`, undefined)
+			}
+			if (h.list !== undefined) {
+				for (const [key, v] of splitOptions(value ?? ""))
+					tryApply(key.startsWith("/") ? key : `${h.list}/${key}`, v)
+				return
 			}
 			if (h.flag) {
 				p[h.flag] = value !== "false"
@@ -198,7 +218,14 @@ export function applyOptions(
 		if (tikz !== full && table.handlers[tikz]) return apply(tikz, value)
 		res.unknown.push(full)
 	}
-	for (const [key, value] of splitOptions(options)) apply(key.startsWith("/") ? key : `${path}/${key}`, value)
+	const tryApply = (full: string, value: string | undefined) => {
+		try {
+			apply(full, value)
+		} catch {
+			res.unknown.push(full)
+		}
+	}
+	for (const [key, value] of splitOptions(options)) tryApply(key.startsWith("/") ? key : `${path}/${key}`, value)
 	return res
 }
 

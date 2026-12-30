@@ -3,7 +3,7 @@
  * the import uses. The component list is the one of the app.
  */
 import { LIBRARY } from "../../src/generated/ctikz/library.ts"
-import { pinsOf } from "../../src/scripts/ctikz/library.ts"
+import { numberOf, pinsOf } from "../../src/scripts/ctikz/library.ts"
 
 export { DiagnosticsCollector } from "../../src/scripts/import/diagnostics.ts"
 export { parseTikz } from "../../src/scripts/import/tikzParser.ts"
@@ -43,10 +43,13 @@ const createSymbol = (component) => ({
 	fillable: component.fillable,
 	possibleOptions: component.options,
 	possibleEnumOptions: component.choices,
-	pinNames: (options) =>
+	possibleNumbers: component.numbers ?? [],
+	numberOf: (key, params) => numberOf(component, key, params),
+	pinNames: (options, params) =>
 		pinsOf(
 			component,
-			options.map((option) => option.name)
+			options.map((option) => option.name),
+			params
 		),
 })
 

@@ -15,14 +15,14 @@ import * as m from "../../scripts/ctikz/runtime.ts"
 
 type P = Record<string, any>
 
-export const DEFAULTS: P = {"color:pgf@circ@setcolor":false,"color":"black","bipoles/length":39.83385826771653,"nodes width":0.04,"poles/full fill opacity":1,"poles/open fill opacity":1,"open poles fill":"white","current arrow scale":16,"lineWidth":0.4,"normal@currarrow":true,"normal@flowarrow":true,"crossing vertical/relative thickness":1,"crossing vertical/color":"default","crossing vertical/dash":"default","bipoles/crossing/size":0.2,"bipole/inverted":false,"bipoles/border margin":1.1,"bipoles/thickness":2,"connectors/scale":1,"connectors/thickness":"none","bipoles/iecconn/height":0.2,"bipoles/iecconn/width":0.3,"connectors/fill":"none","misc/scale":1,"misc/thickness":"none","dc symbol/width":0.3,"dc symbol/height":0.15,"dc symbol/segments":2,"dc symbol/text offset":6,"dc symbol/relative thickness":1,"ac symbol/height":0.15,"ac symbol/width":0.3,"ac symbol/text offset":6,"grounds/scale":1,"grounds/thickness":"none","monopoles/ground/width":0.25,"monopoles/ground/connectionthickness":1,"monopoles/ground/thickness":2,"monopoles/rground/thickness":2,"monopoles/tground/thickness":3,"grounds/fill":"none","power supplies/scale":1,"power supplies/thickness":"none","monopoles/vcc/width":0.2,"monopoles/vcc/arrow":"legacy","monopoles/vee/arrow":"legacy","bipoles/tline/bare":false,"RF/scale":1,"RF/fill":"none","RF/thickness":"none","bipoles/tline/height":0.3,"bipoles/tline/width":0.6,"bipoles/mstline/height":0.3,"bipoles/mstline/width":1.2,"monopoles/waves/width":0.5,"monopoles/harmonics/width":0.5,"monopoles/bareantenna/width":0.25,"monopoles/bareantenna/label/xanchor":1,"monopoles/bareantenna/label/yanchor":0.5,"monopoles/dinantenna/width":0.2,"monopoles/dinantenna/height":0.6,"tubes/scale":1,"tubes/thickness":"none","monopoles/dynode/width":0.4,"monopoles/dynode/height":0.8,"monopoles/dynode/arc pos":0.5,"monopoles/dynode/arc angle":30,"monopoles/dynode/top width":1,"monopoles/msrstub/height":1,"monopoles/msrstub/width":0.6,"monopoles/msrstub/radius":0.25,"monopoles/msport/width":0.5,"monopoles/antenna/width":0.25,"monopoles/antenna/label/xanchor":0.4,"monopoles/antenna/label/yanchor":0.75,"monopoles/txantenna/label/xanchor":0.4,"monopoles/txantenna/label/yanchor":0.75,"monopoles/txantenna/width":0.25,"monopoles/rxantenna/label/xanchor":0.4,"monopoles/rxantenna/label/yanchor":0.75,"monopoles/rxantenna/width":0.25,"monopoles/match/width":0.4,"bipoles/short/height":0.1,"bipoles/short/width":0.1,"default/scale":1,"bipoles/open/height":0.3,"bipoles/open/width":0.3,"bipoles/multiwire/height":0.4,"bipoles/multiwire/width":0.2,"bipoles/multiwire/spacing":0.05,"resistors/scale":1,"resistors/fill":"none","resistors/thickness":"none","bipoles/generic/height":0.3,"bipoles/generic/width":0.8,"resistors/modifier thickness":1,"bipoles/fix tunable direction":true,"tunable start arrow":"default","tunable end arrow":"default","bipoles/tgeneric/height":0.7,"bipoles/tgeneric/width":0.8,"bipoles/ageneric/height":0.3,"bipoles/ageneric/width":0.8,"bipoles/memristor/height":0.3,"bipoles/memristor/wave height":0.5,"bipoles/memristor/width":0.8,"opto arrows/relative thickness":1,"opto arrows/color":"default","opto arrows/dash":"default","opto start arrow":"default","opto end arrow":"default","bipoles/photoresistor/height":0.6,"bipoles/photoresistor/height 2":0.3,"bipoles/photoresistor/width":0.8,"bipoles/thermistor/main":0.7,"bipoles/thermistor/height":0.428,"bipoles/thermistor/width":0.8,"bipoles/thermistorptc/width":0.8,"bipoles/thermistorptc/main":0.7,"bipoles/thermistorptc/height":0.428,"bipoles/thermistorptc/height 2":0.75,"bipoles/thermistorntc/width":0.8,"bipoles/thermistorntc/main":0.7,"bipoles/thermistorntc/height":0.428,"bipoles/thermistorntc/height 2":0.75,"bipoles/varistor/main":0.7,"bipoles/varistor/height":0.428,"bipoles/varistor/width":0.8,"wiper start arrow":"default","wiper end arrow":"default","bipoles/generic potentiometer/height":0.8,"bipoles/generic potentiometer/height 2":0.3,"bipoles/generic potentiometer/width":0.8,"bipoles/generic potentiometer/wiper pos":0.5,"bipoles/ldgeneric/height":0.8,"bipoles/ldgeneric/width":0.8,"bipoles/ldgeneric/internal scale":0.8,"resistors/zigs":3,"bipoles/resistor/height":0.3,"bipoles/resistor/width":0.8,"resistors/zigzag stub":0,"bipoles/vresistor/height":0.6,"bipoles/vresistor/width":0.8,"bipoles/potentiometer/height":0.8,"bipoles/potentiometer/height 2":0.3,"bipoles/potentiometer/width":0.8,"bipoles/potentiometer/wiper pos":0.5,"bipoles/resistivesens/height":0.6,"bipoles/resistivesens/width":0.8,"bipoles/ldresistor/height":0.8,"bipoles/ldresistor/width":0.8,"bipoles/ldresistor/internal scale":0.8,"capacitors/scale":1,"capacitors/fill":"none","capacitors/thickness":"none","bipoles/capacitor/height":0.6,"bipoles/capacitor/width":0.2,"capacitors/modifier thickness":1,"bipoles/pcapacitor/bend width":1.1,"bipoles/ccapacitor/height":0.6,"bipoles/ccapacitor/width":0.2,"bipoles/ccapacitor/bend width":1.1,"bipoles/ecapacitor/height":0.5,"bipoles/ecapacitor/width":0.2,"bipoles/ecapacitor/font":"\\fontsize {6}{7}\\selectfont \\boldmath ","bipoles/vcapacitor/height":0.6,"bipoles/vcapacitor/width":0.2,"bipoles/vcapacitor/tunable width":3,"bipoles/piezoelectric/height":0.7,"bipoles/piezoelectric/width":0.4,"bipoles/cpe/height":0.6,"bipoles/cpe/width":0.4,"inductors/scale":1,"inductors/thickness":"none","bipoles/cuteinductor/height":0.3,"bipoles/cuteinductor/lower coil height":0.15,"bipoles/cuteinductor/width":0.6,"bipoles/cuteinductor/coils":5,"bipoles/cuteinductor/coil aspect":0.5,"bipoles/inductors/core distance":2,"bipoles/inductors/dot x distance":4,"bipoles/inductors/dot y distance":1,"inductors/modifier thickness":1,"twolineschoke":false,"bipoles/cutechoke/height":0.3,"bipoles/cutechoke/lower coil height":0.15,"bipoles/cutechoke/width":0.6,"bipoles/cutechoke/coils":5,"bipoles/cutechoke/coil aspect":0.5,"bipoles/cutechoke/cstep":0.3,"bipoles/cutechoke/cdist":1.3,"bipoles/cutechoke/cthick":1,"bipoles/vcuteinductor/height":0.6,"bipoles/vcuteinductor/lower coil height":0.3,"bipoles/vcuteinductor/width":0.6,"bipoles/vcuteinductor/coils":5,"bipoles/vcuteinductor/coil aspect":0.5,"bipoles/americaninductor/height":0.3,"bipoles/americaninductor/height 2":0.1,"bipoles/americaninductor/width":0.8,"bipoles/americaninductor/coils":4,"bipoles/americaninductor/coil height":0.15,"bipoles/vamericaninductor/height":0.6,"bipoles/vamericaninductor/height 2":0.2,"bipoles/vamericaninductor/width":0.8,"bipoles/vamericaninductor/coils":4,"bipoles/vamericaninductor/coil height":0.15,"bipoles/fullgeneric/height":0.3,"bipoles/fullgeneric/width":0.8,"bipoles/tfullgeneric/height":0.7,"bipoles/tfullgeneric/width":0.8,"voltage dir/RP:pgf@circ@fixbatteries":false,"batteries/scale":1,"batteries/thickness":"none","bipoles/battery/height":0.6,"bipoles/battery/width":0.3,"bipoles/battery1/height":0.6,"bipoles/battery1/width":0.3,"bipoles/battery2/height":0.6,"bipoles/battery2/width":0.3,"pd arrows to cathode":false,"bipoles/solar/height":0.6,"bipoles/solar/width":0.3,"sources/scale":1,"sources/fill":"none","sources/thickness":"none","bipoles/vsource/height":0.6,"bipoles/vsource/width":0.6,"voltage dir/RP":false,"outer a":1,"outer b":0,"outer c":0,"outer d":1,"bipoles/vsourceam/height":0.6,"bipoles/vsourceam/width":0.6,"bipoles/vsourceam/margin":0.7,"bipoles/vsourceam/inner plus":"$+$","bipoles/vsourceam/inner minus":"$\\vphantom {+}-$","sources/symbol/sign rotation":"default","bipoles/vsourcesin/height":0.6,"bipoles/vsourcesin/width":0.6,"sources/symbol/thickness":1,"sources/symbol/rotate":90,"bipoles/vsourcesquare/height":0.6,"bipoles/vsourcesquare/width":0.6,"bipoles/vsourcetri/height":0.6,"bipoles/vsourcetri/width":0.6,"bipoles/pvsource/height":0.6,"bipoles/pvsource/width":0.6,"bipoles/pvmodule/height":0.6,"bipoles/pvmodule/width":1.2,"bipoles/esource/height":0.6,"bipoles/esource/width":0.6,"bipoles/dcisource/angle":80,"bipoles/dcisource/height":0.6,"bipoles/dcisource/width":0.6,"bipoles/dcvsource/height":0.6,"bipoles/dcvsource/width":0.6,"bipoles/isource/height":0.6,"bipoles/isource/width":0.6,"bipoles/oosource/height":0.39,"bipoles/oosource/width":0.6,"prim/delta":false,"prim/xdelta":false,"prim/wye":false,"prim/eyw":false,"prim/zig":false,"oo upper winding":false,"upper/delta":false,"upper/xdelta":false,"upper/wye":false,"upper/eyw":false,"upper/zig":false,"direction":0,"bipoles/oosourceatrans/height":0.36,"bipoles/oosourceatrans/width":0.5,"bipoles/oosourceatrans/vectorgroupscale":3.33,"bipoles/oosourcetrans/vectorgroupscale":2.78,"bipoles/oosourcetrans/vectorgroupoffset":0.6,"bipoles/oosourcetrans/upper circle size":0.7,"bipoles/oosourcetrans/upper circle offset":1.3,"sources/symbol/delta scale":1,"sources/symbol/xdelta scale":1,"sources/symbol/wye scale":1,"sources/symbol/eyw scale":1,"sources/symbol/zig scale":1,"sources/symbol/delta rot":0,"sources/symbol/xdelta rot":0,"sources/symbol/wye rot":0,"sources/symbol/eyw rot":0,"sources/symbol/zig rot":0,"sources/symbol/prim rot":0,"sources/symbol/upper rot":0,"sources/symbol/xdelta split":0.58,"sec/delta":false,"sec/xdelta":false,"sec/wye":false,"sec/eyw":false,"sec/zig":false,"bipoles/oosourcetrans/height":0.36,"bipoles/oosourcetrans/width":0.6,"sources/symbol/sec rot":0,"tert/delta":false,"tert/xdelta":false,"tert/wye":false,"tert/eyw":false,"tert/zig":false,"bipoles/ooosource/height":0.6,"bipoles/ooosource/width":0.564,"bipoles/ooosource/vectorgroupscale":1,"sources/symbol/tert rot":0,"bipoles/isourceam/height":0.6,"bipoles/isourceam/width":0.6,"bipoles/isourcesin/angle":90,"csources/scale":1,"csources/fill":"none","csources/thickness":"none","bipoles/ecsource/height":0.7,"bipoles/ecsource/width":0.7,"bipoles/cvsource/height":0.7,"bipoles/cvsource/width":0.7,"bipoles/cvsourceam/height":0.7,"bipoles/cvsourceam/width":0.7,"bipoles/cvsourcesin/height":0.7,"bipoles/cvsourcesin/width":0.7,"csources/symbol/thickness":1,"csources/symbol/rotate":90,"bipoles/cisource/height":0.7,"bipoles/cisource/width":0.7,"bipoles/cisourceam/height":0.7,"bipoles/cisourceam/width":0.7,"bipoles/noise sources/fillcolor":"gray!50","bipoles/nullator/height":0.3,"bipoles/nullator/width":0.6,"bipoles/norator/height":0.25,"bipoles/norator/width":0.6,"diodes/scale":1,"diodes/thickness":"none","bipoles/diode/height":0.5,"bipoles/diode/width":0.4,"diode straight whiskers":false,"led arrows from cathode":false,"bipoles/varcap/height":0.5,"bipoles/varcap/width":0.45,"bipole/is strokedsymbol":false,"diodes/fill":"none","bipoles/ddiode/width":0.8,"bipoles/bidirectionaldiode/height":1.1,"bipoles/bidirectionaldiode/width":1,"bipoles/bidirectionaldiode/diode width left":0.3,"bipoles/bidirectionaldiode/diode width right":0.3,"tripoles/thyristor/height":1.1,"tripoles/thyristor/height 2":0.5,"tripoles/thyristor/width":1,"tripoles/thyristor/diode height":0.5,"tripoles/thyristor/diode width left":0.4,"tripoles/thyristor/diode width right":0.3,"tripoles/thyristor/gate height":0,"tripoles/thyristor/gate kink":1,"gto gate start arrow":"default","gto gate end arrow":"default","tripoles/thyristor/gto space up":0.5,"tripoles/thyristor/gto space down":0,"tripoles/thyristor/gto bar width":0.2,"tripoles/triac/height":1.1,"tripoles/triac/width":1,"tripoles/triac/diode width left":0.3,"tripoles/triac/diode width right":0.3,"tripoles/triac/gate kink":1,"switches/scale":1,"switches/thickness":"none","switch start arrow":"default","switch end arrow":"default","bipoles/spst/height":0.35,"bipoles/spst/width":0.35,"bipoles/spst/depth":0.2,"switch arrows/relative thickness":1,"switch arrows/color":"default","switch arrows/dash":"default","bipoles/nos/height":0.3,"bipoles/nos/width":0.35,"bipoles/nos/depth":0.2,"bipoles/ncs/height":0.35,"bipoles/ncs/width":0.35,"bipoles/ncs/depth":0.2,"switches/fill":"none","bipoles/pushbutton/height":0.5,"bipoles/pushbutton/height 2":0.2,"bipoles/pushbutton/width":0.5,"bipoles/reed/height":0.4,"bipoles/reed/width":0.8,"bipoles/reed/depth":0.4,"bipoles/cuteswitch/shape":"ocirc","bipoles/cuteswitch/height":0.6,"bipoles/cuteswitch/height 2":0.2,"bipoles/cuteswitch/width":0.5,"bipoles/cuteswitch/thickness":1,"default/thickness":"none","tripoles/toggleswitch/height":0.8,"tripoles/toggleswitch/height 2":0,"tripoles/toggleswitch/width":0.8,"tripoles/thickness":2,"tripoles/spdt/width":0.85,"tripoles/spdt/height":0.45,"tripoles/spdt/margin":0.45,"proximeter/width":0.3,"proximeter/hlines thickness":0.5,"proximeter/hlines position":0.3,"bipoles/jumper/width":0.4,"bipoles/jumper/height":0.4,"bipoles/jumper/depth":0.1,"bipoles/jumper/shape":"ocirc","bipoles/jumper/curvature":2,"bipoles/jumper/open shift":3,"bipoles/solder jumper/width":0.36,"bipoles/solder jumper/height":0.3,"bipoles/solder jumper/close height":0.6,"bipoles/double solder jumper/width":0.57,"instruments/scale":1,"instruments/fill":"none","instruments/thickness":"none","bipoles/ammeter/height":0.6,"bipoles/ammeter/width":0.6,"bipoles/ohmmeter/height":0.6,"bipoles/ohmmeter/width":0.6,"bipoles/voltmeter/height":0.6,"bipoles/voltmeter/width":0.6,"straight instruments":true,"bipoles/oscope/height":0.6,"bipoles/oscope/width":0.6,"bipoles/oscope/waveform":"ramps","bipoles/twoport/text":"","bipoles/smeter/height":0.6,"bipoles/smeter/width":0.6,"bipoles/smeter/index position":80,"bipoles/qmeter/depth":0.4,"bipoles/qmeter/height":0.8,"bipoles/qmeter/width":0.6,"bipoles/qmeter/index position":80,"bipoles/iloop/width":0.4,"bipoles/iloop/height":0.6,"bipoles/currtap/height":0.4,"bipoles/currtap/dot size":0.5,"bipoles/currtap/fill":"default","bipoles/currtap/dash":"none","bipoles/currtap/color":"default","bipoles/currtap/thickness":"default","mechanicals/scale":1,"mechanicals/thickness":"none","bipoles/spring/height":0.5,"bipoles/spring/width":0.5,"mechanicals/fill":"none","bipoles/inerter/height":0.7,"bipoles/inerter/width":0.175,"bipoles/mass/height":0.55,"bipoles/mass/box height":0.4,"bipoles/mass/width":0.5,"bipoles/damper/height":0.35,"bipoles/damper/length":0.3,"bipoles/damper/width":0.4,"electromechanicals/scale":1,"electromechanicals/fill":"none","electromechanicals/thickness":"none","tripoles/elmech/height":0.8,"tripoles/elmech/width":0.6,"misc/fill":"none","bipoles/loudspeaker/height":0.8,"bipoles/loudspeaker/depth":0.3,"bipoles/loudspeaker/width":0.8,"bipoles/mic/height":1.2,"bipoles/mic/depth":0.1,"bipoles/mic/width":0.8,"bipoles/mic/bar thickness":1,"bipoles/tlmic/width":0.5,"bipoles/european gas filled surge arrester/height":0.3,"bipoles/european gas filled surge arrester/width":0.8,"bipoles/european gas filled surge arrester/inside":0.3,"bipoles/american gas filled surge arrester/height":0.6,"bipoles/american gas filled surge arrester/width":0.6,"bipoles/american gas filled surge arrester/inside":0.15,"bipoles/american gas filled surge arrester/dot x":0.25,"bipoles/american gas filled surge arrester/dot y":0.45,"bipoles/american gas filled surge arrester/size":0.1,"bipoles/thermocouple/height":0.25,"bipoles/thermocouple/height 2":0.6,"bipoles/thermocouple/width":0.14,"bipoles/fuse/height":0.2,"bipoles/fuse/width":0.5,"bipoles/afuse/height":0.2,"bipoles/afuse/width":0.5,"bipoles/wfuse/dots":true,"bipoles/wfuse/height":0.2,"bipoles/wfuse/width":0.5,"bipoles/wfuse/shape":"ocirc","bipoles/relais/height":0.8,"bipoles/relais/width":0.3,"bipoles/squid/height":0.6,"bipoles/squid/width":0.6,"bipoles/barrier/height":0.21,"bipoles/barrier/width":0,"bipoles/openbarrier/width":0.3,"bipoles/openbarrier/gap":1,"bipoles/lamp/height":0.6,"bipoles/lamp/width":0.6,"bipoles/bulb/height":0.8,"bipoles/bulb/width":0.8,"bipoles/wbulb/height":0.8,"bipoles/wbulb/width":0.8,"bipoles/neonlampcc/height":0.6,"bipoles/neonlampac/height":0.6,"sparkgap/circle":false,"sparkgap/dot":false,"sparkgap start arrow":"default","sparkgap end arrow":"default","sparkgap/gap":0.05,"bipoles/sparkgap/height":0.6,"bipoles/buzzer/height":0.6,"bipoles/buzzer/width":0.4,"bipoles/buzzer/span":0.6,"all leads":true,"all leads:pgfcirc@draw@output@leads":true,"logic ports/scale":1,"logic ports/fill":"none","logic ports/thickness":"none","tripoles/american and port/width":1.1,"tripoles/american and port/height":0.8,"tripoles/american and port/port width":0.7,"tripoles/american and port/origin":0.8,"tripoles/american and port/inputs":2,"tripoles/american nand port/width":1.1,"tripoles/american nand port/height":0.8,"tripoles/american nand port/port width":0.7,"tripoles/american nand port/circle width":0.15,"tripoles/american nand port/origin":0.8,"tripoles/american nand port/inputs":2,"american or shape/roundy":false,"tripoles/american nor port/width":1.1,"tripoles/american nor port/height":0.8,"tripoles/american nor port/port width":0.7,"tripoles/american nor port/circle width":0.15,"tripoles/american nor port/origin":0.8,"tripoles/american nor port/inputs":2,"tripoles/american nor port/angle":70,"tripoles/american nor port/inner":0.3,"tripoles/american or port/width":1.1,"tripoles/american or port/height":0.8,"tripoles/american or port/port width":0.7,"tripoles/american or port/origin":0.8,"tripoles/american or port/inputs":2,"tripoles/american or port/angle":70,"tripoles/american or port/inner":0.3,"tripoles/american xor port/width":1.1,"tripoles/american xor port/height":0.8,"tripoles/american xor port/port width":0.7,"tripoles/american xor port/distance":0.1,"tripoles/american xor port/origin":0.8,"tripoles/american xor port/inputs":2,"tripoles/american xor port/angle":70,"tripoles/american xor port/inner":0.3,"tripoles/american xnor port/width":1.1,"tripoles/american xnor port/height":0.8,"tripoles/american xnor port/port width":0.7,"tripoles/american xnor port/distance":0.1,"tripoles/american xnor port/circle width":0.15,"tripoles/american xnor port/origin":0.8,"tripoles/american xnor port/inputs":2,"tripoles/american xnor port/angle":70,"tripoles/american xnor port/inner":0.3,"bipoles/not port/width":1,"bipoles/not port/height":1,"bipoles/not port/circle width":0.15,"european ports font":"","tripoles/european and port/width":1.4,"tripoles/european and port/height":0.65,"tripoles/european and port/reserved":0.6,"tripoles/european and port/origin":0.8,"tripoles/european and port/inputs":2,"tripoles/european or port/width":1.4,"tripoles/european or port/height":0.65,"tripoles/european or port/reserved":0.6,"tripoles/european or port/origin":0.8,"tripoles/european or port/inputs":2,"tripoles/european xor port/width":1.4,"tripoles/european xor port/height":0.65,"tripoles/european xor port/reserved":0.6,"tripoles/european xor port/origin":0.8,"tripoles/european xor port/inputs":2,"tripoles/european not symbol/circle":false,"tripoles/european not symbol/ieee circle":false,"tripoles/european not port/width":1.4,"tripoles/european not port/not height":0.3,"tripoles/european not port/not width":0.9,"tripoles/european not port/height":0.65,"tripoles/european not port/reserved":0.6,"tripoles/european not port/origin":0.8,"tripoles/european not port/inputs":1,"tripoles/european not shape":"ocirc","ieeestd ports/baselen":0.4,"ieeestd ports/height":2,"ieeestd ports/not radius":0.154,"ieeestd ports/not radius fill":1,"tripoles/european buffer port/width":1.4,"tripoles/european buffer port/height":0.65,"tripoles/european buffer port/reserved":0.6,"tripoles/european buffer port/origin":0.8,"tripoles/european buffer port/inputs":1,"tripoles/european nand port/width":1.4,"tripoles/european nand port/not height":0.3,"tripoles/european nand port/not width":0.9,"tripoles/european nand port/height":0.65,"tripoles/european nand port/reserved":0.6,"tripoles/european nand port/origin":0.8,"tripoles/european nand port/inputs":2,"tripoles/european nor port/width":1.4,"tripoles/european nor port/not height":0.3,"tripoles/european nor port/not width":0.9,"tripoles/european nor port/height":0.65,"tripoles/european nor port/reserved":0.6,"tripoles/european nor port/origin":0.8,"tripoles/european nor port/inputs":2,"tripoles/european xnor port/width":1.4,"tripoles/european xnor port/not height":0.3,"tripoles/european xnor port/not width":0.9,"tripoles/european xnor port/height":0.65,"tripoles/european xnor port/reserved":0.6,"tripoles/european xnor port/origin":0.8,"tripoles/european xnor port/inputs":2,"tripoles/european blank port/width":1.4,"tripoles/european blank port/height":0.65,"tripoles/european blank port/reserved":0.6,"tripoles/european blank port/origin":0.8,"tripoles/european blank port/inputs":2,"tripoles/european blank not port/width":1.4,"tripoles/european blank not port/not height":0.3,"tripoles/european blank not port/not width":0.9,"tripoles/european blank not port/height":0.65,"tripoles/european blank not port/reserved":0.6,"tripoles/european blank not port/origin":0.8,"tripoles/european blank not port/inputs":2,"component text/center":true,"left text distance":3,"ieeestd ports/pin length":0.7,"ieeestd ports/xor bar distance":0.192,"ieeestd ports/xor leads in":1,"ieeestd ports/schmitt symbol size":0.3,"tgate scale":0.7,"transistors/rounded caps":false,"tr circle":false,"component text/up":true,"diode/full":false,"diode/stroke":false,"center transistors text":true,"bodydiode":false,"schottky base":false,"photo":false,"transistors/arrow pos/end":false,"pgf@circuit@bpt@drawbase":true,"transistors/scale":1,"transistors/fill":"none","transistors/thickness":"none","tripoles/schottky base size":0.05,"tripoles/npn/width":0.6,"tripoles/npn/base height":0.4,"tripoles/npn/base height 2":0.15,"tripoles/npn/conn height":0,"tripoles/npn/height":1.1,"tripoles/npn/base width":0.5,"tripoles/npn/arrow pos":0.5,"tripoles/npn/bodydiode scale":0.3,"tripoles/npn/bodydiode distance":0.3,"tripoles/npn/bodydiode conn":0.6,"tripoles/npn/curr direction":1,"transistor circle/relative thickness":1,"transistor circle/color":"default","transistor circle/dash":"default","transistor circle/scale circle radius":1,"transistor circle/default base in":0.9,"transistor circle/partial borders":"none","transistor circle/partial border dash":"{2pt}{2pt}","transistor bodydiode/relative thickness":1,"transistor bodydiode/color":"default","transistor bodydiode/dash":"default","transistor bodydiode/dot scale":0.7,"tripoles/pnp/width":0.6,"tripoles/pnp/base height":0.4,"tripoles/pnp/base height 2":0.15,"tripoles/pnp/conn height":0,"tripoles/pnp/height":1.1,"tripoles/pnp/base width":0.5,"tripoles/pnp/arrow pos":0.5,"tripoles/pnp/bodydiode scale":0.3,"tripoles/pnp/bodydiode distance":0.3,"tripoles/pnp/bodydiode conn":0.6,"tripoles/pnp/curr direction":-1,"pgf@circuit@bpt@drawgate":true,"tripoles/pigbt/width":0.6,"tripoles/pigbt/gate height":0.45,"tripoles/pigbt/gate height 2":0.15,"tripoles/pigbt/base height":0.4,"tripoles/pigbt/outer base height":0.4,"tripoles/pigbt/outer base thickness":1,"tripoles/pigbt/conn height":0,"tripoles/pigbt/height":1.1,"tripoles/pigbt/gate width":0.62,"tripoles/pigbt/base width":0.5,"tripoles/pigbt/bodydiode scale":0.3,"tripoles/pigbt/bodydiode distance":0.3,"tripoles/pigbt/bodydiode conn":0.6,"tripoles/pigbt/curr direction":-1,"tr gap fill":"none","tripoles/nigbt/width":0.6,"tripoles/nigbt/gate height":0.45,"tripoles/nigbt/gate height 2":0.15,"tripoles/nigbt/base height":0.4,"tripoles/nigbt/outer base height":0.4,"tripoles/nigbt/outer base thickness":1,"tripoles/nigbt/conn height":0,"tripoles/nigbt/height":1.1,"tripoles/nigbt/gate width":0.62,"tripoles/nigbt/base width":0.5,"tripoles/nigbt/bodydiode scale":0.3,"tripoles/nigbt/bodydiode distance":0.3,"tripoles/nigbt/bodydiode conn":0.6,"tripoles/nigbt/curr direction":1,"tripoles/Lnigbt/width":0.6,"tripoles/Lnigbt/gate height":0.45,"tripoles/Lnigbt/gate height 2":0.15,"tripoles/Lnigbt/base height":0.4,"tripoles/Lnigbt/outer base height":0.4,"tripoles/Lnigbt/outer base thickness":1,"tripoles/Lnigbt/conn height":0.4,"tripoles/Lnigbt/height":1.1,"tripoles/Lnigbt/gate width":0.62,"tripoles/Lnigbt/base width":0.5,"tripoles/Lnigbt/bodydiode scale":0.3,"tripoles/Lnigbt/bodydiode distance":0.3,"tripoles/Lnigbt/bodydiode conn":0.6,"tripoles/Lnigbt/curr direction":1,"tripoles/Lpigbt/width":0.6,"tripoles/Lpigbt/gate height":0.45,"tripoles/Lpigbt/gate height 2":0.15,"tripoles/Lpigbt/base height":0.4,"tripoles/Lpigbt/outer base height":0.4,"tripoles/Lpigbt/outer base thickness":1,"tripoles/Lpigbt/conn height":0.4,"tripoles/Lpigbt/height":1.1,"tripoles/Lpigbt/gate width":0.62,"tripoles/Lpigbt/base width":0.5,"tripoles/Lpigbt/bodydiode scale":0.3,"tripoles/Lpigbt/bodydiode distance":0.3,"tripoles/Lpigbt/bodydiode conn":0.6,"tripoles/Lpigbt/curr direction":-1,"transistors/gate thickness":1,"tripoles/pgfet/width":0.6,"tripoles/pgfet/gate height":0.5,"tripoles/pgfet/gate height 2":0.25,"tripoles/pgfet/base height":0.5,"tripoles/pgfet/outer base height":0.25,"tripoles/pgfet/outer base thickness":1,"tripoles/pgfet/conn height":0,"tripoles/pgfet/height":1.1,"tripoles/pgfet/gate width":0.5,"tripoles/pgfet/base width":0.36084,"tripoles/pgfet/bodydiode scale":0.3,"tripoles/pgfet/bodydiode distance":0.6,"tripoles/pgfet/bodydiode conn":0.6,"tripoles/pgfet/curr direction":-1,"tripoles/ngfet/width":0.6,"tripoles/ngfet/gate height":0.5,"tripoles/ngfet/gate height 2":0.25,"tripoles/ngfet/base height":0.5,"tripoles/ngfet/outer base height":0.25,"tripoles/ngfet/outer base thickness":1,"tripoles/ngfet/conn height":0,"tripoles/ngfet/height":1.1,"tripoles/ngfet/gate width":0.5,"tripoles/ngfet/base width":0.36084,"tripoles/ngfet/bodydiode scale":0.3,"tripoles/ngfet/bodydiode distance":0.6,"tripoles/ngfet/bodydiode conn":0.6,"tripoles/ngfet/curr direction":1,"transistors/fdsoi":false,"arrowmos":false,"ferroel gate":false,"bulk":false,"fdsoidot":false,"transistors/modifier thickness":1,"tripoles/nmos/width":0.7,"tripoles/nmos/gate height":0.35,"tripoles/nmos/base height":0.5,"tripoles/nmos/conn height":0,"tripoles/nmos/height":1.1,"tripoles/nmos/base width":0.5,"tripoles/nmos/gate width":0.62,"tripoles/nmos/arrow pos":0.6,"tripoles/nmos/bodydiode scale":0.3,"tripoles/nmos/bodydiode distance":0.3,"tripoles/nmos/bodydiode conn":0.6,"tripoles/nmos/curr direction":1,"emptycircle":false,"nocircle":false,"tripoles/pmos/width":0.7,"tripoles/pmos/gate height":0.35,"tripoles/pmos/base height":0.5,"tripoles/pmos/conn height":0,"tripoles/pmos/height":1.1,"tripoles/pmos/base width":0.5,"tripoles/pmos/gate width":0.62,"tripoles/pmos/arrow pos":0.4,"tripoles/pmos/bodydiode scale":0.3,"tripoles/pmos/bodydiode distance":0.3,"tripoles/pmos/bodydiode conn":0.6,"tripoles/pmos/curr direction":-1,"tripoles/nmosd/width":0.7,"tripoles/nmosd/gate height":0.35,"tripoles/nmosd/base height":0.5,"tripoles/nmosd/conn height":0,"tripoles/nmosd/height":1.1,"tripoles/nmosd/base width":0.5,"tripoles/nmosd/gate width":0.62,"tripoles/nmosd/arrow pos":0.6,"tripoles/nmosd/bodydiode scale":0.3,"tripoles/nmosd/bodydiode distance":0.3,"tripoles/nmosd/bodydiode conn":0.6,"tripoles/nmosd/curr direction":1,"tripoles/nmosd/depletion width":0.1,"tripoles/nmosd/depletion color":"default","tripoles/pmosd/gate height":0.35,"tripoles/pmosd/width":0.7,"tripoles/pmosd/base height":0.5,"tripoles/pmosd/conn height":0,"tripoles/pmosd/height":1.1,"tripoles/pmosd/base width":0.5,"tripoles/pmosd/gate width":0.62,"tripoles/pmosd/arrow pos":0.4,"tripoles/pmosd/bodydiode scale":0.3,"tripoles/pmosd/bodydiode distance":0.3,"tripoles/pmosd/bodydiode conn":0.6,"tripoles/pmosd/curr direction":-1,"tripoles/pmosd/depletion width":0.1,"tripoles/pmosd/depletion color":"default","tripoles/hemt/split gate":false,"tripoles/hemt/width":0.7,"tripoles/hemt/gate height":0.35,"tripoles/hemt/base height":0.5,"tripoles/hemt/conn height":0,"tripoles/hemt/height":1.1,"tripoles/hemt/base width":0.5,"tripoles/hemt/gate width":0.5,"tripoles/hemt/bodydiode scale":0.3,"tripoles/hemt/bodydiode distance":0.3,"tripoles/hemt/bodydiode conn":0.6,"tripoles/hemt/curr direction":1,"tripoles/hemt/gate asym":0,"tripoles/hemt/source arrow":0,"doublegate":false,"tripoles/nfet/width":0.7,"tripoles/nfet/gate height":0.35,"tripoles/nfet/base height":0.5,"tripoles/nfet/conn height":0,"tripoles/nfet/height":1.1,"tripoles/nfet/base width":0.5,"tripoles/nfet/gate width":0.62,"tripoles/nfet/bodydiode scale":0.3,"tripoles/nfet/bodydiode distance":0.3,"tripoles/nfet/bodydiode conn":0.6,"tripoles/nfet/curr direction":1,"tripoles/pfet/width":0.7,"tripoles/pfet/gate height":0.35,"tripoles/pfet/base height":0.5,"tripoles/pfet/conn height":0,"tripoles/pfet/height":1.1,"tripoles/pfet/base width":0.5,"tripoles/pfet/gate width":0.62,"tripoles/pfet/bodydiode scale":0.3,"tripoles/pfet/bodydiode distance":0.3,"tripoles/pfet/bodydiode conn":0.6,"tripoles/pfet/curr direction":-1,"tripoles/nfetd/width":0.7,"tripoles/nfetd/gate height":0.35,"tripoles/nfetd/base height":0.5,"tripoles/nfetd/conn height":0,"tripoles/nfetd/height":1.1,"tripoles/nfetd/base width":0.5,"tripoles/nfetd/gate width":0.62,"tripoles/nfetd/bodydiode scale":0.3,"tripoles/nfetd/bodydiode distance":0.3,"tripoles/nfetd/bodydiode conn":0.6,"tripoles/nfetd/curr direction":1,"tripoles/pfetd/width":0.7,"tripoles/pfetd/gate height":0.35,"tripoles/pfetd/base height":0.5,"tripoles/pfetd/conn height":0,"tripoles/pfetd/height":1.1,"tripoles/pfetd/base width":0.5,"tripoles/pfetd/gate width":0.62,"tripoles/pfetd/bodydiode scale":0.3,"tripoles/pfetd/bodydiode distance":0.3,"tripoles/pfetd/bodydiode conn":0.6,"tripoles/pfetd/curr direction":-1,"solderdot":false,"tripoles/nigfete/width":0.7,"tripoles/nigfete/gate height":0.35,"tripoles/nigfete/base height":0.5,"tripoles/nigfete/conn height":0.35,"tripoles/nigfete/height":1.1,"tripoles/nigfete/base width":0.5,"tripoles/nigfete/gate width":0.62,"tripoles/nigfete/bodydiode scale":0.3,"tripoles/nigfete/bodydiode distance":0.3,"tripoles/nigfete/bodydiode conn":0.6,"tripoles/nigfete/curr direction":1,"transistor solderdot scale":0.7,"tripoles/nigfetebulk/width":0.7,"tripoles/nigfetebulk/gate height":0.35,"tripoles/nigfetebulk/base height":0.5,"tripoles/nigfetebulk/conn height":0.35,"tripoles/nigfetebulk/height":1.1,"tripoles/nigfetebulk/base width":0.5,"tripoles/nigfetebulk/gate width":0.62,"tripoles/nigfetebulk/bodydiode scale":0.3,"tripoles/nigfetebulk/bodydiode distance":0.3,"tripoles/nigfetebulk/bodydiode conn":0.6,"tripoles/nigfetebulk/curr direction":1,"tripoles/nigfetd/width":0.7,"tripoles/nigfetd/gate height":0.35,"tripoles/nigfetd/base height":0.5,"tripoles/nigfetd/conn height":0.35,"tripoles/nigfetd/height":1.1,"tripoles/nigfetd/base width":0.5,"tripoles/nigfetd/gate width":0.62,"tripoles/nigfetd/bodydiode scale":0.3,"tripoles/nigfetd/bodydiode distance":0.3,"tripoles/nigfetd/bodydiode conn":0.6,"tripoles/nigfetd/curr direction":1,"tripoles/pigfete/width":0.7,"tripoles/pigfete/gate height":0.35,"tripoles/pigfete/base height":0.5,"tripoles/pigfete/conn height":0.35,"tripoles/pigfete/height":1.1,"tripoles/pigfete/base width":0.5,"tripoles/pigfete/gate width":0.62,"tripoles/pigfete/bodydiode scale":0.3,"tripoles/pigfete/bodydiode distance":0.3,"tripoles/pigfete/bodydiode conn":0.6,"tripoles/pigfete/curr direction":-1,"tripoles/pigfetebulk/width":0.7,"tripoles/pigfetebulk/gate height":0.35,"tripoles/pigfetebulk/conn height":0.35,"tripoles/pigfetebulk/base height":0.5,"tripoles/pigfetebulk/height":1.1,"tripoles/pigfetebulk/base width":0.5,"tripoles/pigfetebulk/gate width":0.62,"tripoles/pigfetebulk/bodydiode scale":0.3,"tripoles/pigfetebulk/bodydiode distance":0.3,"tripoles/pigfetebulk/bodydiode conn":0.6,"tripoles/pigfetebulk/curr direction":-1,"tripoles/pigfetd/width":0.7,"tripoles/pigfetd/gate height":0.35,"tripoles/pigfetd/base height":0.5,"tripoles/pigfetd/conn height":0.35,"tripoles/pigfetd/height":1.1,"tripoles/pigfetd/base width":0.5,"tripoles/pigfetd/gate width":0.62,"tripoles/pigfetd/bodydiode scale":0.3,"tripoles/pigfetd/bodydiode distance":0.3,"tripoles/pigfetd/bodydiode conn":0.6,"tripoles/pigfetd/curr direction":-1,"tripoles/njfet/width":0.7,"tripoles/njfet/gate height":0.5,"tripoles/njfet/gate height 2":0.35,"tripoles/njfet/gate width":0.5,"tripoles/njfet/base width":0.5,"tripoles/njfet/conn height":0.35,"tripoles/njfet/union height":0.35,"tripoles/njfet/conn kink":1,"tripoles/njfet/height":1.1,"tripoles/njfet/bodydiode scale":0.3,"tripoles/njfet/bodydiode distance":0.3,"tripoles/njfet/bodydiode conn":0.6,"tripoles/njfet/curr direction":1,"transistor circle/njfet base in":1.05,"tripoles/pjfet/width":0.7,"tripoles/pjfet/gate height":0.5,"tripoles/pjfet/gate height 2":0.35,"tripoles/pjfet/gate width":0.5,"tripoles/pjfet/base width":0.5,"tripoles/pjfet/conn height":0.35,"tripoles/pjfet/union height":0.35,"tripoles/pjfet/conn kink":1,"tripoles/pjfet/height":1.1,"tripoles/pjfet/bodydiode scale":0.3,"tripoles/pjfet/bodydiode distance":0.3,"tripoles/pjfet/bodydiode conn":0.6,"tripoles/pjfet/curr direction":-1,"transistor circle/pjfet base in":1.05,"tripoles/nujt/width":0.7,"tripoles/nujt/gate height":0.5,"tripoles/nujt/gate height 2":0.35,"tripoles/nujt/gate width":0.5,"tripoles/nujt/base width":0.5,"tripoles/nujt/conn height":0.35,"tripoles/nujt/union height":0,"tripoles/nujt/conn kink":0.82,"tripoles/nujt/height":1.1,"tripoles/nujt/bodydiode scale":0.3,"tripoles/nujt/bodydiode distance":0.3,"tripoles/nujt/bodydiode conn":0.6,"tripoles/nujt/curr direction":1,"tripoles/pujt/width":0.7,"tripoles/pujt/gate height":0.5,"tripoles/pujt/gate height 2":0.35,"tripoles/pujt/gate width":0.5,"tripoles/pujt/base width":0.5,"tripoles/pujt/conn height":0.35,"tripoles/pujt/union height":0,"tripoles/pujt/conn kink":0.82,"tripoles/pujt/height":1.1,"tripoles/pujt/bodydiode scale":0.3,"tripoles/pujt/bodydiode distance":0.3,"tripoles/pujt/bodydiode conn":0.6,"tripoles/pujt/curr direction":-1,"tripoles/isfet/width":1,"tripoles/isfet/gate height":0.35,"tripoles/isfet/base height":0.5,"tripoles/isfet/height":1.1,"tripoles/isfet/base width":0.3,"tripoles/isfet/gate width":0.5,"tripoles/isfet/conn height":0,"tripoles/isfet/wave width":0.16,"tripoles/isfet/wave amp":0.06,"tripoles/isfet/waves y sep":0.22,"tripoles/isfet/waves x sep":0.8,"tripoles/isfet/bodydiode scale":0.3,"tripoles/isfet/bodydiode distance":0.3,"tripoles/isfet/bodydiode conn":0.6,"tripoles/isfet/curr direction":1,"transistor circle/isfet base in":0.65,"noinv input up":false,"amplifiers/scale":1,"amplifiers/fill":"none","amplifiers/thickness":"none","tripoles/op amp/width":1.7,"tripoles/op amp/port width":0.7,"tripoles/op amp/height":1.4,"tripoles/op amp/input height":0.5,"tripoles/op amp/up pos":0.45,"tripoles/op amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","amplifiers/plus":"$+$","amplifiers/minus":"$\\vphantom {+}-$","tripoles/en amp/width":1.7,"tripoles/en amp/port width":0.7,"tripoles/en amp/height":1.6,"tripoles/en amp/input height":0.3,"tripoles/en amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","tripoles/en amp/font2":"\\fontsize {12}{14}\\selectfont ","tripoles/en amp/text":"$\\mathstrut {\\triangleright }\\,{\\infty }$","noinv output up":true,"quadpoles/thickness":2,"tripoles/fd op amp/width":1.7,"tripoles/fd op amp/port width":0.7,"tripoles/fd op amp/height":1.4,"tripoles/fd op amp/input height":0.5,"tripoles/fd op amp/output height":0.5,"tripoles/fd op amp/up pos":0.45,"tripoles/fd op amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","tripoles/fd inst amp/width":1.7,"tripoles/fd inst amp/port width":0.7,"tripoles/fd inst amp/height":1.4,"tripoles/fd inst amp/height 2":0.6,"tripoles/fd inst amp/input height":0.5,"tripoles/fd inst amp/output height":0.5,"tripoles/fd inst amp/up pos":0.4,"tripoles/fd inst amp/refv pos":0.7,"tripoles/fd inst amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","tripoles/gm amp/width":1.7,"tripoles/gm amp/port width":0.7,"tripoles/gm amp/height":1.4,"tripoles/gm amp/height 2":0.5,"tripoles/gm amp/input height":0.5,"tripoles/gm amp/up pos":0.45,"tripoles/gm amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","tripoles/inst amp/width":1.7,"tripoles/inst amp/port width":0.7,"tripoles/inst amp/height":1.4,"tripoles/inst amp/height 2":0.6,"tripoles/inst amp/input height":0.5,"tripoles/inst amp/up pos":0.4,"tripoles/inst amp/refv pos":0.7,"tripoles/inst amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","tripoles/inst amp ra/width":2.4,"tripoles/inst amp ra/port width":0.7,"tripoles/inst amp ra/height":2.9,"tripoles/inst amp ra/height 2":0.4,"tripoles/inst amp ra/input height":0.7,"tripoles/inst amp ra/up pos":0.4,"tripoles/inst amp ra/refv pos":0.7,"tripoles/inst amp ra/ra pos":0.6,"tripoles/inst amp ra/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","bipoles/buffer/height":1,"bipoles/buffer/width":1,"tripoles/plain amp/width":1.7,"tripoles/plain amp/port width":0.7,"tripoles/plain amp/height":1.4,"tripoles/plain amp/input height":0.5,"tripoles/plain amp/up pos":0.45,"tubes/fill":"none","tripoles/magnetron/width":1,"filament":false,"nocathode":false,"fullcathode":false,"tubes/width":1,"tubes/height":1.4,"tubes/tube radius":0.4,"tubes/anode distance":0.4,"tubes/anode width":0.4,"tubes/cathode distance":0.4,"tubes/cathode width":0.4,"tubes/cathode corners":0.06,"tubes/cathode right extend":0.075,"tubes/filament distance":0.1,"tubes/filament angle":15,"tubes/partial borders":"none","tubes/partial border dash":"{2pt}{2pt}","tubes/grid protrusion":0.25,"tubes/grid dashes":5,"tubes/grid shift":0,"tubes/grid separation":0.2,"quadpoles/transformer/inner":0.4,"quadpoles/transformer/width":1.5,"quadpoles/transformer/width1":0.4,"quadpoles/transformer/height":1.5,"quadpoles/transformer/height1":0.8,"inductor":"cute","quadpoles/transformer core/inner":0.4,"quadpoles/transformer core/width":1.5,"quadpoles/transformer core/height":1.5,"quadpoles/transformer core/core height":0.5,"quadpoles/transformer core/core width":0.05,"transformer core/relative thickness":1,"transformer core/color":"default","transformer core/dash":"default","inductors/fill":"none","quadpoles/gyrator/inner":0.4,"quadpoles/gyrator/width":1.5,"quadpoles/gyrator/height":1.5,"double bipole L invert":false,"double bipole R invert":false,"quadpoles/double bipole/inner":0.4,"quadpoles/double bipole/width":1.5,"quadpoles/double bipole/height":1.5,"inner blocks dashed":false,">":false,"dashed":false,"blocks/scale":1,"blocks/fill":"none","blocks/thickness":"none","bipoles/twoport/width":0.7,"bipoles/twoport/height":0.7,"dashed blocks pattern":"{0.1cm}{0.1cm}","block left anchors pos":0.5,"block right anchors pos":0.5,"blocks/inner thickness":1,"blocks/inner color":"default","border text distance":2,"bipoles/twoportsplit/width":0.7,"bipoles/twoportsplit/height":0.7,"bipoles/twoport/text in":"","bipoles/twoport/text out":"","bipoles/bandpass/width":0.7,"bipoles/bandstop/width":0.7,"bipoles/highpass/width":0.7,"bipoles/highpass2/width":0.7,"bipoles/lowpass/width":0.7,"bipoles/lowpass2/width":0.7,"bipoles/allpass/width":0.7,"bipoles/vallpass/width":0.7,"bipoles/bgenerator/width":0.7,"bipoles/qgenerator/width":0.7,"bipoles/cgenerator/width":0.7,"bipoles/ngenerator/width":0.7,"bipoles/adc/width":0.7,"bipoles/dac/width":0.7,"bipoles/dsp/width":0.7,"bipoles/fft/width":0.7,"bipoles/piattenuator/width":0.7,"bipoles/vpiattenuator/width":0.7,"bipoles/tattenuator/width":0.7,"bipoles/vtattenuator/width":0.7,"bipoles/phaseshifter/width":0.7,"bipoles/vphaseshifter/width":0.7,"bipoles/biast/width":0.7,"bipoles/sinetable/width":0.7,"bipoles/register/width":0.7,"bipoles/detector/width":0.7,"bipoles/saturation/width":0.7,"bipoles/sigmoid/width":0.7,"bipoles/allornothing/width":0.7,"bipoles/camera/height":1.2,"bipoles/camera/depth":0.3,"bipoles/camera/width":0.4,"bipoles/tvset/width":0.6,"bipoles/tvset/height":0.4,"bipoles/trx/width":1,"bipoles/trx/height":0.4,"bipoles/swr/width":0.6,"bipoles/swr/height":0.4,"bipoles/power/width":1,"bipoles/power/height":0.4,"bipoles/sacdc/width":0.7,"blocks dc in segments":1,"blocks dc out segments":1,"bipoles/sdcdc/width":0.7,"bipoles/sdcac/width":0.7,"bipoles/tacdc/width":0.7,"bipoles/tdcac/width":0.7,"box":false,"bipoles/vco/width":0.7,"bipoles/amp/width":0.7,"bipoles/fiber/width":0.7,"ideal filter":false,"ideal filter numbers":false,"bipoles/lowpassp/width":0.7,"blocks/filter grid/dash":"{0.04cm}{0.04cm}","blocks/filter grid/color":"default","blocks/filter grid/thickness":0.5,"blocks/filter grid/opacity":0.3,"blocks/filter plot/relative thickness":2,"blocks/filter plot/rounding":0.15,"ideal filter number low":0,"ideal filter number high":1,"bipoles/highpassp/width":0.7,"bipoles/bandpassp/width":0.7,"bipoles/bandstopp/width":0.7,"bipoles/resonantp/width":0.7,"bipoles/notchp/width":0.7,"box:pgf@circuit@boxedcircled":true,"tripoles/mixer/width":0.7,"tripoles/adder/width":0.7,"tripoles/oscillator/width":0.7,"tripoles/circulator/width":0.7,"quadpoles/gridnode/width":0.7,"blocks/gridnode/gridlines":7,"resistor/european":false,"tripoles/wilkinson/height":1.3,"tripoles/wilkinson/width":1.3,"tripoles/splitter/height":1.3,"tripoles/splitter/width":1.3,"tripoles/genericsplitter/height":1.3,"tripoles/genericsplitter/width":1.3,"quadpoles/fourport/width":1.3,"quadpoles/fourport/height":1.3,"quadpoles/coupler/width":1.3,"quadpoles/coupler/height":1.3,"quadpoles/coupler2/width":1.3,"quadpoles/coupler2/height":1.3,"tripoles/mzm/height":1.3,"tripoles/mzm/width":1.3,"logic ports/ieee":false,"straight numbers":true,"flipflops/scale":1,"flipflops/fill":"none","flipflops/thickness":"none","multipoles/thickness":2,"multipoles/external pins thickness":1,"multipoles/external pins width":0.2,"multipoles/flipflop/font":"\\small ","multipoles/flipflop/fontud":"\\tiny ","multipoles/flipflop/width":1.2,"multipoles/flipflop/pin spacing":0.6,"multipoles/flipflop/clock wedge size":0.2,"multipoles/flipflop/t1":"","multipoles/flipflop/t2":"","multipoles/flipflop/t3":"","multipoles/flipflop/t4":"","multipoles/flipflop/t5":"","multipoles/flipflop/t6":"","multipoles/flipflop/tu":"","multipoles/flipflop/td":"","multipoles/flipflop/c1":0,"multipoles/flipflop/c2":0,"multipoles/flipflop/c3":0,"multipoles/flipflop/c4":0,"multipoles/flipflop/c5":0,"multipoles/flipflop/c6":0,"multipoles/flipflop/cu":0,"multipoles/flipflop/cd":0,"multipoles/flipflop/n1":0,"multipoles/flipflop/n2":0,"multipoles/flipflop/n3":0,"multipoles/flipflop/n4":0,"multipoles/flipflop/n5":0,"multipoles/flipflop/n6":0,"multipoles/flipflop/nu":0,"multipoles/flipflop/nd":0}
+export const DEFAULTS: P = {"color:pgf@circ@setcolor":false,"color":"black","bipoles/length":39.83385826771653,"nodes width":0.04,"poles/full fill opacity":1,"poles/open fill opacity":1,"open poles fill":"white","current arrow scale":16,"lineWidth":0.4,"normal@currarrow":true,"normal@flowarrow":true,"crossing vertical/relative thickness":1,"crossing vertical/color":"default","crossing vertical/dash":"default","bipoles/crossing/size":0.2,"bipole/inverted":false,"bipoles/border margin":1.1,"bipoles/thickness":2,"connectors/scale":1,"connectors/thickness":"none","bipoles/iecconn/height":0.2,"bipoles/iecconn/width":0.3,"connectors/fill":"none","misc/scale":1,"misc/thickness":"none","dc symbol/width":0.3,"dc symbol/height":0.15,"dc symbol/segments":2,"dc symbol/text offset":6,"dc symbol/relative thickness":1,"ac symbol/height":0.15,"ac symbol/width":0.3,"ac symbol/text offset":6,"grounds/scale":1,"grounds/thickness":"none","monopoles/ground/width":0.25,"monopoles/ground/connectionthickness":1,"monopoles/ground/thickness":2,"monopoles/rground/thickness":2,"monopoles/tground/thickness":3,"grounds/fill":"none","power supplies/scale":1,"power supplies/thickness":"none","monopoles/vcc/width":0.2,"monopoles/vcc/arrow":"legacy","monopoles/vee/arrow":"legacy","bipoles/tline/bare":false,"RF/scale":1,"RF/fill":"none","RF/thickness":"none","bipoles/tline/height":0.3,"bipoles/tline/width":0.6,"bipoles/mstline/height":0.3,"bipoles/mstline/width":1.2,"monopoles/waves/width":0.5,"monopoles/harmonics/width":0.5,"monopoles/bareantenna/width":0.25,"monopoles/bareantenna/label/xanchor":1,"monopoles/bareantenna/label/yanchor":0.5,"monopoles/dinantenna/width":0.2,"monopoles/dinantenna/height":0.6,"tubes/scale":1,"tubes/thickness":"none","monopoles/dynode/width":0.4,"monopoles/dynode/height":0.8,"monopoles/dynode/arc pos":0.5,"monopoles/dynode/arc angle":30,"monopoles/dynode/top width":1,"monopoles/msrstub/height":1,"monopoles/msrstub/width":0.6,"monopoles/msrstub/radius":0.25,"monopoles/msport/width":0.5,"monopoles/antenna/width":0.25,"monopoles/antenna/label/xanchor":0.4,"monopoles/antenna/label/yanchor":0.75,"monopoles/txantenna/label/xanchor":0.4,"monopoles/txantenna/label/yanchor":0.75,"monopoles/txantenna/width":0.25,"monopoles/rxantenna/label/xanchor":0.4,"monopoles/rxantenna/label/yanchor":0.75,"monopoles/rxantenna/width":0.25,"monopoles/match/width":0.4,"bipoles/short/height":0.1,"bipoles/short/width":0.1,"default/scale":1,"bipoles/open/height":0.3,"bipoles/open/width":0.3,"bipoles/multiwire/height":0.4,"bipoles/multiwire/width":0.2,"bipoles/multiwire/spacing":0.05,"resistors/scale":1,"resistors/fill":"none","resistors/thickness":"none","bipoles/generic/height":0.3,"bipoles/generic/width":0.8,"resistors/modifier thickness":1,"bipoles/fix tunable direction":true,"tunable start arrow":"default","tunable end arrow":"default","bipoles/tgeneric/height":0.7,"bipoles/tgeneric/width":0.8,"bipoles/ageneric/height":0.3,"bipoles/ageneric/width":0.8,"bipoles/memristor/height":0.3,"bipoles/memristor/wave height":0.5,"bipoles/memristor/width":0.8,"opto arrows/relative thickness":1,"opto arrows/color":"default","opto arrows/dash":"default","opto start arrow":"default","opto end arrow":"default","bipoles/photoresistor/height":0.6,"bipoles/photoresistor/height 2":0.3,"bipoles/photoresistor/width":0.8,"bipoles/thermistor/main":0.7,"bipoles/thermistor/height":0.428,"bipoles/thermistor/width":0.8,"bipoles/thermistorptc/width":0.8,"bipoles/thermistorptc/main":0.7,"bipoles/thermistorptc/height":0.428,"bipoles/thermistorptc/height 2":0.75,"bipoles/thermistorntc/width":0.8,"bipoles/thermistorntc/main":0.7,"bipoles/thermistorntc/height":0.428,"bipoles/thermistorntc/height 2":0.75,"bipoles/varistor/main":0.7,"bipoles/varistor/height":0.428,"bipoles/varistor/width":0.8,"wiper start arrow":"default","wiper end arrow":"default","bipoles/generic potentiometer/height":0.8,"bipoles/generic potentiometer/height 2":0.3,"bipoles/generic potentiometer/width":0.8,"bipoles/generic potentiometer/wiper pos":0.5,"bipoles/ldgeneric/height":0.8,"bipoles/ldgeneric/width":0.8,"bipoles/ldgeneric/internal scale":0.8,"resistors/zigs":3,"bipoles/resistor/height":0.3,"bipoles/resistor/width":0.8,"resistors/zigzag stub":0,"bipoles/vresistor/height":0.6,"bipoles/vresistor/width":0.8,"bipoles/potentiometer/height":0.8,"bipoles/potentiometer/height 2":0.3,"bipoles/potentiometer/width":0.8,"bipoles/potentiometer/wiper pos":0.5,"bipoles/resistivesens/height":0.6,"bipoles/resistivesens/width":0.8,"bipoles/ldresistor/height":0.8,"bipoles/ldresistor/width":0.8,"bipoles/ldresistor/internal scale":0.8,"capacitors/scale":1,"capacitors/fill":"none","capacitors/thickness":"none","bipoles/capacitor/height":0.6,"bipoles/capacitor/width":0.2,"capacitors/modifier thickness":1,"bipoles/pcapacitor/bend width":1.1,"bipoles/ccapacitor/height":0.6,"bipoles/ccapacitor/width":0.2,"bipoles/ccapacitor/bend width":1.1,"bipoles/ecapacitor/height":0.5,"bipoles/ecapacitor/width":0.2,"bipoles/ecapacitor/font":"\\fontsize {6}{7}\\selectfont \\boldmath ","bipoles/vcapacitor/height":0.6,"bipoles/vcapacitor/width":0.2,"bipoles/vcapacitor/tunable width":3,"bipoles/piezoelectric/height":0.7,"bipoles/piezoelectric/width":0.4,"bipoles/cpe/height":0.6,"bipoles/cpe/width":0.4,"inductors/scale":1,"inductors/thickness":"none","bipoles/cuteinductor/height":0.3,"bipoles/cuteinductor/lower coil height":0.15,"bipoles/cuteinductor/width":0.6,"bipoles/cuteinductor/coils":5,"bipoles/cuteinductor/coil aspect":0.5,"bipoles/inductors/core distance":2,"bipoles/inductors/dot x distance":4,"bipoles/inductors/dot y distance":1,"inductors/modifier thickness":1,"twolineschoke":false,"bipoles/cutechoke/height":0.3,"bipoles/cutechoke/lower coil height":0.15,"bipoles/cutechoke/width":0.6,"bipoles/cutechoke/coils":5,"bipoles/cutechoke/coil aspect":0.5,"bipoles/cutechoke/cstep":0.3,"bipoles/cutechoke/cdist":1.3,"bipoles/cutechoke/cthick":1,"bipoles/vcuteinductor/height":0.6,"bipoles/vcuteinductor/lower coil height":0.3,"bipoles/vcuteinductor/width":0.6,"bipoles/vcuteinductor/coils":5,"bipoles/vcuteinductor/coil aspect":0.5,"bipoles/americaninductor/height":0.3,"bipoles/americaninductor/height 2":0.1,"bipoles/americaninductor/width":0.8,"bipoles/americaninductor/coils":4,"bipoles/americaninductor/coil height":0.15,"bipoles/vamericaninductor/height":0.6,"bipoles/vamericaninductor/height 2":0.2,"bipoles/vamericaninductor/width":0.8,"bipoles/vamericaninductor/coils":4,"bipoles/vamericaninductor/coil height":0.15,"bipoles/fullgeneric/height":0.3,"bipoles/fullgeneric/width":0.8,"bipoles/tfullgeneric/height":0.7,"bipoles/tfullgeneric/width":0.8,"voltage dir/RP:pgf@circ@fixbatteries":false,"batteries/scale":1,"batteries/thickness":"none","bipoles/battery/height":0.6,"bipoles/battery/width":0.3,"bipoles/battery1/height":0.6,"bipoles/battery1/width":0.3,"bipoles/battery2/height":0.6,"bipoles/battery2/width":0.3,"pd arrows to cathode":false,"bipoles/solar/height":0.6,"bipoles/solar/width":0.3,"sources/scale":1,"sources/fill":"none","sources/thickness":"none","bipoles/vsource/height":0.6,"bipoles/vsource/width":0.6,"voltage dir/RP":false,"outer a":1,"outer b":0,"outer c":0,"outer d":1,"bipoles/vsourceam/height":0.6,"bipoles/vsourceam/width":0.6,"bipoles/vsourceam/margin":0.7,"bipoles/vsourceam/inner plus":"$+$","bipoles/vsourceam/inner minus":"$\\vphantom {+}-$","sources/symbol/sign rotation":"default","bipoles/vsourcesin/height":0.6,"bipoles/vsourcesin/width":0.6,"sources/symbol/thickness":1,"sources/symbol/rotate":90,"bipoles/vsourcesquare/height":0.6,"bipoles/vsourcesquare/width":0.6,"bipoles/vsourcetri/height":0.6,"bipoles/vsourcetri/width":0.6,"bipoles/pvsource/height":0.6,"bipoles/pvsource/width":0.6,"bipoles/pvmodule/height":0.6,"bipoles/pvmodule/width":1.2,"bipoles/esource/height":0.6,"bipoles/esource/width":0.6,"bipoles/dcisource/angle":80,"bipoles/dcisource/height":0.6,"bipoles/dcisource/width":0.6,"bipoles/dcvsource/height":0.6,"bipoles/dcvsource/width":0.6,"bipoles/isource/height":0.6,"bipoles/isource/width":0.6,"bipoles/oosource/height":0.39,"bipoles/oosource/width":0.6,"prim/delta":false,"prim/xdelta":false,"prim/wye":false,"prim/eyw":false,"prim/zig":false,"oo upper winding":false,"upper/delta":false,"upper/xdelta":false,"upper/wye":false,"upper/eyw":false,"upper/zig":false,"direction":0,"bipoles/oosourceatrans/height":0.36,"bipoles/oosourceatrans/width":0.5,"bipoles/oosourceatrans/vectorgroupscale":3.33,"bipoles/oosourcetrans/vectorgroupscale":2.78,"bipoles/oosourcetrans/vectorgroupoffset":0.6,"bipoles/oosourcetrans/upper circle size":0.7,"bipoles/oosourcetrans/upper circle offset":1.3,"sources/symbol/delta scale":1,"sources/symbol/xdelta scale":1,"sources/symbol/wye scale":1,"sources/symbol/eyw scale":1,"sources/symbol/zig scale":1,"sources/symbol/delta rot":0,"sources/symbol/xdelta rot":0,"sources/symbol/wye rot":0,"sources/symbol/eyw rot":0,"sources/symbol/zig rot":0,"sources/symbol/prim rot":0,"sources/symbol/upper rot":0,"sources/symbol/xdelta split":0.58,"sec/delta":false,"sec/xdelta":false,"sec/wye":false,"sec/eyw":false,"sec/zig":false,"bipoles/oosourcetrans/height":0.36,"bipoles/oosourcetrans/width":0.6,"sources/symbol/sec rot":0,"tert/delta":false,"tert/xdelta":false,"tert/wye":false,"tert/eyw":false,"tert/zig":false,"bipoles/ooosource/height":0.6,"bipoles/ooosource/width":0.564,"bipoles/ooosource/vectorgroupscale":1,"sources/symbol/tert rot":0,"bipoles/isourceam/height":0.6,"bipoles/isourceam/width":0.6,"bipoles/isourcesin/angle":90,"csources/scale":1,"csources/fill":"none","csources/thickness":"none","bipoles/ecsource/height":0.7,"bipoles/ecsource/width":0.7,"bipoles/cvsource/height":0.7,"bipoles/cvsource/width":0.7,"bipoles/cvsourceam/height":0.7,"bipoles/cvsourceam/width":0.7,"bipoles/cvsourcesin/height":0.7,"bipoles/cvsourcesin/width":0.7,"csources/symbol/thickness":1,"csources/symbol/rotate":90,"bipoles/cisource/height":0.7,"bipoles/cisource/width":0.7,"bipoles/cisourceam/height":0.7,"bipoles/cisourceam/width":0.7,"bipoles/noise sources/fillcolor":"gray!50","bipoles/nullator/height":0.3,"bipoles/nullator/width":0.6,"bipoles/norator/height":0.25,"bipoles/norator/width":0.6,"diodes/scale":1,"diodes/thickness":"none","bipoles/diode/height":0.5,"bipoles/diode/width":0.4,"diode straight whiskers":false,"led arrows from cathode":false,"bipoles/varcap/height":0.5,"bipoles/varcap/width":0.45,"bipole/is strokedsymbol":false,"diodes/fill":"none","bipoles/ddiode/width":0.8,"bipoles/bidirectionaldiode/height":1.1,"bipoles/bidirectionaldiode/width":1,"bipoles/bidirectionaldiode/diode width left":0.3,"bipoles/bidirectionaldiode/diode width right":0.3,"tripoles/thyristor/height":1.1,"tripoles/thyristor/height 2":0.5,"tripoles/thyristor/width":1,"tripoles/thyristor/diode height":0.5,"tripoles/thyristor/diode width left":0.4,"tripoles/thyristor/diode width right":0.3,"tripoles/thyristor/gate height":0,"tripoles/thyristor/gate kink":1,"gto gate start arrow":"default","gto gate end arrow":"default","tripoles/thyristor/gto space up":0.5,"tripoles/thyristor/gto space down":0,"tripoles/thyristor/gto bar width":0.2,"tripoles/triac/height":1.1,"tripoles/triac/width":1,"tripoles/triac/diode width left":0.3,"tripoles/triac/diode width right":0.3,"tripoles/triac/gate kink":1,"switches/scale":1,"switches/thickness":"none","switch start arrow":"default","switch end arrow":"default","bipoles/spst/height":0.35,"bipoles/spst/width":0.35,"bipoles/spst/depth":0.2,"switch arrows/relative thickness":1,"switch arrows/color":"default","switch arrows/dash":"default","bipoles/nos/height":0.3,"bipoles/nos/width":0.35,"bipoles/nos/depth":0.2,"bipoles/ncs/height":0.35,"bipoles/ncs/width":0.35,"bipoles/ncs/depth":0.2,"switches/fill":"none","bipoles/pushbutton/height":0.5,"bipoles/pushbutton/height 2":0.2,"bipoles/pushbutton/width":0.5,"bipoles/reed/height":0.4,"bipoles/reed/width":0.8,"bipoles/reed/depth":0.4,"bipoles/cuteswitch/shape":"ocirc","bipoles/cuteswitch/height":0.6,"bipoles/cuteswitch/height 2":0.2,"bipoles/cuteswitch/width":0.5,"bipoles/cuteswitch/thickness":1,"default/thickness":"none","tripoles/toggleswitch/height":0.8,"tripoles/toggleswitch/height 2":0,"tripoles/toggleswitch/width":0.8,"tripoles/thickness":2,"tripoles/spdt/width":0.85,"tripoles/spdt/height":0.45,"tripoles/spdt/margin":0.45,"proximeter/width":0.3,"proximeter/hlines thickness":0.5,"proximeter/hlines position":0.3,"bipoles/jumper/width":0.4,"bipoles/jumper/height":0.4,"bipoles/jumper/depth":0.1,"bipoles/jumper/shape":"ocirc","bipoles/jumper/curvature":2,"bipoles/jumper/open shift":3,"bipoles/solder jumper/width":0.36,"bipoles/solder jumper/height":0.3,"bipoles/solder jumper/close height":0.6,"bipoles/double solder jumper/width":0.57,"instruments/scale":1,"instruments/fill":"none","instruments/thickness":"none","bipoles/ammeter/height":0.6,"bipoles/ammeter/width":0.6,"bipoles/ohmmeter/height":0.6,"bipoles/ohmmeter/width":0.6,"bipoles/voltmeter/height":0.6,"bipoles/voltmeter/width":0.6,"straight instruments":true,"bipoles/oscope/height":0.6,"bipoles/oscope/width":0.6,"bipoles/oscope/waveform":"ramps","bipoles/twoport/text":"","bipoles/smeter/height":0.6,"bipoles/smeter/width":0.6,"bipoles/smeter/index position":80,"bipoles/qmeter/depth":0.4,"bipoles/qmeter/height":0.8,"bipoles/qmeter/width":0.6,"bipoles/qmeter/index position":80,"bipoles/iloop/width":0.4,"bipoles/iloop/height":0.6,"bipoles/currtap/height":0.4,"bipoles/currtap/dot size":0.5,"bipoles/currtap/fill":"default","bipoles/currtap/dash":"none","bipoles/currtap/color":"default","bipoles/currtap/thickness":"default","mechanicals/scale":1,"mechanicals/thickness":"none","bipoles/spring/height":0.5,"bipoles/spring/width":0.5,"mechanicals/fill":"none","bipoles/inerter/height":0.7,"bipoles/inerter/width":0.175,"bipoles/mass/height":0.55,"bipoles/mass/box height":0.4,"bipoles/mass/width":0.5,"bipoles/damper/height":0.35,"bipoles/damper/length":0.3,"bipoles/damper/width":0.4,"electromechanicals/scale":1,"electromechanicals/fill":"none","electromechanicals/thickness":"none","tripoles/elmech/height":0.8,"tripoles/elmech/width":0.6,"misc/fill":"none","bipoles/loudspeaker/height":0.8,"bipoles/loudspeaker/depth":0.3,"bipoles/loudspeaker/width":0.8,"bipoles/mic/height":1.2,"bipoles/mic/depth":0.1,"bipoles/mic/width":0.8,"bipoles/mic/bar thickness":1,"bipoles/tlmic/width":0.5,"bipoles/european gas filled surge arrester/height":0.3,"bipoles/european gas filled surge arrester/width":0.8,"bipoles/european gas filled surge arrester/inside":0.3,"bipoles/american gas filled surge arrester/height":0.6,"bipoles/american gas filled surge arrester/width":0.6,"bipoles/american gas filled surge arrester/inside":0.15,"bipoles/american gas filled surge arrester/dot x":0.25,"bipoles/american gas filled surge arrester/dot y":0.45,"bipoles/american gas filled surge arrester/size":0.1,"bipoles/thermocouple/height":0.25,"bipoles/thermocouple/height 2":0.6,"bipoles/thermocouple/width":0.14,"bipoles/fuse/height":0.2,"bipoles/fuse/width":0.5,"bipoles/afuse/height":0.2,"bipoles/afuse/width":0.5,"bipoles/wfuse/dots":true,"bipoles/wfuse/height":0.2,"bipoles/wfuse/width":0.5,"bipoles/wfuse/shape":"ocirc","bipoles/relais/height":0.8,"bipoles/relais/width":0.3,"bipoles/squid/height":0.6,"bipoles/squid/width":0.6,"bipoles/barrier/height":0.21,"bipoles/barrier/width":0,"bipoles/openbarrier/width":0.3,"bipoles/openbarrier/gap":1,"bipoles/lamp/height":0.6,"bipoles/lamp/width":0.6,"bipoles/bulb/height":0.8,"bipoles/bulb/width":0.8,"bipoles/wbulb/height":0.8,"bipoles/wbulb/width":0.8,"bipoles/neonlampcc/height":0.6,"bipoles/neonlampac/height":0.6,"sparkgap/circle":false,"sparkgap/dot":false,"sparkgap start arrow":"default","sparkgap end arrow":"default","sparkgap/gap":0.05,"bipoles/sparkgap/height":0.6,"bipoles/buzzer/height":0.6,"bipoles/buzzer/width":0.4,"bipoles/buzzer/span":0.6,"all leads":true,"all leads:pgfcirc@draw@output@leads":true,"logic ports/scale":1,"logic ports/fill":"none","logic ports/thickness":"none","tripoles/american and port/width":1.1,"tripoles/american and port/height":0.8,"tripoles/american and port/port width":0.7,"tripoles/american and port/origin":0.8,"tripoles/american and port/inputs":2,"number inputs":0,"tripoles/american nand port/width":1.1,"tripoles/american nand port/height":0.8,"tripoles/american nand port/port width":0.7,"tripoles/american nand port/circle width":0.15,"tripoles/american nand port/origin":0.8,"tripoles/american nand port/inputs":2,"american or shape/roundy":false,"tripoles/american nor port/width":1.1,"tripoles/american nor port/height":0.8,"tripoles/american nor port/port width":0.7,"tripoles/american nor port/circle width":0.15,"tripoles/american nor port/origin":0.8,"tripoles/american nor port/inputs":2,"tripoles/american nor port/angle":70,"tripoles/american nor port/inner":0.3,"tripoles/american or port/width":1.1,"tripoles/american or port/height":0.8,"tripoles/american or port/port width":0.7,"tripoles/american or port/origin":0.8,"tripoles/american or port/inputs":2,"tripoles/american or port/angle":70,"tripoles/american or port/inner":0.3,"tripoles/american xor port/width":1.1,"tripoles/american xor port/height":0.8,"tripoles/american xor port/port width":0.7,"tripoles/american xor port/distance":0.1,"tripoles/american xor port/origin":0.8,"tripoles/american xor port/inputs":2,"tripoles/american xor port/angle":70,"tripoles/american xor port/inner":0.3,"tripoles/american xnor port/width":1.1,"tripoles/american xnor port/height":0.8,"tripoles/american xnor port/port width":0.7,"tripoles/american xnor port/distance":0.1,"tripoles/american xnor port/circle width":0.15,"tripoles/american xnor port/origin":0.8,"tripoles/american xnor port/inputs":2,"tripoles/american xnor port/angle":70,"tripoles/american xnor port/inner":0.3,"bipoles/not port/width":1,"bipoles/not port/height":1,"bipoles/not port/circle width":0.15,"european ports font":"","tripoles/european and port/width":1.4,"tripoles/european and port/height":0.65,"tripoles/european and port/reserved":0.6,"tripoles/european and port/origin":0.8,"tripoles/european and port/inputs":2,"tripoles/european or port/width":1.4,"tripoles/european or port/height":0.65,"tripoles/european or port/reserved":0.6,"tripoles/european or port/origin":0.8,"tripoles/european or port/inputs":2,"tripoles/european xor port/width":1.4,"tripoles/european xor port/height":0.65,"tripoles/european xor port/reserved":0.6,"tripoles/european xor port/origin":0.8,"tripoles/european xor port/inputs":2,"tripoles/european not symbol/circle":false,"tripoles/european not symbol/ieee circle":false,"tripoles/european not port/width":1.4,"tripoles/european not port/not height":0.3,"tripoles/european not port/not width":0.9,"tripoles/european not port/height":0.65,"tripoles/european not port/reserved":0.6,"tripoles/european not port/origin":0.8,"tripoles/european not port/inputs":1,"tripoles/european not shape":"ocirc","ieeestd ports/baselen":0.4,"ieeestd ports/height":2,"ieeestd ports/not radius":0.154,"ieeestd ports/not radius fill":1,"tripoles/european buffer port/width":1.4,"tripoles/european buffer port/height":0.65,"tripoles/european buffer port/reserved":0.6,"tripoles/european buffer port/origin":0.8,"tripoles/european buffer port/inputs":1,"tripoles/european nand port/width":1.4,"tripoles/european nand port/not height":0.3,"tripoles/european nand port/not width":0.9,"tripoles/european nand port/height":0.65,"tripoles/european nand port/reserved":0.6,"tripoles/european nand port/origin":0.8,"tripoles/european nand port/inputs":2,"tripoles/european nor port/width":1.4,"tripoles/european nor port/not height":0.3,"tripoles/european nor port/not width":0.9,"tripoles/european nor port/height":0.65,"tripoles/european nor port/reserved":0.6,"tripoles/european nor port/origin":0.8,"tripoles/european nor port/inputs":2,"tripoles/european xnor port/width":1.4,"tripoles/european xnor port/not height":0.3,"tripoles/european xnor port/not width":0.9,"tripoles/european xnor port/height":0.65,"tripoles/european xnor port/reserved":0.6,"tripoles/european xnor port/origin":0.8,"tripoles/european xnor port/inputs":2,"tripoles/european blank port/width":1.4,"tripoles/european blank port/height":0.65,"tripoles/european blank port/reserved":0.6,"tripoles/european blank port/origin":0.8,"tripoles/european blank port/inputs":2,"tripoles/european blank not port/width":1.4,"tripoles/european blank not port/not height":0.3,"tripoles/european blank not port/not width":0.9,"tripoles/european blank not port/height":0.65,"tripoles/european blank not port/reserved":0.6,"tripoles/european blank not port/origin":0.8,"tripoles/european blank not port/inputs":2,"component text/center":true,"left text distance":3,"ieeestd ports/pin length":0.7,"inner inputs":0,"ieeestd ports/xor bar distance":0.192,"ieeestd ports/xor leads in":1,"ieeestd ports/schmitt symbol size":0.3,"tgate scale":0.7,"transistors/rounded caps":false,"tr circle":false,"component text/up":true,"diode/full":false,"diode/stroke":false,"center transistors text":true,"bodydiode":false,"schottky base":false,"photo":false,"transistors/arrow pos/end":false,"pgf@circuit@bpt@drawbase":true,"transistors/scale":1,"transistors/fill":"none","transistors/thickness":"none","tripoles/schottky base size":0.05,"tripoles/npn/width":0.6,"tripoles/npn/base height":0.4,"tripoles/npn/base height 2":0.15,"tripoles/npn/conn height":0,"tripoles/npn/height":1.1,"tripoles/npn/base width":0.5,"tripoles/npn/arrow pos":0.5,"tripoles/npn/bodydiode scale":0.3,"tripoles/npn/bodydiode distance":0.3,"tripoles/npn/bodydiode conn":0.6,"tripoles/npn/curr direction":1,"transistor circle/relative thickness":1,"transistor circle/color":"default","transistor circle/dash":"default","transistor circle/scale circle radius":1,"transistor circle/default base in":0.9,"transistor circle/partial borders":"none","transistor circle/partial border dash":"{2pt}{2pt}","transistor bodydiode/relative thickness":1,"transistor bodydiode/color":"default","transistor bodydiode/dash":"default","transistor bodydiode/dot scale":0.7,"tripoles/pnp/width":0.6,"tripoles/pnp/base height":0.4,"tripoles/pnp/base height 2":0.15,"tripoles/pnp/conn height":0,"tripoles/pnp/height":1.1,"tripoles/pnp/base width":0.5,"tripoles/pnp/arrow pos":0.5,"tripoles/pnp/bodydiode scale":0.3,"tripoles/pnp/bodydiode distance":0.3,"tripoles/pnp/bodydiode conn":0.6,"tripoles/pnp/curr direction":-1,"pgf@circuit@bpt@drawgate":true,"tripoles/pigbt/width":0.6,"tripoles/pigbt/gate height":0.45,"tripoles/pigbt/gate height 2":0.15,"tripoles/pigbt/base height":0.4,"tripoles/pigbt/outer base height":0.4,"tripoles/pigbt/outer base thickness":1,"tripoles/pigbt/conn height":0,"tripoles/pigbt/height":1.1,"tripoles/pigbt/gate width":0.62,"tripoles/pigbt/base width":0.5,"tripoles/pigbt/bodydiode scale":0.3,"tripoles/pigbt/bodydiode distance":0.3,"tripoles/pigbt/bodydiode conn":0.6,"tripoles/pigbt/curr direction":-1,"tr gap fill":"none","tripoles/nigbt/width":0.6,"tripoles/nigbt/gate height":0.45,"tripoles/nigbt/gate height 2":0.15,"tripoles/nigbt/base height":0.4,"tripoles/nigbt/outer base height":0.4,"tripoles/nigbt/outer base thickness":1,"tripoles/nigbt/conn height":0,"tripoles/nigbt/height":1.1,"tripoles/nigbt/gate width":0.62,"tripoles/nigbt/base width":0.5,"tripoles/nigbt/bodydiode scale":0.3,"tripoles/nigbt/bodydiode distance":0.3,"tripoles/nigbt/bodydiode conn":0.6,"tripoles/nigbt/curr direction":1,"tripoles/Lnigbt/width":0.6,"tripoles/Lnigbt/gate height":0.45,"tripoles/Lnigbt/gate height 2":0.15,"tripoles/Lnigbt/base height":0.4,"tripoles/Lnigbt/outer base height":0.4,"tripoles/Lnigbt/outer base thickness":1,"tripoles/Lnigbt/conn height":0.4,"tripoles/Lnigbt/height":1.1,"tripoles/Lnigbt/gate width":0.62,"tripoles/Lnigbt/base width":0.5,"tripoles/Lnigbt/bodydiode scale":0.3,"tripoles/Lnigbt/bodydiode distance":0.3,"tripoles/Lnigbt/bodydiode conn":0.6,"tripoles/Lnigbt/curr direction":1,"tripoles/Lpigbt/width":0.6,"tripoles/Lpigbt/gate height":0.45,"tripoles/Lpigbt/gate height 2":0.15,"tripoles/Lpigbt/base height":0.4,"tripoles/Lpigbt/outer base height":0.4,"tripoles/Lpigbt/outer base thickness":1,"tripoles/Lpigbt/conn height":0.4,"tripoles/Lpigbt/height":1.1,"tripoles/Lpigbt/gate width":0.62,"tripoles/Lpigbt/base width":0.5,"tripoles/Lpigbt/bodydiode scale":0.3,"tripoles/Lpigbt/bodydiode distance":0.3,"tripoles/Lpigbt/bodydiode conn":0.6,"tripoles/Lpigbt/curr direction":-1,"transistors/gate thickness":1,"tripoles/pgfet/width":0.6,"tripoles/pgfet/gate height":0.5,"tripoles/pgfet/gate height 2":0.25,"tripoles/pgfet/base height":0.5,"tripoles/pgfet/outer base height":0.25,"tripoles/pgfet/outer base thickness":1,"tripoles/pgfet/conn height":0,"tripoles/pgfet/height":1.1,"tripoles/pgfet/gate width":0.5,"tripoles/pgfet/base width":0.36084,"tripoles/pgfet/bodydiode scale":0.3,"tripoles/pgfet/bodydiode distance":0.6,"tripoles/pgfet/bodydiode conn":0.6,"tripoles/pgfet/curr direction":-1,"tripoles/ngfet/width":0.6,"tripoles/ngfet/gate height":0.5,"tripoles/ngfet/gate height 2":0.25,"tripoles/ngfet/base height":0.5,"tripoles/ngfet/outer base height":0.25,"tripoles/ngfet/outer base thickness":1,"tripoles/ngfet/conn height":0,"tripoles/ngfet/height":1.1,"tripoles/ngfet/gate width":0.5,"tripoles/ngfet/base width":0.36084,"tripoles/ngfet/bodydiode scale":0.3,"tripoles/ngfet/bodydiode distance":0.6,"tripoles/ngfet/bodydiode conn":0.6,"tripoles/ngfet/curr direction":1,"transistors/fdsoi":false,"arrowmos":false,"ferroel gate":false,"bulk":false,"fdsoidot":false,"transistors/modifier thickness":1,"tripoles/nmos/width":0.7,"tripoles/nmos/gate height":0.35,"tripoles/nmos/base height":0.5,"tripoles/nmos/conn height":0,"tripoles/nmos/height":1.1,"tripoles/nmos/base width":0.5,"tripoles/nmos/gate width":0.62,"tripoles/nmos/arrow pos":0.6,"tripoles/nmos/bodydiode scale":0.3,"tripoles/nmos/bodydiode distance":0.3,"tripoles/nmos/bodydiode conn":0.6,"tripoles/nmos/curr direction":1,"emptycircle":false,"nocircle":false,"tripoles/pmos/width":0.7,"tripoles/pmos/gate height":0.35,"tripoles/pmos/base height":0.5,"tripoles/pmos/conn height":0,"tripoles/pmos/height":1.1,"tripoles/pmos/base width":0.5,"tripoles/pmos/gate width":0.62,"tripoles/pmos/arrow pos":0.4,"tripoles/pmos/bodydiode scale":0.3,"tripoles/pmos/bodydiode distance":0.3,"tripoles/pmos/bodydiode conn":0.6,"tripoles/pmos/curr direction":-1,"tripoles/nmosd/width":0.7,"tripoles/nmosd/gate height":0.35,"tripoles/nmosd/base height":0.5,"tripoles/nmosd/conn height":0,"tripoles/nmosd/height":1.1,"tripoles/nmosd/base width":0.5,"tripoles/nmosd/gate width":0.62,"tripoles/nmosd/arrow pos":0.6,"tripoles/nmosd/bodydiode scale":0.3,"tripoles/nmosd/bodydiode distance":0.3,"tripoles/nmosd/bodydiode conn":0.6,"tripoles/nmosd/curr direction":1,"tripoles/nmosd/depletion width":0.1,"tripoles/nmosd/depletion color":"default","tripoles/pmosd/gate height":0.35,"tripoles/pmosd/width":0.7,"tripoles/pmosd/base height":0.5,"tripoles/pmosd/conn height":0,"tripoles/pmosd/height":1.1,"tripoles/pmosd/base width":0.5,"tripoles/pmosd/gate width":0.62,"tripoles/pmosd/arrow pos":0.4,"tripoles/pmosd/bodydiode scale":0.3,"tripoles/pmosd/bodydiode distance":0.3,"tripoles/pmosd/bodydiode conn":0.6,"tripoles/pmosd/curr direction":-1,"tripoles/pmosd/depletion width":0.1,"tripoles/pmosd/depletion color":"default","tripoles/hemt/split gate":false,"tripoles/hemt/width":0.7,"tripoles/hemt/gate height":0.35,"tripoles/hemt/base height":0.5,"tripoles/hemt/conn height":0,"tripoles/hemt/height":1.1,"tripoles/hemt/base width":0.5,"tripoles/hemt/gate width":0.5,"tripoles/hemt/bodydiode scale":0.3,"tripoles/hemt/bodydiode distance":0.3,"tripoles/hemt/bodydiode conn":0.6,"tripoles/hemt/curr direction":1,"tripoles/hemt/gate asym":0,"tripoles/hemt/source arrow":0,"doublegate":false,"tripoles/nfet/width":0.7,"tripoles/nfet/gate height":0.35,"tripoles/nfet/base height":0.5,"tripoles/nfet/conn height":0,"tripoles/nfet/height":1.1,"tripoles/nfet/base width":0.5,"tripoles/nfet/gate width":0.62,"tripoles/nfet/bodydiode scale":0.3,"tripoles/nfet/bodydiode distance":0.3,"tripoles/nfet/bodydiode conn":0.6,"tripoles/nfet/curr direction":1,"tripoles/pfet/width":0.7,"tripoles/pfet/gate height":0.35,"tripoles/pfet/base height":0.5,"tripoles/pfet/conn height":0,"tripoles/pfet/height":1.1,"tripoles/pfet/base width":0.5,"tripoles/pfet/gate width":0.62,"tripoles/pfet/bodydiode scale":0.3,"tripoles/pfet/bodydiode distance":0.3,"tripoles/pfet/bodydiode conn":0.6,"tripoles/pfet/curr direction":-1,"tripoles/nfetd/width":0.7,"tripoles/nfetd/gate height":0.35,"tripoles/nfetd/base height":0.5,"tripoles/nfetd/conn height":0,"tripoles/nfetd/height":1.1,"tripoles/nfetd/base width":0.5,"tripoles/nfetd/gate width":0.62,"tripoles/nfetd/bodydiode scale":0.3,"tripoles/nfetd/bodydiode distance":0.3,"tripoles/nfetd/bodydiode conn":0.6,"tripoles/nfetd/curr direction":1,"tripoles/pfetd/width":0.7,"tripoles/pfetd/gate height":0.35,"tripoles/pfetd/base height":0.5,"tripoles/pfetd/conn height":0,"tripoles/pfetd/height":1.1,"tripoles/pfetd/base width":0.5,"tripoles/pfetd/gate width":0.62,"tripoles/pfetd/bodydiode scale":0.3,"tripoles/pfetd/bodydiode distance":0.3,"tripoles/pfetd/bodydiode conn":0.6,"tripoles/pfetd/curr direction":-1,"solderdot":false,"tripoles/nigfete/width":0.7,"tripoles/nigfete/gate height":0.35,"tripoles/nigfete/base height":0.5,"tripoles/nigfete/conn height":0.35,"tripoles/nigfete/height":1.1,"tripoles/nigfete/base width":0.5,"tripoles/nigfete/gate width":0.62,"tripoles/nigfete/bodydiode scale":0.3,"tripoles/nigfete/bodydiode distance":0.3,"tripoles/nigfete/bodydiode conn":0.6,"tripoles/nigfete/curr direction":1,"transistor solderdot scale":0.7,"tripoles/nigfetebulk/width":0.7,"tripoles/nigfetebulk/gate height":0.35,"tripoles/nigfetebulk/base height":0.5,"tripoles/nigfetebulk/conn height":0.35,"tripoles/nigfetebulk/height":1.1,"tripoles/nigfetebulk/base width":0.5,"tripoles/nigfetebulk/gate width":0.62,"tripoles/nigfetebulk/bodydiode scale":0.3,"tripoles/nigfetebulk/bodydiode distance":0.3,"tripoles/nigfetebulk/bodydiode conn":0.6,"tripoles/nigfetebulk/curr direction":1,"tripoles/nigfetd/width":0.7,"tripoles/nigfetd/gate height":0.35,"tripoles/nigfetd/base height":0.5,"tripoles/nigfetd/conn height":0.35,"tripoles/nigfetd/height":1.1,"tripoles/nigfetd/base width":0.5,"tripoles/nigfetd/gate width":0.62,"tripoles/nigfetd/bodydiode scale":0.3,"tripoles/nigfetd/bodydiode distance":0.3,"tripoles/nigfetd/bodydiode conn":0.6,"tripoles/nigfetd/curr direction":1,"tripoles/pigfete/width":0.7,"tripoles/pigfete/gate height":0.35,"tripoles/pigfete/base height":0.5,"tripoles/pigfete/conn height":0.35,"tripoles/pigfete/height":1.1,"tripoles/pigfete/base width":0.5,"tripoles/pigfete/gate width":0.62,"tripoles/pigfete/bodydiode scale":0.3,"tripoles/pigfete/bodydiode distance":0.3,"tripoles/pigfete/bodydiode conn":0.6,"tripoles/pigfete/curr direction":-1,"tripoles/pigfetebulk/width":0.7,"tripoles/pigfetebulk/gate height":0.35,"tripoles/pigfetebulk/conn height":0.35,"tripoles/pigfetebulk/base height":0.5,"tripoles/pigfetebulk/height":1.1,"tripoles/pigfetebulk/base width":0.5,"tripoles/pigfetebulk/gate width":0.62,"tripoles/pigfetebulk/bodydiode scale":0.3,"tripoles/pigfetebulk/bodydiode distance":0.3,"tripoles/pigfetebulk/bodydiode conn":0.6,"tripoles/pigfetebulk/curr direction":-1,"tripoles/pigfetd/width":0.7,"tripoles/pigfetd/gate height":0.35,"tripoles/pigfetd/base height":0.5,"tripoles/pigfetd/conn height":0.35,"tripoles/pigfetd/height":1.1,"tripoles/pigfetd/base width":0.5,"tripoles/pigfetd/gate width":0.62,"tripoles/pigfetd/bodydiode scale":0.3,"tripoles/pigfetd/bodydiode distance":0.3,"tripoles/pigfetd/bodydiode conn":0.6,"tripoles/pigfetd/curr direction":-1,"tripoles/njfet/width":0.7,"tripoles/njfet/gate height":0.5,"tripoles/njfet/gate height 2":0.35,"tripoles/njfet/gate width":0.5,"tripoles/njfet/base width":0.5,"tripoles/njfet/conn height":0.35,"tripoles/njfet/union height":0.35,"tripoles/njfet/conn kink":1,"tripoles/njfet/height":1.1,"tripoles/njfet/bodydiode scale":0.3,"tripoles/njfet/bodydiode distance":0.3,"tripoles/njfet/bodydiode conn":0.6,"tripoles/njfet/curr direction":1,"transistor circle/njfet base in":1.05,"tripoles/pjfet/width":0.7,"tripoles/pjfet/gate height":0.5,"tripoles/pjfet/gate height 2":0.35,"tripoles/pjfet/gate width":0.5,"tripoles/pjfet/base width":0.5,"tripoles/pjfet/conn height":0.35,"tripoles/pjfet/union height":0.35,"tripoles/pjfet/conn kink":1,"tripoles/pjfet/height":1.1,"tripoles/pjfet/bodydiode scale":0.3,"tripoles/pjfet/bodydiode distance":0.3,"tripoles/pjfet/bodydiode conn":0.6,"tripoles/pjfet/curr direction":-1,"transistor circle/pjfet base in":1.05,"tripoles/nujt/width":0.7,"tripoles/nujt/gate height":0.5,"tripoles/nujt/gate height 2":0.35,"tripoles/nujt/gate width":0.5,"tripoles/nujt/base width":0.5,"tripoles/nujt/conn height":0.35,"tripoles/nujt/union height":0,"tripoles/nujt/conn kink":0.82,"tripoles/nujt/height":1.1,"tripoles/nujt/bodydiode scale":0.3,"tripoles/nujt/bodydiode distance":0.3,"tripoles/nujt/bodydiode conn":0.6,"tripoles/nujt/curr direction":1,"tripoles/pujt/width":0.7,"tripoles/pujt/gate height":0.5,"tripoles/pujt/gate height 2":0.35,"tripoles/pujt/gate width":0.5,"tripoles/pujt/base width":0.5,"tripoles/pujt/conn height":0.35,"tripoles/pujt/union height":0,"tripoles/pujt/conn kink":0.82,"tripoles/pujt/height":1.1,"tripoles/pujt/bodydiode scale":0.3,"tripoles/pujt/bodydiode distance":0.3,"tripoles/pujt/bodydiode conn":0.6,"tripoles/pujt/curr direction":-1,"tripoles/isfet/width":1,"tripoles/isfet/gate height":0.35,"tripoles/isfet/base height":0.5,"tripoles/isfet/height":1.1,"tripoles/isfet/base width":0.3,"tripoles/isfet/gate width":0.5,"tripoles/isfet/conn height":0,"tripoles/isfet/wave width":0.16,"tripoles/isfet/wave amp":0.06,"tripoles/isfet/waves y sep":0.22,"tripoles/isfet/waves x sep":0.8,"tripoles/isfet/bodydiode scale":0.3,"tripoles/isfet/bodydiode distance":0.3,"tripoles/isfet/bodydiode conn":0.6,"tripoles/isfet/curr direction":1,"transistor circle/isfet base in":0.65,"noinv input up":false,"amplifiers/scale":1,"amplifiers/fill":"none","amplifiers/thickness":"none","tripoles/op amp/width":1.7,"tripoles/op amp/port width":0.7,"tripoles/op amp/height":1.4,"tripoles/op amp/input height":0.5,"tripoles/op amp/up pos":0.45,"tripoles/op amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","amplifiers/plus":"$+$","amplifiers/minus":"$\\vphantom {+}-$","tripoles/en amp/width":1.7,"tripoles/en amp/port width":0.7,"tripoles/en amp/height":1.6,"tripoles/en amp/input height":0.3,"tripoles/en amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","tripoles/en amp/font2":"\\fontsize {12}{14}\\selectfont ","tripoles/en amp/text":"$\\mathstrut {\\triangleright }\\,{\\infty }$","noinv output up":true,"quadpoles/thickness":2,"tripoles/fd op amp/width":1.7,"tripoles/fd op amp/port width":0.7,"tripoles/fd op amp/height":1.4,"tripoles/fd op amp/input height":0.5,"tripoles/fd op amp/output height":0.5,"tripoles/fd op amp/up pos":0.45,"tripoles/fd op amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","tripoles/fd inst amp/width":1.7,"tripoles/fd inst amp/port width":0.7,"tripoles/fd inst amp/height":1.4,"tripoles/fd inst amp/height 2":0.6,"tripoles/fd inst amp/input height":0.5,"tripoles/fd inst amp/output height":0.5,"tripoles/fd inst amp/up pos":0.4,"tripoles/fd inst amp/refv pos":0.7,"tripoles/fd inst amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","tripoles/gm amp/width":1.7,"tripoles/gm amp/port width":0.7,"tripoles/gm amp/height":1.4,"tripoles/gm amp/height 2":0.5,"tripoles/gm amp/input height":0.5,"tripoles/gm amp/up pos":0.45,"tripoles/gm amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","tripoles/inst amp/width":1.7,"tripoles/inst amp/port width":0.7,"tripoles/inst amp/height":1.4,"tripoles/inst amp/height 2":0.6,"tripoles/inst amp/input height":0.5,"tripoles/inst amp/up pos":0.4,"tripoles/inst amp/refv pos":0.7,"tripoles/inst amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","tripoles/inst amp ra/width":2.4,"tripoles/inst amp ra/port width":0.7,"tripoles/inst amp ra/height":2.9,"tripoles/inst amp ra/height 2":0.4,"tripoles/inst amp ra/input height":0.7,"tripoles/inst amp ra/up pos":0.4,"tripoles/inst amp ra/refv pos":0.7,"tripoles/inst amp ra/ra pos":0.6,"tripoles/inst amp ra/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","bipoles/buffer/height":1,"bipoles/buffer/width":1,"tripoles/plain amp/width":1.7,"tripoles/plain amp/port width":0.7,"tripoles/plain amp/height":1.4,"tripoles/plain amp/input height":0.5,"tripoles/plain amp/up pos":0.45,"tubes/fill":"none","tripoles/magnetron/width":1,"filament":false,"nocathode":false,"fullcathode":false,"tubes/width":1,"tubes/height":1.4,"tubes/tube radius":0.4,"tubes/anode distance":0.4,"tubes/anode width":0.4,"tubes/cathode distance":0.4,"tubes/cathode width":0.4,"tubes/cathode corners":0.06,"tubes/cathode right extend":0.075,"tubes/filament distance":0.1,"tubes/filament angle":15,"tubes/partial borders":"none","tubes/partial border dash":"{2pt}{2pt}","tubes/grid protrusion":0.25,"tubes/grid dashes":5,"tubes/grid shift":0,"tubes/grid separation":0.2,"quadpoles/transformer/inner":0.4,"quadpoles/transformer/width":1.5,"quadpoles/transformer/width1":0.4,"quadpoles/transformer/height":1.5,"quadpoles/transformer/height1":0.8,"inductor":"cute","quadpoles/transformer core/inner":0.4,"quadpoles/transformer core/width":1.5,"quadpoles/transformer core/height":1.5,"quadpoles/transformer core/core height":0.5,"quadpoles/transformer core/core width":0.05,"transformer core/relative thickness":1,"transformer core/color":"default","transformer core/dash":"default","inductors/fill":"none","quadpoles/gyrator/inner":0.4,"quadpoles/gyrator/width":1.5,"quadpoles/gyrator/height":1.5,"double bipole L invert":false,"double bipole R invert":false,"quadpoles/double bipole/inner":0.4,"quadpoles/double bipole/width":1.5,"quadpoles/double bipole/height":1.5,"inner blocks dashed":false,">":false,"dashed":false,"blocks/scale":1,"blocks/fill":"none","blocks/thickness":"none","bipoles/twoport/width":0.7,"bipoles/twoport/height":0.7,"dashed blocks pattern":"{0.1cm}{0.1cm}","block left anchors pos":0.5,"block right anchors pos":0.5,"blocks/inner thickness":1,"blocks/inner color":"default","border text distance":2,"bipoles/twoportsplit/width":0.7,"bipoles/twoportsplit/height":0.7,"bipoles/twoport/text in":"","bipoles/twoport/text out":"","bipoles/bandpass/width":0.7,"bipoles/bandstop/width":0.7,"bipoles/highpass/width":0.7,"bipoles/highpass2/width":0.7,"bipoles/lowpass/width":0.7,"bipoles/lowpass2/width":0.7,"bipoles/allpass/width":0.7,"bipoles/vallpass/width":0.7,"bipoles/bgenerator/width":0.7,"bipoles/qgenerator/width":0.7,"bipoles/cgenerator/width":0.7,"bipoles/ngenerator/width":0.7,"bipoles/adc/width":0.7,"bipoles/dac/width":0.7,"bipoles/dsp/width":0.7,"bipoles/fft/width":0.7,"bipoles/piattenuator/width":0.7,"bipoles/vpiattenuator/width":0.7,"bipoles/tattenuator/width":0.7,"bipoles/vtattenuator/width":0.7,"bipoles/phaseshifter/width":0.7,"bipoles/vphaseshifter/width":0.7,"bipoles/biast/width":0.7,"bipoles/sinetable/width":0.7,"bipoles/register/width":0.7,"bipoles/detector/width":0.7,"bipoles/saturation/width":0.7,"bipoles/sigmoid/width":0.7,"bipoles/allornothing/width":0.7,"bipoles/camera/height":1.2,"bipoles/camera/depth":0.3,"bipoles/camera/width":0.4,"bipoles/tvset/width":0.6,"bipoles/tvset/height":0.4,"bipoles/trx/width":1,"bipoles/trx/height":0.4,"bipoles/swr/width":0.6,"bipoles/swr/height":0.4,"bipoles/power/width":1,"bipoles/power/height":0.4,"bipoles/sacdc/width":0.7,"blocks dc in segments":1,"blocks dc out segments":1,"bipoles/sdcdc/width":0.7,"bipoles/sdcac/width":0.7,"bipoles/tacdc/width":0.7,"bipoles/tdcac/width":0.7,"box":false,"bipoles/vco/width":0.7,"bipoles/amp/width":0.7,"bipoles/fiber/width":0.7,"ideal filter":false,"ideal filter numbers":false,"bipoles/lowpassp/width":0.7,"blocks/filter grid/dash":"{0.04cm}{0.04cm}","blocks/filter grid/color":"default","blocks/filter grid/thickness":0.5,"blocks/filter grid/opacity":0.3,"blocks/filter plot/relative thickness":2,"blocks/filter plot/rounding":0.15,"ideal filter number low":0,"ideal filter number high":1,"bipoles/highpassp/width":0.7,"bipoles/bandpassp/width":0.7,"bipoles/bandstopp/width":0.7,"bipoles/resonantp/width":0.7,"bipoles/notchp/width":0.7,"box:pgf@circuit@boxedcircled":true,"tripoles/mixer/width":0.7,"tripoles/adder/width":0.7,"tripoles/oscillator/width":0.7,"tripoles/circulator/width":0.7,"quadpoles/gridnode/width":0.7,"blocks/gridnode/gridlines":7,"resistor/european":false,"tripoles/wilkinson/height":1.3,"tripoles/wilkinson/width":1.3,"tripoles/splitter/height":1.3,"tripoles/splitter/width":1.3,"tripoles/genericsplitter/height":1.3,"tripoles/genericsplitter/width":1.3,"quadpoles/fourport/width":1.3,"quadpoles/fourport/height":1.3,"quadpoles/coupler/width":1.3,"quadpoles/coupler/height":1.3,"quadpoles/coupler2/width":1.3,"quadpoles/coupler2/height":1.3,"tripoles/mzm/height":1.3,"tripoles/mzm/width":1.3,"show numbers":true,"straight numbers":true,"topmark":true,"chips/scale":1,"chips/fill":"none","chips/thickness":"none","multipoles/thickness":2,"multipoles/font":"\\tiny ","multipoles/draw only pins":"all","multipoles/dipchip/width":1.2,"multipoles/dipchip/num pins":8,"multipoles/dipchip/pin spacing":0.4,"multipoles/external pins thickness":1,"multipoles/external pins width":0.2,"multipoles/external pad fraction":0,"multipoles/qfpchip/num pins":8,"multipoles/qfpchip/pin spacing":0.4,"logic ports/ieee":false,"flipflops/scale":1,"flipflops/fill":"none","flipflops/thickness":"none","multipoles/flipflop/font":"\\small ","multipoles/flipflop/fontud":"\\tiny ","multipoles/flipflop/width":1.2,"multipoles/flipflop/pin spacing":0.6,"multipoles/flipflop/clock wedge size":0.2,"multipoles/flipflop/t1":"","multipoles/flipflop/t2":"","multipoles/flipflop/t3":"","multipoles/flipflop/t4":"","multipoles/flipflop/t5":"","multipoles/flipflop/t6":"","multipoles/flipflop/tu":"","multipoles/flipflop/td":"","multipoles/flipflop/c1":0,"multipoles/flipflop/c2":0,"multipoles/flipflop/c3":0,"multipoles/flipflop/c4":0,"multipoles/flipflop/c5":0,"multipoles/flipflop/c6":0,"multipoles/flipflop/cu":0,"multipoles/flipflop/cd":0,"multipoles/flipflop/n1":0,"multipoles/flipflop/n2":0,"multipoles/flipflop/n3":0,"multipoles/flipflop/n4":0,"multipoles/flipflop/n5":0,"multipoles/flipflop/n6":0,"multipoles/flipflop/nu":0,"multipoles/flipflop/nd":0,"muxdemuxes/scale":1,"muxdemuxes/fill":"none","muxdemuxes/thickness":"none","multipoles/draw only left pins":"all","multipoles/draw only right pins":"all","multipoles/draw only top pins":"all","multipoles/draw only bottom pins":"all","multipoles/muxdemux/base len":0.4,"multipoles/muxdemux/Lh":8,"multipoles/muxdemux/Rh":6,"multipoles/muxdemux/w":3,"multipoles/muxdemux/inset w":0,"multipoles/muxdemux/inset Lh":0,"multipoles/muxdemux/inset Rh":0,"multipoles/muxdemux/NL":8,"multipoles/muxdemux/NR":1,"multipoles/muxdemux/NB":3,"multipoles/muxdemux/NT":0,"multipoles/muxdemux/square pins":0}
 
 /** The shapes whose drawing depends on the node's rotation and mirroring (the parameters `outer a` … `outer d` and `direction`) */
-export const ORIENTED = new Set(["vsourceAMshape","vsourcesinshape","vsourcesquareshape","vsourcetrishape","oosourceatransshape","oosourcetransshape","ooosourceshape","isourcesinshape","cvsourceAMshape","cvsourcesinshape","cisourcesinshape","oscopeshape","rmetershape","rmeterwashape","smetershape","european and port","european or port","european xor port","european not port","european buffer port","european nand port","european nor port","european xnor port","european blank port","european blank not port","double bipole","twoportshape","twoportsplitshape","bandpassshape","bandstopshape","highpassshape","highpass2shape","lowpassshape","lowpass2shape","allpassshape","vallpassshape","bgeneratorshape","qgeneratorshape","cgeneratorshape","ngeneratorshape","adcshape","dacshape","dspshape","fftshape","piattenuatorshape","vpiattenuatorshape","tattenuatorshape","vtattenuatorshape","phaseshiftershape","vphaseshiftershape","biastshape","sinetableshape","registershape","saturationshape","sigmoidshape","allornothingshape","tvsetshape","trxshape","swrshape","powershape","sacdcshape","sdcdcshape","sdcacshape","sacacshape","tacdcshape","tdcacshape","tacacshape","vcoshape","ampshape","iampshape","vampshape","lowpasspshape","highpasspshape","bandpasspshape","bandstoppshape","resonantpshape","notchpshape","mzm","flipflop","european xnor port direct"])
+export const ORIENTED = new Set(["vsourceAMshape","vsourcesinshape","vsourcesquareshape","vsourcetrishape","oosourceatransshape","oosourcetransshape","ooosourceshape","isourcesinshape","cvsourceAMshape","cvsourcesinshape","cisourcesinshape","oscopeshape","rmetershape","rmeterwashape","smetershape","european and port","european or port","european xor port","european not port","european buffer port","european nand port","european nor port","european xnor port","european blank port","european blank not port","double bipole","twoportshape","twoportsplitshape","bandpassshape","bandstopshape","highpassshape","highpass2shape","lowpassshape","lowpass2shape","allpassshape","vallpassshape","bgeneratorshape","qgeneratorshape","cgeneratorshape","ngeneratorshape","adcshape","dacshape","dspshape","fftshape","piattenuatorshape","vpiattenuatorshape","tattenuatorshape","vtattenuatorshape","phaseshiftershape","vphaseshiftershape","biastshape","sinetableshape","registershape","saturationshape","sigmoidshape","allornothingshape","tvsetshape","trxshape","swrshape","powershape","sacdcshape","sdcdcshape","sdcacshape","sacacshape","tacdcshape","tdcacshape","tacacshape","vcoshape","ampshape","iampshape","vampshape","lowpasspshape","highpasspshape","bandpasspshape","bandstoppshape","resonantpshape","notchpshape","mzm","dipchip","qfpchip","flipflop","muxdemux","european xnor port direct"])
 
 /** The keys that the shapes read, e.g. `resistors/scale`: which shapes a global default changes */
-export const READ_KEYS: string[] = [">","RF/fill","RF/scale","RF/thickness","ac symbol/height","ac symbol/text offset","ac symbol/width","all leads","all leads:pgfcirc@draw@output@leads","american or shape/roundy","amplifiers/fill","amplifiers/minus","amplifiers/plus","amplifiers/scale","amplifiers/thickness","arrowmos","batteries/scale","batteries/thickness","bipole/inverted","bipole/is strokedsymbol","bipoles/adc/width","bipoles/afuse/height","bipoles/afuse/width","bipoles/ageneric/height","bipoles/ageneric/width","bipoles/allornothing/width","bipoles/allpass/width","bipoles/american gas filled surge arrester/dot x","bipoles/american gas filled surge arrester/dot y","bipoles/american gas filled surge arrester/height","bipoles/american gas filled surge arrester/inside","bipoles/american gas filled surge arrester/size","bipoles/american gas filled surge arrester/width","bipoles/americaninductor/coil height","bipoles/americaninductor/coils","bipoles/americaninductor/height","bipoles/americaninductor/height 2","bipoles/americaninductor/width","bipoles/ammeter/height","bipoles/ammeter/width","bipoles/amp/width","bipoles/bandpass/width","bipoles/bandpassp/width","bipoles/bandstop/width","bipoles/bandstopp/width","bipoles/barrier/height","bipoles/barrier/width","bipoles/battery/height","bipoles/battery/width","bipoles/battery1/height","bipoles/battery1/width","bipoles/battery2/height","bipoles/battery2/width","bipoles/bgenerator/width","bipoles/biast/width","bipoles/bidirectionaldiode/diode width left","bipoles/bidirectionaldiode/diode width right","bipoles/bidirectionaldiode/height","bipoles/bidirectionaldiode/width","bipoles/border margin","bipoles/buffer/height","bipoles/buffer/width","bipoles/bulb/height","bipoles/bulb/width","bipoles/buzzer/height","bipoles/buzzer/span","bipoles/buzzer/width","bipoles/camera/depth","bipoles/camera/height","bipoles/camera/width","bipoles/capacitor/height","bipoles/capacitor/width","bipoles/ccapacitor/bend width","bipoles/ccapacitor/height","bipoles/ccapacitor/width","bipoles/cgenerator/width","bipoles/cisource/height","bipoles/cisource/width","bipoles/cisourceam/height","bipoles/cisourceam/width","bipoles/cpe/height","bipoles/cpe/width","bipoles/crossing/size","bipoles/currtap/color","bipoles/currtap/dash","bipoles/currtap/dot size","bipoles/currtap/fill","bipoles/currtap/height","bipoles/currtap/thickness","bipoles/cutechoke/cdist","bipoles/cutechoke/coil aspect","bipoles/cutechoke/coils","bipoles/cutechoke/cstep","bipoles/cutechoke/cthick","bipoles/cutechoke/height","bipoles/cutechoke/lower coil height","bipoles/cutechoke/width","bipoles/cuteinductor/coil aspect","bipoles/cuteinductor/coils","bipoles/cuteinductor/height","bipoles/cuteinductor/lower coil height","bipoles/cuteinductor/width","bipoles/cuteswitch/height","bipoles/cuteswitch/height 2","bipoles/cuteswitch/shape","bipoles/cuteswitch/thickness","bipoles/cuteswitch/width","bipoles/cvsource/height","bipoles/cvsource/width","bipoles/cvsourceam/height","bipoles/cvsourceam/width","bipoles/cvsourcesin/height","bipoles/cvsourcesin/width","bipoles/dac/width","bipoles/damper/height","bipoles/damper/length","bipoles/damper/width","bipoles/dcisource/angle","bipoles/dcisource/height","bipoles/dcisource/width","bipoles/dcvsource/height","bipoles/dcvsource/width","bipoles/ddiode/width","bipoles/detector/width","bipoles/diode/height","bipoles/diode/width","bipoles/double solder jumper/width","bipoles/dsp/width","bipoles/ecapacitor/font","bipoles/ecapacitor/height","bipoles/ecapacitor/width","bipoles/ecsource/height","bipoles/ecsource/width","bipoles/esource/height","bipoles/esource/width","bipoles/european gas filled surge arrester/height","bipoles/european gas filled surge arrester/inside","bipoles/european gas filled surge arrester/width","bipoles/fft/width","bipoles/fiber/width","bipoles/fix tunable direction","bipoles/fullgeneric/height","bipoles/fullgeneric/width","bipoles/fuse/height","bipoles/fuse/width","bipoles/generic potentiometer/height","bipoles/generic potentiometer/height 2","bipoles/generic potentiometer/width","bipoles/generic potentiometer/wiper pos","bipoles/generic/height","bipoles/generic/width","bipoles/highpass/width","bipoles/highpass2/width","bipoles/highpassp/width","bipoles/iecconn/height","bipoles/iecconn/width","bipoles/iloop/height","bipoles/iloop/width","bipoles/inductors/core distance","bipoles/inductors/dot x distance","bipoles/inductors/dot y distance","bipoles/inerter/height","bipoles/inerter/width","bipoles/isource/height","bipoles/isource/width","bipoles/isourceam/height","bipoles/isourceam/width","bipoles/isourcesin/angle","bipoles/jumper/curvature","bipoles/jumper/depth","bipoles/jumper/height","bipoles/jumper/open shift","bipoles/jumper/shape","bipoles/jumper/width","bipoles/lamp/height","bipoles/lamp/width","bipoles/ldgeneric/height","bipoles/ldgeneric/internal scale","bipoles/ldgeneric/width","bipoles/ldresistor/height","bipoles/ldresistor/internal scale","bipoles/ldresistor/width","bipoles/length","bipoles/loudspeaker/depth","bipoles/loudspeaker/height","bipoles/loudspeaker/width","bipoles/lowpass/width","bipoles/lowpass2/width","bipoles/lowpassp/width","bipoles/mass/box height","bipoles/mass/height","bipoles/mass/width","bipoles/memristor/height","bipoles/memristor/wave height","bipoles/memristor/width","bipoles/mic/bar thickness","bipoles/mic/depth","bipoles/mic/height","bipoles/mic/width","bipoles/mstline/height","bipoles/mstline/width","bipoles/multiwire/height","bipoles/multiwire/spacing","bipoles/multiwire/width","bipoles/ncs/depth","bipoles/ncs/height","bipoles/ncs/width","bipoles/neonlampac/height","bipoles/neonlampcc/height","bipoles/ngenerator/width","bipoles/noise sources/fillcolor","bipoles/norator/height","bipoles/norator/width","bipoles/nos/depth","bipoles/nos/height","bipoles/nos/width","bipoles/not port/circle width","bipoles/not port/height","bipoles/not port/width","bipoles/notchp/width","bipoles/nullator/height","bipoles/nullator/width","bipoles/ohmmeter/height","bipoles/ohmmeter/width","bipoles/ooosource/height","bipoles/ooosource/vectorgroupscale","bipoles/ooosource/width","bipoles/oosource/height","bipoles/oosource/width","bipoles/oosourceatrans/height","bipoles/oosourceatrans/vectorgroupscale","bipoles/oosourceatrans/width","bipoles/oosourcetrans/height","bipoles/oosourcetrans/upper circle offset","bipoles/oosourcetrans/upper circle size","bipoles/oosourcetrans/vectorgroupoffset","bipoles/oosourcetrans/vectorgroupscale","bipoles/oosourcetrans/width","bipoles/open/height","bipoles/open/width","bipoles/openbarrier/gap","bipoles/openbarrier/width","bipoles/oscope/height","bipoles/oscope/waveform","bipoles/oscope/width","bipoles/pcapacitor/bend width","bipoles/phaseshifter/width","bipoles/photoresistor/height","bipoles/photoresistor/height 2","bipoles/photoresistor/width","bipoles/piattenuator/width","bipoles/piezoelectric/height","bipoles/piezoelectric/width","bipoles/potentiometer/height","bipoles/potentiometer/height 2","bipoles/potentiometer/width","bipoles/potentiometer/wiper pos","bipoles/power/height","bipoles/power/width","bipoles/pushbutton/height","bipoles/pushbutton/height 2","bipoles/pushbutton/width","bipoles/pvmodule/height","bipoles/pvmodule/width","bipoles/pvsource/height","bipoles/pvsource/width","bipoles/qgenerator/width","bipoles/qmeter/depth","bipoles/qmeter/height","bipoles/qmeter/index position","bipoles/qmeter/width","bipoles/reed/depth","bipoles/reed/height","bipoles/reed/width","bipoles/register/width","bipoles/relais/height","bipoles/relais/width","bipoles/resistivesens/height","bipoles/resistivesens/width","bipoles/resistor/height","bipoles/resistor/width","bipoles/resonantp/width","bipoles/sacdc/width","bipoles/saturation/width","bipoles/sdcac/width","bipoles/sdcdc/width","bipoles/short/height","bipoles/short/width","bipoles/sigmoid/width","bipoles/sinetable/width","bipoles/smeter/height","bipoles/smeter/index position","bipoles/smeter/width","bipoles/solar/height","bipoles/solar/width","bipoles/solder jumper/close height","bipoles/solder jumper/height","bipoles/solder jumper/width","bipoles/sparkgap/height","bipoles/spring/height","bipoles/spring/width","bipoles/spst/depth","bipoles/spst/height","bipoles/spst/width","bipoles/squid/height","bipoles/squid/width","bipoles/swr/height","bipoles/swr/width","bipoles/tacdc/width","bipoles/tattenuator/width","bipoles/tdcac/width","bipoles/tfullgeneric/height","bipoles/tfullgeneric/width","bipoles/tgeneric/height","bipoles/tgeneric/width","bipoles/thermistor/height","bipoles/thermistor/main","bipoles/thermistor/width","bipoles/thermistorntc/height","bipoles/thermistorntc/height 2","bipoles/thermistorntc/main","bipoles/thermistorntc/width","bipoles/thermistorptc/height","bipoles/thermistorptc/height 2","bipoles/thermistorptc/main","bipoles/thermistorptc/width","bipoles/thermocouple/height","bipoles/thermocouple/height 2","bipoles/thermocouple/width","bipoles/thickness","bipoles/tline/bare","bipoles/tline/height","bipoles/tline/width","bipoles/tlmic/width","bipoles/trx/height","bipoles/trx/width","bipoles/tvset/height","bipoles/tvset/width","bipoles/twoport/height","bipoles/twoport/text","bipoles/twoport/text in","bipoles/twoport/text out","bipoles/twoport/width","bipoles/twoportsplit/height","bipoles/twoportsplit/width","bipoles/vallpass/width","bipoles/vamericaninductor/coil height","bipoles/vamericaninductor/coils","bipoles/vamericaninductor/height","bipoles/vamericaninductor/height 2","bipoles/vamericaninductor/width","bipoles/varcap/height","bipoles/varcap/width","bipoles/varistor/height","bipoles/varistor/main","bipoles/varistor/width","bipoles/vcapacitor/height","bipoles/vcapacitor/tunable width","bipoles/vcapacitor/width","bipoles/vco/width","bipoles/vcuteinductor/coil aspect","bipoles/vcuteinductor/coils","bipoles/vcuteinductor/height","bipoles/vcuteinductor/lower coil height","bipoles/vcuteinductor/width","bipoles/voltmeter/height","bipoles/voltmeter/width","bipoles/vphaseshifter/width","bipoles/vpiattenuator/width","bipoles/vresistor/height","bipoles/vresistor/width","bipoles/vsource/height","bipoles/vsource/width","bipoles/vsourceam/height","bipoles/vsourceam/inner minus","bipoles/vsourceam/inner plus","bipoles/vsourceam/margin","bipoles/vsourceam/width","bipoles/vsourcesin/height","bipoles/vsourcesin/width","bipoles/vsourcesquare/height","bipoles/vsourcesquare/width","bipoles/vsourcetri/height","bipoles/vsourcetri/width","bipoles/vtattenuator/width","bipoles/wbulb/height","bipoles/wbulb/width","bipoles/wfuse/dots","bipoles/wfuse/height","bipoles/wfuse/shape","bipoles/wfuse/width","block left anchors pos","block right anchors pos","blocks dc in segments","blocks dc out segments","blocks/fill","blocks/filter grid/color","blocks/filter grid/dash","blocks/filter grid/opacity","blocks/filter grid/thickness","blocks/filter plot/relative thickness","blocks/filter plot/rounding","blocks/gridnode/gridlines","blocks/inner color","blocks/inner thickness","blocks/scale","blocks/thickness","bodydiode","border text distance","box","box:pgf@circuit@boxedcircled","bulk","capacitors/fill","capacitors/modifier thickness","capacitors/scale","capacitors/thickness","center transistors text","color","color:pgf@circ@setcolor","component text/center","component text/up","connectors/fill","connectors/scale","connectors/thickness","crossing vertical/color","crossing vertical/dash","crossing vertical/relative thickness","csources/fill","csources/scale","csources/symbol/rotate","csources/symbol/thickness","csources/thickness","current arrow scale","dashed","dashed blocks pattern","dc symbol/height","dc symbol/relative thickness","dc symbol/segments","dc symbol/text offset","dc symbol/width","default/scale","default/thickness","diode straight whiskers","diode/full","diode/stroke","diodes/fill","diodes/scale","diodes/thickness","direction","double bipole L invert","double bipole R invert","doublegate","electromechanicals/fill","electromechanicals/scale","electromechanicals/thickness","emptycircle","european ports font","fdsoidot","ferroel gate","filament","flipflops/fill","flipflops/scale","flipflops/thickness","fullcathode","grounds/fill","grounds/scale","grounds/thickness","gto gate end arrow","gto gate start arrow","ideal filter","ideal filter number high","ideal filter number low","ideal filter numbers","ieeestd ports/baselen","ieeestd ports/height","ieeestd ports/not radius","ieeestd ports/not radius fill","ieeestd ports/pin length","ieeestd ports/schmitt symbol size","ieeestd ports/xor bar distance","ieeestd ports/xor leads in","inductor","inductors/fill","inductors/modifier thickness","inductors/scale","inductors/thickness","inner blocks dashed","instruments/fill","instruments/scale","instruments/thickness","led arrows from cathode","left text distance","lineWidth","logic ports/fill","logic ports/ieee","logic ports/scale","logic ports/thickness","mechanicals/fill","mechanicals/scale","mechanicals/thickness","misc/fill","misc/scale","misc/thickness","monopoles/antenna/label/xanchor","monopoles/antenna/label/yanchor","monopoles/antenna/width","monopoles/bareantenna/label/xanchor","monopoles/bareantenna/label/yanchor","monopoles/bareantenna/width","monopoles/dinantenna/height","monopoles/dinantenna/width","monopoles/dynode/arc angle","monopoles/dynode/arc pos","monopoles/dynode/height","monopoles/dynode/top width","monopoles/dynode/width","monopoles/ground/connectionthickness","monopoles/ground/thickness","monopoles/ground/width","monopoles/harmonics/width","monopoles/match/width","monopoles/msport/width","monopoles/msrstub/height","monopoles/msrstub/radius","monopoles/msrstub/width","monopoles/rground/thickness","monopoles/rxantenna/label/xanchor","monopoles/rxantenna/label/yanchor","monopoles/rxantenna/width","monopoles/tground/thickness","monopoles/txantenna/label/xanchor","monopoles/txantenna/label/yanchor","monopoles/txantenna/width","monopoles/vcc/arrow","monopoles/vcc/width","monopoles/vee/arrow","monopoles/waves/width","multipoles/external pins thickness","multipoles/external pins width","multipoles/flipflop/c1","multipoles/flipflop/c2","multipoles/flipflop/c3","multipoles/flipflop/c4","multipoles/flipflop/c5","multipoles/flipflop/c6","multipoles/flipflop/cd","multipoles/flipflop/clock wedge size","multipoles/flipflop/cu","multipoles/flipflop/font","multipoles/flipflop/fontud","multipoles/flipflop/n1","multipoles/flipflop/n2","multipoles/flipflop/n3","multipoles/flipflop/n4","multipoles/flipflop/n5","multipoles/flipflop/n6","multipoles/flipflop/nd","multipoles/flipflop/nu","multipoles/flipflop/pin spacing","multipoles/flipflop/t1","multipoles/flipflop/t2","multipoles/flipflop/t3","multipoles/flipflop/t4","multipoles/flipflop/t5","multipoles/flipflop/t6","multipoles/flipflop/td","multipoles/flipflop/tu","multipoles/flipflop/width","multipoles/thickness","nocathode","nocircle","nodes width","noinv input up","noinv output up","normal@currarrow","normal@flowarrow","oo upper winding","open poles fill","opto arrows/color","opto arrows/dash","opto arrows/relative thickness","opto end arrow","opto start arrow","outer a","outer b","outer c","outer d","pd arrows to cathode","pgf@circuit@bpt@drawbase","pgf@circuit@bpt@drawgate","photo","poles/full fill opacity","poles/open fill opacity","power supplies/scale","power supplies/thickness","prim/delta","prim/eyw","prim/wye","prim/xdelta","prim/zig","proximeter/hlines position","proximeter/hlines thickness","proximeter/width","quadpoles/coupler/height","quadpoles/coupler/width","quadpoles/coupler2/height","quadpoles/coupler2/width","quadpoles/double bipole/height","quadpoles/double bipole/inner","quadpoles/double bipole/width","quadpoles/fourport/height","quadpoles/fourport/width","quadpoles/gridnode/width","quadpoles/gyrator/height","quadpoles/gyrator/inner","quadpoles/gyrator/width","quadpoles/thickness","quadpoles/transformer core/core height","quadpoles/transformer core/core width","quadpoles/transformer core/height","quadpoles/transformer core/inner","quadpoles/transformer core/width","quadpoles/transformer/height","quadpoles/transformer/height1","quadpoles/transformer/inner","quadpoles/transformer/width","quadpoles/transformer/width1","resistor/european","resistors/fill","resistors/modifier thickness","resistors/scale","resistors/thickness","resistors/zigs","resistors/zigzag stub","schottky base","sec/delta","sec/eyw","sec/wye","sec/xdelta","sec/zig","solderdot","sources/fill","sources/scale","sources/symbol/delta rot","sources/symbol/delta scale","sources/symbol/eyw rot","sources/symbol/eyw scale","sources/symbol/prim rot","sources/symbol/rotate","sources/symbol/sec rot","sources/symbol/sign rotation","sources/symbol/tert rot","sources/symbol/thickness","sources/symbol/upper rot","sources/symbol/wye rot","sources/symbol/wye scale","sources/symbol/xdelta rot","sources/symbol/xdelta scale","sources/symbol/xdelta split","sources/symbol/zig rot","sources/symbol/zig scale","sources/thickness","sparkgap end arrow","sparkgap start arrow","sparkgap/circle","sparkgap/dot","sparkgap/gap","straight instruments","straight numbers","switch arrows/color","switch arrows/dash","switch arrows/relative thickness","switch end arrow","switch start arrow","switches/fill","switches/scale","switches/thickness","tert/delta","tert/eyw","tert/wye","tert/xdelta","tert/zig","tgate scale","tr circle","tr gap fill","transformer core/color","transformer core/dash","transformer core/relative thickness","transistor bodydiode/color","transistor bodydiode/dash","transistor bodydiode/dot scale","transistor bodydiode/relative thickness","transistor circle/color","transistor circle/dash","transistor circle/default base in","transistor circle/isfet base in","transistor circle/njfet base in","transistor circle/partial border dash","transistor circle/partial borders","transistor circle/pjfet base in","transistor circle/relative thickness","transistor circle/scale circle radius","transistor solderdot scale","transistors/arrow pos/end","transistors/fdsoi","transistors/fill","transistors/gate thickness","transistors/modifier thickness","transistors/rounded caps","transistors/scale","transistors/thickness","tripoles/Lnigbt/base height","tripoles/Lnigbt/base width","tripoles/Lnigbt/bodydiode conn","tripoles/Lnigbt/bodydiode distance","tripoles/Lnigbt/bodydiode scale","tripoles/Lnigbt/conn height","tripoles/Lnigbt/curr direction","tripoles/Lnigbt/gate height","tripoles/Lnigbt/gate height 2","tripoles/Lnigbt/gate width","tripoles/Lnigbt/height","tripoles/Lnigbt/outer base height","tripoles/Lnigbt/outer base thickness","tripoles/Lnigbt/width","tripoles/Lpigbt/base height","tripoles/Lpigbt/base width","tripoles/Lpigbt/bodydiode conn","tripoles/Lpigbt/bodydiode distance","tripoles/Lpigbt/bodydiode scale","tripoles/Lpigbt/conn height","tripoles/Lpigbt/curr direction","tripoles/Lpigbt/gate height","tripoles/Lpigbt/gate height 2","tripoles/Lpigbt/gate width","tripoles/Lpigbt/height","tripoles/Lpigbt/outer base height","tripoles/Lpigbt/outer base thickness","tripoles/Lpigbt/width","tripoles/adder/width","tripoles/american and port/height","tripoles/american and port/inputs","tripoles/american and port/origin","tripoles/american and port/port width","tripoles/american and port/width","tripoles/american nand port/circle width","tripoles/american nand port/height","tripoles/american nand port/inputs","tripoles/american nand port/origin","tripoles/american nand port/port width","tripoles/american nand port/width","tripoles/american nor port/angle","tripoles/american nor port/circle width","tripoles/american nor port/height","tripoles/american nor port/inner","tripoles/american nor port/inputs","tripoles/american nor port/origin","tripoles/american nor port/port width","tripoles/american nor port/width","tripoles/american or port/angle","tripoles/american or port/height","tripoles/american or port/inner","tripoles/american or port/inputs","tripoles/american or port/origin","tripoles/american or port/port width","tripoles/american or port/width","tripoles/american xnor port/angle","tripoles/american xnor port/circle width","tripoles/american xnor port/distance","tripoles/american xnor port/height","tripoles/american xnor port/inner","tripoles/american xnor port/inputs","tripoles/american xnor port/origin","tripoles/american xnor port/port width","tripoles/american xnor port/width","tripoles/american xor port/angle","tripoles/american xor port/distance","tripoles/american xor port/height","tripoles/american xor port/inner","tripoles/american xor port/inputs","tripoles/american xor port/origin","tripoles/american xor port/port width","tripoles/american xor port/width","tripoles/circulator/width","tripoles/elmech/height","tripoles/elmech/width","tripoles/en amp/font","tripoles/en amp/font2","tripoles/en amp/height","tripoles/en amp/input height","tripoles/en amp/port width","tripoles/en amp/text","tripoles/en amp/width","tripoles/european and port/height","tripoles/european and port/inputs","tripoles/european and port/origin","tripoles/european and port/reserved","tripoles/european and port/width","tripoles/european blank not port/height","tripoles/european blank not port/inputs","tripoles/european blank not port/not height","tripoles/european blank not port/not width","tripoles/european blank not port/origin","tripoles/european blank not port/reserved","tripoles/european blank not port/width","tripoles/european blank port/height","tripoles/european blank port/inputs","tripoles/european blank port/origin","tripoles/european blank port/reserved","tripoles/european blank port/width","tripoles/european buffer port/height","tripoles/european buffer port/inputs","tripoles/european buffer port/origin","tripoles/european buffer port/reserved","tripoles/european buffer port/width","tripoles/european nand port/height","tripoles/european nand port/inputs","tripoles/european nand port/not height","tripoles/european nand port/not width","tripoles/european nand port/origin","tripoles/european nand port/reserved","tripoles/european nand port/width","tripoles/european nor port/height","tripoles/european nor port/inputs","tripoles/european nor port/not height","tripoles/european nor port/not width","tripoles/european nor port/origin","tripoles/european nor port/reserved","tripoles/european nor port/width","tripoles/european not port/height","tripoles/european not port/inputs","tripoles/european not port/not height","tripoles/european not port/not width","tripoles/european not port/origin","tripoles/european not port/reserved","tripoles/european not port/width","tripoles/european not shape","tripoles/european not symbol/circle","tripoles/european not symbol/ieee circle","tripoles/european or port/height","tripoles/european or port/inputs","tripoles/european or port/origin","tripoles/european or port/reserved","tripoles/european or port/width","tripoles/european xnor port/height","tripoles/european xnor port/inputs","tripoles/european xnor port/not height","tripoles/european xnor port/not width","tripoles/european xnor port/origin","tripoles/european xnor port/reserved","tripoles/european xnor port/width","tripoles/european xor port/height","tripoles/european xor port/inputs","tripoles/european xor port/origin","tripoles/european xor port/reserved","tripoles/european xor port/width","tripoles/fd inst amp/font","tripoles/fd inst amp/height","tripoles/fd inst amp/height 2","tripoles/fd inst amp/input height","tripoles/fd inst amp/output height","tripoles/fd inst amp/port width","tripoles/fd inst amp/refv pos","tripoles/fd inst amp/up pos","tripoles/fd inst amp/width","tripoles/fd op amp/font","tripoles/fd op amp/height","tripoles/fd op amp/input height","tripoles/fd op amp/output height","tripoles/fd op amp/port width","tripoles/fd op amp/up pos","tripoles/fd op amp/width","tripoles/genericsplitter/height","tripoles/genericsplitter/width","tripoles/gm amp/font","tripoles/gm amp/height","tripoles/gm amp/height 2","tripoles/gm amp/input height","tripoles/gm amp/port width","tripoles/gm amp/up pos","tripoles/gm amp/width","tripoles/hemt/base height","tripoles/hemt/base width","tripoles/hemt/bodydiode conn","tripoles/hemt/bodydiode distance","tripoles/hemt/bodydiode scale","tripoles/hemt/conn height","tripoles/hemt/curr direction","tripoles/hemt/gate asym","tripoles/hemt/gate height","tripoles/hemt/gate width","tripoles/hemt/height","tripoles/hemt/source arrow","tripoles/hemt/split gate","tripoles/hemt/width","tripoles/inst amp ra/font","tripoles/inst amp ra/height","tripoles/inst amp ra/height 2","tripoles/inst amp ra/input height","tripoles/inst amp ra/port width","tripoles/inst amp ra/ra pos","tripoles/inst amp ra/refv pos","tripoles/inst amp ra/up pos","tripoles/inst amp ra/width","tripoles/inst amp/font","tripoles/inst amp/height","tripoles/inst amp/height 2","tripoles/inst amp/input height","tripoles/inst amp/port width","tripoles/inst amp/refv pos","tripoles/inst amp/up pos","tripoles/inst amp/width","tripoles/isfet/base height","tripoles/isfet/base width","tripoles/isfet/bodydiode conn","tripoles/isfet/bodydiode distance","tripoles/isfet/bodydiode scale","tripoles/isfet/conn height","tripoles/isfet/curr direction","tripoles/isfet/gate height","tripoles/isfet/gate width","tripoles/isfet/height","tripoles/isfet/wave amp","tripoles/isfet/wave width","tripoles/isfet/waves x sep","tripoles/isfet/waves y sep","tripoles/isfet/width","tripoles/magnetron/width","tripoles/mixer/width","tripoles/mzm/height","tripoles/mzm/width","tripoles/nfet/base height","tripoles/nfet/base width","tripoles/nfet/bodydiode conn","tripoles/nfet/bodydiode distance","tripoles/nfet/bodydiode scale","tripoles/nfet/conn height","tripoles/nfet/curr direction","tripoles/nfet/gate height","tripoles/nfet/gate width","tripoles/nfet/height","tripoles/nfet/width","tripoles/nfetd/base height","tripoles/nfetd/base width","tripoles/nfetd/bodydiode conn","tripoles/nfetd/bodydiode distance","tripoles/nfetd/bodydiode scale","tripoles/nfetd/conn height","tripoles/nfetd/curr direction","tripoles/nfetd/gate height","tripoles/nfetd/gate width","tripoles/nfetd/height","tripoles/nfetd/width","tripoles/ngfet/base height","tripoles/ngfet/base width","tripoles/ngfet/bodydiode conn","tripoles/ngfet/bodydiode distance","tripoles/ngfet/bodydiode scale","tripoles/ngfet/conn height","tripoles/ngfet/curr direction","tripoles/ngfet/gate height","tripoles/ngfet/gate height 2","tripoles/ngfet/gate width","tripoles/ngfet/height","tripoles/ngfet/outer base height","tripoles/ngfet/outer base thickness","tripoles/ngfet/width","tripoles/nigbt/base height","tripoles/nigbt/base width","tripoles/nigbt/bodydiode conn","tripoles/nigbt/bodydiode distance","tripoles/nigbt/bodydiode scale","tripoles/nigbt/conn height","tripoles/nigbt/curr direction","tripoles/nigbt/gate height","tripoles/nigbt/gate height 2","tripoles/nigbt/gate width","tripoles/nigbt/height","tripoles/nigbt/outer base height","tripoles/nigbt/outer base thickness","tripoles/nigbt/width","tripoles/nigfetd/base height","tripoles/nigfetd/base width","tripoles/nigfetd/bodydiode conn","tripoles/nigfetd/bodydiode distance","tripoles/nigfetd/bodydiode scale","tripoles/nigfetd/conn height","tripoles/nigfetd/curr direction","tripoles/nigfetd/gate height","tripoles/nigfetd/gate width","tripoles/nigfetd/height","tripoles/nigfetd/width","tripoles/nigfete/base height","tripoles/nigfete/base width","tripoles/nigfete/bodydiode conn","tripoles/nigfete/bodydiode distance","tripoles/nigfete/bodydiode scale","tripoles/nigfete/conn height","tripoles/nigfete/curr direction","tripoles/nigfete/gate height","tripoles/nigfete/gate width","tripoles/nigfete/height","tripoles/nigfete/width","tripoles/nigfetebulk/base height","tripoles/nigfetebulk/base width","tripoles/nigfetebulk/bodydiode conn","tripoles/nigfetebulk/bodydiode distance","tripoles/nigfetebulk/bodydiode scale","tripoles/nigfetebulk/conn height","tripoles/nigfetebulk/curr direction","tripoles/nigfetebulk/gate height","tripoles/nigfetebulk/gate width","tripoles/nigfetebulk/height","tripoles/nigfetebulk/width","tripoles/njfet/base width","tripoles/njfet/bodydiode conn","tripoles/njfet/bodydiode distance","tripoles/njfet/bodydiode scale","tripoles/njfet/conn height","tripoles/njfet/conn kink","tripoles/njfet/curr direction","tripoles/njfet/gate height","tripoles/njfet/gate height 2","tripoles/njfet/gate width","tripoles/njfet/height","tripoles/njfet/union height","tripoles/njfet/width","tripoles/nmos/arrow pos","tripoles/nmos/base height","tripoles/nmos/base width","tripoles/nmos/bodydiode conn","tripoles/nmos/bodydiode distance","tripoles/nmos/bodydiode scale","tripoles/nmos/conn height","tripoles/nmos/curr direction","tripoles/nmos/gate height","tripoles/nmos/gate width","tripoles/nmos/height","tripoles/nmos/width","tripoles/nmosd/arrow pos","tripoles/nmosd/base height","tripoles/nmosd/base width","tripoles/nmosd/bodydiode conn","tripoles/nmosd/bodydiode distance","tripoles/nmosd/bodydiode scale","tripoles/nmosd/conn height","tripoles/nmosd/curr direction","tripoles/nmosd/depletion color","tripoles/nmosd/depletion width","tripoles/nmosd/gate height","tripoles/nmosd/gate width","tripoles/nmosd/height","tripoles/nmosd/width","tripoles/npn/arrow pos","tripoles/npn/base height","tripoles/npn/base height 2","tripoles/npn/base width","tripoles/npn/bodydiode conn","tripoles/npn/bodydiode distance","tripoles/npn/bodydiode scale","tripoles/npn/conn height","tripoles/npn/curr direction","tripoles/npn/height","tripoles/npn/width","tripoles/nujt/base width","tripoles/nujt/bodydiode conn","tripoles/nujt/bodydiode distance","tripoles/nujt/bodydiode scale","tripoles/nujt/conn height","tripoles/nujt/conn kink","tripoles/nujt/curr direction","tripoles/nujt/gate height","tripoles/nujt/gate height 2","tripoles/nujt/gate width","tripoles/nujt/height","tripoles/nujt/union height","tripoles/nujt/width","tripoles/op amp/font","tripoles/op amp/height","tripoles/op amp/input height","tripoles/op amp/port width","tripoles/op amp/up pos","tripoles/op amp/width","tripoles/oscillator/width","tripoles/pfet/base height","tripoles/pfet/base width","tripoles/pfet/bodydiode conn","tripoles/pfet/bodydiode distance","tripoles/pfet/bodydiode scale","tripoles/pfet/conn height","tripoles/pfet/curr direction","tripoles/pfet/gate height","tripoles/pfet/gate width","tripoles/pfet/height","tripoles/pfet/width","tripoles/pfetd/base height","tripoles/pfetd/base width","tripoles/pfetd/bodydiode conn","tripoles/pfetd/bodydiode distance","tripoles/pfetd/bodydiode scale","tripoles/pfetd/conn height","tripoles/pfetd/curr direction","tripoles/pfetd/gate height","tripoles/pfetd/gate width","tripoles/pfetd/height","tripoles/pfetd/width","tripoles/pgfet/base height","tripoles/pgfet/base width","tripoles/pgfet/bodydiode conn","tripoles/pgfet/bodydiode distance","tripoles/pgfet/bodydiode scale","tripoles/pgfet/conn height","tripoles/pgfet/curr direction","tripoles/pgfet/gate height","tripoles/pgfet/gate height 2","tripoles/pgfet/gate width","tripoles/pgfet/height","tripoles/pgfet/outer base height","tripoles/pgfet/outer base thickness","tripoles/pgfet/width","tripoles/pigbt/base height","tripoles/pigbt/base width","tripoles/pigbt/bodydiode conn","tripoles/pigbt/bodydiode distance","tripoles/pigbt/bodydiode scale","tripoles/pigbt/conn height","tripoles/pigbt/curr direction","tripoles/pigbt/gate height","tripoles/pigbt/gate height 2","tripoles/pigbt/gate width","tripoles/pigbt/height","tripoles/pigbt/outer base height","tripoles/pigbt/outer base thickness","tripoles/pigbt/width","tripoles/pigfetd/base height","tripoles/pigfetd/base width","tripoles/pigfetd/bodydiode conn","tripoles/pigfetd/bodydiode distance","tripoles/pigfetd/bodydiode scale","tripoles/pigfetd/conn height","tripoles/pigfetd/curr direction","tripoles/pigfetd/gate height","tripoles/pigfetd/gate width","tripoles/pigfetd/height","tripoles/pigfetd/width","tripoles/pigfete/base height","tripoles/pigfete/base width","tripoles/pigfete/bodydiode conn","tripoles/pigfete/bodydiode distance","tripoles/pigfete/bodydiode scale","tripoles/pigfete/conn height","tripoles/pigfete/curr direction","tripoles/pigfete/gate height","tripoles/pigfete/gate width","tripoles/pigfete/height","tripoles/pigfete/width","tripoles/pigfetebulk/base height","tripoles/pigfetebulk/base width","tripoles/pigfetebulk/bodydiode conn","tripoles/pigfetebulk/bodydiode distance","tripoles/pigfetebulk/bodydiode scale","tripoles/pigfetebulk/conn height","tripoles/pigfetebulk/curr direction","tripoles/pigfetebulk/gate height","tripoles/pigfetebulk/gate width","tripoles/pigfetebulk/height","tripoles/pigfetebulk/width","tripoles/pjfet/base width","tripoles/pjfet/bodydiode conn","tripoles/pjfet/bodydiode distance","tripoles/pjfet/bodydiode scale","tripoles/pjfet/conn height","tripoles/pjfet/conn kink","tripoles/pjfet/curr direction","tripoles/pjfet/gate height","tripoles/pjfet/gate height 2","tripoles/pjfet/gate width","tripoles/pjfet/height","tripoles/pjfet/union height","tripoles/pjfet/width","tripoles/plain amp/height","tripoles/plain amp/input height","tripoles/plain amp/port width","tripoles/plain amp/up pos","tripoles/plain amp/width","tripoles/pmos/arrow pos","tripoles/pmos/base height","tripoles/pmos/base width","tripoles/pmos/bodydiode conn","tripoles/pmos/bodydiode distance","tripoles/pmos/bodydiode scale","tripoles/pmos/conn height","tripoles/pmos/curr direction","tripoles/pmos/gate height","tripoles/pmos/gate width","tripoles/pmos/height","tripoles/pmos/width","tripoles/pmosd/arrow pos","tripoles/pmosd/base height","tripoles/pmosd/base width","tripoles/pmosd/bodydiode conn","tripoles/pmosd/bodydiode distance","tripoles/pmosd/bodydiode scale","tripoles/pmosd/conn height","tripoles/pmosd/curr direction","tripoles/pmosd/depletion color","tripoles/pmosd/depletion width","tripoles/pmosd/gate height","tripoles/pmosd/gate width","tripoles/pmosd/height","tripoles/pmosd/width","tripoles/pnp/arrow pos","tripoles/pnp/base height","tripoles/pnp/base height 2","tripoles/pnp/base width","tripoles/pnp/bodydiode conn","tripoles/pnp/bodydiode distance","tripoles/pnp/bodydiode scale","tripoles/pnp/conn height","tripoles/pnp/curr direction","tripoles/pnp/height","tripoles/pnp/width","tripoles/pujt/base width","tripoles/pujt/bodydiode conn","tripoles/pujt/bodydiode distance","tripoles/pujt/bodydiode scale","tripoles/pujt/conn height","tripoles/pujt/conn kink","tripoles/pujt/curr direction","tripoles/pujt/gate height","tripoles/pujt/gate height 2","tripoles/pujt/gate width","tripoles/pujt/height","tripoles/pujt/union height","tripoles/pujt/width","tripoles/schottky base size","tripoles/spdt/height","tripoles/spdt/margin","tripoles/spdt/width","tripoles/splitter/height","tripoles/splitter/width","tripoles/thickness","tripoles/thyristor/diode height","tripoles/thyristor/diode width left","tripoles/thyristor/diode width right","tripoles/thyristor/gate height","tripoles/thyristor/gate kink","tripoles/thyristor/gto bar width","tripoles/thyristor/gto space down","tripoles/thyristor/gto space up","tripoles/thyristor/height","tripoles/thyristor/height 2","tripoles/thyristor/width","tripoles/toggleswitch/height","tripoles/toggleswitch/height 2","tripoles/toggleswitch/width","tripoles/triac/diode width left","tripoles/triac/diode width right","tripoles/triac/gate kink","tripoles/triac/height","tripoles/triac/width","tripoles/wilkinson/height","tripoles/wilkinson/width","tubes/anode distance","tubes/anode width","tubes/cathode corners","tubes/cathode distance","tubes/cathode right extend","tubes/cathode width","tubes/filament angle","tubes/filament distance","tubes/fill","tubes/grid dashes","tubes/grid protrusion","tubes/grid separation","tubes/grid shift","tubes/height","tubes/partial border dash","tubes/partial borders","tubes/scale","tubes/thickness","tubes/tube radius","tubes/width","tunable end arrow","tunable start arrow","twolineschoke","upper/delta","upper/eyw","upper/wye","upper/xdelta","upper/zig","voltage dir/RP","voltage dir/RP:pgf@circ@fixbatteries","wiper end arrow","wiper start arrow"]
-export const READS: Record<string, number[]> = {"circ":[182,417,418,571,591],"ocirc":[182,417,418,571,577,592],"diamondpole":[182,417,418,571,591],"odiamondpole":[182,417,418,571,577,592],"squarepole":[182,417,418,571,591],"osquarepole":[182,417,418,571,577,592],"trarrow":[182,432,492],"currarrow":[182,417,418,432,574],"flowarrow":[182,417,418,432,574,575],"inputarrow":[182,417,418,432],"jump crossing":[82,182,424,425,426,492],"plain crossing":[82,182,424,425,426,492],"iecconnshape":[18,59,154,155,182,329,417,418,422,423,492],"iecsocketR":[154,155,182,329,422,423,492],"iecsocketL":[154,155,182,329,422,423,492],"iecplugL":[154,155,182,329,417,418,422,423,492],"iecplugR":[154,155,182,329,417,418,422,423,492],"bnc":[182,329,417,418,421,422,423,492,571],"dc symbol":[4,182,329,417,418,435,436,437,438,439,492,501,502],"ac symbol":[4,5,6,182,329,417,418,492,501,502],"ground":[182,465,466,492,516,517,518],"tlground":[182,465,466,492,517,518],"rground":[182,465,466,492,518,525],"tground":[182,465,466,492,518,529],"sground":[182,329,464,465,466,492,518],"nground":[182,465,466,492,516,517,518],"pground":[182,464,465,466,492,516,517,518],"cground":[182,465,466,492,516,517,518],"eground":[182,465,466,492,518,529],"eground2":[182,465,466,492,518,529],"vcc":[182,329,492,533,534,593,594],"vee":[182,329,492,534,535,593,594],"tlineshape":[1,2,3,18,59,182,329,330,331,332,417,418,492],"mstlineshape":[1,2,3,18,59,182,199,200,329,417,418,492],"tlinestub":[1,2,3,182,329,332,492],"waves":[2,182,417,418,536],"harmonics":[2,182,417,418,519,536],"bareantenna":[1,2,3,182,329,417,418,492,506,507,508],"dinantenna":[2,3,182,329,417,418,492,509,510],"bareTXantenna":[1,2,3,182,329,417,418,492,506,507,508],"bareRXantenna":[1,2,3,182,329,417,418,492,506,507,508],"dynode":[182,329,417,418,492,511,512,513,514,515,1279,1280],"mslstub":[1,2,3,182,199,200,329,492],"msrstub":[1,2,3,182,329,492,522,523,524],"msport":[1,2,3,182,199,329,492,521],"antenna":[2,3,182,329,417,418,492,503,504,505],"txantenna":[2,3,182,329,417,418,492,505,530,531,532],"rxantenna":[2,3,182,329,417,418,492,505,526,527,528],"match":[2,182,520],"shortshape":[18,182,286,287,417,418,492],"openshape":[18,59,182,238,239,417,418,440,492],"multiwireshape":[18,59,182,201,203,417,418,440,492],"bmultiwireshape":[18,59,182,201,202,203,417,418,440,492],"tmultiwireshape":[18,59,182,201,202,203,417,418,440,492],"genericshape":[18,59,149,150,182,329,417,418,492,628,630,631],"xgenericshape":[18,59,149,150,182,329,417,418,492,628,630,631],"sgenericshape":[18,59,149,150,182,329,417,418,492,628,630,631],"singenericshape":[18,59,149,150,182,329,417,418,492,628,629,630,631],"tgenericshape":[18,59,140,182,313,314,329,417,418,492,628,629,630,631,1283,1284],"agenericshape":[18,23,24,59,182,329,417,418,492,628,630,631],"memristorshape":[18,59,182,192,193,194,329,417,418,492,628,630,631],"photoresistorshape":[18,59,182,247,248,249,329,417,418,492,578,579,580,581,582,628,630,631],"thermistorshape":[18,59,182,315,316,317,329,417,418,492,628,629,630,631],"thermistorptcshape":[18,59,182,322,323,324,325,329,417,418,492,628,629,630,631],"thermistorntcshape":[18,59,182,318,319,320,321,329,417,418,492,628,629,630,631],"varistorshape":[18,59,182,329,353,354,355,417,418,492,628,629,630,631],"movshape":[18,59,182,329,353,354,355,417,418,492,628,629,630,631],"genericpotentiometershape":[18,59,145,146,147,148,182,329,417,418,492,628,630,631,1293,1294],"ldgenericshape":[18,59,149,176,177,178,182,329,417,418,492,578,579,580,581,582,628,630,631],"resistorshape":[18,59,182,279,280,329,417,418,492,630,631,632,633],"vresistorshape":[18,59,140,182,329,369,370,417,418,492,629,630,631,632,633,1283,1284],"potentiometershape":[18,59,182,253,254,255,256,329,417,418,492,629,630,631,632,633,1293,1294],"resistivesensshape":[18,59,182,277,278,329,417,418,492,629,630,631,632,633],"ldresistorshape":[18,59,179,180,181,182,329,417,418,492,578,579,580,581,582,628,630,631,632,633],"capacitorshape":[18,59,70,71,182,329,412,414,415,417,418,492],"capacitivesensshape":[18,59,70,71,182,329,412,413,414,415,417,418,492],"ccapacitorshape":[18,59,72,73,74,182,245,329,412,414,415,417,418,492],"ecapacitorshape":[18,59,128,129,130,182,329,412,414,415,417,418,492],"vcapacitorshape":[18,59,140,182,329,356,357,358,412,413,414,415,417,418,492,1283,1284],"piezoelectricshape":[18,59,182,251,252,329,412,414,415,417,418,492],"ferrocapshape":[18,59,70,71,182,329,412,413,414,415,417,418,492],"cpeshape":[18,59,80,81,182,329,412,414,415,417,418,492],"cuteinductorshape":[18,59,97,98,99,100,101,158,159,160,182,329,417,418,484,485,492],"scuteinductorshape":[18,59,97,98,99,100,101,158,159,160,182,329,417,418,483,484,485,492],"cutechokeshape":[18,59,89,90,91,92,93,94,95,96,98,99,100,182,329,417,418,484,485,492,1285],"vcuteinductorshape":[18,59,98,99,100,158,182,329,360,361,362,363,364,417,418,483,484,485,492,1283,1284],"americaninductorshape":[18,33,34,35,36,37,59,158,159,160,182,329,417,418,484,485,492],"samericaninductorshape":[18,33,34,35,36,37,59,158,159,160,182,329,417,418,483,484,485,492],"vamericaninductorshape":[18,59,158,182,329,346,347,348,349,350,417,418,483,484,485,492,1283,1284],"fullgenericshape":[18,59,141,142,158,159,160,182,329,417,418,484,485,492],"sfullgenericshape":[18,59,141,142,158,159,160,182,329,417,418,483,484,485,492],"tfullgenericshape":[18,59,140,158,182,311,312,329,417,418,483,484,485,492,1283,1284],"batteryshape":[16,17,18,47,48,59,182,329,417,418,492,1292],"battery1shape":[16,17,18,49,50,59,182,329,417,418,492,1292],"battery2shape":[16,17,18,51,52,59,182,329,417,418,492,1292],"solarshape":[16,17,18,59,182,293,294,329,417,418,492,578,579,580,581,582,587,1292],"baerttyshape":[16,17,18,47,48,59,182,329,417,418,492],"vsourceshape":[18,59,182,329,371,372,417,418,492,641,642,661],"vsourceAMshape":[18,59,182,329,373,374,375,376,377,417,418,492,583,584,585,586,641,642,650,661,1291],"vsourcesinshape":[18,59,182,329,378,379,417,418,492,583,584,585,586,641,642,648,652,661],"vsourcesquareshape":[18,59,182,329,380,381,417,418,492,583,584,585,586,641,642,648,652,661],"vsourcetrishape":[18,59,182,329,382,383,417,418,492,583,584,585,586,641,642,648,652,661],"pvsourceshape":[18,59,182,264,265,329,417,418,492,641,642,661],"pvmoduleshape":[18,59,182,262,263,329,417,418,492,641,642,661],"esourceshape":[18,59,133,134,182,329,417,418,492,641,642,661],"dcisourceshape":[18,59,117,118,119,182,329,417,418,432,492,574,641,642,661],"dcvsourceshape":[18,59,120,121,182,329,417,418,492,641,642,661],"isourceshape":[18,59,163,164,182,329,417,418,492,641,642,661],"oosourceshape":[18,59,182,227,228,329,417,418,492,641,642,661],"oosourceatransshape":[18,59,182,229,230,231,233,234,235,236,329,417,418,448,492,576,595,596,597,598,599,641,642,643,644,645,646,647,652,653,654,655,656,657,658,659,660,661,1286,1287,1288,1289,1290],"oosourcetransshape":[18,59,182,232,233,234,235,236,237,329,417,418,448,492,576,595,596,597,598,599,635,636,637,638,639,641,642,643,644,645,646,647,649,652,653,654,655,656,657,658,659,660,661,1286,1287,1288,1289,1290],"ooosourceshape":[18,59,182,224,225,226,235,329,417,418,448,492,595,596,597,598,599,635,636,637,638,639,641,642,643,644,645,646,647,649,651,652,654,655,656,657,658,659,660,661,677,678,679,680,681],"isourceAMshape":[18,59,165,166,182,329,417,418,432,492,574,641,642,661],"isourcesinshape":[18,59,163,164,167,182,329,417,418,492,583,584,585,586,641,642,648,652,661],"ecsourceshape":[18,59,131,132,182,329,417,418,427,428,431,492],"cvsourceshape":[18,59,107,108,182,329,417,418,427,428,431,492],"cvsourceAMshape":[18,59,109,110,182,329,374,375,376,417,418,427,428,431,492,583,584,585,586,650,1291],"cvsourcesinshape":[18,59,111,112,182,329,417,418,427,428,429,430,431,492,583,584,585,586],"cisourcesinshape":[18,59,111,112,182,329,417,418,427,428,429,430,431,492,583,584,585,586],"cisourceshape":[18,59,76,77,182,329,417,418,427,428,431,492],"cisourceAMshape":[18,59,78,79,182,329,417,418,427,428,431,432,492,574],"vsourceCshape":[18,59,182,329,371,372,417,418,492,641,642,661],"isourceCshape":[18,59,163,164,182,329,417,418,492,641,642,661],"cvsourceCshape":[18,59,107,108,182,329,417,418,427,428,431,492],"cisourceCshape":[18,59,76,77,182,329,417,418,427,428,431,492],"vsourceNshape":[18,59,182,210,329,371,372,417,418,492,641,642,661],"isourceNshape":[18,59,163,164,182,210,329,417,418,492,641,642,661],"nullatorshape":[18,59,182,220,221,329,417,418,492,641,642,661],"noratorshape":[18,59,182,211,212,329,417,418,492,641,642,661],"fulldiodeshape":[18,59,124,125,182,329,417,418,446,447,492],"fullzdiodeshape":[18,59,124,125,182,329,417,418,446,447,492],"fullzzdiodeshape":[18,59,124,125,182,329,417,418,442,446,447,492],"fullsdiodeshape":[18,59,124,125,182,329,417,418,446,447,492],"fulltdiodeshape":[18,59,124,125,182,329,417,418,446,447,492],"fulllediodeshape":[18,59,124,125,182,329,417,418,446,447,490,492,578,579,580,581,582],"fulllaserdiodeshape":[18,59,124,125,182,329,417,418,446,447,492,578,579,580,581,582],"fullpdiodeshape":[18,59,124,125,182,329,417,418,446,447,492,578,579,580,581,582,587],"fullvarcapshape":[18,59,182,329,351,352,417,418,446,492],"emptydiodeshape":[18,19,59,124,125,182,329,417,418,445,446,447,492],"emptyzdiodeshape":[18,19,59,124,125,182,329,417,418,445,446,447,492],"emptyzzdiodeshape":[18,19,59,124,125,182,329,417,418,442,445,446,447,492],"emptysdiodeshape":[18,19,59,124,125,182,329,417,418,445,446,447,492],"emptytdiodeshape":[18,19,59,124,125,182,329,417,418,445,446,447,492],"emptylediodeshape":[18,19,59,124,125,182,329,417,418,445,446,447,490,492,578,579,580,581,582],"emptylaserdiodeshape":[18,19,59,124,125,182,329,417,418,445,446,447,492,578,579,580,581,582],"emptypdiodeshape":[18,19,59,124,125,182,329,417,418,445,446,447,492,578,579,580,581,582,587],"emptyvarcapshape":[18,19,59,182,329,351,352,417,418,445,446,492],"emptytvsdiodeshape":[18,19,59,122,124,182,329,417,418,442,445,446,447,492],"fulltvsdiodeshape":[18,59,122,124,182,329,417,418,442,446,447,492],"fullshdiodeshape":[18,59,124,125,182,329,417,418,446,447,492],"emptyshdiodeshape":[18,59,124,125,182,329,417,418,445,446,447,492],"emptybidirectionaldiodeshape":[18,55,56,57,58,59,182,329,417,418,445,446,447,492],"fullbidirectionaldiodeshape":[18,55,56,57,58,59,182,329,417,418,446,447,492],"fullthyristorshape":[18,19,59,182,329,417,418,446,447,492,1242,1243,1244,1245,1246,1250,1251,1252],"emptythyristorshape":[18,19,59,182,329,417,418,445,446,447,492,1242,1243,1244,1245,1246,1250,1251,1252],"fullgtoshape":[18,19,59,182,329,417,418,446,447,467,468,492,1242,1243,1244,1245,1246,1248,1249,1250,1251,1252],"emptygtoshape":[18,19,59,182,329,417,418,445,446,447,467,468,492,1242,1243,1244,1245,1246,1248,1249,1250,1251,1252],"fullgtobarshape":[18,19,59,182,329,417,418,446,447,492,1242,1243,1244,1245,1246,1247,1250,1251,1252],"emptygtobarshape":[18,19,59,182,329,417,418,445,446,447,492,1242,1243,1244,1245,1246,1247,1250,1251,1252],"fullputshape":[18,19,59,182,329,417,418,446,447,492,1242,1243,1244,1245,1246,1250,1251,1252],"emptyputshape":[18,19,59,182,329,417,418,445,446,447,492,1242,1243,1244,1245,1246,1250,1251,1252],"fullagtobarshape":[18,19,59,182,329,417,418,446,447,492,1242,1243,1244,1245,1246,1247,1250,1251,1252],"emptyagtobarshape":[18,19,59,182,329,417,418,445,446,447,492,1242,1243,1244,1245,1246,1247,1250,1251,1252],"fulltriacshape":[18,59,182,329,417,418,446,447,492,1256,1257,1258,1259,1260],"emptytriacshape":[18,59,182,329,417,418,445,446,447,492,1256,1257,1258,1259,1260],"fulligctshape":[18,19,59,182,329,417,418,446,447,492,1242,1243,1244,1245,1246,1247,1250,1251,1252],"emptyigctshape":[18,19,59,182,329,417,418,445,446,447,492,1242,1243,1244,1245,1246,1247,1250,1251,1252],"cspstshape":[18,59,182,301,302,303,329,417,418,492,669,670,671,672,673,675,676],"ospstshape":[18,59,182,301,302,303,329,417,418,492,669,670,671,672,673,675,676],"nosshape":[18,59,182,213,214,215,329,417,418,492,675,676],"ncsshape":[18,59,182,204,205,206,329,417,418,492,675,676],"oncsshape":[18,59,182,204,205,206,329,417,418,492,669,670,671,672,673,675,676],"cncsshape":[18,59,182,204,205,206,329,417,418,492,669,670,671,672,673,675,676],"onosshape":[18,59,182,204,205,206,329,417,418,492,669,670,671,672,673,675,676],"cnosshape":[18,59,182,204,205,206,329,417,418,492,669,670,671,672,673,675,676],"pushbuttonshape":[18,59,182,259,260,261,329,417,418,492,571,577,592,674,675,676],"ncpushbuttonshape":[18,59,182,259,260,261,329,417,418,492,571,577,592,674,675,676],"pushbuttoncshape":[18,59,182,259,260,261,329,417,418,492,571,577,592,674,675,676],"ncpushbuttonoshape":[18,59,182,259,260,261,329,417,418,492,571,577,592,674,675,676],"reedshape":[18,59,182,214,215,271,272,273,329,417,418,492,674,675,676],"cuteclosedswitchshape":[18,59,102,103,104,105,106,182,417,418,492,571,577,591,592,674,675],"cuteopenswitchshape":[18,59,102,103,104,105,106,182,417,418,492,571,577,591,592,674,675],"cuteclosingswitchshape":[18,59,102,103,104,105,106,182,329,417,418,492,571,577,591,592,669,670,671,672,673,674,675,676],"cuteopeningswitchshape":[18,59,102,103,104,105,106,182,329,417,418,492,571,577,591,592,669,670,671,672,673,674,675,676],"toggleswitchshape":[18,59,182,329,417,418,440,441,492,1253,1254,1255],"spdt":[182,417,418,492,571,577,592,674,675,676,1236,1237,1238,1241],"cute spdt up":[102,104,105,182,417,418,571,577,591,592,674,675,1238],"cute spdt mid":[102,104,105,182,417,418,571,577,591,592,674,675,1238],"cute spdt down":[102,104,105,182,417,418,571,577,591,592,674,675,1238],"cute spdt up arrow":[102,104,105,182,329,417,418,492,571,577,591,592,669,670,671,672,673,674,675,676,1238],"cute spdt mid arrow":[102,104,105,182,329,417,418,492,571,577,591,592,669,670,671,672,673,674,675,676,1238],"cute spdt down arrow":[102,104,105,182,329,417,418,492,571,577,591,592,669,670,671,672,673,674,675,676,1238],"proximeter":[182,417,418,492,600,601,602,674,675,676,1241],"bjumpershape":[18,59,168,169,170,171,172,173,182,417,418,492,571,577,591,592,674,675],"cjumpershape":[18,59,168,169,170,172,173,182,417,418,492,571,577,591,592,674,675],"ojumpershape":[18,59,168,169,170,171,172,173,182,417,418,492,571,577,591,592,674,675],"osjumpershape":[18,59,182,296,297,417,418,492,675],"csjumpershape":[18,59,182,295,296,297,417,418,492,675],"odsjumpershape":[18,59,126,182,296,417,418,492,675],"ldsjumpershape":[18,59,126,182,295,296,417,418,492,675],"rdsjumpershape":[18,59,126,182,295,296,417,418,492,675],"cdsjumpershape":[18,59,126,182,295,296,417,418,492,675],"ammetershape":[18,38,39,59,182,329,417,418,487,488,489,492],"ohmmetershape":[18,59,182,222,223,329,417,418,487,488,489,492],"voltmetershape":[18,59,182,329,365,366,417,418,487,488,489,492],"oscopeshape":[18,59,182,242,243,244,329,417,418,487,488,489,492,583,584,585,586,667],"rmetershape":[18,59,133,134,182,329,339,417,418,487,488,489,492,583,584,585,586,667],"rmeterwashape":[18,59,133,134,182,329,339,417,418,487,488,489,492,583,584,585,586,667],"smetershape":[18,59,182,290,291,292,329,339,417,418,487,488,489,492,583,584,585,586,667],"qiprobeshape":[18,59,182,267,268,269,270,329,417,418,432,487,488,489,492,574],"qvprobeshape":[18,59,182,267,268,269,270,329,417,418,487,488,489,492,571],"qpprobeshape":[18,59,182,267,268,269,270,329,417,418,432,487,488,489,492,571,574],"iloopshape":[18,59,156,157,182,329,417,418,488,489,492],"iloop2shape":[18,59,156,157,182,329,417,418,488,489,492],"currtapshape":[18,59,83,84,85,86,87,88,182,417,418,488,492],"springshape":[18,59,182,299,300,329,417,418,492,498,499],"inertershape":[18,59,161,162,182,329,417,418,492,497,498,499],"massshape":[18,59,182,189,190,191,329,417,418,492,497,498,499],"dampershape":[18,59,114,115,116,182,329,417,418,492,497,498,499],"viscoeshape":[18,59,114,115,116,182,329,417,418,492,497,498,499],"elmech":[182,329,417,418,452,453,454,492,784,785],"loudspeakershape":[18,59,182,183,184,185,329,417,418,492,500,501,502],"micshape":[18,59,182,195,196,197,198,329,417,418,492,500,501,502],"tlmicshape":[18,59,182,195,329,333,417,418,492,500,501,502],"european gas filled surge arrestershape":[18,59,135,136,137,182,329,417,418,492,500,501,502],"american gas filled surge arrestershape":[18,27,28,29,30,31,32,59,182,329,417,418,492,500,501,502],"thermocoupleshape":[18,59,182,326,327,328,329,417,418,492,501,502],"fuseshape":[18,59,143,144,182,329,417,418,492,500,501,502],"afuseshape":[18,21,22,59,182,329,417,418,492,500,501,502],"wfuseshape":[18,59,182,387,388,389,390,417,418,492,500,501,571,577,591,592],"relaisshape":[18,59,182,275,276,329,417,418,492,500,501,502],"squidshape":[18,59,182,304,305,329,417,418,492,501,502],"barriershape":[18,45,46,59,182,329,417,418,492,501,502],"openbarriershape":[18,45,59,182,240,241,329,417,418,492,501,502],"lampshape":[18,59,174,175,182,329,417,418,492,500,501,502],"bulbshape":[18,59,62,63,182,329,417,418,492,500,501,502],"wbulbshape":[18,59,182,329,385,386,417,418,492,500,501,502],"neonlampccshape":[18,59,182,208,329,417,418,492,500,501,502,571,591],"neonlampacshape":[18,59,182,207,329,417,418,492,500,501,502,571,577,591,592],"sparkgapshape":[18,59,182,298,329,417,418,492,500,501,502,571,591,662,663,664,665,666],"buzzershape":[18,59,64,65,66,182,329,417,418,492,500,501,502],"rbuzzershape":[18,59,64,65,66,182,329,417,418,492,500,501,502],"american and port":[7,8,182,417,418,492,493,495,496,740,741,742,743,744,1241],"american nand port":[7,8,182,417,418,492,493,495,496,745,746,747,748,749,750,1241],"american nor port":[7,8,9,182,417,418,492,493,495,496,751,752,753,754,755,756,757,758,1241],"american or port":[7,8,9,182,417,418,492,493,495,496,759,760,761,762,763,764,765,1241],"american xor port":[7,8,9,182,417,418,492,493,495,496,775,776,777,778,779,780,781,782,1241],"american xnor port":[7,8,9,182,417,418,492,493,495,496,766,767,768,769,770,771,772,773,774,776,1241],"american not port":[7,8,182,216,217,218,417,418,492,493,495,496,1241],"american buffer port":[7,8,182,217,218,417,418,492,493,495,496,1241],"invschmitt":[7,8,182,216,217,218,417,418,492,493,495,496,1241],"schmitt":[7,8,182,217,218,417,418,492,493,495,496,1241],"european and port":[7,8,182,417,418,456,492,493,495,496,583,584,585,586,793,794,795,796,797,1241],"european or port":[7,8,182,417,418,456,492,493,495,496,583,584,585,586,839,840,841,842,843,1241],"european xor port":[7,8,182,417,418,456,492,493,495,496,583,584,585,586,851,852,853,854,855,1241],"european not port":[7,8,182,417,418,456,473,474,475,476,492,493,495,496,571,577,583,584,585,586,592,829,830,831,832,833,834,835,836,837,838,1241],"european buffer port":[7,8,182,417,418,456,492,493,495,496,583,584,585,586,810,811,812,813,814,1241],"european nand port":[7,8,182,417,418,456,473,474,475,476,492,493,495,496,571,577,583,584,585,586,592,815,816,817,818,819,820,821,836,837,838,1241],"european nor port":[7,8,182,417,418,456,473,474,475,476,492,493,495,496,571,577,583,584,585,586,592,822,823,824,825,826,827,828,836,837,838,1241],"european xnor port":[7,8,182,417,418,456,473,474,475,476,492,493,495,496,571,577,583,584,585,586,592,836,837,838,844,845,846,847,848,849,850,1241],"european blank port":[7,8,182,417,418,456,492,493,495,496,583,584,585,586,805,806,807,808,809,1241],"european blank not port":[7,8,182,417,418,456,473,474,475,476,492,493,495,496,571,577,583,584,585,586,592,798,799,800,801,802,803,804,836,837,838,1241],"ieeestd and port":[7,8,182,417,418,419,473,474,477,491,492,493,495,496,1241],"ieeestd nand port":[7,8,182,417,418,419,473,474,475,476,477,491,492,493,495,496,1241],"ieeestd or port":[7,8,182,417,418,419,473,474,477,491,492,493,495,496,1241],"ieeestd nor port":[7,8,182,417,418,419,473,474,475,476,477,491,492,493,495,496,1241],"ieeestd xor port":[7,8,182,417,418,419,473,474,477,479,480,491,492,493,495,496,1241],"ieeestd xnor port":[7,8,182,417,418,419,473,474,475,476,477,479,480,491,492,493,495,496,1241],"ieeestd buffer port":[7,8,182,417,418,419,473,474,477,491,492,493,495,496,1241],"ieeestd not port":[7,8,182,417,418,419,473,474,475,476,477,491,492,493,495,496,1241],"ieeestd schmitt port":[7,8,182,417,418,419,473,474,477,491,492,493,495,496,1241],"ieeestd invschmitt port":[7,8,182,417,418,419,473,474,475,476,477,491,492,493,495,496,1241],"schmitt symbol":[182,417,418,473,474,478,495],"notcirc":[182,417,418,473,474,475,476,492,493,495,496,1241],"ieee tgate":[7,8,182,417,418,419,473,474,475,476,477,491,492,493,495,496,682,1241],"ieee double tgate":[7,8,182,417,418,419,473,474,475,476,477,491,492,493,495,496,682,1241],"npn":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,492,571,578,579,580,581,582,588,590,591,634,683,688,689,690,691,692,693,694,697,698,700,701,703,705,708,709,710,1053,1054,1055,1056,1057,1058,1059,1060,1061,1062,1063,1235,1241],"pnp":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,492,571,578,579,580,581,582,588,590,591,634,683,688,689,690,691,692,693,694,697,698,700,701,703,705,708,709,710,1211,1212,1213,1214,1215,1216,1217,1218,1219,1220,1221,1235,1241],"pigbt":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,492,571,589,591,683,684,688,689,690,691,692,693,694,697,698,700,701,703,705,708,709,710,1120,1121,1122,1123,1124,1125,1126,1127,1128,1129,1130,1131,1132,1133,1241],"nigbt":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,492,571,589,591,683,684,688,689,690,691,692,693,694,697,698,700,701,703,705,708,709,710,967,968,969,970,971,972,973,974,975,976,977,978,979,980,1241],"Lnigbt":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,492,571,589,591,683,684,688,689,690,691,692,693,694,697,698,700,701,703,705,708,709,710,711,712,713,714,715,716,717,718,719,720,721,722,723,724,1241],"Lpigbt":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,492,571,589,591,683,684,688,689,690,691,692,693,694,697,698,700,701,703,705,708,709,710,725,726,727,728,729,730,731,732,733,734,735,736,737,738,1241],"pgfet":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,492,571,591,683,688,689,690,691,694,701,703,705,706,708,709,710,1106,1107,1108,1109,1110,1111,1112,1113,1114,1115,1116,1117,1118,1119,1241],"ngfet":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,492,571,591,683,688,689,690,691,694,701,703,705,706,708,709,710,953,954,955,956,957,958,959,960,961,962,963,964,965,966,1241],"nmos":[15,19,124,125,182,329,407,411,416,417,418,419,420,432,443,444,445,446,447,457,458,492,571,574,589,591,683,684,688,689,690,691,692,693,694,697,698,700,701,703,704,705,706,707,708,709,710,1027,1028,1029,1030,1031,1032,1033,1034,1035,1036,1037,1038,1241],"pmos":[15,19,124,125,182,329,407,411,416,417,418,419,420,432,443,444,445,446,447,455,457,458,492,570,571,574,589,591,683,684,688,689,690,691,692,693,694,697,698,700,701,703,704,705,706,707,708,709,710,1029,1035,1036,1185,1186,1187,1188,1189,1190,1191,1192,1193,1194,1195,1196,1241],"nmosd":[15,19,124,125,182,329,407,411,416,417,418,419,420,432,443,444,445,446,447,457,458,492,571,574,589,591,683,684,688,689,690,691,692,693,694,697,698,700,701,703,704,705,706,707,708,709,710,1029,1035,1036,1039,1040,1041,1042,1043,1044,1045,1046,1047,1048,1049,1050,1051,1052,1207,1241],"pmosd":[15,19,124,125,182,329,407,411,416,417,418,419,420,432,443,444,445,446,447,455,457,458,492,570,571,574,589,591,683,684,688,689,690,691,692,693,694,697,698,700,701,703,704,705,706,707,708,709,710,1029,1035,1036,1048,1197,1198,1199,1200,1201,1202,1203,1204,1205,1206,1207,1208,1209,1210,1241],"hemt":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,492,571,589,591,683,688,689,690,691,692,693,694,697,698,700,701,703,705,708,709,710,881,882,883,884,885,886,887,888,889,890,891,892,893,894,1241],"nfet":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,451,458,492,571,589,591,683,684,688,689,690,691,692,693,694,697,698,700,701,703,704,705,706,707,708,709,710,931,932,933,934,935,936,937,938,939,940,941,1241],"pfet":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,451,458,492,571,589,591,683,684,688,689,690,691,692,693,694,697,698,700,701,703,704,705,706,707,708,709,710,1084,1085,1086,1087,1088,1089,1090,1091,1092,1093,1094,1241],"nfetd":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,451,458,492,571,589,591,683,684,688,689,690,691,692,693,694,697,698,700,701,703,704,705,706,707,708,709,710,942,943,944,945,946,947,948,949,950,951,952,1241],"pfetd":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,451,458,492,571,589,591,683,684,688,689,690,691,692,693,694,697,698,700,701,703,704,705,706,707,708,709,710,1095,1096,1097,1098,1099,1100,1101,1102,1103,1104,1105,1241],"nigfete":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,451,458,492,571,589,591,640,683,684,688,689,690,691,692,693,694,697,698,700,701,702,703,704,705,706,707,708,709,710,992,993,994,995,996,997,998,999,1000,1001,1002,1241],"nigfetebulk":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,451,458,492,571,589,591,640,683,684,688,689,690,691,692,693,694,697,698,700,701,702,703,704,705,706,707,708,709,710,1003,1004,1005,1006,1007,1008,1009,1010,1011,1012,1013,1241],"nigfetd":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,451,458,492,571,589,591,640,683,684,688,689,690,691,692,693,694,697,698,700,701,702,703,704,705,706,707,708,709,710,981,982,983,984,985,986,987,988,989,990,991,999,1241],"pigfete":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,451,458,492,571,589,591,640,683,684,688,689,690,691,692,693,694,697,698,700,701,702,703,704,705,706,707,708,709,710,1145,1146,1147,1148,1149,1150,1151,1152,1153,1154,1155,1241],"pigfetebulk":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,451,458,492,571,589,591,683,684,688,689,690,691,692,693,694,697,698,700,701,703,704,705,706,707,708,709,710,1156,1157,1158,1159,1160,1161,1162,1163,1164,1165,1166,1241],"pigfetd":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,451,458,492,571,589,591,640,683,684,688,689,690,691,692,693,694,697,698,700,701,702,703,704,705,706,707,708,709,710,999,1134,1135,1136,1137,1138,1139,1140,1141,1142,1143,1144,1241],"njfet":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,492,571,589,591,683,688,689,690,691,692,693,696,697,698,700,701,703,705,708,709,710,1014,1015,1016,1017,1018,1019,1020,1021,1022,1023,1024,1025,1026,1241],"pjfet":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,492,571,589,591,683,688,689,690,691,692,693,697,698,699,700,701,703,705,708,709,710,1167,1168,1169,1170,1171,1172,1173,1174,1175,1176,1177,1178,1179,1241],"nujt":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,492,571,589,591,683,688,689,690,691,692,693,694,697,698,700,701,703,705,708,709,710,1064,1065,1066,1067,1068,1069,1070,1071,1072,1073,1074,1075,1076,1241],"pujt":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,492,571,589,591,683,688,689,690,691,692,693,694,697,698,700,701,703,705,708,709,710,1222,1223,1224,1225,1226,1227,1228,1229,1230,1231,1232,1233,1234,1241],"isfet":[19,124,125,182,329,407,416,417,418,419,420,432,443,444,445,446,447,492,571,591,640,683,688,689,690,691,692,693,695,697,698,700,701,702,703,705,708,709,710,912,913,914,915,916,917,918,919,920,921,922,923,924,925,926,999,1241],"op amp":[10,11,12,13,14,182,417,418,419,491,492,572,1077,1078,1079,1080,1081,1082,1241],"en amp":[10,11,12,13,14,182,417,418,419,491,492,572,786,787,788,789,790,791,792,1241],"fd op amp":[10,11,12,13,14,182,417,418,419,491,492,572,573,616,865,866,867,868,869,870,871],"fd inst amp":[10,11,12,13,14,182,417,418,419,491,492,572,573,856,857,858,859,860,861,862,863,864,1241],"gm amp":[10,11,12,13,14,182,417,418,419,491,492,572,874,875,876,877,878,879,880,1241],"inst amp":[10,11,12,13,14,182,417,418,419,491,492,572,904,905,906,907,908,909,910,911,1241],"inst amp ra":[10,11,12,13,14,182,417,418,419,491,492,572,895,896,897,898,899,900,901,902,903,1241],"buffer":[10,13,14,60,61,182,417,418,419,491,492,1241],"plain amp":[10,13,14,182,417,418,419,491,492,572,1180,1181,1182,1183,1184,1241],"plain mono amp":[10,13,14,182,417,418,419,491,492,1180,1182,1183,1184,1241],"plain gm mono amp":[10,13,14,182,417,418,419,491,492,875,876,878,879,880,1241],"magnetron":[182,329,417,418,492,927,1271,1279,1280],"diodetube":[182,459,463,492,569,1241,1263,1264,1265,1266,1267,1268,1269,1270,1271,1276,1277,1278,1279,1280,1281,1282],"triode":[182,459,463,492,569,1241,1263,1264,1265,1266,1267,1268,1269,1270,1271,1272,1273,1275,1276,1277,1278,1279,1280,1281,1282],"tetrode":[182,459,463,492,569,1241,1263,1264,1265,1266,1267,1268,1269,1270,1271,1272,1273,1274,1275,1276,1277,1278,1279,1280,1281,1282],"pentode":[182,459,463,492,569,1241,1263,1264,1265,1266,1267,1268,1269,1270,1271,1272,1273,1274,1275,1276,1277,1278,1279,1280,1281,1282],"pentode suppressor to cathode":[182,459,463,492,569,1241,1263,1264,1265,1266,1267,1268,1269,1270,1271,1272,1273,1274,1275,1276,1277,1278,1279,1280,1281,1282],"transformer":[33,34,35,37,97,98,99,100,101,141,142,182,329,417,418,481,484,485,492,622,623,624,625,626],"transformer core":[33,34,35,37,93,97,98,99,100,101,141,142,182,329,417,418,481,484,485,492,617,618,619,620,621,623,626,685,686,687],"gyrator":[35,99,141,182,417,418,481,482,484,485,492,613,614,615,616],"double bipole":[149,150,182,329,373,374,375,376,377,417,418,449,450,492,501,583,584,585,586,607,608,609,628,630,631,641,642,650,661,1291],"twoportshape":[0,18,59,182,329,338,339,342,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"twoportsplitshape":[0,18,59,182,329,340,341,343,344,391,392,395,403,404,405,406,408,417,418,419,433,434,448,486,492],"bandpassshape":[0,18,41,59,182,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"bandstopshape":[0,18,43,59,182,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"highpassshape":[0,18,59,151,182,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"highpass2shape":[0,18,59,152,182,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"lowpassshape":[0,18,59,182,186,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"lowpass2shape":[0,18,59,182,187,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"allpassshape":[0,18,26,59,182,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"vallpassshape":[0,18,59,182,329,345,391,392,395,403,404,405,406,417,418,433,434,448,486,492,1283,1284],"bgeneratorshape":[0,18,53,59,182,329,339,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"qgeneratorshape":[0,18,59,182,266,329,339,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"cgeneratorshape":[0,18,59,75,182,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"ngeneratorshape":[0,18,59,182,209,329,339,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"adcshape":[0,18,20,59,182,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"dacshape":[0,18,59,113,182,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"dspshape":[0,18,59,127,182,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"fftshape":[0,18,59,138,182,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"piattenuatorshape":[0,18,59,182,250,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"vpiattenuatorshape":[0,18,59,182,329,368,391,392,395,403,404,405,406,417,418,433,434,448,486,492,1283,1284],"tattenuatorshape":[0,18,59,182,309,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"vtattenuatorshape":[0,18,59,182,329,384,391,392,395,403,404,405,406,417,418,433,434,448,486,492,1283,1284],"phaseshiftershape":[0,18,59,182,246,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"vphaseshiftershape":[0,18,59,182,246,329,367,391,392,395,403,404,405,406,417,418,433,434,448,486,492,1283,1284],"biastshape":[0,18,54,59,182,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"sinetableshape":[0,18,59,182,289,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492,1283,1284],"registershape":[0,18,59,182,274,329,339,342,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"detectorshape":[0,18,19,59,123,124,125,150,182,280,329,391,392,395,403,404,405,406,417,418,433,434,443,445,446,447,486,492],"saturationshape":[0,18,59,182,283,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"sigmoidshape":[0,18,59,182,288,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"allornothingshape":[0,18,25,59,182,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"camerashape":[18,59,67,68,69,182,329,417,418,492,500,501,502],"tvsetshape":[0,18,59,182,329,336,337,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"trxshape":[0,18,59,182,329,334,335,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"swrshape":[0,18,59,182,306,307,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"powershape":[0,18,59,182,257,258,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"sacdcshape":[0,18,59,182,282,329,391,392,393,394,395,403,404,405,406,417,418,433,434,448,486,492],"sdcdcshape":[0,18,59,182,285,329,391,392,393,394,395,403,404,405,406,417,418,433,434,448,486,492],"sdcacshape":[0,18,59,182,284,329,391,392,393,394,395,403,404,405,406,417,418,433,434,448,486,492],"sacacshape":[0,18,59,182,284,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"tacdcshape":[0,18,59,182,308,329,391,392,393,394,395,403,404,405,406,417,418,433,434,448,486,492],"tdcacshape":[0,18,59,182,310,329,391,392,393,394,395,403,404,405,406,417,418,433,434,448,486,492],"tacacshape":[0,18,59,182,310,329,391,392,395,403,404,405,406,417,418,433,434,448,486,492],"vcoshape":[0,18,59,182,329,342,359,391,392,395,403,404,405,406,409,417,418,433,434,448,486,492],"ampshape":[0,18,40,59,182,329,339,342,391,392,395,403,404,405,406,409,417,418,433,434,448,486,492],"iampshape":[0,18,40,59,182,329,339,342,391,392,395,403,404,405,406,409,417,418,433,434,448,486,492],"vampshape":[0,18,40,59,182,329,339,342,391,392,395,403,404,405,406,409,417,418,433,434,448,486,492,1283,1284],"fibershape":[0,18,59,139,182,329,391,392,395,403,404,405,406,417,418,433,434,486,492],"lowpasspshape":[0,18,59,182,188,329,391,392,395,396,397,398,399,400,401,403,404,405,406,417,418,433,434,448,469,470,471,472,486,492],"highpasspshape":[0,18,59,153,182,329,391,392,395,396,397,398,399,400,401,403,404,405,406,417,418,433,434,448,469,470,471,472,486,492],"bandpasspshape":[0,18,42,59,182,329,391,392,395,396,397,398,399,400,401,403,404,405,406,417,418,433,434,448,469,470,471,472,486,492],"bandstoppshape":[0,18,44,59,182,329,391,392,395,396,397,398,399,400,401,403,404,405,406,417,418,433,434,448,469,470,471,472,486,492],"resonantpshape":[0,18,59,182,281,329,391,392,395,396,397,398,399,400,401,403,404,405,406,417,418,433,434,448,469,470,471,472,486,492],"notchpshape":[0,18,59,182,219,329,391,392,395,396,397,398,399,400,401,403,404,405,406,417,418,433,434,448,469,470,471,472,486,492],"mixer":[182,329,342,391,392,395,403,404,405,406,409,410,417,418,486,492,928],"adder":[182,329,342,391,392,395,403,404,405,406,409,410,417,418,486,492,739,1241],"oscillator":[182,329,342,391,392,395,403,404,405,406,409,410,417,418,486,492,1083],"circulator":[182,329,342,391,392,395,403,404,405,406,409,410,417,418,486,492,783],"gridnode":[0,182,329,391,392,395,402,403,404,405,406,417,418,433,434,486,492,612],"wilkinson":[0,149,150,182,279,280,329,391,392,395,403,404,405,406,417,418,492,627,628,630,631,632,633,1261,1262],"splitter":[0,149,150,182,279,280,329,391,392,395,403,404,405,406,417,418,492,627,628,630,631,632,633,1239,1240],"genericsplitter":[0,182,329,391,392,395,403,404,405,406,417,418,492,872,873],"fourport":[182,329,339,391,392,395,403,404,405,406,417,418,492,610,611],"coupler":[182,329,339,391,392,395,403,404,405,406,417,418,492,603,604],"coupler2":[182,329,339,391,392,395,403,404,405,406,417,418,492,605,606],"mzm":[0,182,329,391,392,395,403,404,405,406,417,418,448,486,492,929,930],"flipflop":[182,417,418,460,461,462,473,474,475,476,492,493,494,495,496,537,538,539,540,541,542,543,544,545,546,547,548,549,550,551,552,553,554,555,556,557,558,559,560,561,562,563,564,565,566,567,568,571,577,583,584,585,586,592,668,838,1241],"clockwedge":[182,461,546,558],"european xnor port direct":[7,8,182,417,418,456,492,493,495,496,583,584,585,586,844,845,848,849,850,1241]}
+export const READ_KEYS: string[] = [">","RF/fill","RF/scale","RF/thickness","ac symbol/height","ac symbol/text offset","ac symbol/width","all leads","all leads:pgfcirc@draw@output@leads","american or shape/roundy","amplifiers/fill","amplifiers/minus","amplifiers/plus","amplifiers/scale","amplifiers/thickness","arrowmos","batteries/scale","batteries/thickness","bipole/inverted","bipole/is strokedsymbol","bipoles/adc/width","bipoles/afuse/height","bipoles/afuse/width","bipoles/ageneric/height","bipoles/ageneric/width","bipoles/allornothing/width","bipoles/allpass/width","bipoles/american gas filled surge arrester/dot x","bipoles/american gas filled surge arrester/dot y","bipoles/american gas filled surge arrester/height","bipoles/american gas filled surge arrester/inside","bipoles/american gas filled surge arrester/size","bipoles/american gas filled surge arrester/width","bipoles/americaninductor/coil height","bipoles/americaninductor/coils","bipoles/americaninductor/height","bipoles/americaninductor/height 2","bipoles/americaninductor/width","bipoles/ammeter/height","bipoles/ammeter/width","bipoles/amp/width","bipoles/bandpass/width","bipoles/bandpassp/width","bipoles/bandstop/width","bipoles/bandstopp/width","bipoles/barrier/height","bipoles/barrier/width","bipoles/battery/height","bipoles/battery/width","bipoles/battery1/height","bipoles/battery1/width","bipoles/battery2/height","bipoles/battery2/width","bipoles/bgenerator/width","bipoles/biast/width","bipoles/bidirectionaldiode/diode width left","bipoles/bidirectionaldiode/diode width right","bipoles/bidirectionaldiode/height","bipoles/bidirectionaldiode/width","bipoles/border margin","bipoles/buffer/height","bipoles/buffer/width","bipoles/bulb/height","bipoles/bulb/width","bipoles/buzzer/height","bipoles/buzzer/span","bipoles/buzzer/width","bipoles/camera/depth","bipoles/camera/height","bipoles/camera/width","bipoles/capacitor/height","bipoles/capacitor/width","bipoles/ccapacitor/bend width","bipoles/ccapacitor/height","bipoles/ccapacitor/width","bipoles/cgenerator/width","bipoles/cisource/height","bipoles/cisource/width","bipoles/cisourceam/height","bipoles/cisourceam/width","bipoles/cpe/height","bipoles/cpe/width","bipoles/crossing/size","bipoles/currtap/color","bipoles/currtap/dash","bipoles/currtap/dot size","bipoles/currtap/fill","bipoles/currtap/height","bipoles/currtap/thickness","bipoles/cutechoke/cdist","bipoles/cutechoke/coil aspect","bipoles/cutechoke/coils","bipoles/cutechoke/cstep","bipoles/cutechoke/cthick","bipoles/cutechoke/height","bipoles/cutechoke/lower coil height","bipoles/cutechoke/width","bipoles/cuteinductor/coil aspect","bipoles/cuteinductor/coils","bipoles/cuteinductor/height","bipoles/cuteinductor/lower coil height","bipoles/cuteinductor/width","bipoles/cuteswitch/height","bipoles/cuteswitch/height 2","bipoles/cuteswitch/shape","bipoles/cuteswitch/thickness","bipoles/cuteswitch/width","bipoles/cvsource/height","bipoles/cvsource/width","bipoles/cvsourceam/height","bipoles/cvsourceam/width","bipoles/cvsourcesin/height","bipoles/cvsourcesin/width","bipoles/dac/width","bipoles/damper/height","bipoles/damper/length","bipoles/damper/width","bipoles/dcisource/angle","bipoles/dcisource/height","bipoles/dcisource/width","bipoles/dcvsource/height","bipoles/dcvsource/width","bipoles/ddiode/width","bipoles/detector/width","bipoles/diode/height","bipoles/diode/width","bipoles/double solder jumper/width","bipoles/dsp/width","bipoles/ecapacitor/font","bipoles/ecapacitor/height","bipoles/ecapacitor/width","bipoles/ecsource/height","bipoles/ecsource/width","bipoles/esource/height","bipoles/esource/width","bipoles/european gas filled surge arrester/height","bipoles/european gas filled surge arrester/inside","bipoles/european gas filled surge arrester/width","bipoles/fft/width","bipoles/fiber/width","bipoles/fix tunable direction","bipoles/fullgeneric/height","bipoles/fullgeneric/width","bipoles/fuse/height","bipoles/fuse/width","bipoles/generic potentiometer/height","bipoles/generic potentiometer/height 2","bipoles/generic potentiometer/width","bipoles/generic potentiometer/wiper pos","bipoles/generic/height","bipoles/generic/width","bipoles/highpass/width","bipoles/highpass2/width","bipoles/highpassp/width","bipoles/iecconn/height","bipoles/iecconn/width","bipoles/iloop/height","bipoles/iloop/width","bipoles/inductors/core distance","bipoles/inductors/dot x distance","bipoles/inductors/dot y distance","bipoles/inerter/height","bipoles/inerter/width","bipoles/isource/height","bipoles/isource/width","bipoles/isourceam/height","bipoles/isourceam/width","bipoles/isourcesin/angle","bipoles/jumper/curvature","bipoles/jumper/depth","bipoles/jumper/height","bipoles/jumper/open shift","bipoles/jumper/shape","bipoles/jumper/width","bipoles/lamp/height","bipoles/lamp/width","bipoles/ldgeneric/height","bipoles/ldgeneric/internal scale","bipoles/ldgeneric/width","bipoles/ldresistor/height","bipoles/ldresistor/internal scale","bipoles/ldresistor/width","bipoles/length","bipoles/loudspeaker/depth","bipoles/loudspeaker/height","bipoles/loudspeaker/width","bipoles/lowpass/width","bipoles/lowpass2/width","bipoles/lowpassp/width","bipoles/mass/box height","bipoles/mass/height","bipoles/mass/width","bipoles/memristor/height","bipoles/memristor/wave height","bipoles/memristor/width","bipoles/mic/bar thickness","bipoles/mic/depth","bipoles/mic/height","bipoles/mic/width","bipoles/mstline/height","bipoles/mstline/width","bipoles/multiwire/height","bipoles/multiwire/spacing","bipoles/multiwire/width","bipoles/ncs/depth","bipoles/ncs/height","bipoles/ncs/width","bipoles/neonlampac/height","bipoles/neonlampcc/height","bipoles/ngenerator/width","bipoles/noise sources/fillcolor","bipoles/norator/height","bipoles/norator/width","bipoles/nos/depth","bipoles/nos/height","bipoles/nos/width","bipoles/not port/circle width","bipoles/not port/height","bipoles/not port/width","bipoles/notchp/width","bipoles/nullator/height","bipoles/nullator/width","bipoles/ohmmeter/height","bipoles/ohmmeter/width","bipoles/ooosource/height","bipoles/ooosource/vectorgroupscale","bipoles/ooosource/width","bipoles/oosource/height","bipoles/oosource/width","bipoles/oosourceatrans/height","bipoles/oosourceatrans/vectorgroupscale","bipoles/oosourceatrans/width","bipoles/oosourcetrans/height","bipoles/oosourcetrans/upper circle offset","bipoles/oosourcetrans/upper circle size","bipoles/oosourcetrans/vectorgroupoffset","bipoles/oosourcetrans/vectorgroupscale","bipoles/oosourcetrans/width","bipoles/open/height","bipoles/open/width","bipoles/openbarrier/gap","bipoles/openbarrier/width","bipoles/oscope/height","bipoles/oscope/waveform","bipoles/oscope/width","bipoles/pcapacitor/bend width","bipoles/phaseshifter/width","bipoles/photoresistor/height","bipoles/photoresistor/height 2","bipoles/photoresistor/width","bipoles/piattenuator/width","bipoles/piezoelectric/height","bipoles/piezoelectric/width","bipoles/potentiometer/height","bipoles/potentiometer/height 2","bipoles/potentiometer/width","bipoles/potentiometer/wiper pos","bipoles/power/height","bipoles/power/width","bipoles/pushbutton/height","bipoles/pushbutton/height 2","bipoles/pushbutton/width","bipoles/pvmodule/height","bipoles/pvmodule/width","bipoles/pvsource/height","bipoles/pvsource/width","bipoles/qgenerator/width","bipoles/qmeter/depth","bipoles/qmeter/height","bipoles/qmeter/index position","bipoles/qmeter/width","bipoles/reed/depth","bipoles/reed/height","bipoles/reed/width","bipoles/register/width","bipoles/relais/height","bipoles/relais/width","bipoles/resistivesens/height","bipoles/resistivesens/width","bipoles/resistor/height","bipoles/resistor/width","bipoles/resonantp/width","bipoles/sacdc/width","bipoles/saturation/width","bipoles/sdcac/width","bipoles/sdcdc/width","bipoles/short/height","bipoles/short/width","bipoles/sigmoid/width","bipoles/sinetable/width","bipoles/smeter/height","bipoles/smeter/index position","bipoles/smeter/width","bipoles/solar/height","bipoles/solar/width","bipoles/solder jumper/close height","bipoles/solder jumper/height","bipoles/solder jumper/width","bipoles/sparkgap/height","bipoles/spring/height","bipoles/spring/width","bipoles/spst/depth","bipoles/spst/height","bipoles/spst/width","bipoles/squid/height","bipoles/squid/width","bipoles/swr/height","bipoles/swr/width","bipoles/tacdc/width","bipoles/tattenuator/width","bipoles/tdcac/width","bipoles/tfullgeneric/height","bipoles/tfullgeneric/width","bipoles/tgeneric/height","bipoles/tgeneric/width","bipoles/thermistor/height","bipoles/thermistor/main","bipoles/thermistor/width","bipoles/thermistorntc/height","bipoles/thermistorntc/height 2","bipoles/thermistorntc/main","bipoles/thermistorntc/width","bipoles/thermistorptc/height","bipoles/thermistorptc/height 2","bipoles/thermistorptc/main","bipoles/thermistorptc/width","bipoles/thermocouple/height","bipoles/thermocouple/height 2","bipoles/thermocouple/width","bipoles/thickness","bipoles/tline/bare","bipoles/tline/height","bipoles/tline/width","bipoles/tlmic/width","bipoles/trx/height","bipoles/trx/width","bipoles/tvset/height","bipoles/tvset/width","bipoles/twoport/height","bipoles/twoport/text","bipoles/twoport/text in","bipoles/twoport/text out","bipoles/twoport/width","bipoles/twoportsplit/height","bipoles/twoportsplit/width","bipoles/vallpass/width","bipoles/vamericaninductor/coil height","bipoles/vamericaninductor/coils","bipoles/vamericaninductor/height","bipoles/vamericaninductor/height 2","bipoles/vamericaninductor/width","bipoles/varcap/height","bipoles/varcap/width","bipoles/varistor/height","bipoles/varistor/main","bipoles/varistor/width","bipoles/vcapacitor/height","bipoles/vcapacitor/tunable width","bipoles/vcapacitor/width","bipoles/vco/width","bipoles/vcuteinductor/coil aspect","bipoles/vcuteinductor/coils","bipoles/vcuteinductor/height","bipoles/vcuteinductor/lower coil height","bipoles/vcuteinductor/width","bipoles/voltmeter/height","bipoles/voltmeter/width","bipoles/vphaseshifter/width","bipoles/vpiattenuator/width","bipoles/vresistor/height","bipoles/vresistor/width","bipoles/vsource/height","bipoles/vsource/width","bipoles/vsourceam/height","bipoles/vsourceam/inner minus","bipoles/vsourceam/inner plus","bipoles/vsourceam/margin","bipoles/vsourceam/width","bipoles/vsourcesin/height","bipoles/vsourcesin/width","bipoles/vsourcesquare/height","bipoles/vsourcesquare/width","bipoles/vsourcetri/height","bipoles/vsourcetri/width","bipoles/vtattenuator/width","bipoles/wbulb/height","bipoles/wbulb/width","bipoles/wfuse/dots","bipoles/wfuse/height","bipoles/wfuse/shape","bipoles/wfuse/width","block left anchors pos","block right anchors pos","blocks dc in segments","blocks dc out segments","blocks/fill","blocks/filter grid/color","blocks/filter grid/dash","blocks/filter grid/opacity","blocks/filter grid/thickness","blocks/filter plot/relative thickness","blocks/filter plot/rounding","blocks/gridnode/gridlines","blocks/inner color","blocks/inner thickness","blocks/scale","blocks/thickness","bodydiode","border text distance","box","box:pgf@circuit@boxedcircled","bulk","capacitors/fill","capacitors/modifier thickness","capacitors/scale","capacitors/thickness","center transistors text","chips/fill","chips/scale","chips/thickness","color","color:pgf@circ@setcolor","component text/center","component text/up","connectors/fill","connectors/scale","connectors/thickness","crossing vertical/color","crossing vertical/dash","crossing vertical/relative thickness","csources/fill","csources/scale","csources/symbol/rotate","csources/symbol/thickness","csources/thickness","current arrow scale","dashed","dashed blocks pattern","dc symbol/height","dc symbol/relative thickness","dc symbol/segments","dc symbol/text offset","dc symbol/width","default/scale","default/thickness","diode straight whiskers","diode/full","diode/stroke","diodes/fill","diodes/scale","diodes/thickness","direction","double bipole L invert","double bipole R invert","doublegate","electromechanicals/fill","electromechanicals/scale","electromechanicals/thickness","emptycircle","european ports font","fdsoidot","ferroel gate","filament","flipflops/fill","flipflops/scale","flipflops/thickness","fullcathode","grounds/fill","grounds/scale","grounds/thickness","gto gate end arrow","gto gate start arrow","ideal filter","ideal filter number high","ideal filter number low","ideal filter numbers","ieeestd ports/baselen","ieeestd ports/height","ieeestd ports/not radius","ieeestd ports/not radius fill","ieeestd ports/pin length","ieeestd ports/schmitt symbol size","ieeestd ports/xor bar distance","ieeestd ports/xor leads in","inductor","inductors/fill","inductors/modifier thickness","inductors/scale","inductors/thickness","inner blocks dashed","inner inputs","instruments/fill","instruments/scale","instruments/thickness","led arrows from cathode","left text distance","lineWidth","logic ports/fill","logic ports/ieee","logic ports/scale","logic ports/thickness","mechanicals/fill","mechanicals/scale","mechanicals/thickness","misc/fill","misc/scale","misc/thickness","monopoles/antenna/label/xanchor","monopoles/antenna/label/yanchor","monopoles/antenna/width","monopoles/bareantenna/label/xanchor","monopoles/bareantenna/label/yanchor","monopoles/bareantenna/width","monopoles/dinantenna/height","monopoles/dinantenna/width","monopoles/dynode/arc angle","monopoles/dynode/arc pos","monopoles/dynode/height","monopoles/dynode/top width","monopoles/dynode/width","monopoles/ground/connectionthickness","monopoles/ground/thickness","monopoles/ground/width","monopoles/harmonics/width","monopoles/match/width","monopoles/msport/width","monopoles/msrstub/height","monopoles/msrstub/radius","monopoles/msrstub/width","monopoles/rground/thickness","monopoles/rxantenna/label/xanchor","monopoles/rxantenna/label/yanchor","monopoles/rxantenna/width","monopoles/tground/thickness","monopoles/txantenna/label/xanchor","monopoles/txantenna/label/yanchor","monopoles/txantenna/width","monopoles/vcc/arrow","monopoles/vcc/width","monopoles/vee/arrow","monopoles/waves/width","multipoles/dipchip/num pins","multipoles/dipchip/pin spacing","multipoles/dipchip/width","multipoles/draw only bottom pins","multipoles/draw only left pins","multipoles/draw only pins","multipoles/draw only right pins","multipoles/draw only top pins","multipoles/external pad fraction","multipoles/external pins thickness","multipoles/external pins width","multipoles/flipflop/c1","multipoles/flipflop/c2","multipoles/flipflop/c3","multipoles/flipflop/c4","multipoles/flipflop/c5","multipoles/flipflop/c6","multipoles/flipflop/cd","multipoles/flipflop/clock wedge size","multipoles/flipflop/cu","multipoles/flipflop/font","multipoles/flipflop/fontud","multipoles/flipflop/n1","multipoles/flipflop/n2","multipoles/flipflop/n3","multipoles/flipflop/n4","multipoles/flipflop/n5","multipoles/flipflop/n6","multipoles/flipflop/nd","multipoles/flipflop/nu","multipoles/flipflop/pin spacing","multipoles/flipflop/t1","multipoles/flipflop/t2","multipoles/flipflop/t3","multipoles/flipflop/t4","multipoles/flipflop/t5","multipoles/flipflop/t6","multipoles/flipflop/td","multipoles/flipflop/tu","multipoles/flipflop/width","multipoles/font","multipoles/muxdemux/Lh","multipoles/muxdemux/NB","multipoles/muxdemux/NL","multipoles/muxdemux/NR","multipoles/muxdemux/NT","multipoles/muxdemux/Rh","multipoles/muxdemux/base len","multipoles/muxdemux/inset Lh","multipoles/muxdemux/inset Rh","multipoles/muxdemux/inset w","multipoles/muxdemux/square pins","multipoles/muxdemux/w","multipoles/qfpchip/num pins","multipoles/qfpchip/pin spacing","multipoles/thickness","muxdemuxes/fill","muxdemuxes/scale","muxdemuxes/thickness","nocathode","nocircle","nodes width","noinv input up","noinv output up","normal@currarrow","normal@flowarrow","number inputs","oo upper winding","open poles fill","opto arrows/color","opto arrows/dash","opto arrows/relative thickness","opto end arrow","opto start arrow","outer a","outer b","outer c","outer d","pd arrows to cathode","pgf@circuit@bpt@drawbase","pgf@circuit@bpt@drawgate","photo","poles/full fill opacity","poles/open fill opacity","power supplies/scale","power supplies/thickness","prim/delta","prim/eyw","prim/wye","prim/xdelta","prim/zig","proximeter/hlines position","proximeter/hlines thickness","proximeter/width","quadpoles/coupler/height","quadpoles/coupler/width","quadpoles/coupler2/height","quadpoles/coupler2/width","quadpoles/double bipole/height","quadpoles/double bipole/inner","quadpoles/double bipole/width","quadpoles/fourport/height","quadpoles/fourport/width","quadpoles/gridnode/width","quadpoles/gyrator/height","quadpoles/gyrator/inner","quadpoles/gyrator/width","quadpoles/thickness","quadpoles/transformer core/core height","quadpoles/transformer core/core width","quadpoles/transformer core/height","quadpoles/transformer core/inner","quadpoles/transformer core/width","quadpoles/transformer/height","quadpoles/transformer/height1","quadpoles/transformer/inner","quadpoles/transformer/width","quadpoles/transformer/width1","resistor/european","resistors/fill","resistors/modifier thickness","resistors/scale","resistors/thickness","resistors/zigs","resistors/zigzag stub","schottky base","sec/delta","sec/eyw","sec/wye","sec/xdelta","sec/zig","show numbers","solderdot","sources/fill","sources/scale","sources/symbol/delta rot","sources/symbol/delta scale","sources/symbol/eyw rot","sources/symbol/eyw scale","sources/symbol/prim rot","sources/symbol/rotate","sources/symbol/sec rot","sources/symbol/sign rotation","sources/symbol/tert rot","sources/symbol/thickness","sources/symbol/upper rot","sources/symbol/wye rot","sources/symbol/wye scale","sources/symbol/xdelta rot","sources/symbol/xdelta scale","sources/symbol/xdelta split","sources/symbol/zig rot","sources/symbol/zig scale","sources/thickness","sparkgap end arrow","sparkgap start arrow","sparkgap/circle","sparkgap/dot","sparkgap/gap","straight instruments","straight numbers","switch arrows/color","switch arrows/dash","switch arrows/relative thickness","switch end arrow","switch start arrow","switches/fill","switches/scale","switches/thickness","tert/delta","tert/eyw","tert/wye","tert/xdelta","tert/zig","tgate scale","topmark","tr circle","tr gap fill","transformer core/color","transformer core/dash","transformer core/relative thickness","transistor bodydiode/color","transistor bodydiode/dash","transistor bodydiode/dot scale","transistor bodydiode/relative thickness","transistor circle/color","transistor circle/dash","transistor circle/default base in","transistor circle/isfet base in","transistor circle/njfet base in","transistor circle/partial border dash","transistor circle/partial borders","transistor circle/pjfet base in","transistor circle/relative thickness","transistor circle/scale circle radius","transistor solderdot scale","transistors/arrow pos/end","transistors/fdsoi","transistors/fill","transistors/gate thickness","transistors/modifier thickness","transistors/rounded caps","transistors/scale","transistors/thickness","tripoles/Lnigbt/base height","tripoles/Lnigbt/base width","tripoles/Lnigbt/bodydiode conn","tripoles/Lnigbt/bodydiode distance","tripoles/Lnigbt/bodydiode scale","tripoles/Lnigbt/conn height","tripoles/Lnigbt/curr direction","tripoles/Lnigbt/gate height","tripoles/Lnigbt/gate height 2","tripoles/Lnigbt/gate width","tripoles/Lnigbt/height","tripoles/Lnigbt/outer base height","tripoles/Lnigbt/outer base thickness","tripoles/Lnigbt/width","tripoles/Lpigbt/base height","tripoles/Lpigbt/base width","tripoles/Lpigbt/bodydiode conn","tripoles/Lpigbt/bodydiode distance","tripoles/Lpigbt/bodydiode scale","tripoles/Lpigbt/conn height","tripoles/Lpigbt/curr direction","tripoles/Lpigbt/gate height","tripoles/Lpigbt/gate height 2","tripoles/Lpigbt/gate width","tripoles/Lpigbt/height","tripoles/Lpigbt/outer base height","tripoles/Lpigbt/outer base thickness","tripoles/Lpigbt/width","tripoles/adder/width","tripoles/american and port/height","tripoles/american and port/inputs","tripoles/american and port/origin","tripoles/american and port/port width","tripoles/american and port/width","tripoles/american nand port/circle width","tripoles/american nand port/height","tripoles/american nand port/inputs","tripoles/american nand port/origin","tripoles/american nand port/port width","tripoles/american nand port/width","tripoles/american nor port/angle","tripoles/american nor port/circle width","tripoles/american nor port/height","tripoles/american nor port/inner","tripoles/american nor port/inputs","tripoles/american nor port/origin","tripoles/american nor port/port width","tripoles/american nor port/width","tripoles/american or port/angle","tripoles/american or port/height","tripoles/american or port/inner","tripoles/american or port/inputs","tripoles/american or port/origin","tripoles/american or port/port width","tripoles/american or port/width","tripoles/american xnor port/angle","tripoles/american xnor port/circle width","tripoles/american xnor port/distance","tripoles/american xnor port/height","tripoles/american xnor port/inner","tripoles/american xnor port/inputs","tripoles/american xnor port/origin","tripoles/american xnor port/port width","tripoles/american xnor port/width","tripoles/american xor port/angle","tripoles/american xor port/distance","tripoles/american xor port/height","tripoles/american xor port/inner","tripoles/american xor port/inputs","tripoles/american xor port/origin","tripoles/american xor port/port width","tripoles/american xor port/width","tripoles/circulator/width","tripoles/elmech/height","tripoles/elmech/width","tripoles/en amp/font","tripoles/en amp/font2","tripoles/en amp/height","tripoles/en amp/input height","tripoles/en amp/port width","tripoles/en amp/text","tripoles/en amp/width","tripoles/european and port/height","tripoles/european and port/inputs","tripoles/european and port/origin","tripoles/european and port/reserved","tripoles/european and port/width","tripoles/european blank not port/height","tripoles/european blank not port/inputs","tripoles/european blank not port/not height","tripoles/european blank not port/not width","tripoles/european blank not port/origin","tripoles/european blank not port/reserved","tripoles/european blank not port/width","tripoles/european blank port/height","tripoles/european blank port/inputs","tripoles/european blank port/origin","tripoles/european blank port/reserved","tripoles/european blank port/width","tripoles/european buffer port/height","tripoles/european buffer port/inputs","tripoles/european buffer port/origin","tripoles/european buffer port/reserved","tripoles/european buffer port/width","tripoles/european nand port/height","tripoles/european nand port/inputs","tripoles/european nand port/not height","tripoles/european nand port/not width","tripoles/european nand port/origin","tripoles/european nand port/reserved","tripoles/european nand port/width","tripoles/european nor port/height","tripoles/european nor port/inputs","tripoles/european nor port/not height","tripoles/european nor port/not width","tripoles/european nor port/origin","tripoles/european nor port/reserved","tripoles/european nor port/width","tripoles/european not port/height","tripoles/european not port/inputs","tripoles/european not port/not height","tripoles/european not port/not width","tripoles/european not port/origin","tripoles/european not port/reserved","tripoles/european not port/width","tripoles/european not shape","tripoles/european not symbol/circle","tripoles/european not symbol/ieee circle","tripoles/european or port/height","tripoles/european or port/inputs","tripoles/european or port/origin","tripoles/european or port/reserved","tripoles/european or port/width","tripoles/european xnor port/height","tripoles/european xnor port/inputs","tripoles/european xnor port/not height","tripoles/european xnor port/not width","tripoles/european xnor port/origin","tripoles/european xnor port/reserved","tripoles/european xnor port/width","tripoles/european xor port/height","tripoles/european xor port/inputs","tripoles/european xor port/origin","tripoles/european xor port/reserved","tripoles/european xor port/width","tripoles/fd inst amp/font","tripoles/fd inst amp/height","tripoles/fd inst amp/height 2","tripoles/fd inst amp/input height","tripoles/fd inst amp/output height","tripoles/fd inst amp/port width","tripoles/fd inst amp/refv pos","tripoles/fd inst amp/up pos","tripoles/fd inst amp/width","tripoles/fd op amp/font","tripoles/fd op amp/height","tripoles/fd op amp/input height","tripoles/fd op amp/output height","tripoles/fd op amp/port width","tripoles/fd op amp/up pos","tripoles/fd op amp/width","tripoles/genericsplitter/height","tripoles/genericsplitter/width","tripoles/gm amp/font","tripoles/gm amp/height","tripoles/gm amp/height 2","tripoles/gm amp/input height","tripoles/gm amp/port width","tripoles/gm amp/up pos","tripoles/gm amp/width","tripoles/hemt/base height","tripoles/hemt/base width","tripoles/hemt/bodydiode conn","tripoles/hemt/bodydiode distance","tripoles/hemt/bodydiode scale","tripoles/hemt/conn height","tripoles/hemt/curr direction","tripoles/hemt/gate asym","tripoles/hemt/gate height","tripoles/hemt/gate width","tripoles/hemt/height","tripoles/hemt/source arrow","tripoles/hemt/split gate","tripoles/hemt/width","tripoles/inst amp ra/font","tripoles/inst amp ra/height","tripoles/inst amp ra/height 2","tripoles/inst amp ra/input height","tripoles/inst amp ra/port width","tripoles/inst amp ra/ra pos","tripoles/inst amp ra/refv pos","tripoles/inst amp ra/up pos","tripoles/inst amp ra/width","tripoles/inst amp/font","tripoles/inst amp/height","tripoles/inst amp/height 2","tripoles/inst amp/input height","tripoles/inst amp/port width","tripoles/inst amp/refv pos","tripoles/inst amp/up pos","tripoles/inst amp/width","tripoles/isfet/base height","tripoles/isfet/base width","tripoles/isfet/bodydiode conn","tripoles/isfet/bodydiode distance","tripoles/isfet/bodydiode scale","tripoles/isfet/conn height","tripoles/isfet/curr direction","tripoles/isfet/gate height","tripoles/isfet/gate width","tripoles/isfet/height","tripoles/isfet/wave amp","tripoles/isfet/wave width","tripoles/isfet/waves x sep","tripoles/isfet/waves y sep","tripoles/isfet/width","tripoles/magnetron/width","tripoles/mixer/width","tripoles/mzm/height","tripoles/mzm/width","tripoles/nfet/base height","tripoles/nfet/base width","tripoles/nfet/bodydiode conn","tripoles/nfet/bodydiode distance","tripoles/nfet/bodydiode scale","tripoles/nfet/conn height","tripoles/nfet/curr direction","tripoles/nfet/gate height","tripoles/nfet/gate width","tripoles/nfet/height","tripoles/nfet/width","tripoles/nfetd/base height","tripoles/nfetd/base width","tripoles/nfetd/bodydiode conn","tripoles/nfetd/bodydiode distance","tripoles/nfetd/bodydiode scale","tripoles/nfetd/conn height","tripoles/nfetd/curr direction","tripoles/nfetd/gate height","tripoles/nfetd/gate width","tripoles/nfetd/height","tripoles/nfetd/width","tripoles/ngfet/base height","tripoles/ngfet/base width","tripoles/ngfet/bodydiode conn","tripoles/ngfet/bodydiode distance","tripoles/ngfet/bodydiode scale","tripoles/ngfet/conn height","tripoles/ngfet/curr direction","tripoles/ngfet/gate height","tripoles/ngfet/gate height 2","tripoles/ngfet/gate width","tripoles/ngfet/height","tripoles/ngfet/outer base height","tripoles/ngfet/outer base thickness","tripoles/ngfet/width","tripoles/nigbt/base height","tripoles/nigbt/base width","tripoles/nigbt/bodydiode conn","tripoles/nigbt/bodydiode distance","tripoles/nigbt/bodydiode scale","tripoles/nigbt/conn height","tripoles/nigbt/curr direction","tripoles/nigbt/gate height","tripoles/nigbt/gate height 2","tripoles/nigbt/gate width","tripoles/nigbt/height","tripoles/nigbt/outer base height","tripoles/nigbt/outer base thickness","tripoles/nigbt/width","tripoles/nigfetd/base height","tripoles/nigfetd/base width","tripoles/nigfetd/bodydiode conn","tripoles/nigfetd/bodydiode distance","tripoles/nigfetd/bodydiode scale","tripoles/nigfetd/conn height","tripoles/nigfetd/curr direction","tripoles/nigfetd/gate height","tripoles/nigfetd/gate width","tripoles/nigfetd/height","tripoles/nigfetd/width","tripoles/nigfete/base height","tripoles/nigfete/base width","tripoles/nigfete/bodydiode conn","tripoles/nigfete/bodydiode distance","tripoles/nigfete/bodydiode scale","tripoles/nigfete/conn height","tripoles/nigfete/curr direction","tripoles/nigfete/gate height","tripoles/nigfete/gate width","tripoles/nigfete/height","tripoles/nigfete/width","tripoles/nigfetebulk/base height","tripoles/nigfetebulk/base width","tripoles/nigfetebulk/bodydiode conn","tripoles/nigfetebulk/bodydiode distance","tripoles/nigfetebulk/bodydiode scale","tripoles/nigfetebulk/conn height","tripoles/nigfetebulk/curr direction","tripoles/nigfetebulk/gate height","tripoles/nigfetebulk/gate width","tripoles/nigfetebulk/height","tripoles/nigfetebulk/width","tripoles/njfet/base width","tripoles/njfet/bodydiode conn","tripoles/njfet/bodydiode distance","tripoles/njfet/bodydiode scale","tripoles/njfet/conn height","tripoles/njfet/conn kink","tripoles/njfet/curr direction","tripoles/njfet/gate height","tripoles/njfet/gate height 2","tripoles/njfet/gate width","tripoles/njfet/height","tripoles/njfet/union height","tripoles/njfet/width","tripoles/nmos/arrow pos","tripoles/nmos/base height","tripoles/nmos/base width","tripoles/nmos/bodydiode conn","tripoles/nmos/bodydiode distance","tripoles/nmos/bodydiode scale","tripoles/nmos/conn height","tripoles/nmos/curr direction","tripoles/nmos/gate height","tripoles/nmos/gate width","tripoles/nmos/height","tripoles/nmos/width","tripoles/nmosd/arrow pos","tripoles/nmosd/base height","tripoles/nmosd/base width","tripoles/nmosd/bodydiode conn","tripoles/nmosd/bodydiode distance","tripoles/nmosd/bodydiode scale","tripoles/nmosd/conn height","tripoles/nmosd/curr direction","tripoles/nmosd/depletion color","tripoles/nmosd/depletion width","tripoles/nmosd/gate height","tripoles/nmosd/gate width","tripoles/nmosd/height","tripoles/nmosd/width","tripoles/npn/arrow pos","tripoles/npn/base height","tripoles/npn/base height 2","tripoles/npn/base width","tripoles/npn/bodydiode conn","tripoles/npn/bodydiode distance","tripoles/npn/bodydiode scale","tripoles/npn/conn height","tripoles/npn/curr direction","tripoles/npn/height","tripoles/npn/width","tripoles/nujt/base width","tripoles/nujt/bodydiode conn","tripoles/nujt/bodydiode distance","tripoles/nujt/bodydiode scale","tripoles/nujt/conn height","tripoles/nujt/conn kink","tripoles/nujt/curr direction","tripoles/nujt/gate height","tripoles/nujt/gate height 2","tripoles/nujt/gate width","tripoles/nujt/height","tripoles/nujt/union height","tripoles/nujt/width","tripoles/op amp/font","tripoles/op amp/height","tripoles/op amp/input height","tripoles/op amp/port width","tripoles/op amp/up pos","tripoles/op amp/width","tripoles/oscillator/width","tripoles/pfet/base height","tripoles/pfet/base width","tripoles/pfet/bodydiode conn","tripoles/pfet/bodydiode distance","tripoles/pfet/bodydiode scale","tripoles/pfet/conn height","tripoles/pfet/curr direction","tripoles/pfet/gate height","tripoles/pfet/gate width","tripoles/pfet/height","tripoles/pfet/width","tripoles/pfetd/base height","tripoles/pfetd/base width","tripoles/pfetd/bodydiode conn","tripoles/pfetd/bodydiode distance","tripoles/pfetd/bodydiode scale","tripoles/pfetd/conn height","tripoles/pfetd/curr direction","tripoles/pfetd/gate height","tripoles/pfetd/gate width","tripoles/pfetd/height","tripoles/pfetd/width","tripoles/pgfet/base height","tripoles/pgfet/base width","tripoles/pgfet/bodydiode conn","tripoles/pgfet/bodydiode distance","tripoles/pgfet/bodydiode scale","tripoles/pgfet/conn height","tripoles/pgfet/curr direction","tripoles/pgfet/gate height","tripoles/pgfet/gate height 2","tripoles/pgfet/gate width","tripoles/pgfet/height","tripoles/pgfet/outer base height","tripoles/pgfet/outer base thickness","tripoles/pgfet/width","tripoles/pigbt/base height","tripoles/pigbt/base width","tripoles/pigbt/bodydiode conn","tripoles/pigbt/bodydiode distance","tripoles/pigbt/bodydiode scale","tripoles/pigbt/conn height","tripoles/pigbt/curr direction","tripoles/pigbt/gate height","tripoles/pigbt/gate height 2","tripoles/pigbt/gate width","tripoles/pigbt/height","tripoles/pigbt/outer base height","tripoles/pigbt/outer base thickness","tripoles/pigbt/width","tripoles/pigfetd/base height","tripoles/pigfetd/base width","tripoles/pigfetd/bodydiode conn","tripoles/pigfetd/bodydiode distance","tripoles/pigfetd/bodydiode scale","tripoles/pigfetd/conn height","tripoles/pigfetd/curr direction","tripoles/pigfetd/gate height","tripoles/pigfetd/gate width","tripoles/pigfetd/height","tripoles/pigfetd/width","tripoles/pigfete/base height","tripoles/pigfete/base width","tripoles/pigfete/bodydiode conn","tripoles/pigfete/bodydiode distance","tripoles/pigfete/bodydiode scale","tripoles/pigfete/conn height","tripoles/pigfete/curr direction","tripoles/pigfete/gate height","tripoles/pigfete/gate width","tripoles/pigfete/height","tripoles/pigfete/width","tripoles/pigfetebulk/base height","tripoles/pigfetebulk/base width","tripoles/pigfetebulk/bodydiode conn","tripoles/pigfetebulk/bodydiode distance","tripoles/pigfetebulk/bodydiode scale","tripoles/pigfetebulk/conn height","tripoles/pigfetebulk/curr direction","tripoles/pigfetebulk/gate height","tripoles/pigfetebulk/gate width","tripoles/pigfetebulk/height","tripoles/pigfetebulk/width","tripoles/pjfet/base width","tripoles/pjfet/bodydiode conn","tripoles/pjfet/bodydiode distance","tripoles/pjfet/bodydiode scale","tripoles/pjfet/conn height","tripoles/pjfet/conn kink","tripoles/pjfet/curr direction","tripoles/pjfet/gate height","tripoles/pjfet/gate height 2","tripoles/pjfet/gate width","tripoles/pjfet/height","tripoles/pjfet/union height","tripoles/pjfet/width","tripoles/plain amp/height","tripoles/plain amp/input height","tripoles/plain amp/port width","tripoles/plain amp/up pos","tripoles/plain amp/width","tripoles/pmos/arrow pos","tripoles/pmos/base height","tripoles/pmos/base width","tripoles/pmos/bodydiode conn","tripoles/pmos/bodydiode distance","tripoles/pmos/bodydiode scale","tripoles/pmos/conn height","tripoles/pmos/curr direction","tripoles/pmos/gate height","tripoles/pmos/gate width","tripoles/pmos/height","tripoles/pmos/width","tripoles/pmosd/arrow pos","tripoles/pmosd/base height","tripoles/pmosd/base width","tripoles/pmosd/bodydiode conn","tripoles/pmosd/bodydiode distance","tripoles/pmosd/bodydiode scale","tripoles/pmosd/conn height","tripoles/pmosd/curr direction","tripoles/pmosd/depletion color","tripoles/pmosd/depletion width","tripoles/pmosd/gate height","tripoles/pmosd/gate width","tripoles/pmosd/height","tripoles/pmosd/width","tripoles/pnp/arrow pos","tripoles/pnp/base height","tripoles/pnp/base height 2","tripoles/pnp/base width","tripoles/pnp/bodydiode conn","tripoles/pnp/bodydiode distance","tripoles/pnp/bodydiode scale","tripoles/pnp/conn height","tripoles/pnp/curr direction","tripoles/pnp/height","tripoles/pnp/width","tripoles/pujt/base width","tripoles/pujt/bodydiode conn","tripoles/pujt/bodydiode distance","tripoles/pujt/bodydiode scale","tripoles/pujt/conn height","tripoles/pujt/conn kink","tripoles/pujt/curr direction","tripoles/pujt/gate height","tripoles/pujt/gate height 2","tripoles/pujt/gate width","tripoles/pujt/height","tripoles/pujt/union height","tripoles/pujt/width","tripoles/schottky base size","tripoles/spdt/height","tripoles/spdt/margin","tripoles/spdt/width","tripoles/splitter/height","tripoles/splitter/width","tripoles/thickness","tripoles/thyristor/diode height","tripoles/thyristor/diode width left","tripoles/thyristor/diode width right","tripoles/thyristor/gate height","tripoles/thyristor/gate kink","tripoles/thyristor/gto bar width","tripoles/thyristor/gto space down","tripoles/thyristor/gto space up","tripoles/thyristor/height","tripoles/thyristor/height 2","tripoles/thyristor/width","tripoles/toggleswitch/height","tripoles/toggleswitch/height 2","tripoles/toggleswitch/width","tripoles/triac/diode width left","tripoles/triac/diode width right","tripoles/triac/gate kink","tripoles/triac/height","tripoles/triac/width","tripoles/wilkinson/height","tripoles/wilkinson/width","tubes/anode distance","tubes/anode width","tubes/cathode corners","tubes/cathode distance","tubes/cathode right extend","tubes/cathode width","tubes/filament angle","tubes/filament distance","tubes/fill","tubes/grid dashes","tubes/grid protrusion","tubes/grid separation","tubes/grid shift","tubes/height","tubes/partial border dash","tubes/partial borders","tubes/scale","tubes/thickness","tubes/tube radius","tubes/width","tunable end arrow","tunable start arrow","twolineschoke","upper/delta","upper/eyw","upper/wye","upper/xdelta","upper/zig","voltage dir/RP","voltage dir/RP:pgf@circ@fixbatteries","wiper end arrow","wiper start arrow"]
+export const READS: Record<string, number[]> = {"circ":[182,420,421,602,623],"ocirc":[182,420,421,602,609,624],"diamondpole":[182,420,421,602,623],"odiamondpole":[182,420,421,602,609,624],"squarepole":[182,420,421,602,623],"osquarepole":[182,420,421,602,609,624],"trarrow":[182,435,496],"currarrow":[182,420,421,435,605],"flowarrow":[182,420,421,435,605,606],"inputarrow":[182,420,421,435],"jump crossing":[82,182,427,428,429,496],"plain crossing":[82,182,427,428,429,496],"iecconnshape":[18,59,154,155,182,329,420,421,425,426,496],"iecsocketR":[154,155,182,329,425,426,496],"iecsocketL":[154,155,182,329,425,426,496],"iecplugL":[154,155,182,329,420,421,425,426,496],"iecplugR":[154,155,182,329,420,421,425,426,496],"bnc":[182,329,420,421,424,425,426,496,602],"dc symbol":[4,182,329,420,421,438,439,440,441,442,496,505,506],"ac symbol":[4,5,6,182,329,420,421,496,505,506],"ground":[182,468,469,496,520,521,522],"tlground":[182,468,469,496,521,522],"rground":[182,468,469,496,522,529],"tground":[182,468,469,496,522,533],"sground":[182,329,467,468,469,496,522],"nground":[182,468,469,496,520,521,522],"pground":[182,467,468,469,496,520,521,522],"cground":[182,468,469,496,520,521,522],"eground":[182,468,469,496,522,533],"eground2":[182,468,469,496,522,533],"vcc":[182,329,496,537,538,625,626],"vee":[182,329,496,538,539,625,626],"tlineshape":[1,2,3,18,59,182,329,330,331,332,420,421,496],"mstlineshape":[1,2,3,18,59,182,199,200,329,420,421,496],"tlinestub":[1,2,3,182,329,332,496],"waves":[2,182,420,421,540],"harmonics":[2,182,420,421,523,540],"bareantenna":[1,2,3,182,329,420,421,496,510,511,512],"dinantenna":[2,3,182,329,420,421,496,513,514],"bareTXantenna":[1,2,3,182,329,420,421,496,510,511,512],"bareRXantenna":[1,2,3,182,329,420,421,496,510,511,512],"dynode":[182,329,420,421,496,515,516,517,518,519,1313,1314],"mslstub":[1,2,3,182,199,200,329,496],"msrstub":[1,2,3,182,329,496,526,527,528],"msport":[1,2,3,182,199,329,496,525],"antenna":[2,3,182,329,420,421,496,507,508,509],"txantenna":[2,3,182,329,420,421,496,509,534,535,536],"rxantenna":[2,3,182,329,420,421,496,509,530,531,532],"match":[2,182,524],"shortshape":[18,182,286,287,420,421,496],"openshape":[18,59,182,238,239,420,421,443,496],"multiwireshape":[18,59,182,201,203,420,421,443,496],"bmultiwireshape":[18,59,182,201,202,203,420,421,443,496],"tmultiwireshape":[18,59,182,201,202,203,420,421,443,496],"genericshape":[18,59,149,150,182,329,420,421,496,660,662,663],"xgenericshape":[18,59,149,150,182,329,420,421,496,660,662,663],"sgenericshape":[18,59,149,150,182,329,420,421,496,660,662,663],"singenericshape":[18,59,149,150,182,329,420,421,496,660,661,662,663],"tgenericshape":[18,59,140,182,313,314,329,420,421,496,660,661,662,663,1317,1318],"agenericshape":[18,23,24,59,182,329,420,421,496,660,662,663],"memristorshape":[18,59,182,192,193,194,329,420,421,496,660,662,663],"photoresistorshape":[18,59,182,247,248,249,329,420,421,496,610,611,612,613,614,660,662,663],"thermistorshape":[18,59,182,315,316,317,329,420,421,496,660,661,662,663],"thermistorptcshape":[18,59,182,322,323,324,325,329,420,421,496,660,661,662,663],"thermistorntcshape":[18,59,182,318,319,320,321,329,420,421,496,660,661,662,663],"varistorshape":[18,59,182,329,353,354,355,420,421,496,660,661,662,663],"movshape":[18,59,182,329,353,354,355,420,421,496,660,661,662,663],"genericpotentiometershape":[18,59,145,146,147,148,182,329,420,421,496,660,662,663,1327,1328],"ldgenericshape":[18,59,149,176,177,178,182,329,420,421,496,610,611,612,613,614,660,662,663],"resistorshape":[18,59,182,279,280,329,420,421,496,662,663,664,665],"vresistorshape":[18,59,140,182,329,369,370,420,421,496,661,662,663,664,665,1317,1318],"potentiometershape":[18,59,182,253,254,255,256,329,420,421,496,661,662,663,664,665,1327,1328],"resistivesensshape":[18,59,182,277,278,329,420,421,496,661,662,663,664,665],"ldresistorshape":[18,59,179,180,181,182,329,420,421,496,610,611,612,613,614,660,662,663,664,665],"capacitorshape":[18,59,70,71,182,329,412,414,415,420,421,496],"capacitivesensshape":[18,59,70,71,182,329,412,413,414,415,420,421,496],"ccapacitorshape":[18,59,72,73,74,182,245,329,412,414,415,420,421,496],"ecapacitorshape":[18,59,128,129,130,182,329,412,414,415,420,421,496],"vcapacitorshape":[18,59,140,182,329,356,357,358,412,413,414,415,420,421,496,1317,1318],"piezoelectricshape":[18,59,182,251,252,329,412,414,415,420,421,496],"ferrocapshape":[18,59,70,71,182,329,412,413,414,415,420,421,496],"cpeshape":[18,59,80,81,182,329,412,414,415,420,421,496],"cuteinductorshape":[18,59,97,98,99,100,101,158,159,160,182,329,420,421,487,488,496],"scuteinductorshape":[18,59,97,98,99,100,101,158,159,160,182,329,420,421,486,487,488,496],"cutechokeshape":[18,59,89,90,91,92,93,94,95,96,98,99,100,182,329,420,421,487,488,496,1319],"vcuteinductorshape":[18,59,98,99,100,158,182,329,360,361,362,363,364,420,421,486,487,488,496,1317,1318],"americaninductorshape":[18,33,34,35,36,37,59,158,159,160,182,329,420,421,487,488,496],"samericaninductorshape":[18,33,34,35,36,37,59,158,159,160,182,329,420,421,486,487,488,496],"vamericaninductorshape":[18,59,158,182,329,346,347,348,349,350,420,421,486,487,488,496,1317,1318],"fullgenericshape":[18,59,141,142,158,159,160,182,329,420,421,487,488,496],"sfullgenericshape":[18,59,141,142,158,159,160,182,329,420,421,486,487,488,496],"tfullgenericshape":[18,59,140,158,182,311,312,329,420,421,486,487,488,496,1317,1318],"batteryshape":[16,17,18,47,48,59,182,329,420,421,496,1326],"battery1shape":[16,17,18,49,50,59,182,329,420,421,496,1326],"battery2shape":[16,17,18,51,52,59,182,329,420,421,496,1326],"solarshape":[16,17,18,59,182,293,294,329,420,421,496,610,611,612,613,614,619,1326],"baerttyshape":[16,17,18,47,48,59,182,329,420,421,496],"vsourceshape":[18,59,182,329,371,372,420,421,496,674,675,694],"vsourceAMshape":[18,59,182,329,373,374,375,376,377,420,421,496,615,616,617,618,674,675,683,694,1325],"vsourcesinshape":[18,59,182,329,378,379,420,421,496,615,616,617,618,674,675,681,685,694],"vsourcesquareshape":[18,59,182,329,380,381,420,421,496,615,616,617,618,674,675,681,685,694],"vsourcetrishape":[18,59,182,329,382,383,420,421,496,615,616,617,618,674,675,681,685,694],"pvsourceshape":[18,59,182,264,265,329,420,421,496,674,675,694],"pvmoduleshape":[18,59,182,262,263,329,420,421,496,674,675,694],"esourceshape":[18,59,133,134,182,329,420,421,496,674,675,694],"dcisourceshape":[18,59,117,118,119,182,329,420,421,435,496,605,674,675,694],"dcvsourceshape":[18,59,120,121,182,329,420,421,496,674,675,694],"isourceshape":[18,59,163,164,182,329,420,421,496,674,675,694],"oosourceshape":[18,59,182,227,228,329,420,421,496,674,675,694],"oosourceatransshape":[18,59,182,229,230,231,233,234,235,236,329,420,421,451,496,608,627,628,629,630,631,674,675,676,677,678,679,680,685,686,687,688,689,690,691,692,693,694,1320,1321,1322,1323,1324],"oosourcetransshape":[18,59,182,232,233,234,235,236,237,329,420,421,451,496,608,627,628,629,630,631,667,668,669,670,671,674,675,676,677,678,679,680,682,685,686,687,688,689,690,691,692,693,694,1320,1321,1322,1323,1324],"ooosourceshape":[18,59,182,224,225,226,235,329,420,421,451,496,627,628,629,630,631,667,668,669,670,671,674,675,676,677,678,679,680,682,684,685,687,688,689,690,691,692,693,694,710,711,712,713,714],"isourceAMshape":[18,59,165,166,182,329,420,421,435,496,605,674,675,694],"isourcesinshape":[18,59,163,164,167,182,329,420,421,496,615,616,617,618,674,675,681,685,694],"ecsourceshape":[18,59,131,132,182,329,420,421,430,431,434,496],"cvsourceshape":[18,59,107,108,182,329,420,421,430,431,434,496],"cvsourceAMshape":[18,59,109,110,182,329,374,375,376,420,421,430,431,434,496,615,616,617,618,683,1325],"cvsourcesinshape":[18,59,111,112,182,329,420,421,430,431,432,433,434,496,615,616,617,618],"cisourcesinshape":[18,59,111,112,182,329,420,421,430,431,432,433,434,496,615,616,617,618],"cisourceshape":[18,59,76,77,182,329,420,421,430,431,434,496],"cisourceAMshape":[18,59,78,79,182,329,420,421,430,431,434,435,496,605],"vsourceCshape":[18,59,182,329,371,372,420,421,496,674,675,694],"isourceCshape":[18,59,163,164,182,329,420,421,496,674,675,694],"cvsourceCshape":[18,59,107,108,182,329,420,421,430,431,434,496],"cisourceCshape":[18,59,76,77,182,329,420,421,430,431,434,496],"vsourceNshape":[18,59,182,210,329,371,372,420,421,496,674,675,694],"isourceNshape":[18,59,163,164,182,210,329,420,421,496,674,675,694],"nullatorshape":[18,59,182,220,221,329,420,421,496,674,675,694],"noratorshape":[18,59,182,211,212,329,420,421,496,674,675,694],"fulldiodeshape":[18,59,124,125,182,329,420,421,449,450,496],"fullzdiodeshape":[18,59,124,125,182,329,420,421,449,450,496],"fullzzdiodeshape":[18,59,124,125,182,329,420,421,445,449,450,496],"fullsdiodeshape":[18,59,124,125,182,329,420,421,449,450,496],"fulltdiodeshape":[18,59,124,125,182,329,420,421,449,450,496],"fulllediodeshape":[18,59,124,125,182,329,420,421,449,450,494,496,610,611,612,613,614],"fulllaserdiodeshape":[18,59,124,125,182,329,420,421,449,450,496,610,611,612,613,614],"fullpdiodeshape":[18,59,124,125,182,329,420,421,449,450,496,610,611,612,613,614,619],"fullvarcapshape":[18,59,182,329,351,352,420,421,449,496],"emptydiodeshape":[18,19,59,124,125,182,329,420,421,448,449,450,496],"emptyzdiodeshape":[18,19,59,124,125,182,329,420,421,448,449,450,496],"emptyzzdiodeshape":[18,19,59,124,125,182,329,420,421,445,448,449,450,496],"emptysdiodeshape":[18,19,59,124,125,182,329,420,421,448,449,450,496],"emptytdiodeshape":[18,19,59,124,125,182,329,420,421,448,449,450,496],"emptylediodeshape":[18,19,59,124,125,182,329,420,421,448,449,450,494,496,610,611,612,613,614],"emptylaserdiodeshape":[18,19,59,124,125,182,329,420,421,448,449,450,496,610,611,612,613,614],"emptypdiodeshape":[18,19,59,124,125,182,329,420,421,448,449,450,496,610,611,612,613,614,619],"emptyvarcapshape":[18,19,59,182,329,351,352,420,421,448,449,496],"emptytvsdiodeshape":[18,19,59,122,124,182,329,420,421,445,448,449,450,496],"fulltvsdiodeshape":[18,59,122,124,182,329,420,421,445,449,450,496],"fullshdiodeshape":[18,59,124,125,182,329,420,421,449,450,496],"emptyshdiodeshape":[18,59,124,125,182,329,420,421,448,449,450,496],"emptybidirectionaldiodeshape":[18,55,56,57,58,59,182,329,420,421,448,449,450,496],"fullbidirectionaldiodeshape":[18,55,56,57,58,59,182,329,420,421,449,450,496],"fullthyristorshape":[18,19,59,182,329,420,421,449,450,496,1276,1277,1278,1279,1280,1284,1285,1286],"emptythyristorshape":[18,19,59,182,329,420,421,448,449,450,496,1276,1277,1278,1279,1280,1284,1285,1286],"fullgtoshape":[18,19,59,182,329,420,421,449,450,470,471,496,1276,1277,1278,1279,1280,1282,1283,1284,1285,1286],"emptygtoshape":[18,19,59,182,329,420,421,448,449,450,470,471,496,1276,1277,1278,1279,1280,1282,1283,1284,1285,1286],"fullgtobarshape":[18,19,59,182,329,420,421,449,450,496,1276,1277,1278,1279,1280,1281,1284,1285,1286],"emptygtobarshape":[18,19,59,182,329,420,421,448,449,450,496,1276,1277,1278,1279,1280,1281,1284,1285,1286],"fullputshape":[18,19,59,182,329,420,421,449,450,496,1276,1277,1278,1279,1280,1284,1285,1286],"emptyputshape":[18,19,59,182,329,420,421,448,449,450,496,1276,1277,1278,1279,1280,1284,1285,1286],"fullagtobarshape":[18,19,59,182,329,420,421,449,450,496,1276,1277,1278,1279,1280,1281,1284,1285,1286],"emptyagtobarshape":[18,19,59,182,329,420,421,448,449,450,496,1276,1277,1278,1279,1280,1281,1284,1285,1286],"fulltriacshape":[18,59,182,329,420,421,449,450,496,1290,1291,1292,1293,1294],"emptytriacshape":[18,59,182,329,420,421,448,449,450,496,1290,1291,1292,1293,1294],"fulligctshape":[18,19,59,182,329,420,421,449,450,496,1276,1277,1278,1279,1280,1281,1284,1285,1286],"emptyigctshape":[18,19,59,182,329,420,421,448,449,450,496,1276,1277,1278,1279,1280,1281,1284,1285,1286],"cspstshape":[18,59,182,301,302,303,329,420,421,496,702,703,704,705,706,708,709],"ospstshape":[18,59,182,301,302,303,329,420,421,496,702,703,704,705,706,708,709],"nosshape":[18,59,182,213,214,215,329,420,421,496,708,709],"ncsshape":[18,59,182,204,205,206,329,420,421,496,708,709],"oncsshape":[18,59,182,204,205,206,329,420,421,496,702,703,704,705,706,708,709],"cncsshape":[18,59,182,204,205,206,329,420,421,496,702,703,704,705,706,708,709],"onosshape":[18,59,182,204,205,206,329,420,421,496,702,703,704,705,706,708,709],"cnosshape":[18,59,182,204,205,206,329,420,421,496,702,703,704,705,706,708,709],"pushbuttonshape":[18,59,182,259,260,261,329,420,421,496,602,609,624,707,708,709],"ncpushbuttonshape":[18,59,182,259,260,261,329,420,421,496,602,609,624,707,708,709],"pushbuttoncshape":[18,59,182,259,260,261,329,420,421,496,602,609,624,707,708,709],"ncpushbuttonoshape":[18,59,182,259,260,261,329,420,421,496,602,609,624,707,708,709],"reedshape":[18,59,182,214,215,271,272,273,329,420,421,496,707,708,709],"cuteclosedswitchshape":[18,59,102,103,104,105,106,182,420,421,496,602,609,623,624,707,708],"cuteopenswitchshape":[18,59,102,103,104,105,106,182,420,421,496,602,609,623,624,707,708],"cuteclosingswitchshape":[18,59,102,103,104,105,106,182,329,420,421,496,602,609,623,624,702,703,704,705,706,707,708,709],"cuteopeningswitchshape":[18,59,102,103,104,105,106,182,329,420,421,496,602,609,623,624,702,703,704,705,706,707,708,709],"toggleswitchshape":[18,59,182,329,420,421,443,444,496,1287,1288,1289],"spdt":[182,420,421,496,602,609,624,707,708,709,1270,1271,1272,1275],"cute spdt up":[102,104,105,182,420,421,602,609,623,624,707,708,1272],"cute spdt mid":[102,104,105,182,420,421,602,609,623,624,707,708,1272],"cute spdt down":[102,104,105,182,420,421,602,609,623,624,707,708,1272],"cute spdt up arrow":[102,104,105,182,329,420,421,496,602,609,623,624,702,703,704,705,706,707,708,709,1272],"cute spdt mid arrow":[102,104,105,182,329,420,421,496,602,609,623,624,702,703,704,705,706,707,708,709,1272],"cute spdt down arrow":[102,104,105,182,329,420,421,496,602,609,623,624,702,703,704,705,706,707,708,709,1272],"proximeter":[182,420,421,496,632,633,634,707,708,709,1275],"bjumpershape":[18,59,168,169,170,171,172,173,182,420,421,496,602,609,623,624,707,708],"cjumpershape":[18,59,168,169,170,172,173,182,420,421,496,602,609,623,624,707,708],"ojumpershape":[18,59,168,169,170,171,172,173,182,420,421,496,602,609,623,624,707,708],"osjumpershape":[18,59,182,296,297,420,421,496,708],"csjumpershape":[18,59,182,295,296,297,420,421,496,708],"odsjumpershape":[18,59,126,182,296,420,421,496,708],"ldsjumpershape":[18,59,126,182,295,296,420,421,496,708],"rdsjumpershape":[18,59,126,182,295,296,420,421,496,708],"cdsjumpershape":[18,59,126,182,295,296,420,421,496,708],"ammetershape":[18,38,39,59,182,329,420,421,491,492,493,496],"ohmmetershape":[18,59,182,222,223,329,420,421,491,492,493,496],"voltmetershape":[18,59,182,329,365,366,420,421,491,492,493,496],"oscopeshape":[18,59,182,242,243,244,329,420,421,491,492,493,496,615,616,617,618,700],"rmetershape":[18,59,133,134,182,329,339,420,421,491,492,493,496,615,616,617,618,700],"rmeterwashape":[18,59,133,134,182,329,339,420,421,491,492,493,496,615,616,617,618,700],"smetershape":[18,59,182,290,291,292,329,339,420,421,491,492,493,496,615,616,617,618,700],"qiprobeshape":[18,59,182,267,268,269,270,329,420,421,435,491,492,493,496,605],"qvprobeshape":[18,59,182,267,268,269,270,329,420,421,491,492,493,496,602],"qpprobeshape":[18,59,182,267,268,269,270,329,420,421,435,491,492,493,496,602,605],"iloopshape":[18,59,156,157,182,329,420,421,492,493,496],"iloop2shape":[18,59,156,157,182,329,420,421,492,493,496],"currtapshape":[18,59,83,84,85,86,87,88,182,420,421,492,496],"springshape":[18,59,182,299,300,329,420,421,496,502,503],"inertershape":[18,59,161,162,182,329,420,421,496,501,502,503],"massshape":[18,59,182,189,190,191,329,420,421,496,501,502,503],"dampershape":[18,59,114,115,116,182,329,420,421,496,501,502,503],"viscoeshape":[18,59,114,115,116,182,329,420,421,496,501,502,503],"elmech":[182,329,420,421,455,456,457,496,818,819],"loudspeakershape":[18,59,182,183,184,185,329,420,421,496,504,505,506],"micshape":[18,59,182,195,196,197,198,329,420,421,496,504,505,506],"tlmicshape":[18,59,182,195,329,333,420,421,496,504,505,506],"european gas filled surge arrestershape":[18,59,135,136,137,182,329,420,421,496,504,505,506],"american gas filled surge arrestershape":[18,27,28,29,30,31,32,59,182,329,420,421,496,504,505,506],"thermocoupleshape":[18,59,182,326,327,328,329,420,421,496,505,506],"fuseshape":[18,59,143,144,182,329,420,421,496,504,505,506],"afuseshape":[18,21,22,59,182,329,420,421,496,504,505,506],"wfuseshape":[18,59,182,387,388,389,390,420,421,496,504,505,602,609,623,624],"relaisshape":[18,59,182,275,276,329,420,421,496,504,505,506],"squidshape":[18,59,182,304,305,329,420,421,496,505,506],"barriershape":[18,45,46,59,182,329,420,421,496,505,506],"openbarriershape":[18,45,59,182,240,241,329,420,421,496,505,506],"lampshape":[18,59,174,175,182,329,420,421,496,504,505,506],"bulbshape":[18,59,62,63,182,329,420,421,496,504,505,506],"wbulbshape":[18,59,182,329,385,386,420,421,496,504,505,506],"neonlampccshape":[18,59,182,208,329,420,421,496,504,505,506,602,623],"neonlampacshape":[18,59,182,207,329,420,421,496,504,505,506,602,609,623,624],"sparkgapshape":[18,59,182,298,329,420,421,496,504,505,506,602,623,695,696,697,698,699],"buzzershape":[18,59,64,65,66,182,329,420,421,496,504,505,506],"rbuzzershape":[18,59,64,65,66,182,329,420,421,496,504,505,506],"american and port":[7,8,182,420,421,496,497,499,500,607,774,775,776,777,778,1275],"american nand port":[7,8,182,420,421,496,497,499,500,607,779,780,781,782,783,784,1275],"american nor port":[7,8,9,182,420,421,496,497,499,500,607,785,786,787,788,789,790,791,792,1275],"american or port":[7,8,9,182,420,421,496,497,499,500,607,793,794,795,796,797,798,799,1275],"american xor port":[7,8,9,182,420,421,496,497,499,500,607,809,810,811,812,813,814,815,816,1275],"american xnor port":[7,8,9,182,420,421,496,497,499,500,607,800,801,802,803,804,805,806,807,808,810,1275],"american not port":[7,8,182,216,217,218,420,421,496,497,499,500,1275],"american buffer port":[7,8,182,217,218,420,421,496,497,499,500,1275],"invschmitt":[7,8,182,216,217,218,420,421,496,497,499,500,1275],"schmitt":[7,8,182,217,218,420,421,496,497,499,500,1275],"european and port":[7,8,182,420,421,459,496,497,499,500,607,615,616,617,618,827,828,829,830,831,1275],"european or port":[7,8,182,420,421,459,496,497,499,500,607,615,616,617,618,873,874,875,876,877,1275],"european xor port":[7,8,182,420,421,459,496,497,499,500,607,615,616,617,618,885,886,887,888,889,1275],"european not port":[7,8,182,420,421,459,476,477,478,479,496,497,499,500,602,607,609,615,616,617,618,624,863,864,865,866,867,868,869,870,871,872,1275],"european buffer port":[7,8,182,420,421,459,496,497,499,500,607,615,616,617,618,844,845,846,847,848,1275],"european nand port":[7,8,182,420,421,459,476,477,478,479,496,497,499,500,602,607,609,615,616,617,618,624,849,850,851,852,853,854,855,870,871,872,1275],"european nor port":[7,8,182,420,421,459,476,477,478,479,496,497,499,500,602,607,609,615,616,617,618,624,856,857,858,859,860,861,862,870,871,872,1275],"european xnor port":[7,8,182,420,421,459,476,477,478,479,496,497,499,500,602,607,609,615,616,617,618,624,870,871,872,878,879,880,881,882,883,884,1275],"european blank port":[7,8,182,420,421,459,496,497,499,500,607,615,616,617,618,839,840,841,842,843,1275],"european blank not port":[7,8,182,420,421,459,476,477,478,479,496,497,499,500,602,607,609,615,616,617,618,624,832,833,834,835,836,837,838,870,871,872,1275],"ieeestd and port":[7,8,182,420,421,422,476,477,480,490,495,496,497,499,500,607,1275],"ieeestd nand port":[7,8,182,420,421,422,476,477,478,479,480,490,495,496,497,499,500,607,1275],"ieeestd or port":[7,8,182,420,421,422,476,477,480,490,495,496,497,499,500,607,1275],"ieeestd nor port":[7,8,182,420,421,422,476,477,478,479,480,490,495,496,497,499,500,607,1275],"ieeestd xor port":[7,8,182,420,421,422,476,477,480,482,483,490,495,496,497,499,500,607,1275],"ieeestd xnor port":[7,8,182,420,421,422,476,477,478,479,480,482,483,490,495,496,497,499,500,607,1275],"ieeestd buffer port":[7,8,182,420,421,422,476,477,480,495,496,497,499,500,1275],"ieeestd not port":[7,8,182,420,421,422,476,477,478,479,480,495,496,497,499,500,1275],"ieeestd schmitt port":[7,8,182,420,421,422,476,477,480,495,496,497,499,500,1275],"ieeestd invschmitt port":[7,8,182,420,421,422,476,477,478,479,480,495,496,497,499,500,1275],"schmitt symbol":[182,420,421,476,477,481,499],"notcirc":[182,420,421,476,477,478,479,496,497,499,500,1275],"ieee tgate":[7,8,182,420,421,422,476,477,478,479,480,495,496,497,499,500,715,1275],"ieee double tgate":[7,8,182,420,421,422,476,477,478,479,480,495,496,497,499,500,715,1275],"npn":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,496,602,610,611,612,613,614,620,622,623,666,717,722,723,724,725,726,727,728,731,732,734,735,737,739,742,743,744,1087,1088,1089,1090,1091,1092,1093,1094,1095,1096,1097,1269,1275],"pnp":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,496,602,610,611,612,613,614,620,622,623,666,717,722,723,724,725,726,727,728,731,732,734,735,737,739,742,743,744,1245,1246,1247,1248,1249,1250,1251,1252,1253,1254,1255,1269,1275],"pigbt":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,496,602,621,623,717,718,722,723,724,725,726,727,728,731,732,734,735,737,739,742,743,744,1154,1155,1156,1157,1158,1159,1160,1161,1162,1163,1164,1165,1166,1167,1275],"nigbt":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,496,602,621,623,717,718,722,723,724,725,726,727,728,731,732,734,735,737,739,742,743,744,1001,1002,1003,1004,1005,1006,1007,1008,1009,1010,1011,1012,1013,1014,1275],"Lnigbt":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,496,602,621,623,717,718,722,723,724,725,726,727,728,731,732,734,735,737,739,742,743,744,745,746,747,748,749,750,751,752,753,754,755,756,757,758,1275],"Lpigbt":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,496,602,621,623,717,718,722,723,724,725,726,727,728,731,732,734,735,737,739,742,743,744,759,760,761,762,763,764,765,766,767,768,769,770,771,772,1275],"pgfet":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,496,602,623,717,722,723,724,725,728,735,737,739,740,742,743,744,1140,1141,1142,1143,1144,1145,1146,1147,1148,1149,1150,1151,1152,1153,1275],"ngfet":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,496,602,623,717,722,723,724,725,728,735,737,739,740,742,743,744,987,988,989,990,991,992,993,994,995,996,997,998,999,1000,1275],"nmos":[15,19,124,125,182,329,407,411,416,420,421,422,423,435,446,447,448,449,450,460,461,496,602,605,621,623,717,718,722,723,724,725,726,727,728,731,732,734,735,737,738,739,740,741,742,743,744,1061,1062,1063,1064,1065,1066,1067,1068,1069,1070,1071,1072,1275],"pmos":[15,19,124,125,182,329,407,411,416,420,421,422,423,435,446,447,448,449,450,458,460,461,496,601,602,605,621,623,717,718,722,723,724,725,726,727,728,731,732,734,735,737,738,739,740,741,742,743,744,1063,1069,1070,1219,1220,1221,1222,1223,1224,1225,1226,1227,1228,1229,1230,1275],"nmosd":[15,19,124,125,182,329,407,411,416,420,421,422,423,435,446,447,448,449,450,460,461,496,602,605,621,623,717,718,722,723,724,725,726,727,728,731,732,734,735,737,738,739,740,741,742,743,744,1063,1069,1070,1073,1074,1075,1076,1077,1078,1079,1080,1081,1082,1083,1084,1085,1086,1241,1275],"pmosd":[15,19,124,125,182,329,407,411,416,420,421,422,423,435,446,447,448,449,450,458,460,461,496,601,602,605,621,623,717,718,722,723,724,725,726,727,728,731,732,734,735,737,738,739,740,741,742,743,744,1063,1069,1070,1082,1231,1232,1233,1234,1235,1236,1237,1238,1239,1240,1241,1242,1243,1244,1275],"hemt":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,496,602,621,623,717,722,723,724,725,726,727,728,731,732,734,735,737,739,742,743,744,915,916,917,918,919,920,921,922,923,924,925,926,927,928,1275],"nfet":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,454,461,496,602,621,623,717,718,722,723,724,725,726,727,728,731,732,734,735,737,738,739,740,741,742,743,744,965,966,967,968,969,970,971,972,973,974,975,1275],"pfet":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,454,461,496,602,621,623,717,718,722,723,724,725,726,727,728,731,732,734,735,737,738,739,740,741,742,743,744,1118,1119,1120,1121,1122,1123,1124,1125,1126,1127,1128,1275],"nfetd":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,454,461,496,602,621,623,717,718,722,723,724,725,726,727,728,731,732,734,735,737,738,739,740,741,742,743,744,976,977,978,979,980,981,982,983,984,985,986,1275],"pfetd":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,454,461,496,602,621,623,717,718,722,723,724,725,726,727,728,731,732,734,735,737,738,739,740,741,742,743,744,1129,1130,1131,1132,1133,1134,1135,1136,1137,1138,1139,1275],"nigfete":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,454,461,496,602,621,623,673,717,718,722,723,724,725,726,727,728,731,732,734,735,736,737,738,739,740,741,742,743,744,1026,1027,1028,1029,1030,1031,1032,1033,1034,1035,1036,1275],"nigfetebulk":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,454,461,496,602,621,623,673,717,718,722,723,724,725,726,727,728,731,732,734,735,736,737,738,739,740,741,742,743,744,1037,1038,1039,1040,1041,1042,1043,1044,1045,1046,1047,1275],"nigfetd":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,454,461,496,602,621,623,673,717,718,722,723,724,725,726,727,728,731,732,734,735,736,737,738,739,740,741,742,743,744,1015,1016,1017,1018,1019,1020,1021,1022,1023,1024,1025,1033,1275],"pigfete":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,454,461,496,602,621,623,673,717,718,722,723,724,725,726,727,728,731,732,734,735,736,737,738,739,740,741,742,743,744,1179,1180,1181,1182,1183,1184,1185,1186,1187,1188,1189,1275],"pigfetebulk":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,454,461,496,602,621,623,717,718,722,723,724,725,726,727,728,731,732,734,735,737,738,739,740,741,742,743,744,1190,1191,1192,1193,1194,1195,1196,1197,1198,1199,1200,1275],"pigfetd":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,454,461,496,602,621,623,673,717,718,722,723,724,725,726,727,728,731,732,734,735,736,737,738,739,740,741,742,743,744,1033,1168,1169,1170,1171,1172,1173,1174,1175,1176,1177,1178,1275],"njfet":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,496,602,621,623,717,722,723,724,725,726,727,730,731,732,734,735,737,739,742,743,744,1048,1049,1050,1051,1052,1053,1054,1055,1056,1057,1058,1059,1060,1275],"pjfet":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,496,602,621,623,717,722,723,724,725,726,727,731,732,733,734,735,737,739,742,743,744,1201,1202,1203,1204,1205,1206,1207,1208,1209,1210,1211,1212,1213,1275],"nujt":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,496,602,621,623,717,722,723,724,725,726,727,728,731,732,734,735,737,739,742,743,744,1098,1099,1100,1101,1102,1103,1104,1105,1106,1107,1108,1109,1110,1275],"pujt":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,496,602,621,623,717,722,723,724,725,726,727,728,731,732,734,735,737,739,742,743,744,1256,1257,1258,1259,1260,1261,1262,1263,1264,1265,1266,1267,1268,1275],"isfet":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,496,602,623,673,717,722,723,724,725,726,727,729,731,732,734,735,736,737,739,742,743,744,946,947,948,949,950,951,952,953,954,955,956,957,958,959,960,1033,1275],"op amp":[10,11,12,13,14,182,420,421,422,495,496,603,1111,1112,1113,1114,1115,1116,1275],"en amp":[10,11,12,13,14,182,420,421,422,495,496,603,820,821,822,823,824,825,826,1275],"fd op amp":[10,11,12,13,14,182,420,421,422,495,496,603,604,648,899,900,901,902,903,904,905],"fd inst amp":[10,11,12,13,14,182,420,421,422,495,496,603,604,890,891,892,893,894,895,896,897,898,1275],"gm amp":[10,11,12,13,14,182,420,421,422,495,496,603,908,909,910,911,912,913,914,1275],"inst amp":[10,11,12,13,14,182,420,421,422,495,496,603,938,939,940,941,942,943,944,945,1275],"inst amp ra":[10,11,12,13,14,182,420,421,422,495,496,603,929,930,931,932,933,934,935,936,937,1275],"buffer":[10,13,14,60,61,182,420,421,422,495,496,1275],"plain amp":[10,13,14,182,420,421,422,495,496,603,1214,1215,1216,1217,1218,1275],"plain mono amp":[10,13,14,182,420,421,422,495,496,1214,1216,1217,1218,1275],"plain gm mono amp":[10,13,14,182,420,421,422,495,496,909,910,912,913,914,1275],"magnetron":[182,329,420,421,496,961,1305,1313,1314],"diodetube":[182,462,466,496,600,1275,1297,1298,1299,1300,1301,1302,1303,1304,1305,1310,1311,1312,1313,1314,1315,1316],"triode":[182,462,466,496,600,1275,1297,1298,1299,1300,1301,1302,1303,1304,1305,1306,1307,1309,1310,1311,1312,1313,1314,1315,1316],"tetrode":[182,462,466,496,600,1275,1297,1298,1299,1300,1301,1302,1303,1304,1305,1306,1307,1308,1309,1310,1311,1312,1313,1314,1315,1316],"pentode":[182,462,466,496,600,1275,1297,1298,1299,1300,1301,1302,1303,1304,1305,1306,1307,1308,1309,1310,1311,1312,1313,1314,1315,1316],"pentode suppressor to cathode":[182,462,466,496,600,1275,1297,1298,1299,1300,1301,1302,1303,1304,1305,1306,1307,1308,1309,1310,1311,1312,1313,1314,1315,1316],"transformer":[33,34,35,37,97,98,99,100,101,141,142,182,329,420,421,484,487,488,496,654,655,656,657,658],"transformer core":[33,34,35,37,93,97,98,99,100,101,141,142,182,329,420,421,484,487,488,496,649,650,651,652,653,655,658,719,720,721],"gyrator":[35,99,141,182,420,421,484,485,487,488,496,645,646,647,648],"double bipole":[149,150,182,329,373,374,375,376,377,420,421,452,453,496,505,615,616,617,618,639,640,641,660,662,663,674,675,683,694,1325],"twoportshape":[0,18,59,182,329,338,339,342,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"twoportsplitshape":[0,18,59,182,329,340,341,343,344,391,392,395,403,404,405,406,408,420,421,422,436,437,451,489,496],"bandpassshape":[0,18,41,59,182,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"bandstopshape":[0,18,43,59,182,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"highpassshape":[0,18,59,151,182,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"highpass2shape":[0,18,59,152,182,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"lowpassshape":[0,18,59,182,186,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"lowpass2shape":[0,18,59,182,187,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"allpassshape":[0,18,26,59,182,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"vallpassshape":[0,18,59,182,329,345,391,392,395,403,404,405,406,420,421,436,437,451,489,496,1317,1318],"bgeneratorshape":[0,18,53,59,182,329,339,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"qgeneratorshape":[0,18,59,182,266,329,339,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"cgeneratorshape":[0,18,59,75,182,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"ngeneratorshape":[0,18,59,182,209,329,339,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"adcshape":[0,18,20,59,182,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"dacshape":[0,18,59,113,182,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"dspshape":[0,18,59,127,182,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"fftshape":[0,18,59,138,182,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"piattenuatorshape":[0,18,59,182,250,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"vpiattenuatorshape":[0,18,59,182,329,368,391,392,395,403,404,405,406,420,421,436,437,451,489,496,1317,1318],"tattenuatorshape":[0,18,59,182,309,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"vtattenuatorshape":[0,18,59,182,329,384,391,392,395,403,404,405,406,420,421,436,437,451,489,496,1317,1318],"phaseshiftershape":[0,18,59,182,246,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"vphaseshiftershape":[0,18,59,182,246,329,367,391,392,395,403,404,405,406,420,421,436,437,451,489,496,1317,1318],"biastshape":[0,18,54,59,182,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"sinetableshape":[0,18,59,182,289,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496,1317,1318],"registershape":[0,18,59,182,274,329,339,342,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"detectorshape":[0,18,19,59,123,124,125,150,182,280,329,391,392,395,403,404,405,406,420,421,436,437,446,448,449,450,489,496],"saturationshape":[0,18,59,182,283,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"sigmoidshape":[0,18,59,182,288,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"allornothingshape":[0,18,25,59,182,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"camerashape":[18,59,67,68,69,182,329,420,421,496,504,505,506],"tvsetshape":[0,18,59,182,329,336,337,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"trxshape":[0,18,59,182,329,334,335,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"swrshape":[0,18,59,182,306,307,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"powershape":[0,18,59,182,257,258,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"sacdcshape":[0,18,59,182,282,329,391,392,393,394,395,403,404,405,406,420,421,436,437,451,489,496],"sdcdcshape":[0,18,59,182,285,329,391,392,393,394,395,403,404,405,406,420,421,436,437,451,489,496],"sdcacshape":[0,18,59,182,284,329,391,392,393,394,395,403,404,405,406,420,421,436,437,451,489,496],"sacacshape":[0,18,59,182,284,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"tacdcshape":[0,18,59,182,308,329,391,392,393,394,395,403,404,405,406,420,421,436,437,451,489,496],"tdcacshape":[0,18,59,182,310,329,391,392,393,394,395,403,404,405,406,420,421,436,437,451,489,496],"tacacshape":[0,18,59,182,310,329,391,392,395,403,404,405,406,420,421,436,437,451,489,496],"vcoshape":[0,18,59,182,329,342,359,391,392,395,403,404,405,406,409,420,421,436,437,451,489,496],"ampshape":[0,18,40,59,182,329,339,342,391,392,395,403,404,405,406,409,420,421,436,437,451,489,496],"iampshape":[0,18,40,59,182,329,339,342,391,392,395,403,404,405,406,409,420,421,436,437,451,489,496],"vampshape":[0,18,40,59,182,329,339,342,391,392,395,403,404,405,406,409,420,421,436,437,451,489,496,1317,1318],"fibershape":[0,18,59,139,182,329,391,392,395,403,404,405,406,420,421,436,437,489,496],"lowpasspshape":[0,18,59,182,188,329,391,392,395,396,397,398,399,400,401,403,404,405,406,420,421,436,437,451,472,473,474,475,489,496],"highpasspshape":[0,18,59,153,182,329,391,392,395,396,397,398,399,400,401,403,404,405,406,420,421,436,437,451,472,473,474,475,489,496],"bandpasspshape":[0,18,42,59,182,329,391,392,395,396,397,398,399,400,401,403,404,405,406,420,421,436,437,451,472,473,474,475,489,496],"bandstoppshape":[0,18,44,59,182,329,391,392,395,396,397,398,399,400,401,403,404,405,406,420,421,436,437,451,472,473,474,475,489,496],"resonantpshape":[0,18,59,182,281,329,391,392,395,396,397,398,399,400,401,403,404,405,406,420,421,436,437,451,472,473,474,475,489,496],"notchpshape":[0,18,59,182,219,329,391,392,395,396,397,398,399,400,401,403,404,405,406,420,421,436,437,451,472,473,474,475,489,496],"mixer":[182,329,342,391,392,395,403,404,405,406,409,410,420,421,489,496,962],"adder":[182,329,342,391,392,395,403,404,405,406,409,410,420,421,489,496,773,1275],"oscillator":[182,329,342,391,392,395,403,404,405,406,409,410,420,421,489,496,1117],"circulator":[182,329,342,391,392,395,403,404,405,406,409,410,420,421,489,496,817],"gridnode":[0,182,329,391,392,395,402,403,404,405,406,420,421,436,437,489,496,644],"wilkinson":[0,149,150,182,279,280,329,391,392,395,403,404,405,406,420,421,496,659,660,662,663,664,665,1295,1296],"splitter":[0,149,150,182,279,280,329,391,392,395,403,404,405,406,420,421,496,659,660,662,663,664,665,1273,1274],"genericsplitter":[0,182,329,391,392,395,403,404,405,406,420,421,496,906,907],"fourport":[182,329,339,391,392,395,403,404,405,406,420,421,496,642,643],"coupler":[182,329,339,391,392,395,403,404,405,406,420,421,496,635,636],"coupler2":[182,329,339,391,392,395,403,404,405,406,420,421,496,637,638],"mzm":[0,182,329,391,392,395,403,404,405,406,420,421,451,489,496,963,964],"dipchip":[7,182,417,418,419,420,421,496,541,542,543,546,549,550,551,581,596,615,616,617,618,672,701,716],"qfpchip":[7,182,417,418,419,420,421,496,546,549,550,551,581,594,595,596,615,616,617,618,672,701,716],"flipflop":[182,420,421,463,464,465,476,477,478,479,496,497,498,499,500,550,551,552,553,554,555,556,557,558,559,560,561,562,563,564,565,566,567,568,569,570,571,572,573,574,575,576,577,578,579,580,596,602,609,615,616,617,618,624,701,872,1275],"clockwedge":[182,464,559,571],"muxdemux":[7,182,496,498,544,545,547,548,550,551,582,583,584,585,586,587,588,589,590,591,592,593,596,597,598,599,615,616,617,618,701,872],"european xnor port direct":[7,8,182,420,421,459,496,497,499,500,607,615,616,617,618,878,879,882,883,884,1275]}
 
 // shape "circ", from pgfcircshapes.tex:58–82
 // shape "ocirc", from pgfcircshapes.tex:86–119
@@ -415,8 +415,11 @@ export const READS: Record<string, number[]> = {"circ":[182,417,418,571,591],"oc
 // shape "coupler", from pgfcircquadpoles.tex:2844–2860
 // shape "coupler2", from pgfcircquadpoles.tex:2863–2895
 // shape "mzm", from pgfcircquadpoles.tex:2898–2973
+// shape "dipchip", from pgfcircmultipoles.tex:143–360
+// shape "qfpchip", from pgfcircmultipoles.tex:376–663
 // shape "flipflop", from pgfcircmultipoles.tex:1297–1633
 // shape "clockwedge", from pgfcircmultipoles.tex:1636–1680
+// shape "muxdemux", from pgfcircmultipoles.tex:1834–2456
 // shape "european xnor port direct", from \ctikzset{european xnor style=direct}
 export function circ_draw(rt: Runtime, p: P): void {
 	const c0 = p["nodes width"] * p["bipoles/length"]
@@ -26647,99 +26650,101 @@ export function rbuzzershape_draw(rt: Runtime, p: P): void {
 }
 
 export function american_and_port_draw(rt: Runtime, p: P): void {
-	const c0 = p["logic ports/scale"] * p["bipoles/length"]
-	const c1 = p["tripoles/american and port/width"] * c0
-	const c2 = (-0.5) * c1
-	const c3 = 0.5 * c1
-	const c4 = p["tripoles/american and port/origin"] * c3
-	const c5 = c2 - c4
-	const c6 = p["tripoles/american and port/height"] * c0
-	const c7 = 0.5 * c6
-	const c8 = c6 / 16
+	const c0 = +(p["number inputs"] === 0)
+	const c1 = c0 ? p["tripoles/american and port/inputs"] : p["number inputs"]
+	const c2 = p["logic ports/scale"] * p["bipoles/length"]
+	const c3 = p["tripoles/american and port/width"] * c2
+	const c4 = (-0.5) * c3
+	const c5 = 0.5 * c3
+	const c6 = p["tripoles/american and port/origin"] * c5
+	const c7 = c4 - c6
+	const c8 = p["tripoles/american and port/height"] * c2
 	const c9 = 0.5 * c8
-	const c10 = c7 + c9
-	const c11 = 2 * c10
-	const c12 = c6 - c11
-	const c13 = c10 + c12
-	const c14 = p["tripoles/american and port/port width"] * c2
-	const c15 = c14 - c4
-	const c16 = c13 + c12
-	const c17 = c16 + c12
-	const c18 = c17 + c12
-	const c19 = c18 + c12
-	const c20 = c19 + c12
-	const c21 = c20 + c12
-	const c22 = c21 + c12
-	const c23 = c22 + c12
-	const c24 = c23 + c12
-	const c25 = c24 + c12
-	const c26 = c25 + c12
-	const c27 = c26 + c12
-	const c28 = c27 + c12
-	const c29 = c28 + c12
-	const c30 = c29 + c12
-	const c31 = c6 / 2
-	const c32 = 0.5 * c31
-	const c33 = c7 + c32
-	const c34 = 2 * c33
-	const c35 = c6 - c34
-	const c36 = c33 + c35
-	const c37 = c36 + c35
-	const c38 = c3 - c4
-	const c39 = p["tripoles/american and port/port width"] * c3
-	const c40 = c39 - c4
-	const c41 = +(p["logic ports/thickness"] === "none")
-	const c42 = p["tripoles/thickness"] * p["lineWidth"]
-	const c43 = p["logic ports/thickness"] * p["lineWidth"]
-	const c44 = (-0.5) * c6
-	const c45 = (-1.1045695) * c14
-	const c46 = (-2) * c14
-	const c47 = (-0.276142375) * c6
-	const c48 = 0.276142375 * c6
-	const c49 = Math.min(16, p["tripoles/american and port/inputs"])
-	const c50 = c6 / c49
-	const c51 = 0.5 * c50
-	const c52 = c7 + c51
-	if (p["tripoles/american and port/inputs"] < 2) {
-		if (p["tripoles/american and port/inputs"] > 16) {
+	const c10 = c8 / 16
+	const c11 = 0.5 * c10
+	const c12 = c9 + c11
+	const c13 = 2 * c12
+	const c14 = c8 - c13
+	const c15 = c12 + c14
+	const c16 = p["tripoles/american and port/port width"] * c4
+	const c17 = c16 - c6
+	const c18 = c15 + c14
+	const c19 = c18 + c14
+	const c20 = c19 + c14
+	const c21 = c20 + c14
+	const c22 = c21 + c14
+	const c23 = c22 + c14
+	const c24 = c23 + c14
+	const c25 = c24 + c14
+	const c26 = c25 + c14
+	const c27 = c26 + c14
+	const c28 = c27 + c14
+	const c29 = c28 + c14
+	const c30 = c29 + c14
+	const c31 = c30 + c14
+	const c32 = c31 + c14
+	const c33 = c8 / 2
+	const c34 = 0.5 * c33
+	const c35 = c9 + c34
+	const c36 = 2 * c35
+	const c37 = c8 - c36
+	const c38 = c35 + c37
+	const c39 = c38 + c37
+	const c40 = c5 - c6
+	const c41 = p["tripoles/american and port/port width"] * c5
+	const c42 = c41 - c6
+	const c43 = +(p["logic ports/thickness"] === "none")
+	const c44 = p["tripoles/thickness"] * p["lineWidth"]
+	const c45 = p["logic ports/thickness"] * p["lineWidth"]
+	const c46 = (-0.5) * c8
+	const c47 = (-1.1045695) * c16
+	const c48 = (-2) * c16
+	const c49 = (-0.276142375) * c8
+	const c50 = 0.276142375 * c8
+	const c51 = Math.min(16, c1)
+	const c52 = c8 / c51
+	const c53 = 0.5 * c52
+	const c54 = c9 + c53
+	if (c1 < 2) {
+		if (c1 > 16) {
 			rt.save()
 			rt.setCornersArced(0, 0)
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
 			if (p["all leads"]) {
-				rt.moveto(c5, c13)
-				rt.lineto(c15, c13)
-				rt.moveto(c5, c16)
-				rt.lineto(c15, c16)
-				rt.moveto(c5, c17)
-				rt.lineto(c15, c17)
-				rt.moveto(c5, c18)
-				rt.lineto(c15, c18)
-				rt.moveto(c5, c19)
-				rt.lineto(c15, c19)
-				rt.moveto(c5, c20)
-				rt.lineto(c15, c20)
-				rt.moveto(c5, c21)
-				rt.lineto(c15, c21)
-				rt.moveto(c5, c22)
-				rt.lineto(c15, c22)
-				rt.moveto(c5, c23)
-				rt.lineto(c15, c23)
-				rt.moveto(c5, c24)
-				rt.lineto(c15, c24)
-				rt.moveto(c5, c25)
-				rt.lineto(c15, c25)
-				rt.moveto(c5, c26)
-				rt.lineto(c15, c26)
-				rt.moveto(c5, c27)
-				rt.lineto(c15, c27)
-				rt.moveto(c5, c28)
-				rt.lineto(c15, c28)
-				rt.moveto(c5, c29)
-				rt.lineto(c15, c29)
-				rt.moveto(c5, c30)
-				rt.lineto(c15, c30)
+				rt.moveto(c7, c15)
+				rt.lineto(c17, c15)
+				rt.moveto(c7, c18)
+				rt.lineto(c17, c18)
+				rt.moveto(c7, c19)
+				rt.lineto(c17, c19)
+				rt.moveto(c7, c20)
+				rt.lineto(c17, c20)
+				rt.moveto(c7, c21)
+				rt.lineto(c17, c21)
+				rt.moveto(c7, c22)
+				rt.lineto(c17, c22)
+				rt.moveto(c7, c23)
+				rt.lineto(c17, c23)
+				rt.moveto(c7, c24)
+				rt.lineto(c17, c24)
+				rt.moveto(c7, c25)
+				rt.lineto(c17, c25)
+				rt.moveto(c7, c26)
+				rt.lineto(c17, c26)
+				rt.moveto(c7, c27)
+				rt.lineto(c17, c27)
+				rt.moveto(c7, c28)
+				rt.lineto(c17, c28)
+				rt.moveto(c7, c29)
+				rt.lineto(c17, c29)
+				rt.moveto(c7, c30)
+				rt.lineto(c17, c30)
+				rt.moveto(c7, c31)
+				rt.lineto(c17, c31)
+				rt.moveto(c7, c32)
+				rt.lineto(c17, c32)
 			}
 		} else {
 			rt.save()
@@ -26748,28 +26753,28 @@ export function american_and_port_draw(rt: Runtime, p: P): void {
 				rt.setColor(p["color"])
 			}
 			if (p["all leads"]) {
-				rt.moveto(c5, c36)
-				rt.lineto(c15, c36)
-				rt.moveto(c5, c37)
-				rt.lineto(c15, c37)
+				rt.moveto(c7, c38)
+				rt.lineto(c17, c38)
+				rt.moveto(c7, c39)
+				rt.lineto(c17, c39)
 			}
 		}
 		if (p["all leads:pgfcirc@draw@output@leads"]) {
-			rt.moveto(c38, 0)
-			rt.lineto(c40, 0)
+			rt.moveto(c40, 0)
+			rt.lineto(c42, 0)
 			rt.usePath("stroke")
 		}
-		if (c41 !== 0) {
-			rt.setLineWidth(c42)
+		if (c43 !== 0) {
+			rt.setLineWidth(c44)
 		} else {
-			rt.setLineWidth(c43)
+			rt.setLineWidth(c45)
 		}
-		rt.moveto(c15, c7)
-		rt.lineto(c15, c44)
+		rt.moveto(c17, c9)
+		rt.lineto(c17, c46)
 		const cp_1 = rt.currentPoint()
-		rt.curveto(cp_1.x + c45, cp_1.y, cp_1.x + c46, cp_1.y - c44 + c47, cp_1.x + c46, cp_1.y - c44)
+		rt.curveto(cp_1.x + c47, cp_1.y, cp_1.x + c48, cp_1.y - c46 + c49, cp_1.x + c48, cp_1.y - c46)
 		const cp_2 = rt.currentPoint()
-		rt.curveto(cp_2.x, cp_2.y + c48, cp_2.x - c46 + c45, cp_2.y + c7, cp_2.x - c46, cp_2.y + c7)
+		rt.curveto(cp_2.x, cp_2.y + c50, cp_2.x - c48 + c47, cp_2.y + c9, cp_2.x - c48, cp_2.y + c9)
 	} else {
 		rt.save()
 		rt.setCornersArced(0, 0)
@@ -26777,13 +26782,13 @@ export function american_and_port_draw(rt: Runtime, p: P): void {
 			rt.setColor(p["color"])
 		}
 		if (p["all leads"]) {
-			let n_0 = c49
-			let d_1 = c52
+			let n_0 = c51
+			let d_1 = c54
 			for (;;) {
 				if (n_0 > 0) {
-					let t_2 = d_1 + (c6 - 2 * c52)
-					rt.moveto(c5, t_2)
-					rt.lineto(c15, t_2)
+					let t_2 = d_1 + (c8 - 2 * c54)
+					rt.moveto(c7, t_2)
+					rt.lineto(c17, t_2)
 					let t_3 = n_0 - 1
 					n_0 = t_3
 					d_1 = t_2
@@ -26793,38 +26798,38 @@ export function american_and_port_draw(rt: Runtime, p: P): void {
 				}
 			}
 			if (p["all leads:pgfcirc@draw@output@leads"]) {
-				rt.moveto(c38, 0)
-				rt.lineto(c40, 0)
+				rt.moveto(c40, 0)
+				rt.lineto(c42, 0)
 				rt.usePath("stroke")
 			}
-			if (c41 !== 0) {
-				rt.setLineWidth(c42)
+			if (c43 !== 0) {
+				rt.setLineWidth(c44)
 			} else {
-				rt.setLineWidth(c43)
+				rt.setLineWidth(c45)
 			}
-			rt.moveto(c15, c7)
-			rt.lineto(c15, c44)
+			rt.moveto(c17, c9)
+			rt.lineto(c17, c46)
 			const cp_3 = rt.currentPoint()
-			rt.curveto(cp_3.x + c45, cp_3.y, cp_3.x + c46, cp_3.y - c44 + c47, cp_3.x + c46, cp_3.y - c44)
+			rt.curveto(cp_3.x + c47, cp_3.y, cp_3.x + c48, cp_3.y - c46 + c49, cp_3.x + c48, cp_3.y - c46)
 			const cp_4 = rt.currentPoint()
-			rt.curveto(cp_4.x, cp_4.y + c48, cp_4.x - c46 + c45, cp_4.y + c7, cp_4.x - c46, cp_4.y + c7)
+			rt.curveto(cp_4.x, cp_4.y + c50, cp_4.x - c48 + c47, cp_4.y + c9, cp_4.x - c48, cp_4.y + c9)
 		} else {
 			if (p["all leads:pgfcirc@draw@output@leads"]) {
-				rt.moveto(c38, 0)
-				rt.lineto(c40, 0)
+				rt.moveto(c40, 0)
+				rt.lineto(c42, 0)
 				rt.usePath("stroke")
 			}
-			if (c41 !== 0) {
-				rt.setLineWidth(c42)
+			if (c43 !== 0) {
+				rt.setLineWidth(c44)
 			} else {
-				rt.setLineWidth(c43)
+				rt.setLineWidth(c45)
 			}
-			rt.moveto(c15, c7)
-			rt.lineto(c15, c44)
+			rt.moveto(c17, c9)
+			rt.lineto(c17, c46)
 			const cp_1 = rt.currentPoint()
-			rt.curveto(cp_1.x + c45, cp_1.y, cp_1.x + c46, cp_1.y - c44 + c47, cp_1.x + c46, cp_1.y - c44)
+			rt.curveto(cp_1.x + c47, cp_1.y, cp_1.x + c48, cp_1.y - c46 + c49, cp_1.x + c48, cp_1.y - c46)
 			const cp_2 = rt.currentPoint()
-			rt.curveto(cp_2.x, cp_2.y + c48, cp_2.x - c46 + c45, cp_2.y + c7, cp_2.x - c46, cp_2.y + c7)
+			rt.curveto(cp_2.x, cp_2.y + c50, cp_2.x - c48 + c47, cp_2.y + c9, cp_2.x - c48, cp_2.y + c9)
 		}
 	}
 	rt.closepath()
@@ -26838,117 +26843,119 @@ export function american_and_port_draw(rt: Runtime, p: P): void {
 }
 
 export function american_nand_port_draw(rt: Runtime, p: P): void {
-	const c0 = p["logic ports/scale"] * p["bipoles/length"]
-	const c1 = p["tripoles/american nand port/width"] * c0
-	const c2 = (-0.5) * c1
-	const c3 = 0.5 * c1
-	const c4 = p["tripoles/american nand port/origin"] * c3
-	const c5 = c2 - c4
-	const c6 = p["tripoles/american nand port/height"] * c0
-	const c7 = 0.5 * c6
-	const c8 = c6 / 16
+	const c0 = +(p["number inputs"] === 0)
+	const c1 = c0 ? p["tripoles/american nand port/inputs"] : p["number inputs"]
+	const c2 = p["logic ports/scale"] * p["bipoles/length"]
+	const c3 = p["tripoles/american nand port/width"] * c2
+	const c4 = (-0.5) * c3
+	const c5 = 0.5 * c3
+	const c6 = p["tripoles/american nand port/origin"] * c5
+	const c7 = c4 - c6
+	const c8 = p["tripoles/american nand port/height"] * c2
 	const c9 = 0.5 * c8
-	const c10 = c7 + c9
-	const c11 = 2 * c10
-	const c12 = c6 - c11
-	const c13 = c10 + c12
-	const c14 = p["tripoles/american nand port/port width"] * c2
-	const c15 = c14 - c4
-	const c16 = c13 + c12
-	const c17 = c16 + c12
-	const c18 = c17 + c12
-	const c19 = c18 + c12
-	const c20 = c19 + c12
-	const c21 = c20 + c12
-	const c22 = c21 + c12
-	const c23 = c22 + c12
-	const c24 = c23 + c12
-	const c25 = c24 + c12
-	const c26 = c25 + c12
-	const c27 = c26 + c12
-	const c28 = c27 + c12
-	const c29 = c28 + c12
-	const c30 = c29 + c12
-	const c31 = c6 / 2
-	const c32 = 0.5 * c31
-	const c33 = c7 + c32
-	const c34 = 2 * c33
-	const c35 = c6 - c34
-	const c36 = c33 + c35
-	const c37 = c36 + c35
-	const c38 = c3 - c4
-	const c39 = p["tripoles/american nand port/port width"] * c3
-	const c40 = c39 - c4
-	const c41 = +(p["logic ports/thickness"] === "none")
-	const c42 = p["tripoles/thickness"] * p["lineWidth"]
-	const c43 = p["logic ports/thickness"] * p["lineWidth"]
-	const c44 = -c39
-	const c45 = c44 - c4
-	const c46 = (-0.5) * c6
-	const c47 = 2 * c39
-	const c48 = p["tripoles/american nand port/circle width"] * c3
-	const c49 = c47 - c48
-	const c50 = 0.55228475 * c49
-	const c51 = (-0.276142375) * c6
-	const c52 = 0.276142375 * c6
-	const c53 = Math.min(16, p["tripoles/american nand port/inputs"])
-	const c54 = c6 / c53
-	const c55 = 0.5 * c54
-	const c56 = c7 + c55
-	const c57 = 0.5 * c48
-	const c58 = c39 - c57
-	const c59 = c58 + c57
-	const c60 = c59 - c4
-	const c61 = 0.276142375 * c48
-	const c62 = c58 + c61
-	const c63 = c62 - c4
-	const c64 = c58 - c4
-	const c65 = (-0.276142375) * c48
-	const c66 = c58 + c65
-	const c67 = c66 - c4
-	const c68 = (-0.5) * c48
-	const c69 = c58 + c68
-	const c70 = c69 - c4
-	if (p["tripoles/american nand port/inputs"] < 2) {
-		if (p["tripoles/american nand port/inputs"] > 16) {
+	const c10 = c8 / 16
+	const c11 = 0.5 * c10
+	const c12 = c9 + c11
+	const c13 = 2 * c12
+	const c14 = c8 - c13
+	const c15 = c12 + c14
+	const c16 = p["tripoles/american nand port/port width"] * c4
+	const c17 = c16 - c6
+	const c18 = c15 + c14
+	const c19 = c18 + c14
+	const c20 = c19 + c14
+	const c21 = c20 + c14
+	const c22 = c21 + c14
+	const c23 = c22 + c14
+	const c24 = c23 + c14
+	const c25 = c24 + c14
+	const c26 = c25 + c14
+	const c27 = c26 + c14
+	const c28 = c27 + c14
+	const c29 = c28 + c14
+	const c30 = c29 + c14
+	const c31 = c30 + c14
+	const c32 = c31 + c14
+	const c33 = c8 / 2
+	const c34 = 0.5 * c33
+	const c35 = c9 + c34
+	const c36 = 2 * c35
+	const c37 = c8 - c36
+	const c38 = c35 + c37
+	const c39 = c38 + c37
+	const c40 = c5 - c6
+	const c41 = p["tripoles/american nand port/port width"] * c5
+	const c42 = c41 - c6
+	const c43 = +(p["logic ports/thickness"] === "none")
+	const c44 = p["tripoles/thickness"] * p["lineWidth"]
+	const c45 = p["logic ports/thickness"] * p["lineWidth"]
+	const c46 = -c41
+	const c47 = c46 - c6
+	const c48 = (-0.5) * c8
+	const c49 = 2 * c41
+	const c50 = p["tripoles/american nand port/circle width"] * c5
+	const c51 = c49 - c50
+	const c52 = 0.55228475 * c51
+	const c53 = (-0.276142375) * c8
+	const c54 = 0.276142375 * c8
+	const c55 = Math.min(16, c1)
+	const c56 = c8 / c55
+	const c57 = 0.5 * c56
+	const c58 = c9 + c57
+	const c59 = 0.5 * c50
+	const c60 = c41 - c59
+	const c61 = c60 + c59
+	const c62 = c61 - c6
+	const c63 = 0.276142375 * c50
+	const c64 = c60 + c63
+	const c65 = c64 - c6
+	const c66 = c60 - c6
+	const c67 = (-0.276142375) * c50
+	const c68 = c60 + c67
+	const c69 = c68 - c6
+	const c70 = (-0.5) * c50
+	const c71 = c60 + c70
+	const c72 = c71 - c6
+	if (c1 < 2) {
+		if (c1 > 16) {
 			rt.save()
 			rt.setCornersArced(0, 0)
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
 			if (p["all leads"]) {
-				rt.moveto(c5, c13)
-				rt.lineto(c15, c13)
-				rt.moveto(c5, c16)
-				rt.lineto(c15, c16)
-				rt.moveto(c5, c17)
-				rt.lineto(c15, c17)
-				rt.moveto(c5, c18)
-				rt.lineto(c15, c18)
-				rt.moveto(c5, c19)
-				rt.lineto(c15, c19)
-				rt.moveto(c5, c20)
-				rt.lineto(c15, c20)
-				rt.moveto(c5, c21)
-				rt.lineto(c15, c21)
-				rt.moveto(c5, c22)
-				rt.lineto(c15, c22)
-				rt.moveto(c5, c23)
-				rt.lineto(c15, c23)
-				rt.moveto(c5, c24)
-				rt.lineto(c15, c24)
-				rt.moveto(c5, c25)
-				rt.lineto(c15, c25)
-				rt.moveto(c5, c26)
-				rt.lineto(c15, c26)
-				rt.moveto(c5, c27)
-				rt.lineto(c15, c27)
-				rt.moveto(c5, c28)
-				rt.lineto(c15, c28)
-				rt.moveto(c5, c29)
-				rt.lineto(c15, c29)
-				rt.moveto(c5, c30)
-				rt.lineto(c15, c30)
+				rt.moveto(c7, c15)
+				rt.lineto(c17, c15)
+				rt.moveto(c7, c18)
+				rt.lineto(c17, c18)
+				rt.moveto(c7, c19)
+				rt.lineto(c17, c19)
+				rt.moveto(c7, c20)
+				rt.lineto(c17, c20)
+				rt.moveto(c7, c21)
+				rt.lineto(c17, c21)
+				rt.moveto(c7, c22)
+				rt.lineto(c17, c22)
+				rt.moveto(c7, c23)
+				rt.lineto(c17, c23)
+				rt.moveto(c7, c24)
+				rt.lineto(c17, c24)
+				rt.moveto(c7, c25)
+				rt.lineto(c17, c25)
+				rt.moveto(c7, c26)
+				rt.lineto(c17, c26)
+				rt.moveto(c7, c27)
+				rt.lineto(c17, c27)
+				rt.moveto(c7, c28)
+				rt.lineto(c17, c28)
+				rt.moveto(c7, c29)
+				rt.lineto(c17, c29)
+				rt.moveto(c7, c30)
+				rt.lineto(c17, c30)
+				rt.moveto(c7, c31)
+				rt.lineto(c17, c31)
+				rt.moveto(c7, c32)
+				rt.lineto(c17, c32)
 			}
 		} else {
 			rt.save()
@@ -26957,28 +26964,28 @@ export function american_nand_port_draw(rt: Runtime, p: P): void {
 				rt.setColor(p["color"])
 			}
 			if (p["all leads"]) {
-				rt.moveto(c5, c36)
-				rt.lineto(c15, c36)
-				rt.moveto(c5, c37)
-				rt.lineto(c15, c37)
+				rt.moveto(c7, c38)
+				rt.lineto(c17, c38)
+				rt.moveto(c7, c39)
+				rt.lineto(c17, c39)
 			}
 		}
 		if (p["all leads:pgfcirc@draw@output@leads"]) {
-			rt.moveto(c38, 0)
-			rt.lineto(c40, 0)
+			rt.moveto(c40, 0)
+			rt.lineto(c42, 0)
 			rt.usePath("stroke")
 		}
-		if (c41 !== 0) {
-			rt.setLineWidth(c42)
+		if (c43 !== 0) {
+			rt.setLineWidth(c44)
 		} else {
-			rt.setLineWidth(c43)
+			rt.setLineWidth(c45)
 		}
-		rt.moveto(c45, c7)
-		rt.lineto(c45, c46)
+		rt.moveto(c47, c9)
+		rt.lineto(c47, c48)
 		const cp_1 = rt.currentPoint()
-		rt.curveto(cp_1.x + c50, cp_1.y, cp_1.x + c49, cp_1.y - c46 + c51, cp_1.x + c49, cp_1.y - c46)
+		rt.curveto(cp_1.x + c52, cp_1.y, cp_1.x + c51, cp_1.y - c48 + c53, cp_1.x + c51, cp_1.y - c48)
 		const cp_2 = rt.currentPoint()
-		rt.curveto(cp_2.x, cp_2.y + c52, cp_2.x - c49 + c50, cp_2.y + c7, cp_2.x - c49, cp_2.y + c7)
+		rt.curveto(cp_2.x, cp_2.y + c54, cp_2.x - c51 + c52, cp_2.y + c9, cp_2.x - c51, cp_2.y + c9)
 	} else {
 		rt.save()
 		rt.setCornersArced(0, 0)
@@ -26986,13 +26993,13 @@ export function american_nand_port_draw(rt: Runtime, p: P): void {
 			rt.setColor(p["color"])
 		}
 		if (p["all leads"]) {
-			let n_0 = c53
-			let d_1 = c56
+			let n_0 = c55
+			let d_1 = c58
 			for (;;) {
 				if (n_0 > 0) {
-					let t_2 = d_1 + (c6 - 2 * c56)
-					rt.moveto(c5, t_2)
-					rt.lineto(c15, t_2)
+					let t_2 = d_1 + (c8 - 2 * c58)
+					rt.moveto(c7, t_2)
+					rt.lineto(c17, t_2)
 					let t_3 = n_0 - 1
 					n_0 = t_3
 					d_1 = t_2
@@ -27002,48 +27009,48 @@ export function american_nand_port_draw(rt: Runtime, p: P): void {
 				}
 			}
 			if (p["all leads:pgfcirc@draw@output@leads"]) {
-				rt.moveto(c38, 0)
-				rt.lineto(c40, 0)
+				rt.moveto(c40, 0)
+				rt.lineto(c42, 0)
 				rt.usePath("stroke")
 			}
-			if (c41 !== 0) {
-				rt.setLineWidth(c42)
+			if (c43 !== 0) {
+				rt.setLineWidth(c44)
 			} else {
-				rt.setLineWidth(c43)
+				rt.setLineWidth(c45)
 			}
-			rt.moveto(c45, c7)
-			rt.lineto(c45, c46)
+			rt.moveto(c47, c9)
+			rt.lineto(c47, c48)
 			const cp_3 = rt.currentPoint()
-			rt.curveto(cp_3.x + c50, cp_3.y, cp_3.x + c49, cp_3.y - c46 + c51, cp_3.x + c49, cp_3.y - c46)
+			rt.curveto(cp_3.x + c52, cp_3.y, cp_3.x + c51, cp_3.y - c48 + c53, cp_3.x + c51, cp_3.y - c48)
 			const cp_4 = rt.currentPoint()
-			rt.curveto(cp_4.x, cp_4.y + c52, cp_4.x - c49 + c50, cp_4.y + c7, cp_4.x - c49, cp_4.y + c7)
+			rt.curveto(cp_4.x, cp_4.y + c54, cp_4.x - c51 + c52, cp_4.y + c9, cp_4.x - c51, cp_4.y + c9)
 		} else {
 			if (p["all leads:pgfcirc@draw@output@leads"]) {
-				rt.moveto(c38, 0)
-				rt.lineto(c40, 0)
+				rt.moveto(c40, 0)
+				rt.lineto(c42, 0)
 				rt.usePath("stroke")
 			}
-			if (c41 !== 0) {
-				rt.setLineWidth(c42)
+			if (c43 !== 0) {
+				rt.setLineWidth(c44)
 			} else {
-				rt.setLineWidth(c43)
+				rt.setLineWidth(c45)
 			}
-			rt.moveto(c45, c7)
-			rt.lineto(c45, c46)
+			rt.moveto(c47, c9)
+			rt.lineto(c47, c48)
 			const cp_1 = rt.currentPoint()
-			rt.curveto(cp_1.x + c50, cp_1.y, cp_1.x + c49, cp_1.y - c46 + c51, cp_1.x + c49, cp_1.y - c46)
+			rt.curveto(cp_1.x + c52, cp_1.y, cp_1.x + c51, cp_1.y - c48 + c53, cp_1.x + c51, cp_1.y - c48)
 			const cp_2 = rt.currentPoint()
-			rt.curveto(cp_2.x, cp_2.y + c52, cp_2.x - c49 + c50, cp_2.y + c7, cp_2.x - c49, cp_2.y + c7)
+			rt.curveto(cp_2.x, cp_2.y + c54, cp_2.x - c51 + c52, cp_2.y + c9, cp_2.x - c51, cp_2.y + c9)
 		}
 	}
 	rt.closepath()
-	rt.moveto(c60, 0)
-	rt.curveto(c60, c61, c63, c57, c64, c57)
-	rt.curveto(c67, c57, c70, c61, c70, 0)
-	rt.curveto(c70, c65, c67, c68, c64, c68)
-	rt.curveto(c63, c68, c60, c65, c60, 0)
+	rt.moveto(c62, 0)
+	rt.curveto(c62, c63, c65, c59, c66, c59)
+	rt.curveto(c69, c59, c72, c63, c72, 0)
+	rt.curveto(c72, c67, c69, c70, c66, c70)
+	rt.curveto(c65, c70, c62, c67, c62, 0)
 	rt.closepath()
-	rt.moveto(c64, 0)
+	rt.moveto(c66, 0)
 	if (p["logic ports/fill"] === "none") {
 		rt.usePath("stroke")
 	} else {
@@ -27054,130 +27061,132 @@ export function american_nand_port_draw(rt: Runtime, p: P): void {
 }
 
 export function american_nor_port_draw(rt: Runtime, p: P): void {
-	const c0 = p["logic ports/scale"] * p["bipoles/length"]
-	const c1 = p["tripoles/american nor port/width"] * c0
-	const c2 = (-0.5) * c1
-	const c3 = 0.5 * c1
-	const c4 = p["tripoles/american nor port/origin"] * c3
-	const c5 = c2 - c4
-	const c6 = p["tripoles/american nor port/height"] * c0
-	const c7 = 0.5 * c6
-	const c8 = c6 / 16
+	const c0 = +(p["number inputs"] === 0)
+	const c1 = c0 ? p["tripoles/american nor port/inputs"] : p["number inputs"]
+	const c2 = p["logic ports/scale"] * p["bipoles/length"]
+	const c3 = p["tripoles/american nor port/width"] * c2
+	const c4 = (-0.5) * c3
+	const c5 = 0.5 * c3
+	const c6 = p["tripoles/american nor port/origin"] * c5
+	const c7 = c4 - c6
+	const c8 = p["tripoles/american nor port/height"] * c2
 	const c9 = 0.5 * c8
-	const c10 = c7 + c9
-	const c11 = 2 * c10
-	const c12 = c6 - c11
-	const c13 = c10 + c12
-	const c14 = p["tripoles/american nor port/inner"] * c3
-	const c15 = m.cos(p["tripoles/american nor port/angle"])
-	const c16 = 1 - c15
-	const c17 = c14 / c16
-	const c18 = m.sin(p["tripoles/american nor port/angle"])
-	const c19 = c7 / c18
-	const c20 = p["tripoles/american nor port/port width"] * c3
-	const c21 = c17 * c15
-	const c22 = c20 + c21
-	const c23 = c13 + c12
-	const c24 = c23 + c12
-	const c25 = c24 + c12
-	const c26 = c25 + c12
-	const c27 = c26 + c12
-	const c28 = c27 + c12
-	const c29 = c28 + c12
-	const c30 = c29 + c12
-	const c31 = c30 + c12
-	const c32 = c31 + c12
-	const c33 = c32 + c12
-	const c34 = c33 + c12
-	const c35 = c34 + c12
-	const c36 = c35 + c12
-	const c37 = c36 + c12
-	const c38 = c6 / 2
-	const c39 = 0.5 * c38
-	const c40 = c7 + c39
-	const c41 = 2 * c40
-	const c42 = c6 - c41
-	const c43 = c40 + c42
-	const c44 = c43 + c42
-	const c45 = c3 - c4
-	const c46 = c20 - c4
-	const c47 = +(p["logic ports/thickness"] === "none")
-	const c48 = p["tripoles/thickness"] * p["lineWidth"]
-	const c49 = p["logic ports/thickness"] * p["lineWidth"]
-	const c50 = p["tripoles/american nor port/circle width"] * c3
-	const c51 = c20 - c50
-	const c52 = c51 - c4
-	const c53 = 0.276142375 * c6
-	const c54 = 2 * c20
-	const c55 = c54 - c50
-	const c56 = 0.55228475 * c55
-	const c57 = -p["tripoles/american nor port/angle"]
-	const c58 = (-0.5) * c6
-	const c59 = (-0.276142375) * c6
-	const c60 = c21 - c22
-	const c61 = c60 - c4
-	const c62 = 0.15 * c1
-	const c63 = c62 - c4
-	const c64 = (-0.25) * c6
-	const c65 = 0.25 * c6
-	const c66 = Math.min(16, p["tripoles/american nor port/inputs"])
-	const c67 = c6 / c66
-	const c68 = 0.5 * c67
-	const c69 = c7 + c68
-	const c70 = 0.5 * c50
-	const c71 = c51 + c70
-	const c72 = c71 + c70
-	const c73 = c72 - c4
-	const c74 = 0.276142375 * c50
-	const c75 = c71 + c74
-	const c76 = c75 - c4
-	const c77 = c71 - c4
-	const c78 = (-0.276142375) * c50
-	const c79 = c71 + c78
-	const c80 = c79 - c4
-	const c81 = (-0.5) * c50
-	const c82 = c71 + c81
-	const c83 = c82 - c4
-	if (p["tripoles/american nor port/inputs"] < 2) {
-		if (p["tripoles/american nor port/inputs"] > 16) {
+	const c10 = c8 / 16
+	const c11 = 0.5 * c10
+	const c12 = c9 + c11
+	const c13 = 2 * c12
+	const c14 = c8 - c13
+	const c15 = c12 + c14
+	const c16 = p["tripoles/american nor port/inner"] * c5
+	const c17 = m.cos(p["tripoles/american nor port/angle"])
+	const c18 = 1 - c17
+	const c19 = c16 / c18
+	const c20 = m.sin(p["tripoles/american nor port/angle"])
+	const c21 = c9 / c20
+	const c22 = p["tripoles/american nor port/port width"] * c5
+	const c23 = c19 * c17
+	const c24 = c22 + c23
+	const c25 = c15 + c14
+	const c26 = c25 + c14
+	const c27 = c26 + c14
+	const c28 = c27 + c14
+	const c29 = c28 + c14
+	const c30 = c29 + c14
+	const c31 = c30 + c14
+	const c32 = c31 + c14
+	const c33 = c32 + c14
+	const c34 = c33 + c14
+	const c35 = c34 + c14
+	const c36 = c35 + c14
+	const c37 = c36 + c14
+	const c38 = c37 + c14
+	const c39 = c38 + c14
+	const c40 = c8 / 2
+	const c41 = 0.5 * c40
+	const c42 = c9 + c41
+	const c43 = 2 * c42
+	const c44 = c8 - c43
+	const c45 = c42 + c44
+	const c46 = c45 + c44
+	const c47 = c5 - c6
+	const c48 = c22 - c6
+	const c49 = +(p["logic ports/thickness"] === "none")
+	const c50 = p["tripoles/thickness"] * p["lineWidth"]
+	const c51 = p["logic ports/thickness"] * p["lineWidth"]
+	const c52 = p["tripoles/american nor port/circle width"] * c5
+	const c53 = c22 - c52
+	const c54 = c53 - c6
+	const c55 = 0.276142375 * c8
+	const c56 = 2 * c22
+	const c57 = c56 - c52
+	const c58 = 0.55228475 * c57
+	const c59 = -p["tripoles/american nor port/angle"]
+	const c60 = (-0.5) * c8
+	const c61 = (-0.276142375) * c8
+	const c62 = c23 - c24
+	const c63 = c62 - c6
+	const c64 = 0.15 * c3
+	const c65 = c64 - c6
+	const c66 = (-0.25) * c8
+	const c67 = 0.25 * c8
+	const c68 = Math.min(16, c1)
+	const c69 = c8 / c68
+	const c70 = 0.5 * c69
+	const c71 = c9 + c70
+	const c72 = 0.5 * c52
+	const c73 = c53 + c72
+	const c74 = c73 + c72
+	const c75 = c74 - c6
+	const c76 = 0.276142375 * c52
+	const c77 = c73 + c76
+	const c78 = c77 - c6
+	const c79 = c73 - c6
+	const c80 = (-0.276142375) * c52
+	const c81 = c73 + c80
+	const c82 = c81 - c6
+	const c83 = (-0.5) * c52
+	const c84 = c73 + c83
+	const c85 = c84 - c6
+	if (c1 < 2) {
+		if (c1 > 16) {
 			rt.save()
 			rt.setCornersArced(0, 0)
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
 			if (p["all leads"]) {
-				rt.moveto(c5, c13)
-				rt.lineto(c17 * m.cos(m.asin(c13 / c19)) - c22 - c4, c13)
-				rt.moveto(c5, c23)
-				rt.lineto(c17 * m.cos(m.asin(c23 / c19)) - c22 - c4, c23)
-				rt.moveto(c5, c24)
-				rt.lineto(c17 * m.cos(m.asin(c24 / c19)) - c22 - c4, c24)
-				rt.moveto(c5, c25)
-				rt.lineto(c17 * m.cos(m.asin(c25 / c19)) - c22 - c4, c25)
-				rt.moveto(c5, c26)
-				rt.lineto(c17 * m.cos(m.asin(c26 / c19)) - c22 - c4, c26)
-				rt.moveto(c5, c27)
-				rt.lineto(c17 * m.cos(m.asin(c27 / c19)) - c22 - c4, c27)
-				rt.moveto(c5, c28)
-				rt.lineto(c17 * m.cos(m.asin(c28 / c19)) - c22 - c4, c28)
-				rt.moveto(c5, c29)
-				rt.lineto(c17 * m.cos(m.asin(c29 / c19)) - c22 - c4, c29)
-				rt.moveto(c5, c30)
-				rt.lineto(c17 * m.cos(m.asin(c30 / c19)) - c22 - c4, c30)
-				rt.moveto(c5, c31)
-				rt.lineto(c17 * m.cos(m.asin(c31 / c19)) - c22 - c4, c31)
-				rt.moveto(c5, c32)
-				rt.lineto(c17 * m.cos(m.asin(c32 / c19)) - c22 - c4, c32)
-				rt.moveto(c5, c33)
-				rt.lineto(c17 * m.cos(m.asin(c33 / c19)) - c22 - c4, c33)
-				rt.moveto(c5, c34)
-				rt.lineto(c17 * m.cos(m.asin(c34 / c19)) - c22 - c4, c34)
-				rt.moveto(c5, c35)
-				rt.lineto(c17 * m.cos(m.asin(c35 / c19)) - c22 - c4, c35)
-				rt.moveto(c5, c36)
-				rt.lineto(c17 * m.cos(m.asin(c36 / c19)) - c22 - c4, c36)
-				rt.moveto(c5, c37)
-				rt.lineto(c17 * m.cos(m.asin(c37 / c19)) - c22 - c4, c37)
+				rt.moveto(c7, c15)
+				rt.lineto(c19 * m.cos(m.asin(c15 / c21)) - c24 - c6, c15)
+				rt.moveto(c7, c25)
+				rt.lineto(c19 * m.cos(m.asin(c25 / c21)) - c24 - c6, c25)
+				rt.moveto(c7, c26)
+				rt.lineto(c19 * m.cos(m.asin(c26 / c21)) - c24 - c6, c26)
+				rt.moveto(c7, c27)
+				rt.lineto(c19 * m.cos(m.asin(c27 / c21)) - c24 - c6, c27)
+				rt.moveto(c7, c28)
+				rt.lineto(c19 * m.cos(m.asin(c28 / c21)) - c24 - c6, c28)
+				rt.moveto(c7, c29)
+				rt.lineto(c19 * m.cos(m.asin(c29 / c21)) - c24 - c6, c29)
+				rt.moveto(c7, c30)
+				rt.lineto(c19 * m.cos(m.asin(c30 / c21)) - c24 - c6, c30)
+				rt.moveto(c7, c31)
+				rt.lineto(c19 * m.cos(m.asin(c31 / c21)) - c24 - c6, c31)
+				rt.moveto(c7, c32)
+				rt.lineto(c19 * m.cos(m.asin(c32 / c21)) - c24 - c6, c32)
+				rt.moveto(c7, c33)
+				rt.lineto(c19 * m.cos(m.asin(c33 / c21)) - c24 - c6, c33)
+				rt.moveto(c7, c34)
+				rt.lineto(c19 * m.cos(m.asin(c34 / c21)) - c24 - c6, c34)
+				rt.moveto(c7, c35)
+				rt.lineto(c19 * m.cos(m.asin(c35 / c21)) - c24 - c6, c35)
+				rt.moveto(c7, c36)
+				rt.lineto(c19 * m.cos(m.asin(c36 / c21)) - c24 - c6, c36)
+				rt.moveto(c7, c37)
+				rt.lineto(c19 * m.cos(m.asin(c37 / c21)) - c24 - c6, c37)
+				rt.moveto(c7, c38)
+				rt.lineto(c19 * m.cos(m.asin(c38 / c21)) - c24 - c6, c38)
+				rt.moveto(c7, c39)
+				rt.lineto(c19 * m.cos(m.asin(c39 / c21)) - c24 - c6, c39)
 			}
 		} else {
 			rt.save()
@@ -27186,34 +27195,34 @@ export function american_nor_port_draw(rt: Runtime, p: P): void {
 				rt.setColor(p["color"])
 			}
 			if (p["all leads"]) {
-				rt.moveto(c5, c43)
-				rt.lineto(c17 * m.cos(m.asin(c43 / c19)) - c22 - c4, c43)
-				rt.moveto(c5, c44)
-				rt.lineto(c17 * m.cos(m.asin(c44 / c19)) - c22 - c4, c44)
+				rt.moveto(c7, c45)
+				rt.lineto(c19 * m.cos(m.asin(c45 / c21)) - c24 - c6, c45)
+				rt.moveto(c7, c46)
+				rt.lineto(c19 * m.cos(m.asin(c46 / c21)) - c24 - c6, c46)
 			}
 		}
 		if (p["all leads:pgfcirc@draw@output@leads"]) {
-			rt.moveto(c45, 0)
-			rt.lineto(c46, 0)
+			rt.moveto(c47, 0)
+			rt.lineto(c48, 0)
 			rt.usePath("stroke")
 		}
-		if (c47 !== 0) {
-			rt.setLineWidth(c48)
+		if (c49 !== 0) {
+			rt.setLineWidth(c50)
 		} else {
-			rt.setLineWidth(c49)
+			rt.setLineWidth(c51)
 		}
 		if (p["american or shape/roundy"]) {
-			rt.moveto(c52, 0)
+			rt.moveto(c54, 0)
 			const cp_1 = rt.currentPoint()
-			rt.curveto(cp_1.x, cp_1.y + c53, cp_1.x - c55 + c56, cp_1.y + c7, cp_1.x - c55, cp_1.y + c7)
-			rt.arc(p["tripoles/american nor port/angle"], c57, c17, c19, 1, 0, 0, 1)
+			rt.curveto(cp_1.x, cp_1.y + c55, cp_1.x - c57 + c58, cp_1.y + c9, cp_1.x - c57, cp_1.y + c9)
+			rt.arc(p["tripoles/american nor port/angle"], c59, c19, c21, 1, 0, 0, 1)
 			const cp_2 = rt.currentPoint()
-			rt.curveto(cp_2.x + c56, cp_2.y, cp_2.x + c55, cp_2.y - c58 + c59, cp_2.x + c55, cp_2.y - c58)
+			rt.curveto(cp_2.x + c58, cp_2.y, cp_2.x + c57, cp_2.y - c60 + c61, cp_2.x + c57, cp_2.y - c60)
 		} else {
-			rt.moveto(c61, c7)
-			rt.arc(p["tripoles/american nor port/angle"], c57, c17, c19, 1, 0, 0, 1)
-			rt.curveto(c63, c58, c63, c64, c52, 0)
-			rt.curveto(c63, c65, c63, c7, c61, c7)
+			rt.moveto(c63, c9)
+			rt.arc(p["tripoles/american nor port/angle"], c59, c19, c21, 1, 0, 0, 1)
+			rt.curveto(c65, c60, c65, c66, c54, 0)
+			rt.curveto(c65, c67, c65, c9, c63, c9)
 		}
 	} else {
 		rt.save()
@@ -27222,14 +27231,14 @@ export function american_nor_port_draw(rt: Runtime, p: P): void {
 			rt.setColor(p["color"])
 		}
 		if (p["all leads"]) {
-			let n_0 = c66
-			let d_2 = c69
+			let n_0 = c68
+			let d_2 = c71
 			for (;;) {
 				if (n_0 > 0) {
-					let t_5 = d_2 + (c6 - 2 * c69)
-					rt.moveto(c5, t_5)
-					let t_6 = c17 * m.cos(m.asin(t_5 / c19)) - c22
-					rt.lineto(t_6 - c4, t_5)
+					let t_5 = d_2 + (c8 - 2 * c71)
+					rt.moveto(c7, t_5)
+					let t_6 = c19 * m.cos(m.asin(t_5 / c21)) - c24
+					rt.lineto(t_6 - c6, t_5)
 					let t_7 = n_0 - 1
 					n_0 = t_7
 					d_2 = t_5
@@ -27239,62 +27248,62 @@ export function american_nor_port_draw(rt: Runtime, p: P): void {
 				}
 			}
 			if (p["all leads:pgfcirc@draw@output@leads"]) {
-				rt.moveto(c45, 0)
-				rt.lineto(c46, 0)
+				rt.moveto(c47, 0)
+				rt.lineto(c48, 0)
 				rt.usePath("stroke")
 			}
-			if (c47 !== 0) {
-				rt.setLineWidth(c48)
+			if (c49 !== 0) {
+				rt.setLineWidth(c50)
 			} else {
-				rt.setLineWidth(c49)
+				rt.setLineWidth(c51)
 			}
 			if (p["american or shape/roundy"]) {
-				rt.moveto(c52, 0)
+				rt.moveto(c54, 0)
 				const cp_6 = rt.currentPoint()
-				rt.curveto(cp_6.x, cp_6.y + c53, cp_6.x - c55 + c56, cp_6.y + c7, cp_6.x - c55, cp_6.y + c7)
-				rt.arc(p["tripoles/american nor port/angle"], c57, c17, c19, 1, 0, 0, 1)
+				rt.curveto(cp_6.x, cp_6.y + c55, cp_6.x - c57 + c58, cp_6.y + c9, cp_6.x - c57, cp_6.y + c9)
+				rt.arc(p["tripoles/american nor port/angle"], c59, c19, c21, 1, 0, 0, 1)
 				const cp_7 = rt.currentPoint()
-				rt.curveto(cp_7.x + c56, cp_7.y, cp_7.x + c55, cp_7.y - c58 + c59, cp_7.x + c55, cp_7.y - c58)
+				rt.curveto(cp_7.x + c58, cp_7.y, cp_7.x + c57, cp_7.y - c60 + c61, cp_7.x + c57, cp_7.y - c60)
 			} else {
-				rt.moveto(c61, c7)
-				rt.arc(p["tripoles/american nor port/angle"], c57, c17, c19, 1, 0, 0, 1)
-				rt.curveto(c63, c58, c63, c64, c52, 0)
-				rt.curveto(c63, c65, c63, c7, c61, c7)
+				rt.moveto(c63, c9)
+				rt.arc(p["tripoles/american nor port/angle"], c59, c19, c21, 1, 0, 0, 1)
+				rt.curveto(c65, c60, c65, c66, c54, 0)
+				rt.curveto(c65, c67, c65, c9, c63, c9)
 			}
 		} else {
 			if (p["all leads:pgfcirc@draw@output@leads"]) {
-				rt.moveto(c45, 0)
-				rt.lineto(c46, 0)
+				rt.moveto(c47, 0)
+				rt.lineto(c48, 0)
 				rt.usePath("stroke")
 			}
-			if (c47 !== 0) {
-				rt.setLineWidth(c48)
+			if (c49 !== 0) {
+				rt.setLineWidth(c50)
 			} else {
-				rt.setLineWidth(c49)
+				rt.setLineWidth(c51)
 			}
 			if (p["american or shape/roundy"]) {
-				rt.moveto(c52, 0)
+				rt.moveto(c54, 0)
 				const cp_1 = rt.currentPoint()
-				rt.curveto(cp_1.x, cp_1.y + c53, cp_1.x - c55 + c56, cp_1.y + c7, cp_1.x - c55, cp_1.y + c7)
-				rt.arc(p["tripoles/american nor port/angle"], c57, c17, c19, 1, 0, 0, 1)
+				rt.curveto(cp_1.x, cp_1.y + c55, cp_1.x - c57 + c58, cp_1.y + c9, cp_1.x - c57, cp_1.y + c9)
+				rt.arc(p["tripoles/american nor port/angle"], c59, c19, c21, 1, 0, 0, 1)
 				const cp_2 = rt.currentPoint()
-				rt.curveto(cp_2.x + c56, cp_2.y, cp_2.x + c55, cp_2.y - c58 + c59, cp_2.x + c55, cp_2.y - c58)
+				rt.curveto(cp_2.x + c58, cp_2.y, cp_2.x + c57, cp_2.y - c60 + c61, cp_2.x + c57, cp_2.y - c60)
 			} else {
-				rt.moveto(c61, c7)
-				rt.arc(p["tripoles/american nor port/angle"], c57, c17, c19, 1, 0, 0, 1)
-				rt.curveto(c63, c58, c63, c64, c52, 0)
-				rt.curveto(c63, c65, c63, c7, c61, c7)
+				rt.moveto(c63, c9)
+				rt.arc(p["tripoles/american nor port/angle"], c59, c19, c21, 1, 0, 0, 1)
+				rt.curveto(c65, c60, c65, c66, c54, 0)
+				rt.curveto(c65, c67, c65, c9, c63, c9)
 			}
 		}
 	}
 	rt.closepath()
-	rt.moveto(c73, 0)
-	rt.curveto(c73, c74, c76, c70, c77, c70)
-	rt.curveto(c80, c70, c83, c74, c83, 0)
-	rt.curveto(c83, c78, c80, c81, c77, c81)
-	rt.curveto(c76, c81, c73, c78, c73, 0)
+	rt.moveto(c75, 0)
+	rt.curveto(c75, c76, c78, c72, c79, c72)
+	rt.curveto(c82, c72, c85, c76, c85, 0)
+	rt.curveto(c85, c80, c82, c83, c79, c83)
+	rt.curveto(c78, c83, c75, c80, c75, 0)
 	rt.closepath()
-	rt.moveto(c77, 0)
+	rt.moveto(c79, 0)
 	if (p["logic ports/fill"] === "none") {
 		rt.usePath("stroke")
 	} else {
@@ -27305,112 +27314,114 @@ export function american_nor_port_draw(rt: Runtime, p: P): void {
 }
 
 export function american_or_port_draw(rt: Runtime, p: P): void {
-	const c0 = p["logic ports/scale"] * p["bipoles/length"]
-	const c1 = p["tripoles/american or port/width"] * c0
-	const c2 = (-0.5) * c1
-	const c3 = 0.5 * c1
-	const c4 = p["tripoles/american or port/origin"] * c3
-	const c5 = c2 - c4
-	const c6 = p["tripoles/american or port/height"] * c0
-	const c7 = 0.5 * c6
-	const c8 = c6 / 16
+	const c0 = +(p["number inputs"] === 0)
+	const c1 = c0 ? p["tripoles/american or port/inputs"] : p["number inputs"]
+	const c2 = p["logic ports/scale"] * p["bipoles/length"]
+	const c3 = p["tripoles/american or port/width"] * c2
+	const c4 = (-0.5) * c3
+	const c5 = 0.5 * c3
+	const c6 = p["tripoles/american or port/origin"] * c5
+	const c7 = c4 - c6
+	const c8 = p["tripoles/american or port/height"] * c2
 	const c9 = 0.5 * c8
-	const c10 = c7 + c9
-	const c11 = 2 * c10
-	const c12 = c6 - c11
-	const c13 = c10 + c12
-	const c14 = p["tripoles/american or port/inner"] * c3
-	const c15 = m.cos(p["tripoles/american or port/angle"])
-	const c16 = 1 - c15
-	const c17 = c14 / c16
-	const c18 = m.sin(p["tripoles/american or port/angle"])
-	const c19 = c7 / c18
-	const c20 = p["tripoles/american or port/port width"] * c3
-	const c21 = c17 * c15
-	const c22 = c20 + c21
-	const c23 = c13 + c12
-	const c24 = c23 + c12
-	const c25 = c24 + c12
-	const c26 = c25 + c12
-	const c27 = c26 + c12
-	const c28 = c27 + c12
-	const c29 = c28 + c12
-	const c30 = c29 + c12
-	const c31 = c30 + c12
-	const c32 = c31 + c12
-	const c33 = c32 + c12
-	const c34 = c33 + c12
-	const c35 = c34 + c12
-	const c36 = c35 + c12
-	const c37 = c36 + c12
-	const c38 = c6 / 2
-	const c39 = 0.5 * c38
-	const c40 = c7 + c39
-	const c41 = 2 * c40
-	const c42 = c6 - c41
-	const c43 = c40 + c42
-	const c44 = c43 + c42
-	const c45 = c3 - c4
-	const c46 = c20 - c4
-	const c47 = +(p["logic ports/thickness"] === "none")
-	const c48 = p["tripoles/thickness"] * p["lineWidth"]
-	const c49 = p["logic ports/thickness"] * p["lineWidth"]
-	const c50 = 0.276142375 * c6
-	const c51 = 2 * c20
-	const c52 = 1.1045695 * c20
-	const c53 = -p["tripoles/american or port/angle"]
-	const c54 = (-0.5) * c6
-	const c55 = (-0.276142375) * c6
-	const c56 = c21 - c22
-	const c57 = c56 - c4
-	const c58 = 0.15 * c1
-	const c59 = c58 - c4
-	const c60 = (-0.25) * c6
-	const c61 = 0.25 * c6
-	const c62 = Math.min(16, p["tripoles/american or port/inputs"])
-	const c63 = c6 / c62
-	const c64 = 0.5 * c63
-	const c65 = c7 + c64
-	if (p["tripoles/american or port/inputs"] < 2) {
-		if (p["tripoles/american or port/inputs"] > 16) {
+	const c10 = c8 / 16
+	const c11 = 0.5 * c10
+	const c12 = c9 + c11
+	const c13 = 2 * c12
+	const c14 = c8 - c13
+	const c15 = c12 + c14
+	const c16 = p["tripoles/american or port/inner"] * c5
+	const c17 = m.cos(p["tripoles/american or port/angle"])
+	const c18 = 1 - c17
+	const c19 = c16 / c18
+	const c20 = m.sin(p["tripoles/american or port/angle"])
+	const c21 = c9 / c20
+	const c22 = p["tripoles/american or port/port width"] * c5
+	const c23 = c19 * c17
+	const c24 = c22 + c23
+	const c25 = c15 + c14
+	const c26 = c25 + c14
+	const c27 = c26 + c14
+	const c28 = c27 + c14
+	const c29 = c28 + c14
+	const c30 = c29 + c14
+	const c31 = c30 + c14
+	const c32 = c31 + c14
+	const c33 = c32 + c14
+	const c34 = c33 + c14
+	const c35 = c34 + c14
+	const c36 = c35 + c14
+	const c37 = c36 + c14
+	const c38 = c37 + c14
+	const c39 = c38 + c14
+	const c40 = c8 / 2
+	const c41 = 0.5 * c40
+	const c42 = c9 + c41
+	const c43 = 2 * c42
+	const c44 = c8 - c43
+	const c45 = c42 + c44
+	const c46 = c45 + c44
+	const c47 = c5 - c6
+	const c48 = c22 - c6
+	const c49 = +(p["logic ports/thickness"] === "none")
+	const c50 = p["tripoles/thickness"] * p["lineWidth"]
+	const c51 = p["logic ports/thickness"] * p["lineWidth"]
+	const c52 = 0.276142375 * c8
+	const c53 = 2 * c22
+	const c54 = 1.1045695 * c22
+	const c55 = -p["tripoles/american or port/angle"]
+	const c56 = (-0.5) * c8
+	const c57 = (-0.276142375) * c8
+	const c58 = c23 - c24
+	const c59 = c58 - c6
+	const c60 = 0.15 * c3
+	const c61 = c60 - c6
+	const c62 = (-0.25) * c8
+	const c63 = 0.25 * c8
+	const c64 = Math.min(16, c1)
+	const c65 = c8 / c64
+	const c66 = 0.5 * c65
+	const c67 = c9 + c66
+	if (c1 < 2) {
+		if (c1 > 16) {
 			rt.save()
 			rt.setCornersArced(0, 0)
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
 			if (p["all leads"]) {
-				rt.moveto(c5, c13)
-				rt.lineto(c17 * m.cos(m.asin(c13 / c19)) - c22 - c4, c13)
-				rt.moveto(c5, c23)
-				rt.lineto(c17 * m.cos(m.asin(c23 / c19)) - c22 - c4, c23)
-				rt.moveto(c5, c24)
-				rt.lineto(c17 * m.cos(m.asin(c24 / c19)) - c22 - c4, c24)
-				rt.moveto(c5, c25)
-				rt.lineto(c17 * m.cos(m.asin(c25 / c19)) - c22 - c4, c25)
-				rt.moveto(c5, c26)
-				rt.lineto(c17 * m.cos(m.asin(c26 / c19)) - c22 - c4, c26)
-				rt.moveto(c5, c27)
-				rt.lineto(c17 * m.cos(m.asin(c27 / c19)) - c22 - c4, c27)
-				rt.moveto(c5, c28)
-				rt.lineto(c17 * m.cos(m.asin(c28 / c19)) - c22 - c4, c28)
-				rt.moveto(c5, c29)
-				rt.lineto(c17 * m.cos(m.asin(c29 / c19)) - c22 - c4, c29)
-				rt.moveto(c5, c30)
-				rt.lineto(c17 * m.cos(m.asin(c30 / c19)) - c22 - c4, c30)
-				rt.moveto(c5, c31)
-				rt.lineto(c17 * m.cos(m.asin(c31 / c19)) - c22 - c4, c31)
-				rt.moveto(c5, c32)
-				rt.lineto(c17 * m.cos(m.asin(c32 / c19)) - c22 - c4, c32)
-				rt.moveto(c5, c33)
-				rt.lineto(c17 * m.cos(m.asin(c33 / c19)) - c22 - c4, c33)
-				rt.moveto(c5, c34)
-				rt.lineto(c17 * m.cos(m.asin(c34 / c19)) - c22 - c4, c34)
-				rt.moveto(c5, c35)
-				rt.lineto(c17 * m.cos(m.asin(c35 / c19)) - c22 - c4, c35)
-				rt.moveto(c5, c36)
-				rt.lineto(c17 * m.cos(m.asin(c36 / c19)) - c22 - c4, c36)
-				rt.moveto(c5, c37)
-				rt.lineto(c17 * m.cos(m.asin(c37 / c19)) - c22 - c4, c37)
+				rt.moveto(c7, c15)
+				rt.lineto(c19 * m.cos(m.asin(c15 / c21)) - c24 - c6, c15)
+				rt.moveto(c7, c25)
+				rt.lineto(c19 * m.cos(m.asin(c25 / c21)) - c24 - c6, c25)
+				rt.moveto(c7, c26)
+				rt.lineto(c19 * m.cos(m.asin(c26 / c21)) - c24 - c6, c26)
+				rt.moveto(c7, c27)
+				rt.lineto(c19 * m.cos(m.asin(c27 / c21)) - c24 - c6, c27)
+				rt.moveto(c7, c28)
+				rt.lineto(c19 * m.cos(m.asin(c28 / c21)) - c24 - c6, c28)
+				rt.moveto(c7, c29)
+				rt.lineto(c19 * m.cos(m.asin(c29 / c21)) - c24 - c6, c29)
+				rt.moveto(c7, c30)
+				rt.lineto(c19 * m.cos(m.asin(c30 / c21)) - c24 - c6, c30)
+				rt.moveto(c7, c31)
+				rt.lineto(c19 * m.cos(m.asin(c31 / c21)) - c24 - c6, c31)
+				rt.moveto(c7, c32)
+				rt.lineto(c19 * m.cos(m.asin(c32 / c21)) - c24 - c6, c32)
+				rt.moveto(c7, c33)
+				rt.lineto(c19 * m.cos(m.asin(c33 / c21)) - c24 - c6, c33)
+				rt.moveto(c7, c34)
+				rt.lineto(c19 * m.cos(m.asin(c34 / c21)) - c24 - c6, c34)
+				rt.moveto(c7, c35)
+				rt.lineto(c19 * m.cos(m.asin(c35 / c21)) - c24 - c6, c35)
+				rt.moveto(c7, c36)
+				rt.lineto(c19 * m.cos(m.asin(c36 / c21)) - c24 - c6, c36)
+				rt.moveto(c7, c37)
+				rt.lineto(c19 * m.cos(m.asin(c37 / c21)) - c24 - c6, c37)
+				rt.moveto(c7, c38)
+				rt.lineto(c19 * m.cos(m.asin(c38 / c21)) - c24 - c6, c38)
+				rt.moveto(c7, c39)
+				rt.lineto(c19 * m.cos(m.asin(c39 / c21)) - c24 - c6, c39)
 			}
 		} else {
 			rt.save()
@@ -27419,34 +27430,34 @@ export function american_or_port_draw(rt: Runtime, p: P): void {
 				rt.setColor(p["color"])
 			}
 			if (p["all leads"]) {
-				rt.moveto(c5, c43)
-				rt.lineto(c17 * m.cos(m.asin(c43 / c19)) - c22 - c4, c43)
-				rt.moveto(c5, c44)
-				rt.lineto(c17 * m.cos(m.asin(c44 / c19)) - c22 - c4, c44)
+				rt.moveto(c7, c45)
+				rt.lineto(c19 * m.cos(m.asin(c45 / c21)) - c24 - c6, c45)
+				rt.moveto(c7, c46)
+				rt.lineto(c19 * m.cos(m.asin(c46 / c21)) - c24 - c6, c46)
 			}
 		}
 		if (p["all leads:pgfcirc@draw@output@leads"]) {
-			rt.moveto(c45, 0)
-			rt.lineto(c46, 0)
+			rt.moveto(c47, 0)
+			rt.lineto(c48, 0)
 			rt.usePath("stroke")
 		}
-		if (c47 !== 0) {
-			rt.setLineWidth(c48)
+		if (c49 !== 0) {
+			rt.setLineWidth(c50)
 		} else {
-			rt.setLineWidth(c49)
+			rt.setLineWidth(c51)
 		}
 		if (p["american or shape/roundy"]) {
-			rt.moveto(c46, 0)
+			rt.moveto(c48, 0)
 			const cp_1 = rt.currentPoint()
-			rt.curveto(cp_1.x, cp_1.y + c50, cp_1.x - c51 + c52, cp_1.y + c7, cp_1.x - c51, cp_1.y + c7)
-			rt.arc(p["tripoles/american or port/angle"], c53, c17, c19, 1, 0, 0, 1)
+			rt.curveto(cp_1.x, cp_1.y + c52, cp_1.x - c53 + c54, cp_1.y + c9, cp_1.x - c53, cp_1.y + c9)
+			rt.arc(p["tripoles/american or port/angle"], c55, c19, c21, 1, 0, 0, 1)
 			const cp_2 = rt.currentPoint()
-			rt.curveto(cp_2.x + c52, cp_2.y, cp_2.x + c51, cp_2.y - c54 + c55, cp_2.x + c51, cp_2.y - c54)
+			rt.curveto(cp_2.x + c54, cp_2.y, cp_2.x + c53, cp_2.y - c56 + c57, cp_2.x + c53, cp_2.y - c56)
 		} else {
-			rt.moveto(c57, c7)
-			rt.arc(p["tripoles/american or port/angle"], c53, c17, c19, 1, 0, 0, 1)
-			rt.curveto(c59, c54, c59, c60, c46, 0)
-			rt.curveto(c59, c61, c59, c7, c57, c7)
+			rt.moveto(c59, c9)
+			rt.arc(p["tripoles/american or port/angle"], c55, c19, c21, 1, 0, 0, 1)
+			rt.curveto(c61, c56, c61, c62, c48, 0)
+			rt.curveto(c61, c63, c61, c9, c59, c9)
 		}
 	} else {
 		rt.save()
@@ -27455,14 +27466,14 @@ export function american_or_port_draw(rt: Runtime, p: P): void {
 			rt.setColor(p["color"])
 		}
 		if (p["all leads"]) {
-			let n_0 = c62
-			let d_2 = c65
+			let n_0 = c64
+			let d_2 = c67
 			for (;;) {
 				if (n_0 > 0) {
-					let t_5 = d_2 + (c6 - 2 * c65)
-					rt.moveto(c5, t_5)
-					let t_6 = c17 * m.cos(m.asin(t_5 / c19)) - c22
-					rt.lineto(t_6 - c4, t_5)
+					let t_5 = d_2 + (c8 - 2 * c67)
+					rt.moveto(c7, t_5)
+					let t_6 = c19 * m.cos(m.asin(t_5 / c21)) - c24
+					rt.lineto(t_6 - c6, t_5)
 					let t_7 = n_0 - 1
 					n_0 = t_7
 					d_2 = t_5
@@ -27472,51 +27483,51 @@ export function american_or_port_draw(rt: Runtime, p: P): void {
 				}
 			}
 			if (p["all leads:pgfcirc@draw@output@leads"]) {
-				rt.moveto(c45, 0)
-				rt.lineto(c46, 0)
+				rt.moveto(c47, 0)
+				rt.lineto(c48, 0)
 				rt.usePath("stroke")
 			}
-			if (c47 !== 0) {
-				rt.setLineWidth(c48)
+			if (c49 !== 0) {
+				rt.setLineWidth(c50)
 			} else {
-				rt.setLineWidth(c49)
+				rt.setLineWidth(c51)
 			}
 			if (p["american or shape/roundy"]) {
-				rt.moveto(c46, 0)
+				rt.moveto(c48, 0)
 				const cp_6 = rt.currentPoint()
-				rt.curveto(cp_6.x, cp_6.y + c50, cp_6.x - c51 + c52, cp_6.y + c7, cp_6.x - c51, cp_6.y + c7)
-				rt.arc(p["tripoles/american or port/angle"], c53, c17, c19, 1, 0, 0, 1)
+				rt.curveto(cp_6.x, cp_6.y + c52, cp_6.x - c53 + c54, cp_6.y + c9, cp_6.x - c53, cp_6.y + c9)
+				rt.arc(p["tripoles/american or port/angle"], c55, c19, c21, 1, 0, 0, 1)
 				const cp_7 = rt.currentPoint()
-				rt.curveto(cp_7.x + c52, cp_7.y, cp_7.x + c51, cp_7.y - c54 + c55, cp_7.x + c51, cp_7.y - c54)
+				rt.curveto(cp_7.x + c54, cp_7.y, cp_7.x + c53, cp_7.y - c56 + c57, cp_7.x + c53, cp_7.y - c56)
 			} else {
-				rt.moveto(c57, c7)
-				rt.arc(p["tripoles/american or port/angle"], c53, c17, c19, 1, 0, 0, 1)
-				rt.curveto(c59, c54, c59, c60, c46, 0)
-				rt.curveto(c59, c61, c59, c7, c57, c7)
+				rt.moveto(c59, c9)
+				rt.arc(p["tripoles/american or port/angle"], c55, c19, c21, 1, 0, 0, 1)
+				rt.curveto(c61, c56, c61, c62, c48, 0)
+				rt.curveto(c61, c63, c61, c9, c59, c9)
 			}
 		} else {
 			if (p["all leads:pgfcirc@draw@output@leads"]) {
-				rt.moveto(c45, 0)
-				rt.lineto(c46, 0)
+				rt.moveto(c47, 0)
+				rt.lineto(c48, 0)
 				rt.usePath("stroke")
 			}
-			if (c47 !== 0) {
-				rt.setLineWidth(c48)
+			if (c49 !== 0) {
+				rt.setLineWidth(c50)
 			} else {
-				rt.setLineWidth(c49)
+				rt.setLineWidth(c51)
 			}
 			if (p["american or shape/roundy"]) {
-				rt.moveto(c46, 0)
+				rt.moveto(c48, 0)
 				const cp_1 = rt.currentPoint()
-				rt.curveto(cp_1.x, cp_1.y + c50, cp_1.x - c51 + c52, cp_1.y + c7, cp_1.x - c51, cp_1.y + c7)
-				rt.arc(p["tripoles/american or port/angle"], c53, c17, c19, 1, 0, 0, 1)
+				rt.curveto(cp_1.x, cp_1.y + c52, cp_1.x - c53 + c54, cp_1.y + c9, cp_1.x - c53, cp_1.y + c9)
+				rt.arc(p["tripoles/american or port/angle"], c55, c19, c21, 1, 0, 0, 1)
 				const cp_2 = rt.currentPoint()
-				rt.curveto(cp_2.x + c52, cp_2.y, cp_2.x + c51, cp_2.y - c54 + c55, cp_2.x + c51, cp_2.y - c54)
+				rt.curveto(cp_2.x + c54, cp_2.y, cp_2.x + c53, cp_2.y - c56 + c57, cp_2.x + c53, cp_2.y - c56)
 			} else {
-				rt.moveto(c57, c7)
-				rt.arc(p["tripoles/american or port/angle"], c53, c17, c19, 1, 0, 0, 1)
-				rt.curveto(c59, c54, c59, c60, c46, 0)
-				rt.curveto(c59, c61, c59, c7, c57, c7)
+				rt.moveto(c59, c9)
+				rt.arc(p["tripoles/american or port/angle"], c55, c19, c21, 1, 0, 0, 1)
+				rt.curveto(c61, c56, c61, c62, c48, 0)
+				rt.curveto(c61, c63, c61, c9, c59, c9)
 			}
 		}
 	}
@@ -27531,116 +27542,118 @@ export function american_or_port_draw(rt: Runtime, p: P): void {
 }
 
 export function american_xor_port_draw(rt: Runtime, p: P): void {
-	const c0 = p["logic ports/scale"] * p["bipoles/length"]
-	const c1 = p["tripoles/american xor port/width"] * c0
-	const c2 = (-0.5) * c1
-	const c3 = 0.5 * c1
-	const c4 = p["tripoles/american xor port/origin"] * c3
-	const c5 = c2 - c4
-	const c6 = p["tripoles/american xor port/height"] * c0
-	const c7 = 0.5 * c6
-	const c8 = c6 / 16
+	const c0 = +(p["number inputs"] === 0)
+	const c1 = c0 ? p["tripoles/american xor port/inputs"] : p["number inputs"]
+	const c2 = p["logic ports/scale"] * p["bipoles/length"]
+	const c3 = p["tripoles/american xor port/width"] * c2
+	const c4 = (-0.5) * c3
+	const c5 = 0.5 * c3
+	const c6 = p["tripoles/american xor port/origin"] * c5
+	const c7 = c4 - c6
+	const c8 = p["tripoles/american xor port/height"] * c2
 	const c9 = 0.5 * c8
-	const c10 = c7 + c9
-	const c11 = 2 * c10
-	const c12 = c6 - c11
-	const c13 = c10 + c12
-	const c14 = p["tripoles/american xor port/inner"] * c3
-	const c15 = m.cos(p["tripoles/american xor port/angle"])
-	const c16 = 1 - c15
-	const c17 = c14 / c16
-	const c18 = 2 * p["lineWidth"]
-	const c19 = c17 - c18
-	const c20 = m.sin(p["tripoles/american xor port/angle"])
-	const c21 = c7 / c20
-	const c22 = c21 - c18
-	const c23 = p["tripoles/american xor port/port width"] * c3
-	const c24 = c17 * c15
-	const c25 = c23 + c24
-	const c26 = p["tripoles/american xor port/distance"] * c3
-	const c27 = c13 + c12
-	const c28 = c27 + c12
-	const c29 = c28 + c12
-	const c30 = c29 + c12
-	const c31 = c30 + c12
-	const c32 = c31 + c12
-	const c33 = c32 + c12
-	const c34 = c33 + c12
-	const c35 = c34 + c12
-	const c36 = c35 + c12
-	const c37 = c36 + c12
-	const c38 = c37 + c12
-	const c39 = c38 + c12
-	const c40 = c39 + c12
-	const c41 = c40 + c12
-	const c42 = c6 / 2
-	const c43 = 0.5 * c42
-	const c44 = c7 + c43
-	const c45 = 2 * c44
-	const c46 = c6 - c45
-	const c47 = c44 + c46
-	const c48 = c47 + c46
-	const c49 = c3 - c4
-	const c50 = c23 - c4
-	const c51 = +(p["logic ports/thickness"] === "none")
-	const c52 = p["tripoles/thickness"] * p["lineWidth"]
-	const c53 = p["logic ports/thickness"] * p["lineWidth"]
-	const c54 = 0.276142375 * c6
-	const c55 = 2 * c23
-	const c56 = 1.1045695 * c23
-	const c57 = -p["tripoles/american xor port/angle"]
-	const c58 = (-0.5) * c6
-	const c59 = (-0.276142375) * c6
-	const c60 = c24 - c25
-	const c61 = c60 - c4
-	const c62 = 0.15 * c1
-	const c63 = c62 - c4
-	const c64 = (-0.25) * c6
-	const c65 = 0.25 * c6
-	const c66 = Math.min(16, p["tripoles/american xor port/inputs"])
-	const c67 = c6 / c66
-	const c68 = 0.5 * c67
-	const c69 = c7 + c68
-	if (p["tripoles/american xor port/inputs"] < 2) {
-		if (p["tripoles/american xor port/inputs"] > 16) {
+	const c10 = c8 / 16
+	const c11 = 0.5 * c10
+	const c12 = c9 + c11
+	const c13 = 2 * c12
+	const c14 = c8 - c13
+	const c15 = c12 + c14
+	const c16 = p["tripoles/american xor port/inner"] * c5
+	const c17 = m.cos(p["tripoles/american xor port/angle"])
+	const c18 = 1 - c17
+	const c19 = c16 / c18
+	const c20 = 2 * p["lineWidth"]
+	const c21 = c19 - c20
+	const c22 = m.sin(p["tripoles/american xor port/angle"])
+	const c23 = c9 / c22
+	const c24 = c23 - c20
+	const c25 = p["tripoles/american xor port/port width"] * c5
+	const c26 = c19 * c17
+	const c27 = c25 + c26
+	const c28 = p["tripoles/american xor port/distance"] * c5
+	const c29 = c15 + c14
+	const c30 = c29 + c14
+	const c31 = c30 + c14
+	const c32 = c31 + c14
+	const c33 = c32 + c14
+	const c34 = c33 + c14
+	const c35 = c34 + c14
+	const c36 = c35 + c14
+	const c37 = c36 + c14
+	const c38 = c37 + c14
+	const c39 = c38 + c14
+	const c40 = c39 + c14
+	const c41 = c40 + c14
+	const c42 = c41 + c14
+	const c43 = c42 + c14
+	const c44 = c8 / 2
+	const c45 = 0.5 * c44
+	const c46 = c9 + c45
+	const c47 = 2 * c46
+	const c48 = c8 - c47
+	const c49 = c46 + c48
+	const c50 = c49 + c48
+	const c51 = c5 - c6
+	const c52 = c25 - c6
+	const c53 = +(p["logic ports/thickness"] === "none")
+	const c54 = p["tripoles/thickness"] * p["lineWidth"]
+	const c55 = p["logic ports/thickness"] * p["lineWidth"]
+	const c56 = 0.276142375 * c8
+	const c57 = 2 * c25
+	const c58 = 1.1045695 * c25
+	const c59 = -p["tripoles/american xor port/angle"]
+	const c60 = (-0.5) * c8
+	const c61 = (-0.276142375) * c8
+	const c62 = c26 - c27
+	const c63 = c62 - c6
+	const c64 = 0.15 * c3
+	const c65 = c64 - c6
+	const c66 = (-0.25) * c8
+	const c67 = 0.25 * c8
+	const c68 = Math.min(16, c1)
+	const c69 = c8 / c68
+	const c70 = 0.5 * c69
+	const c71 = c9 + c70
+	if (c1 < 2) {
+		if (c1 > 16) {
 			rt.save()
 			rt.setCornersArced(0, 0)
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
 			if (p["all leads"]) {
-				rt.moveto(c5, c13)
-				rt.lineto(c19 * m.cos(m.asin(c13 / c22)) - c25 - c26 - c4, c13)
-				rt.moveto(c5, c27)
-				rt.lineto(c19 * m.cos(m.asin(c27 / c22)) - c25 - c26 - c4, c27)
-				rt.moveto(c5, c28)
-				rt.lineto(c19 * m.cos(m.asin(c28 / c22)) - c25 - c26 - c4, c28)
-				rt.moveto(c5, c29)
-				rt.lineto(c19 * m.cos(m.asin(c29 / c22)) - c25 - c26 - c4, c29)
-				rt.moveto(c5, c30)
-				rt.lineto(c19 * m.cos(m.asin(c30 / c22)) - c25 - c26 - c4, c30)
-				rt.moveto(c5, c31)
-				rt.lineto(c19 * m.cos(m.asin(c31 / c22)) - c25 - c26 - c4, c31)
-				rt.moveto(c5, c32)
-				rt.lineto(c19 * m.cos(m.asin(c32 / c22)) - c25 - c26 - c4, c32)
-				rt.moveto(c5, c33)
-				rt.lineto(c19 * m.cos(m.asin(c33 / c22)) - c25 - c26 - c4, c33)
-				rt.moveto(c5, c34)
-				rt.lineto(c19 * m.cos(m.asin(c34 / c22)) - c25 - c26 - c4, c34)
-				rt.moveto(c5, c35)
-				rt.lineto(c19 * m.cos(m.asin(c35 / c22)) - c25 - c26 - c4, c35)
-				rt.moveto(c5, c36)
-				rt.lineto(c19 * m.cos(m.asin(c36 / c22)) - c25 - c26 - c4, c36)
-				rt.moveto(c5, c37)
-				rt.lineto(c19 * m.cos(m.asin(c37 / c22)) - c25 - c26 - c4, c37)
-				rt.moveto(c5, c38)
-				rt.lineto(c19 * m.cos(m.asin(c38 / c22)) - c25 - c26 - c4, c38)
-				rt.moveto(c5, c39)
-				rt.lineto(c19 * m.cos(m.asin(c39 / c22)) - c25 - c26 - c4, c39)
-				rt.moveto(c5, c40)
-				rt.lineto(c19 * m.cos(m.asin(c40 / c22)) - c25 - c26 - c4, c40)
-				rt.moveto(c5, c41)
-				rt.lineto(c19 * m.cos(m.asin(c41 / c22)) - c25 - c26 - c4, c41)
+				rt.moveto(c7, c15)
+				rt.lineto(c21 * m.cos(m.asin(c15 / c24)) - c27 - c28 - c6, c15)
+				rt.moveto(c7, c29)
+				rt.lineto(c21 * m.cos(m.asin(c29 / c24)) - c27 - c28 - c6, c29)
+				rt.moveto(c7, c30)
+				rt.lineto(c21 * m.cos(m.asin(c30 / c24)) - c27 - c28 - c6, c30)
+				rt.moveto(c7, c31)
+				rt.lineto(c21 * m.cos(m.asin(c31 / c24)) - c27 - c28 - c6, c31)
+				rt.moveto(c7, c32)
+				rt.lineto(c21 * m.cos(m.asin(c32 / c24)) - c27 - c28 - c6, c32)
+				rt.moveto(c7, c33)
+				rt.lineto(c21 * m.cos(m.asin(c33 / c24)) - c27 - c28 - c6, c33)
+				rt.moveto(c7, c34)
+				rt.lineto(c21 * m.cos(m.asin(c34 / c24)) - c27 - c28 - c6, c34)
+				rt.moveto(c7, c35)
+				rt.lineto(c21 * m.cos(m.asin(c35 / c24)) - c27 - c28 - c6, c35)
+				rt.moveto(c7, c36)
+				rt.lineto(c21 * m.cos(m.asin(c36 / c24)) - c27 - c28 - c6, c36)
+				rt.moveto(c7, c37)
+				rt.lineto(c21 * m.cos(m.asin(c37 / c24)) - c27 - c28 - c6, c37)
+				rt.moveto(c7, c38)
+				rt.lineto(c21 * m.cos(m.asin(c38 / c24)) - c27 - c28 - c6, c38)
+				rt.moveto(c7, c39)
+				rt.lineto(c21 * m.cos(m.asin(c39 / c24)) - c27 - c28 - c6, c39)
+				rt.moveto(c7, c40)
+				rt.lineto(c21 * m.cos(m.asin(c40 / c24)) - c27 - c28 - c6, c40)
+				rt.moveto(c7, c41)
+				rt.lineto(c21 * m.cos(m.asin(c41 / c24)) - c27 - c28 - c6, c41)
+				rt.moveto(c7, c42)
+				rt.lineto(c21 * m.cos(m.asin(c42 / c24)) - c27 - c28 - c6, c42)
+				rt.moveto(c7, c43)
+				rt.lineto(c21 * m.cos(m.asin(c43 / c24)) - c27 - c28 - c6, c43)
 			}
 		} else {
 			rt.save()
@@ -27649,34 +27662,34 @@ export function american_xor_port_draw(rt: Runtime, p: P): void {
 				rt.setColor(p["color"])
 			}
 			if (p["all leads"]) {
-				rt.moveto(c5, c47)
-				rt.lineto(c19 * m.cos(m.asin(c47 / c22)) - c25 - c26 - c4, c47)
-				rt.moveto(c5, c48)
-				rt.lineto(c19 * m.cos(m.asin(c48 / c22)) - c25 - c26 - c4, c48)
+				rt.moveto(c7, c49)
+				rt.lineto(c21 * m.cos(m.asin(c49 / c24)) - c27 - c28 - c6, c49)
+				rt.moveto(c7, c50)
+				rt.lineto(c21 * m.cos(m.asin(c50 / c24)) - c27 - c28 - c6, c50)
 			}
 		}
 		if (p["all leads:pgfcirc@draw@output@leads"]) {
-			rt.moveto(c49, 0)
-			rt.lineto(c50, 0)
+			rt.moveto(c51, 0)
+			rt.lineto(c52, 0)
 			rt.usePath("stroke")
 		}
-		if (c51 !== 0) {
-			rt.setLineWidth(c52)
+		if (c53 !== 0) {
+			rt.setLineWidth(c54)
 		} else {
-			rt.setLineWidth(c53)
+			rt.setLineWidth(c55)
 		}
 		if (p["american or shape/roundy"]) {
-			rt.moveto(c50, 0)
+			rt.moveto(c52, 0)
 			const cp_1 = rt.currentPoint()
-			rt.curveto(cp_1.x, cp_1.y + c54, cp_1.x - c55 + c56, cp_1.y + c7, cp_1.x - c55, cp_1.y + c7)
-			rt.arc(p["tripoles/american xor port/angle"], c57, c17, c21, 1, 0, 0, 1)
+			rt.curveto(cp_1.x, cp_1.y + c56, cp_1.x - c57 + c58, cp_1.y + c9, cp_1.x - c57, cp_1.y + c9)
+			rt.arc(p["tripoles/american xor port/angle"], c59, c19, c23, 1, 0, 0, 1)
 			const cp_2 = rt.currentPoint()
-			rt.curveto(cp_2.x + c56, cp_2.y, cp_2.x + c55, cp_2.y - c58 + c59, cp_2.x + c55, cp_2.y - c58)
+			rt.curveto(cp_2.x + c58, cp_2.y, cp_2.x + c57, cp_2.y - c60 + c61, cp_2.x + c57, cp_2.y - c60)
 		} else {
-			rt.moveto(c61, c7)
-			rt.arc(p["tripoles/american xor port/angle"], c57, c17, c21, 1, 0, 0, 1)
-			rt.curveto(c63, c58, c63, c64, c50, 0)
-			rt.curveto(c63, c65, c63, c7, c61, c7)
+			rt.moveto(c63, c9)
+			rt.arc(p["tripoles/american xor port/angle"], c59, c19, c23, 1, 0, 0, 1)
+			rt.curveto(c65, c60, c65, c66, c52, 0)
+			rt.curveto(c65, c67, c65, c9, c63, c9)
 		}
 	} else {
 		rt.save()
@@ -27685,15 +27698,15 @@ export function american_xor_port_draw(rt: Runtime, p: P): void {
 			rt.setColor(p["color"])
 		}
 		if (p["all leads"]) {
-			let n_0 = c66
-			let d_2 = c69
+			let n_0 = c68
+			let d_2 = c71
 			for (;;) {
 				if (n_0 > 0) {
-					let t_5 = d_2 + (c6 - 2 * c69)
-					rt.moveto(c5, t_5)
-					let t_6 = c19 * m.cos(m.asin(t_5 / c22)) - c25
-					let t_7 = t_6 - c26
-					rt.lineto(t_7 - c4, t_5)
+					let t_5 = d_2 + (c8 - 2 * c71)
+					rt.moveto(c7, t_5)
+					let t_6 = c21 * m.cos(m.asin(t_5 / c24)) - c27
+					let t_7 = t_6 - c28
+					rt.lineto(t_7 - c6, t_5)
 					let t_8 = n_0 - 1
 					n_0 = t_8
 					d_2 = t_5
@@ -27703,51 +27716,51 @@ export function american_xor_port_draw(rt: Runtime, p: P): void {
 				}
 			}
 			if (p["all leads:pgfcirc@draw@output@leads"]) {
-				rt.moveto(c49, 0)
-				rt.lineto(c50, 0)
+				rt.moveto(c51, 0)
+				rt.lineto(c52, 0)
 				rt.usePath("stroke")
 			}
-			if (c51 !== 0) {
-				rt.setLineWidth(c52)
+			if (c53 !== 0) {
+				rt.setLineWidth(c54)
 			} else {
-				rt.setLineWidth(c53)
+				rt.setLineWidth(c55)
 			}
 			if (p["american or shape/roundy"]) {
-				rt.moveto(c50, 0)
+				rt.moveto(c52, 0)
 				const cp_6 = rt.currentPoint()
-				rt.curveto(cp_6.x, cp_6.y + c54, cp_6.x - c55 + c56, cp_6.y + c7, cp_6.x - c55, cp_6.y + c7)
-				rt.arc(p["tripoles/american xor port/angle"], c57, c17, c21, 1, 0, 0, 1)
+				rt.curveto(cp_6.x, cp_6.y + c56, cp_6.x - c57 + c58, cp_6.y + c9, cp_6.x - c57, cp_6.y + c9)
+				rt.arc(p["tripoles/american xor port/angle"], c59, c19, c23, 1, 0, 0, 1)
 				const cp_7 = rt.currentPoint()
-				rt.curveto(cp_7.x + c56, cp_7.y, cp_7.x + c55, cp_7.y - c58 + c59, cp_7.x + c55, cp_7.y - c58)
+				rt.curveto(cp_7.x + c58, cp_7.y, cp_7.x + c57, cp_7.y - c60 + c61, cp_7.x + c57, cp_7.y - c60)
 			} else {
-				rt.moveto(c61, c7)
-				rt.arc(p["tripoles/american xor port/angle"], c57, c17, c21, 1, 0, 0, 1)
-				rt.curveto(c63, c58, c63, c64, c50, 0)
-				rt.curveto(c63, c65, c63, c7, c61, c7)
+				rt.moveto(c63, c9)
+				rt.arc(p["tripoles/american xor port/angle"], c59, c19, c23, 1, 0, 0, 1)
+				rt.curveto(c65, c60, c65, c66, c52, 0)
+				rt.curveto(c65, c67, c65, c9, c63, c9)
 			}
 		} else {
 			if (p["all leads:pgfcirc@draw@output@leads"]) {
-				rt.moveto(c49, 0)
-				rt.lineto(c50, 0)
+				rt.moveto(c51, 0)
+				rt.lineto(c52, 0)
 				rt.usePath("stroke")
 			}
-			if (c51 !== 0) {
-				rt.setLineWidth(c52)
+			if (c53 !== 0) {
+				rt.setLineWidth(c54)
 			} else {
-				rt.setLineWidth(c53)
+				rt.setLineWidth(c55)
 			}
 			if (p["american or shape/roundy"]) {
-				rt.moveto(c50, 0)
+				rt.moveto(c52, 0)
 				const cp_1 = rt.currentPoint()
-				rt.curveto(cp_1.x, cp_1.y + c54, cp_1.x - c55 + c56, cp_1.y + c7, cp_1.x - c55, cp_1.y + c7)
-				rt.arc(p["tripoles/american xor port/angle"], c57, c17, c21, 1, 0, 0, 1)
+				rt.curveto(cp_1.x, cp_1.y + c56, cp_1.x - c57 + c58, cp_1.y + c9, cp_1.x - c57, cp_1.y + c9)
+				rt.arc(p["tripoles/american xor port/angle"], c59, c19, c23, 1, 0, 0, 1)
 				const cp_2 = rt.currentPoint()
-				rt.curveto(cp_2.x + c56, cp_2.y, cp_2.x + c55, cp_2.y - c58 + c59, cp_2.x + c55, cp_2.y - c58)
+				rt.curveto(cp_2.x + c58, cp_2.y, cp_2.x + c57, cp_2.y - c60 + c61, cp_2.x + c57, cp_2.y - c60)
 			} else {
-				rt.moveto(c61, c7)
-				rt.arc(p["tripoles/american xor port/angle"], c57, c17, c21, 1, 0, 0, 1)
-				rt.curveto(c63, c58, c63, c64, c50, 0)
-				rt.curveto(c63, c65, c63, c7, c61, c7)
+				rt.moveto(c63, c9)
+				rt.arc(p["tripoles/american xor port/angle"], c59, c19, c23, 1, 0, 0, 1)
+				rt.curveto(c65, c60, c65, c66, c52, 0)
+				rt.curveto(c65, c67, c65, c9, c63, c9)
 			}
 		}
 	}
@@ -27758,141 +27771,143 @@ export function american_xor_port_draw(rt: Runtime, p: P): void {
 		rt.setFillColor(p["logic ports/fill"])
 		rt.usePath("fill,stroke")
 	}
-	rt.moveto(-c23 - c26 - c4, c22 * c20)
-	rt.arc(p["tripoles/american xor port/angle"], c57, c19, c22, 1, 0, 0, 1)
+	rt.moveto(-c25 - c28 - c6, c24 * c22)
+	rt.arc(p["tripoles/american xor port/angle"], c59, c21, c24, 1, 0, 0, 1)
 	rt.usePath("stroke")
 	rt.restore()
 }
 
 export function american_xnor_port_draw(rt: Runtime, p: P): void {
-	const c0 = p["logic ports/scale"] * p["bipoles/length"]
-	const c1 = p["tripoles/american xnor port/width"] * c0
-	const c2 = (-0.5) * c1
-	const c3 = 0.5 * c1
-	const c4 = p["tripoles/american xnor port/origin"] * c3
-	const c5 = c2 - c4
-	const c6 = p["tripoles/american xnor port/height"] * c0
-	const c7 = 0.5 * c6
-	const c8 = c6 / 16
+	const c0 = +(p["number inputs"] === 0)
+	const c1 = c0 ? p["tripoles/american xnor port/inputs"] : p["number inputs"]
+	const c2 = p["logic ports/scale"] * p["bipoles/length"]
+	const c3 = p["tripoles/american xnor port/width"] * c2
+	const c4 = (-0.5) * c3
+	const c5 = 0.5 * c3
+	const c6 = p["tripoles/american xnor port/origin"] * c5
+	const c7 = c4 - c6
+	const c8 = p["tripoles/american xnor port/height"] * c2
 	const c9 = 0.5 * c8
-	const c10 = c7 + c9
-	const c11 = 2 * c10
-	const c12 = c6 - c11
-	const c13 = c10 + c12
-	const c14 = p["tripoles/american xnor port/inner"] * c3
-	const c15 = m.cos(p["tripoles/american xnor port/angle"])
-	const c16 = 1 - c15
-	const c17 = c14 / c16
-	const c18 = 2 * p["lineWidth"]
-	const c19 = c17 - c18
-	const c20 = m.sin(p["tripoles/american xnor port/angle"])
-	const c21 = c7 / c20
-	const c22 = c21 - c18
-	const c23 = p["tripoles/american xnor port/port width"] * c3
-	const c24 = c17 * c15
-	const c25 = c23 + c24
-	const c26 = p["tripoles/american xor port/distance"] * c3
-	const c27 = c13 + c12
-	const c28 = c27 + c12
-	const c29 = c28 + c12
-	const c30 = c29 + c12
-	const c31 = c30 + c12
-	const c32 = c31 + c12
-	const c33 = c32 + c12
-	const c34 = c33 + c12
-	const c35 = c34 + c12
-	const c36 = c35 + c12
-	const c37 = c36 + c12
-	const c38 = c37 + c12
-	const c39 = c38 + c12
-	const c40 = c39 + c12
-	const c41 = c40 + c12
-	const c42 = c6 / 2
-	const c43 = 0.5 * c42
-	const c44 = c7 + c43
-	const c45 = 2 * c44
-	const c46 = c6 - c45
-	const c47 = c44 + c46
-	const c48 = c47 + c46
-	const c49 = c3 - c4
-	const c50 = c23 - c4
-	const c51 = +(p["logic ports/thickness"] === "none")
-	const c52 = p["tripoles/thickness"] * p["lineWidth"]
-	const c53 = p["logic ports/thickness"] * p["lineWidth"]
-	const c54 = p["tripoles/american xnor port/circle width"] * c3
-	const c55 = c23 - c54
-	const c56 = c55 - c4
-	const c57 = 0.276142375 * c6
-	const c58 = 2 * c23
-	const c59 = c58 - c54
-	const c60 = 0.55228475 * c59
-	const c61 = -p["tripoles/american xnor port/angle"]
-	const c62 = (-0.5) * c6
-	const c63 = (-0.276142375) * c6
-	const c64 = c24 - c25
-	const c65 = c64 - c4
-	const c66 = 0.15 * c1
-	const c67 = c66 - c4
-	const c68 = (-0.25) * c6
-	const c69 = 0.25 * c6
-	const c70 = Math.min(16, p["tripoles/american xnor port/inputs"])
-	const c71 = c6 / c70
-	const c72 = 0.5 * c71
-	const c73 = c7 + c72
-	const c74 = 0.5 * c54
-	const c75 = c55 + c74
-	const c76 = c75 + c74
-	const c77 = c76 - c4
-	const c78 = 0.276142375 * c54
-	const c79 = c75 + c78
-	const c80 = c79 - c4
-	const c81 = c75 - c4
-	const c82 = (-0.276142375) * c54
-	const c83 = c75 + c82
-	const c84 = c83 - c4
-	const c85 = (-0.5) * c54
-	const c86 = c75 + c85
-	const c87 = c86 - c4
-	if (p["tripoles/american xnor port/inputs"] < 2) {
-		if (p["tripoles/american xnor port/inputs"] > 16) {
+	const c10 = c8 / 16
+	const c11 = 0.5 * c10
+	const c12 = c9 + c11
+	const c13 = 2 * c12
+	const c14 = c8 - c13
+	const c15 = c12 + c14
+	const c16 = p["tripoles/american xnor port/inner"] * c5
+	const c17 = m.cos(p["tripoles/american xnor port/angle"])
+	const c18 = 1 - c17
+	const c19 = c16 / c18
+	const c20 = 2 * p["lineWidth"]
+	const c21 = c19 - c20
+	const c22 = m.sin(p["tripoles/american xnor port/angle"])
+	const c23 = c9 / c22
+	const c24 = c23 - c20
+	const c25 = p["tripoles/american xnor port/port width"] * c5
+	const c26 = c19 * c17
+	const c27 = c25 + c26
+	const c28 = p["tripoles/american xor port/distance"] * c5
+	const c29 = c15 + c14
+	const c30 = c29 + c14
+	const c31 = c30 + c14
+	const c32 = c31 + c14
+	const c33 = c32 + c14
+	const c34 = c33 + c14
+	const c35 = c34 + c14
+	const c36 = c35 + c14
+	const c37 = c36 + c14
+	const c38 = c37 + c14
+	const c39 = c38 + c14
+	const c40 = c39 + c14
+	const c41 = c40 + c14
+	const c42 = c41 + c14
+	const c43 = c42 + c14
+	const c44 = c8 / 2
+	const c45 = 0.5 * c44
+	const c46 = c9 + c45
+	const c47 = 2 * c46
+	const c48 = c8 - c47
+	const c49 = c46 + c48
+	const c50 = c49 + c48
+	const c51 = c5 - c6
+	const c52 = c25 - c6
+	const c53 = +(p["logic ports/thickness"] === "none")
+	const c54 = p["tripoles/thickness"] * p["lineWidth"]
+	const c55 = p["logic ports/thickness"] * p["lineWidth"]
+	const c56 = p["tripoles/american xnor port/circle width"] * c5
+	const c57 = c25 - c56
+	const c58 = c57 - c6
+	const c59 = 0.276142375 * c8
+	const c60 = 2 * c25
+	const c61 = c60 - c56
+	const c62 = 0.55228475 * c61
+	const c63 = -p["tripoles/american xnor port/angle"]
+	const c64 = (-0.5) * c8
+	const c65 = (-0.276142375) * c8
+	const c66 = c26 - c27
+	const c67 = c66 - c6
+	const c68 = 0.15 * c3
+	const c69 = c68 - c6
+	const c70 = (-0.25) * c8
+	const c71 = 0.25 * c8
+	const c72 = Math.min(16, c1)
+	const c73 = c8 / c72
+	const c74 = 0.5 * c73
+	const c75 = c9 + c74
+	const c76 = 0.5 * c56
+	const c77 = c57 + c76
+	const c78 = c77 + c76
+	const c79 = c78 - c6
+	const c80 = 0.276142375 * c56
+	const c81 = c77 + c80
+	const c82 = c81 - c6
+	const c83 = c77 - c6
+	const c84 = (-0.276142375) * c56
+	const c85 = c77 + c84
+	const c86 = c85 - c6
+	const c87 = (-0.5) * c56
+	const c88 = c77 + c87
+	const c89 = c88 - c6
+	if (c1 < 2) {
+		if (c1 > 16) {
 			rt.save()
 			rt.setCornersArced(0, 0)
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
 			if (p["all leads"]) {
-				rt.moveto(c5, c13)
-				rt.lineto(c19 * m.cos(m.asin(c13 / c22)) - c25 - c26 - c4, c13)
-				rt.moveto(c5, c27)
-				rt.lineto(c19 * m.cos(m.asin(c27 / c22)) - c25 - c26 - c4, c27)
-				rt.moveto(c5, c28)
-				rt.lineto(c19 * m.cos(m.asin(c28 / c22)) - c25 - c26 - c4, c28)
-				rt.moveto(c5, c29)
-				rt.lineto(c19 * m.cos(m.asin(c29 / c22)) - c25 - c26 - c4, c29)
-				rt.moveto(c5, c30)
-				rt.lineto(c19 * m.cos(m.asin(c30 / c22)) - c25 - c26 - c4, c30)
-				rt.moveto(c5, c31)
-				rt.lineto(c19 * m.cos(m.asin(c31 / c22)) - c25 - c26 - c4, c31)
-				rt.moveto(c5, c32)
-				rt.lineto(c19 * m.cos(m.asin(c32 / c22)) - c25 - c26 - c4, c32)
-				rt.moveto(c5, c33)
-				rt.lineto(c19 * m.cos(m.asin(c33 / c22)) - c25 - c26 - c4, c33)
-				rt.moveto(c5, c34)
-				rt.lineto(c19 * m.cos(m.asin(c34 / c22)) - c25 - c26 - c4, c34)
-				rt.moveto(c5, c35)
-				rt.lineto(c19 * m.cos(m.asin(c35 / c22)) - c25 - c26 - c4, c35)
-				rt.moveto(c5, c36)
-				rt.lineto(c19 * m.cos(m.asin(c36 / c22)) - c25 - c26 - c4, c36)
-				rt.moveto(c5, c37)
-				rt.lineto(c19 * m.cos(m.asin(c37 / c22)) - c25 - c26 - c4, c37)
-				rt.moveto(c5, c38)
-				rt.lineto(c19 * m.cos(m.asin(c38 / c22)) - c25 - c26 - c4, c38)
-				rt.moveto(c5, c39)
-				rt.lineto(c19 * m.cos(m.asin(c39 / c22)) - c25 - c26 - c4, c39)
-				rt.moveto(c5, c40)
-				rt.lineto(c19 * m.cos(m.asin(c40 / c22)) - c25 - c26 - c4, c40)
-				rt.moveto(c5, c41)
-				rt.lineto(c19 * m.cos(m.asin(c41 / c22)) - c25 - c26 - c4, c41)
+				rt.moveto(c7, c15)
+				rt.lineto(c21 * m.cos(m.asin(c15 / c24)) - c27 - c28 - c6, c15)
+				rt.moveto(c7, c29)
+				rt.lineto(c21 * m.cos(m.asin(c29 / c24)) - c27 - c28 - c6, c29)
+				rt.moveto(c7, c30)
+				rt.lineto(c21 * m.cos(m.asin(c30 / c24)) - c27 - c28 - c6, c30)
+				rt.moveto(c7, c31)
+				rt.lineto(c21 * m.cos(m.asin(c31 / c24)) - c27 - c28 - c6, c31)
+				rt.moveto(c7, c32)
+				rt.lineto(c21 * m.cos(m.asin(c32 / c24)) - c27 - c28 - c6, c32)
+				rt.moveto(c7, c33)
+				rt.lineto(c21 * m.cos(m.asin(c33 / c24)) - c27 - c28 - c6, c33)
+				rt.moveto(c7, c34)
+				rt.lineto(c21 * m.cos(m.asin(c34 / c24)) - c27 - c28 - c6, c34)
+				rt.moveto(c7, c35)
+				rt.lineto(c21 * m.cos(m.asin(c35 / c24)) - c27 - c28 - c6, c35)
+				rt.moveto(c7, c36)
+				rt.lineto(c21 * m.cos(m.asin(c36 / c24)) - c27 - c28 - c6, c36)
+				rt.moveto(c7, c37)
+				rt.lineto(c21 * m.cos(m.asin(c37 / c24)) - c27 - c28 - c6, c37)
+				rt.moveto(c7, c38)
+				rt.lineto(c21 * m.cos(m.asin(c38 / c24)) - c27 - c28 - c6, c38)
+				rt.moveto(c7, c39)
+				rt.lineto(c21 * m.cos(m.asin(c39 / c24)) - c27 - c28 - c6, c39)
+				rt.moveto(c7, c40)
+				rt.lineto(c21 * m.cos(m.asin(c40 / c24)) - c27 - c28 - c6, c40)
+				rt.moveto(c7, c41)
+				rt.lineto(c21 * m.cos(m.asin(c41 / c24)) - c27 - c28 - c6, c41)
+				rt.moveto(c7, c42)
+				rt.lineto(c21 * m.cos(m.asin(c42 / c24)) - c27 - c28 - c6, c42)
+				rt.moveto(c7, c43)
+				rt.lineto(c21 * m.cos(m.asin(c43 / c24)) - c27 - c28 - c6, c43)
 			}
 		} else {
 			rt.save()
@@ -27901,34 +27916,34 @@ export function american_xnor_port_draw(rt: Runtime, p: P): void {
 				rt.setColor(p["color"])
 			}
 			if (p["all leads"]) {
-				rt.moveto(c5, c47)
-				rt.lineto(c19 * m.cos(m.asin(c47 / c22)) - c25 - c26 - c4, c47)
-				rt.moveto(c5, c48)
-				rt.lineto(c19 * m.cos(m.asin(c48 / c22)) - c25 - c26 - c4, c48)
+				rt.moveto(c7, c49)
+				rt.lineto(c21 * m.cos(m.asin(c49 / c24)) - c27 - c28 - c6, c49)
+				rt.moveto(c7, c50)
+				rt.lineto(c21 * m.cos(m.asin(c50 / c24)) - c27 - c28 - c6, c50)
 			}
 		}
 		if (p["all leads:pgfcirc@draw@output@leads"]) {
-			rt.moveto(c49, 0)
-			rt.lineto(c50, 0)
+			rt.moveto(c51, 0)
+			rt.lineto(c52, 0)
 			rt.usePath("stroke")
 		}
-		if (c51 !== 0) {
-			rt.setLineWidth(c52)
+		if (c53 !== 0) {
+			rt.setLineWidth(c54)
 		} else {
-			rt.setLineWidth(c53)
+			rt.setLineWidth(c55)
 		}
 		if (p["american or shape/roundy"]) {
-			rt.moveto(c56, 0)
+			rt.moveto(c58, 0)
 			const cp_1 = rt.currentPoint()
-			rt.curveto(cp_1.x, cp_1.y + c57, cp_1.x - c59 + c60, cp_1.y + c7, cp_1.x - c59, cp_1.y + c7)
-			rt.arc(p["tripoles/american xnor port/angle"], c61, c17, c21, 1, 0, 0, 1)
+			rt.curveto(cp_1.x, cp_1.y + c59, cp_1.x - c61 + c62, cp_1.y + c9, cp_1.x - c61, cp_1.y + c9)
+			rt.arc(p["tripoles/american xnor port/angle"], c63, c19, c23, 1, 0, 0, 1)
 			const cp_2 = rt.currentPoint()
-			rt.curveto(cp_2.x + c60, cp_2.y, cp_2.x + c59, cp_2.y - c62 + c63, cp_2.x + c59, cp_2.y - c62)
+			rt.curveto(cp_2.x + c62, cp_2.y, cp_2.x + c61, cp_2.y - c64 + c65, cp_2.x + c61, cp_2.y - c64)
 		} else {
-			rt.moveto(c65, c7)
-			rt.arc(p["tripoles/american xnor port/angle"], c61, c17, c21, 1, 0, 0, 1)
-			rt.curveto(c67, c62, c67, c68, c56, 0)
-			rt.curveto(c67, c69, c67, c7, c65, c7)
+			rt.moveto(c67, c9)
+			rt.arc(p["tripoles/american xnor port/angle"], c63, c19, c23, 1, 0, 0, 1)
+			rt.curveto(c69, c64, c69, c70, c58, 0)
+			rt.curveto(c69, c71, c69, c9, c67, c9)
 		}
 	} else {
 		rt.save()
@@ -27937,15 +27952,15 @@ export function american_xnor_port_draw(rt: Runtime, p: P): void {
 			rt.setColor(p["color"])
 		}
 		if (p["all leads"]) {
-			let n_0 = c70
-			let d_2 = c73
+			let n_0 = c72
+			let d_2 = c75
 			for (;;) {
 				if (n_0 > 0) {
-					let t_5 = d_2 + (c6 - 2 * c73)
-					rt.moveto(c5, t_5)
-					let t_6 = c19 * m.cos(m.asin(t_5 / c22)) - c25
-					let t_7 = t_6 - c26
-					rt.lineto(t_7 - c4, t_5)
+					let t_5 = d_2 + (c8 - 2 * c75)
+					rt.moveto(c7, t_5)
+					let t_6 = c21 * m.cos(m.asin(t_5 / c24)) - c27
+					let t_7 = t_6 - c28
+					rt.lineto(t_7 - c6, t_5)
 					let t_8 = n_0 - 1
 					n_0 = t_8
 					d_2 = t_5
@@ -27955,70 +27970,70 @@ export function american_xnor_port_draw(rt: Runtime, p: P): void {
 				}
 			}
 			if (p["all leads:pgfcirc@draw@output@leads"]) {
-				rt.moveto(c49, 0)
-				rt.lineto(c50, 0)
+				rt.moveto(c51, 0)
+				rt.lineto(c52, 0)
 				rt.usePath("stroke")
 			}
-			if (c51 !== 0) {
-				rt.setLineWidth(c52)
+			if (c53 !== 0) {
+				rt.setLineWidth(c54)
 			} else {
-				rt.setLineWidth(c53)
+				rt.setLineWidth(c55)
 			}
 			if (p["american or shape/roundy"]) {
-				rt.moveto(c56, 0)
+				rt.moveto(c58, 0)
 				const cp_6 = rt.currentPoint()
-				rt.curveto(cp_6.x, cp_6.y + c57, cp_6.x - c59 + c60, cp_6.y + c7, cp_6.x - c59, cp_6.y + c7)
-				rt.arc(p["tripoles/american xnor port/angle"], c61, c17, c21, 1, 0, 0, 1)
+				rt.curveto(cp_6.x, cp_6.y + c59, cp_6.x - c61 + c62, cp_6.y + c9, cp_6.x - c61, cp_6.y + c9)
+				rt.arc(p["tripoles/american xnor port/angle"], c63, c19, c23, 1, 0, 0, 1)
 				const cp_7 = rt.currentPoint()
-				rt.curveto(cp_7.x + c60, cp_7.y, cp_7.x + c59, cp_7.y - c62 + c63, cp_7.x + c59, cp_7.y - c62)
+				rt.curveto(cp_7.x + c62, cp_7.y, cp_7.x + c61, cp_7.y - c64 + c65, cp_7.x + c61, cp_7.y - c64)
 			} else {
-				rt.moveto(c65, c7)
-				rt.arc(p["tripoles/american xnor port/angle"], c61, c17, c21, 1, 0, 0, 1)
-				rt.curveto(c67, c62, c67, c68, c56, 0)
-				rt.curveto(c67, c69, c67, c7, c65, c7)
+				rt.moveto(c67, c9)
+				rt.arc(p["tripoles/american xnor port/angle"], c63, c19, c23, 1, 0, 0, 1)
+				rt.curveto(c69, c64, c69, c70, c58, 0)
+				rt.curveto(c69, c71, c69, c9, c67, c9)
 			}
 		} else {
 			if (p["all leads:pgfcirc@draw@output@leads"]) {
-				rt.moveto(c49, 0)
-				rt.lineto(c50, 0)
+				rt.moveto(c51, 0)
+				rt.lineto(c52, 0)
 				rt.usePath("stroke")
 			}
-			if (c51 !== 0) {
-				rt.setLineWidth(c52)
+			if (c53 !== 0) {
+				rt.setLineWidth(c54)
 			} else {
-				rt.setLineWidth(c53)
+				rt.setLineWidth(c55)
 			}
 			if (p["american or shape/roundy"]) {
-				rt.moveto(c56, 0)
+				rt.moveto(c58, 0)
 				const cp_1 = rt.currentPoint()
-				rt.curveto(cp_1.x, cp_1.y + c57, cp_1.x - c59 + c60, cp_1.y + c7, cp_1.x - c59, cp_1.y + c7)
-				rt.arc(p["tripoles/american xnor port/angle"], c61, c17, c21, 1, 0, 0, 1)
+				rt.curveto(cp_1.x, cp_1.y + c59, cp_1.x - c61 + c62, cp_1.y + c9, cp_1.x - c61, cp_1.y + c9)
+				rt.arc(p["tripoles/american xnor port/angle"], c63, c19, c23, 1, 0, 0, 1)
 				const cp_2 = rt.currentPoint()
-				rt.curveto(cp_2.x + c60, cp_2.y, cp_2.x + c59, cp_2.y - c62 + c63, cp_2.x + c59, cp_2.y - c62)
+				rt.curveto(cp_2.x + c62, cp_2.y, cp_2.x + c61, cp_2.y - c64 + c65, cp_2.x + c61, cp_2.y - c64)
 			} else {
-				rt.moveto(c65, c7)
-				rt.arc(p["tripoles/american xnor port/angle"], c61, c17, c21, 1, 0, 0, 1)
-				rt.curveto(c67, c62, c67, c68, c56, 0)
-				rt.curveto(c67, c69, c67, c7, c65, c7)
+				rt.moveto(c67, c9)
+				rt.arc(p["tripoles/american xnor port/angle"], c63, c19, c23, 1, 0, 0, 1)
+				rt.curveto(c69, c64, c69, c70, c58, 0)
+				rt.curveto(c69, c71, c69, c9, c67, c9)
 			}
 		}
 	}
 	rt.closepath()
-	rt.moveto(c77, 0)
-	rt.curveto(c77, c78, c80, c74, c81, c74)
-	rt.curveto(c84, c74, c87, c78, c87, 0)
-	rt.curveto(c87, c82, c84, c85, c81, c85)
-	rt.curveto(c80, c85, c77, c82, c77, 0)
+	rt.moveto(c79, 0)
+	rt.curveto(c79, c80, c82, c76, c83, c76)
+	rt.curveto(c86, c76, c89, c80, c89, 0)
+	rt.curveto(c89, c84, c86, c87, c83, c87)
+	rt.curveto(c82, c87, c79, c84, c79, 0)
 	rt.closepath()
-	rt.moveto(c81, 0)
+	rt.moveto(c83, 0)
 	if (p["logic ports/fill"] === "none") {
 		rt.usePath("stroke")
 	} else {
 		rt.setFillColor(p["logic ports/fill"])
 		rt.usePath("fill,stroke")
 	}
-	rt.moveto(p["tripoles/american xnor port/port width"] * c2 - c26 - c4, c22 * c20)
-	rt.arc(p["tripoles/american xnor port/angle"], c61, c19, c22, 1, 0, 0, 1)
+	rt.moveto(p["tripoles/american xnor port/port width"] * c4 - c28 - c6, c24 * c22)
+	rt.arc(p["tripoles/american xnor port/angle"], c63, c21, c24, 1, 0, 0, 1)
 	rt.usePath("stroke")
 	rt.restore()
 }
@@ -28291,75 +28306,77 @@ export function schmitt_draw(rt: Runtime, p: P): void {
 }
 
 export function european_and_port_draw(rt: Runtime, p: P): void {
-	const c0 = +(p["logic ports/thickness"] === "none")
-	const c1 = p["tripoles/thickness"] * p["lineWidth"]
-	const c2 = p["logic ports/thickness"] * p["lineWidth"]
-	const c3 = p["logic ports/scale"] * p["bipoles/length"]
-	const c4 = p["tripoles/european and port/width"] * c3
-	const c5 = (-0.5) * c4
-	const c6 = p["tripoles/european and port/reserved"] * c5
-	const c7 = 0.5 * c4
-	const c8 = p["tripoles/european and port/origin"] * c7
-	const c9 = c6 - c8
-	const c10 = p["tripoles/european and port/height"] * c3
-	const c11 = 0.5 * c10
-	const c12 = p["tripoles/european and port/reserved"] * c7
-	const c13 = c12 - c6
-	const c14 = (-0.5) * c10
-	const c15 = c14 - c11
-	const c16 = +(p["logic ports/fill"] === "none")
-	const c17 = c5 - c8
-	const c18 = c10 / 16
-	const c19 = 0.5 * c18
-	const c20 = c11 + c19
-	const c21 = 2 * c20
-	const c22 = c10 - c21
-	const c23 = c20 + c22
-	const c24 = c23 + c22
-	const c25 = c24 + c22
-	const c26 = c25 + c22
-	const c27 = c26 + c22
-	const c28 = c27 + c22
-	const c29 = c28 + c22
-	const c30 = c29 + c22
-	const c31 = c30 + c22
-	const c32 = c31 + c22
-	const c33 = c32 + c22
-	const c34 = c33 + c22
-	const c35 = c34 + c22
-	const c36 = c35 + c22
-	const c37 = c36 + c22
-	const c38 = c37 + c22
-	const c39 = c10 / 2
-	const c40 = 0.5 * c39
-	const c41 = c11 + c40
-	const c42 = 2 * c41
-	const c43 = c10 - c42
-	const c44 = c41 + c43
-	const c45 = c44 + c43
-	const c46 = Math.min(16, p["tripoles/european and port/inputs"])
-	const c47 = c10 / c46
-	const c48 = 0.5 * c47
-	const c49 = c11 + c48
-	const c50 = -c8
-	const c51 = p["outer a"] * p["outer d"]
-	const c52 = p["outer b"] * p["outer c"]
-	const c53 = c51 - c52
-	if (p["tripoles/european and port/inputs"] < 2) {
-		if (p["tripoles/european and port/inputs"] > 16) {
+	const c0 = +(p["number inputs"] === 0)
+	const c1 = c0 ? p["tripoles/european and port/inputs"] : p["number inputs"]
+	const c2 = +(p["logic ports/thickness"] === "none")
+	const c3 = p["tripoles/thickness"] * p["lineWidth"]
+	const c4 = p["logic ports/thickness"] * p["lineWidth"]
+	const c5 = p["logic ports/scale"] * p["bipoles/length"]
+	const c6 = p["tripoles/european and port/width"] * c5
+	const c7 = (-0.5) * c6
+	const c8 = p["tripoles/european and port/reserved"] * c7
+	const c9 = 0.5 * c6
+	const c10 = p["tripoles/european and port/origin"] * c9
+	const c11 = c8 - c10
+	const c12 = p["tripoles/european and port/height"] * c5
+	const c13 = 0.5 * c12
+	const c14 = p["tripoles/european and port/reserved"] * c9
+	const c15 = c14 - c8
+	const c16 = (-0.5) * c12
+	const c17 = c16 - c13
+	const c18 = +(p["logic ports/fill"] === "none")
+	const c19 = c7 - c10
+	const c20 = c12 / 16
+	const c21 = 0.5 * c20
+	const c22 = c13 + c21
+	const c23 = 2 * c22
+	const c24 = c12 - c23
+	const c25 = c22 + c24
+	const c26 = c25 + c24
+	const c27 = c26 + c24
+	const c28 = c27 + c24
+	const c29 = c28 + c24
+	const c30 = c29 + c24
+	const c31 = c30 + c24
+	const c32 = c31 + c24
+	const c33 = c32 + c24
+	const c34 = c33 + c24
+	const c35 = c34 + c24
+	const c36 = c35 + c24
+	const c37 = c36 + c24
+	const c38 = c37 + c24
+	const c39 = c38 + c24
+	const c40 = c39 + c24
+	const c41 = c12 / 2
+	const c42 = 0.5 * c41
+	const c43 = c13 + c42
+	const c44 = 2 * c43
+	const c45 = c12 - c44
+	const c46 = c43 + c45
+	const c47 = c46 + c45
+	const c48 = Math.min(16, c1)
+	const c49 = c12 / c48
+	const c50 = 0.5 * c49
+	const c51 = c13 + c50
+	const c52 = -c10
+	const c53 = p["outer a"] * p["outer d"]
+	const c54 = p["outer b"] * p["outer c"]
+	const c55 = c53 - c54
+	if (c1 < 2) {
+		if (c1 > 16) {
 			rt.save()
 			rt.setCornersArced(0, 0)
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
 			rt.save()
-			if (c0 !== 0) {
-				rt.setLineWidth(c1)
+			if (c2 !== 0) {
+				rt.setLineWidth(c3)
 			} else {
-				rt.setLineWidth(c2)
+				rt.setLineWidth(c4)
 			}
-			rt.rect(c9, c11, c13, c15)
-			if (c16 !== 0) {
+			rt.rect(c11, c13, c15, c17)
+			if (c18 !== 0) {
 				rt.usePath("stroke")
 			} else {
 				rt.setFillColor(p["logic ports/fill"])
@@ -28367,38 +28384,38 @@ export function european_and_port_draw(rt: Runtime, p: P): void {
 			}
 			rt.restore()
 			if (p["all leads"]) {
-				rt.moveto(c17, c23)
-				rt.lineto(c9, c23)
-				rt.moveto(c17, c24)
-				rt.lineto(c9, c24)
-				rt.moveto(c17, c25)
-				rt.lineto(c9, c25)
-				rt.moveto(c17, c26)
-				rt.lineto(c9, c26)
-				rt.moveto(c17, c27)
-				rt.lineto(c9, c27)
-				rt.moveto(c17, c28)
-				rt.lineto(c9, c28)
-				rt.moveto(c17, c29)
-				rt.lineto(c9, c29)
-				rt.moveto(c17, c30)
-				rt.lineto(c9, c30)
-				rt.moveto(c17, c31)
-				rt.lineto(c9, c31)
-				rt.moveto(c17, c32)
-				rt.lineto(c9, c32)
-				rt.moveto(c17, c33)
-				rt.lineto(c9, c33)
-				rt.moveto(c17, c34)
-				rt.lineto(c9, c34)
-				rt.moveto(c17, c35)
-				rt.lineto(c9, c35)
-				rt.moveto(c17, c36)
-				rt.lineto(c9, c36)
-				rt.moveto(c17, c37)
-				rt.lineto(c9, c37)
-				rt.moveto(c17, c38)
-				rt.lineto(c9, c38)
+				rt.moveto(c19, c25)
+				rt.lineto(c11, c25)
+				rt.moveto(c19, c26)
+				rt.lineto(c11, c26)
+				rt.moveto(c19, c27)
+				rt.lineto(c11, c27)
+				rt.moveto(c19, c28)
+				rt.lineto(c11, c28)
+				rt.moveto(c19, c29)
+				rt.lineto(c11, c29)
+				rt.moveto(c19, c30)
+				rt.lineto(c11, c30)
+				rt.moveto(c19, c31)
+				rt.lineto(c11, c31)
+				rt.moveto(c19, c32)
+				rt.lineto(c11, c32)
+				rt.moveto(c19, c33)
+				rt.lineto(c11, c33)
+				rt.moveto(c19, c34)
+				rt.lineto(c11, c34)
+				rt.moveto(c19, c35)
+				rt.lineto(c11, c35)
+				rt.moveto(c19, c36)
+				rt.lineto(c11, c36)
+				rt.moveto(c19, c37)
+				rt.lineto(c11, c37)
+				rt.moveto(c19, c38)
+				rt.lineto(c11, c38)
+				rt.moveto(c19, c39)
+				rt.lineto(c11, c39)
+				rt.moveto(c19, c40)
+				rt.lineto(c11, c40)
 				rt.usePath("stroke")
 			}
 		} else {
@@ -28408,13 +28425,13 @@ export function european_and_port_draw(rt: Runtime, p: P): void {
 				rt.setColor(p["color"])
 			}
 			rt.save()
-			if (c0 !== 0) {
-				rt.setLineWidth(c1)
+			if (c2 !== 0) {
+				rt.setLineWidth(c3)
 			} else {
-				rt.setLineWidth(c2)
+				rt.setLineWidth(c4)
 			}
-			rt.rect(c9, c11, c13, c15)
-			if (c16 !== 0) {
+			rt.rect(c11, c13, c15, c17)
+			if (c18 !== 0) {
 				rt.usePath("stroke")
 			} else {
 				rt.setFillColor(p["logic ports/fill"])
@@ -28422,10 +28439,10 @@ export function european_and_port_draw(rt: Runtime, p: P): void {
 			}
 			rt.restore()
 			if (p["all leads"]) {
-				rt.moveto(c17, c44)
-				rt.lineto(c9, c44)
-				rt.moveto(c17, c45)
-				rt.lineto(c9, c45)
+				rt.moveto(c19, c46)
+				rt.lineto(c11, c46)
+				rt.moveto(c19, c47)
+				rt.lineto(c11, c47)
 				rt.usePath("stroke")
 			}
 		}
@@ -28436,13 +28453,13 @@ export function european_and_port_draw(rt: Runtime, p: P): void {
 			rt.setColor(p["color"])
 		}
 		rt.save()
-		if (c0 !== 0) {
-			rt.setLineWidth(c1)
+		if (c2 !== 0) {
+			rt.setLineWidth(c3)
 		} else {
-			rt.setLineWidth(c2)
+			rt.setLineWidth(c4)
 		}
-		rt.rect(c9, c11, c13, c15)
-		if (c16 !== 0) {
+		rt.rect(c11, c13, c15, c17)
+		if (c18 !== 0) {
 			rt.usePath("stroke")
 		} else {
 			rt.setFillColor(p["logic ports/fill"])
@@ -28450,17 +28467,17 @@ export function european_and_port_draw(rt: Runtime, p: P): void {
 		}
 		rt.restore()
 		if (p["all leads"]) {
-			if (c46 === 1) {
-				rt.moveto(c17, 0)
-				rt.lineto(c9, 0)
+			if (c48 === 1) {
+				rt.moveto(c19, 0)
+				rt.lineto(c11, 0)
 			} else {
-				let n_1 = c46
-				let d_2 = c49
+				let n_1 = c48
+				let d_2 = c51
 				for (;;) {
 					if (n_1 > 0) {
-						let t_3 = d_2 + (c10 - 2 * c49)
-						rt.moveto(c17, t_3)
-						rt.lineto(c9, t_3)
+						let t_3 = d_2 + (c12 - 2 * c51)
+						rt.moveto(c19, t_3)
+						rt.lineto(c11, t_3)
 						let t_4 = n_1 - 1
 						n_1 = t_4
 						d_2 = t_3
@@ -28474,88 +28491,90 @@ export function european_and_port_draw(rt: Runtime, p: P): void {
 		}
 	}
 	if (p["all leads:pgfcirc@draw@output@leads"]) {
-		rt.moveto(c7 - c8, 0)
-		rt.lineto(c12 - c8, 0)
+		rt.moveto(c9 - c10, 0)
+		rt.lineto(c14 - c10, 0)
 		rt.usePath("stroke")
 	}
 	rt.setFillColor(".")
-	rt.moveto(c50, 0)
+	rt.moveto(c52, 0)
 	rt.save()
-	rt.text("center", "center", p["outer d"] / c53, -p["outer b"] / c53, -p["outer c"] / c53, p["outer a"] / c53, c50, 0, p["european ports font"], "\\&")
+	rt.text("center", "center", p["outer d"] / c55, -p["outer b"] / c55, -p["outer c"] / c55, p["outer a"] / c55, c52, 0, p["european ports font"], "\\&")
 	rt.restore()
 	rt.restore()
 }
 
 export function european_or_port_draw(rt: Runtime, p: P): void {
-	const c0 = +(p["logic ports/thickness"] === "none")
-	const c1 = p["tripoles/thickness"] * p["lineWidth"]
-	const c2 = p["logic ports/thickness"] * p["lineWidth"]
-	const c3 = p["logic ports/scale"] * p["bipoles/length"]
-	const c4 = p["tripoles/european or port/width"] * c3
-	const c5 = (-0.5) * c4
-	const c6 = p["tripoles/european or port/reserved"] * c5
-	const c7 = 0.5 * c4
-	const c8 = p["tripoles/european or port/origin"] * c7
-	const c9 = c6 - c8
-	const c10 = p["tripoles/european or port/height"] * c3
-	const c11 = 0.5 * c10
-	const c12 = p["tripoles/european or port/reserved"] * c7
-	const c13 = c12 - c6
-	const c14 = (-0.5) * c10
-	const c15 = c14 - c11
-	const c16 = +(p["logic ports/fill"] === "none")
-	const c17 = c5 - c8
-	const c18 = c10 / 16
-	const c19 = 0.5 * c18
-	const c20 = c11 + c19
-	const c21 = 2 * c20
-	const c22 = c10 - c21
-	const c23 = c20 + c22
-	const c24 = c23 + c22
-	const c25 = c24 + c22
-	const c26 = c25 + c22
-	const c27 = c26 + c22
-	const c28 = c27 + c22
-	const c29 = c28 + c22
-	const c30 = c29 + c22
-	const c31 = c30 + c22
-	const c32 = c31 + c22
-	const c33 = c32 + c22
-	const c34 = c33 + c22
-	const c35 = c34 + c22
-	const c36 = c35 + c22
-	const c37 = c36 + c22
-	const c38 = c37 + c22
-	const c39 = c10 / 2
-	const c40 = 0.5 * c39
-	const c41 = c11 + c40
-	const c42 = 2 * c41
-	const c43 = c10 - c42
-	const c44 = c41 + c43
-	const c45 = c44 + c43
-	const c46 = Math.min(16, p["tripoles/european or port/inputs"])
-	const c47 = c10 / c46
-	const c48 = 0.5 * c47
-	const c49 = c11 + c48
-	const c50 = -c8
-	const c51 = p["outer a"] * p["outer d"]
-	const c52 = p["outer b"] * p["outer c"]
-	const c53 = c51 - c52
-	if (p["tripoles/european or port/inputs"] < 2) {
-		if (p["tripoles/european or port/inputs"] > 16) {
+	const c0 = +(p["number inputs"] === 0)
+	const c1 = c0 ? p["tripoles/european or port/inputs"] : p["number inputs"]
+	const c2 = +(p["logic ports/thickness"] === "none")
+	const c3 = p["tripoles/thickness"] * p["lineWidth"]
+	const c4 = p["logic ports/thickness"] * p["lineWidth"]
+	const c5 = p["logic ports/scale"] * p["bipoles/length"]
+	const c6 = p["tripoles/european or port/width"] * c5
+	const c7 = (-0.5) * c6
+	const c8 = p["tripoles/european or port/reserved"] * c7
+	const c9 = 0.5 * c6
+	const c10 = p["tripoles/european or port/origin"] * c9
+	const c11 = c8 - c10
+	const c12 = p["tripoles/european or port/height"] * c5
+	const c13 = 0.5 * c12
+	const c14 = p["tripoles/european or port/reserved"] * c9
+	const c15 = c14 - c8
+	const c16 = (-0.5) * c12
+	const c17 = c16 - c13
+	const c18 = +(p["logic ports/fill"] === "none")
+	const c19 = c7 - c10
+	const c20 = c12 / 16
+	const c21 = 0.5 * c20
+	const c22 = c13 + c21
+	const c23 = 2 * c22
+	const c24 = c12 - c23
+	const c25 = c22 + c24
+	const c26 = c25 + c24
+	const c27 = c26 + c24
+	const c28 = c27 + c24
+	const c29 = c28 + c24
+	const c30 = c29 + c24
+	const c31 = c30 + c24
+	const c32 = c31 + c24
+	const c33 = c32 + c24
+	const c34 = c33 + c24
+	const c35 = c34 + c24
+	const c36 = c35 + c24
+	const c37 = c36 + c24
+	const c38 = c37 + c24
+	const c39 = c38 + c24
+	const c40 = c39 + c24
+	const c41 = c12 / 2
+	const c42 = 0.5 * c41
+	const c43 = c13 + c42
+	const c44 = 2 * c43
+	const c45 = c12 - c44
+	const c46 = c43 + c45
+	const c47 = c46 + c45
+	const c48 = Math.min(16, c1)
+	const c49 = c12 / c48
+	const c50 = 0.5 * c49
+	const c51 = c13 + c50
+	const c52 = -c10
+	const c53 = p["outer a"] * p["outer d"]
+	const c54 = p["outer b"] * p["outer c"]
+	const c55 = c53 - c54
+	if (c1 < 2) {
+		if (c1 > 16) {
 			rt.save()
 			rt.setCornersArced(0, 0)
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
 			rt.save()
-			if (c0 !== 0) {
-				rt.setLineWidth(c1)
+			if (c2 !== 0) {
+				rt.setLineWidth(c3)
 			} else {
-				rt.setLineWidth(c2)
+				rt.setLineWidth(c4)
 			}
-			rt.rect(c9, c11, c13, c15)
-			if (c16 !== 0) {
+			rt.rect(c11, c13, c15, c17)
+			if (c18 !== 0) {
 				rt.usePath("stroke")
 			} else {
 				rt.setFillColor(p["logic ports/fill"])
@@ -28563,38 +28582,38 @@ export function european_or_port_draw(rt: Runtime, p: P): void {
 			}
 			rt.restore()
 			if (p["all leads"]) {
-				rt.moveto(c17, c23)
-				rt.lineto(c9, c23)
-				rt.moveto(c17, c24)
-				rt.lineto(c9, c24)
-				rt.moveto(c17, c25)
-				rt.lineto(c9, c25)
-				rt.moveto(c17, c26)
-				rt.lineto(c9, c26)
-				rt.moveto(c17, c27)
-				rt.lineto(c9, c27)
-				rt.moveto(c17, c28)
-				rt.lineto(c9, c28)
-				rt.moveto(c17, c29)
-				rt.lineto(c9, c29)
-				rt.moveto(c17, c30)
-				rt.lineto(c9, c30)
-				rt.moveto(c17, c31)
-				rt.lineto(c9, c31)
-				rt.moveto(c17, c32)
-				rt.lineto(c9, c32)
-				rt.moveto(c17, c33)
-				rt.lineto(c9, c33)
-				rt.moveto(c17, c34)
-				rt.lineto(c9, c34)
-				rt.moveto(c17, c35)
-				rt.lineto(c9, c35)
-				rt.moveto(c17, c36)
-				rt.lineto(c9, c36)
-				rt.moveto(c17, c37)
-				rt.lineto(c9, c37)
-				rt.moveto(c17, c38)
-				rt.lineto(c9, c38)
+				rt.moveto(c19, c25)
+				rt.lineto(c11, c25)
+				rt.moveto(c19, c26)
+				rt.lineto(c11, c26)
+				rt.moveto(c19, c27)
+				rt.lineto(c11, c27)
+				rt.moveto(c19, c28)
+				rt.lineto(c11, c28)
+				rt.moveto(c19, c29)
+				rt.lineto(c11, c29)
+				rt.moveto(c19, c30)
+				rt.lineto(c11, c30)
+				rt.moveto(c19, c31)
+				rt.lineto(c11, c31)
+				rt.moveto(c19, c32)
+				rt.lineto(c11, c32)
+				rt.moveto(c19, c33)
+				rt.lineto(c11, c33)
+				rt.moveto(c19, c34)
+				rt.lineto(c11, c34)
+				rt.moveto(c19, c35)
+				rt.lineto(c11, c35)
+				rt.moveto(c19, c36)
+				rt.lineto(c11, c36)
+				rt.moveto(c19, c37)
+				rt.lineto(c11, c37)
+				rt.moveto(c19, c38)
+				rt.lineto(c11, c38)
+				rt.moveto(c19, c39)
+				rt.lineto(c11, c39)
+				rt.moveto(c19, c40)
+				rt.lineto(c11, c40)
 				rt.usePath("stroke")
 			}
 		} else {
@@ -28604,13 +28623,13 @@ export function european_or_port_draw(rt: Runtime, p: P): void {
 				rt.setColor(p["color"])
 			}
 			rt.save()
-			if (c0 !== 0) {
-				rt.setLineWidth(c1)
+			if (c2 !== 0) {
+				rt.setLineWidth(c3)
 			} else {
-				rt.setLineWidth(c2)
+				rt.setLineWidth(c4)
 			}
-			rt.rect(c9, c11, c13, c15)
-			if (c16 !== 0) {
+			rt.rect(c11, c13, c15, c17)
+			if (c18 !== 0) {
 				rt.usePath("stroke")
 			} else {
 				rt.setFillColor(p["logic ports/fill"])
@@ -28618,10 +28637,10 @@ export function european_or_port_draw(rt: Runtime, p: P): void {
 			}
 			rt.restore()
 			if (p["all leads"]) {
-				rt.moveto(c17, c44)
-				rt.lineto(c9, c44)
-				rt.moveto(c17, c45)
-				rt.lineto(c9, c45)
+				rt.moveto(c19, c46)
+				rt.lineto(c11, c46)
+				rt.moveto(c19, c47)
+				rt.lineto(c11, c47)
 				rt.usePath("stroke")
 			}
 		}
@@ -28632,13 +28651,13 @@ export function european_or_port_draw(rt: Runtime, p: P): void {
 			rt.setColor(p["color"])
 		}
 		rt.save()
-		if (c0 !== 0) {
-			rt.setLineWidth(c1)
+		if (c2 !== 0) {
+			rt.setLineWidth(c3)
 		} else {
-			rt.setLineWidth(c2)
+			rt.setLineWidth(c4)
 		}
-		rt.rect(c9, c11, c13, c15)
-		if (c16 !== 0) {
+		rt.rect(c11, c13, c15, c17)
+		if (c18 !== 0) {
 			rt.usePath("stroke")
 		} else {
 			rt.setFillColor(p["logic ports/fill"])
@@ -28646,17 +28665,17 @@ export function european_or_port_draw(rt: Runtime, p: P): void {
 		}
 		rt.restore()
 		if (p["all leads"]) {
-			if (c46 === 1) {
-				rt.moveto(c17, 0)
-				rt.lineto(c9, 0)
+			if (c48 === 1) {
+				rt.moveto(c19, 0)
+				rt.lineto(c11, 0)
 			} else {
-				let n_1 = c46
-				let d_2 = c49
+				let n_1 = c48
+				let d_2 = c51
 				for (;;) {
 					if (n_1 > 0) {
-						let t_3 = d_2 + (c10 - 2 * c49)
-						rt.moveto(c17, t_3)
-						rt.lineto(c9, t_3)
+						let t_3 = d_2 + (c12 - 2 * c51)
+						rt.moveto(c19, t_3)
+						rt.lineto(c11, t_3)
 						let t_4 = n_1 - 1
 						n_1 = t_4
 						d_2 = t_3
@@ -28670,88 +28689,90 @@ export function european_or_port_draw(rt: Runtime, p: P): void {
 		}
 	}
 	if (p["all leads:pgfcirc@draw@output@leads"]) {
-		rt.moveto(c7 - c8, 0)
-		rt.lineto(c12 - c8, 0)
+		rt.moveto(c9 - c10, 0)
+		rt.lineto(c14 - c10, 0)
 		rt.usePath("stroke")
 	}
 	rt.setFillColor(".")
-	rt.moveto(c50, 0)
+	rt.moveto(c52, 0)
 	rt.save()
-	rt.text("center", "center", p["outer d"] / c53, -p["outer b"] / c53, -p["outer c"] / c53, p["outer a"] / c53, c50, 0, p["european ports font"], "$\\ge 1$")
+	rt.text("center", "center", p["outer d"] / c55, -p["outer b"] / c55, -p["outer c"] / c55, p["outer a"] / c55, c52, 0, p["european ports font"], "$\\ge 1$")
 	rt.restore()
 	rt.restore()
 }
 
 export function european_xor_port_draw(rt: Runtime, p: P): void {
-	const c0 = +(p["logic ports/thickness"] === "none")
-	const c1 = p["tripoles/thickness"] * p["lineWidth"]
-	const c2 = p["logic ports/thickness"] * p["lineWidth"]
-	const c3 = p["logic ports/scale"] * p["bipoles/length"]
-	const c4 = p["tripoles/european xor port/width"] * c3
-	const c5 = (-0.5) * c4
-	const c6 = p["tripoles/european xor port/reserved"] * c5
-	const c7 = 0.5 * c4
-	const c8 = p["tripoles/european xor port/origin"] * c7
-	const c9 = c6 - c8
-	const c10 = p["tripoles/european xor port/height"] * c3
-	const c11 = 0.5 * c10
-	const c12 = p["tripoles/european xor port/reserved"] * c7
-	const c13 = c12 - c6
-	const c14 = (-0.5) * c10
-	const c15 = c14 - c11
-	const c16 = +(p["logic ports/fill"] === "none")
-	const c17 = c5 - c8
-	const c18 = c10 / 16
-	const c19 = 0.5 * c18
-	const c20 = c11 + c19
-	const c21 = 2 * c20
-	const c22 = c10 - c21
-	const c23 = c20 + c22
-	const c24 = c23 + c22
-	const c25 = c24 + c22
-	const c26 = c25 + c22
-	const c27 = c26 + c22
-	const c28 = c27 + c22
-	const c29 = c28 + c22
-	const c30 = c29 + c22
-	const c31 = c30 + c22
-	const c32 = c31 + c22
-	const c33 = c32 + c22
-	const c34 = c33 + c22
-	const c35 = c34 + c22
-	const c36 = c35 + c22
-	const c37 = c36 + c22
-	const c38 = c37 + c22
-	const c39 = c10 / 2
-	const c40 = 0.5 * c39
-	const c41 = c11 + c40
-	const c42 = 2 * c41
-	const c43 = c10 - c42
-	const c44 = c41 + c43
-	const c45 = c44 + c43
-	const c46 = Math.min(16, p["tripoles/european xor port/inputs"])
-	const c47 = c10 / c46
-	const c48 = 0.5 * c47
-	const c49 = c11 + c48
-	const c50 = -c8
-	const c51 = p["outer a"] * p["outer d"]
-	const c52 = p["outer b"] * p["outer c"]
-	const c53 = c51 - c52
-	if (p["tripoles/european xor port/inputs"] < 2) {
-		if (p["tripoles/european xor port/inputs"] > 16) {
+	const c0 = +(p["number inputs"] === 0)
+	const c1 = c0 ? p["tripoles/european xor port/inputs"] : p["number inputs"]
+	const c2 = +(p["logic ports/thickness"] === "none")
+	const c3 = p["tripoles/thickness"] * p["lineWidth"]
+	const c4 = p["logic ports/thickness"] * p["lineWidth"]
+	const c5 = p["logic ports/scale"] * p["bipoles/length"]
+	const c6 = p["tripoles/european xor port/width"] * c5
+	const c7 = (-0.5) * c6
+	const c8 = p["tripoles/european xor port/reserved"] * c7
+	const c9 = 0.5 * c6
+	const c10 = p["tripoles/european xor port/origin"] * c9
+	const c11 = c8 - c10
+	const c12 = p["tripoles/european xor port/height"] * c5
+	const c13 = 0.5 * c12
+	const c14 = p["tripoles/european xor port/reserved"] * c9
+	const c15 = c14 - c8
+	const c16 = (-0.5) * c12
+	const c17 = c16 - c13
+	const c18 = +(p["logic ports/fill"] === "none")
+	const c19 = c7 - c10
+	const c20 = c12 / 16
+	const c21 = 0.5 * c20
+	const c22 = c13 + c21
+	const c23 = 2 * c22
+	const c24 = c12 - c23
+	const c25 = c22 + c24
+	const c26 = c25 + c24
+	const c27 = c26 + c24
+	const c28 = c27 + c24
+	const c29 = c28 + c24
+	const c30 = c29 + c24
+	const c31 = c30 + c24
+	const c32 = c31 + c24
+	const c33 = c32 + c24
+	const c34 = c33 + c24
+	const c35 = c34 + c24
+	const c36 = c35 + c24
+	const c37 = c36 + c24
+	const c38 = c37 + c24
+	const c39 = c38 + c24
+	const c40 = c39 + c24
+	const c41 = c12 / 2
+	const c42 = 0.5 * c41
+	const c43 = c13 + c42
+	const c44 = 2 * c43
+	const c45 = c12 - c44
+	const c46 = c43 + c45
+	const c47 = c46 + c45
+	const c48 = Math.min(16, c1)
+	const c49 = c12 / c48
+	const c50 = 0.5 * c49
+	const c51 = c13 + c50
+	const c52 = -c10
+	const c53 = p["outer a"] * p["outer d"]
+	const c54 = p["outer b"] * p["outer c"]
+	const c55 = c53 - c54
+	if (c1 < 2) {
+		if (c1 > 16) {
 			rt.save()
 			rt.setCornersArced(0, 0)
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
 			rt.save()
-			if (c0 !== 0) {
-				rt.setLineWidth(c1)
+			if (c2 !== 0) {
+				rt.setLineWidth(c3)
 			} else {
-				rt.setLineWidth(c2)
+				rt.setLineWidth(c4)
 			}
-			rt.rect(c9, c11, c13, c15)
-			if (c16 !== 0) {
+			rt.rect(c11, c13, c15, c17)
+			if (c18 !== 0) {
 				rt.usePath("stroke")
 			} else {
 				rt.setFillColor(p["logic ports/fill"])
@@ -28759,38 +28780,38 @@ export function european_xor_port_draw(rt: Runtime, p: P): void {
 			}
 			rt.restore()
 			if (p["all leads"]) {
-				rt.moveto(c17, c23)
-				rt.lineto(c9, c23)
-				rt.moveto(c17, c24)
-				rt.lineto(c9, c24)
-				rt.moveto(c17, c25)
-				rt.lineto(c9, c25)
-				rt.moveto(c17, c26)
-				rt.lineto(c9, c26)
-				rt.moveto(c17, c27)
-				rt.lineto(c9, c27)
-				rt.moveto(c17, c28)
-				rt.lineto(c9, c28)
-				rt.moveto(c17, c29)
-				rt.lineto(c9, c29)
-				rt.moveto(c17, c30)
-				rt.lineto(c9, c30)
-				rt.moveto(c17, c31)
-				rt.lineto(c9, c31)
-				rt.moveto(c17, c32)
-				rt.lineto(c9, c32)
-				rt.moveto(c17, c33)
-				rt.lineto(c9, c33)
-				rt.moveto(c17, c34)
-				rt.lineto(c9, c34)
-				rt.moveto(c17, c35)
-				rt.lineto(c9, c35)
-				rt.moveto(c17, c36)
-				rt.lineto(c9, c36)
-				rt.moveto(c17, c37)
-				rt.lineto(c9, c37)
-				rt.moveto(c17, c38)
-				rt.lineto(c9, c38)
+				rt.moveto(c19, c25)
+				rt.lineto(c11, c25)
+				rt.moveto(c19, c26)
+				rt.lineto(c11, c26)
+				rt.moveto(c19, c27)
+				rt.lineto(c11, c27)
+				rt.moveto(c19, c28)
+				rt.lineto(c11, c28)
+				rt.moveto(c19, c29)
+				rt.lineto(c11, c29)
+				rt.moveto(c19, c30)
+				rt.lineto(c11, c30)
+				rt.moveto(c19, c31)
+				rt.lineto(c11, c31)
+				rt.moveto(c19, c32)
+				rt.lineto(c11, c32)
+				rt.moveto(c19, c33)
+				rt.lineto(c11, c33)
+				rt.moveto(c19, c34)
+				rt.lineto(c11, c34)
+				rt.moveto(c19, c35)
+				rt.lineto(c11, c35)
+				rt.moveto(c19, c36)
+				rt.lineto(c11, c36)
+				rt.moveto(c19, c37)
+				rt.lineto(c11, c37)
+				rt.moveto(c19, c38)
+				rt.lineto(c11, c38)
+				rt.moveto(c19, c39)
+				rt.lineto(c11, c39)
+				rt.moveto(c19, c40)
+				rt.lineto(c11, c40)
 				rt.usePath("stroke")
 			}
 		} else {
@@ -28800,13 +28821,13 @@ export function european_xor_port_draw(rt: Runtime, p: P): void {
 				rt.setColor(p["color"])
 			}
 			rt.save()
-			if (c0 !== 0) {
-				rt.setLineWidth(c1)
+			if (c2 !== 0) {
+				rt.setLineWidth(c3)
 			} else {
-				rt.setLineWidth(c2)
+				rt.setLineWidth(c4)
 			}
-			rt.rect(c9, c11, c13, c15)
-			if (c16 !== 0) {
+			rt.rect(c11, c13, c15, c17)
+			if (c18 !== 0) {
 				rt.usePath("stroke")
 			} else {
 				rt.setFillColor(p["logic ports/fill"])
@@ -28814,10 +28835,10 @@ export function european_xor_port_draw(rt: Runtime, p: P): void {
 			}
 			rt.restore()
 			if (p["all leads"]) {
-				rt.moveto(c17, c44)
-				rt.lineto(c9, c44)
-				rt.moveto(c17, c45)
-				rt.lineto(c9, c45)
+				rt.moveto(c19, c46)
+				rt.lineto(c11, c46)
+				rt.moveto(c19, c47)
+				rt.lineto(c11, c47)
 				rt.usePath("stroke")
 			}
 		}
@@ -28828,13 +28849,13 @@ export function european_xor_port_draw(rt: Runtime, p: P): void {
 			rt.setColor(p["color"])
 		}
 		rt.save()
-		if (c0 !== 0) {
-			rt.setLineWidth(c1)
+		if (c2 !== 0) {
+			rt.setLineWidth(c3)
 		} else {
-			rt.setLineWidth(c2)
+			rt.setLineWidth(c4)
 		}
-		rt.rect(c9, c11, c13, c15)
-		if (c16 !== 0) {
+		rt.rect(c11, c13, c15, c17)
+		if (c18 !== 0) {
 			rt.usePath("stroke")
 		} else {
 			rt.setFillColor(p["logic ports/fill"])
@@ -28842,17 +28863,17 @@ export function european_xor_port_draw(rt: Runtime, p: P): void {
 		}
 		rt.restore()
 		if (p["all leads"]) {
-			if (c46 === 1) {
-				rt.moveto(c17, 0)
-				rt.lineto(c9, 0)
+			if (c48 === 1) {
+				rt.moveto(c19, 0)
+				rt.lineto(c11, 0)
 			} else {
-				let n_1 = c46
-				let d_2 = c49
+				let n_1 = c48
+				let d_2 = c51
 				for (;;) {
 					if (n_1 > 0) {
-						let t_3 = d_2 + (c10 - 2 * c49)
-						rt.moveto(c17, t_3)
-						rt.lineto(c9, t_3)
+						let t_3 = d_2 + (c12 - 2 * c51)
+						rt.moveto(c19, t_3)
+						rt.lineto(c11, t_3)
 						let t_4 = n_1 - 1
 						n_1 = t_4
 						d_2 = t_3
@@ -28866,14 +28887,14 @@ export function european_xor_port_draw(rt: Runtime, p: P): void {
 		}
 	}
 	if (p["all leads:pgfcirc@draw@output@leads"]) {
-		rt.moveto(c7 - c8, 0)
-		rt.lineto(c12 - c8, 0)
+		rt.moveto(c9 - c10, 0)
+		rt.lineto(c14 - c10, 0)
 		rt.usePath("stroke")
 	}
 	rt.setFillColor(".")
-	rt.moveto(c50, 0)
+	rt.moveto(c52, 0)
 	rt.save()
-	rt.text("center", "center", p["outer d"] / c53, -p["outer b"] / c53, -p["outer c"] / c53, p["outer a"] / c53, c50, 0, p["european ports font"], "$=1$")
+	rt.text("center", "center", p["outer d"] / c55, -p["outer b"] / c55, -p["outer c"] / c55, p["outer a"] / c55, c52, 0, p["european ports font"], "$=1$")
 	rt.restore()
 	rt.restore()
 }
@@ -29212,105 +29233,107 @@ export function european_buffer_port_anchor(rt: Runtime, p: P, name: string): { 
 }
 
 export function european_nand_port_draw(rt: Runtime, p: P): void {
-	const c0 = +(p["tripoles/european nand port/inputs"] < 2)
-	const c1 = +(p["tripoles/european nand port/inputs"] > 16)
-	const c2 = +(p["logic ports/thickness"] === "none")
-	const c3 = p["tripoles/thickness"] * p["lineWidth"]
-	const c4 = p["logic ports/thickness"] * p["lineWidth"]
-	const c5 = p["logic ports/scale"] * p["bipoles/length"]
-	const c6 = p["tripoles/european nand port/width"] * c5
-	const c7 = (-0.5) * c6
-	const c8 = p["tripoles/european nand port/reserved"] * c7
-	const c9 = 0.5 * c6
-	const c10 = p["tripoles/european nand port/origin"] * c9
-	const c11 = c8 - c10
-	const c12 = p["tripoles/european nand port/height"] * c5
-	const c13 = 0.5 * c12
-	const c14 = p["tripoles/european nand port/reserved"] * c9
-	const c15 = c14 - c8
-	const c16 = (-0.5) * c12
-	const c17 = c16 - c13
-	const c18 = +(p["logic ports/fill"] === "none")
-	const c19 = c7 - c10
-	const c20 = c12 / 16
-	const c21 = 0.5 * c20
-	const c22 = c13 + c21
-	const c23 = 2 * c22
-	const c24 = c12 - c23
-	const c25 = c22 + c24
-	const c26 = c25 + c24
-	const c27 = c26 + c24
-	const c28 = c27 + c24
-	const c29 = c28 + c24
-	const c30 = c29 + c24
-	const c31 = c30 + c24
-	const c32 = c31 + c24
-	const c33 = c32 + c24
-	const c34 = c33 + c24
-	const c35 = c34 + c24
-	const c36 = c35 + c24
-	const c37 = c36 + c24
-	const c38 = c37 + c24
-	const c39 = c38 + c24
-	const c40 = c39 + c24
-	const c41 = c12 / 2
-	const c42 = 0.5 * c41
-	const c43 = c13 + c42
-	const c44 = 2 * c43
-	const c45 = c12 - c44
-	const c46 = c43 + c45
-	const c47 = c46 + c45
-	const c48 = c9 - c10
-	const c49 = c14 - c10
-	const c50 = +(p["tripoles/european not shape"] === "ocirc")
-	const c51 = p["nodes width"] * p["bipoles/length"]
-	const c52 = c51 + c49
-	const c53 = c51 + c52
-	const c54 = 0.55228475 * c51
-	const c55 = c54 + c52
-	const c56 = (-0.55228475) * c51
-	const c57 = c56 + c52
-	const c58 = -c51
-	const c59 = c58 + c52
-	const c60 = 0.5 * p["ieeestd ports/baselen"]
-	const c61 = c60 * p["ieeestd ports/height"]
-	const c62 = c61 * c5
-	const c63 = p["ieeestd ports/not radius"] * c62
-	const c64 = c63 + c49
-	const c65 = c63 + c64
-	const c66 = 0.55228475 * c63
-	const c67 = c66 + c64
-	const c68 = (-0.55228475) * c63
-	const c69 = c68 + c64
-	const c70 = -c63
-	const c71 = c70 + c64
-	const c72 = Math.min(16, p["tripoles/european nand port/inputs"])
-	const c73 = +(c72 === 1)
-	const c74 = c12 / c72
-	const c75 = 0.5 * c74
-	const c76 = c13 + c75
-	const c77 = 2 * c76
-	const c78 = c12 - c77
-	const c79 = -c10
-	const c80 = p["outer a"] * p["outer d"]
-	const c81 = p["outer b"] * p["outer c"]
-	const c82 = c80 - c81
+	const c0 = +(p["number inputs"] === 0)
+	const c1 = c0 ? p["tripoles/european nand port/inputs"] : p["number inputs"]
+	const c2 = +(c1 < 2)
+	const c3 = +(c1 > 16)
+	const c4 = +(p["logic ports/thickness"] === "none")
+	const c5 = p["tripoles/thickness"] * p["lineWidth"]
+	const c6 = p["logic ports/thickness"] * p["lineWidth"]
+	const c7 = p["logic ports/scale"] * p["bipoles/length"]
+	const c8 = p["tripoles/european nand port/width"] * c7
+	const c9 = (-0.5) * c8
+	const c10 = p["tripoles/european nand port/reserved"] * c9
+	const c11 = 0.5 * c8
+	const c12 = p["tripoles/european nand port/origin"] * c11
+	const c13 = c10 - c12
+	const c14 = p["tripoles/european nand port/height"] * c7
+	const c15 = 0.5 * c14
+	const c16 = p["tripoles/european nand port/reserved"] * c11
+	const c17 = c16 - c10
+	const c18 = (-0.5) * c14
+	const c19 = c18 - c15
+	const c20 = +(p["logic ports/fill"] === "none")
+	const c21 = c9 - c12
+	const c22 = c14 / 16
+	const c23 = 0.5 * c22
+	const c24 = c15 + c23
+	const c25 = 2 * c24
+	const c26 = c14 - c25
+	const c27 = c24 + c26
+	const c28 = c27 + c26
+	const c29 = c28 + c26
+	const c30 = c29 + c26
+	const c31 = c30 + c26
+	const c32 = c31 + c26
+	const c33 = c32 + c26
+	const c34 = c33 + c26
+	const c35 = c34 + c26
+	const c36 = c35 + c26
+	const c37 = c36 + c26
+	const c38 = c37 + c26
+	const c39 = c38 + c26
+	const c40 = c39 + c26
+	const c41 = c40 + c26
+	const c42 = c41 + c26
+	const c43 = c14 / 2
+	const c44 = 0.5 * c43
+	const c45 = c15 + c44
+	const c46 = 2 * c45
+	const c47 = c14 - c46
+	const c48 = c45 + c47
+	const c49 = c48 + c47
+	const c50 = c11 - c12
+	const c51 = c16 - c12
+	const c52 = +(p["tripoles/european not shape"] === "ocirc")
+	const c53 = p["nodes width"] * p["bipoles/length"]
+	const c54 = c53 + c51
+	const c55 = c53 + c54
+	const c56 = 0.55228475 * c53
+	const c57 = c56 + c54
+	const c58 = (-0.55228475) * c53
+	const c59 = c58 + c54
+	const c60 = -c53
+	const c61 = c60 + c54
+	const c62 = 0.5 * p["ieeestd ports/baselen"]
+	const c63 = c62 * p["ieeestd ports/height"]
+	const c64 = c63 * c7
+	const c65 = p["ieeestd ports/not radius"] * c64
+	const c66 = c65 + c51
+	const c67 = c65 + c66
+	const c68 = 0.55228475 * c65
+	const c69 = c68 + c66
+	const c70 = (-0.55228475) * c65
+	const c71 = c70 + c66
+	const c72 = -c65
+	const c73 = c72 + c66
+	const c74 = Math.min(16, c1)
+	const c75 = +(c74 === 1)
+	const c76 = c14 / c74
+	const c77 = 0.5 * c76
+	const c78 = c15 + c77
+	const c79 = 2 * c78
+	const c80 = c14 - c79
+	const c81 = -c12
+	const c82 = p["outer a"] * p["outer d"]
+	const c83 = p["outer b"] * p["outer c"]
+	const c84 = c82 - c83
 	if (p["tripoles/european not symbol/circle"]) {
-		if (c0 !== 0) {
-			if (c1 !== 0) {
+		if (c2 !== 0) {
+			if (c3 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
 				rt.save()
-				if (c2 !== 0) {
-					rt.setLineWidth(c3)
+				if (c4 !== 0) {
+					rt.setLineWidth(c5)
 				} else {
-					rt.setLineWidth(c4)
+					rt.setLineWidth(c6)
 				}
-				rt.rect(c11, c13, c15, c17)
-				if (c18 !== 0) {
+				rt.rect(c13, c15, c17, c19)
+				if (c20 !== 0) {
 					rt.usePath("stroke")
 				} else {
 					rt.setFillColor(p["logic ports/fill"])
@@ -29318,38 +29341,38 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 				}
 				rt.restore()
 				if (p["all leads"]) {
-					rt.moveto(c19, c25)
-					rt.lineto(c11, c25)
-					rt.moveto(c19, c26)
-					rt.lineto(c11, c26)
-					rt.moveto(c19, c27)
-					rt.lineto(c11, c27)
-					rt.moveto(c19, c28)
-					rt.lineto(c11, c28)
-					rt.moveto(c19, c29)
-					rt.lineto(c11, c29)
-					rt.moveto(c19, c30)
-					rt.lineto(c11, c30)
-					rt.moveto(c19, c31)
-					rt.lineto(c11, c31)
-					rt.moveto(c19, c32)
-					rt.lineto(c11, c32)
-					rt.moveto(c19, c33)
-					rt.lineto(c11, c33)
-					rt.moveto(c19, c34)
-					rt.lineto(c11, c34)
-					rt.moveto(c19, c35)
-					rt.lineto(c11, c35)
-					rt.moveto(c19, c36)
-					rt.lineto(c11, c36)
-					rt.moveto(c19, c37)
-					rt.lineto(c11, c37)
-					rt.moveto(c19, c38)
-					rt.lineto(c11, c38)
-					rt.moveto(c19, c39)
-					rt.lineto(c11, c39)
-					rt.moveto(c19, c40)
-					rt.lineto(c11, c40)
+					rt.moveto(c21, c27)
+					rt.lineto(c13, c27)
+					rt.moveto(c21, c28)
+					rt.lineto(c13, c28)
+					rt.moveto(c21, c29)
+					rt.lineto(c13, c29)
+					rt.moveto(c21, c30)
+					rt.lineto(c13, c30)
+					rt.moveto(c21, c31)
+					rt.lineto(c13, c31)
+					rt.moveto(c21, c32)
+					rt.lineto(c13, c32)
+					rt.moveto(c21, c33)
+					rt.lineto(c13, c33)
+					rt.moveto(c21, c34)
+					rt.lineto(c13, c34)
+					rt.moveto(c21, c35)
+					rt.lineto(c13, c35)
+					rt.moveto(c21, c36)
+					rt.lineto(c13, c36)
+					rt.moveto(c21, c37)
+					rt.lineto(c13, c37)
+					rt.moveto(c21, c38)
+					rt.lineto(c13, c38)
+					rt.moveto(c21, c39)
+					rt.lineto(c13, c39)
+					rt.moveto(c21, c40)
+					rt.lineto(c13, c40)
+					rt.moveto(c21, c41)
+					rt.lineto(c13, c41)
+					rt.moveto(c21, c42)
+					rt.lineto(c13, c42)
 					rt.usePath("stroke")
 				}
 			} else {
@@ -29359,13 +29382,13 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 					rt.setColor(p["color"])
 				}
 				rt.save()
-				if (c2 !== 0) {
-					rt.setLineWidth(c3)
+				if (c4 !== 0) {
+					rt.setLineWidth(c5)
 				} else {
-					rt.setLineWidth(c4)
+					rt.setLineWidth(c6)
 				}
-				rt.rect(c11, c13, c15, c17)
-				if (c18 !== 0) {
+				rt.rect(c13, c15, c17, c19)
+				if (c20 !== 0) {
 					rt.usePath("stroke")
 				} else {
 					rt.setFillColor(p["logic ports/fill"])
@@ -29373,26 +29396,26 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 				}
 				rt.restore()
 				if (p["all leads"]) {
-					rt.moveto(c19, c46)
-					rt.lineto(c11, c46)
-					rt.moveto(c19, c47)
-					rt.lineto(c11, c47)
+					rt.moveto(c21, c48)
+					rt.lineto(c13, c48)
+					rt.moveto(c21, c49)
+					rt.lineto(c13, c49)
 					rt.usePath("stroke")
 				}
 			}
 			if (p["all leads:pgfcirc@draw@output@leads"]) {
-				rt.moveto(c48, 0)
-				rt.lineto(c49, 0)
+				rt.moveto(c50, 0)
+				rt.lineto(c51, 0)
 				rt.usePath("stroke")
 			}
 			rt.save()
 			let j_5 = 0
-			if (c2 !== 0) {
-				rt.setLineWidth(c3)
-				j_5 = c3
+			if (c4 !== 0) {
+				rt.setLineWidth(c5)
+				j_5 = c5
 			} else {
-				rt.setLineWidth(c4)
-				j_5 = c4
+				rt.setLineWidth(c6)
+				j_5 = c6
 			}
 			let j_6 = 0
 			if (p["tripoles/european not symbol/ieee circle"]) {
@@ -29401,22 +29424,22 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 			} else {
 				j_6 = j_5
 			}
-			if (c50 !== 0) {
+			if (c52 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c53, 0)
-				rt.curveto(c53, c54, c55, c51, c52, c51)
-				rt.curveto(c57, c51, c59, c54, c59, 0)
-				rt.curveto(c59, c56, c57, c58, c52, c58)
-				rt.curveto(c55, c58, c53, c56, c53, 0)
+				rt.moveto(c55, 0)
+				rt.curveto(c55, c56, c57, c53, c54, c53)
+				rt.curveto(c59, c53, c61, c56, c61, 0)
+				rt.curveto(c61, c58, c59, c60, c54, c60)
+				rt.curveto(c57, c60, c55, c58, c55, 0)
 				rt.closepath()
-				rt.moveto(c52, 0)
+				rt.moveto(c54, 0)
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
 				rt.setFillOpacity(p["poles/open fill opacity"])
 				rt.setFillColor(p["open poles fill"])
-				if (c18 === 0) {
+				if (c20 === 0) {
 					rt.setFillColor(p["logic ports/fill"])
 				}
 				rt.usePath("fill,stroke")
@@ -29429,22 +29452,22 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 					rt.setColor(p["color"])
 				}
 				let j_7 = 0
-				if (c2 !== 0) {
+				if (c4 !== 0) {
 					rt.setLineWidth(p["tripoles/thickness"] * j_6)
 					j_7 = p["tripoles/thickness"] * j_6
 				} else {
 					rt.setLineWidth(p["logic ports/thickness"] * j_6)
 					j_7 = p["logic ports/thickness"] * j_6
 				}
-				rt.moveto(c65, 0)
-				rt.curveto(c65, c66, c67, c63, c64, c63)
-				rt.curveto(c69, c63, c71, c66, c71, 0)
-				rt.curveto(c71, c68, c69, c70, c64, c70)
-				rt.curveto(c67, c70, c65, c68, c65, 0)
+				rt.moveto(c67, 0)
+				rt.curveto(c67, c68, c69, c65, c66, c65)
+				rt.curveto(c71, c65, c73, c68, c73, 0)
+				rt.curveto(c73, c70, c71, c72, c66, c72)
+				rt.curveto(c69, c72, c67, c70, c67, 0)
 				rt.closepath()
-				rt.moveto(c64, 0)
+				rt.moveto(c66, 0)
 				rt.setFillColor("white")
-				if (c18 === 0) {
+				if (c20 === 0) {
 					rt.setFillColor(p["logic ports/fill"])
 				}
 				rt.usePath("fill,stroke")
@@ -29459,13 +29482,13 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 				rt.setColor(p["color"])
 			}
 			rt.save()
-			if (c2 !== 0) {
-				rt.setLineWidth(c3)
+			if (c4 !== 0) {
+				rt.setLineWidth(c5)
 			} else {
-				rt.setLineWidth(c4)
+				rt.setLineWidth(c6)
 			}
-			rt.rect(c11, c13, c15, c17)
-			if (c18 !== 0) {
+			rt.rect(c13, c15, c17, c19)
+			if (c20 !== 0) {
 				rt.usePath("stroke")
 			} else {
 				rt.setFillColor(p["logic ports/fill"])
@@ -29473,23 +29496,23 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 			}
 			rt.restore()
 			if (p["all leads"]) {
-				if (c73 !== 0) {
-					rt.moveto(c19, 0)
-					rt.lineto(c11, 0)
+				if (c75 !== 0) {
+					rt.moveto(c21, 0)
+					rt.lineto(c13, 0)
 					rt.usePath("stroke")
 					if (p["all leads:pgfcirc@draw@output@leads"]) {
-						rt.moveto(c48, 0)
-						rt.lineto(c49, 0)
+						rt.moveto(c50, 0)
+						rt.lineto(c51, 0)
 						rt.usePath("stroke")
 					}
 					rt.save()
 					let j_5 = 0
-					if (c2 !== 0) {
-						rt.setLineWidth(c3)
-						j_5 = c3
+					if (c4 !== 0) {
+						rt.setLineWidth(c5)
+						j_5 = c5
 					} else {
-						rt.setLineWidth(c4)
-						j_5 = c4
+						rt.setLineWidth(c6)
+						j_5 = c6
 					}
 					let j_6 = 0
 					if (p["tripoles/european not symbol/ieee circle"]) {
@@ -29498,22 +29521,22 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 					} else {
 						j_6 = j_5
 					}
-					if (c50 !== 0) {
+					if (c52 !== 0) {
 						rt.save()
 						rt.setCornersArced(0, 0)
-						rt.moveto(c53, 0)
-						rt.curveto(c53, c54, c55, c51, c52, c51)
-						rt.curveto(c57, c51, c59, c54, c59, 0)
-						rt.curveto(c59, c56, c57, c58, c52, c58)
-						rt.curveto(c55, c58, c53, c56, c53, 0)
+						rt.moveto(c55, 0)
+						rt.curveto(c55, c56, c57, c53, c54, c53)
+						rt.curveto(c59, c53, c61, c56, c61, 0)
+						rt.curveto(c61, c58, c59, c60, c54, c60)
+						rt.curveto(c57, c60, c55, c58, c55, 0)
 						rt.closepath()
-						rt.moveto(c52, 0)
+						rt.moveto(c54, 0)
 						if (p["color:pgf@circ@setcolor"]) {
 							rt.setColor(p["color"])
 						}
 						rt.setFillOpacity(p["poles/open fill opacity"])
 						rt.setFillColor(p["open poles fill"])
-						if (c18 === 0) {
+						if (c20 === 0) {
 							rt.setFillColor(p["logic ports/fill"])
 						}
 						rt.usePath("fill,stroke")
@@ -29526,22 +29549,22 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 							rt.setColor(p["color"])
 						}
 						let j_7 = 0
-						if (c2 !== 0) {
+						if (c4 !== 0) {
 							rt.setLineWidth(p["tripoles/thickness"] * j_6)
 							j_7 = p["tripoles/thickness"] * j_6
 						} else {
 							rt.setLineWidth(p["logic ports/thickness"] * j_6)
 							j_7 = p["logic ports/thickness"] * j_6
 						}
-						rt.moveto(c65, 0)
-						rt.curveto(c65, c66, c67, c63, c64, c63)
-						rt.curveto(c69, c63, c71, c66, c71, 0)
-						rt.curveto(c71, c68, c69, c70, c64, c70)
-						rt.curveto(c67, c70, c65, c68, c65, 0)
+						rt.moveto(c67, 0)
+						rt.curveto(c67, c68, c69, c65, c66, c65)
+						rt.curveto(c71, c65, c73, c68, c73, 0)
+						rt.curveto(c73, c70, c71, c72, c66, c72)
+						rt.curveto(c69, c72, c67, c70, c67, 0)
 						rt.closepath()
-						rt.moveto(c64, 0)
+						rt.moveto(c66, 0)
 						rt.setFillColor("white")
-						if (c18 === 0) {
+						if (c20 === 0) {
 							rt.setFillColor(p["logic ports/fill"])
 						}
 						rt.usePath("fill,stroke")
@@ -29550,13 +29573,13 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 						rt.restore()
 					}
 				} else {
-					let n_5 = c72
-					let d_6 = c76
+					let n_5 = c74
+					let d_6 = c78
 					for (;;) {
 						if (n_5 > 0) {
-							let t_7 = d_6 + c78
-							rt.moveto(c19, t_7)
-							rt.lineto(c11, t_7)
+							let t_7 = d_6 + c80
+							rt.moveto(c21, t_7)
+							rt.lineto(c13, t_7)
 							let t_8 = n_5 - 1
 							n_5 = t_8
 							d_6 = t_7
@@ -29567,18 +29590,18 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 					}
 					rt.usePath("stroke")
 					if (p["all leads:pgfcirc@draw@output@leads"]) {
-						rt.moveto(c48, 0)
-						rt.lineto(c49, 0)
+						rt.moveto(c50, 0)
+						rt.lineto(c51, 0)
 						rt.usePath("stroke")
 					}
 					rt.save()
 					let j_7 = 0
-					if (c2 !== 0) {
-						rt.setLineWidth(c3)
-						j_7 = c3
+					if (c4 !== 0) {
+						rt.setLineWidth(c5)
+						j_7 = c5
 					} else {
-						rt.setLineWidth(c4)
-						j_7 = c4
+						rt.setLineWidth(c6)
+						j_7 = c6
 					}
 					let j_8 = 0
 					if (p["tripoles/european not symbol/ieee circle"]) {
@@ -29587,22 +29610,22 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 					} else {
 						j_8 = j_7
 					}
-					if (c50 !== 0) {
+					if (c52 !== 0) {
 						rt.save()
 						rt.setCornersArced(0, 0)
-						rt.moveto(c53, 0)
-						rt.curveto(c53, c54, c55, c51, c52, c51)
-						rt.curveto(c57, c51, c59, c54, c59, 0)
-						rt.curveto(c59, c56, c57, c58, c52, c58)
-						rt.curveto(c55, c58, c53, c56, c53, 0)
+						rt.moveto(c55, 0)
+						rt.curveto(c55, c56, c57, c53, c54, c53)
+						rt.curveto(c59, c53, c61, c56, c61, 0)
+						rt.curveto(c61, c58, c59, c60, c54, c60)
+						rt.curveto(c57, c60, c55, c58, c55, 0)
 						rt.closepath()
-						rt.moveto(c52, 0)
+						rt.moveto(c54, 0)
 						if (p["color:pgf@circ@setcolor"]) {
 							rt.setColor(p["color"])
 						}
 						rt.setFillOpacity(p["poles/open fill opacity"])
 						rt.setFillColor(p["open poles fill"])
-						if (c18 === 0) {
+						if (c20 === 0) {
 							rt.setFillColor(p["logic ports/fill"])
 						}
 						rt.usePath("fill,stroke")
@@ -29614,20 +29637,20 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 						if (p["color:pgf@circ@setcolor"]) {
 							rt.setColor(p["color"])
 						}
-						if (c2 !== 0) {
+						if (c4 !== 0) {
 							rt.setLineWidth(p["tripoles/thickness"] * j_8)
 						} else {
 							rt.setLineWidth(p["logic ports/thickness"] * j_8)
 						}
-						rt.moveto(c65, 0)
-						rt.curveto(c65, c66, c67, c63, c64, c63)
-						rt.curveto(c69, c63, c71, c66, c71, 0)
-						rt.curveto(c71, c68, c69, c70, c64, c70)
-						rt.curveto(c67, c70, c65, c68, c65, 0)
+						rt.moveto(c67, 0)
+						rt.curveto(c67, c68, c69, c65, c66, c65)
+						rt.curveto(c71, c65, c73, c68, c73, 0)
+						rt.curveto(c73, c70, c71, c72, c66, c72)
+						rt.curveto(c69, c72, c67, c70, c67, 0)
 						rt.closepath()
-						rt.moveto(c64, 0)
+						rt.moveto(c66, 0)
 						rt.setFillColor("white")
-						if (c18 === 0) {
+						if (c20 === 0) {
 							rt.setFillColor(p["logic ports/fill"])
 						}
 						rt.usePath("fill,stroke")
@@ -29638,18 +29661,18 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 				}
 			} else {
 				if (p["all leads:pgfcirc@draw@output@leads"]) {
-					rt.moveto(c48, 0)
-					rt.lineto(c49, 0)
+					rt.moveto(c50, 0)
+					rt.lineto(c51, 0)
 					rt.usePath("stroke")
 				}
 				rt.save()
 				let j_5 = 0
-				if (c2 !== 0) {
-					rt.setLineWidth(c3)
-					j_5 = c3
+				if (c4 !== 0) {
+					rt.setLineWidth(c5)
+					j_5 = c5
 				} else {
-					rt.setLineWidth(c4)
-					j_5 = c4
+					rt.setLineWidth(c6)
+					j_5 = c6
 				}
 				let j_6 = 0
 				if (p["tripoles/european not symbol/ieee circle"]) {
@@ -29658,22 +29681,22 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 				} else {
 					j_6 = j_5
 				}
-				if (c50 !== 0) {
+				if (c52 !== 0) {
 					rt.save()
 					rt.setCornersArced(0, 0)
-					rt.moveto(c53, 0)
-					rt.curveto(c53, c54, c55, c51, c52, c51)
-					rt.curveto(c57, c51, c59, c54, c59, 0)
-					rt.curveto(c59, c56, c57, c58, c52, c58)
-					rt.curveto(c55, c58, c53, c56, c53, 0)
+					rt.moveto(c55, 0)
+					rt.curveto(c55, c56, c57, c53, c54, c53)
+					rt.curveto(c59, c53, c61, c56, c61, 0)
+					rt.curveto(c61, c58, c59, c60, c54, c60)
+					rt.curveto(c57, c60, c55, c58, c55, 0)
 					rt.closepath()
-					rt.moveto(c52, 0)
+					rt.moveto(c54, 0)
 					if (p["color:pgf@circ@setcolor"]) {
 						rt.setColor(p["color"])
 					}
 					rt.setFillOpacity(p["poles/open fill opacity"])
 					rt.setFillColor(p["open poles fill"])
-					if (c18 === 0) {
+					if (c20 === 0) {
 						rt.setFillColor(p["logic ports/fill"])
 					}
 					rt.usePath("fill,stroke")
@@ -29686,22 +29709,22 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 						rt.setColor(p["color"])
 					}
 					let j_7 = 0
-					if (c2 !== 0) {
+					if (c4 !== 0) {
 						rt.setLineWidth(p["tripoles/thickness"] * j_6)
 						j_7 = p["tripoles/thickness"] * j_6
 					} else {
 						rt.setLineWidth(p["logic ports/thickness"] * j_6)
 						j_7 = p["logic ports/thickness"] * j_6
 					}
-					rt.moveto(c65, 0)
-					rt.curveto(c65, c66, c67, c63, c64, c63)
-					rt.curveto(c69, c63, c71, c66, c71, 0)
-					rt.curveto(c71, c68, c69, c70, c64, c70)
-					rt.curveto(c67, c70, c65, c68, c65, 0)
+					rt.moveto(c67, 0)
+					rt.curveto(c67, c68, c69, c65, c66, c65)
+					rt.curveto(c71, c65, c73, c68, c73, 0)
+					rt.curveto(c73, c70, c71, c72, c66, c72)
+					rt.curveto(c69, c72, c67, c70, c67, 0)
 					rt.closepath()
-					rt.moveto(c64, 0)
+					rt.moveto(c66, 0)
 					rt.setFillColor("white")
-					if (c18 === 0) {
+					if (c20 === 0) {
 						rt.setFillColor(p["logic ports/fill"])
 					}
 					rt.usePath("fill,stroke")
@@ -29714,21 +29737,21 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 		rt.restore()
 		rt.restore()
 	} else {
-		if (c0 !== 0) {
-			if (c1 !== 0) {
+		if (c2 !== 0) {
+			if (c3 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
 				rt.save()
-				if (c2 !== 0) {
-					rt.setLineWidth(c3)
+				if (c4 !== 0) {
+					rt.setLineWidth(c5)
 				} else {
-					rt.setLineWidth(c4)
+					rt.setLineWidth(c6)
 				}
-				rt.rect(c11, c13, c15, c17)
-				if (c18 !== 0) {
+				rt.rect(c13, c15, c17, c19)
+				if (c20 !== 0) {
 					rt.usePath("stroke")
 				} else {
 					rt.setFillColor(p["logic ports/fill"])
@@ -29736,38 +29759,38 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 				}
 				rt.restore()
 				if (p["all leads"]) {
-					rt.moveto(c19, c25)
-					rt.lineto(c11, c25)
-					rt.moveto(c19, c26)
-					rt.lineto(c11, c26)
-					rt.moveto(c19, c27)
-					rt.lineto(c11, c27)
-					rt.moveto(c19, c28)
-					rt.lineto(c11, c28)
-					rt.moveto(c19, c29)
-					rt.lineto(c11, c29)
-					rt.moveto(c19, c30)
-					rt.lineto(c11, c30)
-					rt.moveto(c19, c31)
-					rt.lineto(c11, c31)
-					rt.moveto(c19, c32)
-					rt.lineto(c11, c32)
-					rt.moveto(c19, c33)
-					rt.lineto(c11, c33)
-					rt.moveto(c19, c34)
-					rt.lineto(c11, c34)
-					rt.moveto(c19, c35)
-					rt.lineto(c11, c35)
-					rt.moveto(c19, c36)
-					rt.lineto(c11, c36)
-					rt.moveto(c19, c37)
-					rt.lineto(c11, c37)
-					rt.moveto(c19, c38)
-					rt.lineto(c11, c38)
-					rt.moveto(c19, c39)
-					rt.lineto(c11, c39)
-					rt.moveto(c19, c40)
-					rt.lineto(c11, c40)
+					rt.moveto(c21, c27)
+					rt.lineto(c13, c27)
+					rt.moveto(c21, c28)
+					rt.lineto(c13, c28)
+					rt.moveto(c21, c29)
+					rt.lineto(c13, c29)
+					rt.moveto(c21, c30)
+					rt.lineto(c13, c30)
+					rt.moveto(c21, c31)
+					rt.lineto(c13, c31)
+					rt.moveto(c21, c32)
+					rt.lineto(c13, c32)
+					rt.moveto(c21, c33)
+					rt.lineto(c13, c33)
+					rt.moveto(c21, c34)
+					rt.lineto(c13, c34)
+					rt.moveto(c21, c35)
+					rt.lineto(c13, c35)
+					rt.moveto(c21, c36)
+					rt.lineto(c13, c36)
+					rt.moveto(c21, c37)
+					rt.lineto(c13, c37)
+					rt.moveto(c21, c38)
+					rt.lineto(c13, c38)
+					rt.moveto(c21, c39)
+					rt.lineto(c13, c39)
+					rt.moveto(c21, c40)
+					rt.lineto(c13, c40)
+					rt.moveto(c21, c41)
+					rt.lineto(c13, c41)
+					rt.moveto(c21, c42)
+					rt.lineto(c13, c42)
 					rt.usePath("stroke")
 				}
 			} else {
@@ -29777,13 +29800,13 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 					rt.setColor(p["color"])
 				}
 				rt.save()
-				if (c2 !== 0) {
-					rt.setLineWidth(c3)
+				if (c4 !== 0) {
+					rt.setLineWidth(c5)
 				} else {
-					rt.setLineWidth(c4)
+					rt.setLineWidth(c6)
 				}
-				rt.rect(c11, c13, c15, c17)
-				if (c18 !== 0) {
+				rt.rect(c13, c15, c17, c19)
+				if (c20 !== 0) {
 					rt.usePath("stroke")
 				} else {
 					rt.setFillColor(p["logic ports/fill"])
@@ -29791,10 +29814,10 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 				}
 				rt.restore()
 				if (p["all leads"]) {
-					rt.moveto(c19, c46)
-					rt.lineto(c11, c46)
-					rt.moveto(c19, c47)
-					rt.lineto(c11, c47)
+					rt.moveto(c21, c48)
+					rt.lineto(c13, c48)
+					rt.moveto(c21, c49)
+					rt.lineto(c13, c49)
 					rt.usePath("stroke")
 				}
 			}
@@ -29805,13 +29828,13 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 				rt.setColor(p["color"])
 			}
 			rt.save()
-			if (c2 !== 0) {
-				rt.setLineWidth(c3)
+			if (c4 !== 0) {
+				rt.setLineWidth(c5)
 			} else {
-				rt.setLineWidth(c4)
+				rt.setLineWidth(c6)
 			}
-			rt.rect(c11, c13, c15, c17)
-			if (c18 !== 0) {
+			rt.rect(c13, c15, c17, c19)
+			if (c20 !== 0) {
 				rt.usePath("stroke")
 			} else {
 				rt.setFillColor(p["logic ports/fill"])
@@ -29819,17 +29842,17 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 			}
 			rt.restore()
 			if (p["all leads"]) {
-				if (c73 !== 0) {
-					rt.moveto(c19, 0)
-					rt.lineto(c11, 0)
+				if (c75 !== 0) {
+					rt.moveto(c21, 0)
+					rt.lineto(c13, 0)
 				} else {
-					let n_1 = c72
-					let d_2 = c76
+					let n_1 = c74
+					let d_2 = c78
 					for (;;) {
 						if (n_1 > 0) {
-							let t_3 = d_2 + c78
-							rt.moveto(c19, t_3)
-							rt.lineto(c11, t_3)
+							let t_3 = d_2 + c80
+							rt.moveto(c21, t_3)
+							rt.lineto(c13, t_3)
 							let t_4 = n_1 - 1
 							n_1 = t_4
 							d_2 = t_3
@@ -29843,122 +29866,124 @@ export function european_nand_port_draw(rt: Runtime, p: P): void {
 			}
 		}
 		if (p["all leads:pgfcirc@draw@output@leads"]) {
-			rt.moveto(c48, 0)
-			rt.lineto(c49, 0)
+			rt.moveto(c50, 0)
+			rt.lineto(c51, 0)
 			rt.usePath("stroke")
 		}
-		rt.moveto(p["tripoles/european nand port/not width"] * c9 - c10, 0)
-		rt.lineto(c49, p["tripoles/european nand port/not height"] * c13)
+		rt.moveto(p["tripoles/european nand port/not width"] * c11 - c12, 0)
+		rt.lineto(c51, p["tripoles/european nand port/not height"] * c15)
 		rt.usePath("stroke")
 	}
 	rt.setFillColor(".")
-	rt.moveto(c79, 0)
+	rt.moveto(c81, 0)
 	rt.save()
-	rt.text("center", "center", p["outer d"] / c82, -p["outer b"] / c82, -p["outer c"] / c82, p["outer a"] / c82, c79, 0, p["european ports font"], "\\&")
+	rt.text("center", "center", p["outer d"] / c84, -p["outer b"] / c84, -p["outer c"] / c84, p["outer a"] / c84, c81, 0, p["european ports font"], "\\&")
 	rt.restore()
 	rt.restore()
 }
 
 export function european_nor_port_draw(rt: Runtime, p: P): void {
-	const c0 = +(p["tripoles/european nor port/inputs"] < 2)
-	const c1 = +(p["tripoles/european nor port/inputs"] > 16)
-	const c2 = +(p["logic ports/thickness"] === "none")
-	const c3 = p["tripoles/thickness"] * p["lineWidth"]
-	const c4 = p["logic ports/thickness"] * p["lineWidth"]
-	const c5 = p["logic ports/scale"] * p["bipoles/length"]
-	const c6 = p["tripoles/european nor port/width"] * c5
-	const c7 = (-0.5) * c6
-	const c8 = p["tripoles/european nor port/reserved"] * c7
-	const c9 = 0.5 * c6
-	const c10 = p["tripoles/european nor port/origin"] * c9
-	const c11 = c8 - c10
-	const c12 = p["tripoles/european nor port/height"] * c5
-	const c13 = 0.5 * c12
-	const c14 = p["tripoles/european nor port/reserved"] * c9
-	const c15 = c14 - c8
-	const c16 = (-0.5) * c12
-	const c17 = c16 - c13
-	const c18 = +(p["logic ports/fill"] === "none")
-	const c19 = c7 - c10
-	const c20 = c12 / 16
-	const c21 = 0.5 * c20
-	const c22 = c13 + c21
-	const c23 = 2 * c22
-	const c24 = c12 - c23
-	const c25 = c22 + c24
-	const c26 = c25 + c24
-	const c27 = c26 + c24
-	const c28 = c27 + c24
-	const c29 = c28 + c24
-	const c30 = c29 + c24
-	const c31 = c30 + c24
-	const c32 = c31 + c24
-	const c33 = c32 + c24
-	const c34 = c33 + c24
-	const c35 = c34 + c24
-	const c36 = c35 + c24
-	const c37 = c36 + c24
-	const c38 = c37 + c24
-	const c39 = c38 + c24
-	const c40 = c39 + c24
-	const c41 = c12 / 2
-	const c42 = 0.5 * c41
-	const c43 = c13 + c42
-	const c44 = 2 * c43
-	const c45 = c12 - c44
-	const c46 = c43 + c45
-	const c47 = c46 + c45
-	const c48 = c9 - c10
-	const c49 = c14 - c10
-	const c50 = +(p["tripoles/european not shape"] === "ocirc")
-	const c51 = p["nodes width"] * p["bipoles/length"]
-	const c52 = c51 + c49
-	const c53 = c51 + c52
-	const c54 = 0.55228475 * c51
-	const c55 = c54 + c52
-	const c56 = (-0.55228475) * c51
-	const c57 = c56 + c52
-	const c58 = -c51
-	const c59 = c58 + c52
-	const c60 = 0.5 * p["ieeestd ports/baselen"]
-	const c61 = c60 * p["ieeestd ports/height"]
-	const c62 = c61 * c5
-	const c63 = p["ieeestd ports/not radius"] * c62
-	const c64 = c63 + c49
-	const c65 = c63 + c64
-	const c66 = 0.55228475 * c63
-	const c67 = c66 + c64
-	const c68 = (-0.55228475) * c63
-	const c69 = c68 + c64
-	const c70 = -c63
-	const c71 = c70 + c64
-	const c72 = Math.min(16, p["tripoles/european nor port/inputs"])
-	const c73 = +(c72 === 1)
-	const c74 = c12 / c72
-	const c75 = 0.5 * c74
-	const c76 = c13 + c75
-	const c77 = 2 * c76
-	const c78 = c12 - c77
-	const c79 = -c10
-	const c80 = p["outer a"] * p["outer d"]
-	const c81 = p["outer b"] * p["outer c"]
-	const c82 = c80 - c81
+	const c0 = +(p["number inputs"] === 0)
+	const c1 = c0 ? p["tripoles/european nor port/inputs"] : p["number inputs"]
+	const c2 = +(c1 < 2)
+	const c3 = +(c1 > 16)
+	const c4 = +(p["logic ports/thickness"] === "none")
+	const c5 = p["tripoles/thickness"] * p["lineWidth"]
+	const c6 = p["logic ports/thickness"] * p["lineWidth"]
+	const c7 = p["logic ports/scale"] * p["bipoles/length"]
+	const c8 = p["tripoles/european nor port/width"] * c7
+	const c9 = (-0.5) * c8
+	const c10 = p["tripoles/european nor port/reserved"] * c9
+	const c11 = 0.5 * c8
+	const c12 = p["tripoles/european nor port/origin"] * c11
+	const c13 = c10 - c12
+	const c14 = p["tripoles/european nor port/height"] * c7
+	const c15 = 0.5 * c14
+	const c16 = p["tripoles/european nor port/reserved"] * c11
+	const c17 = c16 - c10
+	const c18 = (-0.5) * c14
+	const c19 = c18 - c15
+	const c20 = +(p["logic ports/fill"] === "none")
+	const c21 = c9 - c12
+	const c22 = c14 / 16
+	const c23 = 0.5 * c22
+	const c24 = c15 + c23
+	const c25 = 2 * c24
+	const c26 = c14 - c25
+	const c27 = c24 + c26
+	const c28 = c27 + c26
+	const c29 = c28 + c26
+	const c30 = c29 + c26
+	const c31 = c30 + c26
+	const c32 = c31 + c26
+	const c33 = c32 + c26
+	const c34 = c33 + c26
+	const c35 = c34 + c26
+	const c36 = c35 + c26
+	const c37 = c36 + c26
+	const c38 = c37 + c26
+	const c39 = c38 + c26
+	const c40 = c39 + c26
+	const c41 = c40 + c26
+	const c42 = c41 + c26
+	const c43 = c14 / 2
+	const c44 = 0.5 * c43
+	const c45 = c15 + c44
+	const c46 = 2 * c45
+	const c47 = c14 - c46
+	const c48 = c45 + c47
+	const c49 = c48 + c47
+	const c50 = c11 - c12
+	const c51 = c16 - c12
+	const c52 = +(p["tripoles/european not shape"] === "ocirc")
+	const c53 = p["nodes width"] * p["bipoles/length"]
+	const c54 = c53 + c51
+	const c55 = c53 + c54
+	const c56 = 0.55228475 * c53
+	const c57 = c56 + c54
+	const c58 = (-0.55228475) * c53
+	const c59 = c58 + c54
+	const c60 = -c53
+	const c61 = c60 + c54
+	const c62 = 0.5 * p["ieeestd ports/baselen"]
+	const c63 = c62 * p["ieeestd ports/height"]
+	const c64 = c63 * c7
+	const c65 = p["ieeestd ports/not radius"] * c64
+	const c66 = c65 + c51
+	const c67 = c65 + c66
+	const c68 = 0.55228475 * c65
+	const c69 = c68 + c66
+	const c70 = (-0.55228475) * c65
+	const c71 = c70 + c66
+	const c72 = -c65
+	const c73 = c72 + c66
+	const c74 = Math.min(16, c1)
+	const c75 = +(c74 === 1)
+	const c76 = c14 / c74
+	const c77 = 0.5 * c76
+	const c78 = c15 + c77
+	const c79 = 2 * c78
+	const c80 = c14 - c79
+	const c81 = -c12
+	const c82 = p["outer a"] * p["outer d"]
+	const c83 = p["outer b"] * p["outer c"]
+	const c84 = c82 - c83
 	if (p["tripoles/european not symbol/circle"]) {
-		if (c0 !== 0) {
-			if (c1 !== 0) {
+		if (c2 !== 0) {
+			if (c3 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
 				rt.save()
-				if (c2 !== 0) {
-					rt.setLineWidth(c3)
+				if (c4 !== 0) {
+					rt.setLineWidth(c5)
 				} else {
-					rt.setLineWidth(c4)
+					rt.setLineWidth(c6)
 				}
-				rt.rect(c11, c13, c15, c17)
-				if (c18 !== 0) {
+				rt.rect(c13, c15, c17, c19)
+				if (c20 !== 0) {
 					rt.usePath("stroke")
 				} else {
 					rt.setFillColor(p["logic ports/fill"])
@@ -29966,38 +29991,38 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 				}
 				rt.restore()
 				if (p["all leads"]) {
-					rt.moveto(c19, c25)
-					rt.lineto(c11, c25)
-					rt.moveto(c19, c26)
-					rt.lineto(c11, c26)
-					rt.moveto(c19, c27)
-					rt.lineto(c11, c27)
-					rt.moveto(c19, c28)
-					rt.lineto(c11, c28)
-					rt.moveto(c19, c29)
-					rt.lineto(c11, c29)
-					rt.moveto(c19, c30)
-					rt.lineto(c11, c30)
-					rt.moveto(c19, c31)
-					rt.lineto(c11, c31)
-					rt.moveto(c19, c32)
-					rt.lineto(c11, c32)
-					rt.moveto(c19, c33)
-					rt.lineto(c11, c33)
-					rt.moveto(c19, c34)
-					rt.lineto(c11, c34)
-					rt.moveto(c19, c35)
-					rt.lineto(c11, c35)
-					rt.moveto(c19, c36)
-					rt.lineto(c11, c36)
-					rt.moveto(c19, c37)
-					rt.lineto(c11, c37)
-					rt.moveto(c19, c38)
-					rt.lineto(c11, c38)
-					rt.moveto(c19, c39)
-					rt.lineto(c11, c39)
-					rt.moveto(c19, c40)
-					rt.lineto(c11, c40)
+					rt.moveto(c21, c27)
+					rt.lineto(c13, c27)
+					rt.moveto(c21, c28)
+					rt.lineto(c13, c28)
+					rt.moveto(c21, c29)
+					rt.lineto(c13, c29)
+					rt.moveto(c21, c30)
+					rt.lineto(c13, c30)
+					rt.moveto(c21, c31)
+					rt.lineto(c13, c31)
+					rt.moveto(c21, c32)
+					rt.lineto(c13, c32)
+					rt.moveto(c21, c33)
+					rt.lineto(c13, c33)
+					rt.moveto(c21, c34)
+					rt.lineto(c13, c34)
+					rt.moveto(c21, c35)
+					rt.lineto(c13, c35)
+					rt.moveto(c21, c36)
+					rt.lineto(c13, c36)
+					rt.moveto(c21, c37)
+					rt.lineto(c13, c37)
+					rt.moveto(c21, c38)
+					rt.lineto(c13, c38)
+					rt.moveto(c21, c39)
+					rt.lineto(c13, c39)
+					rt.moveto(c21, c40)
+					rt.lineto(c13, c40)
+					rt.moveto(c21, c41)
+					rt.lineto(c13, c41)
+					rt.moveto(c21, c42)
+					rt.lineto(c13, c42)
 					rt.usePath("stroke")
 				}
 			} else {
@@ -30007,13 +30032,13 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 					rt.setColor(p["color"])
 				}
 				rt.save()
-				if (c2 !== 0) {
-					rt.setLineWidth(c3)
+				if (c4 !== 0) {
+					rt.setLineWidth(c5)
 				} else {
-					rt.setLineWidth(c4)
+					rt.setLineWidth(c6)
 				}
-				rt.rect(c11, c13, c15, c17)
-				if (c18 !== 0) {
+				rt.rect(c13, c15, c17, c19)
+				if (c20 !== 0) {
 					rt.usePath("stroke")
 				} else {
 					rt.setFillColor(p["logic ports/fill"])
@@ -30021,26 +30046,26 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 				}
 				rt.restore()
 				if (p["all leads"]) {
-					rt.moveto(c19, c46)
-					rt.lineto(c11, c46)
-					rt.moveto(c19, c47)
-					rt.lineto(c11, c47)
+					rt.moveto(c21, c48)
+					rt.lineto(c13, c48)
+					rt.moveto(c21, c49)
+					rt.lineto(c13, c49)
 					rt.usePath("stroke")
 				}
 			}
 			if (p["all leads:pgfcirc@draw@output@leads"]) {
-				rt.moveto(c48, 0)
-				rt.lineto(c49, 0)
+				rt.moveto(c50, 0)
+				rt.lineto(c51, 0)
 				rt.usePath("stroke")
 			}
 			rt.save()
 			let j_5 = 0
-			if (c2 !== 0) {
-				rt.setLineWidth(c3)
-				j_5 = c3
+			if (c4 !== 0) {
+				rt.setLineWidth(c5)
+				j_5 = c5
 			} else {
-				rt.setLineWidth(c4)
-				j_5 = c4
+				rt.setLineWidth(c6)
+				j_5 = c6
 			}
 			let j_6 = 0
 			if (p["tripoles/european not symbol/ieee circle"]) {
@@ -30049,22 +30074,22 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 			} else {
 				j_6 = j_5
 			}
-			if (c50 !== 0) {
+			if (c52 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c53, 0)
-				rt.curveto(c53, c54, c55, c51, c52, c51)
-				rt.curveto(c57, c51, c59, c54, c59, 0)
-				rt.curveto(c59, c56, c57, c58, c52, c58)
-				rt.curveto(c55, c58, c53, c56, c53, 0)
+				rt.moveto(c55, 0)
+				rt.curveto(c55, c56, c57, c53, c54, c53)
+				rt.curveto(c59, c53, c61, c56, c61, 0)
+				rt.curveto(c61, c58, c59, c60, c54, c60)
+				rt.curveto(c57, c60, c55, c58, c55, 0)
 				rt.closepath()
-				rt.moveto(c52, 0)
+				rt.moveto(c54, 0)
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
 				rt.setFillOpacity(p["poles/open fill opacity"])
 				rt.setFillColor(p["open poles fill"])
-				if (c18 === 0) {
+				if (c20 === 0) {
 					rt.setFillColor(p["logic ports/fill"])
 				}
 				rt.usePath("fill,stroke")
@@ -30077,22 +30102,22 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 					rt.setColor(p["color"])
 				}
 				let j_7 = 0
-				if (c2 !== 0) {
+				if (c4 !== 0) {
 					rt.setLineWidth(p["tripoles/thickness"] * j_6)
 					j_7 = p["tripoles/thickness"] * j_6
 				} else {
 					rt.setLineWidth(p["logic ports/thickness"] * j_6)
 					j_7 = p["logic ports/thickness"] * j_6
 				}
-				rt.moveto(c65, 0)
-				rt.curveto(c65, c66, c67, c63, c64, c63)
-				rt.curveto(c69, c63, c71, c66, c71, 0)
-				rt.curveto(c71, c68, c69, c70, c64, c70)
-				rt.curveto(c67, c70, c65, c68, c65, 0)
+				rt.moveto(c67, 0)
+				rt.curveto(c67, c68, c69, c65, c66, c65)
+				rt.curveto(c71, c65, c73, c68, c73, 0)
+				rt.curveto(c73, c70, c71, c72, c66, c72)
+				rt.curveto(c69, c72, c67, c70, c67, 0)
 				rt.closepath()
-				rt.moveto(c64, 0)
+				rt.moveto(c66, 0)
 				rt.setFillColor("white")
-				if (c18 === 0) {
+				if (c20 === 0) {
 					rt.setFillColor(p["logic ports/fill"])
 				}
 				rt.usePath("fill,stroke")
@@ -30107,13 +30132,13 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 				rt.setColor(p["color"])
 			}
 			rt.save()
-			if (c2 !== 0) {
-				rt.setLineWidth(c3)
+			if (c4 !== 0) {
+				rt.setLineWidth(c5)
 			} else {
-				rt.setLineWidth(c4)
+				rt.setLineWidth(c6)
 			}
-			rt.rect(c11, c13, c15, c17)
-			if (c18 !== 0) {
+			rt.rect(c13, c15, c17, c19)
+			if (c20 !== 0) {
 				rt.usePath("stroke")
 			} else {
 				rt.setFillColor(p["logic ports/fill"])
@@ -30121,23 +30146,23 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 			}
 			rt.restore()
 			if (p["all leads"]) {
-				if (c73 !== 0) {
-					rt.moveto(c19, 0)
-					rt.lineto(c11, 0)
+				if (c75 !== 0) {
+					rt.moveto(c21, 0)
+					rt.lineto(c13, 0)
 					rt.usePath("stroke")
 					if (p["all leads:pgfcirc@draw@output@leads"]) {
-						rt.moveto(c48, 0)
-						rt.lineto(c49, 0)
+						rt.moveto(c50, 0)
+						rt.lineto(c51, 0)
 						rt.usePath("stroke")
 					}
 					rt.save()
 					let j_5 = 0
-					if (c2 !== 0) {
-						rt.setLineWidth(c3)
-						j_5 = c3
+					if (c4 !== 0) {
+						rt.setLineWidth(c5)
+						j_5 = c5
 					} else {
-						rt.setLineWidth(c4)
-						j_5 = c4
+						rt.setLineWidth(c6)
+						j_5 = c6
 					}
 					let j_6 = 0
 					if (p["tripoles/european not symbol/ieee circle"]) {
@@ -30146,22 +30171,22 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 					} else {
 						j_6 = j_5
 					}
-					if (c50 !== 0) {
+					if (c52 !== 0) {
 						rt.save()
 						rt.setCornersArced(0, 0)
-						rt.moveto(c53, 0)
-						rt.curveto(c53, c54, c55, c51, c52, c51)
-						rt.curveto(c57, c51, c59, c54, c59, 0)
-						rt.curveto(c59, c56, c57, c58, c52, c58)
-						rt.curveto(c55, c58, c53, c56, c53, 0)
+						rt.moveto(c55, 0)
+						rt.curveto(c55, c56, c57, c53, c54, c53)
+						rt.curveto(c59, c53, c61, c56, c61, 0)
+						rt.curveto(c61, c58, c59, c60, c54, c60)
+						rt.curveto(c57, c60, c55, c58, c55, 0)
 						rt.closepath()
-						rt.moveto(c52, 0)
+						rt.moveto(c54, 0)
 						if (p["color:pgf@circ@setcolor"]) {
 							rt.setColor(p["color"])
 						}
 						rt.setFillOpacity(p["poles/open fill opacity"])
 						rt.setFillColor(p["open poles fill"])
-						if (c18 === 0) {
+						if (c20 === 0) {
 							rt.setFillColor(p["logic ports/fill"])
 						}
 						rt.usePath("fill,stroke")
@@ -30174,22 +30199,22 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 							rt.setColor(p["color"])
 						}
 						let j_7 = 0
-						if (c2 !== 0) {
+						if (c4 !== 0) {
 							rt.setLineWidth(p["tripoles/thickness"] * j_6)
 							j_7 = p["tripoles/thickness"] * j_6
 						} else {
 							rt.setLineWidth(p["logic ports/thickness"] * j_6)
 							j_7 = p["logic ports/thickness"] * j_6
 						}
-						rt.moveto(c65, 0)
-						rt.curveto(c65, c66, c67, c63, c64, c63)
-						rt.curveto(c69, c63, c71, c66, c71, 0)
-						rt.curveto(c71, c68, c69, c70, c64, c70)
-						rt.curveto(c67, c70, c65, c68, c65, 0)
+						rt.moveto(c67, 0)
+						rt.curveto(c67, c68, c69, c65, c66, c65)
+						rt.curveto(c71, c65, c73, c68, c73, 0)
+						rt.curveto(c73, c70, c71, c72, c66, c72)
+						rt.curveto(c69, c72, c67, c70, c67, 0)
 						rt.closepath()
-						rt.moveto(c64, 0)
+						rt.moveto(c66, 0)
 						rt.setFillColor("white")
-						if (c18 === 0) {
+						if (c20 === 0) {
 							rt.setFillColor(p["logic ports/fill"])
 						}
 						rt.usePath("fill,stroke")
@@ -30198,13 +30223,13 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 						rt.restore()
 					}
 				} else {
-					let n_5 = c72
-					let d_6 = c76
+					let n_5 = c74
+					let d_6 = c78
 					for (;;) {
 						if (n_5 > 0) {
-							let t_7 = d_6 + c78
-							rt.moveto(c19, t_7)
-							rt.lineto(c11, t_7)
+							let t_7 = d_6 + c80
+							rt.moveto(c21, t_7)
+							rt.lineto(c13, t_7)
 							let t_8 = n_5 - 1
 							n_5 = t_8
 							d_6 = t_7
@@ -30215,18 +30240,18 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 					}
 					rt.usePath("stroke")
 					if (p["all leads:pgfcirc@draw@output@leads"]) {
-						rt.moveto(c48, 0)
-						rt.lineto(c49, 0)
+						rt.moveto(c50, 0)
+						rt.lineto(c51, 0)
 						rt.usePath("stroke")
 					}
 					rt.save()
 					let j_7 = 0
-					if (c2 !== 0) {
-						rt.setLineWidth(c3)
-						j_7 = c3
+					if (c4 !== 0) {
+						rt.setLineWidth(c5)
+						j_7 = c5
 					} else {
-						rt.setLineWidth(c4)
-						j_7 = c4
+						rt.setLineWidth(c6)
+						j_7 = c6
 					}
 					let j_8 = 0
 					if (p["tripoles/european not symbol/ieee circle"]) {
@@ -30235,22 +30260,22 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 					} else {
 						j_8 = j_7
 					}
-					if (c50 !== 0) {
+					if (c52 !== 0) {
 						rt.save()
 						rt.setCornersArced(0, 0)
-						rt.moveto(c53, 0)
-						rt.curveto(c53, c54, c55, c51, c52, c51)
-						rt.curveto(c57, c51, c59, c54, c59, 0)
-						rt.curveto(c59, c56, c57, c58, c52, c58)
-						rt.curveto(c55, c58, c53, c56, c53, 0)
+						rt.moveto(c55, 0)
+						rt.curveto(c55, c56, c57, c53, c54, c53)
+						rt.curveto(c59, c53, c61, c56, c61, 0)
+						rt.curveto(c61, c58, c59, c60, c54, c60)
+						rt.curveto(c57, c60, c55, c58, c55, 0)
 						rt.closepath()
-						rt.moveto(c52, 0)
+						rt.moveto(c54, 0)
 						if (p["color:pgf@circ@setcolor"]) {
 							rt.setColor(p["color"])
 						}
 						rt.setFillOpacity(p["poles/open fill opacity"])
 						rt.setFillColor(p["open poles fill"])
-						if (c18 === 0) {
+						if (c20 === 0) {
 							rt.setFillColor(p["logic ports/fill"])
 						}
 						rt.usePath("fill,stroke")
@@ -30262,20 +30287,20 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 						if (p["color:pgf@circ@setcolor"]) {
 							rt.setColor(p["color"])
 						}
-						if (c2 !== 0) {
+						if (c4 !== 0) {
 							rt.setLineWidth(p["tripoles/thickness"] * j_8)
 						} else {
 							rt.setLineWidth(p["logic ports/thickness"] * j_8)
 						}
-						rt.moveto(c65, 0)
-						rt.curveto(c65, c66, c67, c63, c64, c63)
-						rt.curveto(c69, c63, c71, c66, c71, 0)
-						rt.curveto(c71, c68, c69, c70, c64, c70)
-						rt.curveto(c67, c70, c65, c68, c65, 0)
+						rt.moveto(c67, 0)
+						rt.curveto(c67, c68, c69, c65, c66, c65)
+						rt.curveto(c71, c65, c73, c68, c73, 0)
+						rt.curveto(c73, c70, c71, c72, c66, c72)
+						rt.curveto(c69, c72, c67, c70, c67, 0)
 						rt.closepath()
-						rt.moveto(c64, 0)
+						rt.moveto(c66, 0)
 						rt.setFillColor("white")
-						if (c18 === 0) {
+						if (c20 === 0) {
 							rt.setFillColor(p["logic ports/fill"])
 						}
 						rt.usePath("fill,stroke")
@@ -30286,18 +30311,18 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 				}
 			} else {
 				if (p["all leads:pgfcirc@draw@output@leads"]) {
-					rt.moveto(c48, 0)
-					rt.lineto(c49, 0)
+					rt.moveto(c50, 0)
+					rt.lineto(c51, 0)
 					rt.usePath("stroke")
 				}
 				rt.save()
 				let j_5 = 0
-				if (c2 !== 0) {
-					rt.setLineWidth(c3)
-					j_5 = c3
+				if (c4 !== 0) {
+					rt.setLineWidth(c5)
+					j_5 = c5
 				} else {
-					rt.setLineWidth(c4)
-					j_5 = c4
+					rt.setLineWidth(c6)
+					j_5 = c6
 				}
 				let j_6 = 0
 				if (p["tripoles/european not symbol/ieee circle"]) {
@@ -30306,22 +30331,22 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 				} else {
 					j_6 = j_5
 				}
-				if (c50 !== 0) {
+				if (c52 !== 0) {
 					rt.save()
 					rt.setCornersArced(0, 0)
-					rt.moveto(c53, 0)
-					rt.curveto(c53, c54, c55, c51, c52, c51)
-					rt.curveto(c57, c51, c59, c54, c59, 0)
-					rt.curveto(c59, c56, c57, c58, c52, c58)
-					rt.curveto(c55, c58, c53, c56, c53, 0)
+					rt.moveto(c55, 0)
+					rt.curveto(c55, c56, c57, c53, c54, c53)
+					rt.curveto(c59, c53, c61, c56, c61, 0)
+					rt.curveto(c61, c58, c59, c60, c54, c60)
+					rt.curveto(c57, c60, c55, c58, c55, 0)
 					rt.closepath()
-					rt.moveto(c52, 0)
+					rt.moveto(c54, 0)
 					if (p["color:pgf@circ@setcolor"]) {
 						rt.setColor(p["color"])
 					}
 					rt.setFillOpacity(p["poles/open fill opacity"])
 					rt.setFillColor(p["open poles fill"])
-					if (c18 === 0) {
+					if (c20 === 0) {
 						rt.setFillColor(p["logic ports/fill"])
 					}
 					rt.usePath("fill,stroke")
@@ -30334,22 +30359,22 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 						rt.setColor(p["color"])
 					}
 					let j_7 = 0
-					if (c2 !== 0) {
+					if (c4 !== 0) {
 						rt.setLineWidth(p["tripoles/thickness"] * j_6)
 						j_7 = p["tripoles/thickness"] * j_6
 					} else {
 						rt.setLineWidth(p["logic ports/thickness"] * j_6)
 						j_7 = p["logic ports/thickness"] * j_6
 					}
-					rt.moveto(c65, 0)
-					rt.curveto(c65, c66, c67, c63, c64, c63)
-					rt.curveto(c69, c63, c71, c66, c71, 0)
-					rt.curveto(c71, c68, c69, c70, c64, c70)
-					rt.curveto(c67, c70, c65, c68, c65, 0)
+					rt.moveto(c67, 0)
+					rt.curveto(c67, c68, c69, c65, c66, c65)
+					rt.curveto(c71, c65, c73, c68, c73, 0)
+					rt.curveto(c73, c70, c71, c72, c66, c72)
+					rt.curveto(c69, c72, c67, c70, c67, 0)
 					rt.closepath()
-					rt.moveto(c64, 0)
+					rt.moveto(c66, 0)
 					rt.setFillColor("white")
-					if (c18 === 0) {
+					if (c20 === 0) {
 						rt.setFillColor(p["logic ports/fill"])
 					}
 					rt.usePath("fill,stroke")
@@ -30362,21 +30387,21 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 		rt.restore()
 		rt.restore()
 	} else {
-		if (c0 !== 0) {
-			if (c1 !== 0) {
+		if (c2 !== 0) {
+			if (c3 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
 				rt.save()
-				if (c2 !== 0) {
-					rt.setLineWidth(c3)
+				if (c4 !== 0) {
+					rt.setLineWidth(c5)
 				} else {
-					rt.setLineWidth(c4)
+					rt.setLineWidth(c6)
 				}
-				rt.rect(c11, c13, c15, c17)
-				if (c18 !== 0) {
+				rt.rect(c13, c15, c17, c19)
+				if (c20 !== 0) {
 					rt.usePath("stroke")
 				} else {
 					rt.setFillColor(p["logic ports/fill"])
@@ -30384,38 +30409,38 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 				}
 				rt.restore()
 				if (p["all leads"]) {
-					rt.moveto(c19, c25)
-					rt.lineto(c11, c25)
-					rt.moveto(c19, c26)
-					rt.lineto(c11, c26)
-					rt.moveto(c19, c27)
-					rt.lineto(c11, c27)
-					rt.moveto(c19, c28)
-					rt.lineto(c11, c28)
-					rt.moveto(c19, c29)
-					rt.lineto(c11, c29)
-					rt.moveto(c19, c30)
-					rt.lineto(c11, c30)
-					rt.moveto(c19, c31)
-					rt.lineto(c11, c31)
-					rt.moveto(c19, c32)
-					rt.lineto(c11, c32)
-					rt.moveto(c19, c33)
-					rt.lineto(c11, c33)
-					rt.moveto(c19, c34)
-					rt.lineto(c11, c34)
-					rt.moveto(c19, c35)
-					rt.lineto(c11, c35)
-					rt.moveto(c19, c36)
-					rt.lineto(c11, c36)
-					rt.moveto(c19, c37)
-					rt.lineto(c11, c37)
-					rt.moveto(c19, c38)
-					rt.lineto(c11, c38)
-					rt.moveto(c19, c39)
-					rt.lineto(c11, c39)
-					rt.moveto(c19, c40)
-					rt.lineto(c11, c40)
+					rt.moveto(c21, c27)
+					rt.lineto(c13, c27)
+					rt.moveto(c21, c28)
+					rt.lineto(c13, c28)
+					rt.moveto(c21, c29)
+					rt.lineto(c13, c29)
+					rt.moveto(c21, c30)
+					rt.lineto(c13, c30)
+					rt.moveto(c21, c31)
+					rt.lineto(c13, c31)
+					rt.moveto(c21, c32)
+					rt.lineto(c13, c32)
+					rt.moveto(c21, c33)
+					rt.lineto(c13, c33)
+					rt.moveto(c21, c34)
+					rt.lineto(c13, c34)
+					rt.moveto(c21, c35)
+					rt.lineto(c13, c35)
+					rt.moveto(c21, c36)
+					rt.lineto(c13, c36)
+					rt.moveto(c21, c37)
+					rt.lineto(c13, c37)
+					rt.moveto(c21, c38)
+					rt.lineto(c13, c38)
+					rt.moveto(c21, c39)
+					rt.lineto(c13, c39)
+					rt.moveto(c21, c40)
+					rt.lineto(c13, c40)
+					rt.moveto(c21, c41)
+					rt.lineto(c13, c41)
+					rt.moveto(c21, c42)
+					rt.lineto(c13, c42)
 					rt.usePath("stroke")
 				}
 			} else {
@@ -30425,13 +30450,13 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 					rt.setColor(p["color"])
 				}
 				rt.save()
-				if (c2 !== 0) {
-					rt.setLineWidth(c3)
+				if (c4 !== 0) {
+					rt.setLineWidth(c5)
 				} else {
-					rt.setLineWidth(c4)
+					rt.setLineWidth(c6)
 				}
-				rt.rect(c11, c13, c15, c17)
-				if (c18 !== 0) {
+				rt.rect(c13, c15, c17, c19)
+				if (c20 !== 0) {
 					rt.usePath("stroke")
 				} else {
 					rt.setFillColor(p["logic ports/fill"])
@@ -30439,10 +30464,10 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 				}
 				rt.restore()
 				if (p["all leads"]) {
-					rt.moveto(c19, c46)
-					rt.lineto(c11, c46)
-					rt.moveto(c19, c47)
-					rt.lineto(c11, c47)
+					rt.moveto(c21, c48)
+					rt.lineto(c13, c48)
+					rt.moveto(c21, c49)
+					rt.lineto(c13, c49)
 					rt.usePath("stroke")
 				}
 			}
@@ -30453,13 +30478,13 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 				rt.setColor(p["color"])
 			}
 			rt.save()
-			if (c2 !== 0) {
-				rt.setLineWidth(c3)
+			if (c4 !== 0) {
+				rt.setLineWidth(c5)
 			} else {
-				rt.setLineWidth(c4)
+				rt.setLineWidth(c6)
 			}
-			rt.rect(c11, c13, c15, c17)
-			if (c18 !== 0) {
+			rt.rect(c13, c15, c17, c19)
+			if (c20 !== 0) {
 				rt.usePath("stroke")
 			} else {
 				rt.setFillColor(p["logic ports/fill"])
@@ -30467,17 +30492,17 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 			}
 			rt.restore()
 			if (p["all leads"]) {
-				if (c73 !== 0) {
-					rt.moveto(c19, 0)
-					rt.lineto(c11, 0)
+				if (c75 !== 0) {
+					rt.moveto(c21, 0)
+					rt.lineto(c13, 0)
 				} else {
-					let n_1 = c72
-					let d_2 = c76
+					let n_1 = c74
+					let d_2 = c78
 					for (;;) {
 						if (n_1 > 0) {
-							let t_3 = d_2 + c78
-							rt.moveto(c19, t_3)
-							rt.lineto(c11, t_3)
+							let t_3 = d_2 + c80
+							rt.moveto(c21, t_3)
+							rt.lineto(c13, t_3)
 							let t_4 = n_1 - 1
 							n_1 = t_4
 							d_2 = t_3
@@ -30491,38 +30516,688 @@ export function european_nor_port_draw(rt: Runtime, p: P): void {
 			}
 		}
 		if (p["all leads:pgfcirc@draw@output@leads"]) {
-			rt.moveto(c48, 0)
-			rt.lineto(c49, 0)
+			rt.moveto(c50, 0)
+			rt.lineto(c51, 0)
 			rt.usePath("stroke")
 		}
-		rt.moveto(p["tripoles/european nor port/not width"] * c9 - c10, 0)
-		rt.lineto(c49, p["tripoles/european nor port/not height"] * c13)
+		rt.moveto(p["tripoles/european nor port/not width"] * c11 - c12, 0)
+		rt.lineto(c51, p["tripoles/european nor port/not height"] * c15)
 		rt.usePath("stroke")
 	}
 	rt.setFillColor(".")
-	rt.moveto(c79, 0)
+	rt.moveto(c81, 0)
 	rt.save()
-	rt.text("center", "center", p["outer d"] / c82, -p["outer b"] / c82, -p["outer c"] / c82, p["outer a"] / c82, c79, 0, p["european ports font"], "$\\ge 1$")
+	rt.text("center", "center", p["outer d"] / c84, -p["outer b"] / c84, -p["outer c"] / c84, p["outer a"] / c84, c81, 0, p["european ports font"], "$\\ge 1$")
 	rt.restore()
 	rt.restore()
 }
 
 export function european_xnor_port_draw(rt: Runtime, p: P): void {
-	const c0 = +(p["tripoles/european xnor port/inputs"] < 2)
-	const c1 = +(p["tripoles/european xnor port/inputs"] > 16)
+	const c0 = +(p["number inputs"] === 0)
+	const c1 = c0 ? p["tripoles/european xnor port/inputs"] : p["number inputs"]
+	const c2 = +(c1 < 2)
+	const c3 = +(c1 > 16)
+	const c4 = +(p["logic ports/thickness"] === "none")
+	const c5 = p["tripoles/thickness"] * p["lineWidth"]
+	const c6 = p["logic ports/thickness"] * p["lineWidth"]
+	const c7 = p["logic ports/scale"] * p["bipoles/length"]
+	const c8 = p["tripoles/european xnor port/width"] * c7
+	const c9 = (-0.5) * c8
+	const c10 = p["tripoles/european xnor port/reserved"] * c9
+	const c11 = 0.5 * c8
+	const c12 = p["tripoles/european xnor port/origin"] * c11
+	const c13 = c10 - c12
+	const c14 = p["tripoles/european xnor port/height"] * c7
+	const c15 = 0.5 * c14
+	const c16 = p["tripoles/european xnor port/reserved"] * c11
+	const c17 = c16 - c10
+	const c18 = (-0.5) * c14
+	const c19 = c18 - c15
+	const c20 = +(p["logic ports/fill"] === "none")
+	const c21 = c9 - c12
+	const c22 = c14 / 16
+	const c23 = 0.5 * c22
+	const c24 = c15 + c23
+	const c25 = 2 * c24
+	const c26 = c14 - c25
+	const c27 = c24 + c26
+	const c28 = c27 + c26
+	const c29 = c28 + c26
+	const c30 = c29 + c26
+	const c31 = c30 + c26
+	const c32 = c31 + c26
+	const c33 = c32 + c26
+	const c34 = c33 + c26
+	const c35 = c34 + c26
+	const c36 = c35 + c26
+	const c37 = c36 + c26
+	const c38 = c37 + c26
+	const c39 = c38 + c26
+	const c40 = c39 + c26
+	const c41 = c40 + c26
+	const c42 = c41 + c26
+	const c43 = c14 / 2
+	const c44 = 0.5 * c43
+	const c45 = c15 + c44
+	const c46 = 2 * c45
+	const c47 = c14 - c46
+	const c48 = c45 + c47
+	const c49 = c48 + c47
+	const c50 = c11 - c12
+	const c51 = c16 - c12
+	const c52 = +(p["tripoles/european not shape"] === "ocirc")
+	const c53 = p["nodes width"] * p["bipoles/length"]
+	const c54 = c53 + c51
+	const c55 = c53 + c54
+	const c56 = 0.55228475 * c53
+	const c57 = c56 + c54
+	const c58 = (-0.55228475) * c53
+	const c59 = c58 + c54
+	const c60 = -c53
+	const c61 = c60 + c54
+	const c62 = 0.5 * p["ieeestd ports/baselen"]
+	const c63 = c62 * p["ieeestd ports/height"]
+	const c64 = c63 * c7
+	const c65 = p["ieeestd ports/not radius"] * c64
+	const c66 = c65 + c51
+	const c67 = c65 + c66
+	const c68 = 0.55228475 * c65
+	const c69 = c68 + c66
+	const c70 = (-0.55228475) * c65
+	const c71 = c70 + c66
+	const c72 = -c65
+	const c73 = c72 + c66
+	const c74 = Math.min(16, c1)
+	const c75 = +(c74 === 1)
+	const c76 = c14 / c74
+	const c77 = 0.5 * c76
+	const c78 = c15 + c77
+	const c79 = 2 * c78
+	const c80 = c14 - c79
+	const c81 = -c12
+	const c82 = p["outer a"] * p["outer d"]
+	const c83 = p["outer b"] * p["outer c"]
+	const c84 = c82 - c83
+	if (p["tripoles/european not symbol/circle"]) {
+		if (c2 !== 0) {
+			if (c3 !== 0) {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				rt.save()
+				if (c4 !== 0) {
+					rt.setLineWidth(c5)
+				} else {
+					rt.setLineWidth(c6)
+				}
+				rt.rect(c13, c15, c17, c19)
+				if (c20 !== 0) {
+					rt.usePath("stroke")
+				} else {
+					rt.setFillColor(p["logic ports/fill"])
+					rt.usePath("fill,stroke")
+				}
+				rt.restore()
+				if (p["all leads"]) {
+					rt.moveto(c21, c27)
+					rt.lineto(c13, c27)
+					rt.moveto(c21, c28)
+					rt.lineto(c13, c28)
+					rt.moveto(c21, c29)
+					rt.lineto(c13, c29)
+					rt.moveto(c21, c30)
+					rt.lineto(c13, c30)
+					rt.moveto(c21, c31)
+					rt.lineto(c13, c31)
+					rt.moveto(c21, c32)
+					rt.lineto(c13, c32)
+					rt.moveto(c21, c33)
+					rt.lineto(c13, c33)
+					rt.moveto(c21, c34)
+					rt.lineto(c13, c34)
+					rt.moveto(c21, c35)
+					rt.lineto(c13, c35)
+					rt.moveto(c21, c36)
+					rt.lineto(c13, c36)
+					rt.moveto(c21, c37)
+					rt.lineto(c13, c37)
+					rt.moveto(c21, c38)
+					rt.lineto(c13, c38)
+					rt.moveto(c21, c39)
+					rt.lineto(c13, c39)
+					rt.moveto(c21, c40)
+					rt.lineto(c13, c40)
+					rt.moveto(c21, c41)
+					rt.lineto(c13, c41)
+					rt.moveto(c21, c42)
+					rt.lineto(c13, c42)
+					rt.usePath("stroke")
+				}
+			} else {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				rt.save()
+				if (c4 !== 0) {
+					rt.setLineWidth(c5)
+				} else {
+					rt.setLineWidth(c6)
+				}
+				rt.rect(c13, c15, c17, c19)
+				if (c20 !== 0) {
+					rt.usePath("stroke")
+				} else {
+					rt.setFillColor(p["logic ports/fill"])
+					rt.usePath("fill,stroke")
+				}
+				rt.restore()
+				if (p["all leads"]) {
+					rt.moveto(c21, c48)
+					rt.lineto(c13, c48)
+					rt.moveto(c21, c49)
+					rt.lineto(c13, c49)
+					rt.usePath("stroke")
+				}
+			}
+			if (p["all leads:pgfcirc@draw@output@leads"]) {
+				rt.moveto(c50, 0)
+				rt.lineto(c51, 0)
+				rt.usePath("stroke")
+			}
+			rt.save()
+			let j_5 = 0
+			if (c4 !== 0) {
+				rt.setLineWidth(c5)
+				j_5 = c5
+			} else {
+				rt.setLineWidth(c6)
+				j_5 = c6
+			}
+			let j_6 = 0
+			if (p["tripoles/european not symbol/ieee circle"]) {
+				rt.setLineWidth(p["lineWidth"])
+				j_6 = p["lineWidth"]
+			} else {
+				j_6 = j_5
+			}
+			if (c52 !== 0) {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.moveto(c55, 0)
+				rt.curveto(c55, c56, c57, c53, c54, c53)
+				rt.curveto(c59, c53, c61, c56, c61, 0)
+				rt.curveto(c61, c58, c59, c60, c54, c60)
+				rt.curveto(c57, c60, c55, c58, c55, 0)
+				rt.closepath()
+				rt.moveto(c54, 0)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				rt.setFillOpacity(p["poles/open fill opacity"])
+				rt.setFillColor(p["open poles fill"])
+				if (c20 === 0) {
+					rt.setFillColor(p["logic ports/fill"])
+				}
+				rt.usePath("fill,stroke")
+				rt.usePath("fill,stroke")
+			} else {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.save()
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				let j_7 = 0
+				if (c4 !== 0) {
+					rt.setLineWidth(p["tripoles/thickness"] * j_6)
+					j_7 = p["tripoles/thickness"] * j_6
+				} else {
+					rt.setLineWidth(p["logic ports/thickness"] * j_6)
+					j_7 = p["logic ports/thickness"] * j_6
+				}
+				rt.moveto(c67, 0)
+				rt.curveto(c67, c68, c69, c65, c66, c65)
+				rt.curveto(c71, c65, c73, c68, c73, 0)
+				rt.curveto(c73, c70, c71, c72, c66, c72)
+				rt.curveto(c69, c72, c67, c70, c67, 0)
+				rt.closepath()
+				rt.moveto(c66, 0)
+				rt.setFillColor("white")
+				if (c20 === 0) {
+					rt.setFillColor(p["logic ports/fill"])
+				}
+				rt.usePath("fill,stroke")
+				rt.setFillOpacity(p["ieeestd ports/not radius fill"])
+				rt.usePath("fill,stroke")
+				rt.restore()
+			}
+		} else {
+			rt.save()
+			rt.setCornersArced(0, 0)
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			rt.save()
+			if (c4 !== 0) {
+				rt.setLineWidth(c5)
+			} else {
+				rt.setLineWidth(c6)
+			}
+			rt.rect(c13, c15, c17, c19)
+			if (c20 !== 0) {
+				rt.usePath("stroke")
+			} else {
+				rt.setFillColor(p["logic ports/fill"])
+				rt.usePath("fill,stroke")
+			}
+			rt.restore()
+			if (p["all leads"]) {
+				if (c75 !== 0) {
+					rt.moveto(c21, 0)
+					rt.lineto(c13, 0)
+					rt.usePath("stroke")
+					if (p["all leads:pgfcirc@draw@output@leads"]) {
+						rt.moveto(c50, 0)
+						rt.lineto(c51, 0)
+						rt.usePath("stroke")
+					}
+					rt.save()
+					let j_5 = 0
+					if (c4 !== 0) {
+						rt.setLineWidth(c5)
+						j_5 = c5
+					} else {
+						rt.setLineWidth(c6)
+						j_5 = c6
+					}
+					let j_6 = 0
+					if (p["tripoles/european not symbol/ieee circle"]) {
+						rt.setLineWidth(p["lineWidth"])
+						j_6 = p["lineWidth"]
+					} else {
+						j_6 = j_5
+					}
+					if (c52 !== 0) {
+						rt.save()
+						rt.setCornersArced(0, 0)
+						rt.moveto(c55, 0)
+						rt.curveto(c55, c56, c57, c53, c54, c53)
+						rt.curveto(c59, c53, c61, c56, c61, 0)
+						rt.curveto(c61, c58, c59, c60, c54, c60)
+						rt.curveto(c57, c60, c55, c58, c55, 0)
+						rt.closepath()
+						rt.moveto(c54, 0)
+						if (p["color:pgf@circ@setcolor"]) {
+							rt.setColor(p["color"])
+						}
+						rt.setFillOpacity(p["poles/open fill opacity"])
+						rt.setFillColor(p["open poles fill"])
+						if (c20 === 0) {
+							rt.setFillColor(p["logic ports/fill"])
+						}
+						rt.usePath("fill,stroke")
+						rt.usePath("fill,stroke")
+					} else {
+						rt.save()
+						rt.setCornersArced(0, 0)
+						rt.save()
+						if (p["color:pgf@circ@setcolor"]) {
+							rt.setColor(p["color"])
+						}
+						let j_7 = 0
+						if (c4 !== 0) {
+							rt.setLineWidth(p["tripoles/thickness"] * j_6)
+							j_7 = p["tripoles/thickness"] * j_6
+						} else {
+							rt.setLineWidth(p["logic ports/thickness"] * j_6)
+							j_7 = p["logic ports/thickness"] * j_6
+						}
+						rt.moveto(c67, 0)
+						rt.curveto(c67, c68, c69, c65, c66, c65)
+						rt.curveto(c71, c65, c73, c68, c73, 0)
+						rt.curveto(c73, c70, c71, c72, c66, c72)
+						rt.curveto(c69, c72, c67, c70, c67, 0)
+						rt.closepath()
+						rt.moveto(c66, 0)
+						rt.setFillColor("white")
+						if (c20 === 0) {
+							rt.setFillColor(p["logic ports/fill"])
+						}
+						rt.usePath("fill,stroke")
+						rt.setFillOpacity(p["ieeestd ports/not radius fill"])
+						rt.usePath("fill,stroke")
+						rt.restore()
+					}
+				} else {
+					let n_5 = c74
+					let d_6 = c78
+					for (;;) {
+						if (n_5 > 0) {
+							let t_7 = d_6 + c80
+							rt.moveto(c21, t_7)
+							rt.lineto(c13, t_7)
+							let t_8 = n_5 - 1
+							n_5 = t_8
+							d_6 = t_7
+							continue
+						} else {
+							break
+						}
+					}
+					rt.usePath("stroke")
+					if (p["all leads:pgfcirc@draw@output@leads"]) {
+						rt.moveto(c50, 0)
+						rt.lineto(c51, 0)
+						rt.usePath("stroke")
+					}
+					rt.save()
+					let j_7 = 0
+					if (c4 !== 0) {
+						rt.setLineWidth(c5)
+						j_7 = c5
+					} else {
+						rt.setLineWidth(c6)
+						j_7 = c6
+					}
+					let j_8 = 0
+					if (p["tripoles/european not symbol/ieee circle"]) {
+						rt.setLineWidth(p["lineWidth"])
+						j_8 = p["lineWidth"]
+					} else {
+						j_8 = j_7
+					}
+					if (c52 !== 0) {
+						rt.save()
+						rt.setCornersArced(0, 0)
+						rt.moveto(c55, 0)
+						rt.curveto(c55, c56, c57, c53, c54, c53)
+						rt.curveto(c59, c53, c61, c56, c61, 0)
+						rt.curveto(c61, c58, c59, c60, c54, c60)
+						rt.curveto(c57, c60, c55, c58, c55, 0)
+						rt.closepath()
+						rt.moveto(c54, 0)
+						if (p["color:pgf@circ@setcolor"]) {
+							rt.setColor(p["color"])
+						}
+						rt.setFillOpacity(p["poles/open fill opacity"])
+						rt.setFillColor(p["open poles fill"])
+						if (c20 === 0) {
+							rt.setFillColor(p["logic ports/fill"])
+						}
+						rt.usePath("fill,stroke")
+						rt.usePath("fill,stroke")
+					} else {
+						rt.save()
+						rt.setCornersArced(0, 0)
+						rt.save()
+						if (p["color:pgf@circ@setcolor"]) {
+							rt.setColor(p["color"])
+						}
+						if (c4 !== 0) {
+							rt.setLineWidth(p["tripoles/thickness"] * j_8)
+						} else {
+							rt.setLineWidth(p["logic ports/thickness"] * j_8)
+						}
+						rt.moveto(c67, 0)
+						rt.curveto(c67, c68, c69, c65, c66, c65)
+						rt.curveto(c71, c65, c73, c68, c73, 0)
+						rt.curveto(c73, c70, c71, c72, c66, c72)
+						rt.curveto(c69, c72, c67, c70, c67, 0)
+						rt.closepath()
+						rt.moveto(c66, 0)
+						rt.setFillColor("white")
+						if (c20 === 0) {
+							rt.setFillColor(p["logic ports/fill"])
+						}
+						rt.usePath("fill,stroke")
+						rt.setFillOpacity(p["ieeestd ports/not radius fill"])
+						rt.usePath("fill,stroke")
+						rt.restore()
+					}
+				}
+			} else {
+				if (p["all leads:pgfcirc@draw@output@leads"]) {
+					rt.moveto(c50, 0)
+					rt.lineto(c51, 0)
+					rt.usePath("stroke")
+				}
+				rt.save()
+				let j_5 = 0
+				if (c4 !== 0) {
+					rt.setLineWidth(c5)
+					j_5 = c5
+				} else {
+					rt.setLineWidth(c6)
+					j_5 = c6
+				}
+				let j_6 = 0
+				if (p["tripoles/european not symbol/ieee circle"]) {
+					rt.setLineWidth(p["lineWidth"])
+					j_6 = p["lineWidth"]
+				} else {
+					j_6 = j_5
+				}
+				if (c52 !== 0) {
+					rt.save()
+					rt.setCornersArced(0, 0)
+					rt.moveto(c55, 0)
+					rt.curveto(c55, c56, c57, c53, c54, c53)
+					rt.curveto(c59, c53, c61, c56, c61, 0)
+					rt.curveto(c61, c58, c59, c60, c54, c60)
+					rt.curveto(c57, c60, c55, c58, c55, 0)
+					rt.closepath()
+					rt.moveto(c54, 0)
+					if (p["color:pgf@circ@setcolor"]) {
+						rt.setColor(p["color"])
+					}
+					rt.setFillOpacity(p["poles/open fill opacity"])
+					rt.setFillColor(p["open poles fill"])
+					if (c20 === 0) {
+						rt.setFillColor(p["logic ports/fill"])
+					}
+					rt.usePath("fill,stroke")
+					rt.usePath("fill,stroke")
+				} else {
+					rt.save()
+					rt.setCornersArced(0, 0)
+					rt.save()
+					if (p["color:pgf@circ@setcolor"]) {
+						rt.setColor(p["color"])
+					}
+					let j_7 = 0
+					if (c4 !== 0) {
+						rt.setLineWidth(p["tripoles/thickness"] * j_6)
+						j_7 = p["tripoles/thickness"] * j_6
+					} else {
+						rt.setLineWidth(p["logic ports/thickness"] * j_6)
+						j_7 = p["logic ports/thickness"] * j_6
+					}
+					rt.moveto(c67, 0)
+					rt.curveto(c67, c68, c69, c65, c66, c65)
+					rt.curveto(c71, c65, c73, c68, c73, 0)
+					rt.curveto(c73, c70, c71, c72, c66, c72)
+					rt.curveto(c69, c72, c67, c70, c67, 0)
+					rt.closepath()
+					rt.moveto(c66, 0)
+					rt.setFillColor("white")
+					if (c20 === 0) {
+						rt.setFillColor(p["logic ports/fill"])
+					}
+					rt.usePath("fill,stroke")
+					rt.setFillOpacity(p["ieeestd ports/not radius fill"])
+					rt.usePath("fill,stroke")
+					rt.restore()
+				}
+			}
+		}
+		rt.restore()
+		rt.restore()
+	} else {
+		if (c2 !== 0) {
+			if (c3 !== 0) {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				rt.save()
+				if (c4 !== 0) {
+					rt.setLineWidth(c5)
+				} else {
+					rt.setLineWidth(c6)
+				}
+				rt.rect(c13, c15, c17, c19)
+				if (c20 !== 0) {
+					rt.usePath("stroke")
+				} else {
+					rt.setFillColor(p["logic ports/fill"])
+					rt.usePath("fill,stroke")
+				}
+				rt.restore()
+				if (p["all leads"]) {
+					rt.moveto(c21, c27)
+					rt.lineto(c13, c27)
+					rt.moveto(c21, c28)
+					rt.lineto(c13, c28)
+					rt.moveto(c21, c29)
+					rt.lineto(c13, c29)
+					rt.moveto(c21, c30)
+					rt.lineto(c13, c30)
+					rt.moveto(c21, c31)
+					rt.lineto(c13, c31)
+					rt.moveto(c21, c32)
+					rt.lineto(c13, c32)
+					rt.moveto(c21, c33)
+					rt.lineto(c13, c33)
+					rt.moveto(c21, c34)
+					rt.lineto(c13, c34)
+					rt.moveto(c21, c35)
+					rt.lineto(c13, c35)
+					rt.moveto(c21, c36)
+					rt.lineto(c13, c36)
+					rt.moveto(c21, c37)
+					rt.lineto(c13, c37)
+					rt.moveto(c21, c38)
+					rt.lineto(c13, c38)
+					rt.moveto(c21, c39)
+					rt.lineto(c13, c39)
+					rt.moveto(c21, c40)
+					rt.lineto(c13, c40)
+					rt.moveto(c21, c41)
+					rt.lineto(c13, c41)
+					rt.moveto(c21, c42)
+					rt.lineto(c13, c42)
+					rt.usePath("stroke")
+				}
+			} else {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				rt.save()
+				if (c4 !== 0) {
+					rt.setLineWidth(c5)
+				} else {
+					rt.setLineWidth(c6)
+				}
+				rt.rect(c13, c15, c17, c19)
+				if (c20 !== 0) {
+					rt.usePath("stroke")
+				} else {
+					rt.setFillColor(p["logic ports/fill"])
+					rt.usePath("fill,stroke")
+				}
+				rt.restore()
+				if (p["all leads"]) {
+					rt.moveto(c21, c48)
+					rt.lineto(c13, c48)
+					rt.moveto(c21, c49)
+					rt.lineto(c13, c49)
+					rt.usePath("stroke")
+				}
+			}
+		} else {
+			rt.save()
+			rt.setCornersArced(0, 0)
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			rt.save()
+			if (c4 !== 0) {
+				rt.setLineWidth(c5)
+			} else {
+				rt.setLineWidth(c6)
+			}
+			rt.rect(c13, c15, c17, c19)
+			if (c20 !== 0) {
+				rt.usePath("stroke")
+			} else {
+				rt.setFillColor(p["logic ports/fill"])
+				rt.usePath("fill,stroke")
+			}
+			rt.restore()
+			if (p["all leads"]) {
+				if (c75 !== 0) {
+					rt.moveto(c21, 0)
+					rt.lineto(c13, 0)
+				} else {
+					let n_1 = c74
+					let d_2 = c78
+					for (;;) {
+						if (n_1 > 0) {
+							let t_3 = d_2 + c80
+							rt.moveto(c21, t_3)
+							rt.lineto(c13, t_3)
+							let t_4 = n_1 - 1
+							n_1 = t_4
+							d_2 = t_3
+							continue
+						} else {
+							break
+						}
+					}
+				}
+				rt.usePath("stroke")
+			}
+		}
+		if (p["all leads:pgfcirc@draw@output@leads"]) {
+			rt.moveto(c50, 0)
+			rt.lineto(c51, 0)
+			rt.usePath("stroke")
+		}
+		rt.moveto(p["tripoles/european xnor port/not width"] * c11 - c12, 0)
+		rt.lineto(c51, p["tripoles/european xnor port/not height"] * c15)
+		rt.usePath("stroke")
+	}
+	rt.setFillColor(".")
+	rt.moveto(c81, 0)
+	rt.save()
+	rt.text("center", "center", p["outer d"] / c84, -p["outer b"] / c84, -p["outer c"] / c84, p["outer a"] / c84, c81, 0, p["european ports font"], "$=1$")
+	rt.restore()
+	rt.restore()
+}
+
+export function european_blank_port_draw(rt: Runtime, p: P): void {
+	const c0 = +(p["number inputs"] === 0)
+	const c1 = c0 ? p["tripoles/european blank port/inputs"] : p["number inputs"]
 	const c2 = +(p["logic ports/thickness"] === "none")
 	const c3 = p["tripoles/thickness"] * p["lineWidth"]
 	const c4 = p["logic ports/thickness"] * p["lineWidth"]
 	const c5 = p["logic ports/scale"] * p["bipoles/length"]
-	const c6 = p["tripoles/european xnor port/width"] * c5
+	const c6 = p["tripoles/european blank port/width"] * c5
 	const c7 = (-0.5) * c6
-	const c8 = p["tripoles/european xnor port/reserved"] * c7
+	const c8 = p["tripoles/european blank port/reserved"] * c7
 	const c9 = 0.5 * c6
-	const c10 = p["tripoles/european xnor port/origin"] * c9
+	const c10 = p["tripoles/european blank port/origin"] * c9
 	const c11 = c8 - c10
-	const c12 = p["tripoles/european xnor port/height"] * c5
+	const c12 = p["tripoles/european blank port/height"] * c5
 	const c13 = 0.5 * c12
-	const c14 = p["tripoles/european xnor port/reserved"] * c9
+	const c14 = p["tripoles/european blank port/reserved"] * c9
 	const c15 = c14 - c8
 	const c16 = (-0.5) * c12
 	const c17 = c16 - c13
@@ -30556,197 +31231,69 @@ export function european_xnor_port_draw(rt: Runtime, p: P): void {
 	const c45 = c12 - c44
 	const c46 = c43 + c45
 	const c47 = c46 + c45
-	const c48 = c9 - c10
-	const c49 = c14 - c10
-	const c50 = +(p["tripoles/european not shape"] === "ocirc")
-	const c51 = p["nodes width"] * p["bipoles/length"]
-	const c52 = c51 + c49
-	const c53 = c51 + c52
-	const c54 = 0.55228475 * c51
-	const c55 = c54 + c52
-	const c56 = (-0.55228475) * c51
-	const c57 = c56 + c52
-	const c58 = -c51
-	const c59 = c58 + c52
-	const c60 = 0.5 * p["ieeestd ports/baselen"]
-	const c61 = c60 * p["ieeestd ports/height"]
-	const c62 = c61 * c5
-	const c63 = p["ieeestd ports/not radius"] * c62
-	const c64 = c63 + c49
-	const c65 = c63 + c64
-	const c66 = 0.55228475 * c63
-	const c67 = c66 + c64
-	const c68 = (-0.55228475) * c63
-	const c69 = c68 + c64
-	const c70 = -c63
-	const c71 = c70 + c64
-	const c72 = Math.min(16, p["tripoles/european xnor port/inputs"])
-	const c73 = +(c72 === 1)
-	const c74 = c12 / c72
-	const c75 = 0.5 * c74
-	const c76 = c13 + c75
-	const c77 = 2 * c76
-	const c78 = c12 - c77
-	const c79 = -c10
-	const c80 = p["outer a"] * p["outer d"]
-	const c81 = p["outer b"] * p["outer c"]
-	const c82 = c80 - c81
-	if (p["tripoles/european not symbol/circle"]) {
-		if (c0 !== 0) {
-			if (c1 !== 0) {
-				rt.save()
-				rt.setCornersArced(0, 0)
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				rt.save()
-				if (c2 !== 0) {
-					rt.setLineWidth(c3)
-				} else {
-					rt.setLineWidth(c4)
-				}
-				rt.rect(c11, c13, c15, c17)
-				if (c18 !== 0) {
-					rt.usePath("stroke")
-				} else {
-					rt.setFillColor(p["logic ports/fill"])
-					rt.usePath("fill,stroke")
-				}
-				rt.restore()
-				if (p["all leads"]) {
-					rt.moveto(c19, c25)
-					rt.lineto(c11, c25)
-					rt.moveto(c19, c26)
-					rt.lineto(c11, c26)
-					rt.moveto(c19, c27)
-					rt.lineto(c11, c27)
-					rt.moveto(c19, c28)
-					rt.lineto(c11, c28)
-					rt.moveto(c19, c29)
-					rt.lineto(c11, c29)
-					rt.moveto(c19, c30)
-					rt.lineto(c11, c30)
-					rt.moveto(c19, c31)
-					rt.lineto(c11, c31)
-					rt.moveto(c19, c32)
-					rt.lineto(c11, c32)
-					rt.moveto(c19, c33)
-					rt.lineto(c11, c33)
-					rt.moveto(c19, c34)
-					rt.lineto(c11, c34)
-					rt.moveto(c19, c35)
-					rt.lineto(c11, c35)
-					rt.moveto(c19, c36)
-					rt.lineto(c11, c36)
-					rt.moveto(c19, c37)
-					rt.lineto(c11, c37)
-					rt.moveto(c19, c38)
-					rt.lineto(c11, c38)
-					rt.moveto(c19, c39)
-					rt.lineto(c11, c39)
-					rt.moveto(c19, c40)
-					rt.lineto(c11, c40)
-					rt.usePath("stroke")
-				}
-			} else {
-				rt.save()
-				rt.setCornersArced(0, 0)
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				rt.save()
-				if (c2 !== 0) {
-					rt.setLineWidth(c3)
-				} else {
-					rt.setLineWidth(c4)
-				}
-				rt.rect(c11, c13, c15, c17)
-				if (c18 !== 0) {
-					rt.usePath("stroke")
-				} else {
-					rt.setFillColor(p["logic ports/fill"])
-					rt.usePath("fill,stroke")
-				}
-				rt.restore()
-				if (p["all leads"]) {
-					rt.moveto(c19, c46)
-					rt.lineto(c11, c46)
-					rt.moveto(c19, c47)
-					rt.lineto(c11, c47)
-					rt.usePath("stroke")
-				}
-			}
-			if (p["all leads:pgfcirc@draw@output@leads"]) {
-				rt.moveto(c48, 0)
-				rt.lineto(c49, 0)
-				rt.usePath("stroke")
+	const c48 = Math.min(16, c1)
+	const c49 = c12 / c48
+	const c50 = 0.5 * c49
+	const c51 = c13 + c50
+	const c52 = -c10
+	const c53 = p["outer a"] * p["outer d"]
+	const c54 = p["outer b"] * p["outer c"]
+	const c55 = c53 - c54
+	if (c1 < 2) {
+		if (c1 > 16) {
+			rt.save()
+			rt.setCornersArced(0, 0)
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
 			}
 			rt.save()
-			let j_5 = 0
 			if (c2 !== 0) {
 				rt.setLineWidth(c3)
-				j_5 = c3
 			} else {
 				rt.setLineWidth(c4)
-				j_5 = c4
 			}
-			let j_6 = 0
-			if (p["tripoles/european not symbol/ieee circle"]) {
-				rt.setLineWidth(p["lineWidth"])
-				j_6 = p["lineWidth"]
+			rt.rect(c11, c13, c15, c17)
+			if (c18 !== 0) {
+				rt.usePath("stroke")
 			} else {
-				j_6 = j_5
+				rt.setFillColor(p["logic ports/fill"])
+				rt.usePath("fill,stroke")
 			}
-			if (c50 !== 0) {
-				rt.save()
-				rt.setCornersArced(0, 0)
-				rt.moveto(c53, 0)
-				rt.curveto(c53, c54, c55, c51, c52, c51)
-				rt.curveto(c57, c51, c59, c54, c59, 0)
-				rt.curveto(c59, c56, c57, c58, c52, c58)
-				rt.curveto(c55, c58, c53, c56, c53, 0)
-				rt.closepath()
-				rt.moveto(c52, 0)
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				rt.setFillOpacity(p["poles/open fill opacity"])
-				rt.setFillColor(p["open poles fill"])
-				if (c18 === 0) {
-					rt.setFillColor(p["logic ports/fill"])
-				}
-				rt.usePath("fill,stroke")
-				rt.usePath("fill,stroke")
-			} else {
-				rt.save()
-				rt.setCornersArced(0, 0)
-				rt.save()
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				let j_7 = 0
-				if (c2 !== 0) {
-					rt.setLineWidth(p["tripoles/thickness"] * j_6)
-					j_7 = p["tripoles/thickness"] * j_6
-				} else {
-					rt.setLineWidth(p["logic ports/thickness"] * j_6)
-					j_7 = p["logic ports/thickness"] * j_6
-				}
-				rt.moveto(c65, 0)
-				rt.curveto(c65, c66, c67, c63, c64, c63)
-				rt.curveto(c69, c63, c71, c66, c71, 0)
-				rt.curveto(c71, c68, c69, c70, c64, c70)
-				rt.curveto(c67, c70, c65, c68, c65, 0)
-				rt.closepath()
-				rt.moveto(c64, 0)
-				rt.setFillColor("white")
-				if (c18 === 0) {
-					rt.setFillColor(p["logic ports/fill"])
-				}
-				rt.usePath("fill,stroke")
-				rt.setFillOpacity(p["ieeestd ports/not radius fill"])
-				rt.usePath("fill,stroke")
-				rt.restore()
+			rt.restore()
+			if (p["all leads"]) {
+				rt.moveto(c19, c25)
+				rt.lineto(c11, c25)
+				rt.moveto(c19, c26)
+				rt.lineto(c11, c26)
+				rt.moveto(c19, c27)
+				rt.lineto(c11, c27)
+				rt.moveto(c19, c28)
+				rt.lineto(c11, c28)
+				rt.moveto(c19, c29)
+				rt.lineto(c11, c29)
+				rt.moveto(c19, c30)
+				rt.lineto(c11, c30)
+				rt.moveto(c19, c31)
+				rt.lineto(c11, c31)
+				rt.moveto(c19, c32)
+				rt.lineto(c11, c32)
+				rt.moveto(c19, c33)
+				rt.lineto(c11, c33)
+				rt.moveto(c19, c34)
+				rt.lineto(c11, c34)
+				rt.moveto(c19, c35)
+				rt.lineto(c11, c35)
+				rt.moveto(c19, c36)
+				rt.lineto(c11, c36)
+				rt.moveto(c19, c37)
+				rt.lineto(c11, c37)
+				rt.moveto(c19, c38)
+				rt.lineto(c11, c38)
+				rt.moveto(c19, c39)
+				rt.lineto(c11, c39)
+				rt.moveto(c19, c40)
+				rt.lineto(c11, c40)
+				rt.usePath("stroke")
 			}
 		} else {
 			rt.save()
@@ -30769,528 +31316,10 @@ export function european_xnor_port_draw(rt: Runtime, p: P): void {
 			}
 			rt.restore()
 			if (p["all leads"]) {
-				if (c73 !== 0) {
-					rt.moveto(c19, 0)
-					rt.lineto(c11, 0)
-					rt.usePath("stroke")
-					if (p["all leads:pgfcirc@draw@output@leads"]) {
-						rt.moveto(c48, 0)
-						rt.lineto(c49, 0)
-						rt.usePath("stroke")
-					}
-					rt.save()
-					let j_5 = 0
-					if (c2 !== 0) {
-						rt.setLineWidth(c3)
-						j_5 = c3
-					} else {
-						rt.setLineWidth(c4)
-						j_5 = c4
-					}
-					let j_6 = 0
-					if (p["tripoles/european not symbol/ieee circle"]) {
-						rt.setLineWidth(p["lineWidth"])
-						j_6 = p["lineWidth"]
-					} else {
-						j_6 = j_5
-					}
-					if (c50 !== 0) {
-						rt.save()
-						rt.setCornersArced(0, 0)
-						rt.moveto(c53, 0)
-						rt.curveto(c53, c54, c55, c51, c52, c51)
-						rt.curveto(c57, c51, c59, c54, c59, 0)
-						rt.curveto(c59, c56, c57, c58, c52, c58)
-						rt.curveto(c55, c58, c53, c56, c53, 0)
-						rt.closepath()
-						rt.moveto(c52, 0)
-						if (p["color:pgf@circ@setcolor"]) {
-							rt.setColor(p["color"])
-						}
-						rt.setFillOpacity(p["poles/open fill opacity"])
-						rt.setFillColor(p["open poles fill"])
-						if (c18 === 0) {
-							rt.setFillColor(p["logic ports/fill"])
-						}
-						rt.usePath("fill,stroke")
-						rt.usePath("fill,stroke")
-					} else {
-						rt.save()
-						rt.setCornersArced(0, 0)
-						rt.save()
-						if (p["color:pgf@circ@setcolor"]) {
-							rt.setColor(p["color"])
-						}
-						let j_7 = 0
-						if (c2 !== 0) {
-							rt.setLineWidth(p["tripoles/thickness"] * j_6)
-							j_7 = p["tripoles/thickness"] * j_6
-						} else {
-							rt.setLineWidth(p["logic ports/thickness"] * j_6)
-							j_7 = p["logic ports/thickness"] * j_6
-						}
-						rt.moveto(c65, 0)
-						rt.curveto(c65, c66, c67, c63, c64, c63)
-						rt.curveto(c69, c63, c71, c66, c71, 0)
-						rt.curveto(c71, c68, c69, c70, c64, c70)
-						rt.curveto(c67, c70, c65, c68, c65, 0)
-						rt.closepath()
-						rt.moveto(c64, 0)
-						rt.setFillColor("white")
-						if (c18 === 0) {
-							rt.setFillColor(p["logic ports/fill"])
-						}
-						rt.usePath("fill,stroke")
-						rt.setFillOpacity(p["ieeestd ports/not radius fill"])
-						rt.usePath("fill,stroke")
-						rt.restore()
-					}
-				} else {
-					let n_5 = c72
-					let d_6 = c76
-					for (;;) {
-						if (n_5 > 0) {
-							let t_7 = d_6 + c78
-							rt.moveto(c19, t_7)
-							rt.lineto(c11, t_7)
-							let t_8 = n_5 - 1
-							n_5 = t_8
-							d_6 = t_7
-							continue
-						} else {
-							break
-						}
-					}
-					rt.usePath("stroke")
-					if (p["all leads:pgfcirc@draw@output@leads"]) {
-						rt.moveto(c48, 0)
-						rt.lineto(c49, 0)
-						rt.usePath("stroke")
-					}
-					rt.save()
-					let j_7 = 0
-					if (c2 !== 0) {
-						rt.setLineWidth(c3)
-						j_7 = c3
-					} else {
-						rt.setLineWidth(c4)
-						j_7 = c4
-					}
-					let j_8 = 0
-					if (p["tripoles/european not symbol/ieee circle"]) {
-						rt.setLineWidth(p["lineWidth"])
-						j_8 = p["lineWidth"]
-					} else {
-						j_8 = j_7
-					}
-					if (c50 !== 0) {
-						rt.save()
-						rt.setCornersArced(0, 0)
-						rt.moveto(c53, 0)
-						rt.curveto(c53, c54, c55, c51, c52, c51)
-						rt.curveto(c57, c51, c59, c54, c59, 0)
-						rt.curveto(c59, c56, c57, c58, c52, c58)
-						rt.curveto(c55, c58, c53, c56, c53, 0)
-						rt.closepath()
-						rt.moveto(c52, 0)
-						if (p["color:pgf@circ@setcolor"]) {
-							rt.setColor(p["color"])
-						}
-						rt.setFillOpacity(p["poles/open fill opacity"])
-						rt.setFillColor(p["open poles fill"])
-						if (c18 === 0) {
-							rt.setFillColor(p["logic ports/fill"])
-						}
-						rt.usePath("fill,stroke")
-						rt.usePath("fill,stroke")
-					} else {
-						rt.save()
-						rt.setCornersArced(0, 0)
-						rt.save()
-						if (p["color:pgf@circ@setcolor"]) {
-							rt.setColor(p["color"])
-						}
-						if (c2 !== 0) {
-							rt.setLineWidth(p["tripoles/thickness"] * j_8)
-						} else {
-							rt.setLineWidth(p["logic ports/thickness"] * j_8)
-						}
-						rt.moveto(c65, 0)
-						rt.curveto(c65, c66, c67, c63, c64, c63)
-						rt.curveto(c69, c63, c71, c66, c71, 0)
-						rt.curveto(c71, c68, c69, c70, c64, c70)
-						rt.curveto(c67, c70, c65, c68, c65, 0)
-						rt.closepath()
-						rt.moveto(c64, 0)
-						rt.setFillColor("white")
-						if (c18 === 0) {
-							rt.setFillColor(p["logic ports/fill"])
-						}
-						rt.usePath("fill,stroke")
-						rt.setFillOpacity(p["ieeestd ports/not radius fill"])
-						rt.usePath("fill,stroke")
-						rt.restore()
-					}
-				}
-			} else {
-				if (p["all leads:pgfcirc@draw@output@leads"]) {
-					rt.moveto(c48, 0)
-					rt.lineto(c49, 0)
-					rt.usePath("stroke")
-				}
-				rt.save()
-				let j_5 = 0
-				if (c2 !== 0) {
-					rt.setLineWidth(c3)
-					j_5 = c3
-				} else {
-					rt.setLineWidth(c4)
-					j_5 = c4
-				}
-				let j_6 = 0
-				if (p["tripoles/european not symbol/ieee circle"]) {
-					rt.setLineWidth(p["lineWidth"])
-					j_6 = p["lineWidth"]
-				} else {
-					j_6 = j_5
-				}
-				if (c50 !== 0) {
-					rt.save()
-					rt.setCornersArced(0, 0)
-					rt.moveto(c53, 0)
-					rt.curveto(c53, c54, c55, c51, c52, c51)
-					rt.curveto(c57, c51, c59, c54, c59, 0)
-					rt.curveto(c59, c56, c57, c58, c52, c58)
-					rt.curveto(c55, c58, c53, c56, c53, 0)
-					rt.closepath()
-					rt.moveto(c52, 0)
-					if (p["color:pgf@circ@setcolor"]) {
-						rt.setColor(p["color"])
-					}
-					rt.setFillOpacity(p["poles/open fill opacity"])
-					rt.setFillColor(p["open poles fill"])
-					if (c18 === 0) {
-						rt.setFillColor(p["logic ports/fill"])
-					}
-					rt.usePath("fill,stroke")
-					rt.usePath("fill,stroke")
-				} else {
-					rt.save()
-					rt.setCornersArced(0, 0)
-					rt.save()
-					if (p["color:pgf@circ@setcolor"]) {
-						rt.setColor(p["color"])
-					}
-					let j_7 = 0
-					if (c2 !== 0) {
-						rt.setLineWidth(p["tripoles/thickness"] * j_6)
-						j_7 = p["tripoles/thickness"] * j_6
-					} else {
-						rt.setLineWidth(p["logic ports/thickness"] * j_6)
-						j_7 = p["logic ports/thickness"] * j_6
-					}
-					rt.moveto(c65, 0)
-					rt.curveto(c65, c66, c67, c63, c64, c63)
-					rt.curveto(c69, c63, c71, c66, c71, 0)
-					rt.curveto(c71, c68, c69, c70, c64, c70)
-					rt.curveto(c67, c70, c65, c68, c65, 0)
-					rt.closepath()
-					rt.moveto(c64, 0)
-					rt.setFillColor("white")
-					if (c18 === 0) {
-						rt.setFillColor(p["logic ports/fill"])
-					}
-					rt.usePath("fill,stroke")
-					rt.setFillOpacity(p["ieeestd ports/not radius fill"])
-					rt.usePath("fill,stroke")
-					rt.restore()
-				}
-			}
-		}
-		rt.restore()
-		rt.restore()
-	} else {
-		if (c0 !== 0) {
-			if (c1 !== 0) {
-				rt.save()
-				rt.setCornersArced(0, 0)
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				rt.save()
-				if (c2 !== 0) {
-					rt.setLineWidth(c3)
-				} else {
-					rt.setLineWidth(c4)
-				}
-				rt.rect(c11, c13, c15, c17)
-				if (c18 !== 0) {
-					rt.usePath("stroke")
-				} else {
-					rt.setFillColor(p["logic ports/fill"])
-					rt.usePath("fill,stroke")
-				}
-				rt.restore()
-				if (p["all leads"]) {
-					rt.moveto(c19, c25)
-					rt.lineto(c11, c25)
-					rt.moveto(c19, c26)
-					rt.lineto(c11, c26)
-					rt.moveto(c19, c27)
-					rt.lineto(c11, c27)
-					rt.moveto(c19, c28)
-					rt.lineto(c11, c28)
-					rt.moveto(c19, c29)
-					rt.lineto(c11, c29)
-					rt.moveto(c19, c30)
-					rt.lineto(c11, c30)
-					rt.moveto(c19, c31)
-					rt.lineto(c11, c31)
-					rt.moveto(c19, c32)
-					rt.lineto(c11, c32)
-					rt.moveto(c19, c33)
-					rt.lineto(c11, c33)
-					rt.moveto(c19, c34)
-					rt.lineto(c11, c34)
-					rt.moveto(c19, c35)
-					rt.lineto(c11, c35)
-					rt.moveto(c19, c36)
-					rt.lineto(c11, c36)
-					rt.moveto(c19, c37)
-					rt.lineto(c11, c37)
-					rt.moveto(c19, c38)
-					rt.lineto(c11, c38)
-					rt.moveto(c19, c39)
-					rt.lineto(c11, c39)
-					rt.moveto(c19, c40)
-					rt.lineto(c11, c40)
-					rt.usePath("stroke")
-				}
-			} else {
-				rt.save()
-				rt.setCornersArced(0, 0)
-				if (p["color:pgf@circ@setcolor"]) {
-					rt.setColor(p["color"])
-				}
-				rt.save()
-				if (c2 !== 0) {
-					rt.setLineWidth(c3)
-				} else {
-					rt.setLineWidth(c4)
-				}
-				rt.rect(c11, c13, c15, c17)
-				if (c18 !== 0) {
-					rt.usePath("stroke")
-				} else {
-					rt.setFillColor(p["logic ports/fill"])
-					rt.usePath("fill,stroke")
-				}
-				rt.restore()
-				if (p["all leads"]) {
-					rt.moveto(c19, c46)
-					rt.lineto(c11, c46)
-					rt.moveto(c19, c47)
-					rt.lineto(c11, c47)
-					rt.usePath("stroke")
-				}
-			}
-		} else {
-			rt.save()
-			rt.setCornersArced(0, 0)
-			if (p["color:pgf@circ@setcolor"]) {
-				rt.setColor(p["color"])
-			}
-			rt.save()
-			if (c2 !== 0) {
-				rt.setLineWidth(c3)
-			} else {
-				rt.setLineWidth(c4)
-			}
-			rt.rect(c11, c13, c15, c17)
-			if (c18 !== 0) {
-				rt.usePath("stroke")
-			} else {
-				rt.setFillColor(p["logic ports/fill"])
-				rt.usePath("fill,stroke")
-			}
-			rt.restore()
-			if (p["all leads"]) {
-				if (c73 !== 0) {
-					rt.moveto(c19, 0)
-					rt.lineto(c11, 0)
-				} else {
-					let n_1 = c72
-					let d_2 = c76
-					for (;;) {
-						if (n_1 > 0) {
-							let t_3 = d_2 + c78
-							rt.moveto(c19, t_3)
-							rt.lineto(c11, t_3)
-							let t_4 = n_1 - 1
-							n_1 = t_4
-							d_2 = t_3
-							continue
-						} else {
-							break
-						}
-					}
-				}
-				rt.usePath("stroke")
-			}
-		}
-		if (p["all leads:pgfcirc@draw@output@leads"]) {
-			rt.moveto(c48, 0)
-			rt.lineto(c49, 0)
-			rt.usePath("stroke")
-		}
-		rt.moveto(p["tripoles/european xnor port/not width"] * c9 - c10, 0)
-		rt.lineto(c49, p["tripoles/european xnor port/not height"] * c13)
-		rt.usePath("stroke")
-	}
-	rt.setFillColor(".")
-	rt.moveto(c79, 0)
-	rt.save()
-	rt.text("center", "center", p["outer d"] / c82, -p["outer b"] / c82, -p["outer c"] / c82, p["outer a"] / c82, c79, 0, p["european ports font"], "$=1$")
-	rt.restore()
-	rt.restore()
-}
-
-export function european_blank_port_draw(rt: Runtime, p: P): void {
-	const c0 = +(p["logic ports/thickness"] === "none")
-	const c1 = p["tripoles/thickness"] * p["lineWidth"]
-	const c2 = p["logic ports/thickness"] * p["lineWidth"]
-	const c3 = p["logic ports/scale"] * p["bipoles/length"]
-	const c4 = p["tripoles/european blank port/width"] * c3
-	const c5 = (-0.5) * c4
-	const c6 = p["tripoles/european blank port/reserved"] * c5
-	const c7 = 0.5 * c4
-	const c8 = p["tripoles/european blank port/origin"] * c7
-	const c9 = c6 - c8
-	const c10 = p["tripoles/european blank port/height"] * c3
-	const c11 = 0.5 * c10
-	const c12 = p["tripoles/european blank port/reserved"] * c7
-	const c13 = c12 - c6
-	const c14 = (-0.5) * c10
-	const c15 = c14 - c11
-	const c16 = +(p["logic ports/fill"] === "none")
-	const c17 = c5 - c8
-	const c18 = c10 / 16
-	const c19 = 0.5 * c18
-	const c20 = c11 + c19
-	const c21 = 2 * c20
-	const c22 = c10 - c21
-	const c23 = c20 + c22
-	const c24 = c23 + c22
-	const c25 = c24 + c22
-	const c26 = c25 + c22
-	const c27 = c26 + c22
-	const c28 = c27 + c22
-	const c29 = c28 + c22
-	const c30 = c29 + c22
-	const c31 = c30 + c22
-	const c32 = c31 + c22
-	const c33 = c32 + c22
-	const c34 = c33 + c22
-	const c35 = c34 + c22
-	const c36 = c35 + c22
-	const c37 = c36 + c22
-	const c38 = c37 + c22
-	const c39 = c10 / 2
-	const c40 = 0.5 * c39
-	const c41 = c11 + c40
-	const c42 = 2 * c41
-	const c43 = c10 - c42
-	const c44 = c41 + c43
-	const c45 = c44 + c43
-	const c46 = Math.min(16, p["tripoles/european blank port/inputs"])
-	const c47 = c10 / c46
-	const c48 = 0.5 * c47
-	const c49 = c11 + c48
-	const c50 = -c8
-	const c51 = p["outer a"] * p["outer d"]
-	const c52 = p["outer b"] * p["outer c"]
-	const c53 = c51 - c52
-	if (p["tripoles/european blank port/inputs"] < 2) {
-		if (p["tripoles/european blank port/inputs"] > 16) {
-			rt.save()
-			rt.setCornersArced(0, 0)
-			if (p["color:pgf@circ@setcolor"]) {
-				rt.setColor(p["color"])
-			}
-			rt.save()
-			if (c0 !== 0) {
-				rt.setLineWidth(c1)
-			} else {
-				rt.setLineWidth(c2)
-			}
-			rt.rect(c9, c11, c13, c15)
-			if (c16 !== 0) {
-				rt.usePath("stroke")
-			} else {
-				rt.setFillColor(p["logic ports/fill"])
-				rt.usePath("fill,stroke")
-			}
-			rt.restore()
-			if (p["all leads"]) {
-				rt.moveto(c17, c23)
-				rt.lineto(c9, c23)
-				rt.moveto(c17, c24)
-				rt.lineto(c9, c24)
-				rt.moveto(c17, c25)
-				rt.lineto(c9, c25)
-				rt.moveto(c17, c26)
-				rt.lineto(c9, c26)
-				rt.moveto(c17, c27)
-				rt.lineto(c9, c27)
-				rt.moveto(c17, c28)
-				rt.lineto(c9, c28)
-				rt.moveto(c17, c29)
-				rt.lineto(c9, c29)
-				rt.moveto(c17, c30)
-				rt.lineto(c9, c30)
-				rt.moveto(c17, c31)
-				rt.lineto(c9, c31)
-				rt.moveto(c17, c32)
-				rt.lineto(c9, c32)
-				rt.moveto(c17, c33)
-				rt.lineto(c9, c33)
-				rt.moveto(c17, c34)
-				rt.lineto(c9, c34)
-				rt.moveto(c17, c35)
-				rt.lineto(c9, c35)
-				rt.moveto(c17, c36)
-				rt.lineto(c9, c36)
-				rt.moveto(c17, c37)
-				rt.lineto(c9, c37)
-				rt.moveto(c17, c38)
-				rt.lineto(c9, c38)
-				rt.usePath("stroke")
-			}
-		} else {
-			rt.save()
-			rt.setCornersArced(0, 0)
-			if (p["color:pgf@circ@setcolor"]) {
-				rt.setColor(p["color"])
-			}
-			rt.save()
-			if (c0 !== 0) {
-				rt.setLineWidth(c1)
-			} else {
-				rt.setLineWidth(c2)
-			}
-			rt.rect(c9, c11, c13, c15)
-			if (c16 !== 0) {
-				rt.usePath("stroke")
-			} else {
-				rt.setFillColor(p["logic ports/fill"])
-				rt.usePath("fill,stroke")
-			}
-			rt.restore()
-			if (p["all leads"]) {
-				rt.moveto(c17, c44)
-				rt.lineto(c9, c44)
-				rt.moveto(c17, c45)
-				rt.lineto(c9, c45)
+				rt.moveto(c19, c46)
+				rt.lineto(c11, c46)
+				rt.moveto(c19, c47)
+				rt.lineto(c11, c47)
 				rt.usePath("stroke")
 			}
 		}
@@ -31301,13 +31330,13 @@ export function european_blank_port_draw(rt: Runtime, p: P): void {
 			rt.setColor(p["color"])
 		}
 		rt.save()
-		if (c0 !== 0) {
-			rt.setLineWidth(c1)
+		if (c2 !== 0) {
+			rt.setLineWidth(c3)
 		} else {
-			rt.setLineWidth(c2)
+			rt.setLineWidth(c4)
 		}
-		rt.rect(c9, c11, c13, c15)
-		if (c16 !== 0) {
+		rt.rect(c11, c13, c15, c17)
+		if (c18 !== 0) {
 			rt.usePath("stroke")
 		} else {
 			rt.setFillColor(p["logic ports/fill"])
@@ -31315,17 +31344,17 @@ export function european_blank_port_draw(rt: Runtime, p: P): void {
 		}
 		rt.restore()
 		if (p["all leads"]) {
-			if (c46 === 1) {
-				rt.moveto(c17, 0)
-				rt.lineto(c9, 0)
+			if (c48 === 1) {
+				rt.moveto(c19, 0)
+				rt.lineto(c11, 0)
 			} else {
-				let n_1 = c46
-				let d_2 = c49
+				let n_1 = c48
+				let d_2 = c51
 				for (;;) {
 					if (n_1 > 0) {
-						let t_3 = d_2 + (c10 - 2 * c49)
-						rt.moveto(c17, t_3)
-						rt.lineto(c9, t_3)
+						let t_3 = d_2 + (c12 - 2 * c51)
+						rt.moveto(c19, t_3)
+						rt.lineto(c11, t_3)
 						let t_4 = n_1 - 1
 						n_1 = t_4
 						d_2 = t_3
@@ -31339,118 +31368,120 @@ export function european_blank_port_draw(rt: Runtime, p: P): void {
 		}
 	}
 	if (p["all leads:pgfcirc@draw@output@leads"]) {
-		rt.moveto(c7 - c8, 0)
-		rt.lineto(c12 - c8, 0)
+		rt.moveto(c9 - c10, 0)
+		rt.lineto(c14 - c10, 0)
 		rt.usePath("stroke")
 	}
 	rt.setFillColor(".")
-	rt.moveto(c50, 0)
+	rt.moveto(c52, 0)
 	rt.save()
-	rt.text("center", "center", p["outer d"] / c53, -p["outer b"] / c53, -p["outer c"] / c53, p["outer a"] / c53, c50, 0, p["european ports font"])
+	rt.text("center", "center", p["outer d"] / c55, -p["outer b"] / c55, -p["outer c"] / c55, p["outer a"] / c55, c52, 0, p["european ports font"])
 	rt.restore()
 	rt.restore()
 }
 
 export function european_blank_not_port_draw(rt: Runtime, p: P): void {
-	const c0 = +(p["tripoles/european blank not port/inputs"] < 2)
-	const c1 = +(p["tripoles/european blank not port/inputs"] > 16)
-	const c2 = +(p["logic ports/thickness"] === "none")
-	const c3 = p["tripoles/thickness"] * p["lineWidth"]
-	const c4 = p["logic ports/thickness"] * p["lineWidth"]
-	const c5 = p["logic ports/scale"] * p["bipoles/length"]
-	const c6 = p["tripoles/european blank not port/width"] * c5
-	const c7 = (-0.5) * c6
-	const c8 = p["tripoles/european blank not port/reserved"] * c7
-	const c9 = 0.5 * c6
-	const c10 = p["tripoles/european blank not port/origin"] * c9
-	const c11 = c8 - c10
-	const c12 = p["tripoles/european blank not port/height"] * c5
-	const c13 = 0.5 * c12
-	const c14 = p["tripoles/european blank not port/reserved"] * c9
-	const c15 = c14 - c8
-	const c16 = (-0.5) * c12
-	const c17 = c16 - c13
-	const c18 = +(p["logic ports/fill"] === "none")
-	const c19 = c7 - c10
-	const c20 = c12 / 16
-	const c21 = 0.5 * c20
-	const c22 = c13 + c21
-	const c23 = 2 * c22
-	const c24 = c12 - c23
-	const c25 = c22 + c24
-	const c26 = c25 + c24
-	const c27 = c26 + c24
-	const c28 = c27 + c24
-	const c29 = c28 + c24
-	const c30 = c29 + c24
-	const c31 = c30 + c24
-	const c32 = c31 + c24
-	const c33 = c32 + c24
-	const c34 = c33 + c24
-	const c35 = c34 + c24
-	const c36 = c35 + c24
-	const c37 = c36 + c24
-	const c38 = c37 + c24
-	const c39 = c38 + c24
-	const c40 = c39 + c24
-	const c41 = c12 / 2
-	const c42 = 0.5 * c41
-	const c43 = c13 + c42
-	const c44 = 2 * c43
-	const c45 = c12 - c44
-	const c46 = c43 + c45
-	const c47 = c46 + c45
-	const c48 = c9 - c10
-	const c49 = c14 - c10
-	const c50 = +(p["tripoles/european not shape"] === "ocirc")
-	const c51 = p["nodes width"] * p["bipoles/length"]
-	const c52 = c51 + c49
-	const c53 = c51 + c52
-	const c54 = 0.55228475 * c51
-	const c55 = c54 + c52
-	const c56 = (-0.55228475) * c51
-	const c57 = c56 + c52
-	const c58 = -c51
-	const c59 = c58 + c52
-	const c60 = 0.5 * p["ieeestd ports/baselen"]
-	const c61 = c60 * p["ieeestd ports/height"]
-	const c62 = c61 * c5
-	const c63 = p["ieeestd ports/not radius"] * c62
-	const c64 = c63 + c49
-	const c65 = c63 + c64
-	const c66 = 0.55228475 * c63
-	const c67 = c66 + c64
-	const c68 = (-0.55228475) * c63
-	const c69 = c68 + c64
-	const c70 = -c63
-	const c71 = c70 + c64
-	const c72 = Math.min(16, p["tripoles/european blank not port/inputs"])
-	const c73 = +(c72 === 1)
-	const c74 = c12 / c72
-	const c75 = 0.5 * c74
-	const c76 = c13 + c75
-	const c77 = 2 * c76
-	const c78 = c12 - c77
-	const c79 = -c10
-	const c80 = p["outer a"] * p["outer d"]
-	const c81 = p["outer b"] * p["outer c"]
-	const c82 = c80 - c81
+	const c0 = +(p["number inputs"] === 0)
+	const c1 = c0 ? p["tripoles/european blank not port/inputs"] : p["number inputs"]
+	const c2 = +(c1 < 2)
+	const c3 = +(c1 > 16)
+	const c4 = +(p["logic ports/thickness"] === "none")
+	const c5 = p["tripoles/thickness"] * p["lineWidth"]
+	const c6 = p["logic ports/thickness"] * p["lineWidth"]
+	const c7 = p["logic ports/scale"] * p["bipoles/length"]
+	const c8 = p["tripoles/european blank not port/width"] * c7
+	const c9 = (-0.5) * c8
+	const c10 = p["tripoles/european blank not port/reserved"] * c9
+	const c11 = 0.5 * c8
+	const c12 = p["tripoles/european blank not port/origin"] * c11
+	const c13 = c10 - c12
+	const c14 = p["tripoles/european blank not port/height"] * c7
+	const c15 = 0.5 * c14
+	const c16 = p["tripoles/european blank not port/reserved"] * c11
+	const c17 = c16 - c10
+	const c18 = (-0.5) * c14
+	const c19 = c18 - c15
+	const c20 = +(p["logic ports/fill"] === "none")
+	const c21 = c9 - c12
+	const c22 = c14 / 16
+	const c23 = 0.5 * c22
+	const c24 = c15 + c23
+	const c25 = 2 * c24
+	const c26 = c14 - c25
+	const c27 = c24 + c26
+	const c28 = c27 + c26
+	const c29 = c28 + c26
+	const c30 = c29 + c26
+	const c31 = c30 + c26
+	const c32 = c31 + c26
+	const c33 = c32 + c26
+	const c34 = c33 + c26
+	const c35 = c34 + c26
+	const c36 = c35 + c26
+	const c37 = c36 + c26
+	const c38 = c37 + c26
+	const c39 = c38 + c26
+	const c40 = c39 + c26
+	const c41 = c40 + c26
+	const c42 = c41 + c26
+	const c43 = c14 / 2
+	const c44 = 0.5 * c43
+	const c45 = c15 + c44
+	const c46 = 2 * c45
+	const c47 = c14 - c46
+	const c48 = c45 + c47
+	const c49 = c48 + c47
+	const c50 = c11 - c12
+	const c51 = c16 - c12
+	const c52 = +(p["tripoles/european not shape"] === "ocirc")
+	const c53 = p["nodes width"] * p["bipoles/length"]
+	const c54 = c53 + c51
+	const c55 = c53 + c54
+	const c56 = 0.55228475 * c53
+	const c57 = c56 + c54
+	const c58 = (-0.55228475) * c53
+	const c59 = c58 + c54
+	const c60 = -c53
+	const c61 = c60 + c54
+	const c62 = 0.5 * p["ieeestd ports/baselen"]
+	const c63 = c62 * p["ieeestd ports/height"]
+	const c64 = c63 * c7
+	const c65 = p["ieeestd ports/not radius"] * c64
+	const c66 = c65 + c51
+	const c67 = c65 + c66
+	const c68 = 0.55228475 * c65
+	const c69 = c68 + c66
+	const c70 = (-0.55228475) * c65
+	const c71 = c70 + c66
+	const c72 = -c65
+	const c73 = c72 + c66
+	const c74 = Math.min(16, c1)
+	const c75 = +(c74 === 1)
+	const c76 = c14 / c74
+	const c77 = 0.5 * c76
+	const c78 = c15 + c77
+	const c79 = 2 * c78
+	const c80 = c14 - c79
+	const c81 = -c12
+	const c82 = p["outer a"] * p["outer d"]
+	const c83 = p["outer b"] * p["outer c"]
+	const c84 = c82 - c83
 	if (p["tripoles/european not symbol/circle"]) {
-		if (c0 !== 0) {
-			if (c1 !== 0) {
+		if (c2 !== 0) {
+			if (c3 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
 				rt.save()
-				if (c2 !== 0) {
-					rt.setLineWidth(c3)
+				if (c4 !== 0) {
+					rt.setLineWidth(c5)
 				} else {
-					rt.setLineWidth(c4)
+					rt.setLineWidth(c6)
 				}
-				rt.rect(c11, c13, c15, c17)
-				if (c18 !== 0) {
+				rt.rect(c13, c15, c17, c19)
+				if (c20 !== 0) {
 					rt.usePath("stroke")
 				} else {
 					rt.setFillColor(p["logic ports/fill"])
@@ -31458,38 +31489,38 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 				}
 				rt.restore()
 				if (p["all leads"]) {
-					rt.moveto(c19, c25)
-					rt.lineto(c11, c25)
-					rt.moveto(c19, c26)
-					rt.lineto(c11, c26)
-					rt.moveto(c19, c27)
-					rt.lineto(c11, c27)
-					rt.moveto(c19, c28)
-					rt.lineto(c11, c28)
-					rt.moveto(c19, c29)
-					rt.lineto(c11, c29)
-					rt.moveto(c19, c30)
-					rt.lineto(c11, c30)
-					rt.moveto(c19, c31)
-					rt.lineto(c11, c31)
-					rt.moveto(c19, c32)
-					rt.lineto(c11, c32)
-					rt.moveto(c19, c33)
-					rt.lineto(c11, c33)
-					rt.moveto(c19, c34)
-					rt.lineto(c11, c34)
-					rt.moveto(c19, c35)
-					rt.lineto(c11, c35)
-					rt.moveto(c19, c36)
-					rt.lineto(c11, c36)
-					rt.moveto(c19, c37)
-					rt.lineto(c11, c37)
-					rt.moveto(c19, c38)
-					rt.lineto(c11, c38)
-					rt.moveto(c19, c39)
-					rt.lineto(c11, c39)
-					rt.moveto(c19, c40)
-					rt.lineto(c11, c40)
+					rt.moveto(c21, c27)
+					rt.lineto(c13, c27)
+					rt.moveto(c21, c28)
+					rt.lineto(c13, c28)
+					rt.moveto(c21, c29)
+					rt.lineto(c13, c29)
+					rt.moveto(c21, c30)
+					rt.lineto(c13, c30)
+					rt.moveto(c21, c31)
+					rt.lineto(c13, c31)
+					rt.moveto(c21, c32)
+					rt.lineto(c13, c32)
+					rt.moveto(c21, c33)
+					rt.lineto(c13, c33)
+					rt.moveto(c21, c34)
+					rt.lineto(c13, c34)
+					rt.moveto(c21, c35)
+					rt.lineto(c13, c35)
+					rt.moveto(c21, c36)
+					rt.lineto(c13, c36)
+					rt.moveto(c21, c37)
+					rt.lineto(c13, c37)
+					rt.moveto(c21, c38)
+					rt.lineto(c13, c38)
+					rt.moveto(c21, c39)
+					rt.lineto(c13, c39)
+					rt.moveto(c21, c40)
+					rt.lineto(c13, c40)
+					rt.moveto(c21, c41)
+					rt.lineto(c13, c41)
+					rt.moveto(c21, c42)
+					rt.lineto(c13, c42)
 					rt.usePath("stroke")
 				}
 			} else {
@@ -31499,13 +31530,13 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 					rt.setColor(p["color"])
 				}
 				rt.save()
-				if (c2 !== 0) {
-					rt.setLineWidth(c3)
+				if (c4 !== 0) {
+					rt.setLineWidth(c5)
 				} else {
-					rt.setLineWidth(c4)
+					rt.setLineWidth(c6)
 				}
-				rt.rect(c11, c13, c15, c17)
-				if (c18 !== 0) {
+				rt.rect(c13, c15, c17, c19)
+				if (c20 !== 0) {
 					rt.usePath("stroke")
 				} else {
 					rt.setFillColor(p["logic ports/fill"])
@@ -31513,26 +31544,26 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 				}
 				rt.restore()
 				if (p["all leads"]) {
-					rt.moveto(c19, c46)
-					rt.lineto(c11, c46)
-					rt.moveto(c19, c47)
-					rt.lineto(c11, c47)
+					rt.moveto(c21, c48)
+					rt.lineto(c13, c48)
+					rt.moveto(c21, c49)
+					rt.lineto(c13, c49)
 					rt.usePath("stroke")
 				}
 			}
 			if (p["all leads:pgfcirc@draw@output@leads"]) {
-				rt.moveto(c48, 0)
-				rt.lineto(c49, 0)
+				rt.moveto(c50, 0)
+				rt.lineto(c51, 0)
 				rt.usePath("stroke")
 			}
 			rt.save()
 			let j_5 = 0
-			if (c2 !== 0) {
-				rt.setLineWidth(c3)
-				j_5 = c3
+			if (c4 !== 0) {
+				rt.setLineWidth(c5)
+				j_5 = c5
 			} else {
-				rt.setLineWidth(c4)
-				j_5 = c4
+				rt.setLineWidth(c6)
+				j_5 = c6
 			}
 			let j_6 = 0
 			if (p["tripoles/european not symbol/ieee circle"]) {
@@ -31541,22 +31572,22 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 			} else {
 				j_6 = j_5
 			}
-			if (c50 !== 0) {
+			if (c52 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
-				rt.moveto(c53, 0)
-				rt.curveto(c53, c54, c55, c51, c52, c51)
-				rt.curveto(c57, c51, c59, c54, c59, 0)
-				rt.curveto(c59, c56, c57, c58, c52, c58)
-				rt.curveto(c55, c58, c53, c56, c53, 0)
+				rt.moveto(c55, 0)
+				rt.curveto(c55, c56, c57, c53, c54, c53)
+				rt.curveto(c59, c53, c61, c56, c61, 0)
+				rt.curveto(c61, c58, c59, c60, c54, c60)
+				rt.curveto(c57, c60, c55, c58, c55, 0)
 				rt.closepath()
-				rt.moveto(c52, 0)
+				rt.moveto(c54, 0)
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
 				rt.setFillOpacity(p["poles/open fill opacity"])
 				rt.setFillColor(p["open poles fill"])
-				if (c18 === 0) {
+				if (c20 === 0) {
 					rt.setFillColor(p["logic ports/fill"])
 				}
 				rt.usePath("fill,stroke")
@@ -31569,22 +31600,22 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 					rt.setColor(p["color"])
 				}
 				let j_7 = 0
-				if (c2 !== 0) {
+				if (c4 !== 0) {
 					rt.setLineWidth(p["tripoles/thickness"] * j_6)
 					j_7 = p["tripoles/thickness"] * j_6
 				} else {
 					rt.setLineWidth(p["logic ports/thickness"] * j_6)
 					j_7 = p["logic ports/thickness"] * j_6
 				}
-				rt.moveto(c65, 0)
-				rt.curveto(c65, c66, c67, c63, c64, c63)
-				rt.curveto(c69, c63, c71, c66, c71, 0)
-				rt.curveto(c71, c68, c69, c70, c64, c70)
-				rt.curveto(c67, c70, c65, c68, c65, 0)
+				rt.moveto(c67, 0)
+				rt.curveto(c67, c68, c69, c65, c66, c65)
+				rt.curveto(c71, c65, c73, c68, c73, 0)
+				rt.curveto(c73, c70, c71, c72, c66, c72)
+				rt.curveto(c69, c72, c67, c70, c67, 0)
 				rt.closepath()
-				rt.moveto(c64, 0)
+				rt.moveto(c66, 0)
 				rt.setFillColor("white")
-				if (c18 === 0) {
+				if (c20 === 0) {
 					rt.setFillColor(p["logic ports/fill"])
 				}
 				rt.usePath("fill,stroke")
@@ -31599,13 +31630,13 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 				rt.setColor(p["color"])
 			}
 			rt.save()
-			if (c2 !== 0) {
-				rt.setLineWidth(c3)
+			if (c4 !== 0) {
+				rt.setLineWidth(c5)
 			} else {
-				rt.setLineWidth(c4)
+				rt.setLineWidth(c6)
 			}
-			rt.rect(c11, c13, c15, c17)
-			if (c18 !== 0) {
+			rt.rect(c13, c15, c17, c19)
+			if (c20 !== 0) {
 				rt.usePath("stroke")
 			} else {
 				rt.setFillColor(p["logic ports/fill"])
@@ -31613,23 +31644,23 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 			}
 			rt.restore()
 			if (p["all leads"]) {
-				if (c73 !== 0) {
-					rt.moveto(c19, 0)
-					rt.lineto(c11, 0)
+				if (c75 !== 0) {
+					rt.moveto(c21, 0)
+					rt.lineto(c13, 0)
 					rt.usePath("stroke")
 					if (p["all leads:pgfcirc@draw@output@leads"]) {
-						rt.moveto(c48, 0)
-						rt.lineto(c49, 0)
+						rt.moveto(c50, 0)
+						rt.lineto(c51, 0)
 						rt.usePath("stroke")
 					}
 					rt.save()
 					let j_5 = 0
-					if (c2 !== 0) {
-						rt.setLineWidth(c3)
-						j_5 = c3
+					if (c4 !== 0) {
+						rt.setLineWidth(c5)
+						j_5 = c5
 					} else {
-						rt.setLineWidth(c4)
-						j_5 = c4
+						rt.setLineWidth(c6)
+						j_5 = c6
 					}
 					let j_6 = 0
 					if (p["tripoles/european not symbol/ieee circle"]) {
@@ -31638,22 +31669,22 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 					} else {
 						j_6 = j_5
 					}
-					if (c50 !== 0) {
+					if (c52 !== 0) {
 						rt.save()
 						rt.setCornersArced(0, 0)
-						rt.moveto(c53, 0)
-						rt.curveto(c53, c54, c55, c51, c52, c51)
-						rt.curveto(c57, c51, c59, c54, c59, 0)
-						rt.curveto(c59, c56, c57, c58, c52, c58)
-						rt.curveto(c55, c58, c53, c56, c53, 0)
+						rt.moveto(c55, 0)
+						rt.curveto(c55, c56, c57, c53, c54, c53)
+						rt.curveto(c59, c53, c61, c56, c61, 0)
+						rt.curveto(c61, c58, c59, c60, c54, c60)
+						rt.curveto(c57, c60, c55, c58, c55, 0)
 						rt.closepath()
-						rt.moveto(c52, 0)
+						rt.moveto(c54, 0)
 						if (p["color:pgf@circ@setcolor"]) {
 							rt.setColor(p["color"])
 						}
 						rt.setFillOpacity(p["poles/open fill opacity"])
 						rt.setFillColor(p["open poles fill"])
-						if (c18 === 0) {
+						if (c20 === 0) {
 							rt.setFillColor(p["logic ports/fill"])
 						}
 						rt.usePath("fill,stroke")
@@ -31666,22 +31697,22 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 							rt.setColor(p["color"])
 						}
 						let j_7 = 0
-						if (c2 !== 0) {
+						if (c4 !== 0) {
 							rt.setLineWidth(p["tripoles/thickness"] * j_6)
 							j_7 = p["tripoles/thickness"] * j_6
 						} else {
 							rt.setLineWidth(p["logic ports/thickness"] * j_6)
 							j_7 = p["logic ports/thickness"] * j_6
 						}
-						rt.moveto(c65, 0)
-						rt.curveto(c65, c66, c67, c63, c64, c63)
-						rt.curveto(c69, c63, c71, c66, c71, 0)
-						rt.curveto(c71, c68, c69, c70, c64, c70)
-						rt.curveto(c67, c70, c65, c68, c65, 0)
+						rt.moveto(c67, 0)
+						rt.curveto(c67, c68, c69, c65, c66, c65)
+						rt.curveto(c71, c65, c73, c68, c73, 0)
+						rt.curveto(c73, c70, c71, c72, c66, c72)
+						rt.curveto(c69, c72, c67, c70, c67, 0)
 						rt.closepath()
-						rt.moveto(c64, 0)
+						rt.moveto(c66, 0)
 						rt.setFillColor("white")
-						if (c18 === 0) {
+						if (c20 === 0) {
 							rt.setFillColor(p["logic ports/fill"])
 						}
 						rt.usePath("fill,stroke")
@@ -31690,13 +31721,13 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 						rt.restore()
 					}
 				} else {
-					let n_5 = c72
-					let d_6 = c76
+					let n_5 = c74
+					let d_6 = c78
 					for (;;) {
 						if (n_5 > 0) {
-							let t_7 = d_6 + c78
-							rt.moveto(c19, t_7)
-							rt.lineto(c11, t_7)
+							let t_7 = d_6 + c80
+							rt.moveto(c21, t_7)
+							rt.lineto(c13, t_7)
 							let t_8 = n_5 - 1
 							n_5 = t_8
 							d_6 = t_7
@@ -31707,18 +31738,18 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 					}
 					rt.usePath("stroke")
 					if (p["all leads:pgfcirc@draw@output@leads"]) {
-						rt.moveto(c48, 0)
-						rt.lineto(c49, 0)
+						rt.moveto(c50, 0)
+						rt.lineto(c51, 0)
 						rt.usePath("stroke")
 					}
 					rt.save()
 					let j_7 = 0
-					if (c2 !== 0) {
-						rt.setLineWidth(c3)
-						j_7 = c3
+					if (c4 !== 0) {
+						rt.setLineWidth(c5)
+						j_7 = c5
 					} else {
-						rt.setLineWidth(c4)
-						j_7 = c4
+						rt.setLineWidth(c6)
+						j_7 = c6
 					}
 					let j_8 = 0
 					if (p["tripoles/european not symbol/ieee circle"]) {
@@ -31727,22 +31758,22 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 					} else {
 						j_8 = j_7
 					}
-					if (c50 !== 0) {
+					if (c52 !== 0) {
 						rt.save()
 						rt.setCornersArced(0, 0)
-						rt.moveto(c53, 0)
-						rt.curveto(c53, c54, c55, c51, c52, c51)
-						rt.curveto(c57, c51, c59, c54, c59, 0)
-						rt.curveto(c59, c56, c57, c58, c52, c58)
-						rt.curveto(c55, c58, c53, c56, c53, 0)
+						rt.moveto(c55, 0)
+						rt.curveto(c55, c56, c57, c53, c54, c53)
+						rt.curveto(c59, c53, c61, c56, c61, 0)
+						rt.curveto(c61, c58, c59, c60, c54, c60)
+						rt.curveto(c57, c60, c55, c58, c55, 0)
 						rt.closepath()
-						rt.moveto(c52, 0)
+						rt.moveto(c54, 0)
 						if (p["color:pgf@circ@setcolor"]) {
 							rt.setColor(p["color"])
 						}
 						rt.setFillOpacity(p["poles/open fill opacity"])
 						rt.setFillColor(p["open poles fill"])
-						if (c18 === 0) {
+						if (c20 === 0) {
 							rt.setFillColor(p["logic ports/fill"])
 						}
 						rt.usePath("fill,stroke")
@@ -31754,20 +31785,20 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 						if (p["color:pgf@circ@setcolor"]) {
 							rt.setColor(p["color"])
 						}
-						if (c2 !== 0) {
+						if (c4 !== 0) {
 							rt.setLineWidth(p["tripoles/thickness"] * j_8)
 						} else {
 							rt.setLineWidth(p["logic ports/thickness"] * j_8)
 						}
-						rt.moveto(c65, 0)
-						rt.curveto(c65, c66, c67, c63, c64, c63)
-						rt.curveto(c69, c63, c71, c66, c71, 0)
-						rt.curveto(c71, c68, c69, c70, c64, c70)
-						rt.curveto(c67, c70, c65, c68, c65, 0)
+						rt.moveto(c67, 0)
+						rt.curveto(c67, c68, c69, c65, c66, c65)
+						rt.curveto(c71, c65, c73, c68, c73, 0)
+						rt.curveto(c73, c70, c71, c72, c66, c72)
+						rt.curveto(c69, c72, c67, c70, c67, 0)
 						rt.closepath()
-						rt.moveto(c64, 0)
+						rt.moveto(c66, 0)
 						rt.setFillColor("white")
-						if (c18 === 0) {
+						if (c20 === 0) {
 							rt.setFillColor(p["logic ports/fill"])
 						}
 						rt.usePath("fill,stroke")
@@ -31778,18 +31809,18 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 				}
 			} else {
 				if (p["all leads:pgfcirc@draw@output@leads"]) {
-					rt.moveto(c48, 0)
-					rt.lineto(c49, 0)
+					rt.moveto(c50, 0)
+					rt.lineto(c51, 0)
 					rt.usePath("stroke")
 				}
 				rt.save()
 				let j_5 = 0
-				if (c2 !== 0) {
-					rt.setLineWidth(c3)
-					j_5 = c3
+				if (c4 !== 0) {
+					rt.setLineWidth(c5)
+					j_5 = c5
 				} else {
-					rt.setLineWidth(c4)
-					j_5 = c4
+					rt.setLineWidth(c6)
+					j_5 = c6
 				}
 				let j_6 = 0
 				if (p["tripoles/european not symbol/ieee circle"]) {
@@ -31798,22 +31829,22 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 				} else {
 					j_6 = j_5
 				}
-				if (c50 !== 0) {
+				if (c52 !== 0) {
 					rt.save()
 					rt.setCornersArced(0, 0)
-					rt.moveto(c53, 0)
-					rt.curveto(c53, c54, c55, c51, c52, c51)
-					rt.curveto(c57, c51, c59, c54, c59, 0)
-					rt.curveto(c59, c56, c57, c58, c52, c58)
-					rt.curveto(c55, c58, c53, c56, c53, 0)
+					rt.moveto(c55, 0)
+					rt.curveto(c55, c56, c57, c53, c54, c53)
+					rt.curveto(c59, c53, c61, c56, c61, 0)
+					rt.curveto(c61, c58, c59, c60, c54, c60)
+					rt.curveto(c57, c60, c55, c58, c55, 0)
 					rt.closepath()
-					rt.moveto(c52, 0)
+					rt.moveto(c54, 0)
 					if (p["color:pgf@circ@setcolor"]) {
 						rt.setColor(p["color"])
 					}
 					rt.setFillOpacity(p["poles/open fill opacity"])
 					rt.setFillColor(p["open poles fill"])
-					if (c18 === 0) {
+					if (c20 === 0) {
 						rt.setFillColor(p["logic ports/fill"])
 					}
 					rt.usePath("fill,stroke")
@@ -31826,22 +31857,22 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 						rt.setColor(p["color"])
 					}
 					let j_7 = 0
-					if (c2 !== 0) {
+					if (c4 !== 0) {
 						rt.setLineWidth(p["tripoles/thickness"] * j_6)
 						j_7 = p["tripoles/thickness"] * j_6
 					} else {
 						rt.setLineWidth(p["logic ports/thickness"] * j_6)
 						j_7 = p["logic ports/thickness"] * j_6
 					}
-					rt.moveto(c65, 0)
-					rt.curveto(c65, c66, c67, c63, c64, c63)
-					rt.curveto(c69, c63, c71, c66, c71, 0)
-					rt.curveto(c71, c68, c69, c70, c64, c70)
-					rt.curveto(c67, c70, c65, c68, c65, 0)
+					rt.moveto(c67, 0)
+					rt.curveto(c67, c68, c69, c65, c66, c65)
+					rt.curveto(c71, c65, c73, c68, c73, 0)
+					rt.curveto(c73, c70, c71, c72, c66, c72)
+					rt.curveto(c69, c72, c67, c70, c67, 0)
 					rt.closepath()
-					rt.moveto(c64, 0)
+					rt.moveto(c66, 0)
 					rt.setFillColor("white")
-					if (c18 === 0) {
+					if (c20 === 0) {
 						rt.setFillColor(p["logic ports/fill"])
 					}
 					rt.usePath("fill,stroke")
@@ -31854,21 +31885,21 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 		rt.restore()
 		rt.restore()
 	} else {
-		if (c0 !== 0) {
-			if (c1 !== 0) {
+		if (c2 !== 0) {
+			if (c3 !== 0) {
 				rt.save()
 				rt.setCornersArced(0, 0)
 				if (p["color:pgf@circ@setcolor"]) {
 					rt.setColor(p["color"])
 				}
 				rt.save()
-				if (c2 !== 0) {
-					rt.setLineWidth(c3)
+				if (c4 !== 0) {
+					rt.setLineWidth(c5)
 				} else {
-					rt.setLineWidth(c4)
+					rt.setLineWidth(c6)
 				}
-				rt.rect(c11, c13, c15, c17)
-				if (c18 !== 0) {
+				rt.rect(c13, c15, c17, c19)
+				if (c20 !== 0) {
 					rt.usePath("stroke")
 				} else {
 					rt.setFillColor(p["logic ports/fill"])
@@ -31876,38 +31907,38 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 				}
 				rt.restore()
 				if (p["all leads"]) {
-					rt.moveto(c19, c25)
-					rt.lineto(c11, c25)
-					rt.moveto(c19, c26)
-					rt.lineto(c11, c26)
-					rt.moveto(c19, c27)
-					rt.lineto(c11, c27)
-					rt.moveto(c19, c28)
-					rt.lineto(c11, c28)
-					rt.moveto(c19, c29)
-					rt.lineto(c11, c29)
-					rt.moveto(c19, c30)
-					rt.lineto(c11, c30)
-					rt.moveto(c19, c31)
-					rt.lineto(c11, c31)
-					rt.moveto(c19, c32)
-					rt.lineto(c11, c32)
-					rt.moveto(c19, c33)
-					rt.lineto(c11, c33)
-					rt.moveto(c19, c34)
-					rt.lineto(c11, c34)
-					rt.moveto(c19, c35)
-					rt.lineto(c11, c35)
-					rt.moveto(c19, c36)
-					rt.lineto(c11, c36)
-					rt.moveto(c19, c37)
-					rt.lineto(c11, c37)
-					rt.moveto(c19, c38)
-					rt.lineto(c11, c38)
-					rt.moveto(c19, c39)
-					rt.lineto(c11, c39)
-					rt.moveto(c19, c40)
-					rt.lineto(c11, c40)
+					rt.moveto(c21, c27)
+					rt.lineto(c13, c27)
+					rt.moveto(c21, c28)
+					rt.lineto(c13, c28)
+					rt.moveto(c21, c29)
+					rt.lineto(c13, c29)
+					rt.moveto(c21, c30)
+					rt.lineto(c13, c30)
+					rt.moveto(c21, c31)
+					rt.lineto(c13, c31)
+					rt.moveto(c21, c32)
+					rt.lineto(c13, c32)
+					rt.moveto(c21, c33)
+					rt.lineto(c13, c33)
+					rt.moveto(c21, c34)
+					rt.lineto(c13, c34)
+					rt.moveto(c21, c35)
+					rt.lineto(c13, c35)
+					rt.moveto(c21, c36)
+					rt.lineto(c13, c36)
+					rt.moveto(c21, c37)
+					rt.lineto(c13, c37)
+					rt.moveto(c21, c38)
+					rt.lineto(c13, c38)
+					rt.moveto(c21, c39)
+					rt.lineto(c13, c39)
+					rt.moveto(c21, c40)
+					rt.lineto(c13, c40)
+					rt.moveto(c21, c41)
+					rt.lineto(c13, c41)
+					rt.moveto(c21, c42)
+					rt.lineto(c13, c42)
 					rt.usePath("stroke")
 				}
 			} else {
@@ -31917,13 +31948,13 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 					rt.setColor(p["color"])
 				}
 				rt.save()
-				if (c2 !== 0) {
-					rt.setLineWidth(c3)
+				if (c4 !== 0) {
+					rt.setLineWidth(c5)
 				} else {
-					rt.setLineWidth(c4)
+					rt.setLineWidth(c6)
 				}
-				rt.rect(c11, c13, c15, c17)
-				if (c18 !== 0) {
+				rt.rect(c13, c15, c17, c19)
+				if (c20 !== 0) {
 					rt.usePath("stroke")
 				} else {
 					rt.setFillColor(p["logic ports/fill"])
@@ -31931,10 +31962,10 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 				}
 				rt.restore()
 				if (p["all leads"]) {
-					rt.moveto(c19, c46)
-					rt.lineto(c11, c46)
-					rt.moveto(c19, c47)
-					rt.lineto(c11, c47)
+					rt.moveto(c21, c48)
+					rt.lineto(c13, c48)
+					rt.moveto(c21, c49)
+					rt.lineto(c13, c49)
 					rt.usePath("stroke")
 				}
 			}
@@ -31945,13 +31976,13 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 				rt.setColor(p["color"])
 			}
 			rt.save()
-			if (c2 !== 0) {
-				rt.setLineWidth(c3)
+			if (c4 !== 0) {
+				rt.setLineWidth(c5)
 			} else {
-				rt.setLineWidth(c4)
+				rt.setLineWidth(c6)
 			}
-			rt.rect(c11, c13, c15, c17)
-			if (c18 !== 0) {
+			rt.rect(c13, c15, c17, c19)
+			if (c20 !== 0) {
 				rt.usePath("stroke")
 			} else {
 				rt.setFillColor(p["logic ports/fill"])
@@ -31959,17 +31990,17 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 			}
 			rt.restore()
 			if (p["all leads"]) {
-				if (c73 !== 0) {
-					rt.moveto(c19, 0)
-					rt.lineto(c11, 0)
+				if (c75 !== 0) {
+					rt.moveto(c21, 0)
+					rt.lineto(c13, 0)
 				} else {
-					let n_1 = c72
-					let d_2 = c76
+					let n_1 = c74
+					let d_2 = c78
 					for (;;) {
 						if (n_1 > 0) {
-							let t_3 = d_2 + c78
-							rt.moveto(c19, t_3)
-							rt.lineto(c11, t_3)
+							let t_3 = d_2 + c80
+							rt.moveto(c21, t_3)
+							rt.lineto(c13, t_3)
 							let t_4 = n_1 - 1
 							n_1 = t_4
 							d_2 = t_3
@@ -31983,81 +32014,291 @@ export function european_blank_not_port_draw(rt: Runtime, p: P): void {
 			}
 		}
 		if (p["all leads:pgfcirc@draw@output@leads"]) {
-			rt.moveto(c48, 0)
-			rt.lineto(c49, 0)
+			rt.moveto(c50, 0)
+			rt.lineto(c51, 0)
 			rt.usePath("stroke")
 		}
-		rt.moveto(p["tripoles/european blank not port/not width"] * c9 - c10, 0)
-		rt.lineto(c49, p["tripoles/european blank not port/not height"] * c13)
+		rt.moveto(p["tripoles/european blank not port/not width"] * c11 - c12, 0)
+		rt.lineto(c51, p["tripoles/european blank not port/not height"] * c15)
 		rt.usePath("stroke")
 	}
 	rt.setFillColor(".")
-	rt.moveto(c79, 0)
+	rt.moveto(c81, 0)
 	rt.save()
-	rt.text("center", "center", p["outer d"] / c82, -p["outer b"] / c82, -p["outer c"] / c82, p["outer a"] / c82, c79, 0, p["european ports font"])
+	rt.text("center", "center", p["outer d"] / c84, -p["outer b"] / c84, -p["outer c"] / c84, p["outer a"] / c84, c81, 0, p["european ports font"])
 	rt.restore()
 	rt.restore()
 }
 
 export function ieeestd_and_port_draw(rt: Runtime, p: P): void {
-	const c0 = 0.5 * p["ieeestd ports/baselen"]
-	const c1 = c0 * p["ieeestd ports/height"]
-	const c2 = p["logic ports/scale"] * p["bipoles/length"]
-	const c3 = c1 * c2
-	const c4 = (-8) * c3
-	const c5 = c4 / 6.5
-	const c6 = 2 * c3
-	const c7 = c6 / 2
-	const c8 = 0.5 * c7
-	const c9 = c7 + c8
-	const c10 = c9 - c7
-	const c11 = p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"]
-	const c12 = c11 * c2
-	const c13 = c5 - c12
-	const c14 = c10 - c7
-	const c15 = 0.55228475 * c3
-	const c16 = 8 * c3
-	const c17 = c16 / 6.5
-	const c18 = c17 + c12
-	rt.save()
-	rt.setCornersArced(0, 0)
-	rt.save()
-	if (p["color:pgf@circ@setcolor"]) {
-		rt.setColor(p["color"])
-	}
-	if (p["all leads"]) {
-		rt.moveto(c5, c10)
-		rt.lineto(c13, c10)
-		rt.moveto(c5, c14)
-		rt.lineto(c13, c14)
-	}
-	rt.usePath("stroke")
-	rt.save()
-	if (p["logic ports/thickness"] === "none") {
-		rt.setLineWidth(p["tripoles/thickness"] * p["lineWidth"])
+	const c0 = +(p["inner inputs"] === 0)
+	const c1 = 0.5 * p["ieeestd ports/baselen"]
+	const c2 = c1 * p["ieeestd ports/height"]
+	const c3 = p["logic ports/scale"] * p["bipoles/length"]
+	const c4 = c2 * c3
+	const c5 = (-8) * c4
+	const c6 = c5 / 6.5
+	const c7 = 2 * c4
+	const c8 = c7 / 2
+	const c9 = 0.5 * c8
+	const c10 = c8 + c9
+	const c11 = c10 - c8
+	const c12 = p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"]
+	const c13 = c12 * c3
+	const c14 = c6 - c13
+	const c15 = c11 - c8
+	const c16 = +(p["logic ports/thickness"] === "none")
+	const c17 = p["tripoles/thickness"] * p["lineWidth"]
+	const c18 = p["logic ports/thickness"] * p["lineWidth"]
+	const c19 = 1.5 * c4
+	const c20 = c19 / 6.5
+	const c21 = 0.55228475 * c4
+	const c22 = (-0.55228475) * c4
+	const c23 = -c4
+	const c24 = +(p["logic ports/fill"] === "none")
+	const c25 = c7 / p["inner inputs"]
+	const c26 = 0.5 * c25
+	const c27 = c25 + c26
+	const c28 = c27 - c25
+	const c29 = c28 - c25
+	const c30 = +(2 > p["inner inputs"])
+	const c31 = -c25
+	const c32 = p["number inputs"] / 2
+	const c33 = c0 ? p["number inputs"] : p["inner inputs"]
+	const c34 = c7 / c33
+	const c35 = c32 * c34
+	const c36 = 8 * c4
+	const c37 = c36 / 6.5
+	const c38 = c37 + c13
+	if (p["number inputs"] === 0) {
+		if (c0 !== 0) {
+			rt.save()
+			rt.setCornersArced(0, 0)
+			rt.save()
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			if (p["all leads"]) {
+				rt.moveto(c6, c11)
+				rt.lineto(c14, c11)
+				rt.moveto(c6, c15)
+				rt.lineto(c14, c15)
+			}
+			rt.usePath("stroke")
+			rt.save()
+			if (c16 !== 0) {
+				rt.setLineWidth(c17)
+			} else {
+				rt.setLineWidth(c18)
+			}
+			rt.moveto(c6, c4)
+			rt.lineto(c20, c4)
+			const cp_19 = rt.currentPoint()
+			rt.curveto(cp_19.x + c21, cp_19.y, cp_19.x + c4, cp_19.y - c4 + c21, cp_19.x + c4, cp_19.y - c4)
+			const cp_20 = rt.currentPoint()
+			rt.curveto(cp_20.x, cp_20.y + c22, cp_20.x - c4 + c21, cp_20.y - c4, cp_20.x - c4, cp_20.y - c4)
+			rt.lineto(c6, c23)
+			rt.closepath()
+			if (c24 !== 0) {
+				rt.usePath("stroke")
+			} else {
+				rt.setFillColor(p["logic ports/fill"])
+				rt.usePath("fill,stroke")
+			}
+		} else {
+			rt.save()
+			rt.setCornersArced(0, 0)
+			rt.save()
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			if (p["all leads"]) {
+				rt.moveto(c6, c28)
+				rt.lineto(c14, c28)
+				rt.moveto(c6, c29)
+				rt.lineto(c14, c29)
+			}
+			rt.usePath("stroke")
+			rt.save()
+			if (c16 !== 0) {
+				rt.setLineWidth(c17)
+			} else {
+				rt.setLineWidth(c18)
+			}
+			rt.moveto(c6, c4)
+			rt.lineto(c20, c4)
+			const cp_19 = rt.currentPoint()
+			rt.curveto(cp_19.x + c21, cp_19.y, cp_19.x + c4, cp_19.y - c4 + c21, cp_19.x + c4, cp_19.y - c4)
+			const cp_20 = rt.currentPoint()
+			rt.curveto(cp_20.x, cp_20.y + c22, cp_20.x - c4 + c21, cp_20.y - c4, cp_20.x - c4, cp_20.y - c4)
+			rt.lineto(c6, c23)
+			rt.closepath()
+			if (c24 !== 0) {
+				rt.usePath("stroke")
+			} else {
+				rt.setFillColor(p["logic ports/fill"])
+				rt.usePath("fill,stroke")
+			}
+			if (c30 !== 0) {
+				rt.moveto(c6, c25)
+				rt.lineto(c6, c4)
+				rt.moveto(c6, c23)
+				rt.lineto(c6, c31)
+				rt.usePath("stroke")
+			}
+		}
 	} else {
-		rt.setLineWidth(p["logic ports/thickness"] * p["lineWidth"])
-	}
-	rt.moveto(c5, c3)
-	rt.lineto(1.5 * c3 / 6.5, c3)
-	const cp_19 = rt.currentPoint()
-	rt.curveto(cp_19.x + c15, cp_19.y, cp_19.x + c3, cp_19.y - c3 + c15, cp_19.x + c3, cp_19.y - c3)
-	const cp_20 = rt.currentPoint()
-	rt.curveto(cp_20.x, cp_20.y + (-0.55228475) * c3, cp_20.x - c3 + c15, cp_20.y - c3, cp_20.x - c3, cp_20.y - c3)
-	rt.lineto(c5, -c3)
-	rt.closepath()
-	if (p["logic ports/fill"] === "none") {
-		rt.usePath("stroke")
-	} else {
-		rt.setFillColor(p["logic ports/fill"])
-		rt.usePath("fill,stroke")
+		if (p["number inputs"] < 2) {
+			if (c0 !== 0) {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.save()
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				if (p["all leads"]) {
+					rt.moveto(c6, c11)
+					rt.lineto(c14, c11)
+					rt.moveto(c6, c15)
+					rt.lineto(c14, c15)
+				}
+				rt.usePath("stroke")
+				rt.save()
+				if (c16 !== 0) {
+					rt.setLineWidth(c17)
+				} else {
+					rt.setLineWidth(c18)
+				}
+				rt.moveto(c6, c4)
+				rt.lineto(c20, c4)
+				const cp_19 = rt.currentPoint()
+				rt.curveto(cp_19.x + c21, cp_19.y, cp_19.x + c4, cp_19.y - c4 + c21, cp_19.x + c4, cp_19.y - c4)
+				const cp_20 = rt.currentPoint()
+				rt.curveto(cp_20.x, cp_20.y + c22, cp_20.x - c4 + c21, cp_20.y - c4, cp_20.x - c4, cp_20.y - c4)
+				rt.lineto(c6, c23)
+				rt.closepath()
+				if (c24 !== 0) {
+					rt.usePath("stroke")
+				} else {
+					rt.setFillColor(p["logic ports/fill"])
+					rt.usePath("fill,stroke")
+				}
+			} else {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.save()
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				if (p["all leads"]) {
+					rt.moveto(c6, c28)
+					rt.lineto(c14, c28)
+					rt.moveto(c6, c29)
+					rt.lineto(c14, c29)
+				}
+				rt.usePath("stroke")
+				rt.save()
+				if (c16 !== 0) {
+					rt.setLineWidth(c17)
+				} else {
+					rt.setLineWidth(c18)
+				}
+				rt.moveto(c6, c4)
+				rt.lineto(c20, c4)
+				const cp_19 = rt.currentPoint()
+				rt.curveto(cp_19.x + c21, cp_19.y, cp_19.x + c4, cp_19.y - c4 + c21, cp_19.x + c4, cp_19.y - c4)
+				const cp_20 = rt.currentPoint()
+				rt.curveto(cp_20.x, cp_20.y + c22, cp_20.x - c4 + c21, cp_20.y - c4, cp_20.x - c4, cp_20.y - c4)
+				rt.lineto(c6, c23)
+				rt.closepath()
+				if (c24 !== 0) {
+					rt.usePath("stroke")
+				} else {
+					rt.setFillColor(p["logic ports/fill"])
+					rt.usePath("fill,stroke")
+				}
+				if (c30 !== 0) {
+					rt.moveto(c6, c25)
+					rt.lineto(c6, c4)
+					rt.moveto(c6, c23)
+					rt.lineto(c6, c31)
+					rt.usePath("stroke")
+				}
+			}
+		} else {
+			rt.save()
+			rt.setCornersArced(0, 0)
+			rt.save()
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			if (p["all leads"]) {
+				let n_18 = p["number inputs"]
+				let d_19 = c35 + 0.5 * c34
+				for (;;) {
+					if (n_18 > 0) {
+						let t_20 = d_19 - c34
+						rt.moveto(c6, t_20)
+						rt.lineto(c14, t_20)
+						let t_21 = n_18 - 1
+						n_18 = t_21
+						d_19 = t_20
+						continue
+					} else {
+						break
+					}
+				}
+				rt.usePath("stroke")
+				rt.save()
+				if (c16 !== 0) {
+					rt.setLineWidth(c17)
+				} else {
+					rt.setLineWidth(c18)
+				}
+				rt.moveto(c6, c4)
+				rt.lineto(c20, c4)
+				const cp_21 = rt.currentPoint()
+				rt.curveto(cp_21.x + c21, cp_21.y, cp_21.x + c4, cp_21.y - c4 + c21, cp_21.x + c4, cp_21.y - c4)
+				const cp_22 = rt.currentPoint()
+				rt.curveto(cp_22.x, cp_22.y + c22, cp_22.x - c4 + c21, cp_22.y - c4, cp_22.x - c4, cp_22.y - c4)
+			} else {
+				rt.usePath("stroke")
+				rt.save()
+				if (c16 !== 0) {
+					rt.setLineWidth(c17)
+				} else {
+					rt.setLineWidth(c18)
+				}
+				rt.moveto(c6, c4)
+				rt.lineto(c20, c4)
+				const cp_19 = rt.currentPoint()
+				rt.curveto(cp_19.x + c21, cp_19.y, cp_19.x + c4, cp_19.y - c4 + c21, cp_19.x + c4, cp_19.y - c4)
+				const cp_20 = rt.currentPoint()
+				rt.curveto(cp_20.x, cp_20.y + c22, cp_20.x - c4 + c21, cp_20.y - c4, cp_20.x - c4, cp_20.y - c4)
+			}
+			rt.lineto(c6, c23)
+			rt.closepath()
+			if (c24 !== 0) {
+				rt.usePath("stroke")
+			} else {
+				rt.setFillColor(p["logic ports/fill"])
+				rt.usePath("fill,stroke")
+			}
+			if (p["number inputs"] > c33) {
+				rt.moveto(c6, c35)
+				rt.lineto(c6, c4)
+				rt.moveto(c6, c23)
+				rt.lineto(c6, -c35)
+				rt.usePath("stroke")
+			}
+		}
 	}
 	rt.restore()
 	rt.restore()
-	if (c18 > c17) {
+	if (c38 > c37) {
 		if (p["all leads:pgfcirc@draw@output@leads"]) {
-			rt.moveto(c17, 0)
-			rt.lineto(c18, 0)
+			rt.moveto(c37, 0)
+			rt.lineto(c38, 0)
 			rt.usePath("stroke")
 		}
 	}
@@ -32078,9 +32319,19 @@ export function ieeestd_and_port_anchor(rt: Runtime, p: P, name: string): { x: n
 	const a9 = a8 * a2
 	const a10 = a7 + a9
 	const a11 = Math.max(a7, a10)
-	const a12 = 2 * a3
-	const a13 = a12 / 2
-	const a14 = Math.max(a13, a3)
+	const a12 = +(p["number inputs"] === 0)
+	const a13 = +(p["inner inputs"] === 0)
+	const a14 = 2 * a3
+	const a15 = a14 / 2
+	const a16 = Math.max(a15, a3)
+	const a17 = a14 / p["inner inputs"]
+	const a18 = Math.max(a17, a3)
+	const a19 = +(p["number inputs"] < 2)
+	const a20 = p["number inputs"] / 2
+	const a21 = a13 ? p["number inputs"] : p["inner inputs"]
+	const a22 = a14 / a21
+	const a23 = a20 * a22
+	const a24 = Math.max(a23, a3)
 	switch (name) {
 		case "text":
 		{
@@ -32102,32 +32353,148 @@ export function ieeestd_and_port_anchor(rt: Runtime, p: P, name: string): { x: n
 		case "down": return { x: 0, y: -a3 }
 		case "north west":
 		{
-			const j_9 = a14
-			const j_10 = a11
-			return { x: -j_10, y: j_9 }
+			if (a12 !== 0) {
+				if (a13 !== 0) {
+					const j_9 = a16
+					const j_10 = a11
+					return { x: -j_10, y: j_9 }
+				} else {
+					const j_9 = a18
+					const j_10 = a11
+					return { x: -j_10, y: j_9 }
+				}
+			} else {
+				if (a19 !== 0) {
+					if (a13 !== 0) {
+						const j_9 = a16
+						const j_10 = a11
+						return { x: -j_10, y: j_9 }
+					} else {
+						const j_9 = a18
+						const j_10 = a11
+						return { x: -j_10, y: j_9 }
+					}
+				} else {
+					const j_9 = a24
+					const j_10 = a11
+					return { x: -j_10, y: j_9 }
+				}
+			}
 		}
 		case "north east":
 		{
-			const j_15 = a14
-			const j_16 = a11
-			return { x: j_16, y: j_15 }
+			if (a12 !== 0) {
+				if (a13 !== 0) {
+					const j_15 = a16
+					const j_16 = a11
+					return { x: j_16, y: j_15 }
+				} else {
+					const j_15 = a18
+					const j_16 = a11
+					return { x: j_16, y: j_15 }
+				}
+			} else {
+				if (a19 !== 0) {
+					if (a13 !== 0) {
+						const j_15 = a16
+						const j_16 = a11
+						return { x: j_16, y: j_15 }
+					} else {
+						const j_15 = a18
+						const j_16 = a11
+						return { x: j_16, y: j_15 }
+					}
+				} else {
+					const j_15 = a24
+					const j_16 = a11
+					return { x: j_16, y: j_15 }
+				}
+			}
 		}
 		case "south east":
 		{
-			const j_13 = a14
-			const j_14 = a11
-			return { x: j_14, y: -j_13 }
+			if (a12 !== 0) {
+				if (a13 !== 0) {
+					const j_13 = a16
+					const j_14 = a11
+					return { x: j_14, y: -j_13 }
+				} else {
+					const j_13 = a18
+					const j_14 = a11
+					return { x: j_14, y: -j_13 }
+				}
+			} else {
+				if (a19 !== 0) {
+					if (a13 !== 0) {
+						const j_13 = a16
+						const j_14 = a11
+						return { x: j_14, y: -j_13 }
+					} else {
+						const j_13 = a18
+						const j_14 = a11
+						return { x: j_14, y: -j_13 }
+					}
+				} else {
+					const j_13 = a24
+					const j_14 = a11
+					return { x: j_14, y: -j_13 }
+				}
+			}
 		}
 		case "south west":
 		{
-			const j_11 = a14
-			const j_12 = a11
-			return { x: -j_12, y: -j_11 }
+			if (a12 !== 0) {
+				if (a13 !== 0) {
+					const j_11 = a16
+					const j_12 = a11
+					return { x: -j_12, y: -j_11 }
+				} else {
+					const j_11 = a18
+					const j_12 = a11
+					return { x: -j_12, y: -j_11 }
+				}
+			} else {
+				if (a19 !== 0) {
+					if (a13 !== 0) {
+						const j_11 = a16
+						const j_12 = a11
+						return { x: -j_12, y: -j_11 }
+					} else {
+						const j_11 = a18
+						const j_12 = a11
+						return { x: -j_12, y: -j_11 }
+					}
+				} else {
+					const j_11 = a24
+					const j_12 = a11
+					return { x: -j_12, y: -j_11 }
+				}
+			}
 		}
 		case "north":
 		{
-			const j_9 = a14
-			return { x: 0, y: j_9 }
+			if (a12 !== 0) {
+				if (a13 !== 0) {
+					const j_9 = a16
+					return { x: 0, y: j_9 }
+				} else {
+					const j_9 = a18
+					return { x: 0, y: j_9 }
+				}
+			} else {
+				if (a19 !== 0) {
+					if (a13 !== 0) {
+						const j_9 = a16
+						return { x: 0, y: j_9 }
+					} else {
+						const j_9 = a18
+						return { x: 0, y: j_9 }
+					}
+				} else {
+					const j_9 = a24
+					return { x: 0, y: j_9 }
+				}
+			}
 		}
 		case "east":
 		{
@@ -32136,8 +32503,28 @@ export function ieeestd_and_port_anchor(rt: Runtime, p: P, name: string): { x: n
 		}
 		case "south":
 		{
-			const j_11 = a14
-			return { x: 0, y: -j_11 }
+			if (a12 !== 0) {
+				if (a13 !== 0) {
+					const j_11 = a16
+					return { x: 0, y: -j_11 }
+				} else {
+					const j_11 = a18
+					return { x: 0, y: -j_11 }
+				}
+			} else {
+				if (a19 !== 0) {
+					if (a13 !== 0) {
+						const j_11 = a16
+						return { x: 0, y: -j_11 }
+					} else {
+						const j_11 = a18
+						return { x: 0, y: -j_11 }
+					}
+				} else {
+					const j_11 = a24
+					return { x: 0, y: -j_11 }
+				}
+			}
 		}
 		case "west":
 		{
@@ -32149,16 +32536,66 @@ export function ieeestd_and_port_anchor(rt: Runtime, p: P, name: string): { x: n
 		const f = /^in (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = 0.5 * p["ieeestd ports/baselen"]
-			const b1 = b0 * p["ieeestd ports/height"]
-			const b2 = p["logic ports/scale"] * p["bipoles/length"]
-			const b3 = b1 * b2
-			const b4 = 2 * b3
-			const b5 = b4 / 2
-			if (index > 2) {
-				rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+			const b0 = +(p["inner inputs"] === 0)
+			const b1 = +(index > 2)
+			const b2 = 0.5 * p["ieeestd ports/baselen"]
+			const b3 = b2 * p["ieeestd ports/height"]
+			const b4 = p["logic ports/scale"] * p["bipoles/length"]
+			const b5 = b3 * b4
+			const b6 = (-8) * b5
+			const b7 = b6 / 6.5
+			const b8 = p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"]
+			const b9 = b8 * b4
+			const b10 = b7 - b9
+			const b11 = 2 * b5
+			const b12 = b11 / 2
+			const b13 = 0.5 * b12
+			const b14 = b12 + b13
+			const b15 = index * b12
+			const b16 = b14 - b15
+			const b17 = b11 / p["inner inputs"]
+			const b18 = 0.5 * b17
+			const b19 = b17 + b18
+			const b20 = index * b17
+			const b21 = b19 - b20
+			const b22 = b0 ? p["number inputs"] : p["inner inputs"]
+			const b23 = b11 / b22
+			if (p["number inputs"] === 0) {
+				if (b0 !== 0) {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						return { x: b10, y: b16 }
+					}
+				} else {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						return { x: b10, y: b21 }
+					}
+				}
 			} else {
-				return { x: (-8) * b3 / 6.5 - p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"] * b2, y: b5 + 0.5 * b5 - index * b5 }
+				if (p["number inputs"] < 2) {
+					if (b0 !== 0) {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							return { x: b10, y: b16 }
+						}
+					} else {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							return { x: b10, y: b21 }
+						}
+					}
+				} else {
+					if (index > p["number inputs"]) {
+						rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with the requested number pins")
+					} else {
+						return { x: b10, y: p["number inputs"] / 2 * b23 + 0.5 * b23 - index * b23 }
+					}
+				}
 			}
 		}
 	}
@@ -32166,16 +32603,63 @@ export function ieeestd_and_port_anchor(rt: Runtime, p: P, name: string): { x: n
 		const f = /^bin (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = 0.5 * p["ieeestd ports/baselen"]
-			const b1 = b0 * p["ieeestd ports/height"]
-			const b2 = p["logic ports/scale"] * p["bipoles/length"]
-			const b3 = b1 * b2
-			const b4 = 2 * b3
-			const b5 = b4 / 2
-			if (index > 2) {
-				rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+			const b0 = +(p["inner inputs"] === 0)
+			const b1 = +(index > 2)
+			const b2 = 0.5 * p["ieeestd ports/baselen"]
+			const b3 = b2 * p["ieeestd ports/height"]
+			const b4 = p["logic ports/scale"] * p["bipoles/length"]
+			const b5 = b3 * b4
+			const b6 = (-8) * b5
+			const b7 = b6 / 6.5
+			const b8 = 2 * b5
+			const b9 = b8 / 2
+			const b10 = 0.5 * b9
+			const b11 = b9 + b10
+			const b12 = index * b9
+			const b13 = b11 - b12
+			const b14 = b8 / p["inner inputs"]
+			const b15 = 0.5 * b14
+			const b16 = b14 + b15
+			const b17 = index * b14
+			const b18 = b16 - b17
+			const b19 = b0 ? p["number inputs"] : p["inner inputs"]
+			const b20 = b8 / b19
+			if (p["number inputs"] === 0) {
+				if (b0 !== 0) {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						return { x: b7, y: b13 }
+					}
+				} else {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						return { x: b7, y: b18 }
+					}
+				}
 			} else {
-				return { x: (-8) * b3 / 6.5, y: b5 + 0.5 * b5 - index * b5 }
+				if (p["number inputs"] < 2) {
+					if (b0 !== 0) {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							return { x: b7, y: b13 }
+						}
+					} else {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							return { x: b7, y: b18 }
+						}
+					}
+				} else {
+					if (index > p["number inputs"]) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with the requested number pins")
+					} else {
+						return { x: b7, y: p["number inputs"] / 2 * b20 + 0.5 * b20 - index * b20 }
+					}
+				}
 			}
 		}
 	}
@@ -32183,79 +32667,285 @@ export function ieeestd_and_port_anchor(rt: Runtime, p: P, name: string): { x: n
 }
 
 export function ieeestd_nand_port_draw(rt: Runtime, p: P): void {
-	const c0 = 0.5 * p["ieeestd ports/baselen"]
-	const c1 = c0 * p["ieeestd ports/height"]
-	const c2 = p["logic ports/scale"] * p["bipoles/length"]
-	const c3 = c1 * c2
-	const c4 = (-8) * c3
-	const c5 = c4 / 6.5
-	const c6 = 2 * c3
-	const c7 = c6 / 2
-	const c8 = 0.5 * c7
-	const c9 = c7 + c8
-	const c10 = c9 - c7
-	const c11 = p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"]
-	const c12 = c11 * c2
-	const c13 = c5 - c12
-	const c14 = c10 - c7
-	const c15 = +(p["logic ports/thickness"] === "none")
-	const c16 = p["tripoles/thickness"] * p["lineWidth"]
-	const c17 = p["logic ports/thickness"] * p["lineWidth"]
-	const c18 = 0.55228475 * c3
-	const c19 = +(p["logic ports/fill"] === "none")
-	const c20 = 8 * c3
-	const c21 = c20 / 6.5
-	const c22 = c21 + c12
-	const c23 = p["ieeestd ports/not radius"] * c3
-	const c24 = 2 * c23
-	const c25 = c21 + c24
-	const c26 = -c23
-	const c27 = c26 + c25
-	const c28 = c23 + c27
-	const c29 = 0.55228475 * c23
-	const c30 = c29 + c27
-	const c31 = (-0.55228475) * c23
-	const c32 = c31 + c27
-	const c33 = c26 + c27
-	rt.save()
-	rt.setCornersArced(0, 0)
-	rt.save()
-	if (p["color:pgf@circ@setcolor"]) {
-		rt.setColor(p["color"])
-	}
-	if (p["all leads"]) {
-		rt.moveto(c5, c10)
-		rt.lineto(c13, c10)
-		rt.moveto(c5, c14)
-		rt.lineto(c13, c14)
-	}
-	rt.usePath("stroke")
-	rt.save()
-	if (c15 !== 0) {
-		rt.setLineWidth(c16)
+	const c0 = +(p["inner inputs"] === 0)
+	const c1 = 0.5 * p["ieeestd ports/baselen"]
+	const c2 = c1 * p["ieeestd ports/height"]
+	const c3 = p["logic ports/scale"] * p["bipoles/length"]
+	const c4 = c2 * c3
+	const c5 = (-8) * c4
+	const c6 = c5 / 6.5
+	const c7 = 2 * c4
+	const c8 = c7 / 2
+	const c9 = 0.5 * c8
+	const c10 = c8 + c9
+	const c11 = c10 - c8
+	const c12 = p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"]
+	const c13 = c12 * c3
+	const c14 = c6 - c13
+	const c15 = c11 - c8
+	const c16 = +(p["logic ports/thickness"] === "none")
+	const c17 = p["tripoles/thickness"] * p["lineWidth"]
+	const c18 = p["logic ports/thickness"] * p["lineWidth"]
+	const c19 = 1.5 * c4
+	const c20 = c19 / 6.5
+	const c21 = 0.55228475 * c4
+	const c22 = (-0.55228475) * c4
+	const c23 = -c4
+	const c24 = +(p["logic ports/fill"] === "none")
+	const c25 = c7 / p["inner inputs"]
+	const c26 = 0.5 * c25
+	const c27 = c25 + c26
+	const c28 = c27 - c25
+	const c29 = c28 - c25
+	const c30 = +(2 > p["inner inputs"])
+	const c31 = -c25
+	const c32 = p["number inputs"] / 2
+	const c33 = c0 ? p["number inputs"] : p["inner inputs"]
+	const c34 = c7 / c33
+	const c35 = c32 * c34
+	const c36 = 8 * c4
+	const c37 = c36 / 6.5
+	const c38 = c37 + c13
+	const c39 = p["ieeestd ports/not radius"] * c4
+	const c40 = 2 * c39
+	const c41 = c37 + c40
+	const c42 = -c39
+	const c43 = c42 + c41
+	const c44 = c39 + c43
+	const c45 = 0.55228475 * c39
+	const c46 = c45 + c43
+	const c47 = (-0.55228475) * c39
+	const c48 = c47 + c43
+	const c49 = c42 + c43
+	if (p["number inputs"] === 0) {
+		if (c0 !== 0) {
+			rt.save()
+			rt.setCornersArced(0, 0)
+			rt.save()
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			if (p["all leads"]) {
+				rt.moveto(c6, c11)
+				rt.lineto(c14, c11)
+				rt.moveto(c6, c15)
+				rt.lineto(c14, c15)
+			}
+			rt.usePath("stroke")
+			rt.save()
+			if (c16 !== 0) {
+				rt.setLineWidth(c17)
+			} else {
+				rt.setLineWidth(c18)
+			}
+			rt.moveto(c6, c4)
+			rt.lineto(c20, c4)
+			const cp_19 = rt.currentPoint()
+			rt.curveto(cp_19.x + c21, cp_19.y, cp_19.x + c4, cp_19.y - c4 + c21, cp_19.x + c4, cp_19.y - c4)
+			const cp_20 = rt.currentPoint()
+			rt.curveto(cp_20.x, cp_20.y + c22, cp_20.x - c4 + c21, cp_20.y - c4, cp_20.x - c4, cp_20.y - c4)
+			rt.lineto(c6, c23)
+			rt.closepath()
+			if (c24 !== 0) {
+				rt.usePath("stroke")
+			} else {
+				rt.setFillColor(p["logic ports/fill"])
+				rt.usePath("fill,stroke")
+			}
+		} else {
+			rt.save()
+			rt.setCornersArced(0, 0)
+			rt.save()
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			if (p["all leads"]) {
+				rt.moveto(c6, c28)
+				rt.lineto(c14, c28)
+				rt.moveto(c6, c29)
+				rt.lineto(c14, c29)
+			}
+			rt.usePath("stroke")
+			rt.save()
+			if (c16 !== 0) {
+				rt.setLineWidth(c17)
+			} else {
+				rt.setLineWidth(c18)
+			}
+			rt.moveto(c6, c4)
+			rt.lineto(c20, c4)
+			const cp_19 = rt.currentPoint()
+			rt.curveto(cp_19.x + c21, cp_19.y, cp_19.x + c4, cp_19.y - c4 + c21, cp_19.x + c4, cp_19.y - c4)
+			const cp_20 = rt.currentPoint()
+			rt.curveto(cp_20.x, cp_20.y + c22, cp_20.x - c4 + c21, cp_20.y - c4, cp_20.x - c4, cp_20.y - c4)
+			rt.lineto(c6, c23)
+			rt.closepath()
+			if (c24 !== 0) {
+				rt.usePath("stroke")
+			} else {
+				rt.setFillColor(p["logic ports/fill"])
+				rt.usePath("fill,stroke")
+			}
+			if (c30 !== 0) {
+				rt.moveto(c6, c25)
+				rt.lineto(c6, c4)
+				rt.moveto(c6, c23)
+				rt.lineto(c6, c31)
+				rt.usePath("stroke")
+			}
+		}
 	} else {
-		rt.setLineWidth(c17)
-	}
-	rt.moveto(c5, c3)
-	rt.lineto(1.5 * c3 / 6.5, c3)
-	const cp_19 = rt.currentPoint()
-	rt.curveto(cp_19.x + c18, cp_19.y, cp_19.x + c3, cp_19.y - c3 + c18, cp_19.x + c3, cp_19.y - c3)
-	const cp_20 = rt.currentPoint()
-	rt.curveto(cp_20.x, cp_20.y + (-0.55228475) * c3, cp_20.x - c3 + c18, cp_20.y - c3, cp_20.x - c3, cp_20.y - c3)
-	rt.lineto(c5, -c3)
-	rt.closepath()
-	if (c19 !== 0) {
-		rt.usePath("stroke")
-	} else {
-		rt.setFillColor(p["logic ports/fill"])
-		rt.usePath("fill,stroke")
+		if (p["number inputs"] < 2) {
+			if (c0 !== 0) {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.save()
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				if (p["all leads"]) {
+					rt.moveto(c6, c11)
+					rt.lineto(c14, c11)
+					rt.moveto(c6, c15)
+					rt.lineto(c14, c15)
+				}
+				rt.usePath("stroke")
+				rt.save()
+				if (c16 !== 0) {
+					rt.setLineWidth(c17)
+				} else {
+					rt.setLineWidth(c18)
+				}
+				rt.moveto(c6, c4)
+				rt.lineto(c20, c4)
+				const cp_19 = rt.currentPoint()
+				rt.curveto(cp_19.x + c21, cp_19.y, cp_19.x + c4, cp_19.y - c4 + c21, cp_19.x + c4, cp_19.y - c4)
+				const cp_20 = rt.currentPoint()
+				rt.curveto(cp_20.x, cp_20.y + c22, cp_20.x - c4 + c21, cp_20.y - c4, cp_20.x - c4, cp_20.y - c4)
+				rt.lineto(c6, c23)
+				rt.closepath()
+				if (c24 !== 0) {
+					rt.usePath("stroke")
+				} else {
+					rt.setFillColor(p["logic ports/fill"])
+					rt.usePath("fill,stroke")
+				}
+			} else {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.save()
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				if (p["all leads"]) {
+					rt.moveto(c6, c28)
+					rt.lineto(c14, c28)
+					rt.moveto(c6, c29)
+					rt.lineto(c14, c29)
+				}
+				rt.usePath("stroke")
+				rt.save()
+				if (c16 !== 0) {
+					rt.setLineWidth(c17)
+				} else {
+					rt.setLineWidth(c18)
+				}
+				rt.moveto(c6, c4)
+				rt.lineto(c20, c4)
+				const cp_19 = rt.currentPoint()
+				rt.curveto(cp_19.x + c21, cp_19.y, cp_19.x + c4, cp_19.y - c4 + c21, cp_19.x + c4, cp_19.y - c4)
+				const cp_20 = rt.currentPoint()
+				rt.curveto(cp_20.x, cp_20.y + c22, cp_20.x - c4 + c21, cp_20.y - c4, cp_20.x - c4, cp_20.y - c4)
+				rt.lineto(c6, c23)
+				rt.closepath()
+				if (c24 !== 0) {
+					rt.usePath("stroke")
+				} else {
+					rt.setFillColor(p["logic ports/fill"])
+					rt.usePath("fill,stroke")
+				}
+				if (c30 !== 0) {
+					rt.moveto(c6, c25)
+					rt.lineto(c6, c4)
+					rt.moveto(c6, c23)
+					rt.lineto(c6, c31)
+					rt.usePath("stroke")
+				}
+			}
+		} else {
+			rt.save()
+			rt.setCornersArced(0, 0)
+			rt.save()
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			if (p["all leads"]) {
+				let n_18 = p["number inputs"]
+				let d_19 = c35 + 0.5 * c34
+				for (;;) {
+					if (n_18 > 0) {
+						let t_20 = d_19 - c34
+						rt.moveto(c6, t_20)
+						rt.lineto(c14, t_20)
+						let t_21 = n_18 - 1
+						n_18 = t_21
+						d_19 = t_20
+						continue
+					} else {
+						break
+					}
+				}
+				rt.usePath("stroke")
+				rt.save()
+				if (c16 !== 0) {
+					rt.setLineWidth(c17)
+				} else {
+					rt.setLineWidth(c18)
+				}
+				rt.moveto(c6, c4)
+				rt.lineto(c20, c4)
+				const cp_21 = rt.currentPoint()
+				rt.curveto(cp_21.x + c21, cp_21.y, cp_21.x + c4, cp_21.y - c4 + c21, cp_21.x + c4, cp_21.y - c4)
+				const cp_22 = rt.currentPoint()
+				rt.curveto(cp_22.x, cp_22.y + c22, cp_22.x - c4 + c21, cp_22.y - c4, cp_22.x - c4, cp_22.y - c4)
+			} else {
+				rt.usePath("stroke")
+				rt.save()
+				if (c16 !== 0) {
+					rt.setLineWidth(c17)
+				} else {
+					rt.setLineWidth(c18)
+				}
+				rt.moveto(c6, c4)
+				rt.lineto(c20, c4)
+				const cp_19 = rt.currentPoint()
+				rt.curveto(cp_19.x + c21, cp_19.y, cp_19.x + c4, cp_19.y - c4 + c21, cp_19.x + c4, cp_19.y - c4)
+				const cp_20 = rt.currentPoint()
+				rt.curveto(cp_20.x, cp_20.y + c22, cp_20.x - c4 + c21, cp_20.y - c4, cp_20.x - c4, cp_20.y - c4)
+			}
+			rt.lineto(c6, c23)
+			rt.closepath()
+			if (c24 !== 0) {
+				rt.usePath("stroke")
+			} else {
+				rt.setFillColor(p["logic ports/fill"])
+				rt.usePath("fill,stroke")
+			}
+			if (p["number inputs"] > c33) {
+				rt.moveto(c6, c35)
+				rt.lineto(c6, c4)
+				rt.moveto(c6, c23)
+				rt.lineto(c6, -c35)
+				rt.usePath("stroke")
+			}
+		}
 	}
 	rt.restore()
 	rt.restore()
-	if (c22 > c25) {
+	if (c38 > c41) {
 		if (p["all leads:pgfcirc@draw@output@leads"]) {
-			rt.moveto(c25, 0)
-			rt.lineto(c22, 0)
+			rt.moveto(c41, 0)
+			rt.lineto(c38, 0)
 			rt.usePath("stroke")
 		}
 	}
@@ -32266,20 +32956,20 @@ export function ieeestd_nand_port_draw(rt: Runtime, p: P): void {
 	if (p["color:pgf@circ@setcolor"]) {
 		rt.setColor(p["color"])
 	}
-	if (c15 !== 0) {
-		rt.setLineWidth(c16)
-	} else {
+	if (c16 !== 0) {
 		rt.setLineWidth(c17)
+	} else {
+		rt.setLineWidth(c18)
 	}
-	rt.moveto(c28, 0)
-	rt.curveto(c28, c29, c30, c23, c27, c23)
-	rt.curveto(c32, c23, c33, c29, c33, 0)
-	rt.curveto(c33, c31, c32, c26, c27, c26)
-	rt.curveto(c30, c26, c28, c31, c28, 0)
+	rt.moveto(c44, 0)
+	rt.curveto(c44, c45, c46, c39, c43, c39)
+	rt.curveto(c48, c39, c49, c45, c49, 0)
+	rt.curveto(c49, c47, c48, c42, c43, c42)
+	rt.curveto(c46, c42, c44, c47, c44, 0)
 	rt.closepath()
-	rt.moveto(c27, 0)
+	rt.moveto(c43, 0)
 	rt.setFillColor("white")
-	if (c19 === 0) {
+	if (c24 === 0) {
 		rt.setFillColor(p["logic ports/fill"])
 	}
 	rt.usePath("fill,stroke")
@@ -32308,10 +32998,20 @@ export function ieeestd_nand_port_anchor(rt: Runtime, p: P, name: string): { x: 
 	const a12 = a11 * a2
 	const a13 = a7 + a12
 	const a14 = Math.max(a10, a13)
-	const a15 = 2 * a3
-	const a16 = a15 / 2
-	const a17 = Math.max(a16, a3)
-	const a18 = Math.max(a7, a13)
+	const a15 = +(p["number inputs"] === 0)
+	const a16 = +(p["inner inputs"] === 0)
+	const a17 = 2 * a3
+	const a18 = a17 / 2
+	const a19 = Math.max(a18, a3)
+	const a20 = Math.max(a7, a13)
+	const a21 = a17 / p["inner inputs"]
+	const a22 = Math.max(a21, a3)
+	const a23 = +(p["number inputs"] < 2)
+	const a24 = p["number inputs"] / 2
+	const a25 = a16 ? p["number inputs"] : p["inner inputs"]
+	const a26 = a17 / a25
+	const a27 = a24 * a26
+	const a28 = Math.max(a27, a3)
 	switch (name) {
 		case "text":
 		{
@@ -32333,32 +33033,148 @@ export function ieeestd_nand_port_anchor(rt: Runtime, p: P, name: string): { x: 
 		case "down": return { x: 0, y: -a3 }
 		case "north west":
 		{
-			const j_9 = a17
-			const j_10 = a18
-			return { x: -j_10, y: j_9 }
+			if (a15 !== 0) {
+				if (a16 !== 0) {
+					const j_9 = a19
+					const j_10 = a20
+					return { x: -j_10, y: j_9 }
+				} else {
+					const j_9 = a22
+					const j_10 = a20
+					return { x: -j_10, y: j_9 }
+				}
+			} else {
+				if (a23 !== 0) {
+					if (a16 !== 0) {
+						const j_9 = a19
+						const j_10 = a20
+						return { x: -j_10, y: j_9 }
+					} else {
+						const j_9 = a22
+						const j_10 = a20
+						return { x: -j_10, y: j_9 }
+					}
+				} else {
+					const j_9 = a28
+					const j_10 = a20
+					return { x: -j_10, y: j_9 }
+				}
+			}
 		}
 		case "north east":
 		{
-			const j_15 = a17
-			const j_16 = a14
-			return { x: j_16, y: j_15 }
+			if (a15 !== 0) {
+				if (a16 !== 0) {
+					const j_15 = a19
+					const j_16 = a14
+					return { x: j_16, y: j_15 }
+				} else {
+					const j_15 = a22
+					const j_16 = a14
+					return { x: j_16, y: j_15 }
+				}
+			} else {
+				if (a23 !== 0) {
+					if (a16 !== 0) {
+						const j_15 = a19
+						const j_16 = a14
+						return { x: j_16, y: j_15 }
+					} else {
+						const j_15 = a22
+						const j_16 = a14
+						return { x: j_16, y: j_15 }
+					}
+				} else {
+					const j_15 = a28
+					const j_16 = a14
+					return { x: j_16, y: j_15 }
+				}
+			}
 		}
 		case "south east":
 		{
-			const j_13 = a17
-			const j_14 = a14
-			return { x: j_14, y: -j_13 }
+			if (a15 !== 0) {
+				if (a16 !== 0) {
+					const j_13 = a19
+					const j_14 = a14
+					return { x: j_14, y: -j_13 }
+				} else {
+					const j_13 = a22
+					const j_14 = a14
+					return { x: j_14, y: -j_13 }
+				}
+			} else {
+				if (a23 !== 0) {
+					if (a16 !== 0) {
+						const j_13 = a19
+						const j_14 = a14
+						return { x: j_14, y: -j_13 }
+					} else {
+						const j_13 = a22
+						const j_14 = a14
+						return { x: j_14, y: -j_13 }
+					}
+				} else {
+					const j_13 = a28
+					const j_14 = a14
+					return { x: j_14, y: -j_13 }
+				}
+			}
 		}
 		case "south west":
 		{
-			const j_11 = a17
-			const j_12 = a18
-			return { x: -j_12, y: -j_11 }
+			if (a15 !== 0) {
+				if (a16 !== 0) {
+					const j_11 = a19
+					const j_12 = a20
+					return { x: -j_12, y: -j_11 }
+				} else {
+					const j_11 = a22
+					const j_12 = a20
+					return { x: -j_12, y: -j_11 }
+				}
+			} else {
+				if (a23 !== 0) {
+					if (a16 !== 0) {
+						const j_11 = a19
+						const j_12 = a20
+						return { x: -j_12, y: -j_11 }
+					} else {
+						const j_11 = a22
+						const j_12 = a20
+						return { x: -j_12, y: -j_11 }
+					}
+				} else {
+					const j_11 = a28
+					const j_12 = a20
+					return { x: -j_12, y: -j_11 }
+				}
+			}
 		}
 		case "north":
 		{
-			const j_9 = a17
-			return { x: 0, y: j_9 }
+			if (a15 !== 0) {
+				if (a16 !== 0) {
+					const j_9 = a19
+					return { x: 0, y: j_9 }
+				} else {
+					const j_9 = a22
+					return { x: 0, y: j_9 }
+				}
+			} else {
+				if (a23 !== 0) {
+					if (a16 !== 0) {
+						const j_9 = a19
+						return { x: 0, y: j_9 }
+					} else {
+						const j_9 = a22
+						return { x: 0, y: j_9 }
+					}
+				} else {
+					const j_9 = a28
+					return { x: 0, y: j_9 }
+				}
+			}
 		}
 		case "east":
 		{
@@ -32367,12 +33183,32 @@ export function ieeestd_nand_port_anchor(rt: Runtime, p: P, name: string): { x: 
 		}
 		case "south":
 		{
-			const j_11 = a17
-			return { x: 0, y: -j_11 }
+			if (a15 !== 0) {
+				if (a16 !== 0) {
+					const j_11 = a19
+					return { x: 0, y: -j_11 }
+				} else {
+					const j_11 = a22
+					return { x: 0, y: -j_11 }
+				}
+			} else {
+				if (a23 !== 0) {
+					if (a16 !== 0) {
+						const j_11 = a19
+						return { x: 0, y: -j_11 }
+					} else {
+						const j_11 = a22
+						return { x: 0, y: -j_11 }
+					}
+				} else {
+					const j_11 = a28
+					return { x: 0, y: -j_11 }
+				}
+			}
 		}
 		case "west":
 		{
-			const j_10 = a18
+			const j_10 = a20
 			return { x: -j_10, y: 0 }
 		}
 	}
@@ -32380,16 +33216,66 @@ export function ieeestd_nand_port_anchor(rt: Runtime, p: P, name: string): { x: 
 		const f = /^in (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = 0.5 * p["ieeestd ports/baselen"]
-			const b1 = b0 * p["ieeestd ports/height"]
-			const b2 = p["logic ports/scale"] * p["bipoles/length"]
-			const b3 = b1 * b2
-			const b4 = 2 * b3
-			const b5 = b4 / 2
-			if (index > 2) {
-				rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+			const b0 = +(p["inner inputs"] === 0)
+			const b1 = +(index > 2)
+			const b2 = 0.5 * p["ieeestd ports/baselen"]
+			const b3 = b2 * p["ieeestd ports/height"]
+			const b4 = p["logic ports/scale"] * p["bipoles/length"]
+			const b5 = b3 * b4
+			const b6 = (-8) * b5
+			const b7 = b6 / 6.5
+			const b8 = p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"]
+			const b9 = b8 * b4
+			const b10 = b7 - b9
+			const b11 = 2 * b5
+			const b12 = b11 / 2
+			const b13 = 0.5 * b12
+			const b14 = b12 + b13
+			const b15 = index * b12
+			const b16 = b14 - b15
+			const b17 = b11 / p["inner inputs"]
+			const b18 = 0.5 * b17
+			const b19 = b17 + b18
+			const b20 = index * b17
+			const b21 = b19 - b20
+			const b22 = b0 ? p["number inputs"] : p["inner inputs"]
+			const b23 = b11 / b22
+			if (p["number inputs"] === 0) {
+				if (b0 !== 0) {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						return { x: b10, y: b16 }
+					}
+				} else {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						return { x: b10, y: b21 }
+					}
+				}
 			} else {
-				return { x: (-8) * b3 / 6.5 - p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"] * b2, y: b5 + 0.5 * b5 - index * b5 }
+				if (p["number inputs"] < 2) {
+					if (b0 !== 0) {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							return { x: b10, y: b16 }
+						}
+					} else {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							return { x: b10, y: b21 }
+						}
+					}
+				} else {
+					if (index > p["number inputs"]) {
+						rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with the requested number pins")
+					} else {
+						return { x: b10, y: p["number inputs"] / 2 * b23 + 0.5 * b23 - index * b23 }
+					}
+				}
 			}
 		}
 	}
@@ -32397,16 +33283,63 @@ export function ieeestd_nand_port_anchor(rt: Runtime, p: P, name: string): { x: 
 		const f = /^bin (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = 0.5 * p["ieeestd ports/baselen"]
-			const b1 = b0 * p["ieeestd ports/height"]
-			const b2 = p["logic ports/scale"] * p["bipoles/length"]
-			const b3 = b1 * b2
-			const b4 = 2 * b3
-			const b5 = b4 / 2
-			if (index > 2) {
-				rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+			const b0 = +(p["inner inputs"] === 0)
+			const b1 = +(index > 2)
+			const b2 = 0.5 * p["ieeestd ports/baselen"]
+			const b3 = b2 * p["ieeestd ports/height"]
+			const b4 = p["logic ports/scale"] * p["bipoles/length"]
+			const b5 = b3 * b4
+			const b6 = (-8) * b5
+			const b7 = b6 / 6.5
+			const b8 = 2 * b5
+			const b9 = b8 / 2
+			const b10 = 0.5 * b9
+			const b11 = b9 + b10
+			const b12 = index * b9
+			const b13 = b11 - b12
+			const b14 = b8 / p["inner inputs"]
+			const b15 = 0.5 * b14
+			const b16 = b14 + b15
+			const b17 = index * b14
+			const b18 = b16 - b17
+			const b19 = b0 ? p["number inputs"] : p["inner inputs"]
+			const b20 = b8 / b19
+			if (p["number inputs"] === 0) {
+				if (b0 !== 0) {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						return { x: b7, y: b13 }
+					}
+				} else {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						return { x: b7, y: b18 }
+					}
+				}
 			} else {
-				return { x: (-8) * b3 / 6.5, y: b5 + 0.5 * b5 - index * b5 }
+				if (p["number inputs"] < 2) {
+					if (b0 !== 0) {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							return { x: b7, y: b13 }
+						}
+					} else {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							return { x: b7, y: b18 }
+						}
+					}
+				} else {
+					if (index > p["number inputs"]) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with the requested number pins")
+					} else {
+						return { x: b7, y: p["number inputs"] / 2 * b20 + 0.5 * b20 - index * b20 }
+					}
+				}
 			}
 		}
 	}
@@ -32414,68 +33347,350 @@ export function ieeestd_nand_port_anchor(rt: Runtime, p: P, name: string): { x: 
 }
 
 export function ieeestd_or_port_draw(rt: Runtime, p: P): void {
-	const c0 = 0.5 * p["ieeestd ports/baselen"]
-	const c1 = c0 * p["ieeestd ports/height"]
-	const c2 = p["logic ports/scale"] * p["bipoles/length"]
-	const c3 = c1 * c2
-	const c4 = (-8) * c3
-	const c5 = c4 / 6.5
-	const c6 = 2 * c3
-	const c7 = c6 / 2
-	const c8 = 0.5 * c7
-	const c9 = c7 + c8
-	const c10 = c9 - c7
-	const c11 = p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"]
-	const c12 = c11 * c2
-	const c13 = c5 - c12
-	const c14 = c10 - c7
-	const c15 = 8 * c3
-	const c16 = c15 / 6.5
-	const c17 = 1.78885440037 * c3
-	const c18 = c16 - c17
-	const c19 = -c3
-	const c20 = 0.211145599625 * c3
-	const c21 = c5 - c20
-	const c22 = c16 + c12
-	rt.save()
-	rt.setCornersArced(0, 0)
-	rt.save()
-	if (p["color:pgf@circ@setcolor"]) {
-		rt.setColor(p["color"])
-	}
-	if (p["all leads"]) {
-		rt.moveto(c5 - c6 * (1 - m.cos(m.atan(c10 / c6))), c10)
-		rt.lineto(c13, c10)
-		rt.usePath("stroke")
-		rt.moveto(c5 - c6 * (1 - m.cos(m.atan(c14 / c6))), c14)
-		rt.lineto(c13, c14)
-		rt.usePath("stroke")
-	}
-	rt.save()
-	if (p["logic ports/thickness"] === "none") {
-		rt.setLineWidth(p["tripoles/thickness"] * p["lineWidth"])
+	const c0 = +(p["inner inputs"] === 0)
+	const c1 = 0.5 * p["ieeestd ports/baselen"]
+	const c2 = c1 * p["ieeestd ports/height"]
+	const c3 = p["logic ports/scale"] * p["bipoles/length"]
+	const c4 = c2 * c3
+	const c5 = (-8) * c4
+	const c6 = c5 / 6.5
+	const c7 = 2 * c4
+	const c8 = c7 / 2
+	const c9 = 0.5 * c8
+	const c10 = c8 + c9
+	const c11 = c10 - c8
+	const c12 = c11 / c7
+	const c13 = m.atan(c12)
+	const c14 = m.cos(c13)
+	const c15 = 1 - c14
+	const c16 = c7 * c15
+	const c17 = c6 - c16
+	const c18 = p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"]
+	const c19 = c18 * c3
+	const c20 = c6 - c19
+	const c21 = c11 - c8
+	const c22 = c21 / c7
+	const c23 = m.atan(c22)
+	const c24 = m.cos(c23)
+	const c25 = 1 - c24
+	const c26 = c7 * c25
+	const c27 = c6 - c26
+	const c28 = +(p["logic ports/thickness"] === "none")
+	const c29 = p["tripoles/thickness"] * p["lineWidth"]
+	const c30 = p["logic ports/thickness"] * p["lineWidth"]
+	const c31 = 8 * c4
+	const c32 = c31 / 6.5
+	const c33 = 1.78885440037 * c4
+	const c34 = c32 - c33
+	const c35 = -c4
+	const c36 = 0.211145599625 * c4
+	const c37 = c6 - c36
+	const c38 = 2.2 * c4
+	const c39 = +(p["logic ports/fill"] === "none")
+	const c40 = 2 - p["inner inputs"]
+	const c41 = c40 / 2
+	const c42 = m.round(c41)
+	const c43 = +(2 > c42)
+	const c44 = 2 - c42
+	const c45 = c44 + 1
+	const c46 = +(2 < c45)
+	const c47 = c7 / p["inner inputs"]
+	const c48 = 0.5 * c47
+	const c49 = c47 + c48
+	const c50 = c49 - c47
+	const c51 = c50 / c7
+	const c52 = m.atan(c51)
+	const c53 = m.cos(c52)
+	const c54 = 1 - c53
+	const c55 = c7 * c54
+	const c56 = c6 - c55
+	const c57 = +(1 > c42)
+	const c58 = +(1 < c45)
+	const c59 = c50 - c47
+	const c60 = c59 / c7
+	const c61 = m.atan(c60)
+	const c62 = m.cos(c61)
+	const c63 = 1 - c62
+	const c64 = c7 * c63
+	const c65 = c6 - c64
+	const c66 = +(2 > p["inner inputs"])
+	const c67 = -c47
+	const c68 = p["number inputs"] / 2
+	const c69 = c0 ? p["number inputs"] : p["inner inputs"]
+	const c70 = c7 / c69
+	const c71 = c68 * c70
+	const c72 = p["number inputs"] - c69
+	const c73 = c72 / 2
+	const c74 = m.round(c73)
+	const c75 = c32 + c19
+	if (p["number inputs"] === 0) {
+		if (c0 !== 0) {
+			rt.save()
+			rt.setCornersArced(0, 0)
+			rt.save()
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			if (p["all leads"]) {
+				rt.moveto(c17, c11)
+				rt.lineto(c20, c11)
+				rt.usePath("stroke")
+				rt.moveto(c27, c21)
+				rt.lineto(c20, c21)
+				rt.usePath("stroke")
+			}
+			rt.save()
+			if (c28 !== 0) {
+				rt.setLineWidth(c29)
+			} else {
+				rt.setLineWidth(c30)
+			}
+			rt.moveto(c6, c4)
+			rt.lineto(c34, c4)
+			rt.arcTo(c7, c7, 0, 0, 0, c32, 0, 1, 0, 0, 1, 0, 0)
+			rt.arcTo(c7, c7, 0, 0, 0, c34, c35, 1, 0, 0, 1, 0, 0)
+			rt.lineto(c37, c35)
+			rt.arcTo(c7, c38, 0, 0, 1, c37, c4, 1, 0, 0, 1, 0, 0)
+			rt.closepath()
+			if (c39 !== 0) {
+				rt.usePath("stroke")
+			} else {
+				rt.setFillColor(p["logic ports/fill"])
+				rt.usePath("fill,stroke")
+			}
+		} else {
+			rt.save()
+			rt.setCornersArced(0, 0)
+			rt.save()
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			if (p["all leads"]) {
+				if (c43 !== 0) {
+					if (c46 !== 0) {
+						rt.moveto(c56, c50)
+					} else {
+						rt.moveto(c37, c50)
+					}
+				} else {
+					rt.moveto(c37, c50)
+				}
+				rt.lineto(c20, c50)
+				rt.usePath("stroke")
+				if (c57 !== 0) {
+					if (c58 !== 0) {
+						rt.moveto(c65, c59)
+					} else {
+						rt.moveto(c37, c59)
+					}
+				} else {
+					rt.moveto(c37, c59)
+				}
+				rt.lineto(c20, c59)
+				rt.usePath("stroke")
+			}
+			rt.save()
+			if (c28 !== 0) {
+				rt.setLineWidth(c29)
+			} else {
+				rt.setLineWidth(c30)
+			}
+			rt.moveto(c6, c4)
+			rt.lineto(c34, c4)
+			rt.arcTo(c7, c7, 0, 0, 0, c32, 0, 1, 0, 0, 1, 0, 0)
+			rt.arcTo(c7, c7, 0, 0, 0, c34, c35, 1, 0, 0, 1, 0, 0)
+			rt.lineto(c37, c35)
+			rt.arcTo(c7, c38, 0, 0, 1, c37, c4, 1, 0, 0, 1, 0, 0)
+			rt.closepath()
+			if (c39 !== 0) {
+				rt.usePath("stroke")
+			} else {
+				rt.setFillColor(p["logic ports/fill"])
+				rt.usePath("fill,stroke")
+			}
+			if (c66 !== 0) {
+				rt.moveto(c37, c47)
+				rt.lineto(c37, c4)
+				rt.moveto(c37, c35)
+				rt.lineto(c37, c67)
+				rt.usePath("stroke")
+			}
+		}
 	} else {
-		rt.setLineWidth(p["logic ports/thickness"] * p["lineWidth"])
-	}
-	rt.moveto(c5, c3)
-	rt.lineto(c18, c3)
-	rt.arcTo(c6, c6, 0, 0, 0, c16, 0, 1, 0, 0, 1, 0, 0)
-	rt.arcTo(c6, c6, 0, 0, 0, c18, c19, 1, 0, 0, 1, 0, 0)
-	rt.lineto(c21, c19)
-	rt.arcTo(c6, 2.2 * c3, 0, 0, 1, c21, c3, 1, 0, 0, 1, 0, 0)
-	rt.closepath()
-	if (p["logic ports/fill"] === "none") {
-		rt.usePath("stroke")
-	} else {
-		rt.setFillColor(p["logic ports/fill"])
-		rt.usePath("fill,stroke")
+		if (p["number inputs"] < 2) {
+			if (c0 !== 0) {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.save()
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				if (p["all leads"]) {
+					rt.moveto(c17, c11)
+					rt.lineto(c20, c11)
+					rt.usePath("stroke")
+					rt.moveto(c27, c21)
+					rt.lineto(c20, c21)
+					rt.usePath("stroke")
+				}
+				rt.save()
+				if (c28 !== 0) {
+					rt.setLineWidth(c29)
+				} else {
+					rt.setLineWidth(c30)
+				}
+				rt.moveto(c6, c4)
+				rt.lineto(c34, c4)
+				rt.arcTo(c7, c7, 0, 0, 0, c32, 0, 1, 0, 0, 1, 0, 0)
+				rt.arcTo(c7, c7, 0, 0, 0, c34, c35, 1, 0, 0, 1, 0, 0)
+				rt.lineto(c37, c35)
+				rt.arcTo(c7, c38, 0, 0, 1, c37, c4, 1, 0, 0, 1, 0, 0)
+				rt.closepath()
+				if (c39 !== 0) {
+					rt.usePath("stroke")
+				} else {
+					rt.setFillColor(p["logic ports/fill"])
+					rt.usePath("fill,stroke")
+				}
+			} else {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.save()
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				if (p["all leads"]) {
+					if (c43 !== 0) {
+						if (c46 !== 0) {
+							rt.moveto(c56, c50)
+						} else {
+							rt.moveto(c37, c50)
+						}
+					} else {
+						rt.moveto(c37, c50)
+					}
+					rt.lineto(c20, c50)
+					rt.usePath("stroke")
+					if (c57 !== 0) {
+						if (c58 !== 0) {
+							rt.moveto(c65, c59)
+						} else {
+							rt.moveto(c37, c59)
+						}
+					} else {
+						rt.moveto(c37, c59)
+					}
+					rt.lineto(c20, c59)
+					rt.usePath("stroke")
+				}
+				rt.save()
+				if (c28 !== 0) {
+					rt.setLineWidth(c29)
+				} else {
+					rt.setLineWidth(c30)
+				}
+				rt.moveto(c6, c4)
+				rt.lineto(c34, c4)
+				rt.arcTo(c7, c7, 0, 0, 0, c32, 0, 1, 0, 0, 1, 0, 0)
+				rt.arcTo(c7, c7, 0, 0, 0, c34, c35, 1, 0, 0, 1, 0, 0)
+				rt.lineto(c37, c35)
+				rt.arcTo(c7, c38, 0, 0, 1, c37, c4, 1, 0, 0, 1, 0, 0)
+				rt.closepath()
+				if (c39 !== 0) {
+					rt.usePath("stroke")
+				} else {
+					rt.setFillColor(p["logic ports/fill"])
+					rt.usePath("fill,stroke")
+				}
+				if (c66 !== 0) {
+					rt.moveto(c37, c47)
+					rt.lineto(c37, c4)
+					rt.moveto(c37, c35)
+					rt.lineto(c37, c67)
+					rt.usePath("stroke")
+				}
+			}
+		} else {
+			rt.save()
+			rt.setCornersArced(0, 0)
+			rt.save()
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			if (p["all leads"]) {
+				let n_18 = p["number inputs"]
+				let d_19 = c71 + 0.5 * c70
+				for (;;) {
+					if (n_18 > 0) {
+						let t_21 = c37
+						if (n_18 > c74) {
+							if (n_18 < p["number inputs"] - c74 + 1) {
+								let t_22 = d_19 - c70
+								let t_23 = c6 - c7 * (1 - m.cos(m.atan(t_22 / c7)))
+								rt.moveto(t_23, t_22)
+								rt.lineto(c20, t_22)
+								rt.usePath("stroke")
+								let t_24 = n_18 - 1
+								n_18 = t_24
+								d_19 = t_22
+							} else {
+								let t_22 = d_19 - c70
+								rt.moveto(t_21, t_22)
+								rt.lineto(c20, t_22)
+								rt.usePath("stroke")
+								let t_23 = n_18 - 1
+								n_18 = t_23
+								d_19 = t_22
+							}
+						} else {
+							let t_22 = d_19 - c70
+							rt.moveto(t_21, t_22)
+							rt.lineto(c20, t_22)
+							rt.usePath("stroke")
+							let t_23 = n_18 - 1
+							n_18 = t_23
+							d_19 = t_22
+						}
+						continue
+					} else {
+						break
+					}
+				}
+			}
+			rt.save()
+			if (c28 !== 0) {
+				rt.setLineWidth(c29)
+			} else {
+				rt.setLineWidth(c30)
+			}
+			rt.moveto(c6, c4)
+			rt.lineto(c34, c4)
+			rt.arcTo(c7, c7, 0, 0, 0, c32, 0, 1, 0, 0, 1, 0, 0)
+			rt.arcTo(c7, c7, 0, 0, 0, c34, c35, 1, 0, 0, 1, 0, 0)
+			rt.lineto(c37, c35)
+			rt.arcTo(c7, c38, 0, 0, 1, c37, c4, 1, 0, 0, 1, 0, 0)
+			rt.closepath()
+			if (c39 !== 0) {
+				rt.usePath("stroke")
+			} else {
+				rt.setFillColor(p["logic ports/fill"])
+				rt.usePath("fill,stroke")
+			}
+			if (p["number inputs"] > c69) {
+				rt.moveto(c37, c71)
+				rt.lineto(c37, c4)
+				rt.moveto(c37, c35)
+				rt.lineto(c37, -c71)
+				rt.usePath("stroke")
+			}
+		}
 	}
 	rt.restore()
 	rt.restore()
-	if (c22 > c16) {
+	if (c75 > c32) {
 		if (p["all leads:pgfcirc@draw@output@leads"]) {
-			rt.moveto(c16, 0)
-			rt.lineto(c22, 0)
+			rt.moveto(c32, 0)
+			rt.lineto(c75, 0)
 			rt.usePath("stroke")
 		}
 	}
@@ -32504,11 +33719,21 @@ export function ieeestd_or_port_anchor(rt: Runtime, p: P, name: string): { x: nu
 	const a17 = m.cos(a16)
 	const a18 = 1 - a17
 	const a19 = a12 * a18
-	const a20 = a12 / 2
-	const a21 = Math.max(a20, a3)
-	const a22 = 0.211145599625 * a3
-	const a23 = a7 + a22
-	const a24 = Math.max(a23, a10)
+	const a20 = +(p["number inputs"] === 0)
+	const a21 = +(p["inner inputs"] === 0)
+	const a22 = a12 / 2
+	const a23 = Math.max(a22, a3)
+	const a24 = 0.211145599625 * a3
+	const a25 = a7 + a24
+	const a26 = Math.max(a25, a10)
+	const a27 = a12 / p["inner inputs"]
+	const a28 = Math.max(a27, a3)
+	const a29 = +(p["number inputs"] < 2)
+	const a30 = p["number inputs"] / 2
+	const a31 = a21 ? p["number inputs"] : p["inner inputs"]
+	const a32 = a12 / a31
+	const a33 = a30 * a32
+	const a34 = Math.max(a33, a3)
 	switch (name) {
 		case "text":
 		{
@@ -32530,32 +33755,148 @@ export function ieeestd_or_port_anchor(rt: Runtime, p: P, name: string): { x: nu
 		case "down": return { x: 0, y: a19 - a3 }
 		case "north west":
 		{
-			const j_9 = a21
-			const j_10 = a24
-			return { x: -j_10, y: j_9 }
+			if (a20 !== 0) {
+				if (a21 !== 0) {
+					const j_9 = a23
+					const j_10 = a26
+					return { x: -j_10, y: j_9 }
+				} else {
+					const j_9 = a28
+					const j_10 = a26
+					return { x: -j_10, y: j_9 }
+				}
+			} else {
+				if (a29 !== 0) {
+					if (a21 !== 0) {
+						const j_9 = a23
+						const j_10 = a26
+						return { x: -j_10, y: j_9 }
+					} else {
+						const j_9 = a28
+						const j_10 = a26
+						return { x: -j_10, y: j_9 }
+					}
+				} else {
+					const j_9 = a34
+					const j_10 = a26
+					return { x: -j_10, y: j_9 }
+				}
+			}
 		}
 		case "north east":
 		{
-			const j_15 = a21
-			const j_16 = a11
-			return { x: j_16, y: j_15 }
+			if (a20 !== 0) {
+				if (a21 !== 0) {
+					const j_15 = a23
+					const j_16 = a11
+					return { x: j_16, y: j_15 }
+				} else {
+					const j_15 = a28
+					const j_16 = a11
+					return { x: j_16, y: j_15 }
+				}
+			} else {
+				if (a29 !== 0) {
+					if (a21 !== 0) {
+						const j_15 = a23
+						const j_16 = a11
+						return { x: j_16, y: j_15 }
+					} else {
+						const j_15 = a28
+						const j_16 = a11
+						return { x: j_16, y: j_15 }
+					}
+				} else {
+					const j_15 = a34
+					const j_16 = a11
+					return { x: j_16, y: j_15 }
+				}
+			}
 		}
 		case "south east":
 		{
-			const j_13 = a21
-			const j_14 = a11
-			return { x: j_14, y: -j_13 }
+			if (a20 !== 0) {
+				if (a21 !== 0) {
+					const j_13 = a23
+					const j_14 = a11
+					return { x: j_14, y: -j_13 }
+				} else {
+					const j_13 = a28
+					const j_14 = a11
+					return { x: j_14, y: -j_13 }
+				}
+			} else {
+				if (a29 !== 0) {
+					if (a21 !== 0) {
+						const j_13 = a23
+						const j_14 = a11
+						return { x: j_14, y: -j_13 }
+					} else {
+						const j_13 = a28
+						const j_14 = a11
+						return { x: j_14, y: -j_13 }
+					}
+				} else {
+					const j_13 = a34
+					const j_14 = a11
+					return { x: j_14, y: -j_13 }
+				}
+			}
 		}
 		case "south west":
 		{
-			const j_11 = a21
-			const j_12 = a24
-			return { x: -j_12, y: -j_11 }
+			if (a20 !== 0) {
+				if (a21 !== 0) {
+					const j_11 = a23
+					const j_12 = a26
+					return { x: -j_12, y: -j_11 }
+				} else {
+					const j_11 = a28
+					const j_12 = a26
+					return { x: -j_12, y: -j_11 }
+				}
+			} else {
+				if (a29 !== 0) {
+					if (a21 !== 0) {
+						const j_11 = a23
+						const j_12 = a26
+						return { x: -j_12, y: -j_11 }
+					} else {
+						const j_11 = a28
+						const j_12 = a26
+						return { x: -j_12, y: -j_11 }
+					}
+				} else {
+					const j_11 = a34
+					const j_12 = a26
+					return { x: -j_12, y: -j_11 }
+				}
+			}
 		}
 		case "north":
 		{
-			const j_9 = a21
-			return { x: 0, y: j_9 }
+			if (a20 !== 0) {
+				if (a21 !== 0) {
+					const j_9 = a23
+					return { x: 0, y: j_9 }
+				} else {
+					const j_9 = a28
+					return { x: 0, y: j_9 }
+				}
+			} else {
+				if (a29 !== 0) {
+					if (a21 !== 0) {
+						const j_9 = a23
+						return { x: 0, y: j_9 }
+					} else {
+						const j_9 = a28
+						return { x: 0, y: j_9 }
+					}
+				} else {
+					const j_9 = a34
+					return { x: 0, y: j_9 }
+				}
+			}
 		}
 		case "east":
 		{
@@ -32564,12 +33905,32 @@ export function ieeestd_or_port_anchor(rt: Runtime, p: P, name: string): { x: nu
 		}
 		case "south":
 		{
-			const j_11 = a21
-			return { x: 0, y: -j_11 }
+			if (a20 !== 0) {
+				if (a21 !== 0) {
+					const j_11 = a23
+					return { x: 0, y: -j_11 }
+				} else {
+					const j_11 = a28
+					return { x: 0, y: -j_11 }
+				}
+			} else {
+				if (a29 !== 0) {
+					if (a21 !== 0) {
+						const j_11 = a23
+						return { x: 0, y: -j_11 }
+					} else {
+						const j_11 = a28
+						return { x: 0, y: -j_11 }
+					}
+				} else {
+					const j_11 = a34
+					return { x: 0, y: -j_11 }
+				}
+			}
 		}
 		case "west":
 		{
-			const j_10 = a24
+			const j_10 = a26
 			return { x: -j_10, y: 0 }
 		}
 	}
@@ -32577,16 +33938,66 @@ export function ieeestd_or_port_anchor(rt: Runtime, p: P, name: string): { x: nu
 		const f = /^in (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = 0.5 * p["ieeestd ports/baselen"]
-			const b1 = b0 * p["ieeestd ports/height"]
-			const b2 = p["logic ports/scale"] * p["bipoles/length"]
-			const b3 = b1 * b2
-			const b4 = 2 * b3
-			const b5 = b4 / 2
-			if (index > 2) {
-				rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+			const b0 = +(p["inner inputs"] === 0)
+			const b1 = +(index > 2)
+			const b2 = 0.5 * p["ieeestd ports/baselen"]
+			const b3 = b2 * p["ieeestd ports/height"]
+			const b4 = p["logic ports/scale"] * p["bipoles/length"]
+			const b5 = b3 * b4
+			const b6 = (-8) * b5
+			const b7 = b6 / 6.5
+			const b8 = p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"]
+			const b9 = b8 * b4
+			const b10 = b7 - b9
+			const b11 = 2 * b5
+			const b12 = b11 / 2
+			const b13 = 0.5 * b12
+			const b14 = b12 + b13
+			const b15 = index * b12
+			const b16 = b14 - b15
+			const b17 = b11 / p["inner inputs"]
+			const b18 = 0.5 * b17
+			const b19 = b17 + b18
+			const b20 = index * b17
+			const b21 = b19 - b20
+			const b22 = b0 ? p["number inputs"] : p["inner inputs"]
+			const b23 = b11 / b22
+			if (p["number inputs"] === 0) {
+				if (b0 !== 0) {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						return { x: b10, y: b16 }
+					}
+				} else {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						return { x: b10, y: b21 }
+					}
+				}
 			} else {
-				return { x: (-8) * b3 / 6.5 - p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"] * b2, y: b5 + 0.5 * b5 - index * b5 }
+				if (p["number inputs"] < 2) {
+					if (b0 !== 0) {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							return { x: b10, y: b16 }
+						}
+					} else {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							return { x: b10, y: b21 }
+						}
+					}
+				} else {
+					if (index > p["number inputs"]) {
+						rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with the requested number pins")
+					} else {
+						return { x: b10, y: p["number inputs"] / 2 * b23 + 0.5 * b23 - index * b23 }
+					}
+				}
 			}
 		}
 	}
@@ -32594,31 +34005,132 @@ export function ieeestd_or_port_anchor(rt: Runtime, p: P, name: string): { x: nu
 		const f = /^bin (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = 0.5 * p["ieeestd ports/baselen"]
-			const b1 = b0 * p["ieeestd ports/height"]
-			const b2 = p["logic ports/scale"] * p["bipoles/length"]
-			const b3 = b1 * b2
-			const b4 = (-8) * b3
-			const b5 = b4 / 6.5
-			const b6 = 2 * b3
-			const b7 = b6 / 2
-			const b8 = 0.5 * b7
-			const b9 = b7 + b8
-			const b10 = index * b7
-			const b11 = b9 - b10
-			const b12 = 0.211145599625 * b3
-			const b13 = b5 - b12
-			if (index > 2) {
-				rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
-			} else {
-				let j_19 = 0
-				if (index > 0) {
-					const j_18 = index < 3 ? b5 - b6 * (1 - m.cos(m.atan(b11 / b6))) : b13
-					j_19 = j_18
+			const b0 = +(p["inner inputs"] === 0)
+			const b1 = +(index > 2)
+			const b2 = +(index > 0)
+			const b3 = +(index < 3)
+			const b4 = 0.5 * p["ieeestd ports/baselen"]
+			const b5 = b4 * p["ieeestd ports/height"]
+			const b6 = p["logic ports/scale"] * p["bipoles/length"]
+			const b7 = b5 * b6
+			const b8 = (-8) * b7
+			const b9 = b8 / 6.5
+			const b10 = 2 * b7
+			const b11 = b10 / 2
+			const b12 = 0.5 * b11
+			const b13 = b11 + b12
+			const b14 = index * b11
+			const b15 = b13 - b14
+			const b16 = b15 / b10
+			const b17 = m.atan(b16)
+			const b18 = m.cos(b17)
+			const b19 = 1 - b18
+			const b20 = b10 * b19
+			const b21 = b9 - b20
+			const b22 = 0.211145599625 * b7
+			const b23 = b9 - b22
+			const b24 = b3 ? b21 : b23
+			const b25 = 2 - p["inner inputs"]
+			const b26 = b25 / 2
+			const b27 = m.round(b26)
+			const b28 = +(index > b27)
+			const b29 = 2 - b27
+			const b30 = b29 + 1
+			const b31 = +(index < b30)
+			const b32 = b10 / p["inner inputs"]
+			const b33 = 0.5 * b32
+			const b34 = b32 + b33
+			const b35 = index * b32
+			const b36 = b34 - b35
+			const b37 = b36 / b10
+			const b38 = m.atan(b37)
+			const b39 = m.cos(b38)
+			const b40 = 1 - b39
+			const b41 = b10 * b40
+			const b42 = b9 - b41
+			const b43 = b31 ? b42 : b23
+			const b44 = b0 ? p["number inputs"] : p["inner inputs"]
+			const b45 = p["number inputs"] - b44
+			const b46 = b45 / 2
+			const b47 = m.round(b46)
+			const b48 = p["number inputs"] / 2
+			const b49 = b10 / b44
+			const b50 = b48 * b49
+			const b51 = 0.5 * b49
+			const b52 = b50 + b51
+			const b53 = index * b49
+			const b54 = b52 - b53
+			if (p["number inputs"] === 0) {
+				if (b0 !== 0) {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						let j_19 = 0
+						if (b2 !== 0) {
+							const j_18 = b24
+							j_19 = j_18
+						} else {
+							j_19 = b23
+						}
+						return { x: j_19, y: b15 }
+					}
 				} else {
-					j_19 = b13
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						let j_19 = 0
+						if (b28 !== 0) {
+							const j_18 = b43
+							j_19 = j_18
+						} else {
+							j_19 = b23
+						}
+						return { x: j_19, y: b36 }
+					}
 				}
-				return { x: j_19, y: b11 }
+			} else {
+				if (p["number inputs"] < 2) {
+					if (b0 !== 0) {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							let j_19 = 0
+							if (b2 !== 0) {
+								const j_18 = b24
+								j_19 = j_18
+							} else {
+								j_19 = b23
+							}
+							return { x: j_19, y: b15 }
+						}
+					} else {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							let j_19 = 0
+							if (b28 !== 0) {
+								const j_18 = b43
+								j_19 = j_18
+							} else {
+								j_19 = b23
+							}
+							return { x: j_19, y: b36 }
+						}
+					}
+				} else {
+					if (index > p["number inputs"]) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with the requested number pins")
+					} else {
+						let j_19 = 0
+						if (index > b47) {
+							const j_18 = index < p["number inputs"] - b47 + 1 ? b9 - b10 * (1 - m.cos(m.atan(b54 / b10))) : b23
+							j_19 = j_18
+						} else {
+							j_19 = b23
+						}
+						return { x: j_19, y: b54 }
+					}
+				}
 			}
 		}
 	}
@@ -32626,83 +34138,361 @@ export function ieeestd_or_port_anchor(rt: Runtime, p: P, name: string): { x: nu
 }
 
 export function ieeestd_nor_port_draw(rt: Runtime, p: P): void {
-	const c0 = 0.5 * p["ieeestd ports/baselen"]
-	const c1 = c0 * p["ieeestd ports/height"]
-	const c2 = p["logic ports/scale"] * p["bipoles/length"]
-	const c3 = c1 * c2
-	const c4 = (-8) * c3
-	const c5 = c4 / 6.5
-	const c6 = 2 * c3
-	const c7 = c6 / 2
-	const c8 = 0.5 * c7
-	const c9 = c7 + c8
-	const c10 = c9 - c7
-	const c11 = p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"]
-	const c12 = c11 * c2
-	const c13 = c5 - c12
-	const c14 = c10 - c7
-	const c15 = +(p["logic ports/thickness"] === "none")
-	const c16 = p["tripoles/thickness"] * p["lineWidth"]
-	const c17 = p["logic ports/thickness"] * p["lineWidth"]
-	const c18 = 8 * c3
-	const c19 = c18 / 6.5
-	const c20 = 1.78885440037 * c3
-	const c21 = c19 - c20
-	const c22 = -c3
-	const c23 = 0.211145599625 * c3
-	const c24 = c5 - c23
-	const c25 = +(p["logic ports/fill"] === "none")
-	const c26 = c19 + c12
-	const c27 = p["ieeestd ports/not radius"] * c3
-	const c28 = 2 * c27
-	const c29 = c19 + c28
-	const c30 = -c27
-	const c31 = c30 + c29
-	const c32 = c27 + c31
-	const c33 = 0.55228475 * c27
-	const c34 = c33 + c31
-	const c35 = (-0.55228475) * c27
-	const c36 = c35 + c31
-	const c37 = c30 + c31
-	rt.save()
-	rt.setCornersArced(0, 0)
-	rt.save()
-	if (p["color:pgf@circ@setcolor"]) {
-		rt.setColor(p["color"])
-	}
-	if (p["all leads"]) {
-		rt.moveto(c5 - c6 * (1 - m.cos(m.atan(c10 / c6))), c10)
-		rt.lineto(c13, c10)
-		rt.usePath("stroke")
-		rt.moveto(c5 - c6 * (1 - m.cos(m.atan(c14 / c6))), c14)
-		rt.lineto(c13, c14)
-		rt.usePath("stroke")
-	}
-	rt.save()
-	if (c15 !== 0) {
-		rt.setLineWidth(c16)
+	const c0 = +(p["inner inputs"] === 0)
+	const c1 = 0.5 * p["ieeestd ports/baselen"]
+	const c2 = c1 * p["ieeestd ports/height"]
+	const c3 = p["logic ports/scale"] * p["bipoles/length"]
+	const c4 = c2 * c3
+	const c5 = (-8) * c4
+	const c6 = c5 / 6.5
+	const c7 = 2 * c4
+	const c8 = c7 / 2
+	const c9 = 0.5 * c8
+	const c10 = c8 + c9
+	const c11 = c10 - c8
+	const c12 = c11 / c7
+	const c13 = m.atan(c12)
+	const c14 = m.cos(c13)
+	const c15 = 1 - c14
+	const c16 = c7 * c15
+	const c17 = c6 - c16
+	const c18 = p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"]
+	const c19 = c18 * c3
+	const c20 = c6 - c19
+	const c21 = c11 - c8
+	const c22 = c21 / c7
+	const c23 = m.atan(c22)
+	const c24 = m.cos(c23)
+	const c25 = 1 - c24
+	const c26 = c7 * c25
+	const c27 = c6 - c26
+	const c28 = +(p["logic ports/thickness"] === "none")
+	const c29 = p["tripoles/thickness"] * p["lineWidth"]
+	const c30 = p["logic ports/thickness"] * p["lineWidth"]
+	const c31 = 8 * c4
+	const c32 = c31 / 6.5
+	const c33 = 1.78885440037 * c4
+	const c34 = c32 - c33
+	const c35 = -c4
+	const c36 = 0.211145599625 * c4
+	const c37 = c6 - c36
+	const c38 = 2.2 * c4
+	const c39 = +(p["logic ports/fill"] === "none")
+	const c40 = 2 - p["inner inputs"]
+	const c41 = c40 / 2
+	const c42 = m.round(c41)
+	const c43 = +(2 > c42)
+	const c44 = 2 - c42
+	const c45 = c44 + 1
+	const c46 = +(2 < c45)
+	const c47 = c7 / p["inner inputs"]
+	const c48 = 0.5 * c47
+	const c49 = c47 + c48
+	const c50 = c49 - c47
+	const c51 = c50 / c7
+	const c52 = m.atan(c51)
+	const c53 = m.cos(c52)
+	const c54 = 1 - c53
+	const c55 = c7 * c54
+	const c56 = c6 - c55
+	const c57 = +(1 > c42)
+	const c58 = +(1 < c45)
+	const c59 = c50 - c47
+	const c60 = c59 / c7
+	const c61 = m.atan(c60)
+	const c62 = m.cos(c61)
+	const c63 = 1 - c62
+	const c64 = c7 * c63
+	const c65 = c6 - c64
+	const c66 = +(2 > p["inner inputs"])
+	const c67 = -c47
+	const c68 = p["number inputs"] / 2
+	const c69 = c0 ? p["number inputs"] : p["inner inputs"]
+	const c70 = c7 / c69
+	const c71 = c68 * c70
+	const c72 = p["number inputs"] - c69
+	const c73 = c72 / 2
+	const c74 = m.round(c73)
+	const c75 = c32 + c19
+	const c76 = p["ieeestd ports/not radius"] * c4
+	const c77 = 2 * c76
+	const c78 = c32 + c77
+	const c79 = -c76
+	const c80 = c79 + c78
+	const c81 = c76 + c80
+	const c82 = 0.55228475 * c76
+	const c83 = c82 + c80
+	const c84 = (-0.55228475) * c76
+	const c85 = c84 + c80
+	const c86 = c79 + c80
+	if (p["number inputs"] === 0) {
+		if (c0 !== 0) {
+			rt.save()
+			rt.setCornersArced(0, 0)
+			rt.save()
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			if (p["all leads"]) {
+				rt.moveto(c17, c11)
+				rt.lineto(c20, c11)
+				rt.usePath("stroke")
+				rt.moveto(c27, c21)
+				rt.lineto(c20, c21)
+				rt.usePath("stroke")
+			}
+			rt.save()
+			if (c28 !== 0) {
+				rt.setLineWidth(c29)
+			} else {
+				rt.setLineWidth(c30)
+			}
+			rt.moveto(c6, c4)
+			rt.lineto(c34, c4)
+			rt.arcTo(c7, c7, 0, 0, 0, c32, 0, 1, 0, 0, 1, 0, 0)
+			rt.arcTo(c7, c7, 0, 0, 0, c34, c35, 1, 0, 0, 1, 0, 0)
+			rt.lineto(c37, c35)
+			rt.arcTo(c7, c38, 0, 0, 1, c37, c4, 1, 0, 0, 1, 0, 0)
+			rt.closepath()
+			if (c39 !== 0) {
+				rt.usePath("stroke")
+			} else {
+				rt.setFillColor(p["logic ports/fill"])
+				rt.usePath("fill,stroke")
+			}
+		} else {
+			rt.save()
+			rt.setCornersArced(0, 0)
+			rt.save()
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			if (p["all leads"]) {
+				if (c43 !== 0) {
+					if (c46 !== 0) {
+						rt.moveto(c56, c50)
+					} else {
+						rt.moveto(c37, c50)
+					}
+				} else {
+					rt.moveto(c37, c50)
+				}
+				rt.lineto(c20, c50)
+				rt.usePath("stroke")
+				if (c57 !== 0) {
+					if (c58 !== 0) {
+						rt.moveto(c65, c59)
+					} else {
+						rt.moveto(c37, c59)
+					}
+				} else {
+					rt.moveto(c37, c59)
+				}
+				rt.lineto(c20, c59)
+				rt.usePath("stroke")
+			}
+			rt.save()
+			if (c28 !== 0) {
+				rt.setLineWidth(c29)
+			} else {
+				rt.setLineWidth(c30)
+			}
+			rt.moveto(c6, c4)
+			rt.lineto(c34, c4)
+			rt.arcTo(c7, c7, 0, 0, 0, c32, 0, 1, 0, 0, 1, 0, 0)
+			rt.arcTo(c7, c7, 0, 0, 0, c34, c35, 1, 0, 0, 1, 0, 0)
+			rt.lineto(c37, c35)
+			rt.arcTo(c7, c38, 0, 0, 1, c37, c4, 1, 0, 0, 1, 0, 0)
+			rt.closepath()
+			if (c39 !== 0) {
+				rt.usePath("stroke")
+			} else {
+				rt.setFillColor(p["logic ports/fill"])
+				rt.usePath("fill,stroke")
+			}
+			if (c66 !== 0) {
+				rt.moveto(c37, c47)
+				rt.lineto(c37, c4)
+				rt.moveto(c37, c35)
+				rt.lineto(c37, c67)
+				rt.usePath("stroke")
+			}
+		}
 	} else {
-		rt.setLineWidth(c17)
-	}
-	rt.moveto(c5, c3)
-	rt.lineto(c21, c3)
-	rt.arcTo(c6, c6, 0, 0, 0, c19, 0, 1, 0, 0, 1, 0, 0)
-	rt.arcTo(c6, c6, 0, 0, 0, c21, c22, 1, 0, 0, 1, 0, 0)
-	rt.lineto(c24, c22)
-	rt.arcTo(c6, 2.2 * c3, 0, 0, 1, c24, c3, 1, 0, 0, 1, 0, 0)
-	rt.closepath()
-	if (c25 !== 0) {
-		rt.usePath("stroke")
-	} else {
-		rt.setFillColor(p["logic ports/fill"])
-		rt.usePath("fill,stroke")
+		if (p["number inputs"] < 2) {
+			if (c0 !== 0) {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.save()
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				if (p["all leads"]) {
+					rt.moveto(c17, c11)
+					rt.lineto(c20, c11)
+					rt.usePath("stroke")
+					rt.moveto(c27, c21)
+					rt.lineto(c20, c21)
+					rt.usePath("stroke")
+				}
+				rt.save()
+				if (c28 !== 0) {
+					rt.setLineWidth(c29)
+				} else {
+					rt.setLineWidth(c30)
+				}
+				rt.moveto(c6, c4)
+				rt.lineto(c34, c4)
+				rt.arcTo(c7, c7, 0, 0, 0, c32, 0, 1, 0, 0, 1, 0, 0)
+				rt.arcTo(c7, c7, 0, 0, 0, c34, c35, 1, 0, 0, 1, 0, 0)
+				rt.lineto(c37, c35)
+				rt.arcTo(c7, c38, 0, 0, 1, c37, c4, 1, 0, 0, 1, 0, 0)
+				rt.closepath()
+				if (c39 !== 0) {
+					rt.usePath("stroke")
+				} else {
+					rt.setFillColor(p["logic ports/fill"])
+					rt.usePath("fill,stroke")
+				}
+			} else {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.save()
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				if (p["all leads"]) {
+					if (c43 !== 0) {
+						if (c46 !== 0) {
+							rt.moveto(c56, c50)
+						} else {
+							rt.moveto(c37, c50)
+						}
+					} else {
+						rt.moveto(c37, c50)
+					}
+					rt.lineto(c20, c50)
+					rt.usePath("stroke")
+					if (c57 !== 0) {
+						if (c58 !== 0) {
+							rt.moveto(c65, c59)
+						} else {
+							rt.moveto(c37, c59)
+						}
+					} else {
+						rt.moveto(c37, c59)
+					}
+					rt.lineto(c20, c59)
+					rt.usePath("stroke")
+				}
+				rt.save()
+				if (c28 !== 0) {
+					rt.setLineWidth(c29)
+				} else {
+					rt.setLineWidth(c30)
+				}
+				rt.moveto(c6, c4)
+				rt.lineto(c34, c4)
+				rt.arcTo(c7, c7, 0, 0, 0, c32, 0, 1, 0, 0, 1, 0, 0)
+				rt.arcTo(c7, c7, 0, 0, 0, c34, c35, 1, 0, 0, 1, 0, 0)
+				rt.lineto(c37, c35)
+				rt.arcTo(c7, c38, 0, 0, 1, c37, c4, 1, 0, 0, 1, 0, 0)
+				rt.closepath()
+				if (c39 !== 0) {
+					rt.usePath("stroke")
+				} else {
+					rt.setFillColor(p["logic ports/fill"])
+					rt.usePath("fill,stroke")
+				}
+				if (c66 !== 0) {
+					rt.moveto(c37, c47)
+					rt.lineto(c37, c4)
+					rt.moveto(c37, c35)
+					rt.lineto(c37, c67)
+					rt.usePath("stroke")
+				}
+			}
+		} else {
+			rt.save()
+			rt.setCornersArced(0, 0)
+			rt.save()
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			if (p["all leads"]) {
+				let n_18 = p["number inputs"]
+				let d_19 = c71 + 0.5 * c70
+				for (;;) {
+					if (n_18 > 0) {
+						let t_21 = c37
+						if (n_18 > c74) {
+							if (n_18 < p["number inputs"] - c74 + 1) {
+								let t_22 = d_19 - c70
+								let t_23 = c6 - c7 * (1 - m.cos(m.atan(t_22 / c7)))
+								rt.moveto(t_23, t_22)
+								rt.lineto(c20, t_22)
+								rt.usePath("stroke")
+								let t_24 = n_18 - 1
+								n_18 = t_24
+								d_19 = t_22
+							} else {
+								let t_22 = d_19 - c70
+								rt.moveto(t_21, t_22)
+								rt.lineto(c20, t_22)
+								rt.usePath("stroke")
+								let t_23 = n_18 - 1
+								n_18 = t_23
+								d_19 = t_22
+							}
+						} else {
+							let t_22 = d_19 - c70
+							rt.moveto(t_21, t_22)
+							rt.lineto(c20, t_22)
+							rt.usePath("stroke")
+							let t_23 = n_18 - 1
+							n_18 = t_23
+							d_19 = t_22
+						}
+						continue
+					} else {
+						break
+					}
+				}
+			}
+			rt.save()
+			if (c28 !== 0) {
+				rt.setLineWidth(c29)
+			} else {
+				rt.setLineWidth(c30)
+			}
+			rt.moveto(c6, c4)
+			rt.lineto(c34, c4)
+			rt.arcTo(c7, c7, 0, 0, 0, c32, 0, 1, 0, 0, 1, 0, 0)
+			rt.arcTo(c7, c7, 0, 0, 0, c34, c35, 1, 0, 0, 1, 0, 0)
+			rt.lineto(c37, c35)
+			rt.arcTo(c7, c38, 0, 0, 1, c37, c4, 1, 0, 0, 1, 0, 0)
+			rt.closepath()
+			if (c39 !== 0) {
+				rt.usePath("stroke")
+			} else {
+				rt.setFillColor(p["logic ports/fill"])
+				rt.usePath("fill,stroke")
+			}
+			if (p["number inputs"] > c69) {
+				rt.moveto(c37, c71)
+				rt.lineto(c37, c4)
+				rt.moveto(c37, c35)
+				rt.lineto(c37, -c71)
+				rt.usePath("stroke")
+			}
+		}
 	}
 	rt.restore()
 	rt.restore()
-	if (c26 > c29) {
+	if (c75 > c78) {
 		if (p["all leads:pgfcirc@draw@output@leads"]) {
-			rt.moveto(c29, 0)
-			rt.lineto(c26, 0)
+			rt.moveto(c78, 0)
+			rt.lineto(c75, 0)
 			rt.usePath("stroke")
 		}
 	}
@@ -32713,20 +34503,20 @@ export function ieeestd_nor_port_draw(rt: Runtime, p: P): void {
 	if (p["color:pgf@circ@setcolor"]) {
 		rt.setColor(p["color"])
 	}
-	if (c15 !== 0) {
-		rt.setLineWidth(c16)
+	if (c28 !== 0) {
+		rt.setLineWidth(c29)
 	} else {
-		rt.setLineWidth(c17)
+		rt.setLineWidth(c30)
 	}
-	rt.moveto(c32, 0)
-	rt.curveto(c32, c33, c34, c27, c31, c27)
-	rt.curveto(c36, c27, c37, c33, c37, 0)
-	rt.curveto(c37, c35, c36, c30, c31, c30)
-	rt.curveto(c34, c30, c32, c35, c32, 0)
+	rt.moveto(c81, 0)
+	rt.curveto(c81, c82, c83, c76, c80, c76)
+	rt.curveto(c85, c76, c86, c82, c86, 0)
+	rt.curveto(c86, c84, c85, c79, c80, c79)
+	rt.curveto(c83, c79, c81, c84, c81, 0)
 	rt.closepath()
-	rt.moveto(c31, 0)
+	rt.moveto(c80, 0)
 	rt.setFillColor("white")
-	if (c25 === 0) {
+	if (c39 === 0) {
 		rt.setFillColor(p["logic ports/fill"])
 	}
 	rt.usePath("fill,stroke")
@@ -32763,11 +34553,21 @@ export function ieeestd_nor_port_anchor(rt: Runtime, p: P, name: string): { x: n
 	const a20 = m.cos(a19)
 	const a21 = 1 - a20
 	const a22 = a15 * a21
-	const a23 = a15 / 2
-	const a24 = Math.max(a23, a3)
-	const a25 = 0.211145599625 * a3
-	const a26 = a7 + a25
-	const a27 = Math.max(a26, a13)
+	const a23 = +(p["number inputs"] === 0)
+	const a24 = +(p["inner inputs"] === 0)
+	const a25 = a15 / 2
+	const a26 = Math.max(a25, a3)
+	const a27 = 0.211145599625 * a3
+	const a28 = a7 + a27
+	const a29 = Math.max(a28, a13)
+	const a30 = a15 / p["inner inputs"]
+	const a31 = Math.max(a30, a3)
+	const a32 = +(p["number inputs"] < 2)
+	const a33 = p["number inputs"] / 2
+	const a34 = a24 ? p["number inputs"] : p["inner inputs"]
+	const a35 = a15 / a34
+	const a36 = a33 * a35
+	const a37 = Math.max(a36, a3)
 	switch (name) {
 		case "text":
 		{
@@ -32789,32 +34589,148 @@ export function ieeestd_nor_port_anchor(rt: Runtime, p: P, name: string): { x: n
 		case "down": return { x: 0, y: a22 - a3 }
 		case "north west":
 		{
-			const j_9 = a24
-			const j_10 = a27
-			return { x: -j_10, y: j_9 }
+			if (a23 !== 0) {
+				if (a24 !== 0) {
+					const j_9 = a26
+					const j_10 = a29
+					return { x: -j_10, y: j_9 }
+				} else {
+					const j_9 = a31
+					const j_10 = a29
+					return { x: -j_10, y: j_9 }
+				}
+			} else {
+				if (a32 !== 0) {
+					if (a24 !== 0) {
+						const j_9 = a26
+						const j_10 = a29
+						return { x: -j_10, y: j_9 }
+					} else {
+						const j_9 = a31
+						const j_10 = a29
+						return { x: -j_10, y: j_9 }
+					}
+				} else {
+					const j_9 = a37
+					const j_10 = a29
+					return { x: -j_10, y: j_9 }
+				}
+			}
 		}
 		case "north east":
 		{
-			const j_15 = a24
-			const j_16 = a14
-			return { x: j_16, y: j_15 }
+			if (a23 !== 0) {
+				if (a24 !== 0) {
+					const j_15 = a26
+					const j_16 = a14
+					return { x: j_16, y: j_15 }
+				} else {
+					const j_15 = a31
+					const j_16 = a14
+					return { x: j_16, y: j_15 }
+				}
+			} else {
+				if (a32 !== 0) {
+					if (a24 !== 0) {
+						const j_15 = a26
+						const j_16 = a14
+						return { x: j_16, y: j_15 }
+					} else {
+						const j_15 = a31
+						const j_16 = a14
+						return { x: j_16, y: j_15 }
+					}
+				} else {
+					const j_15 = a37
+					const j_16 = a14
+					return { x: j_16, y: j_15 }
+				}
+			}
 		}
 		case "south east":
 		{
-			const j_13 = a24
-			const j_14 = a14
-			return { x: j_14, y: -j_13 }
+			if (a23 !== 0) {
+				if (a24 !== 0) {
+					const j_13 = a26
+					const j_14 = a14
+					return { x: j_14, y: -j_13 }
+				} else {
+					const j_13 = a31
+					const j_14 = a14
+					return { x: j_14, y: -j_13 }
+				}
+			} else {
+				if (a32 !== 0) {
+					if (a24 !== 0) {
+						const j_13 = a26
+						const j_14 = a14
+						return { x: j_14, y: -j_13 }
+					} else {
+						const j_13 = a31
+						const j_14 = a14
+						return { x: j_14, y: -j_13 }
+					}
+				} else {
+					const j_13 = a37
+					const j_14 = a14
+					return { x: j_14, y: -j_13 }
+				}
+			}
 		}
 		case "south west":
 		{
-			const j_11 = a24
-			const j_12 = a27
-			return { x: -j_12, y: -j_11 }
+			if (a23 !== 0) {
+				if (a24 !== 0) {
+					const j_11 = a26
+					const j_12 = a29
+					return { x: -j_12, y: -j_11 }
+				} else {
+					const j_11 = a31
+					const j_12 = a29
+					return { x: -j_12, y: -j_11 }
+				}
+			} else {
+				if (a32 !== 0) {
+					if (a24 !== 0) {
+						const j_11 = a26
+						const j_12 = a29
+						return { x: -j_12, y: -j_11 }
+					} else {
+						const j_11 = a31
+						const j_12 = a29
+						return { x: -j_12, y: -j_11 }
+					}
+				} else {
+					const j_11 = a37
+					const j_12 = a29
+					return { x: -j_12, y: -j_11 }
+				}
+			}
 		}
 		case "north":
 		{
-			const j_9 = a24
-			return { x: 0, y: j_9 }
+			if (a23 !== 0) {
+				if (a24 !== 0) {
+					const j_9 = a26
+					return { x: 0, y: j_9 }
+				} else {
+					const j_9 = a31
+					return { x: 0, y: j_9 }
+				}
+			} else {
+				if (a32 !== 0) {
+					if (a24 !== 0) {
+						const j_9 = a26
+						return { x: 0, y: j_9 }
+					} else {
+						const j_9 = a31
+						return { x: 0, y: j_9 }
+					}
+				} else {
+					const j_9 = a37
+					return { x: 0, y: j_9 }
+				}
+			}
 		}
 		case "east":
 		{
@@ -32823,12 +34739,32 @@ export function ieeestd_nor_port_anchor(rt: Runtime, p: P, name: string): { x: n
 		}
 		case "south":
 		{
-			const j_11 = a24
-			return { x: 0, y: -j_11 }
+			if (a23 !== 0) {
+				if (a24 !== 0) {
+					const j_11 = a26
+					return { x: 0, y: -j_11 }
+				} else {
+					const j_11 = a31
+					return { x: 0, y: -j_11 }
+				}
+			} else {
+				if (a32 !== 0) {
+					if (a24 !== 0) {
+						const j_11 = a26
+						return { x: 0, y: -j_11 }
+					} else {
+						const j_11 = a31
+						return { x: 0, y: -j_11 }
+					}
+				} else {
+					const j_11 = a37
+					return { x: 0, y: -j_11 }
+				}
+			}
 		}
 		case "west":
 		{
-			const j_10 = a27
+			const j_10 = a29
 			return { x: -j_10, y: 0 }
 		}
 	}
@@ -32836,16 +34772,66 @@ export function ieeestd_nor_port_anchor(rt: Runtime, p: P, name: string): { x: n
 		const f = /^in (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = 0.5 * p["ieeestd ports/baselen"]
-			const b1 = b0 * p["ieeestd ports/height"]
-			const b2 = p["logic ports/scale"] * p["bipoles/length"]
-			const b3 = b1 * b2
-			const b4 = 2 * b3
-			const b5 = b4 / 2
-			if (index > 2) {
-				rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+			const b0 = +(p["inner inputs"] === 0)
+			const b1 = +(index > 2)
+			const b2 = 0.5 * p["ieeestd ports/baselen"]
+			const b3 = b2 * p["ieeestd ports/height"]
+			const b4 = p["logic ports/scale"] * p["bipoles/length"]
+			const b5 = b3 * b4
+			const b6 = (-8) * b5
+			const b7 = b6 / 6.5
+			const b8 = p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"]
+			const b9 = b8 * b4
+			const b10 = b7 - b9
+			const b11 = 2 * b5
+			const b12 = b11 / 2
+			const b13 = 0.5 * b12
+			const b14 = b12 + b13
+			const b15 = index * b12
+			const b16 = b14 - b15
+			const b17 = b11 / p["inner inputs"]
+			const b18 = 0.5 * b17
+			const b19 = b17 + b18
+			const b20 = index * b17
+			const b21 = b19 - b20
+			const b22 = b0 ? p["number inputs"] : p["inner inputs"]
+			const b23 = b11 / b22
+			if (p["number inputs"] === 0) {
+				if (b0 !== 0) {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						return { x: b10, y: b16 }
+					}
+				} else {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						return { x: b10, y: b21 }
+					}
+				}
 			} else {
-				return { x: (-8) * b3 / 6.5 - p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"] * b2, y: b5 + 0.5 * b5 - index * b5 }
+				if (p["number inputs"] < 2) {
+					if (b0 !== 0) {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							return { x: b10, y: b16 }
+						}
+					} else {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							return { x: b10, y: b21 }
+						}
+					}
+				} else {
+					if (index > p["number inputs"]) {
+						rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with the requested number pins")
+					} else {
+						return { x: b10, y: p["number inputs"] / 2 * b23 + 0.5 * b23 - index * b23 }
+					}
+				}
 			}
 		}
 	}
@@ -32853,31 +34839,132 @@ export function ieeestd_nor_port_anchor(rt: Runtime, p: P, name: string): { x: n
 		const f = /^bin (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = 0.5 * p["ieeestd ports/baselen"]
-			const b1 = b0 * p["ieeestd ports/height"]
-			const b2 = p["logic ports/scale"] * p["bipoles/length"]
-			const b3 = b1 * b2
-			const b4 = (-8) * b3
-			const b5 = b4 / 6.5
-			const b6 = 2 * b3
-			const b7 = b6 / 2
-			const b8 = 0.5 * b7
-			const b9 = b7 + b8
-			const b10 = index * b7
-			const b11 = b9 - b10
-			const b12 = 0.211145599625 * b3
-			const b13 = b5 - b12
-			if (index > 2) {
-				rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
-			} else {
-				let j_19 = 0
-				if (index > 0) {
-					const j_18 = index < 3 ? b5 - b6 * (1 - m.cos(m.atan(b11 / b6))) : b13
-					j_19 = j_18
+			const b0 = +(p["inner inputs"] === 0)
+			const b1 = +(index > 2)
+			const b2 = +(index > 0)
+			const b3 = +(index < 3)
+			const b4 = 0.5 * p["ieeestd ports/baselen"]
+			const b5 = b4 * p["ieeestd ports/height"]
+			const b6 = p["logic ports/scale"] * p["bipoles/length"]
+			const b7 = b5 * b6
+			const b8 = (-8) * b7
+			const b9 = b8 / 6.5
+			const b10 = 2 * b7
+			const b11 = b10 / 2
+			const b12 = 0.5 * b11
+			const b13 = b11 + b12
+			const b14 = index * b11
+			const b15 = b13 - b14
+			const b16 = b15 / b10
+			const b17 = m.atan(b16)
+			const b18 = m.cos(b17)
+			const b19 = 1 - b18
+			const b20 = b10 * b19
+			const b21 = b9 - b20
+			const b22 = 0.211145599625 * b7
+			const b23 = b9 - b22
+			const b24 = b3 ? b21 : b23
+			const b25 = 2 - p["inner inputs"]
+			const b26 = b25 / 2
+			const b27 = m.round(b26)
+			const b28 = +(index > b27)
+			const b29 = 2 - b27
+			const b30 = b29 + 1
+			const b31 = +(index < b30)
+			const b32 = b10 / p["inner inputs"]
+			const b33 = 0.5 * b32
+			const b34 = b32 + b33
+			const b35 = index * b32
+			const b36 = b34 - b35
+			const b37 = b36 / b10
+			const b38 = m.atan(b37)
+			const b39 = m.cos(b38)
+			const b40 = 1 - b39
+			const b41 = b10 * b40
+			const b42 = b9 - b41
+			const b43 = b31 ? b42 : b23
+			const b44 = b0 ? p["number inputs"] : p["inner inputs"]
+			const b45 = p["number inputs"] - b44
+			const b46 = b45 / 2
+			const b47 = m.round(b46)
+			const b48 = p["number inputs"] / 2
+			const b49 = b10 / b44
+			const b50 = b48 * b49
+			const b51 = 0.5 * b49
+			const b52 = b50 + b51
+			const b53 = index * b49
+			const b54 = b52 - b53
+			if (p["number inputs"] === 0) {
+				if (b0 !== 0) {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						let j_19 = 0
+						if (b2 !== 0) {
+							const j_18 = b24
+							j_19 = j_18
+						} else {
+							j_19 = b23
+						}
+						return { x: j_19, y: b15 }
+					}
 				} else {
-					j_19 = b13
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						let j_19 = 0
+						if (b28 !== 0) {
+							const j_18 = b43
+							j_19 = j_18
+						} else {
+							j_19 = b23
+						}
+						return { x: j_19, y: b36 }
+					}
 				}
-				return { x: j_19, y: b11 }
+			} else {
+				if (p["number inputs"] < 2) {
+					if (b0 !== 0) {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							let j_19 = 0
+							if (b2 !== 0) {
+								const j_18 = b24
+								j_19 = j_18
+							} else {
+								j_19 = b23
+							}
+							return { x: j_19, y: b15 }
+						}
+					} else {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							let j_19 = 0
+							if (b28 !== 0) {
+								const j_18 = b43
+								j_19 = j_18
+							} else {
+								j_19 = b23
+							}
+							return { x: j_19, y: b36 }
+						}
+					}
+				} else {
+					if (index > p["number inputs"]) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with the requested number pins")
+					} else {
+						let j_19 = 0
+						if (index > b47) {
+							const j_18 = index < p["number inputs"] - b47 + 1 ? b9 - b10 * (1 - m.cos(m.atan(b54 / b10))) : b23
+							j_19 = j_18
+						} else {
+							j_19 = b23
+						}
+						return { x: j_19, y: b54 }
+					}
+				}
 			}
 		}
 	}
@@ -32885,98 +34972,414 @@ export function ieeestd_nor_port_anchor(rt: Runtime, p: P, name: string): { x: n
 }
 
 export function ieeestd_xor_port_draw(rt: Runtime, p: P): void {
-	const c0 = +(p["ieeestd ports/xor leads in"] === 0)
-	const c1 = 0.5 * p["ieeestd ports/baselen"]
-	const c2 = c1 * p["ieeestd ports/height"]
-	const c3 = p["logic ports/scale"] * p["bipoles/length"]
-	const c4 = c2 * c3
-	const c5 = (-8) * c4
-	const c6 = c5 / 6.5
-	const c7 = 2 * c4
-	const c8 = c7 / 2
-	const c9 = 0.5 * c8
-	const c10 = c8 + c9
-	const c11 = c10 - c8
-	const c12 = c11 / c7
-	const c13 = m.atan(c12)
-	const c14 = m.cos(c13)
-	const c15 = 1 - c14
-	const c16 = c7 * c15
-	const c17 = c6 - c16
-	const c18 = p["ieeestd ports/baselen"] * p["ieeestd ports/xor bar distance"]
-	const c19 = c18 * c3
-	const c20 = p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"]
-	const c21 = c20 * c3
-	const c22 = c6 - c21
-	const c23 = c11 - c8
-	const c24 = c23 / c7
-	const c25 = m.atan(c24)
-	const c26 = m.cos(c25)
-	const c27 = 1 - c26
-	const c28 = c7 * c27
-	const c29 = c6 - c28
-	const c30 = 8 * c4
-	const c31 = c30 / 6.5
-	const c32 = 1.78885440037 * c4
-	const c33 = c31 - c32
-	const c34 = -c4
-	const c35 = 0.211145599625 * c4
-	const c36 = c6 - c35
-	const c37 = 2.2 * c4
-	const c38 = -c19
-	const c39 = c38 - c31
-	const c40 = c39 - c35
-	const c41 = c31 + c21
-	rt.save()
-	rt.setCornersArced(0, 0)
-	rt.save()
-	if (p["color:pgf@circ@setcolor"]) {
-		rt.setColor(p["color"])
-	}
-	if (p["all leads"]) {
+	const c0 = +(p["inner inputs"] === 0)
+	const c1 = +(p["ieeestd ports/xor leads in"] === 0)
+	const c2 = 0.5 * p["ieeestd ports/baselen"]
+	const c3 = c2 * p["ieeestd ports/height"]
+	const c4 = p["logic ports/scale"] * p["bipoles/length"]
+	const c5 = c3 * c4
+	const c6 = (-8) * c5
+	const c7 = c6 / 6.5
+	const c8 = 2 * c5
+	const c9 = c8 / 2
+	const c10 = 0.5 * c9
+	const c11 = c9 + c10
+	const c12 = c11 - c9
+	const c13 = c12 / c8
+	const c14 = m.atan(c13)
+	const c15 = m.cos(c14)
+	const c16 = 1 - c15
+	const c17 = c8 * c16
+	const c18 = c7 - c17
+	const c19 = p["ieeestd ports/baselen"] * p["ieeestd ports/xor bar distance"]
+	const c20 = c19 * c4
+	const c21 = c18 - c20
+	const c22 = p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"]
+	const c23 = c22 * c4
+	const c24 = c7 - c23
+	const c25 = c12 - c9
+	const c26 = c25 / c8
+	const c27 = m.atan(c26)
+	const c28 = m.cos(c27)
+	const c29 = 1 - c28
+	const c30 = c8 * c29
+	const c31 = c7 - c30
+	const c32 = c31 - c20
+	const c33 = +(p["logic ports/thickness"] === "none")
+	const c34 = p["tripoles/thickness"] * p["lineWidth"]
+	const c35 = p["logic ports/thickness"] * p["lineWidth"]
+	const c36 = 8 * c5
+	const c37 = c36 / 6.5
+	const c38 = 1.78885440037 * c5
+	const c39 = c37 - c38
+	const c40 = -c5
+	const c41 = 0.211145599625 * c5
+	const c42 = c7 - c41
+	const c43 = 2.2 * c5
+	const c44 = +(p["logic ports/fill"] === "none")
+	const c45 = -c20
+	const c46 = c45 - c37
+	const c47 = c46 - c41
+	const c48 = 2 - p["inner inputs"]
+	const c49 = c48 / 2
+	const c50 = m.round(c49)
+	const c51 = +(2 > c50)
+	const c52 = 2 - c50
+	const c53 = c52 + 1
+	const c54 = +(2 < c53)
+	const c55 = c8 / p["inner inputs"]
+	const c56 = 0.5 * c55
+	const c57 = c55 + c56
+	const c58 = c57 - c55
+	const c59 = c58 / c8
+	const c60 = m.atan(c59)
+	const c61 = m.cos(c60)
+	const c62 = 1 - c61
+	const c63 = c8 * c62
+	const c64 = c7 - c63
+	const c65 = c64 - c20
+	const c66 = c41 + c20
+	const c67 = c7 - c66
+	const c68 = +(1 > c50)
+	const c69 = +(1 < c53)
+	const c70 = c58 - c55
+	const c71 = c70 / c8
+	const c72 = m.atan(c71)
+	const c73 = m.cos(c72)
+	const c74 = 1 - c73
+	const c75 = c8 * c74
+	const c76 = c7 - c75
+	const c77 = c76 - c20
+	const c78 = +(2 > p["inner inputs"])
+	const c79 = -c55
+	const c80 = p["number inputs"] / 2
+	const c81 = c0 ? p["number inputs"] : p["inner inputs"]
+	const c82 = c8 / c81
+	const c83 = c80 * c82
+	const c84 = p["number inputs"] - c81
+	const c85 = c84 / 2
+	const c86 = m.round(c85)
+	const c87 = c37 + c23
+	if (p["number inputs"] === 0) {
 		if (c0 !== 0) {
-			rt.moveto(c17 - c19, c11)
+			rt.save()
+			rt.setCornersArced(0, 0)
+			rt.save()
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			if (p["all leads"]) {
+				if (c1 !== 0) {
+					rt.moveto(c21, c12)
+				} else {
+					rt.moveto(c18, c12)
+				}
+				rt.lineto(c24, c12)
+				rt.usePath("stroke")
+				if (c1 !== 0) {
+					rt.moveto(c32, c25)
+				} else {
+					rt.moveto(c31, c25)
+				}
+				rt.lineto(c24, c25)
+				rt.usePath("stroke")
+			}
+			rt.save()
+			if (c33 !== 0) {
+				rt.setLineWidth(c34)
+			} else {
+				rt.setLineWidth(c35)
+			}
+			rt.moveto(c7, c5)
+			rt.lineto(c39, c5)
+			rt.arcTo(c8, c8, 0, 0, 0, c37, 0, 1, 0, 0, 1, 0, 0)
+			rt.arcTo(c8, c8, 0, 0, 0, c39, c40, 1, 0, 0, 1, 0, 0)
+			rt.lineto(c42, c40)
+			rt.arcTo(c8, c43, 0, 0, 1, c42, c5, 1, 0, 0, 1, 0, 0)
+			rt.closepath()
+			if (c44 !== 0) {
+				rt.usePath("stroke")
+			} else {
+				rt.setFillColor(p["logic ports/fill"])
+				rt.usePath("fill,stroke")
+			}
+			rt.moveto(c47, c40)
+			rt.arcTo(c8, c43, 0, 0, 1, c47, c5, 1, 0, 0, 1, 0, 0)
+			rt.usePath("stroke")
 		} else {
-			rt.moveto(c17, c11)
+			rt.save()
+			rt.setCornersArced(0, 0)
+			rt.save()
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			if (p["all leads"]) {
+				if (c51 !== 0) {
+					if (c54 !== 0) {
+						if (c1 !== 0) {
+							rt.moveto(c65, c58)
+						} else {
+							rt.moveto(c64, c58)
+						}
+					} else {
+						rt.moveto(c67, c58)
+					}
+				} else {
+					rt.moveto(c67, c58)
+				}
+				rt.lineto(c24, c58)
+				rt.usePath("stroke")
+				if (c68 !== 0) {
+					if (c69 !== 0) {
+						if (c1 !== 0) {
+							rt.moveto(c77, c70)
+						} else {
+							rt.moveto(c76, c70)
+						}
+					} else {
+						rt.moveto(c67, c70)
+					}
+				} else {
+					rt.moveto(c67, c70)
+				}
+				rt.lineto(c24, c70)
+				rt.usePath("stroke")
+			}
+			rt.save()
+			if (c33 !== 0) {
+				rt.setLineWidth(c34)
+			} else {
+				rt.setLineWidth(c35)
+			}
+			rt.moveto(c7, c5)
+			rt.lineto(c39, c5)
+			rt.arcTo(c8, c8, 0, 0, 0, c37, 0, 1, 0, 0, 1, 0, 0)
+			rt.arcTo(c8, c8, 0, 0, 0, c39, c40, 1, 0, 0, 1, 0, 0)
+			rt.lineto(c42, c40)
+			rt.arcTo(c8, c43, 0, 0, 1, c42, c5, 1, 0, 0, 1, 0, 0)
+			rt.closepath()
+			if (c44 !== 0) {
+				rt.usePath("stroke")
+			} else {
+				rt.setFillColor(p["logic ports/fill"])
+				rt.usePath("fill,stroke")
+			}
+			rt.moveto(c47, c40)
+			rt.arcTo(c8, c43, 0, 0, 1, c47, c5, 1, 0, 0, 1, 0, 0)
+			rt.usePath("stroke")
+			if (c78 !== 0) {
+				rt.moveto(c67, c55)
+				rt.lineto(c67, c5)
+				rt.moveto(c67, c40)
+				rt.lineto(c67, c79)
+				rt.usePath("stroke")
+			}
 		}
-		rt.lineto(c22, c11)
-		rt.usePath("stroke")
-		if (c0 !== 0) {
-			rt.moveto(c29 - c19, c23)
+	} else {
+		if (p["number inputs"] < 2) {
+			if (c0 !== 0) {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.save()
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				if (p["all leads"]) {
+					if (c1 !== 0) {
+						rt.moveto(c21, c12)
+					} else {
+						rt.moveto(c18, c12)
+					}
+					rt.lineto(c24, c12)
+					rt.usePath("stroke")
+					if (c1 !== 0) {
+						rt.moveto(c32, c25)
+					} else {
+						rt.moveto(c31, c25)
+					}
+					rt.lineto(c24, c25)
+					rt.usePath("stroke")
+				}
+				rt.save()
+				if (c33 !== 0) {
+					rt.setLineWidth(c34)
+				} else {
+					rt.setLineWidth(c35)
+				}
+				rt.moveto(c7, c5)
+				rt.lineto(c39, c5)
+				rt.arcTo(c8, c8, 0, 0, 0, c37, 0, 1, 0, 0, 1, 0, 0)
+				rt.arcTo(c8, c8, 0, 0, 0, c39, c40, 1, 0, 0, 1, 0, 0)
+				rt.lineto(c42, c40)
+				rt.arcTo(c8, c43, 0, 0, 1, c42, c5, 1, 0, 0, 1, 0, 0)
+				rt.closepath()
+				if (c44 !== 0) {
+					rt.usePath("stroke")
+				} else {
+					rt.setFillColor(p["logic ports/fill"])
+					rt.usePath("fill,stroke")
+				}
+				rt.moveto(c47, c40)
+				rt.arcTo(c8, c43, 0, 0, 1, c47, c5, 1, 0, 0, 1, 0, 0)
+				rt.usePath("stroke")
+			} else {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.save()
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				if (p["all leads"]) {
+					if (c51 !== 0) {
+						if (c54 !== 0) {
+							if (c1 !== 0) {
+								rt.moveto(c65, c58)
+							} else {
+								rt.moveto(c64, c58)
+							}
+						} else {
+							rt.moveto(c67, c58)
+						}
+					} else {
+						rt.moveto(c67, c58)
+					}
+					rt.lineto(c24, c58)
+					rt.usePath("stroke")
+					if (c68 !== 0) {
+						if (c69 !== 0) {
+							if (c1 !== 0) {
+								rt.moveto(c77, c70)
+							} else {
+								rt.moveto(c76, c70)
+							}
+						} else {
+							rt.moveto(c67, c70)
+						}
+					} else {
+						rt.moveto(c67, c70)
+					}
+					rt.lineto(c24, c70)
+					rt.usePath("stroke")
+				}
+				rt.save()
+				if (c33 !== 0) {
+					rt.setLineWidth(c34)
+				} else {
+					rt.setLineWidth(c35)
+				}
+				rt.moveto(c7, c5)
+				rt.lineto(c39, c5)
+				rt.arcTo(c8, c8, 0, 0, 0, c37, 0, 1, 0, 0, 1, 0, 0)
+				rt.arcTo(c8, c8, 0, 0, 0, c39, c40, 1, 0, 0, 1, 0, 0)
+				rt.lineto(c42, c40)
+				rt.arcTo(c8, c43, 0, 0, 1, c42, c5, 1, 0, 0, 1, 0, 0)
+				rt.closepath()
+				if (c44 !== 0) {
+					rt.usePath("stroke")
+				} else {
+					rt.setFillColor(p["logic ports/fill"])
+					rt.usePath("fill,stroke")
+				}
+				rt.moveto(c47, c40)
+				rt.arcTo(c8, c43, 0, 0, 1, c47, c5, 1, 0, 0, 1, 0, 0)
+				rt.usePath("stroke")
+				if (c78 !== 0) {
+					rt.moveto(c67, c55)
+					rt.lineto(c67, c5)
+					rt.moveto(c67, c40)
+					rt.lineto(c67, c79)
+					rt.usePath("stroke")
+				}
+			}
 		} else {
-			rt.moveto(c29, c23)
+			rt.save()
+			rt.setCornersArced(0, 0)
+			rt.save()
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			if (p["all leads"]) {
+				let n_18 = p["number inputs"]
+				let d_19 = c83 + 0.5 * c82
+				for (;;) {
+					if (n_18 > 0) {
+						let t_21 = c67
+						if (n_18 > c86) {
+							if (n_18 < p["number inputs"] - c86 + 1) {
+								let t_22 = d_19 - c82
+								let t_23 = c7 - c8 * (1 - m.cos(m.atan(t_22 / c8)))
+								if (c1 !== 0) {
+									let t_24 = t_23 - c20
+									rt.moveto(t_24, t_22)
+								} else {
+									rt.moveto(t_23, t_22)
+								}
+								rt.lineto(c24, t_22)
+								rt.usePath("stroke")
+								let t_26 = n_18 - 1
+								n_18 = t_26
+								d_19 = t_22
+							} else {
+								let t_22 = d_19 - c82
+								rt.moveto(t_21, t_22)
+								rt.lineto(c24, t_22)
+								rt.usePath("stroke")
+								let t_23 = n_18 - 1
+								n_18 = t_23
+								d_19 = t_22
+							}
+						} else {
+							let t_22 = d_19 - c82
+							rt.moveto(t_21, t_22)
+							rt.lineto(c24, t_22)
+							rt.usePath("stroke")
+							let t_23 = n_18 - 1
+							n_18 = t_23
+							d_19 = t_22
+						}
+						continue
+					} else {
+						break
+					}
+				}
+			}
+			rt.save()
+			if (c33 !== 0) {
+				rt.setLineWidth(c34)
+			} else {
+				rt.setLineWidth(c35)
+			}
+			rt.moveto(c7, c5)
+			rt.lineto(c39, c5)
+			rt.arcTo(c8, c8, 0, 0, 0, c37, 0, 1, 0, 0, 1, 0, 0)
+			rt.arcTo(c8, c8, 0, 0, 0, c39, c40, 1, 0, 0, 1, 0, 0)
+			rt.lineto(c42, c40)
+			rt.arcTo(c8, c43, 0, 0, 1, c42, c5, 1, 0, 0, 1, 0, 0)
+			rt.closepath()
+			if (c44 !== 0) {
+				rt.usePath("stroke")
+			} else {
+				rt.setFillColor(p["logic ports/fill"])
+				rt.usePath("fill,stroke")
+			}
+			rt.moveto(c47, c40)
+			rt.arcTo(c8, c43, 0, 0, 1, c47, c5, 1, 0, 0, 1, 0, 0)
+			rt.usePath("stroke")
+			if (p["number inputs"] > c81) {
+				rt.moveto(c67, c83)
+				rt.lineto(c67, c5)
+				rt.moveto(c67, c40)
+				rt.lineto(c67, -c83)
+				rt.usePath("stroke")
+			}
 		}
-		rt.lineto(c22, c23)
-		rt.usePath("stroke")
 	}
-	rt.save()
-	if (p["logic ports/thickness"] === "none") {
-		rt.setLineWidth(p["tripoles/thickness"] * p["lineWidth"])
-	} else {
-		rt.setLineWidth(p["logic ports/thickness"] * p["lineWidth"])
-	}
-	rt.moveto(c6, c4)
-	rt.lineto(c33, c4)
-	rt.arcTo(c7, c7, 0, 0, 0, c31, 0, 1, 0, 0, 1, 0, 0)
-	rt.arcTo(c7, c7, 0, 0, 0, c33, c34, 1, 0, 0, 1, 0, 0)
-	rt.lineto(c36, c34)
-	rt.arcTo(c7, c37, 0, 0, 1, c36, c4, 1, 0, 0, 1, 0, 0)
-	rt.closepath()
-	if (p["logic ports/fill"] === "none") {
-		rt.usePath("stroke")
-	} else {
-		rt.setFillColor(p["logic ports/fill"])
-		rt.usePath("fill,stroke")
-	}
-	rt.moveto(c40, c34)
-	rt.arcTo(c7, c37, 0, 0, 1, c40, c4, 1, 0, 0, 1, 0, 0)
-	rt.usePath("stroke")
 	rt.restore()
 	rt.restore()
-	if (c41 > c31) {
+	if (c87 > c37) {
 		if (p["all leads:pgfcirc@draw@output@leads"]) {
-			rt.moveto(c31, 0)
-			rt.lineto(c41, 0)
+			rt.moveto(c37, 0)
+			rt.lineto(c87, 0)
 			rt.usePath("stroke")
 		}
 	}
@@ -33007,12 +35410,22 @@ export function ieeestd_xor_port_anchor(rt: Runtime, p: P, name: string): { x: n
 	const a19 = m.cos(a18)
 	const a20 = 1 - a19
 	const a21 = a14 * a20
-	const a22 = a14 / 2
-	const a23 = Math.max(a22, a3)
-	const a24 = 0.211145599625 * a3
-	const a25 = a7 + a24
-	const a26 = a25 + a13
-	const a27 = Math.max(a26, a10)
+	const a22 = +(p["number inputs"] === 0)
+	const a23 = +(p["inner inputs"] === 0)
+	const a24 = a14 / 2
+	const a25 = Math.max(a24, a3)
+	const a26 = 0.211145599625 * a3
+	const a27 = a7 + a26
+	const a28 = a27 + a13
+	const a29 = Math.max(a28, a10)
+	const a30 = a14 / p["inner inputs"]
+	const a31 = Math.max(a30, a3)
+	const a32 = +(p["number inputs"] < 2)
+	const a33 = p["number inputs"] / 2
+	const a34 = a23 ? p["number inputs"] : p["inner inputs"]
+	const a35 = a14 / a34
+	const a36 = a33 * a35
+	const a37 = Math.max(a36, a3)
 	switch (name) {
 		case "text":
 		{
@@ -33034,32 +35447,148 @@ export function ieeestd_xor_port_anchor(rt: Runtime, p: P, name: string): { x: n
 		case "down": return { x: 0, y: a21 - a3 }
 		case "north west":
 		{
-			const j_9 = a23
-			const j_10 = a27
-			return { x: -j_10, y: j_9 }
+			if (a22 !== 0) {
+				if (a23 !== 0) {
+					const j_9 = a25
+					const j_10 = a29
+					return { x: -j_10, y: j_9 }
+				} else {
+					const j_9 = a31
+					const j_10 = a29
+					return { x: -j_10, y: j_9 }
+				}
+			} else {
+				if (a32 !== 0) {
+					if (a23 !== 0) {
+						const j_9 = a25
+						const j_10 = a29
+						return { x: -j_10, y: j_9 }
+					} else {
+						const j_9 = a31
+						const j_10 = a29
+						return { x: -j_10, y: j_9 }
+					}
+				} else {
+					const j_9 = a37
+					const j_10 = a29
+					return { x: -j_10, y: j_9 }
+				}
+			}
 		}
 		case "north east":
 		{
-			const j_15 = a23
-			const j_16 = a11
-			return { x: j_16, y: j_15 }
+			if (a22 !== 0) {
+				if (a23 !== 0) {
+					const j_15 = a25
+					const j_16 = a11
+					return { x: j_16, y: j_15 }
+				} else {
+					const j_15 = a31
+					const j_16 = a11
+					return { x: j_16, y: j_15 }
+				}
+			} else {
+				if (a32 !== 0) {
+					if (a23 !== 0) {
+						const j_15 = a25
+						const j_16 = a11
+						return { x: j_16, y: j_15 }
+					} else {
+						const j_15 = a31
+						const j_16 = a11
+						return { x: j_16, y: j_15 }
+					}
+				} else {
+					const j_15 = a37
+					const j_16 = a11
+					return { x: j_16, y: j_15 }
+				}
+			}
 		}
 		case "south east":
 		{
-			const j_13 = a23
-			const j_14 = a11
-			return { x: j_14, y: -j_13 }
+			if (a22 !== 0) {
+				if (a23 !== 0) {
+					const j_13 = a25
+					const j_14 = a11
+					return { x: j_14, y: -j_13 }
+				} else {
+					const j_13 = a31
+					const j_14 = a11
+					return { x: j_14, y: -j_13 }
+				}
+			} else {
+				if (a32 !== 0) {
+					if (a23 !== 0) {
+						const j_13 = a25
+						const j_14 = a11
+						return { x: j_14, y: -j_13 }
+					} else {
+						const j_13 = a31
+						const j_14 = a11
+						return { x: j_14, y: -j_13 }
+					}
+				} else {
+					const j_13 = a37
+					const j_14 = a11
+					return { x: j_14, y: -j_13 }
+				}
+			}
 		}
 		case "south west":
 		{
-			const j_11 = a23
-			const j_12 = a27
-			return { x: -j_12, y: -j_11 }
+			if (a22 !== 0) {
+				if (a23 !== 0) {
+					const j_11 = a25
+					const j_12 = a29
+					return { x: -j_12, y: -j_11 }
+				} else {
+					const j_11 = a31
+					const j_12 = a29
+					return { x: -j_12, y: -j_11 }
+				}
+			} else {
+				if (a32 !== 0) {
+					if (a23 !== 0) {
+						const j_11 = a25
+						const j_12 = a29
+						return { x: -j_12, y: -j_11 }
+					} else {
+						const j_11 = a31
+						const j_12 = a29
+						return { x: -j_12, y: -j_11 }
+					}
+				} else {
+					const j_11 = a37
+					const j_12 = a29
+					return { x: -j_12, y: -j_11 }
+				}
+			}
 		}
 		case "north":
 		{
-			const j_9 = a23
-			return { x: 0, y: j_9 }
+			if (a22 !== 0) {
+				if (a23 !== 0) {
+					const j_9 = a25
+					return { x: 0, y: j_9 }
+				} else {
+					const j_9 = a31
+					return { x: 0, y: j_9 }
+				}
+			} else {
+				if (a32 !== 0) {
+					if (a23 !== 0) {
+						const j_9 = a25
+						return { x: 0, y: j_9 }
+					} else {
+						const j_9 = a31
+						return { x: 0, y: j_9 }
+					}
+				} else {
+					const j_9 = a37
+					return { x: 0, y: j_9 }
+				}
+			}
 		}
 		case "east":
 		{
@@ -33068,12 +35597,32 @@ export function ieeestd_xor_port_anchor(rt: Runtime, p: P, name: string): { x: n
 		}
 		case "south":
 		{
-			const j_11 = a23
-			return { x: 0, y: -j_11 }
+			if (a22 !== 0) {
+				if (a23 !== 0) {
+					const j_11 = a25
+					return { x: 0, y: -j_11 }
+				} else {
+					const j_11 = a31
+					return { x: 0, y: -j_11 }
+				}
+			} else {
+				if (a32 !== 0) {
+					if (a23 !== 0) {
+						const j_11 = a25
+						return { x: 0, y: -j_11 }
+					} else {
+						const j_11 = a31
+						return { x: 0, y: -j_11 }
+					}
+				} else {
+					const j_11 = a37
+					return { x: 0, y: -j_11 }
+				}
+			}
 		}
 		case "west":
 		{
-			const j_10 = a27
+			const j_10 = a29
 			return { x: -j_10, y: 0 }
 		}
 	}
@@ -33081,16 +35630,66 @@ export function ieeestd_xor_port_anchor(rt: Runtime, p: P, name: string): { x: n
 		const f = /^in (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = 0.5 * p["ieeestd ports/baselen"]
-			const b1 = b0 * p["ieeestd ports/height"]
-			const b2 = p["logic ports/scale"] * p["bipoles/length"]
-			const b3 = b1 * b2
-			const b4 = 2 * b3
-			const b5 = b4 / 2
-			if (index > 2) {
-				rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+			const b0 = +(p["inner inputs"] === 0)
+			const b1 = +(index > 2)
+			const b2 = 0.5 * p["ieeestd ports/baselen"]
+			const b3 = b2 * p["ieeestd ports/height"]
+			const b4 = p["logic ports/scale"] * p["bipoles/length"]
+			const b5 = b3 * b4
+			const b6 = (-8) * b5
+			const b7 = b6 / 6.5
+			const b8 = p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"]
+			const b9 = b8 * b4
+			const b10 = b7 - b9
+			const b11 = 2 * b5
+			const b12 = b11 / 2
+			const b13 = 0.5 * b12
+			const b14 = b12 + b13
+			const b15 = index * b12
+			const b16 = b14 - b15
+			const b17 = b11 / p["inner inputs"]
+			const b18 = 0.5 * b17
+			const b19 = b17 + b18
+			const b20 = index * b17
+			const b21 = b19 - b20
+			const b22 = b0 ? p["number inputs"] : p["inner inputs"]
+			const b23 = b11 / b22
+			if (p["number inputs"] === 0) {
+				if (b0 !== 0) {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						return { x: b10, y: b16 }
+					}
+				} else {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						return { x: b10, y: b21 }
+					}
+				}
 			} else {
-				return { x: (-8) * b3 / 6.5 - p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"] * b2, y: b5 + 0.5 * b5 - index * b5 }
+				if (p["number inputs"] < 2) {
+					if (b0 !== 0) {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							return { x: b10, y: b16 }
+						}
+					} else {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							return { x: b10, y: b21 }
+						}
+					}
+				} else {
+					if (index > p["number inputs"]) {
+						rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with the requested number pins")
+					} else {
+						return { x: b10, y: p["number inputs"] / 2 * b23 + 0.5 * b23 - index * b23 }
+					}
+				}
 			}
 		}
 	}
@@ -33098,34 +35697,136 @@ export function ieeestd_xor_port_anchor(rt: Runtime, p: P, name: string): { x: n
 		const f = /^bin (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = 0.5 * p["ieeestd ports/baselen"]
-			const b1 = b0 * p["ieeestd ports/height"]
-			const b2 = p["logic ports/scale"] * p["bipoles/length"]
-			const b3 = b1 * b2
-			const b4 = (-8) * b3
-			const b5 = b4 / 6.5
-			const b6 = p["ieeestd ports/baselen"] * p["ieeestd ports/xor bar distance"]
-			const b7 = b6 * b2
-			const b8 = 2 * b3
-			const b9 = b8 / 2
-			const b10 = 0.5 * b9
-			const b11 = b9 + b10
-			const b12 = index * b9
-			const b13 = b11 - b12
-			const b14 = 0.211145599625 * b3
-			const b15 = b14 + b7
-			const b16 = b5 - b15
-			if (index > 2) {
-				rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
-			} else {
-				let j_19 = 0
-				if (index > 0) {
-					const j_18 = index < 3 ? b5 - b7 - b8 * (1 - m.cos(m.atan(b13 / b8))) : b16
-					j_19 = j_18
+			const b0 = +(p["inner inputs"] === 0)
+			const b1 = +(index > 2)
+			const b2 = +(index > 0)
+			const b3 = +(index < 3)
+			const b4 = 0.5 * p["ieeestd ports/baselen"]
+			const b5 = b4 * p["ieeestd ports/height"]
+			const b6 = p["logic ports/scale"] * p["bipoles/length"]
+			const b7 = b5 * b6
+			const b8 = (-8) * b7
+			const b9 = b8 / 6.5
+			const b10 = p["ieeestd ports/baselen"] * p["ieeestd ports/xor bar distance"]
+			const b11 = b10 * b6
+			const b12 = b9 - b11
+			const b13 = 2 * b7
+			const b14 = b13 / 2
+			const b15 = 0.5 * b14
+			const b16 = b14 + b15
+			const b17 = index * b14
+			const b18 = b16 - b17
+			const b19 = b18 / b13
+			const b20 = m.atan(b19)
+			const b21 = m.cos(b20)
+			const b22 = 1 - b21
+			const b23 = b13 * b22
+			const b24 = b12 - b23
+			const b25 = 0.211145599625 * b7
+			const b26 = b25 + b11
+			const b27 = b9 - b26
+			const b28 = b3 ? b24 : b27
+			const b29 = 2 - p["inner inputs"]
+			const b30 = b29 / 2
+			const b31 = m.round(b30)
+			const b32 = +(index > b31)
+			const b33 = 2 - b31
+			const b34 = b33 + 1
+			const b35 = +(index < b34)
+			const b36 = b13 / p["inner inputs"]
+			const b37 = 0.5 * b36
+			const b38 = b36 + b37
+			const b39 = index * b36
+			const b40 = b38 - b39
+			const b41 = b40 / b13
+			const b42 = m.atan(b41)
+			const b43 = m.cos(b42)
+			const b44 = 1 - b43
+			const b45 = b13 * b44
+			const b46 = b12 - b45
+			const b47 = b35 ? b46 : b27
+			const b48 = b0 ? p["number inputs"] : p["inner inputs"]
+			const b49 = p["number inputs"] - b48
+			const b50 = b49 / 2
+			const b51 = m.round(b50)
+			const b52 = p["number inputs"] / 2
+			const b53 = b13 / b48
+			const b54 = b52 * b53
+			const b55 = 0.5 * b53
+			const b56 = b54 + b55
+			const b57 = index * b53
+			const b58 = b56 - b57
+			if (p["number inputs"] === 0) {
+				if (b0 !== 0) {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						let j_19 = 0
+						if (b2 !== 0) {
+							const j_18 = b28
+							j_19 = j_18
+						} else {
+							j_19 = b27
+						}
+						return { x: j_19, y: b18 }
+					}
 				} else {
-					j_19 = b16
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						let j_19 = 0
+						if (b32 !== 0) {
+							const j_18 = b47
+							j_19 = j_18
+						} else {
+							j_19 = b27
+						}
+						return { x: j_19, y: b40 }
+					}
 				}
-				return { x: j_19, y: b13 }
+			} else {
+				if (p["number inputs"] < 2) {
+					if (b0 !== 0) {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							let j_19 = 0
+							if (b2 !== 0) {
+								const j_18 = b28
+								j_19 = j_18
+							} else {
+								j_19 = b27
+							}
+							return { x: j_19, y: b18 }
+						}
+					} else {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							let j_19 = 0
+							if (b32 !== 0) {
+								const j_18 = b47
+								j_19 = j_18
+							} else {
+								j_19 = b27
+							}
+							return { x: j_19, y: b40 }
+						}
+					}
+				} else {
+					if (index > p["number inputs"]) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with the requested number pins")
+					} else {
+						let j_19 = 0
+						if (index > b51) {
+							const j_18 = index < p["number inputs"] - b51 + 1 ? b12 - b13 * (1 - m.cos(m.atan(b58 / b13))) : b27
+							j_19 = j_18
+						} else {
+							j_19 = b27
+						}
+						return { x: j_19, y: b58 }
+					}
+				}
 			}
 		}
 	}
@@ -33133,34 +35834,135 @@ export function ieeestd_xor_port_anchor(rt: Runtime, p: P, name: string): { x: n
 		const f = /^ibin (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = 0.5 * p["ieeestd ports/baselen"]
-			const b1 = b0 * p["ieeestd ports/height"]
-			const b2 = p["logic ports/scale"] * p["bipoles/length"]
-			const b3 = b1 * b2
-			const b4 = (-8) * b3
-			const b5 = b4 / 6.5
-			const b6 = 2 * b3
-			const b7 = b6 / 2
-			const b8 = 0.5 * b7
-			const b9 = b7 + b8
-			const b10 = index * b7
-			const b11 = b9 - b10
-			const b12 = 0.211145599625 * b3
-			const b13 = p["ieeestd ports/baselen"] * p["ieeestd ports/xor bar distance"]
-			const b14 = b13 * b2
-			const b15 = b12 + b14
-			const b16 = b5 - b15
-			if (index > 2) {
-				rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
-			} else {
-				let j_19 = 0
-				if (index > 0) {
-					const j_18 = index < 3 ? b5 - b6 * (1 - m.cos(m.atan(b11 / b6))) : b16
-					j_19 = j_18
+			const b0 = +(p["inner inputs"] === 0)
+			const b1 = +(index > 2)
+			const b2 = +(index > 0)
+			const b3 = +(index < 3)
+			const b4 = 0.5 * p["ieeestd ports/baselen"]
+			const b5 = b4 * p["ieeestd ports/height"]
+			const b6 = p["logic ports/scale"] * p["bipoles/length"]
+			const b7 = b5 * b6
+			const b8 = (-8) * b7
+			const b9 = b8 / 6.5
+			const b10 = 2 * b7
+			const b11 = b10 / 2
+			const b12 = 0.5 * b11
+			const b13 = b11 + b12
+			const b14 = index * b11
+			const b15 = b13 - b14
+			const b16 = b15 / b10
+			const b17 = m.atan(b16)
+			const b18 = m.cos(b17)
+			const b19 = 1 - b18
+			const b20 = b10 * b19
+			const b21 = b9 - b20
+			const b22 = 0.211145599625 * b7
+			const b23 = p["ieeestd ports/baselen"] * p["ieeestd ports/xor bar distance"]
+			const b24 = b23 * b6
+			const b25 = b22 + b24
+			const b26 = b9 - b25
+			const b27 = b3 ? b21 : b26
+			const b28 = 2 - p["inner inputs"]
+			const b29 = b28 / 2
+			const b30 = m.round(b29)
+			const b31 = +(index > b30)
+			const b32 = 2 - b30
+			const b33 = b32 + 1
+			const b34 = +(index < b33)
+			const b35 = b10 / p["inner inputs"]
+			const b36 = 0.5 * b35
+			const b37 = b35 + b36
+			const b38 = index * b35
+			const b39 = b37 - b38
+			const b40 = b39 / b10
+			const b41 = m.atan(b40)
+			const b42 = m.cos(b41)
+			const b43 = 1 - b42
+			const b44 = b10 * b43
+			const b45 = b9 - b44
+			const b46 = b34 ? b45 : b26
+			const b47 = b0 ? p["number inputs"] : p["inner inputs"]
+			const b48 = p["number inputs"] - b47
+			const b49 = b48 / 2
+			const b50 = m.round(b49)
+			const b51 = p["number inputs"] / 2
+			const b52 = b10 / b47
+			const b53 = b51 * b52
+			const b54 = 0.5 * b52
+			const b55 = b53 + b54
+			const b56 = index * b52
+			const b57 = b55 - b56
+			if (p["number inputs"] === 0) {
+				if (b0 !== 0) {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						let j_19 = 0
+						if (b2 !== 0) {
+							const j_18 = b27
+							j_19 = j_18
+						} else {
+							j_19 = b26
+						}
+						return { x: j_19, y: b15 }
+					}
 				} else {
-					j_19 = b16
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						let j_19 = 0
+						if (b31 !== 0) {
+							const j_18 = b46
+							j_19 = j_18
+						} else {
+							j_19 = b26
+						}
+						return { x: j_19, y: b39 }
+					}
 				}
-				return { x: j_19, y: b11 }
+			} else {
+				if (p["number inputs"] < 2) {
+					if (b0 !== 0) {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							let j_19 = 0
+							if (b2 !== 0) {
+								const j_18 = b27
+								j_19 = j_18
+							} else {
+								j_19 = b26
+							}
+							return { x: j_19, y: b15 }
+						}
+					} else {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							let j_19 = 0
+							if (b31 !== 0) {
+								const j_18 = b46
+								j_19 = j_18
+							} else {
+								j_19 = b26
+							}
+							return { x: j_19, y: b39 }
+						}
+					}
+				} else {
+					if (index > p["number inputs"]) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with the requested number pins")
+					} else {
+						let j_19 = 0
+						if (index > b50) {
+							const j_18 = index < p["number inputs"] - b50 + 1 ? b9 - b10 * (1 - m.cos(m.atan(b57 / b10))) : b26
+							j_19 = j_18
+						} else {
+							j_19 = b26
+						}
+						return { x: j_19, y: b57 }
+					}
+				}
 			}
 		}
 	}
@@ -33168,113 +35970,425 @@ export function ieeestd_xor_port_anchor(rt: Runtime, p: P, name: string): { x: n
 }
 
 export function ieeestd_xnor_port_draw(rt: Runtime, p: P): void {
-	const c0 = +(p["ieeestd ports/xor leads in"] === 0)
-	const c1 = 0.5 * p["ieeestd ports/baselen"]
-	const c2 = c1 * p["ieeestd ports/height"]
-	const c3 = p["logic ports/scale"] * p["bipoles/length"]
-	const c4 = c2 * c3
-	const c5 = (-8) * c4
-	const c6 = c5 / 6.5
-	const c7 = 2 * c4
-	const c8 = c7 / 2
-	const c9 = 0.5 * c8
-	const c10 = c8 + c9
-	const c11 = c10 - c8
-	const c12 = c11 / c7
-	const c13 = m.atan(c12)
-	const c14 = m.cos(c13)
-	const c15 = 1 - c14
-	const c16 = c7 * c15
-	const c17 = c6 - c16
-	const c18 = p["ieeestd ports/baselen"] * p["ieeestd ports/xor bar distance"]
-	const c19 = c18 * c3
-	const c20 = p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"]
-	const c21 = c20 * c3
-	const c22 = c6 - c21
-	const c23 = c11 - c8
-	const c24 = c23 / c7
-	const c25 = m.atan(c24)
-	const c26 = m.cos(c25)
-	const c27 = 1 - c26
-	const c28 = c7 * c27
-	const c29 = c6 - c28
-	const c30 = +(p["logic ports/thickness"] === "none")
-	const c31 = p["tripoles/thickness"] * p["lineWidth"]
-	const c32 = p["logic ports/thickness"] * p["lineWidth"]
-	const c33 = 8 * c4
-	const c34 = c33 / 6.5
-	const c35 = 1.78885440037 * c4
-	const c36 = c34 - c35
-	const c37 = -c4
-	const c38 = 0.211145599625 * c4
-	const c39 = c6 - c38
-	const c40 = 2.2 * c4
-	const c41 = +(p["logic ports/fill"] === "none")
-	const c42 = -c19
-	const c43 = c42 - c34
-	const c44 = c43 - c38
-	const c45 = c34 + c21
-	const c46 = p["ieeestd ports/not radius"] * c4
-	const c47 = 2 * c46
-	const c48 = c34 + c47
-	const c49 = -c46
-	const c50 = c49 + c48
-	const c51 = c46 + c50
-	const c52 = 0.55228475 * c46
-	const c53 = c52 + c50
-	const c54 = (-0.55228475) * c46
-	const c55 = c54 + c50
-	const c56 = c49 + c50
-	rt.save()
-	rt.setCornersArced(0, 0)
-	rt.save()
-	if (p["color:pgf@circ@setcolor"]) {
-		rt.setColor(p["color"])
-	}
-	if (p["all leads"]) {
+	const c0 = +(p["inner inputs"] === 0)
+	const c1 = +(p["ieeestd ports/xor leads in"] === 0)
+	const c2 = 0.5 * p["ieeestd ports/baselen"]
+	const c3 = c2 * p["ieeestd ports/height"]
+	const c4 = p["logic ports/scale"] * p["bipoles/length"]
+	const c5 = c3 * c4
+	const c6 = (-8) * c5
+	const c7 = c6 / 6.5
+	const c8 = 2 * c5
+	const c9 = c8 / 2
+	const c10 = 0.5 * c9
+	const c11 = c9 + c10
+	const c12 = c11 - c9
+	const c13 = c12 / c8
+	const c14 = m.atan(c13)
+	const c15 = m.cos(c14)
+	const c16 = 1 - c15
+	const c17 = c8 * c16
+	const c18 = c7 - c17
+	const c19 = p["ieeestd ports/baselen"] * p["ieeestd ports/xor bar distance"]
+	const c20 = c19 * c4
+	const c21 = c18 - c20
+	const c22 = p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"]
+	const c23 = c22 * c4
+	const c24 = c7 - c23
+	const c25 = c12 - c9
+	const c26 = c25 / c8
+	const c27 = m.atan(c26)
+	const c28 = m.cos(c27)
+	const c29 = 1 - c28
+	const c30 = c8 * c29
+	const c31 = c7 - c30
+	const c32 = c31 - c20
+	const c33 = +(p["logic ports/thickness"] === "none")
+	const c34 = p["tripoles/thickness"] * p["lineWidth"]
+	const c35 = p["logic ports/thickness"] * p["lineWidth"]
+	const c36 = 8 * c5
+	const c37 = c36 / 6.5
+	const c38 = 1.78885440037 * c5
+	const c39 = c37 - c38
+	const c40 = -c5
+	const c41 = 0.211145599625 * c5
+	const c42 = c7 - c41
+	const c43 = 2.2 * c5
+	const c44 = +(p["logic ports/fill"] === "none")
+	const c45 = -c20
+	const c46 = c45 - c37
+	const c47 = c46 - c41
+	const c48 = 2 - p["inner inputs"]
+	const c49 = c48 / 2
+	const c50 = m.round(c49)
+	const c51 = +(2 > c50)
+	const c52 = 2 - c50
+	const c53 = c52 + 1
+	const c54 = +(2 < c53)
+	const c55 = c8 / p["inner inputs"]
+	const c56 = 0.5 * c55
+	const c57 = c55 + c56
+	const c58 = c57 - c55
+	const c59 = c58 / c8
+	const c60 = m.atan(c59)
+	const c61 = m.cos(c60)
+	const c62 = 1 - c61
+	const c63 = c8 * c62
+	const c64 = c7 - c63
+	const c65 = c64 - c20
+	const c66 = c41 + c20
+	const c67 = c7 - c66
+	const c68 = +(1 > c50)
+	const c69 = +(1 < c53)
+	const c70 = c58 - c55
+	const c71 = c70 / c8
+	const c72 = m.atan(c71)
+	const c73 = m.cos(c72)
+	const c74 = 1 - c73
+	const c75 = c8 * c74
+	const c76 = c7 - c75
+	const c77 = c76 - c20
+	const c78 = +(2 > p["inner inputs"])
+	const c79 = -c55
+	const c80 = p["number inputs"] / 2
+	const c81 = c0 ? p["number inputs"] : p["inner inputs"]
+	const c82 = c8 / c81
+	const c83 = c80 * c82
+	const c84 = p["number inputs"] - c81
+	const c85 = c84 / 2
+	const c86 = m.round(c85)
+	const c87 = c37 + c23
+	const c88 = p["ieeestd ports/not radius"] * c5
+	const c89 = 2 * c88
+	const c90 = c37 + c89
+	const c91 = -c88
+	const c92 = c91 + c90
+	const c93 = c88 + c92
+	const c94 = 0.55228475 * c88
+	const c95 = c94 + c92
+	const c96 = (-0.55228475) * c88
+	const c97 = c96 + c92
+	const c98 = c91 + c92
+	if (p["number inputs"] === 0) {
 		if (c0 !== 0) {
-			rt.moveto(c17 - c19, c11)
+			rt.save()
+			rt.setCornersArced(0, 0)
+			rt.save()
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			if (p["all leads"]) {
+				if (c1 !== 0) {
+					rt.moveto(c21, c12)
+				} else {
+					rt.moveto(c18, c12)
+				}
+				rt.lineto(c24, c12)
+				rt.usePath("stroke")
+				if (c1 !== 0) {
+					rt.moveto(c32, c25)
+				} else {
+					rt.moveto(c31, c25)
+				}
+				rt.lineto(c24, c25)
+				rt.usePath("stroke")
+			}
+			rt.save()
+			if (c33 !== 0) {
+				rt.setLineWidth(c34)
+			} else {
+				rt.setLineWidth(c35)
+			}
+			rt.moveto(c7, c5)
+			rt.lineto(c39, c5)
+			rt.arcTo(c8, c8, 0, 0, 0, c37, 0, 1, 0, 0, 1, 0, 0)
+			rt.arcTo(c8, c8, 0, 0, 0, c39, c40, 1, 0, 0, 1, 0, 0)
+			rt.lineto(c42, c40)
+			rt.arcTo(c8, c43, 0, 0, 1, c42, c5, 1, 0, 0, 1, 0, 0)
+			rt.closepath()
+			if (c44 !== 0) {
+				rt.usePath("stroke")
+			} else {
+				rt.setFillColor(p["logic ports/fill"])
+				rt.usePath("fill,stroke")
+			}
+			rt.moveto(c47, c40)
+			rt.arcTo(c8, c43, 0, 0, 1, c47, c5, 1, 0, 0, 1, 0, 0)
+			rt.usePath("stroke")
 		} else {
-			rt.moveto(c17, c11)
+			rt.save()
+			rt.setCornersArced(0, 0)
+			rt.save()
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			if (p["all leads"]) {
+				if (c51 !== 0) {
+					if (c54 !== 0) {
+						if (c1 !== 0) {
+							rt.moveto(c65, c58)
+						} else {
+							rt.moveto(c64, c58)
+						}
+					} else {
+						rt.moveto(c67, c58)
+					}
+				} else {
+					rt.moveto(c67, c58)
+				}
+				rt.lineto(c24, c58)
+				rt.usePath("stroke")
+				if (c68 !== 0) {
+					if (c69 !== 0) {
+						if (c1 !== 0) {
+							rt.moveto(c77, c70)
+						} else {
+							rt.moveto(c76, c70)
+						}
+					} else {
+						rt.moveto(c67, c70)
+					}
+				} else {
+					rt.moveto(c67, c70)
+				}
+				rt.lineto(c24, c70)
+				rt.usePath("stroke")
+			}
+			rt.save()
+			if (c33 !== 0) {
+				rt.setLineWidth(c34)
+			} else {
+				rt.setLineWidth(c35)
+			}
+			rt.moveto(c7, c5)
+			rt.lineto(c39, c5)
+			rt.arcTo(c8, c8, 0, 0, 0, c37, 0, 1, 0, 0, 1, 0, 0)
+			rt.arcTo(c8, c8, 0, 0, 0, c39, c40, 1, 0, 0, 1, 0, 0)
+			rt.lineto(c42, c40)
+			rt.arcTo(c8, c43, 0, 0, 1, c42, c5, 1, 0, 0, 1, 0, 0)
+			rt.closepath()
+			if (c44 !== 0) {
+				rt.usePath("stroke")
+			} else {
+				rt.setFillColor(p["logic ports/fill"])
+				rt.usePath("fill,stroke")
+			}
+			rt.moveto(c47, c40)
+			rt.arcTo(c8, c43, 0, 0, 1, c47, c5, 1, 0, 0, 1, 0, 0)
+			rt.usePath("stroke")
+			if (c78 !== 0) {
+				rt.moveto(c67, c55)
+				rt.lineto(c67, c5)
+				rt.moveto(c67, c40)
+				rt.lineto(c67, c79)
+				rt.usePath("stroke")
+			}
 		}
-		rt.lineto(c22, c11)
-		rt.usePath("stroke")
-		if (c0 !== 0) {
-			rt.moveto(c29 - c19, c23)
+	} else {
+		if (p["number inputs"] < 2) {
+			if (c0 !== 0) {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.save()
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				if (p["all leads"]) {
+					if (c1 !== 0) {
+						rt.moveto(c21, c12)
+					} else {
+						rt.moveto(c18, c12)
+					}
+					rt.lineto(c24, c12)
+					rt.usePath("stroke")
+					if (c1 !== 0) {
+						rt.moveto(c32, c25)
+					} else {
+						rt.moveto(c31, c25)
+					}
+					rt.lineto(c24, c25)
+					rt.usePath("stroke")
+				}
+				rt.save()
+				if (c33 !== 0) {
+					rt.setLineWidth(c34)
+				} else {
+					rt.setLineWidth(c35)
+				}
+				rt.moveto(c7, c5)
+				rt.lineto(c39, c5)
+				rt.arcTo(c8, c8, 0, 0, 0, c37, 0, 1, 0, 0, 1, 0, 0)
+				rt.arcTo(c8, c8, 0, 0, 0, c39, c40, 1, 0, 0, 1, 0, 0)
+				rt.lineto(c42, c40)
+				rt.arcTo(c8, c43, 0, 0, 1, c42, c5, 1, 0, 0, 1, 0, 0)
+				rt.closepath()
+				if (c44 !== 0) {
+					rt.usePath("stroke")
+				} else {
+					rt.setFillColor(p["logic ports/fill"])
+					rt.usePath("fill,stroke")
+				}
+				rt.moveto(c47, c40)
+				rt.arcTo(c8, c43, 0, 0, 1, c47, c5, 1, 0, 0, 1, 0, 0)
+				rt.usePath("stroke")
+			} else {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.save()
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				if (p["all leads"]) {
+					if (c51 !== 0) {
+						if (c54 !== 0) {
+							if (c1 !== 0) {
+								rt.moveto(c65, c58)
+							} else {
+								rt.moveto(c64, c58)
+							}
+						} else {
+							rt.moveto(c67, c58)
+						}
+					} else {
+						rt.moveto(c67, c58)
+					}
+					rt.lineto(c24, c58)
+					rt.usePath("stroke")
+					if (c68 !== 0) {
+						if (c69 !== 0) {
+							if (c1 !== 0) {
+								rt.moveto(c77, c70)
+							} else {
+								rt.moveto(c76, c70)
+							}
+						} else {
+							rt.moveto(c67, c70)
+						}
+					} else {
+						rt.moveto(c67, c70)
+					}
+					rt.lineto(c24, c70)
+					rt.usePath("stroke")
+				}
+				rt.save()
+				if (c33 !== 0) {
+					rt.setLineWidth(c34)
+				} else {
+					rt.setLineWidth(c35)
+				}
+				rt.moveto(c7, c5)
+				rt.lineto(c39, c5)
+				rt.arcTo(c8, c8, 0, 0, 0, c37, 0, 1, 0, 0, 1, 0, 0)
+				rt.arcTo(c8, c8, 0, 0, 0, c39, c40, 1, 0, 0, 1, 0, 0)
+				rt.lineto(c42, c40)
+				rt.arcTo(c8, c43, 0, 0, 1, c42, c5, 1, 0, 0, 1, 0, 0)
+				rt.closepath()
+				if (c44 !== 0) {
+					rt.usePath("stroke")
+				} else {
+					rt.setFillColor(p["logic ports/fill"])
+					rt.usePath("fill,stroke")
+				}
+				rt.moveto(c47, c40)
+				rt.arcTo(c8, c43, 0, 0, 1, c47, c5, 1, 0, 0, 1, 0, 0)
+				rt.usePath("stroke")
+				if (c78 !== 0) {
+					rt.moveto(c67, c55)
+					rt.lineto(c67, c5)
+					rt.moveto(c67, c40)
+					rt.lineto(c67, c79)
+					rt.usePath("stroke")
+				}
+			}
 		} else {
-			rt.moveto(c29, c23)
+			rt.save()
+			rt.setCornersArced(0, 0)
+			rt.save()
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			if (p["all leads"]) {
+				let n_18 = p["number inputs"]
+				let d_19 = c83 + 0.5 * c82
+				for (;;) {
+					if (n_18 > 0) {
+						let t_21 = c67
+						if (n_18 > c86) {
+							if (n_18 < p["number inputs"] - c86 + 1) {
+								let t_22 = d_19 - c82
+								let t_23 = c7 - c8 * (1 - m.cos(m.atan(t_22 / c8)))
+								if (c1 !== 0) {
+									let t_24 = t_23 - c20
+									rt.moveto(t_24, t_22)
+								} else {
+									rt.moveto(t_23, t_22)
+								}
+								rt.lineto(c24, t_22)
+								rt.usePath("stroke")
+								let t_26 = n_18 - 1
+								n_18 = t_26
+								d_19 = t_22
+							} else {
+								let t_22 = d_19 - c82
+								rt.moveto(t_21, t_22)
+								rt.lineto(c24, t_22)
+								rt.usePath("stroke")
+								let t_23 = n_18 - 1
+								n_18 = t_23
+								d_19 = t_22
+							}
+						} else {
+							let t_22 = d_19 - c82
+							rt.moveto(t_21, t_22)
+							rt.lineto(c24, t_22)
+							rt.usePath("stroke")
+							let t_23 = n_18 - 1
+							n_18 = t_23
+							d_19 = t_22
+						}
+						continue
+					} else {
+						break
+					}
+				}
+			}
+			rt.save()
+			if (c33 !== 0) {
+				rt.setLineWidth(c34)
+			} else {
+				rt.setLineWidth(c35)
+			}
+			rt.moveto(c7, c5)
+			rt.lineto(c39, c5)
+			rt.arcTo(c8, c8, 0, 0, 0, c37, 0, 1, 0, 0, 1, 0, 0)
+			rt.arcTo(c8, c8, 0, 0, 0, c39, c40, 1, 0, 0, 1, 0, 0)
+			rt.lineto(c42, c40)
+			rt.arcTo(c8, c43, 0, 0, 1, c42, c5, 1, 0, 0, 1, 0, 0)
+			rt.closepath()
+			if (c44 !== 0) {
+				rt.usePath("stroke")
+			} else {
+				rt.setFillColor(p["logic ports/fill"])
+				rt.usePath("fill,stroke")
+			}
+			rt.moveto(c47, c40)
+			rt.arcTo(c8, c43, 0, 0, 1, c47, c5, 1, 0, 0, 1, 0, 0)
+			rt.usePath("stroke")
+			if (p["number inputs"] > c81) {
+				rt.moveto(c67, c83)
+				rt.lineto(c67, c5)
+				rt.moveto(c67, c40)
+				rt.lineto(c67, -c83)
+				rt.usePath("stroke")
+			}
 		}
-		rt.lineto(c22, c23)
-		rt.usePath("stroke")
 	}
-	rt.save()
-	if (c30 !== 0) {
-		rt.setLineWidth(c31)
-	} else {
-		rt.setLineWidth(c32)
-	}
-	rt.moveto(c6, c4)
-	rt.lineto(c36, c4)
-	rt.arcTo(c7, c7, 0, 0, 0, c34, 0, 1, 0, 0, 1, 0, 0)
-	rt.arcTo(c7, c7, 0, 0, 0, c36, c37, 1, 0, 0, 1, 0, 0)
-	rt.lineto(c39, c37)
-	rt.arcTo(c7, c40, 0, 0, 1, c39, c4, 1, 0, 0, 1, 0, 0)
-	rt.closepath()
-	if (c41 !== 0) {
-		rt.usePath("stroke")
-	} else {
-		rt.setFillColor(p["logic ports/fill"])
-		rt.usePath("fill,stroke")
-	}
-	rt.moveto(c44, c37)
-	rt.arcTo(c7, c40, 0, 0, 1, c44, c4, 1, 0, 0, 1, 0, 0)
-	rt.usePath("stroke")
 	rt.restore()
 	rt.restore()
-	if (c45 > c48) {
+	if (c87 > c90) {
 		if (p["all leads:pgfcirc@draw@output@leads"]) {
-			rt.moveto(c48, 0)
-			rt.lineto(c45, 0)
+			rt.moveto(c90, 0)
+			rt.lineto(c87, 0)
 			rt.usePath("stroke")
 		}
 	}
@@ -33285,20 +36399,20 @@ export function ieeestd_xnor_port_draw(rt: Runtime, p: P): void {
 	if (p["color:pgf@circ@setcolor"]) {
 		rt.setColor(p["color"])
 	}
-	if (c30 !== 0) {
-		rt.setLineWidth(c31)
+	if (c33 !== 0) {
+		rt.setLineWidth(c34)
 	} else {
-		rt.setLineWidth(c32)
+		rt.setLineWidth(c35)
 	}
-	rt.moveto(c51, 0)
-	rt.curveto(c51, c52, c53, c46, c50, c46)
-	rt.curveto(c55, c46, c56, c52, c56, 0)
-	rt.curveto(c56, c54, c55, c49, c50, c49)
-	rt.curveto(c53, c49, c51, c54, c51, 0)
+	rt.moveto(c93, 0)
+	rt.curveto(c93, c94, c95, c88, c92, c88)
+	rt.curveto(c97, c88, c98, c94, c98, 0)
+	rt.curveto(c98, c96, c97, c91, c92, c91)
+	rt.curveto(c95, c91, c93, c96, c93, 0)
 	rt.closepath()
-	rt.moveto(c50, 0)
+	rt.moveto(c92, 0)
 	rt.setFillColor("white")
-	if (c41 === 0) {
+	if (c44 === 0) {
 		rt.setFillColor(p["logic ports/fill"])
 	}
 	rt.usePath("fill,stroke")
@@ -33337,12 +36451,22 @@ export function ieeestd_xnor_port_anchor(rt: Runtime, p: P, name: string): { x: 
 	const a22 = m.cos(a21)
 	const a23 = 1 - a22
 	const a24 = a17 * a23
-	const a25 = a17 / 2
-	const a26 = Math.max(a25, a3)
-	const a27 = 0.211145599625 * a3
-	const a28 = a7 + a27
-	const a29 = a28 + a16
-	const a30 = Math.max(a29, a13)
+	const a25 = +(p["number inputs"] === 0)
+	const a26 = +(p["inner inputs"] === 0)
+	const a27 = a17 / 2
+	const a28 = Math.max(a27, a3)
+	const a29 = 0.211145599625 * a3
+	const a30 = a7 + a29
+	const a31 = a30 + a16
+	const a32 = Math.max(a31, a13)
+	const a33 = a17 / p["inner inputs"]
+	const a34 = Math.max(a33, a3)
+	const a35 = +(p["number inputs"] < 2)
+	const a36 = p["number inputs"] / 2
+	const a37 = a26 ? p["number inputs"] : p["inner inputs"]
+	const a38 = a17 / a37
+	const a39 = a36 * a38
+	const a40 = Math.max(a39, a3)
 	switch (name) {
 		case "text":
 		{
@@ -33364,32 +36488,148 @@ export function ieeestd_xnor_port_anchor(rt: Runtime, p: P, name: string): { x: 
 		case "down": return { x: 0, y: a24 - a3 }
 		case "north west":
 		{
-			const j_9 = a26
-			const j_10 = a30
-			return { x: -j_10, y: j_9 }
+			if (a25 !== 0) {
+				if (a26 !== 0) {
+					const j_9 = a28
+					const j_10 = a32
+					return { x: -j_10, y: j_9 }
+				} else {
+					const j_9 = a34
+					const j_10 = a32
+					return { x: -j_10, y: j_9 }
+				}
+			} else {
+				if (a35 !== 0) {
+					if (a26 !== 0) {
+						const j_9 = a28
+						const j_10 = a32
+						return { x: -j_10, y: j_9 }
+					} else {
+						const j_9 = a34
+						const j_10 = a32
+						return { x: -j_10, y: j_9 }
+					}
+				} else {
+					const j_9 = a40
+					const j_10 = a32
+					return { x: -j_10, y: j_9 }
+				}
+			}
 		}
 		case "north east":
 		{
-			const j_15 = a26
-			const j_16 = a14
-			return { x: j_16, y: j_15 }
+			if (a25 !== 0) {
+				if (a26 !== 0) {
+					const j_15 = a28
+					const j_16 = a14
+					return { x: j_16, y: j_15 }
+				} else {
+					const j_15 = a34
+					const j_16 = a14
+					return { x: j_16, y: j_15 }
+				}
+			} else {
+				if (a35 !== 0) {
+					if (a26 !== 0) {
+						const j_15 = a28
+						const j_16 = a14
+						return { x: j_16, y: j_15 }
+					} else {
+						const j_15 = a34
+						const j_16 = a14
+						return { x: j_16, y: j_15 }
+					}
+				} else {
+					const j_15 = a40
+					const j_16 = a14
+					return { x: j_16, y: j_15 }
+				}
+			}
 		}
 		case "south east":
 		{
-			const j_13 = a26
-			const j_14 = a14
-			return { x: j_14, y: -j_13 }
+			if (a25 !== 0) {
+				if (a26 !== 0) {
+					const j_13 = a28
+					const j_14 = a14
+					return { x: j_14, y: -j_13 }
+				} else {
+					const j_13 = a34
+					const j_14 = a14
+					return { x: j_14, y: -j_13 }
+				}
+			} else {
+				if (a35 !== 0) {
+					if (a26 !== 0) {
+						const j_13 = a28
+						const j_14 = a14
+						return { x: j_14, y: -j_13 }
+					} else {
+						const j_13 = a34
+						const j_14 = a14
+						return { x: j_14, y: -j_13 }
+					}
+				} else {
+					const j_13 = a40
+					const j_14 = a14
+					return { x: j_14, y: -j_13 }
+				}
+			}
 		}
 		case "south west":
 		{
-			const j_11 = a26
-			const j_12 = a30
-			return { x: -j_12, y: -j_11 }
+			if (a25 !== 0) {
+				if (a26 !== 0) {
+					const j_11 = a28
+					const j_12 = a32
+					return { x: -j_12, y: -j_11 }
+				} else {
+					const j_11 = a34
+					const j_12 = a32
+					return { x: -j_12, y: -j_11 }
+				}
+			} else {
+				if (a35 !== 0) {
+					if (a26 !== 0) {
+						const j_11 = a28
+						const j_12 = a32
+						return { x: -j_12, y: -j_11 }
+					} else {
+						const j_11 = a34
+						const j_12 = a32
+						return { x: -j_12, y: -j_11 }
+					}
+				} else {
+					const j_11 = a40
+					const j_12 = a32
+					return { x: -j_12, y: -j_11 }
+				}
+			}
 		}
 		case "north":
 		{
-			const j_9 = a26
-			return { x: 0, y: j_9 }
+			if (a25 !== 0) {
+				if (a26 !== 0) {
+					const j_9 = a28
+					return { x: 0, y: j_9 }
+				} else {
+					const j_9 = a34
+					return { x: 0, y: j_9 }
+				}
+			} else {
+				if (a35 !== 0) {
+					if (a26 !== 0) {
+						const j_9 = a28
+						return { x: 0, y: j_9 }
+					} else {
+						const j_9 = a34
+						return { x: 0, y: j_9 }
+					}
+				} else {
+					const j_9 = a40
+					return { x: 0, y: j_9 }
+				}
+			}
 		}
 		case "east":
 		{
@@ -33398,12 +36638,32 @@ export function ieeestd_xnor_port_anchor(rt: Runtime, p: P, name: string): { x: 
 		}
 		case "south":
 		{
-			const j_11 = a26
-			return { x: 0, y: -j_11 }
+			if (a25 !== 0) {
+				if (a26 !== 0) {
+					const j_11 = a28
+					return { x: 0, y: -j_11 }
+				} else {
+					const j_11 = a34
+					return { x: 0, y: -j_11 }
+				}
+			} else {
+				if (a35 !== 0) {
+					if (a26 !== 0) {
+						const j_11 = a28
+						return { x: 0, y: -j_11 }
+					} else {
+						const j_11 = a34
+						return { x: 0, y: -j_11 }
+					}
+				} else {
+					const j_11 = a40
+					return { x: 0, y: -j_11 }
+				}
+			}
 		}
 		case "west":
 		{
-			const j_10 = a30
+			const j_10 = a32
 			return { x: -j_10, y: 0 }
 		}
 	}
@@ -33411,16 +36671,66 @@ export function ieeestd_xnor_port_anchor(rt: Runtime, p: P, name: string): { x: 
 		const f = /^in (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = 0.5 * p["ieeestd ports/baselen"]
-			const b1 = b0 * p["ieeestd ports/height"]
-			const b2 = p["logic ports/scale"] * p["bipoles/length"]
-			const b3 = b1 * b2
-			const b4 = 2 * b3
-			const b5 = b4 / 2
-			if (index > 2) {
-				rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+			const b0 = +(p["inner inputs"] === 0)
+			const b1 = +(index > 2)
+			const b2 = 0.5 * p["ieeestd ports/baselen"]
+			const b3 = b2 * p["ieeestd ports/height"]
+			const b4 = p["logic ports/scale"] * p["bipoles/length"]
+			const b5 = b3 * b4
+			const b6 = (-8) * b5
+			const b7 = b6 / 6.5
+			const b8 = p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"]
+			const b9 = b8 * b4
+			const b10 = b7 - b9
+			const b11 = 2 * b5
+			const b12 = b11 / 2
+			const b13 = 0.5 * b12
+			const b14 = b12 + b13
+			const b15 = index * b12
+			const b16 = b14 - b15
+			const b17 = b11 / p["inner inputs"]
+			const b18 = 0.5 * b17
+			const b19 = b17 + b18
+			const b20 = index * b17
+			const b21 = b19 - b20
+			const b22 = b0 ? p["number inputs"] : p["inner inputs"]
+			const b23 = b11 / b22
+			if (p["number inputs"] === 0) {
+				if (b0 !== 0) {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						return { x: b10, y: b16 }
+					}
+				} else {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						return { x: b10, y: b21 }
+					}
+				}
 			} else {
-				return { x: (-8) * b3 / 6.5 - p["ieeestd ports/baselen"] * p["ieeestd ports/pin length"] * b2, y: b5 + 0.5 * b5 - index * b5 }
+				if (p["number inputs"] < 2) {
+					if (b0 !== 0) {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							return { x: b10, y: b16 }
+						}
+					} else {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							return { x: b10, y: b21 }
+						}
+					}
+				} else {
+					if (index > p["number inputs"]) {
+						rt.fail("circuitikz: You requested input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with the requested number pins")
+					} else {
+						return { x: b10, y: p["number inputs"] / 2 * b23 + 0.5 * b23 - index * b23 }
+					}
+				}
 			}
 		}
 	}
@@ -33428,34 +36738,136 @@ export function ieeestd_xnor_port_anchor(rt: Runtime, p: P, name: string): { x: 
 		const f = /^bin (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = 0.5 * p["ieeestd ports/baselen"]
-			const b1 = b0 * p["ieeestd ports/height"]
-			const b2 = p["logic ports/scale"] * p["bipoles/length"]
-			const b3 = b1 * b2
-			const b4 = (-8) * b3
-			const b5 = b4 / 6.5
-			const b6 = p["ieeestd ports/baselen"] * p["ieeestd ports/xor bar distance"]
-			const b7 = b6 * b2
-			const b8 = 2 * b3
-			const b9 = b8 / 2
-			const b10 = 0.5 * b9
-			const b11 = b9 + b10
-			const b12 = index * b9
-			const b13 = b11 - b12
-			const b14 = 0.211145599625 * b3
-			const b15 = b14 + b7
-			const b16 = b5 - b15
-			if (index > 2) {
-				rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
-			} else {
-				let j_19 = 0
-				if (index > 0) {
-					const j_18 = index < 3 ? b5 - b7 - b8 * (1 - m.cos(m.atan(b13 / b8))) : b16
-					j_19 = j_18
+			const b0 = +(p["inner inputs"] === 0)
+			const b1 = +(index > 2)
+			const b2 = +(index > 0)
+			const b3 = +(index < 3)
+			const b4 = 0.5 * p["ieeestd ports/baselen"]
+			const b5 = b4 * p["ieeestd ports/height"]
+			const b6 = p["logic ports/scale"] * p["bipoles/length"]
+			const b7 = b5 * b6
+			const b8 = (-8) * b7
+			const b9 = b8 / 6.5
+			const b10 = p["ieeestd ports/baselen"] * p["ieeestd ports/xor bar distance"]
+			const b11 = b10 * b6
+			const b12 = b9 - b11
+			const b13 = 2 * b7
+			const b14 = b13 / 2
+			const b15 = 0.5 * b14
+			const b16 = b14 + b15
+			const b17 = index * b14
+			const b18 = b16 - b17
+			const b19 = b18 / b13
+			const b20 = m.atan(b19)
+			const b21 = m.cos(b20)
+			const b22 = 1 - b21
+			const b23 = b13 * b22
+			const b24 = b12 - b23
+			const b25 = 0.211145599625 * b7
+			const b26 = b25 + b11
+			const b27 = b9 - b26
+			const b28 = b3 ? b24 : b27
+			const b29 = 2 - p["inner inputs"]
+			const b30 = b29 / 2
+			const b31 = m.round(b30)
+			const b32 = +(index > b31)
+			const b33 = 2 - b31
+			const b34 = b33 + 1
+			const b35 = +(index < b34)
+			const b36 = b13 / p["inner inputs"]
+			const b37 = 0.5 * b36
+			const b38 = b36 + b37
+			const b39 = index * b36
+			const b40 = b38 - b39
+			const b41 = b40 / b13
+			const b42 = m.atan(b41)
+			const b43 = m.cos(b42)
+			const b44 = 1 - b43
+			const b45 = b13 * b44
+			const b46 = b12 - b45
+			const b47 = b35 ? b46 : b27
+			const b48 = b0 ? p["number inputs"] : p["inner inputs"]
+			const b49 = p["number inputs"] - b48
+			const b50 = b49 / 2
+			const b51 = m.round(b50)
+			const b52 = p["number inputs"] / 2
+			const b53 = b13 / b48
+			const b54 = b52 * b53
+			const b55 = 0.5 * b53
+			const b56 = b54 + b55
+			const b57 = index * b53
+			const b58 = b56 - b57
+			if (p["number inputs"] === 0) {
+				if (b0 !== 0) {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						let j_19 = 0
+						if (b2 !== 0) {
+							const j_18 = b28
+							j_19 = j_18
+						} else {
+							j_19 = b27
+						}
+						return { x: j_19, y: b18 }
+					}
 				} else {
-					j_19 = b16
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						let j_19 = 0
+						if (b32 !== 0) {
+							const j_18 = b47
+							j_19 = j_18
+						} else {
+							j_19 = b27
+						}
+						return { x: j_19, y: b40 }
+					}
 				}
-				return { x: j_19, y: b13 }
+			} else {
+				if (p["number inputs"] < 2) {
+					if (b0 !== 0) {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							let j_19 = 0
+							if (b2 !== 0) {
+								const j_18 = b28
+								j_19 = j_18
+							} else {
+								j_19 = b27
+							}
+							return { x: j_19, y: b18 }
+						}
+					} else {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							let j_19 = 0
+							if (b32 !== 0) {
+								const j_18 = b47
+								j_19 = j_18
+							} else {
+								j_19 = b27
+							}
+							return { x: j_19, y: b40 }
+						}
+					}
+				} else {
+					if (index > p["number inputs"]) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with the requested number pins")
+					} else {
+						let j_19 = 0
+						if (index > b51) {
+							const j_18 = index < p["number inputs"] - b51 + 1 ? b12 - b13 * (1 - m.cos(m.atan(b58 / b13))) : b27
+							j_19 = j_18
+						} else {
+							j_19 = b27
+						}
+						return { x: j_19, y: b58 }
+					}
+				}
 			}
 		}
 	}
@@ -33463,34 +36875,135 @@ export function ieeestd_xnor_port_anchor(rt: Runtime, p: P, name: string): { x: 
 		const f = /^ibin (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = 0.5 * p["ieeestd ports/baselen"]
-			const b1 = b0 * p["ieeestd ports/height"]
-			const b2 = p["logic ports/scale"] * p["bipoles/length"]
-			const b3 = b1 * b2
-			const b4 = (-8) * b3
-			const b5 = b4 / 6.5
-			const b6 = 2 * b3
-			const b7 = b6 / 2
-			const b8 = 0.5 * b7
-			const b9 = b7 + b8
-			const b10 = index * b7
-			const b11 = b9 - b10
-			const b12 = 0.211145599625 * b3
-			const b13 = p["ieeestd ports/baselen"] * p["ieeestd ports/xor bar distance"]
-			const b14 = b13 * b2
-			const b15 = b12 + b14
-			const b16 = b5 - b15
-			if (index > 2) {
-				rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
-			} else {
-				let j_19 = 0
-				if (index > 0) {
-					const j_18 = index < 3 ? b5 - b6 * (1 - m.cos(m.atan(b11 / b6))) : b16
-					j_19 = j_18
+			const b0 = +(p["inner inputs"] === 0)
+			const b1 = +(index > 2)
+			const b2 = +(index > 0)
+			const b3 = +(index < 3)
+			const b4 = 0.5 * p["ieeestd ports/baselen"]
+			const b5 = b4 * p["ieeestd ports/height"]
+			const b6 = p["logic ports/scale"] * p["bipoles/length"]
+			const b7 = b5 * b6
+			const b8 = (-8) * b7
+			const b9 = b8 / 6.5
+			const b10 = 2 * b7
+			const b11 = b10 / 2
+			const b12 = 0.5 * b11
+			const b13 = b11 + b12
+			const b14 = index * b11
+			const b15 = b13 - b14
+			const b16 = b15 / b10
+			const b17 = m.atan(b16)
+			const b18 = m.cos(b17)
+			const b19 = 1 - b18
+			const b20 = b10 * b19
+			const b21 = b9 - b20
+			const b22 = 0.211145599625 * b7
+			const b23 = p["ieeestd ports/baselen"] * p["ieeestd ports/xor bar distance"]
+			const b24 = b23 * b6
+			const b25 = b22 + b24
+			const b26 = b9 - b25
+			const b27 = b3 ? b21 : b26
+			const b28 = 2 - p["inner inputs"]
+			const b29 = b28 / 2
+			const b30 = m.round(b29)
+			const b31 = +(index > b30)
+			const b32 = 2 - b30
+			const b33 = b32 + 1
+			const b34 = +(index < b33)
+			const b35 = b10 / p["inner inputs"]
+			const b36 = 0.5 * b35
+			const b37 = b35 + b36
+			const b38 = index * b35
+			const b39 = b37 - b38
+			const b40 = b39 / b10
+			const b41 = m.atan(b40)
+			const b42 = m.cos(b41)
+			const b43 = 1 - b42
+			const b44 = b10 * b43
+			const b45 = b9 - b44
+			const b46 = b34 ? b45 : b26
+			const b47 = b0 ? p["number inputs"] : p["inner inputs"]
+			const b48 = p["number inputs"] - b47
+			const b49 = b48 / 2
+			const b50 = m.round(b49)
+			const b51 = p["number inputs"] / 2
+			const b52 = b10 / b47
+			const b53 = b51 * b52
+			const b54 = 0.5 * b52
+			const b55 = b53 + b54
+			const b56 = index * b52
+			const b57 = b55 - b56
+			if (p["number inputs"] === 0) {
+				if (b0 !== 0) {
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						let j_19 = 0
+						if (b2 !== 0) {
+							const j_18 = b27
+							j_19 = j_18
+						} else {
+							j_19 = b26
+						}
+						return { x: j_19, y: b15 }
+					}
 				} else {
-					j_19 = b16
+					if (b1 !== 0) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+					} else {
+						let j_19 = 0
+						if (b31 !== 0) {
+							const j_18 = b46
+							j_19 = j_18
+						} else {
+							j_19 = b26
+						}
+						return { x: j_19, y: b39 }
+					}
 				}
-				return { x: j_19, y: b11 }
+			} else {
+				if (p["number inputs"] < 2) {
+					if (b0 !== 0) {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							let j_19 = 0
+							if (b2 !== 0) {
+								const j_18 = b27
+								j_19 = j_18
+							} else {
+								j_19 = b26
+							}
+							return { x: j_19, y: b15 }
+						}
+					} else {
+						if (b1 !== 0) {
+							rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with 2 pins")
+						} else {
+							let j_19 = 0
+							if (b31 !== 0) {
+								const j_18 = b46
+								j_19 = j_18
+							} else {
+								j_19 = b26
+							}
+							return { x: j_19, y: b39 }
+						}
+					}
+				} else {
+					if (index > p["number inputs"]) {
+						rt.fail("circuitikz: You requested border input pin the requested number for logic port shape \\tikz@fig@name  which has been defined with the requested number pins")
+					} else {
+						let j_19 = 0
+						if (index > b50) {
+							const j_18 = index < p["number inputs"] - b50 + 1 ? b9 - b10 * (1 - m.cos(m.atan(b57 / b10))) : b26
+							j_19 = j_18
+						} else {
+							j_19 = b26
+						}
+						return { x: j_19, y: b57 }
+					}
+				}
 			}
 		}
 	}
@@ -60686,6 +64199,907 @@ export function mzm_anchor(rt: Runtime, p: P, name: string): { x: number; y: num
 	throw new Error(`unknown anchor ${name}`)
 }
 
+export function dipchip_draw(rt: Runtime, p: P): void {
+	const c0 = p["chips/scale"] * p["bipoles/length"]
+	const c1 = c0 * p["multipoles/dipchip/width"]
+	const c2 = -c1
+	const c3 = c2 / 2
+	const c4 = p["multipoles/dipchip/num pins"] * p["multipoles/dipchip/pin spacing"]
+	const c5 = c4 * c0
+	const c6 = c5 / 2
+	const c7 = -c6
+	const c8 = c7 / 2
+	const c9 = (-0.5) * c0
+	const c10 = c9 * p["multipoles/dipchip/width"]
+	const c11 = 0.2 * c10
+	const c12 = 0.5 * c4
+	const c13 = c12 * c0
+	const c14 = c13 / 2
+	const c15 = 0.11045695 * c10
+	const c16 = (-0.2) * c10
+	const c17 = p["multipoles/dipchip/num pins"] / 2
+	const c18 = Math.trunc(c17)
+	const c19 = m.atan2(p["outer b"], p["outer a"])
+	const c20 = -c19
+	const c21 = c20 + 45
+	const c22 = c21 / 90
+	const c23 = 360 + c22
+	const c24 = Math.trunc(c23)
+	const c25 = 4 + c24
+	const c26 = c25 % 4
+	const c27 = Math.trunc(c26)
+	const c28 = m.cos(c20)
+	const c29 = m.sin(c20)
+	const c30 = -c29
+	const c31 = p["multipoles/dipchip/pin spacing"] * c0
+	const c32 = 2 * c18
+	const c33 = -c10
+	const c34 = p["multipoles/external pins width"] * c0
+	const c35 = +(c34 > 0)
+	const c36 = p["multipoles/external pins thickness"] * p["lineWidth"]
+	const c37 = +(p["multipoles/external pad fraction"] > 0)
+	const c38 = c31 / p["multipoles/external pad fraction"]
+	const c39 = c37 ? c38 : 0
+	const c40 = c39 + c14
+	const c41 = c10 - c34
+	const c42 = -c39
+	const c43 = c42 + c14
+	const c44 = p["multipoles/dipchip/num pins"] + 1
+	const c45 = c33 + c34
+	rt.save()
+	rt.setCornersArced(0, 0)
+	rt.save()
+	if (p["chips/thickness"] === "none") {
+		rt.setLineWidth(p["multipoles/thickness"] * p["lineWidth"])
+	} else {
+		rt.setLineWidth(p["chips/thickness"] * p["lineWidth"])
+	}
+	rt.rect(c3, c8, c1 / 2 - c3, c6 / 2 - c8)
+	if (p["chips/fill"] === "none") {
+		rt.usePath("stroke")
+	} else {
+		rt.setFillColor(p["chips/fill"])
+		rt.usePath("fill,stroke")
+	}
+	if (p["topmark"]) {
+		rt.moveto(c11, c14)
+		const cp_1 = rt.currentPoint()
+		rt.curveto(cp_1.x, cp_1.y + c15, cp_1.x - c11 + c15, cp_1.y + c11, cp_1.x - c11, cp_1.y + c11)
+		const cp_2 = rt.currentPoint()
+		rt.curveto(cp_2.x + (-0.11045695) * c10, cp_2.y, cp_2.x + c16, cp_2.y - c11 + c15, cp_2.x + c16, cp_2.y - c11)
+	}
+	rt.usePath("stroke")
+	if (p["color:pgf@circ@setcolor"]) {
+		rt.setColor(p["color"])
+	}
+	if (p["show numbers"]) {
+		if (p["straight numbers"]) {
+			rt.save()
+			rt.setFillColor(".")
+			let n_4 = c18
+			let n_5 = 0
+			for (;;) {
+				if (n_4 > 0) {
+					let j_17 = 0
+					if (c27 === 0) {
+						rt.text("left", "center", c28, c29, c30, c28, c10, c14 + (0.5 - n_4) * c31, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", n_4, "\\space ")
+						let t_7 = c32 - n_4 + 1
+						rt.text("right", "center", c28, c29, c30, c28, c33, c14 + (0.5 - n_4) * c31, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_7, "\\space ")
+						j_17 = t_7
+					} else {
+						let j_16 = 0
+						if (c27 === 1) {
+							rt.text("center", "top", c28, c29, c30, c28, c10, c14 + (0.5 - n_4) * c31, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", n_4, "\\space ")
+							let t_9 = c32 - n_4 + 1
+							rt.text("center", "bottom", c28, c29, c30, c28, c33, c14 + (0.5 - n_4) * c31, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_9, "\\space ")
+							j_16 = t_9
+						} else {
+							let j_15 = 0
+							if (c27 === 2) {
+								rt.text("right", "center", c28, c29, c30, c28, c10, c14 + (0.5 - n_4) * c31, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", n_4, "\\space ")
+								let t_11 = c32 - n_4 + 1
+								rt.text("left", "center", c28, c29, c30, c28, c33, c14 + (0.5 - n_4) * c31, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_11, "\\space ")
+								j_15 = t_11
+							} else {
+								let j_14 = 0
+								if (c27 === 3) {
+									rt.text("center", "bottom", c28, c29, c30, c28, c10, c14 + (0.5 - n_4) * c31, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", n_4, "\\space ")
+									let t_13 = c32 - n_4 + 1
+									rt.text("center", "top", c28, c29, c30, c28, c33, c14 + (0.5 - n_4) * c31, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_13, "\\space ")
+									j_14 = t_13
+								} else {
+									j_14 = n_5
+								}
+								j_15 = j_14
+							}
+							j_16 = j_15
+						}
+						j_17 = j_16
+					}
+					let t_18 = n_4 - 1
+					n_4 = t_18
+					n_5 = j_17
+					continue
+				} else {
+					break
+				}
+			}
+			rt.restore()
+			rt.restore()
+			if (c35 !== 0) {
+				if (p["all leads"]) {
+					rt.save()
+					rt.setLineWidth(c36)
+					let n_7 = c18
+					for (;;) {
+						if (n_7 > 0) {
+							if (+(m.inList(String(p["multipoles/draw only pins"]), n_7)) === 1) {
+								if (c37 !== 0) {
+									rt.moveto(c10, c40 + (0.5 - n_7) * c31)
+									rt.lineto(c41, c40 + (0.5 - n_7) * c31)
+									rt.lineto(c41, c43 + (0.5 - n_7) * c31)
+									rt.lineto(c10, c43 + (0.5 - n_7) * c31)
+								} else {
+									rt.moveto(c10, c14 + (0.5 - n_7) * c31)
+									rt.lineto(c41, c14 + (0.5 - n_7) * c31)
+								}
+							}
+							if (+(m.inList(String(p["multipoles/draw only pins"]), c44 - n_7)) === 1) {
+								if (c37 !== 0) {
+									rt.moveto(c33, c40 + (0.5 - n_7) * c31)
+									rt.lineto(c45, c40 + (0.5 - n_7) * c31)
+									rt.lineto(c45, c43 + (0.5 - n_7) * c31)
+									rt.lineto(c33, c43 + (0.5 - n_7) * c31)
+								} else {
+									rt.moveto(c33, c14 + (0.5 - n_7) * c31)
+									rt.lineto(c45, c14 + (0.5 - n_7) * c31)
+								}
+							}
+							let t_8 = n_7 - 1
+							n_7 = t_8
+							continue
+						} else {
+							break
+						}
+					}
+					rt.usePath("stroke")
+					rt.restore()
+				}
+			}
+		} else {
+			rt.save()
+			rt.setFillColor(".")
+			let n_4 = c18
+			let n_5 = 0
+			for (;;) {
+				if (n_4 > 0) {
+					let t_6 = n_4
+					rt.text("left", "center", 1, 0, 0, 1, c10, c14 + (0.5 - n_4) * c31, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_6, "\\space ")
+					let t_7 = c32 - n_4 + 1
+					rt.text("right", "center", 1, 0, 0, 1, c33, c14 + (0.5 - n_4) * c31, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_7, "\\space ")
+					let t_8 = n_4 - 1
+					n_4 = t_8
+					n_5 = t_7
+					continue
+				} else {
+					break
+				}
+			}
+			rt.restore()
+			rt.restore()
+			if (c35 !== 0) {
+				if (p["all leads"]) {
+					rt.save()
+					rt.setLineWidth(c36)
+					let n_7 = c18
+					for (;;) {
+						if (n_7 > 0) {
+							if (+(m.inList(String(p["multipoles/draw only pins"]), n_7)) === 1) {
+								if (c37 !== 0) {
+									rt.moveto(c10, c40 + (0.5 - n_7) * c31)
+									rt.lineto(c41, c40 + (0.5 - n_7) * c31)
+									rt.lineto(c41, c43 + (0.5 - n_7) * c31)
+									rt.lineto(c10, c43 + (0.5 - n_7) * c31)
+								} else {
+									rt.moveto(c10, c14 + (0.5 - n_7) * c31)
+									rt.lineto(c41, c14 + (0.5 - n_7) * c31)
+								}
+							}
+							if (+(m.inList(String(p["multipoles/draw only pins"]), c44 - n_7)) === 1) {
+								if (c37 !== 0) {
+									rt.moveto(c33, c40 + (0.5 - n_7) * c31)
+									rt.lineto(c45, c40 + (0.5 - n_7) * c31)
+									rt.lineto(c45, c43 + (0.5 - n_7) * c31)
+									rt.lineto(c33, c43 + (0.5 - n_7) * c31)
+								} else {
+									rt.moveto(c33, c14 + (0.5 - n_7) * c31)
+									rt.lineto(c45, c14 + (0.5 - n_7) * c31)
+								}
+							}
+							let t_8 = n_7 - 1
+							n_7 = t_8
+							continue
+						} else {
+							break
+						}
+					}
+					rt.usePath("stroke")
+					rt.restore()
+				}
+			}
+		}
+	} else {
+		rt.restore()
+		if (c35 !== 0) {
+			if (p["all leads"]) {
+				rt.save()
+				rt.setLineWidth(c36)
+				let n_4 = c18
+				for (;;) {
+					if (n_4 > 0) {
+						if (+(m.inList(String(p["multipoles/draw only pins"]), n_4)) === 1) {
+							if (c37 !== 0) {
+								rt.moveto(c10, c40 + (0.5 - n_4) * c31)
+								rt.lineto(c41, c40 + (0.5 - n_4) * c31)
+								rt.lineto(c41, c43 + (0.5 - n_4) * c31)
+								rt.lineto(c10, c43 + (0.5 - n_4) * c31)
+							} else {
+								rt.moveto(c10, c14 + (0.5 - n_4) * c31)
+								rt.lineto(c41, c14 + (0.5 - n_4) * c31)
+							}
+						}
+						if (+(m.inList(String(p["multipoles/draw only pins"]), c44 - n_4)) === 1) {
+							if (c37 !== 0) {
+								rt.moveto(c33, c40 + (0.5 - n_4) * c31)
+								rt.lineto(c45, c40 + (0.5 - n_4) * c31)
+								rt.lineto(c45, c43 + (0.5 - n_4) * c31)
+								rt.lineto(c33, c43 + (0.5 - n_4) * c31)
+							} else {
+								rt.moveto(c33, c14 + (0.5 - n_4) * c31)
+								rt.lineto(c45, c14 + (0.5 - n_4) * c31)
+							}
+						}
+						let t_5 = n_4 - 1
+						n_4 = t_5
+						continue
+					} else {
+						break
+					}
+				}
+				rt.usePath("stroke")
+				rt.restore()
+			}
+		}
+	}
+	rt.restore()
+}
+
+export function dipchip_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
+	name = m.ANCHOR_ALIASES.compass[name] ?? name
+	const a0 = p["chips/scale"] * p["bipoles/length"]
+	const a1 = (-0.5) * a0
+	const a2 = a1 * p["multipoles/dipchip/width"]
+	const a3 = a0 * p["multipoles/dipchip/pin spacing"]
+	const a4 = 0.3 * a3
+	const a5 = p["multipoles/dipchip/num pins"] * p["multipoles/dipchip/pin spacing"]
+	const a6 = 0.5 * a5
+	const a7 = a6 * a0
+	const a8 = a7 / 2
+	const a9 = -a2
+	const a10 = -a8
+	switch (name) {
+		case "text":
+		case "center": return { x: 0, y: 0 }
+		case "dot": return { x: a2 + a4, y: a8 - a4 }
+		case "north west": return { x: a2, y: a8 }
+		case "north east": return { x: a9, y: a8 }
+		case "south east": return { x: a9, y: a10 }
+		case "south west": return { x: a2, y: a10 }
+		case "north": return { x: 0, y: a8 }
+		case "east": return { x: a9, y: 0 }
+		case "south": return { x: 0, y: a10 }
+		case "west": return { x: a2, y: 0 }
+	}
+	{
+		const f = /^pin (\d+)$/.exec(name)
+		if (f) {
+			const index = Number(f[1])
+			const b0 = p["multipoles/dipchip/num pins"] / 2
+			const b1 = Math.trunc(b0)
+			const b2 = +(index > b1)
+			const b3 = p["chips/scale"] * p["bipoles/length"]
+			const b4 = b3 * p["multipoles/dipchip/width"]
+			const b5 = b4 / 2
+			const b6 = b3 * p["multipoles/external pins width"]
+			const b7 = -b4
+			const b8 = b7 / 2
+			const b9 = p["multipoles/dipchip/num pins"] * p["multipoles/dipchip/pin spacing"]
+			const b10 = b9 * b3
+			const b11 = b10 / 2
+			const b12 = -b11
+			const b13 = b12 / 2
+			const b14 = 0.5 - b1
+			const b15 = b14 + index
+			const b16 = b15 - 1
+			const b17 = b3 * p["multipoles/dipchip/pin spacing"]
+			const b18 = b16 * b17
+			const b19 = b13 + b18
+			const b20 = b11 / 2
+			const b21 = 0.5 - index
+			const b22 = b21 * b17
+			const b23 = b20 + b22
+			const b24 = b2 ? b19 : b23
+			let j_4 = 0
+			let j_5 = 0
+			if (+(m.inList(String(p["multipoles/draw only pins"]), index)) === 1) {
+				const j_0 = b2 ? b5 + b6 : b8 - b6
+				const j_1 = b24
+				j_4 = j_0
+				j_5 = j_1
+			} else {
+				const j_2 = b2 ? b5 : b8
+				const j_3 = b24
+				j_4 = j_2
+				j_5 = j_3
+			}
+			return { x: j_4, y: j_5 }
+		}
+	}
+	{
+		const f = /^bpin (\d+)$/.exec(name)
+		if (f) {
+			const index = Number(f[1])
+			const b0 = p["multipoles/dipchip/num pins"] / 2
+			const b1 = Math.trunc(b0)
+			const b2 = +(index > b1)
+			const b3 = p["chips/scale"] * p["bipoles/length"]
+			const b4 = b3 * p["multipoles/dipchip/width"]
+			const b5 = p["multipoles/dipchip/num pins"] * p["multipoles/dipchip/pin spacing"]
+			const b6 = b5 * b3
+			const b7 = b6 / 2
+			const b8 = b3 * p["multipoles/dipchip/pin spacing"]
+			const j_0 = b2 ? b4 / 2 : -b4 / 2
+			const j_1 = b2 ? -b7 / 2 + (0.5 - b1 + index - 1) * b8 : b7 / 2 + (0.5 - index) * b8
+			return { x: j_0, y: j_1 }
+		}
+	}
+	throw new Error(`unknown anchor ${name}`)
+}
+
+export function qfpchip_draw(rt: Runtime, p: P): void {
+	const c0 = p["multipoles/qfpchip/num pins"] + 2
+	const c1 = c0 * p["multipoles/qfpchip/pin spacing"]
+	const c2 = p["chips/scale"] * p["bipoles/length"]
+	const c3 = c1 * c2
+	const c4 = c3 / 4
+	const c5 = -c4
+	const c6 = c5 / 2
+	const c7 = c4 / 2
+	const c8 = p["multipoles/qfpchip/pin spacing"] * c2
+	const c9 = c8 / 2
+	const c10 = p["multipoles/qfpchip/num pins"] / 4
+	const c11 = Math.trunc(c10)
+	const c12 = m.atan2(p["outer b"], p["outer a"])
+	const c13 = -c12
+	const c14 = c13 + 45
+	const c15 = c14 / 90
+	const c16 = 360 + c15
+	const c17 = Math.trunc(c16)
+	const c18 = 4 + c17
+	const c19 = c18 % 4
+	const c20 = Math.trunc(c19)
+	const c21 = m.cos(c13)
+	const c22 = m.sin(c13)
+	const c23 = -c22
+	const c24 = 0.5 * c1
+	const c25 = c24 * c2
+	const c26 = c25 / 4
+	const c27 = -c26
+	const c28 = 3 * c11
+	const c29 = p["multipoles/external pins width"] * c2
+	const c30 = +(c29 > 0)
+	const c31 = p["multipoles/external pins thickness"] * p["lineWidth"]
+	const c32 = +(p["multipoles/external pad fraction"] > 0)
+	const c33 = c27 - c29
+	const c34 = m.round(c10)
+	const c35 = 3 * p["multipoles/qfpchip/num pins"]
+	const c36 = c35 / 4
+	const c37 = m.round(c36)
+	const c38 = c37 + 1
+	const c39 = c26 + c29
+	rt.save()
+	rt.setCornersArced(0, 0)
+	rt.save()
+	if (p["chips/thickness"] === "none") {
+		rt.setLineWidth(p["multipoles/thickness"] * p["lineWidth"])
+	} else {
+		rt.setLineWidth(p["chips/thickness"] * p["lineWidth"])
+	}
+	if (p["topmark"]) {
+		rt.moveto(c6, c7 - c9)
+		rt.lineto(c6 + c9, c7)
+	} else {
+		rt.moveto(c6, c7)
+	}
+	rt.lineto(c7, c7)
+	rt.lineto(c7, c6)
+	rt.lineto(c6, c6)
+	rt.closepath()
+	if (p["chips/fill"] === "none") {
+		rt.usePath("stroke")
+	} else {
+		rt.setFillColor(p["chips/fill"])
+		rt.usePath("fill,stroke")
+	}
+	if (p["color:pgf@circ@setcolor"]) {
+		rt.setColor(p["color"])
+	}
+	if (p["show numbers"]) {
+		if (p["straight numbers"]) {
+			rt.save()
+			rt.setFillColor(".")
+			let n_2 = c11
+			let n_3 = 0
+			for (;;) {
+				if (n_2 > 0) {
+					let j_23 = 0
+					if (c20 === 0) {
+						rt.text("left", "center", c21, c22, c23, c21, c27, c26 + (0.25 - n_2) * c8, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", n_2, "\\space ")
+						let t_5 = c11 + n_2
+						rt.text("center", "bottom", c21, c22, c23, c21, c27 - (0.25 - n_2) * c8, c27, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_5, "\\space ")
+						let t_6 = c28 - n_2 + 1
+						rt.text("right", "center", c21, c22, c23, c21, c26, c26 + (0.25 - n_2) * c8, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_6, "\\space ")
+						let t_7 = c28 + n_2
+						rt.text("center", "top", c21, c22, c23, c21, c26 + (0.25 - n_2) * c8, c26, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_7, "\\space ")
+						j_23 = t_7
+					} else {
+						let j_22 = 0
+						if (c20 === 1) {
+							rt.text("center", "top", c21, c22, c23, c21, c27, c26 + (0.25 - n_2) * c8, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", n_2, "\\space ")
+							let t_9 = c11 + n_2
+							rt.text("left", "center", c21, c22, c23, c21, c27 - (0.25 - n_2) * c8, c27, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_9, "\\space ")
+							let t_10 = c28 - n_2 + 1
+							rt.text("center", "bottom", c21, c22, c23, c21, c26, c26 + (0.25 - n_2) * c8, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_10, "\\space ")
+							let t_11 = c28 + n_2
+							rt.text("right", "center", c21, c22, c23, c21, c26 + (0.25 - n_2) * c8, c26, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_11, "\\space ")
+							j_22 = t_11
+						} else {
+							let j_21 = 0
+							if (c20 === 2) {
+								rt.text("right", "center", c21, c22, c23, c21, c27, c26 + (0.25 - n_2) * c8, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", n_2, "\\space ")
+								let t_13 = c11 + n_2
+								rt.text("center", "top", c21, c22, c23, c21, c27 - (0.25 - n_2) * c8, c27, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_13, "\\space ")
+								let t_14 = c28 - n_2 + 1
+								rt.text("left", "center", c21, c22, c23, c21, c26, c26 + (0.25 - n_2) * c8, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_14, "\\space ")
+								let t_15 = c28 + n_2
+								rt.text("center", "bottom", c21, c22, c23, c21, c26 + (0.25 - n_2) * c8, c26, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_15, "\\space ")
+								j_21 = t_15
+							} else {
+								let j_20 = 0
+								if (c20 === 3) {
+									rt.text("center", "bottom", c21, c22, c23, c21, c27, c26 + (0.25 - n_2) * c8, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", n_2, "\\space ")
+									let t_17 = c11 + n_2
+									rt.text("right", "center", c21, c22, c23, c21, c27 - (0.25 - n_2) * c8, c27, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_17, "\\space ")
+									let t_18 = c28 - n_2 + 1
+									rt.text("center", "top", c21, c22, c23, c21, c26, c26 + (0.25 - n_2) * c8, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_18, "\\space ")
+									let t_19 = c28 + n_2
+									rt.text("left", "center", c21, c22, c23, c21, c26 + (0.25 - n_2) * c8, c26, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_19, "\\space ")
+									j_20 = t_19
+								} else {
+									j_20 = n_3
+								}
+								j_21 = j_20
+							}
+							j_22 = j_21
+						}
+						j_23 = j_22
+					}
+					let t_24 = n_2 - 1
+					n_2 = t_24
+					n_3 = j_23
+					continue
+				} else {
+					break
+				}
+			}
+			rt.restore()
+			rt.restore()
+			if (c30 !== 0) {
+				if (p["all leads"]) {
+					rt.save()
+					rt.setLineWidth(c31)
+					let n_5 = c11
+					let d_6 = 0
+					for (;;) {
+						if (n_5 > 0) {
+							let j_9 = 0
+							if (c32 !== 0) {
+								let t_7 = c8
+								let t_8 = t_7 / p["multipoles/external pad fraction"]
+								if (+(m.inList(String(p["multipoles/draw only pins"]), n_5)) === 1) {
+									rt.moveto(c27, t_8 + c26 + (0.25 - n_5) * c8)
+									rt.lineto(c33, t_8 + c26 + (0.25 - n_5) * c8)
+									rt.lineto(c33, -t_8 + c26 + (0.25 - n_5) * c8)
+									rt.lineto(c27, -t_8 + c26 + (0.25 - n_5) * c8)
+								}
+								if (+(m.inList(String(p["multipoles/draw only pins"]), c34 + n_5)) === 1) {
+									rt.moveto(-t_8 - c26 - (0.25 - n_5) * c8, c27)
+									rt.lineto(-t_8 - c26 - (0.25 - n_5) * c8, c33)
+									rt.lineto(t_8 - c26 - (0.25 - n_5) * c8, c33)
+									rt.lineto(t_8 - c26 - (0.25 - n_5) * c8, c27)
+								}
+								if (+(m.inList(String(p["multipoles/draw only pins"]), c38 - n_5)) === 1) {
+									rt.moveto(c26, t_8 + c26 + (0.25 - n_5) * c8)
+									rt.lineto(c39, t_8 + c26 + (0.25 - n_5) * c8)
+									rt.lineto(c39, -t_8 + c26 + (0.25 - n_5) * c8)
+									rt.lineto(c26, -t_8 + c26 + (0.25 - n_5) * c8)
+								}
+								if (+(m.inList(String(p["multipoles/draw only pins"]), c37 + n_5)) === 1) {
+									rt.moveto(t_8 + c26 + (0.25 - n_5) * c8, c26)
+									rt.lineto(t_8 + c26 + (0.25 - n_5) * c8, c39)
+									rt.lineto(-t_8 + c26 + (0.25 - n_5) * c8, c39)
+									rt.lineto(-t_8 + c26 + (0.25 - n_5) * c8, c26)
+								}
+								j_9 = t_8
+							} else {
+								if (+(m.inList(String(p["multipoles/draw only pins"]), n_5)) === 1) {
+									rt.moveto(c27, c26 + (0.25 - n_5) * c8)
+									rt.lineto(c33, c26 + (0.25 - n_5) * c8)
+								}
+								if (+(m.inList(String(p["multipoles/draw only pins"]), c34 + n_5)) === 1) {
+									rt.moveto(c27 - (0.25 - n_5) * c8, c27)
+									rt.lineto(c27 - (0.25 - n_5) * c8, c33)
+								}
+								if (+(m.inList(String(p["multipoles/draw only pins"]), c38 - n_5)) === 1) {
+									rt.moveto(c26, c26 + (0.25 - n_5) * c8)
+									rt.lineto(c39, c26 + (0.25 - n_5) * c8)
+								}
+								if (+(m.inList(String(p["multipoles/draw only pins"]), c37 + n_5)) === 1) {
+									rt.moveto(c26 + (0.25 - n_5) * c8, c26)
+									rt.lineto(c26 + (0.25 - n_5) * c8, c39)
+								}
+								j_9 = d_6
+							}
+							let t_10 = n_5 - 1
+							n_5 = t_10
+							d_6 = j_9
+							continue
+						} else {
+							break
+						}
+					}
+					rt.usePath("stroke")
+					rt.restore()
+				}
+			}
+		} else {
+			rt.save()
+			rt.setFillColor(".")
+			let n_2 = c11
+			let n_3 = 0
+			for (;;) {
+				if (n_2 > 0) {
+					let t_4 = n_2
+					rt.text("left", "center", 1, 0, 0, 1, c27, c26 + (0.25 - n_2) * c8, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_4, "\\space ")
+					let t_5 = c11 + n_2
+					rt.text("center", "bottom", 1, 0, 0, 1, c27 - (0.25 - n_2) * c8, c27, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_5, "\\space ")
+					let t_6 = c28 - n_2 + 1
+					rt.text("right", "center", 1, 0, 0, 1, c26, c26 + (0.25 - n_2) * c8, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_6, "\\space ")
+					let t_7 = c28 + n_2
+					rt.text("center", "top", 1, 0, 0, 1, c26 + (0.25 - n_2) * c8, c26, p["multipoles/font"], "\\space \\vrule width 0pt height 1em depth 0.4em\\relax ", t_7, "\\space ")
+					let t_8 = n_2 - 1
+					n_2 = t_8
+					n_3 = t_7
+					continue
+				} else {
+					break
+				}
+			}
+			rt.restore()
+			rt.restore()
+			if (c30 !== 0) {
+				if (p["all leads"]) {
+					rt.save()
+					rt.setLineWidth(c31)
+					let n_5 = c11
+					let d_6 = 0
+					for (;;) {
+						if (n_5 > 0) {
+							let j_9 = 0
+							if (c32 !== 0) {
+								let t_7 = c8
+								let t_8 = t_7 / p["multipoles/external pad fraction"]
+								if (+(m.inList(String(p["multipoles/draw only pins"]), n_5)) === 1) {
+									rt.moveto(c27, t_8 + c26 + (0.25 - n_5) * c8)
+									rt.lineto(c33, t_8 + c26 + (0.25 - n_5) * c8)
+									rt.lineto(c33, -t_8 + c26 + (0.25 - n_5) * c8)
+									rt.lineto(c27, -t_8 + c26 + (0.25 - n_5) * c8)
+								}
+								if (+(m.inList(String(p["multipoles/draw only pins"]), c34 + n_5)) === 1) {
+									rt.moveto(-t_8 - c26 - (0.25 - n_5) * c8, c27)
+									rt.lineto(-t_8 - c26 - (0.25 - n_5) * c8, c33)
+									rt.lineto(t_8 - c26 - (0.25 - n_5) * c8, c33)
+									rt.lineto(t_8 - c26 - (0.25 - n_5) * c8, c27)
+								}
+								if (+(m.inList(String(p["multipoles/draw only pins"]), c38 - n_5)) === 1) {
+									rt.moveto(c26, t_8 + c26 + (0.25 - n_5) * c8)
+									rt.lineto(c39, t_8 + c26 + (0.25 - n_5) * c8)
+									rt.lineto(c39, -t_8 + c26 + (0.25 - n_5) * c8)
+									rt.lineto(c26, -t_8 + c26 + (0.25 - n_5) * c8)
+								}
+								if (+(m.inList(String(p["multipoles/draw only pins"]), c37 + n_5)) === 1) {
+									rt.moveto(t_8 + c26 + (0.25 - n_5) * c8, c26)
+									rt.lineto(t_8 + c26 + (0.25 - n_5) * c8, c39)
+									rt.lineto(-t_8 + c26 + (0.25 - n_5) * c8, c39)
+									rt.lineto(-t_8 + c26 + (0.25 - n_5) * c8, c26)
+								}
+								j_9 = t_8
+							} else {
+								if (+(m.inList(String(p["multipoles/draw only pins"]), n_5)) === 1) {
+									rt.moveto(c27, c26 + (0.25 - n_5) * c8)
+									rt.lineto(c33, c26 + (0.25 - n_5) * c8)
+								}
+								if (+(m.inList(String(p["multipoles/draw only pins"]), c34 + n_5)) === 1) {
+									rt.moveto(c27 - (0.25 - n_5) * c8, c27)
+									rt.lineto(c27 - (0.25 - n_5) * c8, c33)
+								}
+								if (+(m.inList(String(p["multipoles/draw only pins"]), c38 - n_5)) === 1) {
+									rt.moveto(c26, c26 + (0.25 - n_5) * c8)
+									rt.lineto(c39, c26 + (0.25 - n_5) * c8)
+								}
+								if (+(m.inList(String(p["multipoles/draw only pins"]), c37 + n_5)) === 1) {
+									rt.moveto(c26 + (0.25 - n_5) * c8, c26)
+									rt.lineto(c26 + (0.25 - n_5) * c8, c39)
+								}
+								j_9 = d_6
+							}
+							let t_10 = n_5 - 1
+							n_5 = t_10
+							d_6 = j_9
+							continue
+						} else {
+							break
+						}
+					}
+					rt.usePath("stroke")
+					rt.restore()
+				}
+			}
+		}
+	} else {
+		rt.restore()
+		if (c30 !== 0) {
+			if (p["all leads"]) {
+				rt.save()
+				rt.setLineWidth(c31)
+				let n_2 = c11
+				let d_3 = 0
+				for (;;) {
+					if (n_2 > 0) {
+						let j_6 = 0
+						if (c32 !== 0) {
+							let t_4 = c8
+							let t_5 = t_4 / p["multipoles/external pad fraction"]
+							if (+(m.inList(String(p["multipoles/draw only pins"]), n_2)) === 1) {
+								rt.moveto(c27, t_5 + c26 + (0.25 - n_2) * c8)
+								rt.lineto(c33, t_5 + c26 + (0.25 - n_2) * c8)
+								rt.lineto(c33, -t_5 + c26 + (0.25 - n_2) * c8)
+								rt.lineto(c27, -t_5 + c26 + (0.25 - n_2) * c8)
+							}
+							if (+(m.inList(String(p["multipoles/draw only pins"]), c34 + n_2)) === 1) {
+								rt.moveto(-t_5 - c26 - (0.25 - n_2) * c8, c27)
+								rt.lineto(-t_5 - c26 - (0.25 - n_2) * c8, c33)
+								rt.lineto(t_5 - c26 - (0.25 - n_2) * c8, c33)
+								rt.lineto(t_5 - c26 - (0.25 - n_2) * c8, c27)
+							}
+							if (+(m.inList(String(p["multipoles/draw only pins"]), c38 - n_2)) === 1) {
+								rt.moveto(c26, t_5 + c26 + (0.25 - n_2) * c8)
+								rt.lineto(c39, t_5 + c26 + (0.25 - n_2) * c8)
+								rt.lineto(c39, -t_5 + c26 + (0.25 - n_2) * c8)
+								rt.lineto(c26, -t_5 + c26 + (0.25 - n_2) * c8)
+							}
+							if (+(m.inList(String(p["multipoles/draw only pins"]), c37 + n_2)) === 1) {
+								rt.moveto(t_5 + c26 + (0.25 - n_2) * c8, c26)
+								rt.lineto(t_5 + c26 + (0.25 - n_2) * c8, c39)
+								rt.lineto(-t_5 + c26 + (0.25 - n_2) * c8, c39)
+								rt.lineto(-t_5 + c26 + (0.25 - n_2) * c8, c26)
+							}
+							j_6 = t_5
+						} else {
+							if (+(m.inList(String(p["multipoles/draw only pins"]), n_2)) === 1) {
+								rt.moveto(c27, c26 + (0.25 - n_2) * c8)
+								rt.lineto(c33, c26 + (0.25 - n_2) * c8)
+							}
+							if (+(m.inList(String(p["multipoles/draw only pins"]), c34 + n_2)) === 1) {
+								rt.moveto(c27 - (0.25 - n_2) * c8, c27)
+								rt.lineto(c27 - (0.25 - n_2) * c8, c33)
+							}
+							if (+(m.inList(String(p["multipoles/draw only pins"]), c38 - n_2)) === 1) {
+								rt.moveto(c26, c26 + (0.25 - n_2) * c8)
+								rt.lineto(c39, c26 + (0.25 - n_2) * c8)
+							}
+							if (+(m.inList(String(p["multipoles/draw only pins"]), c37 + n_2)) === 1) {
+								rt.moveto(c26 + (0.25 - n_2) * c8, c26)
+								rt.lineto(c26 + (0.25 - n_2) * c8, c39)
+							}
+							j_6 = d_3
+						}
+						let t_7 = n_2 - 1
+						n_2 = t_7
+						d_3 = j_6
+						continue
+					} else {
+						break
+					}
+				}
+				rt.usePath("stroke")
+				rt.restore()
+			}
+		}
+	}
+	rt.restore()
+}
+
+export function qfpchip_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
+	name = m.ANCHOR_ALIASES.compass[name] ?? name
+	const a0 = p["multipoles/qfpchip/num pins"] + 2
+	const a1 = a0 * p["multipoles/qfpchip/pin spacing"]
+	const a2 = 0.5 * a1
+	const a3 = p["chips/scale"] * p["bipoles/length"]
+	const a4 = a2 * a3
+	const a5 = a4 / 4
+	const a6 = -a5
+	const a7 = a3 * p["multipoles/qfpchip/pin spacing"]
+	const a8 = 0.3 * a7
+	switch (name) {
+		case "text":
+		case "center": return { x: 0, y: 0 }
+		case "dot": return { x: a6 + a8, y: a5 - a8 }
+		case "north west": return { x: a6, y: a5 }
+		case "north east": return { x: a5, y: a5 }
+		case "south east": return { x: a5, y: a6 }
+		case "south west": return { x: a6, y: a6 }
+		case "north": return { x: 0, y: a5 }
+		case "east": return { x: a5, y: 0 }
+		case "south": return { x: 0, y: a6 }
+		case "west": return { x: a6, y: 0 }
+	}
+	{
+		const f = /^pin (\d+)$/.exec(name)
+		if (f) {
+			const index = Number(f[1])
+			const b0 = p["multipoles/qfpchip/num pins"] / 4
+			const b1 = Math.trunc(b0)
+			const b2 = +(index > b1)
+			const b3 = 2 * b1
+			const b4 = +(index > b3)
+			const b5 = 3 * b1
+			const b6 = +(index > b5)
+			const b7 = p["multipoles/qfpchip/num pins"] + 2
+			const b8 = b7 * p["multipoles/qfpchip/pin spacing"]
+			const b9 = p["chips/scale"] * p["bipoles/length"]
+			const b10 = b8 * b9
+			const b11 = b10 / 4
+			const b12 = b11 / 2
+			const b13 = 0.25 + b5
+			const b14 = b13 - index
+			const b15 = b9 * p["multipoles/qfpchip/pin spacing"]
+			const b16 = b14 * b15
+			const b17 = b12 + b16
+			const b18 = b9 * p["multipoles/external pins width"]
+			const b19 = b12 + b18
+			const b20 = 0.25 - b5
+			const b21 = b20 + index
+			const b22 = b21 - 1
+			const b23 = b22 * b15
+			const b24 = b12 + b23
+			const b25 = 0.25 - b3
+			const b26 = b25 + index
+			const b27 = b26 - 1
+			const b28 = b27 * b15
+			const b29 = b12 + b28
+			const b30 = -b11
+			const b31 = b30 / 2
+			const b32 = b31 - b18
+			const b33 = 0.25 - index
+			const b34 = b33 * b15
+			const b35 = b12 + b34
+			let j_17 = 0
+			let j_18 = 0
+			if (+(m.inList(String(p["multipoles/draw only pins"]), index)) === 1) {
+				let j_6 = 0
+				let j_7 = 0
+				if (b2 !== 0) {
+					let j_3 = 0
+					let j_4 = 0
+					if (b4 !== 0) {
+						const j_0 = b6 ? b17 : b19
+						const j_1 = b6 ? b19 : b24
+						j_3 = j_0
+						j_4 = j_1
+					} else {
+						j_3 = b29
+						j_4 = b32
+					}
+					j_6 = j_3
+					j_7 = j_4
+				} else {
+					j_6 = b32
+					j_7 = b35
+				}
+				j_17 = j_6
+				j_18 = j_7
+			} else {
+				let j_14 = 0
+				let j_15 = 0
+				if (b2 !== 0) {
+					let j_11 = 0
+					let j_12 = 0
+					if (b4 !== 0) {
+						const j_8 = b6 ? b17 : b12
+						const j_9 = b6 ? b12 : b24
+						j_11 = j_8
+						j_12 = j_9
+					} else {
+						j_11 = b29
+						j_12 = b31
+					}
+					j_14 = j_11
+					j_15 = j_12
+				} else {
+					j_14 = b31
+					j_15 = b35
+				}
+				j_17 = j_14
+				j_18 = j_15
+			}
+			return { x: j_17, y: j_18 }
+		}
+	}
+	{
+		const f = /^bpin (\d+)$/.exec(name)
+		if (f) {
+			const index = Number(f[1])
+			const b0 = p["multipoles/qfpchip/num pins"] / 4
+			const b1 = Math.trunc(b0)
+			const b2 = 2 * b1
+			const b3 = 3 * b1
+			const b4 = +(index > b3)
+			const b5 = p["multipoles/qfpchip/num pins"] + 2
+			const b6 = b5 * p["multipoles/qfpchip/pin spacing"]
+			const b7 = p["chips/scale"] * p["bipoles/length"]
+			const b8 = b6 * b7
+			const b9 = b8 / 4
+			const b10 = b9 / 2
+			const b11 = b7 * p["multipoles/qfpchip/pin spacing"]
+			const b12 = -b9
+			const b13 = b12 / 2
+			let j_6 = 0
+			let j_7 = 0
+			if (index > b1) {
+				let j_3 = 0
+				let j_4 = 0
+				if (index > b2) {
+					const j_0 = b4 ? b10 + (0.25 + b3 - index) * b11 : b10
+					const j_1 = b4 ? b10 : b10 + (0.25 - b3 + index - 1) * b11
+					j_3 = j_0
+					j_4 = j_1
+				} else {
+					j_3 = b10 + (0.25 - b2 + index - 1) * b11
+					j_4 = b13
+				}
+				j_6 = j_3
+				j_7 = j_4
+			} else {
+				j_6 = b13
+				j_7 = b10 + (0.25 - index) * b11
+			}
+			return { x: j_6, y: j_7 }
+		}
+	}
+	throw new Error(`unknown anchor ${name}`)
+}
+
 export function flipflop_draw(rt: Runtime, p: P): void {
 	const c0 = p["flipflops/scale"] * p["bipoles/length"]
 	const c1 = c0 * p["multipoles/flipflop/width"]
@@ -62152,76 +66566,2616 @@ export function clockwedge_anchor(rt: Runtime, p: P, name: string): { x: number;
 	throw new Error(`unknown anchor ${name}`)
 }
 
+export function muxdemux_draw(rt: Runtime, p: P): void {
+	const c0 = -p["multipoles/muxdemux/base len"]
+	const c1 = c0 * p["multipoles/muxdemux/w"]
+	const c2 = p["muxdemuxes/scale"] * p["bipoles/length"]
+	const c3 = c1 * c2
+	const c4 = c3 / 2
+	const c5 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/Lh"]
+	const c6 = c5 * c2
+	const c7 = c6 / 2
+	const c8 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/w"]
+	const c9 = c8 * c2
+	const c10 = c9 / 2
+	const c11 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/Rh"]
+	const c12 = c11 * c2
+	const c13 = c12 / 2
+	const c14 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/inset Lh"]
+	const c15 = c14 * c2
+	const c16 = c15 / 2
+	const c17 = +(c16 > 0)
+	const c18 = 2 * p["multipoles/muxdemux/inset w"]
+	const c19 = p["multipoles/muxdemux/w"] - c18
+	const c20 = c0 * c19
+	const c21 = c20 * c2
+	const c22 = c21 / 2
+	const c23 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/inset Rh"]
+	const c24 = c23 * c2
+	const c25 = c24 / 2
+	const c26 = c2 * p["multipoles/external pins width"]
+	const c27 = +(p["multipoles/muxdemux/NL"] > 0)
+	const c28 = p["multipoles/muxdemux/NL"] % 2
+	const c29 = +(c28 !== 0)
+	const c30 = +(p["multipoles/muxdemux/NL"] === 1)
+	const c31 = c7 - c16
+	const c32 = 2 * c31
+	const c33 = c32 / p["multipoles/muxdemux/NL"]
+	const c34 = p["multipoles/muxdemux/NL"] - 1
+	const c35 = c32 / c34
+	const c36 = c30 ? c33 : c35
+	const c37 = 2 * c7
+	const c38 = c37 / p["multipoles/muxdemux/NL"]
+	const c39 = p["multipoles/muxdemux/NL"] / 2
+	const c40 = Math.trunc(c39)
+	const c41 = c40 + 1
+	const c42 = +(p["multipoles/muxdemux/square pins"] > 0)
+	const c43 = c4 - c26
+	const c44 = 2 * c16
+	const c45 = +(p["multipoles/muxdemux/NR"] > 0)
+	const c46 = +(p["multipoles/muxdemux/NB"] > 0)
+	const c47 = +(p["multipoles/muxdemux/NT"] > 0)
+	rt.save()
+	rt.setCornersArced(0, 0)
+	rt.save()
+	rt.setLineWidth(0)
+	rt.restore()
+	rt.save()
+	if (p["muxdemuxes/thickness"] === "none") {
+		rt.setLineWidth(p["multipoles/thickness"] * p["lineWidth"])
+	} else {
+		rt.setLineWidth(p["muxdemuxes/thickness"] * p["lineWidth"])
+	}
+	rt.moveto(c4, c7)
+	rt.lineto(c10, c13)
+	rt.lineto(c10, -c13)
+	rt.lineto(c4, -c7)
+	if (c17 !== 0) {
+		rt.lineto(c4, -c16)
+		rt.lineto(c22, -c25)
+		rt.lineto(c22, c25)
+		rt.lineto(c4, c16)
+	}
+	rt.closepath()
+	if (p["muxdemuxes/fill"] === "none") {
+		rt.usePath("stroke")
+	} else {
+		rt.setFillColor(p["muxdemuxes/fill"])
+		rt.usePath("fill,stroke")
+	}
+	rt.restore()
+	if (p["all leads"]) {
+		if (c26 > 0) {
+			rt.save()
+			rt.setLineWidth(p["multipoles/external pins thickness"] * p["lineWidth"])
+			if (c27 !== 0) {
+				let j_3 = 0
+				if (c17 !== 0) {
+					let j_2 = 0
+					if (c29 !== 0) {
+						const j_1 = c36
+						j_2 = j_1
+					} else {
+						j_2 = c33
+					}
+					j_3 = j_2
+				} else {
+					j_3 = c38
+				}
+				let n_5 = p["multipoles/muxdemux/NL"]
+				for (;;) {
+					if (n_5 > 0) {
+						if (+(m.inList(String(p["multipoles/draw only left pins"]), n_5)) === 1) {
+							if (c17 !== 0) {
+								if (n_5 > c40) {
+									if (c29 !== 0) {
+										if (n_5 === c41) {
+											rt.moveto(c22, 0)
+											if (c42 !== 0) {
+												rt.lineto(c43, 0)
+											} else {
+												rt.lineto(c22 - c26, 0)
+											}
+										} else {
+											rt.moveto(c4, c7 + (0.5 - n_5 + 1) * j_3 - c44)
+											rt.lineto(c43, c7 + (0.5 - n_5 + 1) * j_3 - c44)
+										}
+									} else {
+										rt.moveto(c4, c7 + (0.5 - n_5) * j_3 - c44)
+										rt.lineto(c43, c7 + (0.5 - n_5) * j_3 - c44)
+									}
+								} else {
+									rt.moveto(c4, c7 + (0.5 - n_5) * j_3)
+									rt.lineto(c43, c7 + (0.5 - n_5) * j_3)
+								}
+							} else {
+								rt.moveto(c4, c7 + (0.5 - n_5) * j_3)
+								rt.lineto(c43, c7 + (0.5 - n_5) * j_3)
+							}
+						}
+						let t_6 = n_5 - 1
+						n_5 = t_6
+						continue
+					} else {
+						break
+					}
+				}
+				if (c45 !== 0) {
+					let n_7 = p["multipoles/muxdemux/NR"]
+					for (;;) {
+						let t_13 = c10
+						let t_14 = c13
+						let t_17 = 2 * t_14 / p["multipoles/muxdemux/NR"]
+						if (n_7 > 0) {
+							if (+(m.inList(String(p["multipoles/draw only right pins"]), n_7)) === 1) {
+								let t_19 = t_14 + (0.5 - n_7) * t_17
+								rt.moveto(t_13, t_19)
+								let t_20 = t_13 + c26
+								let t_21 = t_14 + (0.5 - n_7) * t_17
+								rt.lineto(t_20, t_21)
+							}
+							let t_22 = n_7 - 1
+							n_7 = t_22
+							continue
+						} else {
+							break
+						}
+					}
+					if (c46 !== 0) {
+						let n_14 = p["multipoles/muxdemux/NB"]
+						for (;;) {
+							let t_22 = c4
+							let t_23 = c7
+							let t_25 = c10
+							let t_26 = c13
+							let t_29 = 2 * t_25 / p["multipoles/muxdemux/NB"]
+							let t_30 = (t_26 - t_23) / (t_25 - t_22) * t_29
+							if (n_14 > 0) {
+								if (+(m.inList(String(p["multipoles/draw only bottom pins"]), n_14)) === 1) {
+									let t_31 = t_22 + (n_14 - 0.5) * t_29
+									let t_32 = -t_26 + (p["multipoles/muxdemux/NB"] - n_14 + 0.5) * t_30
+									rt.moveto(t_31, t_32)
+									if (c42 !== 0) {
+										let t_33 = t_22 + (n_14 - 0.5) * t_29
+										let t_34 = -Math.max(t_26, t_23) - c26
+										rt.lineto(t_33, t_34)
+									} else {
+										let t_35 = t_22 + (n_14 - 0.5) * t_29
+										let t_36 = -t_26 + (p["multipoles/muxdemux/NB"] - n_14 + 0.5) * t_30 - c26
+										rt.lineto(t_35, t_36)
+									}
+								}
+								let t_37 = n_14 - 1
+								n_14 = t_37
+								continue
+							} else {
+								break
+							}
+						}
+						if (c47 !== 0) {
+							let n_23 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_31 = c4
+								let t_32 = c7
+								let t_34 = c10
+								let t_35 = c13
+								let t_38 = 2 * t_34 / p["multipoles/muxdemux/NT"]
+								let t_39 = (t_35 - t_32) / (t_34 - t_31) * t_38
+								if (n_23 > 0) {
+									if (+(m.inList(String(p["multipoles/draw only top pins"]), n_23)) === 1) {
+										let t_40 = t_31 + (n_23 - 0.5) * t_38
+										let t_41 = t_35 - (p["multipoles/muxdemux/NT"] - n_23 + 0.5) * t_39
+										rt.moveto(t_40, t_41)
+										if (c42 !== 0) {
+											let t_42 = t_31 + (n_23 - 0.5) * t_38
+											let t_43 = Math.max(t_35, t_32) + c26
+											rt.lineto(t_42, t_43)
+										} else {
+											let t_44 = t_31 + (n_23 - 0.5) * t_38
+											let t_45 = t_35 - (p["multipoles/muxdemux/NT"] - n_23 + 0.5) * t_39 + c26
+											rt.lineto(t_44, t_45)
+										}
+									}
+									let t_46 = n_23 - 1
+									n_23 = t_46
+									continue
+								} else {
+									break
+								}
+							}
+							rt.usePath("stroke")
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							let n_35 = p["multipoles/muxdemux/NL"]
+							for (;;) {
+								if (n_35 > 0) {
+									rt.save()
+									rt.restore()
+									let t_44 = n_35 - 1
+									n_35 = t_44
+									continue
+								} else {
+									break
+								}
+							}
+							let n_37 = p["multipoles/muxdemux/NR"]
+							for (;;) {
+								let t_43 = c10
+								let t_44 = c13
+								let t_47 = 2 * t_44 / p["multipoles/muxdemux/NR"]
+								if (n_37 > 0) {
+									rt.save()
+									let t_49 = t_44 + (0.5 - n_37) * t_47
+									rt.restore()
+									let t_50 = n_37 - 1
+									n_37 = t_50
+									continue
+								} else {
+									break
+								}
+							}
+							let n_44 = p["multipoles/muxdemux/NB"]
+							for (;;) {
+								let t_52 = c4
+								let t_53 = c7
+								let t_55 = c10
+								if (n_44 > 0) {
+									rt.save()
+									rt.restore()
+									let t_63 = n_44 - 1
+									n_44 = t_63
+									continue
+								} else {
+									break
+								}
+							}
+							let n_53 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								if (n_53 > 0) {
+									rt.save()
+									rt.restore()
+									let t_72 = n_53 - 1
+									n_53 = t_72
+									continue
+								} else {
+									break
+								}
+							}
+						} else {
+							rt.usePath("stroke")
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							let n_26 = p["multipoles/muxdemux/NL"]
+							for (;;) {
+								if (n_26 > 0) {
+									rt.save()
+									rt.restore()
+									let t_35 = n_26 - 1
+									n_26 = t_35
+									continue
+								} else {
+									break
+								}
+							}
+							let n_28 = p["multipoles/muxdemux/NR"]
+							for (;;) {
+								let t_34 = c10
+								let t_35 = c13
+								let t_38 = 2 * t_35 / p["multipoles/muxdemux/NR"]
+								if (n_28 > 0) {
+									rt.save()
+									let t_40 = t_35 + (0.5 - n_28) * t_38
+									rt.restore()
+									let t_41 = n_28 - 1
+									n_28 = t_41
+									continue
+								} else {
+									break
+								}
+							}
+							let n_35 = p["multipoles/muxdemux/NB"]
+							for (;;) {
+								let t_43 = c4
+								let t_44 = c7
+								let t_46 = c10
+								let t_47 = c13
+								let t_50 = 2 * t_46 / p["multipoles/muxdemux/NB"]
+								let t_51 = (t_47 - t_44) / (t_46 - t_43) * t_50
+								if (n_35 > 0) {
+									rt.save()
+									let t_52 = t_43 + (n_35 - 0.5) * t_50
+									let t_53 = -t_47 + (p["multipoles/muxdemux/NB"] - n_35 + 0.5) * t_51
+									rt.restore()
+									let t_54 = n_35 - 1
+									n_35 = t_54
+									continue
+								} else {
+									break
+								}
+							}
+						}
+					} else {
+						if (c47 !== 0) {
+							let n_14 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_22 = c4
+								let t_23 = c7
+								let t_25 = c10
+								let t_26 = c13
+								let t_29 = 2 * t_25 / p["multipoles/muxdemux/NT"]
+								let t_30 = (t_26 - t_23) / (t_25 - t_22) * t_29
+								if (n_14 > 0) {
+									if (+(m.inList(String(p["multipoles/draw only top pins"]), n_14)) === 1) {
+										let t_31 = t_22 + (n_14 - 0.5) * t_29
+										let t_32 = t_26 - (p["multipoles/muxdemux/NT"] - n_14 + 0.5) * t_30
+										rt.moveto(t_31, t_32)
+										if (c42 !== 0) {
+											let t_33 = t_22 + (n_14 - 0.5) * t_29
+											let t_34 = Math.max(t_26, t_23) + c26
+											rt.lineto(t_33, t_34)
+										} else {
+											let t_35 = t_22 + (n_14 - 0.5) * t_29
+											let t_36 = t_26 - (p["multipoles/muxdemux/NT"] - n_14 + 0.5) * t_30 + c26
+											rt.lineto(t_35, t_36)
+										}
+									}
+									let t_37 = n_14 - 1
+									n_14 = t_37
+									continue
+								} else {
+									break
+								}
+							}
+							rt.usePath("stroke")
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							let n_26 = p["multipoles/muxdemux/NL"]
+							for (;;) {
+								if (n_26 > 0) {
+									rt.save()
+									rt.restore()
+									let t_35 = n_26 - 1
+									n_26 = t_35
+									continue
+								} else {
+									break
+								}
+							}
+							let n_28 = p["multipoles/muxdemux/NR"]
+							for (;;) {
+								let t_34 = c10
+								let t_35 = c13
+								let t_38 = 2 * t_35 / p["multipoles/muxdemux/NR"]
+								if (n_28 > 0) {
+									rt.save()
+									let t_40 = t_35 + (0.5 - n_28) * t_38
+									rt.restore()
+									let t_41 = n_28 - 1
+									n_28 = t_41
+									continue
+								} else {
+									break
+								}
+							}
+							let n_35 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_43 = c4
+								let t_44 = c7
+								let t_46 = c10
+								let t_47 = c13
+								let t_50 = 2 * t_46 / p["multipoles/muxdemux/NT"]
+								let t_51 = (t_47 - t_44) / (t_46 - t_43) * t_50
+								if (n_35 > 0) {
+									rt.save()
+									let t_52 = t_43 + (n_35 - 0.5) * t_50
+									let t_53 = t_47 - (p["multipoles/muxdemux/NT"] - n_35 + 0.5) * t_51
+									rt.restore()
+									let t_54 = n_35 - 1
+									n_35 = t_54
+									continue
+								} else {
+									break
+								}
+							}
+						} else {
+							rt.usePath("stroke")
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							let n_17 = p["multipoles/muxdemux/NL"]
+							for (;;) {
+								if (n_17 > 0) {
+									rt.save()
+									rt.restore()
+									let t_26 = n_17 - 1
+									n_17 = t_26
+									continue
+								} else {
+									break
+								}
+							}
+							let n_19 = p["multipoles/muxdemux/NR"]
+							for (;;) {
+								let t_25 = c10
+								let t_26 = c13
+								let t_29 = 2 * t_26 / p["multipoles/muxdemux/NR"]
+								if (n_19 > 0) {
+									rt.save()
+									let t_31 = t_26 + (0.5 - n_19) * t_29
+									rt.restore()
+									let t_32 = n_19 - 1
+									n_19 = t_32
+									continue
+								} else {
+									break
+								}
+							}
+						}
+					}
+				} else {
+					if (c46 !== 0) {
+						let n_7 = p["multipoles/muxdemux/NB"]
+						for (;;) {
+							let t_14 = c4
+							let t_15 = c7
+							let t_16 = c10
+							let t_17 = c13
+							let t_20 = 2 * t_16 / p["multipoles/muxdemux/NB"]
+							let t_21 = (t_17 - t_15) / (t_16 - t_14) * t_20
+							if (n_7 > 0) {
+								if (+(m.inList(String(p["multipoles/draw only bottom pins"]), n_7)) === 1) {
+									let t_22 = t_14 + (n_7 - 0.5) * t_20
+									let t_23 = -t_17 + (p["multipoles/muxdemux/NB"] - n_7 + 0.5) * t_21
+									rt.moveto(t_22, t_23)
+									if (c42 !== 0) {
+										let t_24 = t_14 + (n_7 - 0.5) * t_20
+										let t_25 = -Math.max(t_17, t_15) - c26
+										rt.lineto(t_24, t_25)
+									} else {
+										let t_26 = t_14 + (n_7 - 0.5) * t_20
+										let t_27 = -t_17 + (p["multipoles/muxdemux/NB"] - n_7 + 0.5) * t_21 - c26
+										rt.lineto(t_26, t_27)
+									}
+								}
+								let t_28 = n_7 - 1
+								n_7 = t_28
+								continue
+							} else {
+								break
+							}
+						}
+						if (c47 !== 0) {
+							let n_15 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_22 = c4
+								let t_23 = c7
+								let t_24 = c10
+								let t_25 = c13
+								let t_28 = 2 * t_24 / p["multipoles/muxdemux/NT"]
+								let t_29 = (t_25 - t_23) / (t_24 - t_22) * t_28
+								if (n_15 > 0) {
+									if (+(m.inList(String(p["multipoles/draw only top pins"]), n_15)) === 1) {
+										let t_30 = t_22 + (n_15 - 0.5) * t_28
+										let t_31 = t_25 - (p["multipoles/muxdemux/NT"] - n_15 + 0.5) * t_29
+										rt.moveto(t_30, t_31)
+										if (c42 !== 0) {
+											let t_32 = t_22 + (n_15 - 0.5) * t_28
+											let t_33 = Math.max(t_25, t_23) + c26
+											rt.lineto(t_32, t_33)
+										} else {
+											let t_34 = t_22 + (n_15 - 0.5) * t_28
+											let t_35 = t_25 - (p["multipoles/muxdemux/NT"] - n_15 + 0.5) * t_29 + c26
+											rt.lineto(t_34, t_35)
+										}
+									}
+									let t_36 = n_15 - 1
+									n_15 = t_36
+									continue
+								} else {
+									break
+								}
+							}
+							rt.usePath("stroke")
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							let n_26 = p["multipoles/muxdemux/NL"]
+							for (;;) {
+								if (n_26 > 0) {
+									rt.save()
+									rt.restore()
+									let t_35 = n_26 - 1
+									n_26 = t_35
+									continue
+								} else {
+									break
+								}
+							}
+							let n_28 = p["multipoles/muxdemux/NB"]
+							for (;;) {
+								let t_35 = c4
+								let t_36 = c7
+								let t_37 = c10
+								let t_38 = c13
+								let t_41 = 2 * t_37 / p["multipoles/muxdemux/NB"]
+								let t_42 = (t_38 - t_36) / (t_37 - t_35) * t_41
+								if (n_28 > 0) {
+									rt.save()
+									let t_43 = t_35 + (n_28 - 0.5) * t_41
+									let t_44 = -t_38 + (p["multipoles/muxdemux/NB"] - n_28 + 0.5) * t_42
+									rt.restore()
+									let t_45 = n_28 - 1
+									n_28 = t_45
+									continue
+								} else {
+									break
+								}
+							}
+							let n_36 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_43 = c4
+								let t_44 = c7
+								let t_45 = c10
+								let t_46 = c13
+								let t_49 = 2 * t_45 / p["multipoles/muxdemux/NT"]
+								let t_50 = (t_46 - t_44) / (t_45 - t_43) * t_49
+								if (n_36 > 0) {
+									rt.save()
+									let t_51 = t_43 + (n_36 - 0.5) * t_49
+									let t_52 = t_46 - (p["multipoles/muxdemux/NT"] - n_36 + 0.5) * t_50
+									rt.restore()
+									let t_53 = n_36 - 1
+									n_36 = t_53
+									continue
+								} else {
+									break
+								}
+							}
+						} else {
+							rt.usePath("stroke")
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							let n_18 = p["multipoles/muxdemux/NL"]
+							for (;;) {
+								if (n_18 > 0) {
+									rt.save()
+									rt.restore()
+									let t_27 = n_18 - 1
+									n_18 = t_27
+									continue
+								} else {
+									break
+								}
+							}
+							let n_20 = p["multipoles/muxdemux/NB"]
+							for (;;) {
+								let t_27 = c4
+								let t_28 = c7
+								let t_29 = c10
+								let t_30 = c13
+								let t_33 = 2 * t_29 / p["multipoles/muxdemux/NB"]
+								let t_34 = (t_30 - t_28) / (t_29 - t_27) * t_33
+								if (n_20 > 0) {
+									rt.save()
+									let t_35 = t_27 + (n_20 - 0.5) * t_33
+									let t_36 = -t_30 + (p["multipoles/muxdemux/NB"] - n_20 + 0.5) * t_34
+									rt.restore()
+									let t_37 = n_20 - 1
+									n_20 = t_37
+									continue
+								} else {
+									break
+								}
+							}
+						}
+					} else {
+						if (c47 !== 0) {
+							let n_7 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_14 = c4
+								let t_15 = c7
+								let t_16 = c10
+								let t_17 = c13
+								let t_20 = 2 * t_16 / p["multipoles/muxdemux/NT"]
+								let t_21 = (t_17 - t_15) / (t_16 - t_14) * t_20
+								if (n_7 > 0) {
+									if (+(m.inList(String(p["multipoles/draw only top pins"]), n_7)) === 1) {
+										let t_22 = t_14 + (n_7 - 0.5) * t_20
+										let t_23 = t_17 - (p["multipoles/muxdemux/NT"] - n_7 + 0.5) * t_21
+										rt.moveto(t_22, t_23)
+										if (c42 !== 0) {
+											let t_24 = t_14 + (n_7 - 0.5) * t_20
+											let t_25 = Math.max(t_17, t_15) + c26
+											rt.lineto(t_24, t_25)
+										} else {
+											let t_26 = t_14 + (n_7 - 0.5) * t_20
+											let t_27 = t_17 - (p["multipoles/muxdemux/NT"] - n_7 + 0.5) * t_21 + c26
+											rt.lineto(t_26, t_27)
+										}
+									}
+									let t_28 = n_7 - 1
+									n_7 = t_28
+									continue
+								} else {
+									break
+								}
+							}
+							rt.usePath("stroke")
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							let n_18 = p["multipoles/muxdemux/NL"]
+							for (;;) {
+								if (n_18 > 0) {
+									rt.save()
+									rt.restore()
+									let t_27 = n_18 - 1
+									n_18 = t_27
+									continue
+								} else {
+									break
+								}
+							}
+							let n_20 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_27 = c4
+								let t_28 = c7
+								let t_29 = c10
+								let t_30 = c13
+								let t_33 = 2 * t_29 / p["multipoles/muxdemux/NT"]
+								let t_34 = (t_30 - t_28) / (t_29 - t_27) * t_33
+								if (n_20 > 0) {
+									rt.save()
+									let t_35 = t_27 + (n_20 - 0.5) * t_33
+									let t_36 = t_30 - (p["multipoles/muxdemux/NT"] - n_20 + 0.5) * t_34
+									rt.restore()
+									let t_37 = n_20 - 1
+									n_20 = t_37
+									continue
+								} else {
+									break
+								}
+							}
+						} else {
+							rt.usePath("stroke")
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							if (c17 !== 0) {
+								if (c29 !== 0) {
+									const j_6 = c36
+								}
+							}
+							let n_10 = p["multipoles/muxdemux/NL"]
+							for (;;) {
+								if (n_10 > 0) {
+									rt.save()
+									rt.restore()
+									let t_19 = n_10 - 1
+									n_10 = t_19
+									continue
+								} else {
+									break
+								}
+							}
+						}
+					}
+				}
+			} else {
+				if (c45 !== 0) {
+					let n_2 = p["multipoles/muxdemux/NR"]
+					for (;;) {
+						let t_7 = c10
+						let t_8 = c13
+						let t_10 = 2 * t_8 / p["multipoles/muxdemux/NR"]
+						if (n_2 > 0) {
+							if (+(m.inList(String(p["multipoles/draw only right pins"]), n_2)) === 1) {
+								let t_12 = t_8 + (0.5 - n_2) * t_10
+								rt.moveto(t_7, t_12)
+								let t_13 = t_7 + c26
+								let t_14 = t_8 + (0.5 - n_2) * t_10
+								rt.lineto(t_13, t_14)
+							}
+							let t_15 = n_2 - 1
+							n_2 = t_15
+							continue
+						} else {
+							break
+						}
+					}
+					if (c46 !== 0) {
+						let n_8 = p["multipoles/muxdemux/NB"]
+						for (;;) {
+							let t_15 = c4
+							let t_16 = c7
+							let t_18 = c10
+							let t_19 = c13
+							let t_21 = 2 * t_18 / p["multipoles/muxdemux/NB"]
+							let t_22 = (t_19 - t_16) / (t_18 - t_15) * t_21
+							if (n_8 > 0) {
+								if (+(m.inList(String(p["multipoles/draw only bottom pins"]), n_8)) === 1) {
+									let t_23 = t_15 + (n_8 - 0.5) * t_21
+									let t_24 = -t_19 + (p["multipoles/muxdemux/NB"] - n_8 + 0.5) * t_22
+									rt.moveto(t_23, t_24)
+									if (c42 !== 0) {
+										let t_25 = t_15 + (n_8 - 0.5) * t_21
+										let t_26 = -Math.max(t_19, t_16) - c26
+										rt.lineto(t_25, t_26)
+									} else {
+										let t_27 = t_15 + (n_8 - 0.5) * t_21
+										let t_28 = -t_19 + (p["multipoles/muxdemux/NB"] - n_8 + 0.5) * t_22 - c26
+										rt.lineto(t_27, t_28)
+									}
+								}
+								let t_29 = n_8 - 1
+								n_8 = t_29
+								continue
+							} else {
+								break
+							}
+						}
+						if (c47 !== 0) {
+							let n_16 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_23 = c4
+								let t_24 = c7
+								let t_26 = c10
+								let t_27 = c13
+								let t_29 = 2 * t_26 / p["multipoles/muxdemux/NT"]
+								let t_30 = (t_27 - t_24) / (t_26 - t_23) * t_29
+								if (n_16 > 0) {
+									if (+(m.inList(String(p["multipoles/draw only top pins"]), n_16)) === 1) {
+										let t_31 = t_23 + (n_16 - 0.5) * t_29
+										let t_32 = t_27 - (p["multipoles/muxdemux/NT"] - n_16 + 0.5) * t_30
+										rt.moveto(t_31, t_32)
+										if (c42 !== 0) {
+											let t_33 = t_23 + (n_16 - 0.5) * t_29
+											let t_34 = Math.max(t_27, t_24) + c26
+											rt.lineto(t_33, t_34)
+										} else {
+											let t_35 = t_23 + (n_16 - 0.5) * t_29
+											let t_36 = t_27 - (p["multipoles/muxdemux/NT"] - n_16 + 0.5) * t_30 + c26
+											rt.lineto(t_35, t_36)
+										}
+									}
+									let t_37 = n_16 - 1
+									n_16 = t_37
+									continue
+								} else {
+									break
+								}
+							}
+							rt.usePath("stroke")
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							let n_24 = p["multipoles/muxdemux/NR"]
+							for (;;) {
+								let t_29 = c10
+								let t_30 = c13
+								let t_32 = 2 * t_30 / p["multipoles/muxdemux/NR"]
+								if (n_24 > 0) {
+									rt.save()
+									let t_34 = t_30 + (0.5 - n_24) * t_32
+									rt.restore()
+									let t_35 = n_24 - 1
+									n_24 = t_35
+									continue
+								} else {
+									break
+								}
+							}
+							let n_30 = p["multipoles/muxdemux/NB"]
+							for (;;) {
+								let t_37 = c4
+								let t_38 = c7
+								let t_40 = c10
+								let t_41 = c13
+								let t_43 = 2 * t_40 / p["multipoles/muxdemux/NB"]
+								let t_44 = (t_41 - t_38) / (t_40 - t_37) * t_43
+								if (n_30 > 0) {
+									rt.save()
+									let t_45 = t_37 + (n_30 - 0.5) * t_43
+									let t_46 = -t_41 + (p["multipoles/muxdemux/NB"] - n_30 + 0.5) * t_44
+									rt.restore()
+									let t_47 = n_30 - 1
+									n_30 = t_47
+									continue
+								} else {
+									break
+								}
+							}
+							let n_38 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_45 = c4
+								let t_46 = c7
+								let t_48 = c10
+								let t_49 = c13
+								let t_51 = 2 * t_48 / p["multipoles/muxdemux/NT"]
+								let t_52 = (t_49 - t_46) / (t_48 - t_45) * t_51
+								if (n_38 > 0) {
+									rt.save()
+									let t_53 = t_45 + (n_38 - 0.5) * t_51
+									let t_54 = t_49 - (p["multipoles/muxdemux/NT"] - n_38 + 0.5) * t_52
+									rt.restore()
+									let t_55 = n_38 - 1
+									n_38 = t_55
+									continue
+								} else {
+									break
+								}
+							}
+						} else {
+							rt.usePath("stroke")
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							let n_16 = p["multipoles/muxdemux/NR"]
+							for (;;) {
+								let t_21 = c10
+								let t_22 = c13
+								let t_24 = 2 * t_22 / p["multipoles/muxdemux/NR"]
+								if (n_16 > 0) {
+									rt.save()
+									let t_26 = t_22 + (0.5 - n_16) * t_24
+									rt.restore()
+									let t_27 = n_16 - 1
+									n_16 = t_27
+									continue
+								} else {
+									break
+								}
+							}
+							let n_22 = p["multipoles/muxdemux/NB"]
+							for (;;) {
+								let t_29 = c4
+								let t_30 = c7
+								let t_32 = c10
+								let t_33 = c13
+								let t_35 = 2 * t_32 / p["multipoles/muxdemux/NB"]
+								let t_36 = (t_33 - t_30) / (t_32 - t_29) * t_35
+								if (n_22 > 0) {
+									rt.save()
+									let t_37 = t_29 + (n_22 - 0.5) * t_35
+									let t_38 = -t_33 + (p["multipoles/muxdemux/NB"] - n_22 + 0.5) * t_36
+									rt.restore()
+									let t_39 = n_22 - 1
+									n_22 = t_39
+									continue
+								} else {
+									break
+								}
+							}
+						}
+					} else {
+						if (c47 !== 0) {
+							let n_8 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_15 = c4
+								let t_16 = c7
+								let t_18 = c10
+								let t_19 = c13
+								let t_21 = 2 * t_18 / p["multipoles/muxdemux/NT"]
+								let t_22 = (t_19 - t_16) / (t_18 - t_15) * t_21
+								if (n_8 > 0) {
+									if (+(m.inList(String(p["multipoles/draw only top pins"]), n_8)) === 1) {
+										let t_23 = t_15 + (n_8 - 0.5) * t_21
+										let t_24 = t_19 - (p["multipoles/muxdemux/NT"] - n_8 + 0.5) * t_22
+										rt.moveto(t_23, t_24)
+										if (c42 !== 0) {
+											let t_25 = t_15 + (n_8 - 0.5) * t_21
+											let t_26 = Math.max(t_19, t_16) + c26
+											rt.lineto(t_25, t_26)
+										} else {
+											let t_27 = t_15 + (n_8 - 0.5) * t_21
+											let t_28 = t_19 - (p["multipoles/muxdemux/NT"] - n_8 + 0.5) * t_22 + c26
+											rt.lineto(t_27, t_28)
+										}
+									}
+									let t_29 = n_8 - 1
+									n_8 = t_29
+									continue
+								} else {
+									break
+								}
+							}
+							rt.usePath("stroke")
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							let n_16 = p["multipoles/muxdemux/NR"]
+							for (;;) {
+								let t_21 = c10
+								let t_22 = c13
+								let t_24 = 2 * t_22 / p["multipoles/muxdemux/NR"]
+								if (n_16 > 0) {
+									rt.save()
+									let t_26 = t_22 + (0.5 - n_16) * t_24
+									rt.restore()
+									let t_27 = n_16 - 1
+									n_16 = t_27
+									continue
+								} else {
+									break
+								}
+							}
+							let n_22 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_29 = c4
+								let t_30 = c7
+								let t_32 = c10
+								let t_33 = c13
+								let t_35 = 2 * t_32 / p["multipoles/muxdemux/NT"]
+								let t_36 = (t_33 - t_30) / (t_32 - t_29) * t_35
+								if (n_22 > 0) {
+									rt.save()
+									let t_37 = t_29 + (n_22 - 0.5) * t_35
+									let t_38 = t_33 - (p["multipoles/muxdemux/NT"] - n_22 + 0.5) * t_36
+									rt.restore()
+									let t_39 = n_22 - 1
+									n_22 = t_39
+									continue
+								} else {
+									break
+								}
+							}
+						} else {
+							rt.usePath("stroke")
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							let n_8 = p["multipoles/muxdemux/NR"]
+							for (;;) {
+								let t_13 = c10
+								let t_14 = c13
+								let t_16 = 2 * t_14 / p["multipoles/muxdemux/NR"]
+								if (n_8 > 0) {
+									rt.save()
+									let t_18 = t_14 + (0.5 - n_8) * t_16
+									rt.restore()
+									let t_19 = n_8 - 1
+									n_8 = t_19
+									continue
+								} else {
+									break
+								}
+							}
+						}
+					}
+				} else {
+					if (c46 !== 0) {
+						let n_2 = p["multipoles/muxdemux/NB"]
+						for (;;) {
+							let t_8 = c4
+							let t_9 = c7
+							let t_10 = c10
+							let t_11 = c13
+							let t_13 = 2 * t_10 / p["multipoles/muxdemux/NB"]
+							let t_14 = (t_11 - t_9) / (t_10 - t_8) * t_13
+							if (n_2 > 0) {
+								if (+(m.inList(String(p["multipoles/draw only bottom pins"]), n_2)) === 1) {
+									let t_15 = t_8 + (n_2 - 0.5) * t_13
+									let t_16 = -t_11 + (p["multipoles/muxdemux/NB"] - n_2 + 0.5) * t_14
+									rt.moveto(t_15, t_16)
+									if (c42 !== 0) {
+										let t_17 = t_8 + (n_2 - 0.5) * t_13
+										let t_18 = -Math.max(t_11, t_9) - c26
+										rt.lineto(t_17, t_18)
+									} else {
+										let t_19 = t_8 + (n_2 - 0.5) * t_13
+										let t_20 = -t_11 + (p["multipoles/muxdemux/NB"] - n_2 + 0.5) * t_14 - c26
+										rt.lineto(t_19, t_20)
+									}
+								}
+								let t_21 = n_2 - 1
+								n_2 = t_21
+								continue
+							} else {
+								break
+							}
+						}
+						if (c47 !== 0) {
+							let n_9 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_15 = c4
+								let t_16 = c7
+								let t_17 = c10
+								let t_18 = c13
+								let t_20 = 2 * t_17 / p["multipoles/muxdemux/NT"]
+								let t_21 = (t_18 - t_16) / (t_17 - t_15) * t_20
+								if (n_9 > 0) {
+									if (+(m.inList(String(p["multipoles/draw only top pins"]), n_9)) === 1) {
+										let t_22 = t_15 + (n_9 - 0.5) * t_20
+										let t_23 = t_18 - (p["multipoles/muxdemux/NT"] - n_9 + 0.5) * t_21
+										rt.moveto(t_22, t_23)
+										if (c42 !== 0) {
+											let t_24 = t_15 + (n_9 - 0.5) * t_20
+											let t_25 = Math.max(t_18, t_16) + c26
+											rt.lineto(t_24, t_25)
+										} else {
+											let t_26 = t_15 + (n_9 - 0.5) * t_20
+											let t_27 = t_18 - (p["multipoles/muxdemux/NT"] - n_9 + 0.5) * t_21 + c26
+											rt.lineto(t_26, t_27)
+										}
+									}
+									let t_28 = n_9 - 1
+									n_9 = t_28
+									continue
+								} else {
+									break
+								}
+							}
+							rt.usePath("stroke")
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							let n_16 = p["multipoles/muxdemux/NB"]
+							for (;;) {
+								let t_22 = c4
+								let t_23 = c7
+								let t_24 = c10
+								let t_25 = c13
+								let t_27 = 2 * t_24 / p["multipoles/muxdemux/NB"]
+								let t_28 = (t_25 - t_23) / (t_24 - t_22) * t_27
+								if (n_16 > 0) {
+									rt.save()
+									let t_29 = t_22 + (n_16 - 0.5) * t_27
+									let t_30 = -t_25 + (p["multipoles/muxdemux/NB"] - n_16 + 0.5) * t_28
+									rt.restore()
+									let t_31 = n_16 - 1
+									n_16 = t_31
+									continue
+								} else {
+									break
+								}
+							}
+							let n_23 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_29 = c4
+								let t_30 = c7
+								let t_31 = c10
+								let t_32 = c13
+								let t_34 = 2 * t_31 / p["multipoles/muxdemux/NT"]
+								let t_35 = (t_32 - t_30) / (t_31 - t_29) * t_34
+								if (n_23 > 0) {
+									rt.save()
+									let t_36 = t_29 + (n_23 - 0.5) * t_34
+									let t_37 = t_32 - (p["multipoles/muxdemux/NT"] - n_23 + 0.5) * t_35
+									rt.restore()
+									let t_38 = n_23 - 1
+									n_23 = t_38
+									continue
+								} else {
+									break
+								}
+							}
+						} else {
+							rt.usePath("stroke")
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							let n_9 = p["multipoles/muxdemux/NB"]
+							for (;;) {
+								let t_15 = c4
+								let t_16 = c7
+								let t_17 = c10
+								let t_18 = c13
+								let t_20 = 2 * t_17 / p["multipoles/muxdemux/NB"]
+								let t_21 = (t_18 - t_16) / (t_17 - t_15) * t_20
+								if (n_9 > 0) {
+									rt.save()
+									let t_22 = t_15 + (n_9 - 0.5) * t_20
+									let t_23 = -t_18 + (p["multipoles/muxdemux/NB"] - n_9 + 0.5) * t_21
+									rt.restore()
+									let t_24 = n_9 - 1
+									n_9 = t_24
+									continue
+								} else {
+									break
+								}
+							}
+						}
+					} else {
+						if (c47 !== 0) {
+							let n_2 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_8 = c4
+								let t_9 = c7
+								let t_10 = c10
+								let t_11 = c13
+								let t_13 = 2 * t_10 / p["multipoles/muxdemux/NT"]
+								let t_14 = (t_11 - t_9) / (t_10 - t_8) * t_13
+								if (n_2 > 0) {
+									if (+(m.inList(String(p["multipoles/draw only top pins"]), n_2)) === 1) {
+										let t_15 = t_8 + (n_2 - 0.5) * t_13
+										let t_16 = t_11 - (p["multipoles/muxdemux/NT"] - n_2 + 0.5) * t_14
+										rt.moveto(t_15, t_16)
+										if (c42 !== 0) {
+											let t_17 = t_8 + (n_2 - 0.5) * t_13
+											let t_18 = Math.max(t_11, t_9) + c26
+											rt.lineto(t_17, t_18)
+										} else {
+											let t_19 = t_8 + (n_2 - 0.5) * t_13
+											let t_20 = t_11 - (p["multipoles/muxdemux/NT"] - n_2 + 0.5) * t_14 + c26
+											rt.lineto(t_19, t_20)
+										}
+									}
+									let t_21 = n_2 - 1
+									n_2 = t_21
+									continue
+								} else {
+									break
+								}
+							}
+							rt.usePath("stroke")
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							let n_9 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_15 = c4
+								let t_16 = c7
+								let t_17 = c10
+								let t_18 = c13
+								let t_20 = 2 * t_17 / p["multipoles/muxdemux/NT"]
+								let t_21 = (t_18 - t_16) / (t_17 - t_15) * t_20
+								if (n_9 > 0) {
+									rt.save()
+									let t_22 = t_15 + (n_9 - 0.5) * t_20
+									let t_23 = t_18 - (p["multipoles/muxdemux/NT"] - n_9 + 0.5) * t_21
+									rt.restore()
+									let t_24 = n_9 - 1
+									n_9 = t_24
+									continue
+								} else {
+									break
+								}
+							}
+						} else {
+							rt.usePath("stroke")
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+							rt.save()
+							rt.restore()
+						}
+					}
+				}
+			}
+		} else {
+			rt.save()
+			rt.restore()
+			rt.save()
+			rt.restore()
+			rt.save()
+			rt.restore()
+			rt.save()
+			rt.restore()
+			if (c27 !== 0) {
+				let j_3 = 0
+				if (c17 !== 0) {
+					let j_2 = 0
+					if (c29 !== 0) {
+						const j_1 = c36
+						j_2 = j_1
+					} else {
+						j_2 = c33
+					}
+					j_3 = j_2
+				} else {
+					j_3 = c38
+				}
+				let n_5 = p["multipoles/muxdemux/NL"]
+				for (;;) {
+					if (n_5 > 0) {
+						rt.save()
+						if (c17 !== 0) {
+							if (n_5 > c40) {
+								if (c29 !== 0) {
+									const j_6 = n_5 === c41 ? c22 : c4
+								}
+							}
+						}
+						rt.restore()
+						let t_14 = n_5 - 1
+						n_5 = t_14
+						continue
+					} else {
+						break
+					}
+				}
+				if (c45 !== 0) {
+					let n_7 = p["multipoles/muxdemux/NR"]
+					for (;;) {
+						let t_13 = c10
+						let t_14 = c13
+						let t_17 = 2 * t_14 / p["multipoles/muxdemux/NR"]
+						if (n_7 > 0) {
+							rt.save()
+							let t_19 = t_14 + (0.5 - n_7) * t_17
+							rt.restore()
+							let t_20 = n_7 - 1
+							n_7 = t_20
+							continue
+						} else {
+							break
+						}
+					}
+					if (c46 !== 0) {
+						let n_14 = p["multipoles/muxdemux/NB"]
+						for (;;) {
+							let t_22 = c4
+							let t_23 = c7
+							let t_25 = c10
+							let t_26 = c13
+							let t_29 = 2 * t_25 / p["multipoles/muxdemux/NB"]
+							let t_30 = (t_26 - t_23) / (t_25 - t_22) * t_29
+							if (n_14 > 0) {
+								rt.save()
+								let t_31 = t_22 + (n_14 - 0.5) * t_29
+								let t_32 = -t_26 + (p["multipoles/muxdemux/NB"] - n_14 + 0.5) * t_30
+								rt.restore()
+								let t_33 = n_14 - 1
+								n_14 = t_33
+								continue
+							} else {
+								break
+							}
+						}
+						if (c47 !== 0) {
+							let n_23 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_31 = c4
+								let t_32 = c7
+								let t_34 = c10
+								let t_35 = c13
+								let t_38 = 2 * t_34 / p["multipoles/muxdemux/NT"]
+								let t_39 = (t_35 - t_32) / (t_34 - t_31) * t_38
+								if (n_23 > 0) {
+									rt.save()
+									let t_40 = t_31 + (n_23 - 0.5) * t_38
+									let t_41 = t_35 - (p["multipoles/muxdemux/NT"] - n_23 + 0.5) * t_39
+									rt.restore()
+									let t_42 = n_23 - 1
+									n_23 = t_42
+									continue
+								} else {
+									break
+								}
+							}
+						}
+					} else {
+						if (c47 !== 0) {
+							let n_14 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_22 = c4
+								let t_23 = c7
+								let t_25 = c10
+								let t_26 = c13
+								let t_29 = 2 * t_25 / p["multipoles/muxdemux/NT"]
+								let t_30 = (t_26 - t_23) / (t_25 - t_22) * t_29
+								if (n_14 > 0) {
+									rt.save()
+									let t_31 = t_22 + (n_14 - 0.5) * t_29
+									let t_32 = t_26 - (p["multipoles/muxdemux/NT"] - n_14 + 0.5) * t_30
+									rt.restore()
+									let t_33 = n_14 - 1
+									n_14 = t_33
+									continue
+								} else {
+									break
+								}
+							}
+						}
+					}
+				} else {
+					if (c46 !== 0) {
+						let n_7 = p["multipoles/muxdemux/NB"]
+						for (;;) {
+							let t_14 = c4
+							let t_15 = c7
+							let t_16 = c10
+							let t_17 = c13
+							let t_20 = 2 * t_16 / p["multipoles/muxdemux/NB"]
+							let t_21 = (t_17 - t_15) / (t_16 - t_14) * t_20
+							if (n_7 > 0) {
+								rt.save()
+								let t_22 = t_14 + (n_7 - 0.5) * t_20
+								let t_23 = -t_17 + (p["multipoles/muxdemux/NB"] - n_7 + 0.5) * t_21
+								rt.restore()
+								let t_24 = n_7 - 1
+								n_7 = t_24
+								continue
+							} else {
+								break
+							}
+						}
+						if (c47 !== 0) {
+							let n_15 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_22 = c4
+								let t_23 = c7
+								let t_24 = c10
+								let t_25 = c13
+								let t_28 = 2 * t_24 / p["multipoles/muxdemux/NT"]
+								let t_29 = (t_25 - t_23) / (t_24 - t_22) * t_28
+								if (n_15 > 0) {
+									rt.save()
+									let t_30 = t_22 + (n_15 - 0.5) * t_28
+									let t_31 = t_25 - (p["multipoles/muxdemux/NT"] - n_15 + 0.5) * t_29
+									rt.restore()
+									let t_32 = n_15 - 1
+									n_15 = t_32
+									continue
+								} else {
+									break
+								}
+							}
+						}
+					} else {
+						if (c47 !== 0) {
+							let n_7 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_14 = c4
+								let t_15 = c7
+								let t_16 = c10
+								let t_17 = c13
+								let t_20 = 2 * t_16 / p["multipoles/muxdemux/NT"]
+								let t_21 = (t_17 - t_15) / (t_16 - t_14) * t_20
+								if (n_7 > 0) {
+									rt.save()
+									let t_22 = t_14 + (n_7 - 0.5) * t_20
+									let t_23 = t_17 - (p["multipoles/muxdemux/NT"] - n_7 + 0.5) * t_21
+									rt.restore()
+									let t_24 = n_7 - 1
+									n_7 = t_24
+									continue
+								} else {
+									break
+								}
+							}
+						}
+					}
+				}
+			} else {
+				if (c45 !== 0) {
+					let n_2 = p["multipoles/muxdemux/NR"]
+					for (;;) {
+						let t_7 = c10
+						let t_8 = c13
+						let t_10 = 2 * t_8 / p["multipoles/muxdemux/NR"]
+						if (n_2 > 0) {
+							rt.save()
+							let t_12 = t_8 + (0.5 - n_2) * t_10
+							rt.restore()
+							let t_13 = n_2 - 1
+							n_2 = t_13
+							continue
+						} else {
+							break
+						}
+					}
+					if (c46 !== 0) {
+						let n_8 = p["multipoles/muxdemux/NB"]
+						for (;;) {
+							let t_15 = c4
+							let t_16 = c7
+							let t_18 = c10
+							let t_19 = c13
+							let t_21 = 2 * t_18 / p["multipoles/muxdemux/NB"]
+							let t_22 = (t_19 - t_16) / (t_18 - t_15) * t_21
+							if (n_8 > 0) {
+								rt.save()
+								let t_23 = t_15 + (n_8 - 0.5) * t_21
+								let t_24 = -t_19 + (p["multipoles/muxdemux/NB"] - n_8 + 0.5) * t_22
+								rt.restore()
+								let t_25 = n_8 - 1
+								n_8 = t_25
+								continue
+							} else {
+								break
+							}
+						}
+						if (c47 !== 0) {
+							let n_16 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_23 = c4
+								let t_24 = c7
+								let t_26 = c10
+								let t_27 = c13
+								let t_29 = 2 * t_26 / p["multipoles/muxdemux/NT"]
+								let t_30 = (t_27 - t_24) / (t_26 - t_23) * t_29
+								if (n_16 > 0) {
+									rt.save()
+									let t_31 = t_23 + (n_16 - 0.5) * t_29
+									let t_32 = t_27 - (p["multipoles/muxdemux/NT"] - n_16 + 0.5) * t_30
+									rt.restore()
+									let t_33 = n_16 - 1
+									n_16 = t_33
+									continue
+								} else {
+									break
+								}
+							}
+						}
+					} else {
+						if (c47 !== 0) {
+							let n_8 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_15 = c4
+								let t_16 = c7
+								let t_18 = c10
+								let t_19 = c13
+								let t_21 = 2 * t_18 / p["multipoles/muxdemux/NT"]
+								let t_22 = (t_19 - t_16) / (t_18 - t_15) * t_21
+								if (n_8 > 0) {
+									rt.save()
+									let t_23 = t_15 + (n_8 - 0.5) * t_21
+									let t_24 = t_19 - (p["multipoles/muxdemux/NT"] - n_8 + 0.5) * t_22
+									rt.restore()
+									let t_25 = n_8 - 1
+									n_8 = t_25
+									continue
+								} else {
+									break
+								}
+							}
+						}
+					}
+				} else {
+					if (c46 !== 0) {
+						let n_2 = p["multipoles/muxdemux/NB"]
+						for (;;) {
+							let t_8 = c4
+							let t_9 = c7
+							let t_10 = c10
+							let t_11 = c13
+							let t_13 = 2 * t_10 / p["multipoles/muxdemux/NB"]
+							let t_14 = (t_11 - t_9) / (t_10 - t_8) * t_13
+							if (n_2 > 0) {
+								rt.save()
+								let t_15 = t_8 + (n_2 - 0.5) * t_13
+								let t_16 = -t_11 + (p["multipoles/muxdemux/NB"] - n_2 + 0.5) * t_14
+								rt.restore()
+								let t_17 = n_2 - 1
+								n_2 = t_17
+								continue
+							} else {
+								break
+							}
+						}
+						if (c47 !== 0) {
+							let n_9 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_15 = c4
+								let t_16 = c7
+								let t_17 = c10
+								let t_18 = c13
+								let t_20 = 2 * t_17 / p["multipoles/muxdemux/NT"]
+								let t_21 = (t_18 - t_16) / (t_17 - t_15) * t_20
+								if (n_9 > 0) {
+									rt.save()
+									let t_22 = t_15 + (n_9 - 0.5) * t_20
+									let t_23 = t_18 - (p["multipoles/muxdemux/NT"] - n_9 + 0.5) * t_21
+									rt.restore()
+									let t_24 = n_9 - 1
+									n_9 = t_24
+									continue
+								} else {
+									break
+								}
+							}
+						}
+					} else {
+						if (c47 !== 0) {
+							let n_2 = p["multipoles/muxdemux/NT"]
+							for (;;) {
+								let t_8 = c4
+								let t_9 = c7
+								let t_10 = c10
+								let t_11 = c13
+								let t_13 = 2 * t_10 / p["multipoles/muxdemux/NT"]
+								let t_14 = (t_11 - t_9) / (t_10 - t_8) * t_13
+								if (n_2 > 0) {
+									rt.save()
+									let t_15 = t_8 + (n_2 - 0.5) * t_13
+									let t_16 = t_11 - (p["multipoles/muxdemux/NT"] - n_2 + 0.5) * t_14
+									rt.restore()
+									let t_17 = n_2 - 1
+									n_2 = t_17
+									continue
+								} else {
+									break
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	} else {
+		rt.save()
+		rt.restore()
+		rt.save()
+		rt.restore()
+		rt.save()
+		rt.restore()
+		rt.save()
+		rt.restore()
+		if (c27 !== 0) {
+			let j_3 = 0
+			if (c17 !== 0) {
+				let j_2 = 0
+				if (c29 !== 0) {
+					const j_1 = c36
+					j_2 = j_1
+				} else {
+					j_2 = c33
+				}
+				j_3 = j_2
+			} else {
+				j_3 = c38
+			}
+			let n_5 = p["multipoles/muxdemux/NL"]
+			for (;;) {
+				if (n_5 > 0) {
+					rt.save()
+					if (c17 !== 0) {
+						if (n_5 > c40) {
+							if (c29 !== 0) {
+								const j_6 = n_5 === c41 ? c22 : c4
+							}
+						}
+					}
+					rt.restore()
+					let t_14 = n_5 - 1
+					n_5 = t_14
+					continue
+				} else {
+					break
+				}
+			}
+			if (c45 !== 0) {
+				let n_7 = p["multipoles/muxdemux/NR"]
+				for (;;) {
+					let t_13 = c10
+					let t_14 = c13
+					let t_17 = 2 * t_14 / p["multipoles/muxdemux/NR"]
+					if (n_7 > 0) {
+						rt.save()
+						let t_19 = t_14 + (0.5 - n_7) * t_17
+						rt.restore()
+						let t_20 = n_7 - 1
+						n_7 = t_20
+						continue
+					} else {
+						break
+					}
+				}
+				if (c46 !== 0) {
+					let n_14 = p["multipoles/muxdemux/NB"]
+					for (;;) {
+						let t_22 = c4
+						let t_23 = c7
+						let t_25 = c10
+						let t_26 = c13
+						let t_29 = 2 * t_25 / p["multipoles/muxdemux/NB"]
+						let t_30 = (t_26 - t_23) / (t_25 - t_22) * t_29
+						if (n_14 > 0) {
+							rt.save()
+							let t_31 = t_22 + (n_14 - 0.5) * t_29
+							let t_32 = -t_26 + (p["multipoles/muxdemux/NB"] - n_14 + 0.5) * t_30
+							rt.restore()
+							let t_33 = n_14 - 1
+							n_14 = t_33
+							continue
+						} else {
+							break
+						}
+					}
+					if (c47 !== 0) {
+						let n_23 = p["multipoles/muxdemux/NT"]
+						for (;;) {
+							let t_31 = c4
+							let t_32 = c7
+							let t_34 = c10
+							let t_35 = c13
+							let t_38 = 2 * t_34 / p["multipoles/muxdemux/NT"]
+							let t_39 = (t_35 - t_32) / (t_34 - t_31) * t_38
+							if (n_23 > 0) {
+								rt.save()
+								let t_40 = t_31 + (n_23 - 0.5) * t_38
+								let t_41 = t_35 - (p["multipoles/muxdemux/NT"] - n_23 + 0.5) * t_39
+								rt.restore()
+								let t_42 = n_23 - 1
+								n_23 = t_42
+								continue
+							} else {
+								break
+							}
+						}
+					}
+				} else {
+					if (c47 !== 0) {
+						let n_14 = p["multipoles/muxdemux/NT"]
+						for (;;) {
+							let t_22 = c4
+							let t_23 = c7
+							let t_25 = c10
+							let t_26 = c13
+							let t_29 = 2 * t_25 / p["multipoles/muxdemux/NT"]
+							let t_30 = (t_26 - t_23) / (t_25 - t_22) * t_29
+							if (n_14 > 0) {
+								rt.save()
+								let t_31 = t_22 + (n_14 - 0.5) * t_29
+								let t_32 = t_26 - (p["multipoles/muxdemux/NT"] - n_14 + 0.5) * t_30
+								rt.restore()
+								let t_33 = n_14 - 1
+								n_14 = t_33
+								continue
+							} else {
+								break
+							}
+						}
+					}
+				}
+			} else {
+				if (c46 !== 0) {
+					let n_7 = p["multipoles/muxdemux/NB"]
+					for (;;) {
+						let t_14 = c4
+						let t_15 = c7
+						let t_16 = c10
+						let t_17 = c13
+						let t_20 = 2 * t_16 / p["multipoles/muxdemux/NB"]
+						let t_21 = (t_17 - t_15) / (t_16 - t_14) * t_20
+						if (n_7 > 0) {
+							rt.save()
+							let t_22 = t_14 + (n_7 - 0.5) * t_20
+							let t_23 = -t_17 + (p["multipoles/muxdemux/NB"] - n_7 + 0.5) * t_21
+							rt.restore()
+							let t_24 = n_7 - 1
+							n_7 = t_24
+							continue
+						} else {
+							break
+						}
+					}
+					if (c47 !== 0) {
+						let n_15 = p["multipoles/muxdemux/NT"]
+						for (;;) {
+							let t_22 = c4
+							let t_23 = c7
+							let t_24 = c10
+							let t_25 = c13
+							let t_28 = 2 * t_24 / p["multipoles/muxdemux/NT"]
+							let t_29 = (t_25 - t_23) / (t_24 - t_22) * t_28
+							if (n_15 > 0) {
+								rt.save()
+								let t_30 = t_22 + (n_15 - 0.5) * t_28
+								let t_31 = t_25 - (p["multipoles/muxdemux/NT"] - n_15 + 0.5) * t_29
+								rt.restore()
+								let t_32 = n_15 - 1
+								n_15 = t_32
+								continue
+							} else {
+								break
+							}
+						}
+					}
+				} else {
+					if (c47 !== 0) {
+						let n_7 = p["multipoles/muxdemux/NT"]
+						for (;;) {
+							let t_14 = c4
+							let t_15 = c7
+							let t_16 = c10
+							let t_17 = c13
+							let t_20 = 2 * t_16 / p["multipoles/muxdemux/NT"]
+							let t_21 = (t_17 - t_15) / (t_16 - t_14) * t_20
+							if (n_7 > 0) {
+								rt.save()
+								let t_22 = t_14 + (n_7 - 0.5) * t_20
+								let t_23 = t_17 - (p["multipoles/muxdemux/NT"] - n_7 + 0.5) * t_21
+								rt.restore()
+								let t_24 = n_7 - 1
+								n_7 = t_24
+								continue
+							} else {
+								break
+							}
+						}
+					}
+				}
+			}
+		} else {
+			if (c45 !== 0) {
+				let n_2 = p["multipoles/muxdemux/NR"]
+				for (;;) {
+					let t_7 = c10
+					let t_8 = c13
+					let t_10 = 2 * t_8 / p["multipoles/muxdemux/NR"]
+					if (n_2 > 0) {
+						rt.save()
+						let t_12 = t_8 + (0.5 - n_2) * t_10
+						rt.restore()
+						let t_13 = n_2 - 1
+						n_2 = t_13
+						continue
+					} else {
+						break
+					}
+				}
+				if (c46 !== 0) {
+					let n_8 = p["multipoles/muxdemux/NB"]
+					for (;;) {
+						let t_15 = c4
+						let t_16 = c7
+						let t_18 = c10
+						let t_19 = c13
+						let t_21 = 2 * t_18 / p["multipoles/muxdemux/NB"]
+						let t_22 = (t_19 - t_16) / (t_18 - t_15) * t_21
+						if (n_8 > 0) {
+							rt.save()
+							let t_23 = t_15 + (n_8 - 0.5) * t_21
+							let t_24 = -t_19 + (p["multipoles/muxdemux/NB"] - n_8 + 0.5) * t_22
+							rt.restore()
+							let t_25 = n_8 - 1
+							n_8 = t_25
+							continue
+						} else {
+							break
+						}
+					}
+					if (c47 !== 0) {
+						let n_16 = p["multipoles/muxdemux/NT"]
+						for (;;) {
+							let t_23 = c4
+							let t_24 = c7
+							let t_26 = c10
+							let t_27 = c13
+							let t_29 = 2 * t_26 / p["multipoles/muxdemux/NT"]
+							let t_30 = (t_27 - t_24) / (t_26 - t_23) * t_29
+							if (n_16 > 0) {
+								rt.save()
+								let t_31 = t_23 + (n_16 - 0.5) * t_29
+								let t_32 = t_27 - (p["multipoles/muxdemux/NT"] - n_16 + 0.5) * t_30
+								rt.restore()
+								let t_33 = n_16 - 1
+								n_16 = t_33
+								continue
+							} else {
+								break
+							}
+						}
+					}
+				} else {
+					if (c47 !== 0) {
+						let n_8 = p["multipoles/muxdemux/NT"]
+						for (;;) {
+							let t_15 = c4
+							let t_16 = c7
+							let t_18 = c10
+							let t_19 = c13
+							let t_21 = 2 * t_18 / p["multipoles/muxdemux/NT"]
+							let t_22 = (t_19 - t_16) / (t_18 - t_15) * t_21
+							if (n_8 > 0) {
+								rt.save()
+								let t_23 = t_15 + (n_8 - 0.5) * t_21
+								let t_24 = t_19 - (p["multipoles/muxdemux/NT"] - n_8 + 0.5) * t_22
+								rt.restore()
+								let t_25 = n_8 - 1
+								n_8 = t_25
+								continue
+							} else {
+								break
+							}
+						}
+					}
+				}
+			} else {
+				if (c46 !== 0) {
+					let n_2 = p["multipoles/muxdemux/NB"]
+					for (;;) {
+						let t_8 = c4
+						let t_9 = c7
+						let t_10 = c10
+						let t_11 = c13
+						let t_13 = 2 * t_10 / p["multipoles/muxdemux/NB"]
+						let t_14 = (t_11 - t_9) / (t_10 - t_8) * t_13
+						if (n_2 > 0) {
+							rt.save()
+							let t_15 = t_8 + (n_2 - 0.5) * t_13
+							let t_16 = -t_11 + (p["multipoles/muxdemux/NB"] - n_2 + 0.5) * t_14
+							rt.restore()
+							let t_17 = n_2 - 1
+							n_2 = t_17
+							continue
+						} else {
+							break
+						}
+					}
+					if (c47 !== 0) {
+						let n_9 = p["multipoles/muxdemux/NT"]
+						for (;;) {
+							let t_15 = c4
+							let t_16 = c7
+							let t_17 = c10
+							let t_18 = c13
+							let t_20 = 2 * t_17 / p["multipoles/muxdemux/NT"]
+							let t_21 = (t_18 - t_16) / (t_17 - t_15) * t_20
+							if (n_9 > 0) {
+								rt.save()
+								let t_22 = t_15 + (n_9 - 0.5) * t_20
+								let t_23 = t_18 - (p["multipoles/muxdemux/NT"] - n_9 + 0.5) * t_21
+								rt.restore()
+								let t_24 = n_9 - 1
+								n_9 = t_24
+								continue
+							} else {
+								break
+							}
+						}
+					}
+				} else {
+					if (c47 !== 0) {
+						let n_2 = p["multipoles/muxdemux/NT"]
+						for (;;) {
+							let t_8 = c4
+							let t_9 = c7
+							let t_10 = c10
+							let t_11 = c13
+							let t_13 = 2 * t_10 / p["multipoles/muxdemux/NT"]
+							let t_14 = (t_11 - t_9) / (t_10 - t_8) * t_13
+							if (n_2 > 0) {
+								rt.save()
+								let t_15 = t_8 + (n_2 - 0.5) * t_13
+								let t_16 = t_11 - (p["multipoles/muxdemux/NT"] - n_2 + 0.5) * t_14
+								rt.restore()
+								let t_17 = n_2 - 1
+								n_2 = t_17
+								continue
+							} else {
+								break
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	rt.restore()
+}
+
+export function muxdemux_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
+	name = m.ANCHOR_ALIASES.compass[name] ?? name
+	const a0 = p["muxdemuxes/scale"] * p["bipoles/length"]
+	const a1 = -p["multipoles/muxdemux/base len"]
+	const a2 = a1 * p["multipoles/muxdemux/w"]
+	const a3 = a2 * a0
+	const a4 = a3 / 2
+	const a5 = Math.max(p["multipoles/muxdemux/Rh"], p["multipoles/muxdemux/Lh"])
+	const a6 = p["multipoles/muxdemux/base len"] * a5
+	const a7 = a6 * a0
+	const a8 = a7 / 2
+	const a9 = -a4
+	const a10 = -a8
+	const a11 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/w"]
+	const a12 = a11 * a0
+	const a13 = a12 / 2
+	const a14 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/Rh"]
+	const a15 = a14 * a0
+	const a16 = a15 / 2
+	const a17 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/Lh"]
+	const a18 = a17 * a0
+	const a19 = a18 / 2
+	const a20 = a19 + a16
+	const a21 = a20 / 2
+	const a22 = 2 * p["multipoles/muxdemux/inset w"]
+	const a23 = p["multipoles/muxdemux/w"] - a22
+	const a24 = a1 * a23
+	const a25 = a24 * a0
+	const a26 = a25 / 2
+	const a27 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/inset Lh"]
+	const a28 = a27 * a0
+	const a29 = a28 / 2
+	const a30 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/inset Rh"]
+	const a31 = a30 * a0
+	const a32 = a31 / 2
+	const a33 = (-0.5) * a32
+	const a34 = a29 + a33
+	const a35 = a4 + a26
+	const a36 = a35 / 2
+	const a37 = a26 / 2
+	const a38 = a21 + a32
+	const a39 = a38 / 2
+	switch (name) {
+		case "text": return { x: p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/inset w"] * a0 / 2, y: 0 }
+		case "north west": return { x: a4, y: a8 }
+		case "north east": return { x: a9, y: a8 }
+		case "south east": return { x: a9, y: a10 }
+		case "south west": return { x: a4, y: a10 }
+		case "north": return { x: 0, y: a8 }
+		case "east": return { x: a9, y: 0 }
+		case "south": return { x: 0, y: a10 }
+		case "west":
+		case "left":
+		case "inset left": return { x: a4, y: 0 }
+		case "center": return { x: 0, y: 0 }
+		case "top right": return { x: a13, y: a16 }
+		case "bottom right": return { x: a13, y: -a16 }
+		case "right": return { x: a13, y: 0 }
+		case "top left": return { x: a4, y: a19 }
+		case "bottom left": return { x: a4, y: -a19 }
+		case "top": return { x: 0, y: a21 }
+		case "bottom": return { x: 0, y: -a21 }
+		case "inset top right": return { x: a26, y: a34 }
+		case "inset bottom right": return { x: a26, y: -a34 }
+		case "inset right": return { x: a26, y: 0 }
+		case "inset top left": return { x: a4, y: a29 }
+		case "inset bottom left": return { x: a4, y: -a29 }
+		case "inset bottom": return { x: a36, y: -a32 + a37 }
+		case "inset top": return { x: a36, y: a32 - a37 }
+		case "inset center": return { x: (a26 + a4) / 2, y: 0 }
+		case "narrow center": return { x: (a13 + a26) / 2, y: 0 }
+		case "center up": return { x: 0, y: a39 }
+		case "center down": return { x: 0, y: -a39 }
+	}
+	{
+		const f = /^tpin (\d+)$/.exec(name)
+		if (f) {
+			const index = Number(f[1])
+			const b0 = +(index > p["multipoles/muxdemux/NT"])
+			const b1 = +(p["multipoles/muxdemux/NT"] > 0)
+			const b2 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/Lh"]
+			const b3 = p["muxdemuxes/scale"] * p["bipoles/length"]
+			const b4 = b2 * b3
+			const b5 = b4 / 2
+			const b6 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/Rh"]
+			const b7 = b6 * b3
+			const b8 = b7 / 2
+			const b9 = Math.max(b5, b8)
+			const b10 = b3 * p["multipoles/external pins width"]
+			const b11 = b9 + b10
+			const b12 = p["multipoles/muxdemux/NT"] - index
+			const b13 = b12 + 0.5
+			const b14 = b8 - b5
+			const b15 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/w"]
+			const b16 = b15 * b3
+			const b17 = b16 / 2
+			const b18 = -p["multipoles/muxdemux/base len"]
+			const b19 = b18 * p["multipoles/muxdemux/w"]
+			const b20 = b19 * b3
+			const b21 = b20 / 2
+			const b22 = b17 - b21
+			const b23 = b14 / b22
+			const b24 = 2 * b17
+			const b25 = b24 / p["multipoles/muxdemux/NT"]
+			const b26 = b23 * b25
+			const b27 = b13 * b26
+			const b28 = b8 - b27
+			const b29 = index - 0.5
+			const b30 = b29 * b25
+			const b31 = b21 + b30
+			if (+(m.inList(String(p["multipoles/draw only top pins"]), index)) === 1) {
+				if (b0 !== 0) {
+					rt.fail("circuitikz: You requested top pin the requested number for mux/demux shape \\tikz@fig@name  which has been defined with the requested number top pins")
+				} else {
+					let j_1 = 0
+					let j_2 = 0
+					if (b1 !== 0) {
+						const j_0 = p["multipoles/muxdemux/square pins"] > 0 ? b11 : b28 + b10
+						j_1 = b31
+						j_2 = j_0
+					} else {
+						j_1 = 0
+						j_2 = b11
+					}
+					return { x: j_1, y: j_2 }
+				}
+			} else {
+				if (b0 !== 0) {
+					rt.fail("circuitikz: You requested top pin the requested number for mux/demux shape \\tikz@fig@name  which has been defined with the requested number top pins")
+				} else {
+					const j_0 = b1 ? b31 : 0
+					const j_1 = b1 ? b28 : b8 - b14 / 2
+					const j_2 = b1 ? b25 : 0
+					return { x: j_0, y: j_1 }
+				}
+			}
+		}
+	}
+	{
+		const f = /^btpin (\d+)$/.exec(name)
+		if (f) {
+			const index = Number(f[1])
+			const b0 = +(p["multipoles/muxdemux/NT"] > 0)
+			const b1 = -p["multipoles/muxdemux/base len"]
+			const b2 = b1 * p["multipoles/muxdemux/w"]
+			const b3 = p["muxdemuxes/scale"] * p["bipoles/length"]
+			const b4 = b2 * b3
+			const b5 = b4 / 2
+			const b6 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/w"]
+			const b7 = b6 * b3
+			const b8 = b7 / 2
+			const b9 = 2 * b8
+			const b10 = b9 / p["multipoles/muxdemux/NT"]
+			const b11 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/Rh"]
+			const b12 = b11 * b3
+			const b13 = b12 / 2
+			const b14 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/Lh"]
+			const b15 = b14 * b3
+			const b16 = b15 / 2
+			const b17 = b13 - b16
+			if (index > p["multipoles/muxdemux/NT"]) {
+				rt.fail("circuitikz: You requested top pin the requested number for mux/demux shape \\tikz@fig@name  which has been defined with the requested number top pins")
+			} else {
+				const j_0 = b0 ? b5 + (index - 0.5) * b10 : 0
+				const j_1 = b0 ? b13 - (p["multipoles/muxdemux/NT"] - index + 0.5) * (b17 / (b8 - b5) * b10) : b13 - b17 / 2
+				return { x: j_0, y: j_1 }
+			}
+		}
+	}
+	{
+		const f = /^bpin (\d+)$/.exec(name)
+		if (f) {
+			const index = Number(f[1])
+			const b0 = +(index > p["multipoles/muxdemux/NB"])
+			const b1 = +(p["multipoles/muxdemux/NB"] > 0)
+			const b2 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/Lh"]
+			const b3 = p["muxdemuxes/scale"] * p["bipoles/length"]
+			const b4 = b2 * b3
+			const b5 = b4 / 2
+			const b6 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/Rh"]
+			const b7 = b6 * b3
+			const b8 = b7 / 2
+			const b9 = Math.max(b5, b8)
+			const b10 = -b9
+			const b11 = b3 * p["multipoles/external pins width"]
+			const b12 = b10 - b11
+			const b13 = -b8
+			const b14 = p["multipoles/muxdemux/NB"] - index
+			const b15 = b14 + 0.5
+			const b16 = b8 - b5
+			const b17 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/w"]
+			const b18 = b17 * b3
+			const b19 = b18 / 2
+			const b20 = -p["multipoles/muxdemux/base len"]
+			const b21 = b20 * p["multipoles/muxdemux/w"]
+			const b22 = b21 * b3
+			const b23 = b22 / 2
+			const b24 = b19 - b23
+			const b25 = b16 / b24
+			const b26 = 2 * b19
+			const b27 = b26 / p["multipoles/muxdemux/NB"]
+			const b28 = b25 * b27
+			const b29 = b15 * b28
+			const b30 = b13 + b29
+			const b31 = index - 0.5
+			const b32 = b31 * b27
+			const b33 = b23 + b32
+			if (+(m.inList(String(p["multipoles/draw only bottom pins"]), index)) === 1) {
+				if (b0 !== 0) {
+					rt.fail("circuitikz: You requested bottom pin the requested number for mux/demux shape \\tikz@fig@name  which has been defined with the requested number bottom pins")
+				} else {
+					let j_1 = 0
+					let j_2 = 0
+					if (b1 !== 0) {
+						const j_0 = p["multipoles/muxdemux/square pins"] > 0 ? b12 : b30 - b11
+						j_1 = b33
+						j_2 = j_0
+					} else {
+						j_1 = 0
+						j_2 = b12
+					}
+					return { x: j_1, y: j_2 }
+				}
+			} else {
+				if (b0 !== 0) {
+					rt.fail("circuitikz: You requested bottom pin the requested number for mux/demux shape \\tikz@fig@name  which has been defined with the requested number bottom pins")
+				} else {
+					const j_0 = b1 ? b33 : 0
+					const j_1 = b1 ? b30 : b13 + b16 / 2
+					const j_2 = b1 ? b27 : 0
+					return { x: j_0, y: j_1 }
+				}
+			}
+		}
+	}
+	{
+		const f = /^bbpin (\d+)$/.exec(name)
+		if (f) {
+			const index = Number(f[1])
+			const b0 = +(p["multipoles/muxdemux/NB"] > 0)
+			const b1 = -p["multipoles/muxdemux/base len"]
+			const b2 = b1 * p["multipoles/muxdemux/w"]
+			const b3 = p["muxdemuxes/scale"] * p["bipoles/length"]
+			const b4 = b2 * b3
+			const b5 = b4 / 2
+			const b6 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/w"]
+			const b7 = b6 * b3
+			const b8 = b7 / 2
+			const b9 = 2 * b8
+			const b10 = b9 / p["multipoles/muxdemux/NB"]
+			const b11 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/Rh"]
+			const b12 = b11 * b3
+			const b13 = b12 / 2
+			const b14 = -b13
+			const b15 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/Lh"]
+			const b16 = b15 * b3
+			const b17 = b16 / 2
+			const b18 = b13 - b17
+			if (index > p["multipoles/muxdemux/NB"]) {
+				rt.fail("circuitikz: You requested bottom pin the requested number for mux/demux shape \\tikz@fig@name  which has been defined with the requested number bottom pins")
+			} else {
+				const j_0 = b0 ? b5 + (index - 0.5) * b10 : 0
+				const j_1 = b0 ? b14 + (p["multipoles/muxdemux/NB"] - index + 0.5) * (b18 / (b8 - b5) * b10) : b14 + b18 / 2
+				return { x: j_0, y: j_1 }
+			}
+		}
+	}
+	{
+		const f = /^rpin (\d+)$/.exec(name)
+		if (f) {
+			const index = Number(f[1])
+			const b0 = +(index > p["multipoles/muxdemux/NR"])
+			const b1 = +(p["multipoles/muxdemux/NR"] > 1)
+			const b2 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/Rh"]
+			const b3 = p["muxdemuxes/scale"] * p["bipoles/length"]
+			const b4 = b2 * b3
+			const b5 = b4 / 2
+			const b6 = 0.5 - index
+			const b7 = 2 * b5
+			const b8 = b7 / p["multipoles/muxdemux/NR"]
+			const b9 = b6 * b8
+			const b10 = b5 + b9
+			const b11 = b1 ? b10 : 0
+			const b12 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/w"]
+			const b13 = b12 * b3
+			const b14 = b13 / 2
+			if (+(m.inList(String(p["multipoles/draw only right pins"]), index)) === 1) {
+				if (b0 !== 0) {
+					rt.fail("circuitikz: You requested right pin the requested number for mux/demux shape \\tikz@fig@name  which has been defined with the requested number right pins")
+				} else {
+					const j_0 = b11
+					return { x: b14 + b3 * p["multipoles/external pins width"], y: j_0 }
+				}
+			} else {
+				if (b0 !== 0) {
+					rt.fail("circuitikz: You requested right pin the requested number for mux/demux shape \\tikz@fig@name  which has been defined with the requested number right pins")
+				} else {
+					const j_0 = b11
+					return { x: b14, y: j_0 }
+				}
+			}
+		}
+	}
+	{
+		const f = /^brpin (\d+)$/.exec(name)
+		if (f) {
+			const index = Number(f[1])
+			const b0 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/Rh"]
+			const b1 = p["muxdemuxes/scale"] * p["bipoles/length"]
+			const b2 = b0 * b1
+			const b3 = b2 / 2
+			if (index > p["multipoles/muxdemux/NR"]) {
+				rt.fail("circuitikz: You requested right pin the requested number for mux/demux shape \\tikz@fig@name  which has been defined with the requested number right pins")
+			} else {
+				const j_0 = p["multipoles/muxdemux/NR"] > 1 ? b3 + (0.5 - index) * (2 * b3 / p["multipoles/muxdemux/NR"]) : 0
+				return { x: p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/w"] * b1 / 2, y: j_0 }
+			}
+		}
+	}
+	{
+		const f = /^lpin (\d+)$/.exec(name)
+		if (f) {
+			const index = Number(f[1])
+			const b0 = +(index > p["multipoles/muxdemux/NL"])
+			const b1 = +(p["multipoles/muxdemux/NL"] > 1)
+			const b2 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/inset Lh"]
+			const b3 = p["muxdemuxes/scale"] * p["bipoles/length"]
+			const b4 = b2 * b3
+			const b5 = b4 / 2
+			const b6 = +(b5 > 0)
+			const b7 = p["multipoles/muxdemux/NL"] % 2
+			const b8 = +(b7 !== 0)
+			const b9 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/Lh"]
+			const b10 = b9 * b3
+			const b11 = b10 / 2
+			const b12 = b11 - b5
+			const b13 = 2 * b12
+			const b14 = p["multipoles/muxdemux/NL"] - 1
+			const b15 = b13 / b14
+			const b16 = b13 / p["multipoles/muxdemux/NL"]
+			const b17 = b8 ? b15 : b16
+			const b18 = 2 * b11
+			const b19 = b18 / p["multipoles/muxdemux/NL"]
+			const b20 = p["multipoles/muxdemux/NL"] / 2
+			const b21 = Math.trunc(b20)
+			const b22 = +(index > b21)
+			const b23 = b21 + 1
+			const b24 = +(index === b23)
+			const b25 = -p["multipoles/muxdemux/base len"]
+			const b26 = b25 * p["multipoles/muxdemux/w"]
+			const b27 = b26 * b3
+			const b28 = b27 / 2
+			const b29 = b3 * p["multipoles/external pins width"]
+			const b30 = b28 - b29
+			const b31 = 2 * p["multipoles/muxdemux/inset w"]
+			const b32 = p["multipoles/muxdemux/w"] - b31
+			const b33 = b25 * b32
+			const b34 = b33 * b3
+			const b35 = b34 / 2
+			const b36 = 0.5 - index
+			const b37 = b36 + 1
+			const b38 = 2 * b5
+			if (+(m.inList(String(p["multipoles/draw only left pins"]), index)) === 1) {
+				if (b0 !== 0) {
+					rt.fail("circuitikz: You requested left pin the requested number for mux/demux shape \\tikz@fig@name  which has been defined with the requested number left pins")
+				} else {
+					let j_11 = 0
+					let j_12 = 0
+					if (b1 !== 0) {
+						let j_1 = 0
+						if (b6 !== 0) {
+							const j_0 = b17
+							j_1 = j_0
+						} else {
+							j_1 = b19
+						}
+						let j_9 = 0
+						let j_10 = 0
+						if (b6 !== 0) {
+							let j_7 = 0
+							let j_8 = 0
+							if (b22 !== 0) {
+								let j_5 = 0
+								let j_6 = 0
+								if (b8 !== 0) {
+									let j_3 = 0
+									let j_4 = 0
+									if (b24 !== 0) {
+										const j_2 = p["multipoles/muxdemux/square pins"] > 0 ? b30 : b35 - b29
+										j_3 = j_2
+										j_4 = 0
+									} else {
+										j_3 = b30
+										j_4 = b11 + b37 * j_1 - b38
+									}
+									j_5 = j_3
+									j_6 = j_4
+								} else {
+									j_5 = b30
+									j_6 = b11 + b36 * j_1 - b38
+								}
+								j_7 = j_5
+								j_8 = j_6
+							} else {
+								j_7 = b30
+								j_8 = b11 + b36 * j_1
+							}
+							j_9 = j_7
+							j_10 = j_8
+						} else {
+							j_9 = b30
+							j_10 = b11 + b36 * j_1
+						}
+						j_11 = j_9
+						j_12 = j_10
+					} else {
+						j_11 = b30
+						j_12 = 0
+					}
+					return { x: j_11, y: j_12 }
+				}
+			} else {
+				if (b0 !== 0) {
+					rt.fail("circuitikz: You requested left pin the requested number for mux/demux shape \\tikz@fig@name  which has been defined with the requested number left pins")
+				} else {
+					let j_10 = 0
+					let j_11 = 0
+					let j_12 = 0
+					if (b1 !== 0) {
+						let j_1 = 0
+						if (b6 !== 0) {
+							const j_0 = b17
+							j_1 = j_0
+						} else {
+							j_1 = b19
+						}
+						let j_8 = 0
+						let j_9 = 0
+						if (b6 !== 0) {
+							let j_6 = 0
+							let j_7 = 0
+							if (b22 !== 0) {
+								let j_4 = 0
+								let j_5 = 0
+								if (b8 !== 0) {
+									const j_2 = b24 ? b35 : b28
+									const j_3 = b24 ? 0 : b11 + b37 * j_1 - b38
+									j_4 = j_2
+									j_5 = j_3
+								} else {
+									j_4 = b28
+									j_5 = b11 + b36 * j_1 - b38
+								}
+								j_6 = j_4
+								j_7 = j_5
+							} else {
+								j_6 = b28
+								j_7 = b11 + b36 * j_1
+							}
+							j_8 = j_6
+							j_9 = j_7
+						} else {
+							j_8 = b28
+							j_9 = b11 + b36 * j_1
+						}
+						j_10 = j_8
+						j_11 = j_9
+						j_12 = j_1
+					} else {
+						j_10 = b28
+						j_11 = 0
+						j_12 = 0
+					}
+					return { x: j_10, y: j_11 }
+				}
+			}
+		}
+	}
+	{
+		const f = /^blpin (\d+)$/.exec(name)
+		if (f) {
+			const index = Number(f[1])
+			const b0 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/inset Lh"]
+			const b1 = p["muxdemuxes/scale"] * p["bipoles/length"]
+			const b2 = b0 * b1
+			const b3 = b2 / 2
+			const b4 = +(b3 > 0)
+			const b5 = p["multipoles/muxdemux/NL"] % 2
+			const b6 = +(b5 !== 0)
+			const b7 = p["multipoles/muxdemux/base len"] * p["multipoles/muxdemux/Lh"]
+			const b8 = b7 * b1
+			const b9 = b8 / 2
+			const b10 = b9 - b3
+			const b11 = 2 * b10
+			const b12 = p["multipoles/muxdemux/NL"] / 2
+			const b13 = Math.trunc(b12)
+			const b14 = b13 + 1
+			const b15 = +(index === b14)
+			const b16 = -p["multipoles/muxdemux/base len"]
+			const b17 = b16 * p["multipoles/muxdemux/w"]
+			const b18 = b17 * b1
+			const b19 = b18 / 2
+			const b20 = 0.5 - index
+			const b21 = 2 * b3
+			if (index > p["multipoles/muxdemux/NL"]) {
+				rt.fail("circuitikz: You requested left pin the requested number for mux/demux shape \\tikz@fig@name  which has been defined with the requested number left pins")
+			} else {
+				let j_10 = 0
+				let j_11 = 0
+				if (p["multipoles/muxdemux/NL"] > 1) {
+					let j_1 = 0
+					if (b4 !== 0) {
+						const j_0 = b6 ? b11 / (p["multipoles/muxdemux/NL"] - 1) : b11 / p["multipoles/muxdemux/NL"]
+						j_1 = j_0
+					} else {
+						j_1 = 2 * b9 / p["multipoles/muxdemux/NL"]
+					}
+					let j_8 = 0
+					let j_9 = 0
+					if (b4 !== 0) {
+						let j_6 = 0
+						let j_7 = 0
+						if (index > b13) {
+							let j_4 = 0
+							let j_5 = 0
+							if (b6 !== 0) {
+								const j_2 = b15 ? b16 * (p["multipoles/muxdemux/w"] - 2 * p["multipoles/muxdemux/inset w"]) * b1 / 2 : b19
+								const j_3 = b15 ? 0 : b9 + (b20 + 1) * j_1 - b21
+								j_4 = j_2
+								j_5 = j_3
+							} else {
+								j_4 = b19
+								j_5 = b9 + b20 * j_1 - b21
+							}
+							j_6 = j_4
+							j_7 = j_5
+						} else {
+							j_6 = b19
+							j_7 = b9 + b20 * j_1
+						}
+						j_8 = j_6
+						j_9 = j_7
+					} else {
+						j_8 = b19
+						j_9 = b9 + b20 * j_1
+					}
+					j_10 = j_8
+					j_11 = j_9
+				} else {
+					j_10 = b19
+					j_11 = 0
+				}
+				return { x: j_10, y: j_11 }
+			}
+		}
+	}
+	throw new Error(`unknown anchor ${name}`)
+}
+
 export function european_xnor_port_direct_draw(rt: Runtime, p: P): void {
-	const c0 = +(p["logic ports/thickness"] === "none")
-	const c1 = p["tripoles/thickness"] * p["lineWidth"]
-	const c2 = p["logic ports/thickness"] * p["lineWidth"]
-	const c3 = p["logic ports/scale"] * p["bipoles/length"]
-	const c4 = p["tripoles/european xnor port/width"] * c3
-	const c5 = (-0.5) * c4
-	const c6 = p["tripoles/european xnor port/reserved"] * c5
-	const c7 = 0.5 * c4
-	const c8 = p["tripoles/european xnor port/origin"] * c7
-	const c9 = c6 - c8
-	const c10 = p["tripoles/european xnor port/height"] * c3
-	const c11 = 0.5 * c10
-	const c12 = p["tripoles/european xnor port/reserved"] * c7
-	const c13 = c12 - c6
-	const c14 = (-0.5) * c10
-	const c15 = c14 - c11
-	const c16 = +(p["logic ports/fill"] === "none")
-	const c17 = c5 - c8
-	const c18 = c10 / 16
-	const c19 = 0.5 * c18
-	const c20 = c11 + c19
-	const c21 = 2 * c20
-	const c22 = c10 - c21
-	const c23 = c20 + c22
-	const c24 = c23 + c22
-	const c25 = c24 + c22
-	const c26 = c25 + c22
-	const c27 = c26 + c22
-	const c28 = c27 + c22
-	const c29 = c28 + c22
-	const c30 = c29 + c22
-	const c31 = c30 + c22
-	const c32 = c31 + c22
-	const c33 = c32 + c22
-	const c34 = c33 + c22
-	const c35 = c34 + c22
-	const c36 = c35 + c22
-	const c37 = c36 + c22
-	const c38 = c37 + c22
-	const c39 = c10 / 2
-	const c40 = 0.5 * c39
-	const c41 = c11 + c40
-	const c42 = 2 * c41
-	const c43 = c10 - c42
-	const c44 = c41 + c43
-	const c45 = c44 + c43
-	const c46 = Math.min(16, p["tripoles/european xnor port/inputs"])
-	const c47 = c10 / c46
-	const c48 = 0.5 * c47
-	const c49 = c11 + c48
-	const c50 = -c8
-	const c51 = p["outer a"] * p["outer d"]
-	const c52 = p["outer b"] * p["outer c"]
-	const c53 = c51 - c52
-	if (p["tripoles/european xnor port/inputs"] < 2) {
-		if (p["tripoles/european xnor port/inputs"] > 16) {
+	const c0 = +(p["number inputs"] === 0)
+	const c1 = c0 ? p["tripoles/european xnor port/inputs"] : p["number inputs"]
+	const c2 = +(p["logic ports/thickness"] === "none")
+	const c3 = p["tripoles/thickness"] * p["lineWidth"]
+	const c4 = p["logic ports/thickness"] * p["lineWidth"]
+	const c5 = p["logic ports/scale"] * p["bipoles/length"]
+	const c6 = p["tripoles/european xnor port/width"] * c5
+	const c7 = (-0.5) * c6
+	const c8 = p["tripoles/european xnor port/reserved"] * c7
+	const c9 = 0.5 * c6
+	const c10 = p["tripoles/european xnor port/origin"] * c9
+	const c11 = c8 - c10
+	const c12 = p["tripoles/european xnor port/height"] * c5
+	const c13 = 0.5 * c12
+	const c14 = p["tripoles/european xnor port/reserved"] * c9
+	const c15 = c14 - c8
+	const c16 = (-0.5) * c12
+	const c17 = c16 - c13
+	const c18 = +(p["logic ports/fill"] === "none")
+	const c19 = c7 - c10
+	const c20 = c12 / 16
+	const c21 = 0.5 * c20
+	const c22 = c13 + c21
+	const c23 = 2 * c22
+	const c24 = c12 - c23
+	const c25 = c22 + c24
+	const c26 = c25 + c24
+	const c27 = c26 + c24
+	const c28 = c27 + c24
+	const c29 = c28 + c24
+	const c30 = c29 + c24
+	const c31 = c30 + c24
+	const c32 = c31 + c24
+	const c33 = c32 + c24
+	const c34 = c33 + c24
+	const c35 = c34 + c24
+	const c36 = c35 + c24
+	const c37 = c36 + c24
+	const c38 = c37 + c24
+	const c39 = c38 + c24
+	const c40 = c39 + c24
+	const c41 = c12 / 2
+	const c42 = 0.5 * c41
+	const c43 = c13 + c42
+	const c44 = 2 * c43
+	const c45 = c12 - c44
+	const c46 = c43 + c45
+	const c47 = c46 + c45
+	const c48 = Math.min(16, c1)
+	const c49 = c12 / c48
+	const c50 = 0.5 * c49
+	const c51 = c13 + c50
+	const c52 = -c10
+	const c53 = p["outer a"] * p["outer d"]
+	const c54 = p["outer b"] * p["outer c"]
+	const c55 = c53 - c54
+	if (c1 < 2) {
+		if (c1 > 16) {
 			rt.save()
 			rt.setCornersArced(0, 0)
 			if (p["color:pgf@circ@setcolor"]) {
 				rt.setColor(p["color"])
 			}
 			rt.save()
-			if (c0 !== 0) {
-				rt.setLineWidth(c1)
+			if (c2 !== 0) {
+				rt.setLineWidth(c3)
 			} else {
-				rt.setLineWidth(c2)
+				rt.setLineWidth(c4)
 			}
-			rt.rect(c9, c11, c13, c15)
-			if (c16 !== 0) {
+			rt.rect(c11, c13, c15, c17)
+			if (c18 !== 0) {
 				rt.usePath("stroke")
 			} else {
 				rt.setFillColor(p["logic ports/fill"])
@@ -62229,38 +69183,38 @@ export function european_xnor_port_direct_draw(rt: Runtime, p: P): void {
 			}
 			rt.restore()
 			if (p["all leads"]) {
-				rt.moveto(c17, c23)
-				rt.lineto(c9, c23)
-				rt.moveto(c17, c24)
-				rt.lineto(c9, c24)
-				rt.moveto(c17, c25)
-				rt.lineto(c9, c25)
-				rt.moveto(c17, c26)
-				rt.lineto(c9, c26)
-				rt.moveto(c17, c27)
-				rt.lineto(c9, c27)
-				rt.moveto(c17, c28)
-				rt.lineto(c9, c28)
-				rt.moveto(c17, c29)
-				rt.lineto(c9, c29)
-				rt.moveto(c17, c30)
-				rt.lineto(c9, c30)
-				rt.moveto(c17, c31)
-				rt.lineto(c9, c31)
-				rt.moveto(c17, c32)
-				rt.lineto(c9, c32)
-				rt.moveto(c17, c33)
-				rt.lineto(c9, c33)
-				rt.moveto(c17, c34)
-				rt.lineto(c9, c34)
-				rt.moveto(c17, c35)
-				rt.lineto(c9, c35)
-				rt.moveto(c17, c36)
-				rt.lineto(c9, c36)
-				rt.moveto(c17, c37)
-				rt.lineto(c9, c37)
-				rt.moveto(c17, c38)
-				rt.lineto(c9, c38)
+				rt.moveto(c19, c25)
+				rt.lineto(c11, c25)
+				rt.moveto(c19, c26)
+				rt.lineto(c11, c26)
+				rt.moveto(c19, c27)
+				rt.lineto(c11, c27)
+				rt.moveto(c19, c28)
+				rt.lineto(c11, c28)
+				rt.moveto(c19, c29)
+				rt.lineto(c11, c29)
+				rt.moveto(c19, c30)
+				rt.lineto(c11, c30)
+				rt.moveto(c19, c31)
+				rt.lineto(c11, c31)
+				rt.moveto(c19, c32)
+				rt.lineto(c11, c32)
+				rt.moveto(c19, c33)
+				rt.lineto(c11, c33)
+				rt.moveto(c19, c34)
+				rt.lineto(c11, c34)
+				rt.moveto(c19, c35)
+				rt.lineto(c11, c35)
+				rt.moveto(c19, c36)
+				rt.lineto(c11, c36)
+				rt.moveto(c19, c37)
+				rt.lineto(c11, c37)
+				rt.moveto(c19, c38)
+				rt.lineto(c11, c38)
+				rt.moveto(c19, c39)
+				rt.lineto(c11, c39)
+				rt.moveto(c19, c40)
+				rt.lineto(c11, c40)
 				rt.usePath("stroke")
 			}
 		} else {
@@ -62270,13 +69224,13 @@ export function european_xnor_port_direct_draw(rt: Runtime, p: P): void {
 				rt.setColor(p["color"])
 			}
 			rt.save()
-			if (c0 !== 0) {
-				rt.setLineWidth(c1)
+			if (c2 !== 0) {
+				rt.setLineWidth(c3)
 			} else {
-				rt.setLineWidth(c2)
+				rt.setLineWidth(c4)
 			}
-			rt.rect(c9, c11, c13, c15)
-			if (c16 !== 0) {
+			rt.rect(c11, c13, c15, c17)
+			if (c18 !== 0) {
 				rt.usePath("stroke")
 			} else {
 				rt.setFillColor(p["logic ports/fill"])
@@ -62284,10 +69238,10 @@ export function european_xnor_port_direct_draw(rt: Runtime, p: P): void {
 			}
 			rt.restore()
 			if (p["all leads"]) {
-				rt.moveto(c17, c44)
-				rt.lineto(c9, c44)
-				rt.moveto(c17, c45)
-				rt.lineto(c9, c45)
+				rt.moveto(c19, c46)
+				rt.lineto(c11, c46)
+				rt.moveto(c19, c47)
+				rt.lineto(c11, c47)
 				rt.usePath("stroke")
 			}
 		}
@@ -62298,13 +69252,13 @@ export function european_xnor_port_direct_draw(rt: Runtime, p: P): void {
 			rt.setColor(p["color"])
 		}
 		rt.save()
-		if (c0 !== 0) {
-			rt.setLineWidth(c1)
+		if (c2 !== 0) {
+			rt.setLineWidth(c3)
 		} else {
-			rt.setLineWidth(c2)
+			rt.setLineWidth(c4)
 		}
-		rt.rect(c9, c11, c13, c15)
-		if (c16 !== 0) {
+		rt.rect(c11, c13, c15, c17)
+		if (c18 !== 0) {
 			rt.usePath("stroke")
 		} else {
 			rt.setFillColor(p["logic ports/fill"])
@@ -62312,17 +69266,17 @@ export function european_xnor_port_direct_draw(rt: Runtime, p: P): void {
 		}
 		rt.restore()
 		if (p["all leads"]) {
-			if (c46 === 1) {
-				rt.moveto(c17, 0)
-				rt.lineto(c9, 0)
+			if (c48 === 1) {
+				rt.moveto(c19, 0)
+				rt.lineto(c11, 0)
 			} else {
-				let n_1 = c46
-				let d_2 = c49
+				let n_1 = c48
+				let d_2 = c51
 				for (;;) {
 					if (n_1 > 0) {
-						let t_3 = d_2 + (c10 - 2 * c49)
-						rt.moveto(c17, t_3)
-						rt.lineto(c9, t_3)
+						let t_3 = d_2 + (c12 - 2 * c51)
+						rt.moveto(c19, t_3)
+						rt.lineto(c11, t_3)
 						let t_4 = n_1 - 1
 						n_1 = t_4
 						d_2 = t_3
@@ -62336,14 +69290,14 @@ export function european_xnor_port_direct_draw(rt: Runtime, p: P): void {
 		}
 	}
 	if (p["all leads:pgfcirc@draw@output@leads"]) {
-		rt.moveto(c7 - c8, 0)
-		rt.lineto(c12 - c8, 0)
+		rt.moveto(c9 - c10, 0)
+		rt.lineto(c14 - c10, 0)
 		rt.usePath("stroke")
 	}
 	rt.setFillColor(".")
-	rt.moveto(c50, 0)
+	rt.moveto(c52, 0)
 	rt.save()
-	rt.text("center", "center", p["outer d"] / c53, -p["outer b"] / c53, -p["outer c"] / c53, p["outer a"] / c53, c50, 0, p["european ports font"], "$=$")
+	rt.text("center", "center", p["outer d"] / c55, -p["outer b"] / c55, -p["outer c"] / c55, p["outer a"] / c55, c52, 0, p["european ports font"], "$=$")
 	rt.restore()
 	rt.restore()
 }
@@ -65526,32 +72480,34 @@ function shared_american_and_port_anchor(K: readonly string[], rt: Runtime, p: P
 		const f = /^in (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = p[K[0]] * p[K[1]]
-			const b1 = p[K[2]] * b0
-			const b2 = (-0.5) * b1
-			const b3 = 0.5 * b1
-			const b4 = p[K[3]] * b3
-			const b5 = b2 - b4
-			const b6 = p[K[5]] * b0
-			const b7 = 0.5 * b6
-			const b8 = b6 / 16
+			const b0 = +(p[K[6]] === 0)
+			const b1 = b0 ? p[K[7]] : p[K[6]]
+			const b2 = p[K[0]] * p[K[1]]
+			const b3 = p[K[2]] * b2
+			const b4 = (-0.5) * b3
+			const b5 = 0.5 * b3
+			const b6 = p[K[3]] * b5
+			const b7 = b4 - b6
+			const b8 = p[K[5]] * b2
 			const b9 = 0.5 * b8
-			const b10 = b7 + b9
-			const b11 = b6 / 2
-			const b12 = 0.5 * b11
-			const b13 = b7 + b12
-			const b14 = Math.min(16, p[K[6]])
-			const b15 = b6 / b14
-			const b16 = 0.5 * b15
-			const b17 = b7 + b16
-			if (p[K[6]] < 2) {
-				if (p[K[6]] > 16) {
-					return { x: b5, y: b10 - index * (2 * b10 - b6) }
+			const b10 = b8 / 16
+			const b11 = 0.5 * b10
+			const b12 = b9 + b11
+			const b13 = b8 / 2
+			const b14 = 0.5 * b13
+			const b15 = b9 + b14
+			const b16 = Math.min(16, b1)
+			const b17 = b8 / b16
+			const b18 = 0.5 * b17
+			const b19 = b9 + b18
+			if (b1 < 2) {
+				if (b1 > 16) {
+					return { x: b7, y: b12 - index * (2 * b12 - b8) }
 				} else {
-					return { x: b5, y: b13 - index * (2 * b13 - b6) }
+					return { x: b7, y: b15 - index * (2 * b15 - b8) }
 				}
 			} else {
-				return { x: b5, y: b17 - index * (2 * b17 - b6) }
+				return { x: b7, y: b19 - index * (2 * b19 - b8) }
 			}
 		}
 	}
@@ -65559,44 +72515,46 @@ function shared_american_and_port_anchor(K: readonly string[], rt: Runtime, p: P
 		const f = /^bin (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = p[K[0]] * p[K[1]]
-			const b1 = p[K[2]] * b0
-			const b2 = (-0.5) * b1
-			const b3 = p[K[4]] * b2
-			const b4 = 0.5 * b1
-			const b5 = p[K[3]] * b4
-			const b6 = b3 - b5
-			const b7 = p[K[5]] * b0
-			const b8 = 0.5 * b7
-			const b9 = b7 / 16
+			const b0 = +(p[K[6]] === 0)
+			const b1 = b0 ? p[K[7]] : p[K[6]]
+			const b2 = p[K[0]] * p[K[1]]
+			const b3 = p[K[2]] * b2
+			const b4 = (-0.5) * b3
+			const b5 = p[K[4]] * b4
+			const b6 = 0.5 * b3
+			const b7 = p[K[3]] * b6
+			const b8 = b5 - b7
+			const b9 = p[K[5]] * b2
 			const b10 = 0.5 * b9
-			const b11 = b8 + b10
-			const b12 = b7 / 2
-			const b13 = 0.5 * b12
-			const b14 = b8 + b13
-			const b15 = Math.min(16, p[K[6]])
-			const b16 = b7 / b15
-			const b17 = 0.5 * b16
-			const b18 = b8 + b17
-			if (p[K[6]] < 2) {
-				if (p[K[6]] > 16) {
-					return { x: b6, y: b11 - index * (2 * b11 - b7) }
+			const b11 = b9 / 16
+			const b12 = 0.5 * b11
+			const b13 = b10 + b12
+			const b14 = b9 / 2
+			const b15 = 0.5 * b14
+			const b16 = b10 + b15
+			const b17 = Math.min(16, b1)
+			const b18 = b9 / b17
+			const b19 = 0.5 * b18
+			const b20 = b10 + b19
+			if (b1 < 2) {
+				if (b1 > 16) {
+					return { x: b8, y: b13 - index * (2 * b13 - b9) }
 				} else {
-					return { x: b6, y: b14 - index * (2 * b14 - b7) }
+					return { x: b8, y: b16 - index * (2 * b16 - b9) }
 				}
 			} else {
-				return { x: b6, y: b18 - index * (2 * b18 - b7) }
+				return { x: b8, y: b20 - index * (2 * b20 - b9) }
 			}
 		}
 	}
 	throw new Error(`unknown anchor ${name}`)
 }
 
-const american_and_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/american and port/width", "tripoles/american and port/origin", "tripoles/american and port/port width", "tripoles/american and port/height", "tripoles/american and port/inputs"] as const
+const american_and_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/american and port/width", "tripoles/american and port/origin", "tripoles/american and port/port width", "tripoles/american and port/height", "number inputs", "tripoles/american and port/inputs"] as const
 export function american_and_port_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
 	return shared_american_and_port_anchor(american_and_port_anchor_K, rt, p, name)
 }
-const american_nand_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/american nand port/width", "tripoles/american nand port/origin", "tripoles/american nand port/port width", "tripoles/american nand port/height", "tripoles/american nand port/inputs"] as const
+const american_nand_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/american nand port/width", "tripoles/american nand port/origin", "tripoles/american nand port/port width", "tripoles/american nand port/height", "number inputs", "tripoles/american nand port/inputs"] as const
 export function american_nand_port_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
 	return shared_american_and_port_anchor(american_nand_port_anchor_K, rt, p, name)
 }
@@ -65636,32 +72594,34 @@ function shared_american_nor_port_anchor(K: readonly string[], rt: Runtime, p: P
 		const f = /^in (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = p[K[0]] * p[K[1]]
-			const b1 = p[K[2]] * b0
-			const b2 = (-0.5) * b1
-			const b3 = 0.5 * b1
-			const b4 = p[K[3]] * b3
-			const b5 = b2 - b4
-			const b6 = p[K[5]] * b0
-			const b7 = 0.5 * b6
-			const b8 = b6 / 16
+			const b0 = +(p[K[6]] === 0)
+			const b1 = b0 ? p[K[7]] : p[K[6]]
+			const b2 = p[K[0]] * p[K[1]]
+			const b3 = p[K[2]] * b2
+			const b4 = (-0.5) * b3
+			const b5 = 0.5 * b3
+			const b6 = p[K[3]] * b5
+			const b7 = b4 - b6
+			const b8 = p[K[5]] * b2
 			const b9 = 0.5 * b8
-			const b10 = b7 + b9
-			const b11 = b6 / 2
-			const b12 = 0.5 * b11
-			const b13 = b7 + b12
-			const b14 = Math.min(16, p[K[6]])
-			const b15 = b6 / b14
-			const b16 = 0.5 * b15
-			const b17 = b7 + b16
-			if (p[K[6]] < 2) {
-				if (p[K[6]] > 16) {
-					return { x: b5, y: b10 - index * (2 * b10 - b6) }
+			const b10 = b8 / 16
+			const b11 = 0.5 * b10
+			const b12 = b9 + b11
+			const b13 = b8 / 2
+			const b14 = 0.5 * b13
+			const b15 = b9 + b14
+			const b16 = Math.min(16, b1)
+			const b17 = b8 / b16
+			const b18 = 0.5 * b17
+			const b19 = b9 + b18
+			if (b1 < 2) {
+				if (b1 > 16) {
+					return { x: b7, y: b12 - index * (2 * b12 - b8) }
 				} else {
-					return { x: b5, y: b13 - index * (2 * b13 - b6) }
+					return { x: b7, y: b15 - index * (2 * b15 - b8) }
 				}
 			} else {
-				return { x: b5, y: b17 - index * (2 * b17 - b6) }
+				return { x: b7, y: b19 - index * (2 * b19 - b8) }
 			}
 		}
 	}
@@ -65669,62 +72629,64 @@ function shared_american_nor_port_anchor(K: readonly string[], rt: Runtime, p: P
 		const f = /^bin (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = p[K[0]] * p[K[1]]
-			const b1 = p[K[2]] * b0
-			const b2 = 0.5 * b1
-			const b3 = p[K[7]] * b2
-			const b4 = m.cos(p[K[8]])
-			const b5 = 1 - b4
-			const b6 = b3 / b5
-			const b7 = p[K[5]] * b0
-			const b8 = 0.5 * b7
-			const b9 = b7 / 16
+			const b0 = +(p[K[6]] === 0)
+			const b1 = b0 ? p[K[7]] : p[K[6]]
+			const b2 = p[K[0]] * p[K[1]]
+			const b3 = p[K[2]] * b2
+			const b4 = 0.5 * b3
+			const b5 = p[K[8]] * b4
+			const b6 = m.cos(p[K[9]])
+			const b7 = 1 - b6
+			const b8 = b5 / b7
+			const b9 = p[K[5]] * b2
 			const b10 = 0.5 * b9
-			const b11 = b8 + b10
-			const b12 = 2 * b11
-			const b13 = b12 - b7
-			const b14 = index * b13
-			const b15 = b11 - b14
-			const b16 = m.sin(p[K[8]])
-			const b17 = b8 / b16
-			const b18 = p[K[4]] * b2
-			const b19 = b6 * b4
-			const b20 = b18 + b19
-			const b21 = p[K[3]] * b2
-			const b22 = b7 / 2
-			const b23 = 0.5 * b22
-			const b24 = b8 + b23
-			const b25 = 2 * b24
-			const b26 = b25 - b7
-			const b27 = index * b26
-			const b28 = b24 - b27
-			const b29 = Math.min(16, p[K[6]])
-			const b30 = b7 / b29
-			const b31 = 0.5 * b30
-			const b32 = b8 + b31
-			const b33 = 2 * b32
-			const b34 = b33 - b7
-			const b35 = index * b34
-			const b36 = b32 - b35
-			if (p[K[6]] < 2) {
-				if (p[K[6]] > 16) {
-					return { x: b6 * m.cos(m.asin(b15 / b17)) - b20 - b21, y: b15 }
+			const b11 = b9 / 16
+			const b12 = 0.5 * b11
+			const b13 = b10 + b12
+			const b14 = 2 * b13
+			const b15 = b14 - b9
+			const b16 = index * b15
+			const b17 = b13 - b16
+			const b18 = m.sin(p[K[9]])
+			const b19 = b10 / b18
+			const b20 = p[K[4]] * b4
+			const b21 = b8 * b6
+			const b22 = b20 + b21
+			const b23 = p[K[3]] * b4
+			const b24 = b9 / 2
+			const b25 = 0.5 * b24
+			const b26 = b10 + b25
+			const b27 = 2 * b26
+			const b28 = b27 - b9
+			const b29 = index * b28
+			const b30 = b26 - b29
+			const b31 = Math.min(16, b1)
+			const b32 = b9 / b31
+			const b33 = 0.5 * b32
+			const b34 = b10 + b33
+			const b35 = 2 * b34
+			const b36 = b35 - b9
+			const b37 = index * b36
+			const b38 = b34 - b37
+			if (b1 < 2) {
+				if (b1 > 16) {
+					return { x: b8 * m.cos(m.asin(b17 / b19)) - b22 - b23, y: b17 }
 				} else {
-					return { x: b6 * m.cos(m.asin(b28 / b17)) - b20 - b21, y: b28 }
+					return { x: b8 * m.cos(m.asin(b30 / b19)) - b22 - b23, y: b30 }
 				}
 			} else {
-				return { x: b6 * m.cos(m.asin(b36 / b17)) - b20 - b21, y: b36 }
+				return { x: b8 * m.cos(m.asin(b38 / b19)) - b22 - b23, y: b38 }
 			}
 		}
 	}
 	throw new Error(`unknown anchor ${name}`)
 }
 
-const american_nor_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/american nor port/width", "tripoles/american nor port/origin", "tripoles/american nor port/port width", "tripoles/american nor port/height", "tripoles/american nor port/inputs", "tripoles/american nor port/inner", "tripoles/american nor port/angle"] as const
+const american_nor_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/american nor port/width", "tripoles/american nor port/origin", "tripoles/american nor port/port width", "tripoles/american nor port/height", "number inputs", "tripoles/american nor port/inputs", "tripoles/american nor port/inner", "tripoles/american nor port/angle"] as const
 export function american_nor_port_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
 	return shared_american_nor_port_anchor(american_nor_port_anchor_K, rt, p, name)
 }
-const american_or_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/american or port/width", "tripoles/american or port/origin", "tripoles/american or port/port width", "tripoles/american or port/height", "tripoles/american or port/inputs", "tripoles/american or port/inner", "tripoles/american or port/angle"] as const
+const american_or_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/american or port/width", "tripoles/american or port/origin", "tripoles/american or port/port width", "tripoles/american or port/height", "number inputs", "tripoles/american or port/inputs", "tripoles/american or port/inner", "tripoles/american or port/angle"] as const
 export function american_or_port_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
 	return shared_american_nor_port_anchor(american_or_port_anchor_K, rt, p, name)
 }
@@ -65764,32 +72726,34 @@ function shared_american_xor_port_anchor(K: readonly string[], rt: Runtime, p: P
 		const f = /^in (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = p[K[0]] * p[K[1]]
-			const b1 = p[K[2]] * b0
-			const b2 = (-0.5) * b1
-			const b3 = 0.5 * b1
-			const b4 = p[K[3]] * b3
-			const b5 = b2 - b4
-			const b6 = p[K[5]] * b0
-			const b7 = 0.5 * b6
-			const b8 = b6 / 16
+			const b0 = +(p[K[6]] === 0)
+			const b1 = b0 ? p[K[7]] : p[K[6]]
+			const b2 = p[K[0]] * p[K[1]]
+			const b3 = p[K[2]] * b2
+			const b4 = (-0.5) * b3
+			const b5 = 0.5 * b3
+			const b6 = p[K[3]] * b5
+			const b7 = b4 - b6
+			const b8 = p[K[5]] * b2
 			const b9 = 0.5 * b8
-			const b10 = b7 + b9
-			const b11 = b6 / 2
-			const b12 = 0.5 * b11
-			const b13 = b7 + b12
-			const b14 = Math.min(16, p[K[6]])
-			const b15 = b6 / b14
-			const b16 = 0.5 * b15
-			const b17 = b7 + b16
-			if (p[K[6]] < 2) {
-				if (p[K[6]] > 16) {
-					return { x: b5, y: b10 - index * (2 * b10 - b6) }
+			const b10 = b8 / 16
+			const b11 = 0.5 * b10
+			const b12 = b9 + b11
+			const b13 = b8 / 2
+			const b14 = 0.5 * b13
+			const b15 = b9 + b14
+			const b16 = Math.min(16, b1)
+			const b17 = b8 / b16
+			const b18 = 0.5 * b17
+			const b19 = b9 + b18
+			if (b1 < 2) {
+				if (b1 > 16) {
+					return { x: b7, y: b12 - index * (2 * b12 - b8) }
 				} else {
-					return { x: b5, y: b13 - index * (2 * b13 - b6) }
+					return { x: b7, y: b15 - index * (2 * b15 - b8) }
 				}
 			} else {
-				return { x: b5, y: b17 - index * (2 * b17 - b6) }
+				return { x: b7, y: b19 - index * (2 * b19 - b8) }
 			}
 		}
 	}
@@ -65797,66 +72761,68 @@ function shared_american_xor_port_anchor(K: readonly string[], rt: Runtime, p: P
 		const f = /^bin (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = p[K[0]] * p[K[1]]
-			const b1 = p[K[2]] * b0
-			const b2 = 0.5 * b1
-			const b3 = p[K[7]] * b2
-			const b4 = m.cos(p[K[8]])
-			const b5 = 1 - b4
-			const b6 = b3 / b5
-			const b7 = 2 * p[K[9]]
-			const b8 = b6 - b7
-			const b9 = p[K[5]] * b0
-			const b10 = 0.5 * b9
-			const b11 = b9 / 16
+			const b0 = +(p[K[6]] === 0)
+			const b1 = b0 ? p[K[7]] : p[K[6]]
+			const b2 = p[K[0]] * p[K[1]]
+			const b3 = p[K[2]] * b2
+			const b4 = 0.5 * b3
+			const b5 = p[K[8]] * b4
+			const b6 = m.cos(p[K[9]])
+			const b7 = 1 - b6
+			const b8 = b5 / b7
+			const b9 = 2 * p[K[10]]
+			const b10 = b8 - b9
+			const b11 = p[K[5]] * b2
 			const b12 = 0.5 * b11
-			const b13 = b10 + b12
-			const b14 = 2 * b13
-			const b15 = b14 - b9
-			const b16 = index * b15
-			const b17 = b13 - b16
-			const b18 = m.sin(p[K[8]])
-			const b19 = b10 / b18
-			const b20 = b19 - b7
-			const b21 = p[K[4]] * b2
-			const b22 = b6 * b4
-			const b23 = b21 + b22
-			const b24 = p[K[10]] * b2
-			const b25 = p[K[3]] * b2
-			const b26 = b9 / 2
-			const b27 = 0.5 * b26
-			const b28 = b10 + b27
-			const b29 = 2 * b28
-			const b30 = b29 - b9
-			const b31 = index * b30
-			const b32 = b28 - b31
-			const b33 = Math.min(16, p[K[6]])
-			const b34 = b9 / b33
-			const b35 = 0.5 * b34
-			const b36 = b10 + b35
-			const b37 = 2 * b36
-			const b38 = b37 - b9
-			const b39 = index * b38
-			const b40 = b36 - b39
-			if (p[K[6]] < 2) {
-				if (p[K[6]] > 16) {
-					return { x: b8 * m.cos(m.asin(b17 / b20)) - b23 - b24 - b25, y: b17 }
+			const b13 = b11 / 16
+			const b14 = 0.5 * b13
+			const b15 = b12 + b14
+			const b16 = 2 * b15
+			const b17 = b16 - b11
+			const b18 = index * b17
+			const b19 = b15 - b18
+			const b20 = m.sin(p[K[9]])
+			const b21 = b12 / b20
+			const b22 = b21 - b9
+			const b23 = p[K[4]] * b4
+			const b24 = b8 * b6
+			const b25 = b23 + b24
+			const b26 = p[K[11]] * b4
+			const b27 = p[K[3]] * b4
+			const b28 = b11 / 2
+			const b29 = 0.5 * b28
+			const b30 = b12 + b29
+			const b31 = 2 * b30
+			const b32 = b31 - b11
+			const b33 = index * b32
+			const b34 = b30 - b33
+			const b35 = Math.min(16, b1)
+			const b36 = b11 / b35
+			const b37 = 0.5 * b36
+			const b38 = b12 + b37
+			const b39 = 2 * b38
+			const b40 = b39 - b11
+			const b41 = index * b40
+			const b42 = b38 - b41
+			if (b1 < 2) {
+				if (b1 > 16) {
+					return { x: b10 * m.cos(m.asin(b19 / b22)) - b25 - b26 - b27, y: b19 }
 				} else {
-					return { x: b8 * m.cos(m.asin(b32 / b20)) - b23 - b24 - b25, y: b32 }
+					return { x: b10 * m.cos(m.asin(b34 / b22)) - b25 - b26 - b27, y: b34 }
 				}
 			} else {
-				return { x: b8 * m.cos(m.asin(b40 / b20)) - b23 - b24 - b25, y: b40 }
+				return { x: b10 * m.cos(m.asin(b42 / b22)) - b25 - b26 - b27, y: b42 }
 			}
 		}
 	}
 	throw new Error(`unknown anchor ${name}`)
 }
 
-const american_xor_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/american xor port/width", "tripoles/american xor port/origin", "tripoles/american xor port/port width", "tripoles/american xor port/height", "tripoles/american xor port/inputs", "tripoles/american xor port/inner", "tripoles/american xor port/angle", "lineWidth", "tripoles/american xor port/distance"] as const
+const american_xor_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/american xor port/width", "tripoles/american xor port/origin", "tripoles/american xor port/port width", "tripoles/american xor port/height", "number inputs", "tripoles/american xor port/inputs", "tripoles/american xor port/inner", "tripoles/american xor port/angle", "lineWidth", "tripoles/american xor port/distance"] as const
 export function american_xor_port_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
 	return shared_american_xor_port_anchor(american_xor_port_anchor_K, rt, p, name)
 }
-const american_xnor_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/american xnor port/width", "tripoles/american xnor port/origin", "tripoles/american xnor port/port width", "tripoles/american xnor port/height", "tripoles/american xnor port/inputs", "tripoles/american xnor port/inner", "tripoles/american xnor port/angle", "lineWidth", "tripoles/american xnor port/distance"] as const
+const american_xnor_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/american xnor port/width", "tripoles/american xnor port/origin", "tripoles/american xnor port/port width", "tripoles/american xnor port/height", "number inputs", "tripoles/american xnor port/inputs", "tripoles/american xnor port/inner", "tripoles/american xnor port/angle", "lineWidth", "tripoles/american xnor port/distance"] as const
 export function american_xnor_port_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
 	return shared_american_xor_port_anchor(american_xnor_port_anchor_K, rt, p, name)
 }
@@ -65977,32 +72943,34 @@ function shared_european_and_port_anchor(K: readonly string[], $border: (...a: a
 		const f = /^in (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = p[K[0]] * p[K[1]]
-			const b1 = p[K[2]] * b0
-			const b2 = (-0.5) * b1
-			const b3 = 0.5 * b1
-			const b4 = p[K[3]] * b3
-			const b5 = b2 - b4
-			const b6 = p[K[5]] * b0
-			const b7 = 0.5 * b6
-			const b8 = b6 / 16
+			const b0 = +(p[K[6]] === 0)
+			const b1 = b0 ? p[K[7]] : p[K[6]]
+			const b2 = p[K[0]] * p[K[1]]
+			const b3 = p[K[2]] * b2
+			const b4 = (-0.5) * b3
+			const b5 = 0.5 * b3
+			const b6 = p[K[3]] * b5
+			const b7 = b4 - b6
+			const b8 = p[K[5]] * b2
 			const b9 = 0.5 * b8
-			const b10 = b7 + b9
-			const b11 = b6 / 2
-			const b12 = 0.5 * b11
-			const b13 = b7 + b12
-			const b14 = Math.min(16, p[K[6]])
-			const b15 = b6 / b14
-			const b16 = 0.5 * b15
-			const b17 = b7 + b16
-			if (p[K[6]] < 2) {
-				if (p[K[6]] > 16) {
-					return { x: b5, y: b10 - index * (2 * b10 - b6) }
+			const b10 = b8 / 16
+			const b11 = 0.5 * b10
+			const b12 = b9 + b11
+			const b13 = b8 / 2
+			const b14 = 0.5 * b13
+			const b15 = b9 + b14
+			const b16 = Math.min(16, b1)
+			const b17 = b8 / b16
+			const b18 = 0.5 * b17
+			const b19 = b9 + b18
+			if (b1 < 2) {
+				if (b1 > 16) {
+					return { x: b7, y: b12 - index * (2 * b12 - b8) }
 				} else {
-					return { x: b5, y: b13 - index * (2 * b13 - b6) }
+					return { x: b7, y: b15 - index * (2 * b15 - b8) }
 				}
 			} else {
-				return { x: b5, y: b17 - index * (2 * b17 - b6) }
+				return { x: b7, y: b19 - index * (2 * b19 - b8) }
 			}
 		}
 	}
@@ -66010,33 +72978,35 @@ function shared_european_and_port_anchor(K: readonly string[], $border: (...a: a
 		const f = /^bin (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = p[K[0]] * p[K[1]]
-			const b1 = p[K[2]] * b0
-			const b2 = (-0.5) * b1
-			const b3 = p[K[4]] * b2
-			const b4 = 0.5 * b1
-			const b5 = p[K[3]] * b4
-			const b6 = b3 - b5
-			const b7 = p[K[5]] * b0
-			const b8 = 0.5 * b7
-			const b9 = b7 / 16
+			const b0 = +(p[K[6]] === 0)
+			const b1 = b0 ? p[K[7]] : p[K[6]]
+			const b2 = p[K[0]] * p[K[1]]
+			const b3 = p[K[2]] * b2
+			const b4 = (-0.5) * b3
+			const b5 = p[K[4]] * b4
+			const b6 = 0.5 * b3
+			const b7 = p[K[3]] * b6
+			const b8 = b5 - b7
+			const b9 = p[K[5]] * b2
 			const b10 = 0.5 * b9
-			const b11 = b8 + b10
-			const b12 = b7 / 2
-			const b13 = 0.5 * b12
-			const b14 = b8 + b13
-			const b15 = Math.min(16, p[K[6]])
-			const b16 = b7 / b15
-			const b17 = 0.5 * b16
-			const b18 = b8 + b17
-			if (p[K[6]] < 2) {
-				if (p[K[6]] > 16) {
-					return { x: b6, y: b11 - index * (2 * b11 - b7) }
+			const b11 = b9 / 16
+			const b12 = 0.5 * b11
+			const b13 = b10 + b12
+			const b14 = b9 / 2
+			const b15 = 0.5 * b14
+			const b16 = b10 + b15
+			const b17 = Math.min(16, b1)
+			const b18 = b9 / b17
+			const b19 = 0.5 * b18
+			const b20 = b10 + b19
+			if (b1 < 2) {
+				if (b1 > 16) {
+					return { x: b8, y: b13 - index * (2 * b13 - b9) }
 				} else {
-					return { x: b6, y: b14 - index * (2 * b14 - b7) }
+					return { x: b8, y: b16 - index * (2 * b16 - b9) }
 				}
 			} else {
-				return { x: b6, y: b18 - index * (2 * b18 - b7) }
+				return { x: b8, y: b20 - index * (2 * b20 - b9) }
 			}
 		}
 	}
@@ -66044,23 +73014,23 @@ function shared_european_and_port_anchor(K: readonly string[], $border: (...a: a
 	throw new Error(`unknown anchor ${name}`)
 }
 
-const european_and_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/european and port/width", "tripoles/european and port/origin", "tripoles/european and port/reserved", "tripoles/european and port/height", "tripoles/european and port/inputs"] as const
+const european_and_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/european and port/width", "tripoles/european and port/origin", "tripoles/european and port/reserved", "tripoles/european and port/height", "number inputs", "tripoles/european and port/inputs"] as const
 export function european_and_port_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
 	return shared_european_and_port_anchor(european_and_port_anchor_K, european_and_port_border, rt, p, name)
 }
-const european_or_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/european or port/width", "tripoles/european or port/origin", "tripoles/european or port/reserved", "tripoles/european or port/height", "tripoles/european or port/inputs"] as const
+const european_or_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/european or port/width", "tripoles/european or port/origin", "tripoles/european or port/reserved", "tripoles/european or port/height", "number inputs", "tripoles/european or port/inputs"] as const
 export function european_or_port_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
 	return shared_european_and_port_anchor(european_or_port_anchor_K, european_or_port_border, rt, p, name)
 }
-const european_xor_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/european xor port/width", "tripoles/european xor port/origin", "tripoles/european xor port/reserved", "tripoles/european xor port/height", "tripoles/european xor port/inputs"] as const
+const european_xor_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/european xor port/width", "tripoles/european xor port/origin", "tripoles/european xor port/reserved", "tripoles/european xor port/height", "number inputs", "tripoles/european xor port/inputs"] as const
 export function european_xor_port_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
 	return shared_european_and_port_anchor(european_xor_port_anchor_K, european_xor_port_border, rt, p, name)
 }
-const european_blank_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/european blank port/width", "tripoles/european blank port/origin", "tripoles/european blank port/reserved", "tripoles/european blank port/height", "tripoles/european blank port/inputs"] as const
+const european_blank_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/european blank port/width", "tripoles/european blank port/origin", "tripoles/european blank port/reserved", "tripoles/european blank port/height", "number inputs", "tripoles/european blank port/inputs"] as const
 export function european_blank_port_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
 	return shared_european_and_port_anchor(european_blank_port_anchor_K, european_blank_port_border, rt, p, name)
 }
-const european_xnor_port_direct_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/european xnor port/width", "tripoles/european xnor port/origin", "tripoles/european xnor port/reserved", "tripoles/european xnor port/height", "tripoles/european xnor port/inputs"] as const
+const european_xnor_port_direct_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/european xnor port/width", "tripoles/european xnor port/origin", "tripoles/european xnor port/reserved", "tripoles/european xnor port/height", "number inputs", "tripoles/european xnor port/inputs"] as const
 export function european_xnor_port_direct_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
 	return shared_european_and_port_anchor(european_xnor_port_direct_anchor_K, european_xnor_port_direct_border, rt, p, name)
 }
@@ -66174,32 +73144,34 @@ function shared_european_nand_port_anchor(K: readonly string[], $border: (...a: 
 		const f = /^in (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = p[K[0]] * p[K[1]]
-			const b1 = p[K[2]] * b0
-			const b2 = (-0.5) * b1
-			const b3 = 0.5 * b1
-			const b4 = p[K[3]] * b3
-			const b5 = b2 - b4
-			const b6 = p[K[10]] * b0
-			const b7 = 0.5 * b6
-			const b8 = b6 / 16
+			const b0 = +(p[K[12]] === 0)
+			const b1 = b0 ? p[K[13]] : p[K[12]]
+			const b2 = p[K[0]] * p[K[1]]
+			const b3 = p[K[2]] * b2
+			const b4 = (-0.5) * b3
+			const b5 = 0.5 * b3
+			const b6 = p[K[3]] * b5
+			const b7 = b4 - b6
+			const b8 = p[K[10]] * b2
 			const b9 = 0.5 * b8
-			const b10 = b7 + b9
-			const b11 = b6 / 2
-			const b12 = 0.5 * b11
-			const b13 = b7 + b12
-			const b14 = Math.min(16, p[K[12]])
-			const b15 = b6 / b14
-			const b16 = 0.5 * b15
-			const b17 = b7 + b16
-			if (p[K[12]] < 2) {
-				if (p[K[12]] > 16) {
-					return { x: b5, y: b10 - index * (2 * b10 - b6) }
+			const b10 = b8 / 16
+			const b11 = 0.5 * b10
+			const b12 = b9 + b11
+			const b13 = b8 / 2
+			const b14 = 0.5 * b13
+			const b15 = b9 + b14
+			const b16 = Math.min(16, b1)
+			const b17 = b8 / b16
+			const b18 = 0.5 * b17
+			const b19 = b9 + b18
+			if (b1 < 2) {
+				if (b1 > 16) {
+					return { x: b7, y: b12 - index * (2 * b12 - b8) }
 				} else {
-					return { x: b5, y: b13 - index * (2 * b13 - b6) }
+					return { x: b7, y: b15 - index * (2 * b15 - b8) }
 				}
 			} else {
-				return { x: b5, y: b17 - index * (2 * b17 - b6) }
+				return { x: b7, y: b19 - index * (2 * b19 - b8) }
 			}
 		}
 	}
@@ -66207,33 +73179,35 @@ function shared_european_nand_port_anchor(K: readonly string[], $border: (...a: 
 		const f = /^bin (\d+)$/.exec(name)
 		if (f) {
 			const index = Number(f[1])
-			const b0 = p[K[0]] * p[K[1]]
-			const b1 = p[K[2]] * b0
-			const b2 = (-0.5) * b1
-			const b3 = p[K[9]] * b2
-			const b4 = 0.5 * b1
-			const b5 = p[K[3]] * b4
-			const b6 = b3 - b5
-			const b7 = p[K[10]] * b0
-			const b8 = 0.5 * b7
-			const b9 = b7 / 16
+			const b0 = +(p[K[12]] === 0)
+			const b1 = b0 ? p[K[13]] : p[K[12]]
+			const b2 = p[K[0]] * p[K[1]]
+			const b3 = p[K[2]] * b2
+			const b4 = (-0.5) * b3
+			const b5 = p[K[9]] * b4
+			const b6 = 0.5 * b3
+			const b7 = p[K[3]] * b6
+			const b8 = b5 - b7
+			const b9 = p[K[10]] * b2
 			const b10 = 0.5 * b9
-			const b11 = b8 + b10
-			const b12 = b7 / 2
-			const b13 = 0.5 * b12
-			const b14 = b8 + b13
-			const b15 = Math.min(16, p[K[12]])
-			const b16 = b7 / b15
-			const b17 = 0.5 * b16
-			const b18 = b8 + b17
-			if (p[K[12]] < 2) {
-				if (p[K[12]] > 16) {
-					return { x: b6, y: b11 - index * (2 * b11 - b7) }
+			const b11 = b9 / 16
+			const b12 = 0.5 * b11
+			const b13 = b10 + b12
+			const b14 = b9 / 2
+			const b15 = 0.5 * b14
+			const b16 = b10 + b15
+			const b17 = Math.min(16, b1)
+			const b18 = b9 / b17
+			const b19 = 0.5 * b18
+			const b20 = b10 + b19
+			if (b1 < 2) {
+				if (b1 > 16) {
+					return { x: b8, y: b13 - index * (2 * b13 - b9) }
 				} else {
-					return { x: b6, y: b14 - index * (2 * b14 - b7) }
+					return { x: b8, y: b16 - index * (2 * b16 - b9) }
 				}
 			} else {
-				return { x: b6, y: b18 - index * (2 * b18 - b7) }
+				return { x: b8, y: b20 - index * (2 * b20 - b9) }
 			}
 		}
 	}
@@ -66241,19 +73215,19 @@ function shared_european_nand_port_anchor(K: readonly string[], $border: (...a: 
 	throw new Error(`unknown anchor ${name}`)
 }
 
-const european_nand_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/european nand port/width", "tripoles/european nand port/origin", "tripoles/european not shape", "nodes width", "ieeestd ports/baselen", "ieeestd ports/height", "ieeestd ports/not radius", "tripoles/european nand port/reserved", "tripoles/european nand port/height", "tripoles/european not symbol/circle", "tripoles/european nand port/inputs"] as const
+const european_nand_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/european nand port/width", "tripoles/european nand port/origin", "tripoles/european not shape", "nodes width", "ieeestd ports/baselen", "ieeestd ports/height", "ieeestd ports/not radius", "tripoles/european nand port/reserved", "tripoles/european nand port/height", "tripoles/european not symbol/circle", "number inputs", "tripoles/european nand port/inputs"] as const
 export function european_nand_port_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
 	return shared_european_nand_port_anchor(european_nand_port_anchor_K, european_nand_port_border, rt, p, name)
 }
-const european_nor_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/european nor port/width", "tripoles/european nor port/origin", "tripoles/european not shape", "nodes width", "ieeestd ports/baselen", "ieeestd ports/height", "ieeestd ports/not radius", "tripoles/european nor port/reserved", "tripoles/european nor port/height", "tripoles/european not symbol/circle", "tripoles/european nor port/inputs"] as const
+const european_nor_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/european nor port/width", "tripoles/european nor port/origin", "tripoles/european not shape", "nodes width", "ieeestd ports/baselen", "ieeestd ports/height", "ieeestd ports/not radius", "tripoles/european nor port/reserved", "tripoles/european nor port/height", "tripoles/european not symbol/circle", "number inputs", "tripoles/european nor port/inputs"] as const
 export function european_nor_port_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
 	return shared_european_nand_port_anchor(european_nor_port_anchor_K, european_nor_port_border, rt, p, name)
 }
-const european_xnor_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/european xnor port/width", "tripoles/european xnor port/origin", "tripoles/european not shape", "nodes width", "ieeestd ports/baselen", "ieeestd ports/height", "ieeestd ports/not radius", "tripoles/european xnor port/reserved", "tripoles/european xnor port/height", "tripoles/european not symbol/circle", "tripoles/european xnor port/inputs"] as const
+const european_xnor_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/european xnor port/width", "tripoles/european xnor port/origin", "tripoles/european not shape", "nodes width", "ieeestd ports/baselen", "ieeestd ports/height", "ieeestd ports/not radius", "tripoles/european xnor port/reserved", "tripoles/european xnor port/height", "tripoles/european not symbol/circle", "number inputs", "tripoles/european xnor port/inputs"] as const
 export function european_xnor_port_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
 	return shared_european_nand_port_anchor(european_xnor_port_anchor_K, european_xnor_port_border, rt, p, name)
 }
-const european_blank_not_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/european blank not port/width", "tripoles/european blank not port/origin", "tripoles/european not shape", "nodes width", "ieeestd ports/baselen", "ieeestd ports/height", "ieeestd ports/not radius", "tripoles/european blank not port/reserved", "tripoles/european blank not port/height", "tripoles/european not symbol/circle", "tripoles/european blank not port/inputs"] as const
+const european_blank_not_port_anchor_K = ["logic ports/scale", "bipoles/length", "tripoles/european blank not port/width", "tripoles/european blank not port/origin", "tripoles/european not shape", "nodes width", "ieeestd ports/baselen", "ieeestd ports/height", "ieeestd ports/not radius", "tripoles/european blank not port/reserved", "tripoles/european blank not port/height", "tripoles/european not symbol/circle", "number inputs", "tripoles/european blank not port/inputs"] as const
 export function european_blank_not_port_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
 	return shared_european_nand_port_anchor(european_blank_not_port_anchor_K, european_blank_not_port_border, rt, p, name)
 }

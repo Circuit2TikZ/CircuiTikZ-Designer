@@ -13,7 +13,8 @@ export class DefaultableSliderProperty extends EditableProperty<number | null> {
 
 	/**
 	 * @param resolveDefault the value while it follows the default, e.g. from the global defaults
-	 * @param restrictToRange whether a typed value is limited to min and max, too
+	 * @param restrictToRange whether a typed value is limited to min and max, too. If they and the step are whole
+	 *   numbers, it is also rounded to the step.
 	 */
 	public constructor(
 		label: string,
@@ -68,14 +69,11 @@ export class DefaultableSliderProperty extends EditableProperty<number | null> {
 		this.numberInput.max = String(this.max)
 		this.numberInput.step = String(this.step)
 		this.numberInput.addEventListener("input", () => {
-			let value = Number.parseFloat(this.numberInput.value)
+			const value = Number.parseFloat(this.numberInput.value)
 			if (Number.isNaN(value)) {
 				return
 			}
-			if (this.restrictToRange) {
-				value = Math.min(Math.max(value, this.min), this.max)
-			}
-			this.setTo(value)
+			this.setTo(this.limit(value))
 		})
 		this.numberInput.addEventListener("focusout", () => {
 			this.updateHTML()
@@ -101,6 +99,17 @@ export class DefaultableSliderProperty extends EditableProperty<number | null> {
 		row.appendChild(col)
 		this.updateHTML()
 		return row
+	}
+
+	/** The value that the property gets for a typed one */
+	public limit(value: number): number {
+		if (!this.restrictToRange) {
+			return value
+		}
+		const limited = Math.min(Math.max(value, this.min), this.max)
+		return [this.min, this.max, this.step].every(Number.isInteger) ?
+				this.min + Math.round((limited - this.min) / this.step) * this.step
+			:	limited
 	}
 
 	/** Sets the value on the component */
@@ -198,7 +207,8 @@ class MultiDefaultableSliderProperty extends DefaultableSliderProperty {
 
 	protected setTo(value: number) {
 		for (const member of this.members) {
-			member.updateValue(value, true)
+			// a member can have a smaller range, e.g. a gate that has at most 16 inputs
+			member.updateValue(member.limit(value), true)
 		}
 		this.updateHTML()
 	}

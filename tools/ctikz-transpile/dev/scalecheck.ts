@@ -1,12 +1,14 @@
 // usage: [ONLY=regex] [TOP=n] node dev/scalecheck.ts
 // Compares the app's scaled nodes (src/scripts/ctikz/nodeDrawing.ts) with LaTeX: drawings and pins of all nodes in
-// the app, with each option on its own, scaled, mirrored and rotated, with line widths and thicknesses. The lines have
+// the app, with each option and some values of each number on their own, scaled, mirrored and rotated, with line widths and thicknesses. The lines have
 // to keep their width.
 import * as generated from "../../../src/generated/ctikz/components.ts"
 import { LIBRARY } from "../../../src/generated/ctikz/library.ts"
+import { numberCases } from "./numbercases.ts"
 import { pinsOf } from "../../../src/scripts/ctikz/library.ts"
 import { thicknessKey } from "../../../src/scripts/ctikz/classKeys.ts"
-import { documentOptions, prepareNode } from "../../../src/scripts/ctikz/nodeDrawing.ts"
+import { documentOptions, effectiveParams, prepareNode } from "../../../src/scripts/ctikz/nodeDrawing.ts"
+import { numberOptions } from "../../../src/scripts/ctikz/optionSwitches.ts"
 import { OUTER } from "../src/ir.ts"
 import { compare, runGenerated, runOracle, turnPoint, unordered, type Case } from "../src/oracle.ts"
 
@@ -25,7 +27,8 @@ for (const node of nodes) {
 	if (only && !only.test(node.id)) continue
 	// The options last: `european xnor style=direct` changes the shape for the rest of the LaTeX document.
 	const options = [...node.choices.flatMap((choice) => choice.options), ...node.options].map((o) => o.name)
-	for (const list of [[], ...options.map((o) => [o])])
+	const numbers = numberCases(node.numbers).map((values) => numberOptions(node.numbers!, values, true))
+	for (const list of [[], ...numbers, ...options.map((o) => [o])])
 		TURNS.forEach(({ rotation, scaleX, scaleY, lineWidth, thickness }, turn) => {
 			const key = thickness && thicknessKey("node", node.id)
 			const drawn = key ? [...list, `circuitikz/${key}=${thickness}`] : list
@@ -41,7 +44,7 @@ for (const node of nodes) {
 				shape: "",
 				params: {},
 				code: `\\ctikzset{${documentOptions.package}}\\node[${keys.join(", ")}] (n) at (0,0) {};`,
-				anchors: ["north east", "west", ...pinsOf(node, list)],
+				anchors: ["north east", "west", ...pinsOf(node, list, effectiveParams("node", node.id, list))],
 				label: keys.join(", "),
 				turn,
 				name: node.id,

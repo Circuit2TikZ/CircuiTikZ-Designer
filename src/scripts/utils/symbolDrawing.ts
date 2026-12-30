@@ -117,7 +117,7 @@ function createPlaceholder(scale: { x: number; y: number }): NodeDrawing {
 		left: { x: -x * PX, y: 0 },
 		right: { x: x * PX, y: 0 },
 	}
-	return { ops, oriented: false, start: "left", end: "right", anchor: (name) => anchors[name] ?? null }
+	return { ops, params: {}, oriented: false, start: "left", end: "right", anchor: (name) => anchors[name] ?? null }
 }
 
 /**

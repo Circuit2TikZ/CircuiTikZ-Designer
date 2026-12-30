@@ -28,6 +28,7 @@ import { symbolThickness, thicknessKey } from "../ctikz/classKeys"
 import { keptAsOption } from "../ctikz/keepLook"
 import { DEFAULT_LINE_WIDTH, documentOptions, drawNode } from "../ctikz/nodeDrawing"
 import { isKnownDefault, OFF_KEYS, offValue, switchedOption, tikzOption } from "../ctikz/optionSwitches"
+import { splitOptions } from "../ctikz/optstore"
 import { OPTIONS } from "../../generated/ctikz/options"
 import type { OptionValue } from "../save/legacyOptions"
 import { expandMacros } from "./macroExpander"
@@ -673,7 +674,7 @@ function symbolAnchors(
 			const [x, y] = rotateYDown(point.x * Math.sign(scale.x), point.y * Math.sign(scale.y), rotation)
 			return { x, y }
 		},
-		keys: () => [...symbol.pinNames(options), ...COMPASS_ANCHORS, "center"],
+		keys: () => [...symbol.pinNames(options, drawing?.params), ...COMPASS_ANCHORS, "center"],
 	}
 }
 
@@ -2698,7 +2699,7 @@ function buildMainNodeSave(
 	strokeWidthPt: number
 	minCm?: { w: number; h: number }
 } {
-	const entries = spec.options?.entries ?? []
+	const entries = expandLists(spec.options?.entries ?? [])
 	const where = { line: spec.line, column: spec.column }
 	const consumed = new Set<string>()
 	for (const e of entries) if (PATH_POSITION_KEYS.has(e.key.trim())) consumed.add(e.key)
@@ -3109,9 +3110,36 @@ function textFromNode(el: TikzPathEmbeddedNode, strokeWidthPt: number): any | un
 	return text
 }
 
+/** Replaces lists of other keys by these: `muxdemux def={NL=2}` by `circuitikz/multipoles/muxdemux/NL=2` */
+function expandLists(entries: TikzOption[]): TikzOption[] {
+	return entries.flatMap((e) => {
+		const list = OPTIONS.handlers[`/tikz/${e.key.trim()}`]?.list
+		if (list === undefined || !e.value) return [e]
+		const items = splitOptions(e.value.trim().replace(/^\{(.*)\}$/s, "$1"))
+		return items.map(([key, value]) => ({ ...e, key: `${list.replace("/tikz/", "")}/${key}`, value }))
+	})
+}
+
+/** The number of the symbol that an option sets, with its value: `num pins=12`, `circuitikz/blocks/gridnode/gridlines=3` */
+function numberFromOption(symbol: ComponentSymbol, e: TikzOption): [string, number] | undefined {
+	const written = e.key
+		.trim()
+		.replace(/\s+/g, " ")
+		.replace(/^\/tikz\//, "")
+	const number = symbol.possibleNumbers.find(
+		({ key, name, list }) =>
+			written === tikzOption(key, 0, true).split("=")[0] ||
+			written === `circuitikz/${key}` ||
+			(name !== undefined && !list && (written === name || written === `circuitikz/${name}`))
+	)
+	const parsed = number && parseKnownOption(number.key, e.value)
+	return typeof parsed?.[1] === "number" ? [parsed[0], parsed[1]] : undefined
+}
+
 /**
  * The options of the symbol (`bodydiode`, `circuitikz/quadpoles style=inline`, ...) among a node's or path's options,
- * also an on/off option that is switched off (`nobodydiode`, `tr circle=false`). `drawn` has the ones that are on.
+ * also an on/off option that is switched off (`nobodydiode`, `tr circle=false`), and its numbers (`num pins=12`).
+ * `drawn` has the ones that are on and the numbers.
  */
 function symbolOptionsFromEntries(
 	symbol: ComponentSymbol,
@@ -3148,7 +3176,12 @@ function symbolOptionsFromEntries(
 			saved[key] = value
 		} else if (off) {
 			saved[parseOption(off.name)[0]] = offValue(off.name)
-		} else continue
+		} else {
+			const number = numberFromOption(symbol, e)
+			if (!number) continue
+			drawn.push({ name: `/tikz/circuitikz/${number[0]}=${number[1]}` })
+			saved[number[0]] = number[1]
+		}
 		consumed.add(e.key)
 	}
 	return { drawn, saved }

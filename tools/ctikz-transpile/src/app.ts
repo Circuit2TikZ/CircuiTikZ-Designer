@@ -79,7 +79,7 @@ const pick = (all: Record<string, OptionHandler>): Record<string, OptionHandler>
 			const set = h.set && Object.fromEntries(Object.entries(h.set).filter(([k]) => used.has(k)))
 			const restyle = h.restyle && pick(h.restyle)
 			// what a handler changes beyond the parameters stays (the app can't draw a component with it)
-			const keep = h.tikz || h.other || h.shapes || h.choice || (h.flag && used.has(h.flag))
+			const keep = h.tikz || h.other || h.shapes || h.choice || h.list || (h.flag && used.has(h.flag))
 			const some = (x?: object) => x && Object.keys(x).length > 0
 			return keep || some(set) || some(restyle) ?
 					[[key, { ...h, ...(set ? { set } : {}), ...(restyle ? { restyle } : {}) }]]
@@ -192,6 +192,11 @@ for (const { type, id, options, choices } of library) {
 		} catch (err) {
 			console.log(`${id} [${list}]: ${(err as Error).message.slice(0, 100)}`)
 		}
+}
+// The numbers of the pins: the app composes the larger ones from the digits. It gets the width of a digit from the "10".
+for (const text of [...texts]) {
+	const [, before, after] = /^(.*\\relax )\d+(\\space ?)$/.exec(text) ?? []
+	if (before !== undefined) for (let n = 0; n <= 10; n++) texts.add(before + n + after)
 }
 writeTexts(typeset([...texts].sort()))
 console.log(`${texts.size} texts`)
