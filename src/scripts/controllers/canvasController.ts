@@ -342,24 +342,21 @@ export class CanvasController {
 	}
 
 	public componentsToForeground(components: CircuitComponent[]) {
-		if (MainController.instance.circuitComponents.length < 2 || components.length == 0) {
+		const all = MainController.instance.circuitComponents
+		// in their current order
+		const selected = all.filter((component) => components.includes(component))
+		if (selected.every((component, index) => component === all.at(index - selected.length))) {
+			// already in front
 			return
 		}
-		let idxComps = components.map((c) => {
-			return { idx: MainController.instance.circuitComponents.findIndex((cc) => cc === c), component: c }
-		})
-		idxComps.sort((a, b) => a.idx - b.idx)
-		if (components.length < MainController.instance.circuitComponents.length - idxComps[0].idx) {
-			for (const idxComp of idxComps) {
-				idxComp.component.visualization.insertAfter(
-					MainController.instance.circuitComponents.at(-1).visualization
-				)
-				MainController.instance.circuitComponents.push(
-					...MainController.instance.circuitComponents.splice(idxComp.idx, 1)
-				)
+		for (const component of selected) {
+			const front = all.at(-1)
+			if (component !== front) {
+				component.visualization.insertAfter(front.visualization)
+				all.push(...all.splice(all.indexOf(component), 1))
 			}
-			Undo.addState()
 		}
+		Undo.addState()
 	}
 
 	public componentsToBackground(components: CircuitComponent[]) {

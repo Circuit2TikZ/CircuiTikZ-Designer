@@ -46,8 +46,6 @@ for (const seed of seeds) {
 			const count = await controls.count()
 			if (count == 0) return
 			const control = controls.nth(Math.floor(random() * count))
-			// Known bug, see "several components are brought to the foreground" in known-bugs.spec.ts
-			if ((await control.innerText()) == "Foreground" && (await app.panelTitle.innerText()) == "Selection") return
 			const kind = await control.evaluate((element) => element.getAttribute("type") ?? element.tagName)
 			if (kind == "text" || kind == "TEXTAREA")
 				await control.fill(pick(["", "A", "x_1", "\\frac{1}{2}", "\\", "{", "R$", "ä%&"]))
