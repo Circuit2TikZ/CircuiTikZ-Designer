@@ -22,7 +22,7 @@ function randomFrom(seed: number) {
 }
 
 for (const seed of seeds) {
-	test(`seed ${seed}`, async ({ app, page, errors }) => {
+	test(`seed ${seed}`, async ({ app, page }) => {
 		test.setTimeout(60_000)
 		const empty = await countDrawn(app)
 		const random = randomFrom(seed)
@@ -53,11 +53,6 @@ for (const seed of seeds) {
 			else if (kind == "range") await control.press(pick(["Home", "End", "ArrowRight"]))
 			else await control.click()
 		}
-		/**
-		 * Known bug, see "a component that was cut" in known-bugs.spec.ts: components that were cut or erased stay
-		 * selected, and the panel can draw them again. Remove this with the fix.
-		 */
-		const reselect = () => app.press("Control+a")
 		const actions: (readonly [string, () => Promise<unknown>])[] = [
 			["resistor", () => app.place("r", point(), point())],
 			["half a resistor", () => app.place("r", point())],
@@ -94,14 +89,6 @@ for (const seed of seeds) {
 					await page.locator("#modeEraser").click()
 					await app.drag(point(), point())
 					await app.press("Escape")
-					await reselect()
-				},
-			],
-			[
-				"cut",
-				async () => {
-					await app.press("Control+x")
-					await reselect()
 				},
 			],
 			["panel", panel],
@@ -117,7 +104,7 @@ for (const seed of seeds) {
 			],
 			["dark mode", () => page.locator("#darkModeSwitch").click()],
 			["zoom", () => page.mouse.wheel(0, pick([-100, 100]))],
-			...keys("Control+z", "Control+z", "Control+y", "Control+a", "Control+c", "Control+v"),
+			...keys("Control+z", "Control+z", "Control+y", "Control+a", "Control+c", "Control+v", "Control+x"),
 			...keys("Control+r", "Control+Shift+R", "Shift+X", "Shift+Y", "Delete", "Escape", "ArrowUp", "ArrowRight"),
 			["export TikZ", () => app.exportTikz()],
 			["export SVG", () => app.exportSvg()],
@@ -132,8 +119,6 @@ for (const seed of seeds) {
 			}
 			await expectNothingStuck(app, empty)
 			await expectUsable(app)
-			// Known bug, see "nothing is selected after an SVG export" in known-bugs.spec.ts. Remove this with the fix.
-			errors.splice(0, errors.length, ...errors.filter((error) => !error.includes("reading 'cx'")))
 		} catch (error) {
 			throw new Error(`After: ${done.join(", ")}\n${(error as Error).message}`, { cause: error })
 		}

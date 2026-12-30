@@ -153,3 +153,32 @@ test("a component that isn't placed yet isn't saved with the browser tab", async
 	await expect(page.locator("#canvas > g.draggable").first()).toBeVisible()
 	expect((await app.components()).map(({ id }) => id)).toEqual(["capacitor"])
 })
+
+test("nothing is selected after an SVG export", async ({ app }) => {
+	await app.place("r", [2, 5], [4, 5])
+	await app.place("c", [2, 3], [4, 3])
+	await app.exportSvg()
+	await expect(app.panelTitle).toHaveText("General settings")
+	await app.press("Delete")
+	expect(await app.components()).toHaveLength(2)
+})
+
+test("a component that was cut doesn't come back as a ghost", async ({ app, page }) => {
+	for (const y of [1, 3, 5]) await app.place("c", [2, y], [4, y])
+	await app.click(3, 5)
+	await app.press("Control+x")
+	await expect(app.panelTitle).toHaveText("General settings")
+	await expect(app.button("Background")).toHaveCount(0)
+	const drawn = await page.locator("#canvas > g:has(path)").count()
+	expect(drawn).toBe((await app.components()).length)
+})
+
+test("shortcuts do nothing to a component that isn't selected any more", async ({ app }) => {
+	await app.place("r", [2, 5], [4, 5])
+	// placing something else and stopping deselects it
+	await app.press("c")
+	await app.press("Escape")
+	const before = await app.save()
+	for (const key of ["Delete", "Control+r", "Shift+X", "Control+x"]) await app.press(key)
+	expect(await app.save()).toBe(before)
+})

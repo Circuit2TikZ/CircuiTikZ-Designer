@@ -224,6 +224,9 @@ export class SelectionController {
 			component.viewSelected(false)
 			component.draggable(false)
 		}
+		// otherwise e.g. Delete still removes them
+		this.currentlySelectedComponents = []
+		PropertyController.instance.update()
 	}
 
 	public viewSelection(show = true) {

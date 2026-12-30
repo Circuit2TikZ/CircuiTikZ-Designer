@@ -117,9 +117,7 @@ export class CopyPaste {
 		if (SelectionController.instance.hasSelection()) {
 			CopyPaste.copy()
 
-			for (const component of SelectionController.instance.currentlySelectedComponents) {
-				MainController.instance.removeComponent(component)
-			}
+			SelectionController.instance.removeSelection()
 			Undo.addState()
 		}
 	}
