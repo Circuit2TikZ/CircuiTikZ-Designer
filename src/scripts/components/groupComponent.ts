@@ -173,11 +173,8 @@ export class GroupComponent extends CircuitComponent {
 		return new GroupComponent(components)
 	}
 	public toTikzString(): string {
-		let outStr = []
-		for (const component of this.groupedComponents) {
-			outStr.push(component.toTikzString())
-		}
-		return outStr.join("\n\t")
+		const body = this.groupedComponents.map((component) => "\t" + component.toTikzString().replaceAll("\n", "\n\t"))
+		return ["\\begin{scope}", ...body, "\\end{scope}"].join("\n")
 	}
 	public requiredTikzLibraries(): string[] {
 		return this.groupedComponents.flatMap((component) => component.requiredTikzLibraries())

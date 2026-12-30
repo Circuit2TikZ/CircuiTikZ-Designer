@@ -141,3 +141,14 @@ test("characters of texts and arrow tips are no mistakes, others are", () => {
 	assert.equal(unrecognised("\\draw (0,0) § (2,0);"), 1)
 	assert.equal(unrecognised("\\resizebox{1cm}{!}{\\begin{circuitikz}\\draw (0,0) § (2,0);\\end{circuitikz}}"), 1)
 })
+
+test("scopes without options come back as groups", () => {
+	const line = "\\draw (0,0) -- (1,0);"
+	const scope = (body, options = "") => `\\begin{scope}${options}${body}\\end{scope}`
+	const shape = (list) => list.map((c) => (c.type === "group" ? shape(c.components) : c.type))
+	const tree = (code) => shape(transformTikz(code).components)
+	assert.deepEqual(tree(scope(line + scope(line + line)) + line), [["wire", ["wire", "wire"]], "wire"])
+	assert.deepEqual(tree(scope(line)), ["wire"])
+	assert.deepEqual(tree(scope(line + line, "[red]")), ["wire", "wire"])
+	assert.deepEqual(tree(`\\begin{scope}${line}${line}`), [["wire", "wire"]])
+})

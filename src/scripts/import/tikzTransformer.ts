@@ -99,10 +99,26 @@ export function transformTikz(sourceText: string): ImportResult {
 	const ctx = new TransformContext(collector)
 
 	const components: ComponentSaveObject[] = []
+	// the open scopes, innermost last. Scopes without options are groups, as the app exports them
+	const scopes: { isGroup: boolean; components: ComponentSaveObject[] }[] = []
+	const current = () => scopes.at(-1)?.components ?? components
+	const closeScope = () => {
+		const scope = scopes.pop()
+		if (!scope) return
+		if (scope.isGroup && scope.components.length > 1) {
+			current().push({ type: "group", components: scope.components } as ComponentSaveObject)
+		} else {
+			current().push(...scope.components)
+		}
+	}
 	for (const stmt of doc.statements) {
 		try {
+			if (stmt.kind === "begin-scope") {
+				scopes.push({ isGroup: !stmt.options?.entries.length, components: [] })
+			}
 			const produced = transformStatement(stmt, ctx)
-			if (produced && produced.length > 0) components.push(...produced)
+			if (produced && produced.length > 0) current().push(...produced)
+			if (stmt.kind === "end-scope") closeScope()
 		} catch (err) {
 			const msg = err instanceof Error ? err.message : String(err)
 			collector.error("Internal error while converting a statement - skipping it.", {
@@ -113,6 +129,9 @@ export function transformTikz(sourceText: string): ImportResult {
 			})
 		}
 	}
+
+	// keep the components of scopes without an \end{scope}
+	while (scopes.length > 0) closeScope()
 
 	// If we parsed something but produced nothing, and there are no errors yet, that's a notable
 	// silent failure - surface it so the user isn't left staring at an empty canvas wondering why.
