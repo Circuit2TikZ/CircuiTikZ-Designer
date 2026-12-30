@@ -188,8 +188,6 @@ const knownBugs: Record<string, string[]> = {
 		"export TikZ",
 		"another browser tab",
 	],
-	// what is erased already isn't an undo step yet
-	"erasing": ["Escape", "the library", "save", "export TikZ", "export SVG"],
 	// the canvas doesn't notice that the mouse is released
 	"dragging a selection box": [
 		"Delete",

@@ -18,21 +18,6 @@ test("a click on the empty canvas selects nothing, also with a component at the 
 	await expect(app.panelTitle).toHaveText("General settings", { timeout: 500 })
 })
 
-test("erased components come back with undo if Escape was pressed while erasing", async ({ app, page }) => {
-	await app.place("r", [2, 5], [4, 5])
-	await app.place("c", [2, 3], [4, 3])
-	const before = await app.save()
-	await page.locator("#modeEraser").click()
-	await app.move(3, 2)
-	await page.mouse.down()
-	await app.move(3, 3.5, 5)
-	await app.press("Escape")
-	await page.mouse.up()
-	expect(await app.components()).toHaveLength(1)
-	await app.press("Control+z")
-	expect(await app.save()).toBe(before)
-})
-
 test("a component that isn't placed yet doesn't disturb the export", async ({ app, page }) => {
 	await app.place("c", [2, 3], [4, 3])
 	await app.press("r")

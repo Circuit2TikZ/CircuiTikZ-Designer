@@ -2,6 +2,7 @@ import * as SVG from "@svgdotjs/svg.js"
 import "@svgdotjs/svg.draggable.js"
 import {
 	MainController,
+	Modes,
 	SnapPoint,
 	SnappingInfo,
 	ButtonGridProperty,
@@ -426,7 +427,8 @@ export abstract class CircuitComponent {
 		// highest level doesn't do anything (essentially only the type but this is not used here)
 		SnapCursorController.instance.visible = false
 		this.finishedPlacing = true
-		this.draggable(true)
+		// not e.g. after undo with the eraser, a click would select it. The move tool makes all components draggable.
+		this.draggable(MainController.instance.mode === Modes.DRAG_PAN)
 	}
 
 	protected static jsonSaveMap: Map<string, Constructor<CircuitComponent>> = new Map()
