@@ -649,6 +649,15 @@ summary("Macros: multi-line bodies keep later lines in place; comments and recur
 	const loop = expandMacros("\\def\\loop{\\loop}\n\\loop")
 	assert(loop.problems.length === 1, "a macro that uses itself stops with one problem", JSON.stringify(loop.problems))
 
+	for (const body of ["\\a\\a", "x \\a\\a\\a"]) {
+		const grows = expandMacros(`\\def\\a{${body}}\n\\a`)
+		assert(
+			grows.problems.length === 1 && grows.text.length <= 200_100,
+			"a macro that doubles itself stops early",
+			`${grows.text.length} characters, ${JSON.stringify(grows.problems)}`
+		)
+	}
+
 	const none = "\\draw (0,0) to[R] (2,0);"
 	assert(expandMacros(none).text === none, "source without macros is returned unchanged")
 

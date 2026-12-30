@@ -24,6 +24,10 @@ export class EraseController {
 	private dragging = false
 	private didErase = false
 
+	public get isErasing(): boolean {
+		return this.dragging
+	}
+
 	public deactivate() {
 		// unregister move listener
 		CanvasController.instance.canvas.node.classList.remove("eraseCursor")

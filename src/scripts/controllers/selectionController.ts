@@ -67,6 +67,13 @@ export class SelectionController {
 
 		CanvasController.instance.canvas.on("mouseup", this.selectionEnd)
 		CanvasController.instance.canvas.on("touchend", this.selectionEnd)
+
+		// released outside of the canvas, e.g. over the properties. On the canvas, the box has already ended here.
+		SVG.on(window, "mouseup touchend touchcancel", (evt: Event) => {
+			if (this.currentlyDragging) {
+				this.selectionEnd(evt as MouseEvent | TouchEvent)
+			}
+		})
 	}
 
 	private selectionStart(evt: MouseEvent | TouchEvent) {
@@ -164,13 +171,6 @@ export class SelectionController {
 			this.currentlyDragging = false
 			this.selectionRectangle.size(0, 0)
 		}
-
-		let pt = CanvasController.eventToPoint(evt, false)
-		if (pt.x == this.selectionStartPosition.x && pt.y == this.selectionStartPosition.y) {
-			// clicked on canvas
-			this.selectionRectangle.move(pt.x, pt.y).size(0, 0)
-			this.updateSelectionWithRectangle()
-		}
 		PropertyController.instance.update()
 	}
 
@@ -182,26 +182,32 @@ export class SelectionController {
 	}
 
 	private updateSelectionWithRectangle() {
-		let selectionBox = this.selectionRectangle.bbox()
-		let components = MainController.instance.circuitComponents.filter((comp) =>
-			comp.isInsideSelectionRectangle(selectionBox)
-		)
-		this.selectComponents(components, this.selectionMode)
+		this.selectComponents(this.componentsInRectangle(), this.selectionMode)
+	}
+
+	/** Nothing after a click without moving. Doesn't use `bbox()`: for an empty rectangle, Chromium's is at (0, 0). */
+	private componentsInRectangle(): CircuitComponent[] {
+		const [x, y, width, height] = ["x", "y", "width", "height"].map((name) => +this.selectionRectangle.attr(name))
+		const box = new SVG.Box(x, y, width, height)
+		if (box.w == 0 && box.h == 0) {
+			return []
+		}
+		return MainController.instance.placedComponents.filter((comp) => comp.isInsideSelectionRectangle(box))
 	}
 
 	private previewSelection() {
-		let selectionBox = this.selectionRectangle.bbox()
+		const inside = new Set(this.componentsInRectangle())
 		if (this.selectionMode == SelectionMode.RESET) {
 			for (const component of MainController.instance.circuitComponents) {
-				component.viewSelected(component.isInsideSelectionRectangle(selectionBox))
+				component.viewSelected(inside.has(component))
 			}
 		} else if (this.selectionMode == SelectionMode.ADD) {
 			for (const component of MainController.instance.circuitComponents) {
-				component.viewSelected(component.isSelected || component.isInsideSelectionRectangle(selectionBox))
+				component.viewSelected(component.isSelected || inside.has(component))
 			}
 		} else if (this.selectionMode == SelectionMode.SUB) {
 			for (const component of MainController.instance.circuitComponents) {
-				component.viewSelected(component.isSelected && !component.isInsideSelectionRectangle(selectionBox))
+				component.viewSelected(component.isSelected && !inside.has(component))
 			}
 		}
 	}
@@ -215,6 +221,8 @@ export class SelectionController {
 
 	public deactivateSelection() {
 		this.selectionEnabled = false
+		// otherwise an open selection box goes on when the selection is activated again
+		this.currentlyDragging = false
 		this.selectionRectangle.attr("width", 0)
 		this.selectionRectangle.attr("height", 0)
 		this.selectionMode = SelectionMode.RESET
@@ -264,9 +272,9 @@ export class SelectionController {
 
 	public selectAll() {
 		this.currentlySelectedComponents.splice(0)
-		this.currentlySelectedComponents.push(...MainController.instance.circuitComponents)
+		this.currentlySelectedComponents.push(...MainController.instance.placedComponents)
 
-		for (const component of MainController.instance.circuitComponents) {
+		for (const component of this.currentlySelectedComponents) {
 			component.isSelected = true
 		}
 

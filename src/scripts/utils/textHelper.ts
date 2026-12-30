@@ -346,6 +346,29 @@ export type MathJaxRenderInfo = {
 	// the height of the rendered mathjax element
 	height: number
 }
+
+/**
+ * MathJax 3 has a table with the kind of each Unicode block and throws an error for characters of the missing blocks, e.g.
+ * € and other currency signs, unless they are in \text. So the missing blocks are added as ordinary symbols, like £.
+ */
+export function completeMathJaxRanges() {
+	type Range = [first: number, last: number, texClass: number, node: string]
+	// @ts-ignore
+	const ranges: Range[] = window.MathJax._.core.MmlTree.OperatorDictionary.RANGES
+	const missing: Range[] = []
+	let next = 0xa0
+	for (const [first, last] of ranges) {
+		if (first > next) {
+			missing.push([next, first - 1, 0, "mo"])
+		}
+		next = Math.max(next, last + 1)
+	}
+	missing.push([next, 0x10ffff, 0, "mo"])
+	ranges.push(...missing)
+	// MathJax stops searching at the first block after the character
+	ranges.sort((a, b) => a[0] - b[0])
+}
+
 export function renderMathJax(text: string, fontSize = 10): MathJaxRenderInfo {
 	// @ts-ignore
 	window.MathJax.texReset()

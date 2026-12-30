@@ -16,6 +16,7 @@ import {
 	StrokeInfo,
 	Strokable,
 	closestBasicDirection,
+	MainController,
 } from "../internal"
 import { resizeSVG, selectedBoxWidth } from "../utils/selectionHelper"
 
@@ -327,7 +328,9 @@ export abstract class ShapeComponent extends Strokable(Fillable(NodeComponent)) 
 			return
 		}
 		if (!this.placePoint) {
-			this.placeStep(new SVG.Point())
+			// e.g. Enter before the first click: it has no place
+			MainController.instance.removeComponent(this)
+			return
 		}
 
 		this.finishedPlacing = true

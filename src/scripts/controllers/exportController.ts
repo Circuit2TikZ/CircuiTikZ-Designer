@@ -180,7 +180,7 @@ export class ExportController {
 		{
 			let circuitElements = []
 			let requiredTikzLibraries: Set<string> = new Set<string>()
-			for (const circuitElement of MainController.instance.circuitComponents) {
+			for (const circuitElement of MainController.instance.placedComponents) {
 				circuitElement.requiredTikzLibraries().forEach((item) => requiredTikzLibraries.add(item))
 				circuitElements.push("\t" + circuitElement.toTikzString().replaceAll("\n", "\n\t"))
 			}
@@ -241,7 +241,7 @@ export class ExportController {
 		// the referenced elements, e.g. the glyphs of labels
 		let defsMap: Map<string, SVG.Element> = new Map<string, SVG.Element>()
 		let components: SVG.Element[] = []
-		for (const instance of MainController.instance.circuitComponents) {
+		for (const instance of MainController.instance.placedComponents) {
 			components.push(instance.toSVG(defsMap))
 		}
 		resolveSymbolColors(components)

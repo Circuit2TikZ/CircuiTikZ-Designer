@@ -107,13 +107,13 @@ export class CanvasController {
 		})
 
 		// The canvas handlers call preventDefault() on mousedown/touchstart, which also keeps the focus in a
-		// previously used input field, where all keyboard shortcuts are ignored. So release the focus manually.
+		// previously used input field, where all keyboard shortcuts are ignored, or a button. So release the focus manually.
 		// Capture phase: runs before any other handler, so the field's focusout still sees the old selection.
 		this.canvas.node.addEventListener(
 			"pointerdown",
 			() => {
 				const focused = document.activeElement
-				if (focused instanceof HTMLElement && focused.matches("input, textarea, select")) {
+				if (focused instanceof HTMLElement && focused != document.body) {
 					focused.blur()
 				}
 			},
@@ -143,7 +143,12 @@ export class CanvasController {
 			if (!ev.key) {
 				return
 			}
-			if (ev.key.startsWith("Arrow") && ev.target == body) {
+			// a button keeps the focus after a click, but doesn't use the arrow keys itself, except in menus and open
+			// dialogs (also for a moment the close button of a closed one)
+			const onButton =
+				ev.target instanceof HTMLButtonElement &&
+				!ev.target.matches("[data-bs-toggle=dropdown], .modal.show *, .offcanvas.show *, .dropdown-menu *")
+			if (ev.key.startsWith("Arrow") && (ev.target == body || onButton)) {
 				let direction = new SVG.Point()
 				direction.x =
 					ev.key == "ArrowRight" ? 1
@@ -257,7 +262,7 @@ export class CanvasController {
 
 	public fitView() {
 		let bbox: SVG.Box = null
-		for (const component of MainController.instance.circuitComponents) {
+		for (const component of MainController.instance.placedComponents) {
 			let compBBox = component.visualization.bbox()
 			if (bbox) {
 				bbox = bbox.merge(compBBox)
