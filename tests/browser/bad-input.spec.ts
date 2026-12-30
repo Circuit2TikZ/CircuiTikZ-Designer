@@ -53,11 +53,9 @@ test("broken imports are reported and break nothing", async ({ app, page, errors
 		try {
 			messages = 0
 			const before = (await app.components()).length
-			await page.locator("#loadButton").click()
-			await page.locator("#importTabPaste").click()
+			await app.press("Control+Shift+O")
 			await page.locator("#pasteTextArea").fill(text)
 			await page.locator("#loadJSONButton").click()
-			// imported, or there is a report, or the dialog stays open with a message
 			// either the dialog stays open after a message, or it closes and there can be a report
 			await expect.poll(async () => messages > 0 || !(await page.locator("#loadModal").isVisible())).toBe(true)
 			const dialog = messages > 0 ? "#loadModal" : "#importReportModal"
@@ -67,8 +65,8 @@ test("broken imports are reported and break nothing", async ({ app, page, errors
 			// what was there is still there, and the app can be used with whatever was imported
 			const components = await app.components()
 			expect(components[0]).toMatchObject({ id: "capacitor" })
-			await app.exportTikz()
-			await app.exportSvg()
+			await app.state("exportCircuiTikZButton")
+			await app.state("exportSVGButton")
 			await app.press("Control+a")
 			await app.press("Control+r")
 			await app.press("Control+z")
