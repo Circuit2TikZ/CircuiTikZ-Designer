@@ -1015,7 +1015,7 @@ summary("Transformer: unknown symbols are reported")
 		["\\node[num pins=12, bare7seg, anchor=west] at (0,0) {IC1};", "bare7seg"],
 		["\\node[shape=bare7seg] at (0,0) {IC1};", "bare7seg"],
 		["\\draw (0,0) node[bare7seg]{IC1} to[R] (2,0);", "bare7seg"],
-		["\\node[rotaryswitch] at (0,0) {};", "rotaryswitch"],
+		["\\node[bare7seg] at (0,0) {};", "bare7seg"],
 		// a text with placement and style only
 		["\\node at (0,0) {A};"],
 		["\\node[above left, xshift=2mm, red, thick, dashed, sloped, font=\\small] at (0,0) {A};"],

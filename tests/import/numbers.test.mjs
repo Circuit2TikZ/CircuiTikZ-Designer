@@ -68,6 +68,39 @@ test("other ways to write numbers", () => {
 	}
 })
 
+test("CircuiTikZ's short way to write a rotary switch", () => {
+	const rotary = (channels, angle, wiper, arrow) => ({
+		"multipoles/rotary/channels": channels,
+		"multipoles/rotary/angle": angle,
+		"multipoles/rotary/wiper": wiper,
+		...(arrow && { "multipoles/rotary/arrow": arrow }),
+	})
+	for (const [code, options, messages = 0] of [
+		["rotary switch", rotary(5, 60, 20)],
+		["rotary switch=8 in 120 wiper -40", rotary(8, 120, -40)],
+		["rotary switch = {3in 22.5wiper0}", rotary(3, 22.5, 0)],
+		["rotary switch -=4 in 60 wiper 20", rotary(4, 60, 20, "none")],
+		["rotary switch <-=4 in 60 wiper 20", rotary(4, 60, 20, "ccw")],
+		["rotary switch ->=4 in 60 wiper 20", rotary(4, 60, 20, "cw")],
+		["rotary switch <->=4 in 60 wiper 20", rotary(4, 60, 20, "both")],
+		["rotary switch <->", rotary(5, 60, 20, "both")],
+		// what can't be read is reported, the switch is imported
+		["rotary switch=4 in 60", undefined, 1],
+	]) {
+		const { components, diagnostics } = transformTikz(`\\node[${code}] at (0,0) {};`)
+		assert.equal(components[0].id, "rotaryswitch", code)
+		assert.deepEqual(components[0].options, options, code)
+		assert.equal(diagnostics.length, messages, code)
+	}
+	const { components } = transformTikz(
+		"\\node[rotary switch=3 in 90 wiper 0](S) at (0,0) {}; \\draw (S.out 1) -- (5,5);"
+	)
+	const { x, y } = components.find(({ type }) => type === "wire").points[0]
+	const keys = ["channels=3", "angle=90", "wiper=0"].map((option) => `circuitikz/multipoles/rotary/${option}`)
+	const expected = drawNode("rotaryswitch", keys, null).anchor("out 1")
+	assert.ok(Math.hypot(x - expected.x, y - expected.y) < 0.02, `${x},${y}`)
+})
+
 test("the pins follow the numbers", () => {
 	const count = (n, name = "pin") => Array.from({ length: n }, (_, i) => `${name} ${i + 1}`)
 	assert.deepEqual(pins("dipchip"), count(8))
@@ -80,6 +113,8 @@ test("the pins follow the numbers", () => {
 	])
 	assert.deepEqual(pins("american nand port"), ["in 1", "in 2", "out"])
 	assert.deepEqual(pins("american nand port", "number inputs=4"), [...count(4, "in"), "out"])
+	assert.deepEqual(pins("rotaryswitch"), ["in", ...count(5, "out")])
+	assert.deepEqual(pins("rotaryswitch", "circuitikz/multipoles/rotary/channels=8"), ["in", ...count(8, "out")])
 	// CircuiTikZ draws at least 2, and at most 16 without a rack
 	assert.deepEqual(pins("european or port", "number inputs=1"), ["in 1", "in 2", "out"])
 	assert.equal(pins("european or port", "number inputs=20").length, 17)
@@ -112,6 +147,7 @@ test("numbers that can't be drawn", () => {
 			["european and port", `number inputs=${value}`],
 			["ieeestd and port", `inner inputs=${value}`],
 			["gridnode", `gridlines=${value}`],
+			["rotaryswitch", `circuitikz/multipoles/rotary/channels=${value}`],
 		]) {
 			assert.equal(drawNode(id, [option], null), null, `${id}: ${option}`)
 			const { components, diagnostics } = transformTikz(`\\node[${id}, ${option}] at (0,0) {};`)

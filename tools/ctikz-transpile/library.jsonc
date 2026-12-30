@@ -96,6 +96,7 @@
 		"cute spdt up arrow": "Cute SPDT up with arrow",
 		"cute spdt mid arrow": "Cute SPDT mid with arrow",
 		"cute spdt down arrow": "Cute SPDT down with arrow",
+		"rotaryswitch": "Rotary switch",
 		// Logic gates
 		"american and port": "AND gate (american)",
 		"american or port": "OR gate (american)",
@@ -377,6 +378,7 @@
 		"lpin {multipoles/muxdemux/NL}, bpin {multipoles/muxdemux/NB}, rpin {multipoles/muxdemux/NR}, tpin {multipoles/muxdemux/NT}": [
 			"muxdemux",
 		],
+		"in, out {multipoles/rotary/channels}": ["rotaryswitch"],
 		"wiper": [
 			"variable american resistor",
 			"american potentiometer",
@@ -558,6 +560,24 @@
 				{ "name": "bipoles/oscope/waveform=zero", "displayName": "zero" },
 				{ "name": "bipoles/oscope/waveform=lissajous", "displayName": "lissajous" },
 				{ "name": "bipoles/oscope/waveform=none", "displayName": "none" },
+			],
+		},
+		{
+			"choice": "Arrow",
+			"only": ["rotaryswitch"],
+			"options": [
+				{ "name": "multipoles/rotary/arrow=none", "displayName": "none" },
+				{ "name": "multipoles/rotary/arrow=cw", "displayName": "clockwise" },
+				{ "name": "multipoles/rotary/arrow=ccw", "displayName": "counterclockwise" },
+				{ "name": "multipoles/rotary/arrow=both", "displayName": "both directions" },
+			],
+		},
+		{
+			"choice": "Contacts",
+			"only": ["rotaryswitch"],
+			"options": [
+				{ "name": "multipoles/rotary/shape=ocirc", "displayName": "open" },
+				{ "name": "multipoles/rotary/shape=circ", "displayName": "filled" },
 			],
 		},
 		{ "name": "bipoles/currtap/fill=none", "displayName": "no fill" },
@@ -788,6 +808,11 @@
 			"max": 50,
 			"step": 1,
 		},
+		// with one position, CircuiTikZ divides by 0
+		{ "key": "multipoles/rotary/channels", "displayName": "Positions", "min": 2, "max": 24, "step": 1 },
+		// from the middle to the outermost position
+		{ "key": "multipoles/rotary/angle", "displayName": "Angle", "min": 5, "max": 180, "step": 5 },
+		{ "key": "multipoles/rotary/wiper", "displayName": "Wiper angle", "min": -180, "max": 180, "step": 5 },
 	],
 
 	// Components which are not in the manual
@@ -807,7 +832,6 @@
 		"crossing",
 		"rectjoinfill",
 		"matube",
-		"rotaryswitch",
 		"three-pins jumper",
 		"inline not",
 		"inline buffer",

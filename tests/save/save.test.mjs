@@ -271,7 +271,7 @@ for (const [id, symbol] of symbols) {
 		)
 		check(!thicknessKey(type, id) || inDialog, `${id}: thickness as in the global defaults dialog`)
 	}
-	check(library.filter(({ type, id }) => !thicknessKey(type, id)).length === 41, "components without a thickness")
+	check(library.filter(({ type, id }) => !thicknessKey(type, id)).length === 42, "components without a thickness")
 	for (const [defaults, type, id, expected] of [
 		["", "path", "american resistor", 2],
 		["resistors/thickness=3.5", "path", "american resistor", 3.5],
