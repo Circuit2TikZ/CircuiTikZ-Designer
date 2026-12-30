@@ -1,10 +1,13 @@
 // usage (Node 24): [ONLY=regex] [TOP=n] node --experimental-transform-types --import ../../tests/import/register.mjs dev/importanchors.ts
 // Compares the positions which the app's TikZ import (src/scripts/import/tikzTransformer.ts) finds for `(N.anchor)`
-// with LaTeX: all nodes, with each option on its own, upright and turned; the pins of the app, the compass points and
+// with LaTeX: all nodes, with each option and some numbers on their own, upright and turned; the pins of the app, the compass points and
 // `center`. The components come from tests/import/internal-stub.mjs.
-import { documentOptions } from "../../../src/scripts/ctikz/nodeDrawing.ts"
+import type { LibraryNumber } from "../../../src/scripts/ctikz/library.ts"
+import { documentOptions, effectiveParams } from "../../../src/scripts/ctikz/nodeDrawing.ts"
+import { numberOptions } from "../../../src/scripts/ctikz/optionSwitches.ts"
 import { PX } from "../../../src/scripts/ctikz/svg.ts"
 import { runOracle, type Case } from "../src/oracle.ts"
+import { numberCases } from "./numbercases.ts"
 
 // not literals: tsc would check the app's code with the settings of this tool
 const [transformer, stub] = ["src/scripts/import/tikzTransformer.ts", "tests/import/internal-stub.mjs"]
@@ -25,7 +28,8 @@ interface ImportSymbol {
 	isNodeSymbol: boolean
 	possibleOptions: Option[]
 	possibleEnumOptions: { options: Option[] }[]
-	pinNames(options: Option[]): string[]
+	possibleNumbers: LibraryNumber[]
+	pinNames(options: Option[], params: Record<string, unknown>): string[]
 }
 
 const COMPASS = ["north", "south", "east", "west", "north east", "north west", "south east", "south west"]
@@ -36,8 +40,12 @@ const cases: (Case & { label: string; pins: string[]; hasOption: boolean; turned
 for (const symbol of MainController.instance.symbols) {
 	if (!symbol.isNodeSymbol || (only && !only.test(symbol.tikzName))) continue
 	const single = [...symbol.possibleOptions, ...symbol.possibleEnumOptions.flatMap((e) => e.options)]
-	for (const options of [[], ...single.map((o) => [o])]) {
-		const pins = symbol.pinNames(options)
+	const numbers = numberCases(symbol.possibleNumbers).map((values) =>
+		numberOptions(symbol.possibleNumbers, values, true).map((name) => ({ name }))
+	)
+	for (const options of [[], ...numbers, ...single.map((o) => [o])]) {
+		const written = options.map((o) => o.name)
+		const pins = symbol.pinNames(options, effectiveParams("node", symbol.tikzName, written))
 		for (const turn of TURNS) {
 			const keys = [symbol.tikzName, ...options.map((o) => o.name), turn]
 			const label = keys.filter(Boolean).join(", ")

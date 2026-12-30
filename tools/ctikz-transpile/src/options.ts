@@ -5,7 +5,7 @@ import { header } from "./codegen.ts"
 import { DIRECTION, input, type V, OUTER } from "./ir.ts"
 import { ctikzVersion, load } from "./load.ts"
 import type { OptionTable, ParamKind, ValueExpr } from "../../../src/scripts/ctikz/optstore.ts"
-import { freeParams, TEXT_KEYS } from "./transpile.ts"
+import { freeParams, TEXT_KEYS, TIKZ_NUMBERS } from "./transpile.ts"
 import type { Engine, Snapshot } from "./tex/engine.ts"
 import { ch, cs, strToks, toksToString, type Tok } from "./tex/tokens.ts"
 
@@ -39,6 +39,8 @@ export interface Handler {
 	tikz?: string[]
 	/** a path style: the shape on the path */
 	path?: string
+	/** the value is a list of keys below this path (`muxdemux def={NL=2}`) */
+	list?: string
 }
 
 export interface OptionsResult {
@@ -51,6 +53,9 @@ export interface OptionsResult {
 
 const sym = (name: string): Tok => ({ k: "sym", v: input(name) })
 const PARAM = "pgfk@/tikz/circuitikz/"
+/** Parameters that have to be whole numbers, most of them because the shapes draw something so many times, see ParamKind */
+const COUNTS =
+	/^(number|inner) inputs$|^multipoles\/(dipchip|qfpchip)\/num pins$|^multipoles\/muxdemux\/N[LRBT]$|^multipoles\/external pad fraction$|^blocks\/gridnode\/gridlines$/
 /** scratch macros of pgfkeys, pgfmath and CircuiTikZ's own temporaries */
 const SCRATCH = /^(pgfkeys|pgfmath|pgf@temp|pgfutil|pgf@x|pgf@y|tikz@temp)|@@|^@|tmp/
 
@@ -155,6 +160,9 @@ export function analyzeOptions(): OptionsResult {
 			const name = flags.get(`if${isIf[1]}`)
 			return name ? { h: { flag: name } } : { fail: `flag \\if${isIf[1]} is not a parameter` }
 		}
+		// a list of other keys: \pgfqkeys{\circuitikzbasekey/multipoles/muxdemux}{#1}
+		const list = /^\\pgfqkeys \{\\circuitikzbasekey ?(\/[^{}\\]+)\}\{#1\}$/.exec(body)
+		if (list) return { h: { list: `/tikz/circuitikz${list[1]}` } }
 		// a key that uses its value gets the placeholder; else it runs with its default or none
 		const takesValue = body.includes("#1")
 		// like TikZ (\pgfqkeys{/tikz}{…}) and \ctikzset: styles continue relative to the parent path
@@ -245,6 +253,8 @@ export function analyzeOptions(): OptionsResult {
 		if (r.h) handlers[key] = r.h
 		else if (r.fail) failed[key] = r.fail
 	}
+	// these keys only store their value, but the options of a node are searched in /tikz
+	for (const key of TIKZ_NUMBERS) if (key in params) handlers[`/tikz/${key}`] ??= { set: { [key]: "#1" } }
 	// keys that redefine others (`logic ports=european` and `and port`): those as they are after it
 	for (const [key, h] of Object.entries(handlers)) {
 		const redefined = (h.other ?? []).map((n) => /^pgfk@(.+)\/\.@cmd$/.exec(n)?.[1]).filter((k) => k !== undefined)
@@ -289,6 +299,7 @@ export function analyzeOptions(): OptionsResult {
 				e.domains.has(k) ?
 					"choice"
 				:	"string"
+			: COUNTS.test(k) ? "count"
 			: lengthKeys.includes(k) || k === "bipoles/length" || k === "lineWidth" ? "length"
 			: "number"
 	// not an option, the app sets it

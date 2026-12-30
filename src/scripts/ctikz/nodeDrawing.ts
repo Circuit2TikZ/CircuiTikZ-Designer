@@ -4,7 +4,7 @@ import { TEXTS } from "../../generated/ctikz/texts.ts"
 import { applyOptions, setComponentFill } from "./optstore.ts"
 import { Runtime, type Op, type PathOp, type Point, type TextMetrics } from "./runtime.ts"
 import { PX } from "./svg.ts"
-import { outlineTexts } from "./texts.ts"
+import { findText, outlineTexts } from "./texts.ts"
 
 type Params = Record<string, unknown>
 type DrawFunction = (rt: Runtime, p: Params) => void
@@ -36,6 +36,8 @@ export interface NodeDrawing {
 	ops: PathOp[]
 	/** Whether the drawing depends on the orientation of the node, e.g. because its text is always upright */
 	oriented: boolean
+	/** The parameters it was drawn with: the options of the component and of the document by their keys */
+	params: Params
 	/** The anchors where the leads of a path component end */
 	start: string
 	end: string
@@ -144,7 +146,7 @@ function drawPrepared(node: PreparedShape | null): NodeDrawing | null {
 		return null
 	}
 
-	const metrics = (text: string): TextMetrics | undefined => TEXTS[text]
+	const metrics = (text: string): TextMetrics | undefined => findText(TEXTS, text)
 	let ops: PathOp[] | string
 	try {
 		ops = outlineTexts(node.draw(metrics), TEXTS)
@@ -152,11 +154,13 @@ function drawPrepared(node: PreparedShape | null): NodeDrawing | null {
 		// an invalid combination of options, or a drawing which depends on the size of an unknown text
 		return null
 	}
-	if (typeof ops === "string") {
+	// numbers that make no sense together, e.g. a division by 0
+	if (typeof ops === "string" || ops.some((op) => "p" in op && !op.p.every(Number.isFinite))) {
 		return null
 	}
 	return {
 		ops,
+		params: node.params,
 		oriented: node.oriented,
 		start: node.pathAnchors[0],
 		end: node.pathAnchors[1],
@@ -270,6 +274,23 @@ export function circuitikzValue(type: "node" | "path", name: string, key: string
 		documentOptions.preset = preset
 		documentOptions.defaults = defaults
 	}
+}
+
+const effectiveCache = new Map<string, Params>()
+
+/** The parameters of a component with the given options and the options of the document, by their keys */
+export function effectiveParams(type: "node" | "path", name: string, options: string[]): Params {
+	// the panel asks for each number at each redraw
+	const key = JSON.stringify([type, name, options, documentOptions])
+	let params = effectiveCache.get(key)
+	if (!params) {
+		params = (prepareUpright(type, name, options) ?? prepareUpright(type, name))?.params ?? {}
+		if (effectiveCache.size > 50) {
+			effectiveCache.clear()
+		}
+		effectiveCache.set(key, params)
+	}
+	return params
 }
 
 /** The texts (LaTeX code) in the drawing of a node or a path component, also those which are not in the text table */

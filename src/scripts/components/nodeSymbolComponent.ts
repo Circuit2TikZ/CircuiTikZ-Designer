@@ -191,7 +191,10 @@ export class NodeSymbolComponent extends LineWidthable(SymbolColorable(NodeCompo
 			this.bodyDiodeSolidProperty.disabled = !this.bodyDiodeOptionProperty.effective
 		}
 
-		this.geometry = geometryOfDrawing(drawing, this.referenceSymbol.pinNames(this.symbolOptionProperties.selected))
+		this.geometry = geometryOfDrawing(
+			drawing,
+			this.referenceSymbol.pinNames(this.symbolOptionProperties.selected, drawing.params)
+		)
 		const { mid, viewBox, textPosition, pins } = this.geometry
 		const palette = {
 			current: "var(--stroke-color)",

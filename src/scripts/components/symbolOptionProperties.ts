@@ -1,6 +1,7 @@
 import { symbolThickness, thicknessKey } from "../ctikz/classKeys"
-import { circuitikzValue, isDefaultOption, type NodeDrawing } from "../ctikz/nodeDrawing"
-import { offValue, switchedOption, tikzOption, valueName } from "../ctikz/optionSwitches"
+import type { LibraryNumber } from "../ctikz/library"
+import { circuitikzValue, effectiveParams, isDefaultOption, type NodeDrawing } from "../ctikz/nodeDrawing"
+import { isKnownDefault, numberOptions, offValue, switchedOption, tikzOption, valueName } from "../ctikz/optionSwitches"
 
 export { tikzOption }
 import { choiceValues, isStyleChoice, STYLE_CHOICES } from "../ctikz/styleChoices"
@@ -52,6 +53,8 @@ export class SymbolOptionProperties {
 	private readonly thicknessKey: string | undefined
 	/** Relative to the line width. A missing one follows the global default. */
 	private thickness: DefaultableSliderProperty | undefined
+	/** E.g. the number of pins. A missing one follows the global default. */
+	private readonly numbers = new Map<DefaultableSliderProperty, LibraryNumber>()
 	/**
 	 * Options that the panel doesn't offer, e.g. from a TikZ import or a newer version of the app. They are saved again,
 	 * exported and drawn, if the drawing code knows them.
@@ -93,10 +96,27 @@ export class SymbolOptionProperties {
 			this.thickness.addChangeListener(() => onChange())
 			properties.add(PropertyCategories.stroke, this.thickness)
 		}
-		if (symbol.possibleOptions.length == 0 && symbol.possibleEnumOptions.length == 0) {
+		const all = [symbol.possibleNumbers, symbol.possibleOptions, symbol.possibleEnumOptions]
+		if (all.every((offered) => offered.length == 0)) {
 			return
 		}
 		properties.add(PropertyCategories.options, new SectionHeaderProperty("Options", undefined, "options:header"))
+		for (const number of symbol.possibleNumbers) {
+			const property = new DefaultableSliderProperty(
+				number.displayName,
+				number.min,
+				number.max,
+				number.step,
+				null,
+				() => this.numberInEffect(number.key),
+				true,
+				undefined,
+				"options:number_" + number.key
+			)
+			property.addChangeListener(() => onChange())
+			this.numbers.set(property, number)
+			properties.add(PropertyCategories.options, property)
+		}
 		// an option which is a value of a style, e.g. `quadpoles style=inline`, is a list of the style's values: the
 		// component can then follow the global default, or set another value against it
 		const styles: EnumOption[] = []
@@ -168,6 +188,11 @@ export class SymbolOptionProperties {
 		return isDefaultOption(this.type, this.symbol.tikzName, option.name)
 	}
 
+	/** The value of a number that is drawn. It can also depend on the others, e.g. the inner inputs of a gate. */
+	private numberInEffect(key: string): number {
+		return this.symbol.numberOf(key, effectiveParams(this.type, this.symbol.tikzName, this.drawnTikzOptions))
+	}
+
 	/** A choice between values of one key, or undefined, e.g. for `nocircle`/`emptycircle` */
 	private asValueChoice(choice: EnumOption): ValueChoice | undefined {
 		const parsed = choice.options.map((option) => parseOption(option.name))
@@ -188,6 +213,9 @@ export class SymbolOptionProperties {
 	/** Shows what "default" means for the options that follow the global defaults. Call it when they change. */
 	public updateDefaults() {
 		this.thickness?.updateHTML()
+		for (const property of this.numbers.keys()) {
+			property.updateHTML()
+		}
 		for (const property of this.switches.keys()) {
 			property.updateHTML()
 		}
@@ -239,7 +267,7 @@ export class SymbolOptionProperties {
 
 	/**
 	 * The options which are set on the component: their key and value like in a save file, and how they are written in
-	 * TikZ, sorted by that. An option that is on is written as the library offers it.
+	 * TikZ, sorted by that. An option that is on is written as the library offers it. Without the numbers.
 	 */
 	private get setOptions(): { key: string; value: OptionValue; written: string }[] {
 		const set: { key: string; value: OptionValue; written: string }[] = []
@@ -277,6 +305,12 @@ export class SymbolOptionProperties {
 		)
 	}
 
+	/** The numbers which are set on the component, by their keys */
+	private get setNumbers(): Record<string, number> {
+		const set = [...this.numbers].filter(([property]) => property.value !== null)
+		return Object.fromEntries(set.map(([property, { key }]) => [key, property.value]))
+	}
+
 	/** The options which are set, as TikZ options, sorted, then the other ones */
 	public get tikzOptions(): string[] {
 		return [...this.offeredTikzOptions, ...this.otherTikzOptions]
@@ -288,7 +322,10 @@ export class SymbolOptionProperties {
 	}
 
 	private get offeredTikzOptions(): string[] {
-		return this.setOptions.map((option) => option.written)
+		return [
+			...this.setOptions.map((option) => option.written),
+			...numberOptions(this.symbol.possibleNumbers, this.setNumbers, this.symbol.isNodeSymbol),
+		]
 	}
 
 	private get otherTikzOptions(): string[] {
@@ -308,6 +345,7 @@ export class SymbolOptionProperties {
 	public toJson(): SavedOptions | undefined {
 		const options = {
 			...Object.fromEntries(this.setOptions.map(({ key, value }) => [key, value])),
+			...this.setNumbers,
 			...this.other,
 		}
 		return Object.keys(options).length > 0 ? options : undefined
@@ -371,6 +409,16 @@ export class SymbolOptionProperties {
 			this.thickness.value = typeof value === "number" ? value : null
 			if (typeof value === "number") {
 				delete rest[this.thicknessKey]
+			}
+		}
+		for (const [property, { key, zero }] of this.numbers) {
+			const value = rest[key]
+			// Values that can't be drawn stay in the imported options. So does a 0 that stands for another value.
+			const usable =
+				typeof value === "number" && isKnownDefault(key, value) && !(value === 0 && zero !== undefined)
+			property.value = usable ? value : null
+			if (usable) {
+				delete rest[key]
 			}
 		}
 		this.imported.updateValue(rest, false, false)

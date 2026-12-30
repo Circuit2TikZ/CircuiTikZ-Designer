@@ -1,5 +1,5 @@
-import type { LibraryComponent } from "../ctikz/library"
-import { pinsOf } from "../ctikz/library"
+import type { LibraryComponent, LibraryNumber } from "../ctikz/library"
+import { numberOf, pinsOf } from "../ctikz/library"
 
 export type SymbolOption = {
 	name: string
@@ -17,6 +17,7 @@ export type EnumOption = {
 export class ComponentSymbol {
 	possibleOptions: SymbolOption[]
 	possibleEnumOptions: EnumOption[]
+	possibleNumbers: LibraryNumber[]
 	fillable: boolean
 
 	/**
@@ -48,6 +49,7 @@ export class ComponentSymbol {
 			selectNone,
 			options: options.map(toSymbolOption),
 		}))
+		this.possibleNumbers = component.numbers ?? []
 	}
 
 	/** The options of a new component: the first one of each choice that can't be empty */
@@ -55,11 +57,21 @@ export class ComponentSymbol {
 		return this.possibleEnumOptions.filter((choice) => !choice.selectNone).map((choice) => choice.options[0])
 	}
 
-	/** The names of the anchors which are offered as pins with the given options */
-	public pinNames(options: SymbolOption[]): string[] {
+	/** The value of a number that is drawn, `params`: the parameters of the drawing */
+	public numberOf(key: string, params: Record<string, unknown>): number {
+		return numberOf(this.component, key, params)
+	}
+
+	/**
+	 * The names of the anchors which are offered as pins with the given options
+	 *
+	 * @param params the parameters of the drawing, for the number of pins
+	 */
+	public pinNames(options: SymbolOption[], params?: Record<string, unknown>): string[] {
 		return pinsOf(
 			this.component,
-			options.map((option) => option.name)
+			options.map((option) => option.name),
+			params
 		)
 	}
 }

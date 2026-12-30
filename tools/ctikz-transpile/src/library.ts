@@ -4,7 +4,12 @@
 // src/app.ts runs it, too. On its own after a change of library.jsonc: if only names, groups, pins or labels change.
 import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import type { LibraryChoice, LibraryComponent, LibraryOption } from "../../../src/scripts/ctikz/library.ts"
+import type {
+	LibraryChoice,
+	LibraryComponent,
+	LibraryNumber,
+	LibraryOption,
+} from "../../../src/scripts/ctikz/library.ts"
 import { header } from "./codegen.ts"
 import { ctikzVersion } from "./load.ts"
 import { readManual } from "./manual.ts"
@@ -23,11 +28,17 @@ interface ChoiceRule {
 	only?: string[]
 	options: LibraryOption[]
 }
+interface NumberRule extends Omit<LibraryNumber, "default"> {
+	only?: string[]
+	/** components that get it, too: it has an effect there only together with other numbers */
+	also?: string[]
+}
 interface Settings {
 	groups: Record<string, string[]>
 	names: Record<string, string>
 	pins: Record<string, string[]>
 	options: (OptionRule | ChoiceRule)[]
+	numbers: NumberRule[]
 	add: { type: "node" | "path"; id: string; after: string; fillable: boolean }[]
 	skip: string[]
 }
@@ -101,6 +112,7 @@ export function listComponents(settings = readSettings()): Listed[] {
 /** The whole list. The generated drawing code has to exist: it tells which options and pins a component has. */
 export async function buildLibrary(): Promise<LibraryComponent[]> {
 	const { prepareNode, preparePathSymbol } = await import("../../../src/scripts/ctikz/nodeDrawing.ts")
+	const { pinsOf } = await import("../../../src/scripts/ctikz/library.ts")
 	const { OPTIONS } = await import("../../../src/generated/ctikz/options.ts")
 	const settings = readSettings()
 	const pinLists = new Map(
@@ -166,9 +178,6 @@ export async function buildLibrary(): Promise<LibraryComponent[]> {
 
 		// The app always offers the ends of a path component, other anchors of it only if library.jsonc has them
 		const pins = pinLists.get(id) ?? (type === "node" ? anchors : [])
-		const missing = pins.filter((pin) => !hasPin([])(pin))
-		if (missing.length > 0) throw new Error(`${id} has no anchor ${missing.join(", ")}`)
-
 		const options: LibraryOption[] = []
 		const choices: LibraryChoice[] = []
 		for (const rule of settings.options) {
@@ -184,7 +193,31 @@ export async function buildLibrary(): Promise<LibraryComponent[]> {
 				else if (rule.only) throw new Error(`${id}: the option ${option.name} has no effect`)
 			}
 		}
-		library.push({ type, id, name, group, fillable: fillable && changes([], "red"), pins, options, choices })
+
+		const numbers: LibraryNumber[] = []
+		for (const { only, also, ...rule } of settings.numbers) {
+			if (only ? !only.includes(id) : numbers.some(({ key }) => key === rule.key)) continue
+			// the first value of the panel can be CircuiTikZ's
+			const written = [rule.min, rule.max].map((value) => `/tikz/circuitikz/${rule.key}=${value}`)
+			if (also?.includes(id) || written.some((option) => changes([option])))
+				numbers.push({ ...rule, default: Number(prepare([], 0)!.params[rule.key]) })
+			else if (only) throw new Error(`${id}: the number ${rule.key} has no effect`)
+		}
+
+		const component: LibraryComponent = {
+			type,
+			id,
+			name,
+			group,
+			fillable: fillable && changes([], "red"),
+			pins,
+			options,
+			choices,
+			...(numbers.length ? { numbers } : {}),
+		}
+		const missing = pinsOf(component, []).filter((pin) => !hasPin([])(pin))
+		if (missing.length > 0) throw new Error(`${id} has no anchor ${missing.join(", ")}`)
+		library.push(component)
 	}
 	return library
 }

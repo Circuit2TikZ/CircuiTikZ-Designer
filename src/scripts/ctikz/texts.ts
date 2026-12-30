@@ -7,6 +7,30 @@ export interface TypesetText extends TextMetrics {
 }
 
 /**
+ * A text of the table. Numbers with several digits (of the pins of a chip) are composed from the digits, which have the
+ * same width and no kerning.
+ */
+export function findText(table: Record<string, TypesetText>, text: string): TypesetText | undefined {
+	if (Object.hasOwn(table, text)) {
+		return table[text]
+	}
+	const [, before, number, after] = /^(.*\\relax )(\d{2,})(\\space ?)$/.exec(text) ?? []
+	const digits = Array.from(number ?? "", (digit) => table[before + digit + after])
+	const ten = table[before + "10" + after]
+	if (!ten || digits.some((digit) => !digit)) {
+		return undefined
+	}
+	const width = ten.w - table[before + "1" + after].w
+	const shift = (path: string, by: number) =>
+		path.replace(/([-\d.]+) ([-\d.]+)/g, (_, x: string, y: string) => `${Number(x) + by} ${y}`)
+	return {
+		...digits[0],
+		w: digits[0].w + (digits.length - 1) * width,
+		path: digits.map((digit, i) => shift(digit.path, i * width)).join(""),
+	}
+}
+
+/**
  * The transformation of a text's outlines, as an SVG matrix [a, b, c, d, e, f] in pt with y down: the operation's
  * transformation (y up) after the shift for the alignment, like \pgftext (\pgf@halign…, \pgf@valign…).
  */
@@ -35,7 +59,7 @@ export function outlineTexts(ops: Op[], table: Record<string, TypesetText>): Pat
 	for (const op of ops) {
 		const clip = "clip" in op ? op.clip.map((i) => indices[i]) : []
 		if (op.op === "text") {
-			const text = table[op.text]
+			const text = findText(table, op.text)
 			if (!text) {
 				return op.text
 			}
