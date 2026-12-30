@@ -102,17 +102,19 @@ export class ComponentPlacer {
 	 * (Force) finish the component placement
 	 */
 	public placeFinish(ev: Event) {
-		if (this.component) {
-			this.component.placeFinish()
+		const finished = this.component
+		if (finished) {
+			finished.placeFinish()
 			this.cleanUp()
+			// the undo state doesn't contain the component that is being placed
+			this._component = null
 			Undo.addState()
 
 			// restart component placement for just finished component
 			if (window.TouchEvent && !(ev instanceof TouchEvent)) {
-				this.previousComponent = this.component
-				this.placeComponent(this.component.copyForPlacement())
+				this.previousComponent = finished
+				this.placeComponent(finished.copyForPlacement())
 			} else {
-				this._component = null
 				MainController.instance.switchMode(Modes.DRAG_PAN)
 			}
 		}

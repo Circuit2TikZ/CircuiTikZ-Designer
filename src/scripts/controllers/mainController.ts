@@ -857,8 +857,7 @@ export class MainController {
 			return false
 		})
 		hotkeys("w", () => {
-			this.switchMode(Modes.DRAG_PAN)
-			ComponentPlacer.instance.placeComponent(new WireComponent())
+			this.startPlacing(() => new WireComponent())
 			return false
 		})
 		hotkeys("del, backspace", () => {
@@ -871,8 +870,7 @@ export class MainController {
 			return false
 		})
 		hotkeys("t", () => {
-			this.switchMode(Modes.DRAG_PAN)
-			ComponentPlacer.instance.placeComponent(new RectangleComponent(true))
+			this.startPlacing(() => new RectangleComponent(true))
 			return false
 		})
 
@@ -1443,6 +1441,16 @@ export class MainController {
 				accordionItem.children[1]?.classList.add("show")
 			}
 		})
+	}
+
+	/**
+	 * Places a new component. What is going on ends before it is created: a new component is in the circuit at once, and
+	 * would be in the undo state of an interrupted drag.
+	 */
+	private startPlacing(create: () => CircuitComponent) {
+		this.switchMode(Modes.DRAG_PAN)
+		this.switchMode(Modes.COMPONENT)
+		ComponentPlacer.instance.placeComponent(create())
 	}
 
 	/**

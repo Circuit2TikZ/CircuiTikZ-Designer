@@ -36,18 +36,6 @@ test("a component that was cut isn't shown in the panel any more", async ({ app 
 	await expect(app.panelTitle).toHaveText("General settings", { timeout: 500 })
 })
 
-test("undo only removes the last component while the mouse is held on one", async ({ app, page }) => {
-	// Removing the held component throws an error, so the others aren't removed, or not loaded again
-	await app.place("r", [2, 5], [4, 5])
-	await app.place("c", [2, 3], [4, 3])
-	await app.place("l", [2, 1], [4, 1])
-	await app.move(3, 3)
-	await page.mouse.down()
-	await app.press("Control+z")
-	await page.mouse.up()
-	expect((await app.components()).map(({ id }) => id)).toEqual(["american resistor", "capacitor"])
-})
-
 test("erased components come back with undo if Escape was pressed while erasing", async ({ app, page }) => {
 	await app.place("r", [2, 5], [4, 5])
 	await app.place("c", [2, 3], [4, 3])
@@ -69,16 +57,6 @@ test("a component that isn't placed yet doesn't disturb the export", async ({ ap
 	await app.move(3, 2)
 	await app.press("Control+e")
 	await expect(page.locator("#exportedContent")).toHaveValue(/capacitor/, { timeout: 500 })
-})
-
-test("a component that isn't placed yet isn't saved with the browser tab", async ({ app, page }) => {
-	await app.place("c", [2, 3], [4, 3])
-	await app.press("r")
-	await app.click(2, 5)
-	await app.move(3, 2)
-	await app.open()
-	await expect(page.locator("#canvas > g.draggable").first()).toBeVisible()
-	expect((await app.components()).map(({ id }) => id)).toEqual(["capacitor"])
 })
 
 test("a label with € is shown", async ({ app, page }) => {

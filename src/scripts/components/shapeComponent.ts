@@ -171,7 +171,7 @@ export abstract class ShapeComponent extends Strokable(Fillable(NodeComponent)) 
 			AdjustDragHandler.snapDrag(this, viz, false)
 			viz.remove()
 		}
-		SnapDragHandler.snapDrag(this, false)
+		SnapDragHandler.snapDrag(this, false, this.dragElement)
 		this.visualization.remove()
 		this.draggable(false)
 		this.resizable(false)

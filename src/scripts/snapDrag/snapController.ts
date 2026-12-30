@@ -89,6 +89,12 @@ export class SnapController {
 	 * show or hide the snap points on the canvas (doesn't show grid points)
 	 */
 	public showSnapPoints(show = true) {
+		if (!show) {
+			// also if the points aren't shown: the start of a drag marks where it snaps before anything is moved
+			while (this.whereSnap.length > 0) {
+				this.whereSnap.pop().remove()
+			}
+		}
 		if (show == this._snapPointsShown) {
 			return
 		}
@@ -113,9 +119,6 @@ export class SnapController {
 			this.additionalSnapPoints.forEach((snapPoint) => {
 				snapPoint.show(false)
 			})
-			while (this.whereSnap.length > 0) {
-				this.whereSnap.pop().remove()
-			}
 		}
 		this._snapPointsShown = show
 	}

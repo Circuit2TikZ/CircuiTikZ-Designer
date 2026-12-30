@@ -1,4 +1,4 @@
-import { App, expect as baseExpect } from "./app"
+import { App, expect as baseExpect, type SavedComponent } from "./app"
 
 // shorter than the default: everything is already there when it is checked
 const expect = baseExpect.configure({ timeout: 2000 })
@@ -6,6 +6,10 @@ const expect = baseExpect.configure({ timeout: 2000 })
 /** How many elements are drawn on the canvas. The cursor is only added when it is needed first. */
 export const countDrawn = (app: App) =>
 	app.page.locator("#canvas").evaluate((canvas) => canvas.querySelectorAll(":scope > :not(#snapCursorUse)").length)
+
+/** Whether a saved component has no place yet, e.g. a wire before its first click */
+const notPlaced = ({ type, points, position }: SavedComponent) =>
+	type != "group" && (points ? points.length < 2 : !position)
 
 const viewBox = (app: App) => app.page.locator("#canvas").getAttribute("viewBox")
 
@@ -42,7 +46,9 @@ export async function expectNothingStuck(app: App, empty: number) {
 
 	// every change is in the undo history: otherwise undo skips a step and redo doesn't come back to this
 	await app.press("Control+z")
-	if ((await app.state()) != before) {
+	const undone = await app.state()
+	expect(JSON.parse(undone).components.filter(notPlaced), "undo brings back nothing that isn't placed").toEqual([])
+	if (undone != before) {
 		await app.press("Control+y")
 		expect(await app.state(), "undo and redo come back to the same state").toBe(before)
 	}

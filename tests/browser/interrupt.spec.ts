@@ -65,7 +65,7 @@ const gestures: Record<string, (app: App) => Promise<void>> = {
 		await app.move(4, 3)
 	},
 	"mouse held on a component": (app) => hold(app, 3, 7),
-	"mouse held on a transistor": (app) => hold(app, 6, 7),
+	"mouse held on a transistor": (app) => hold(app, 5.7, 7),
 	"dragging a group": async (app) => {
 		await hold(app, 8.7, 7)
 		await app.move(8.7, 6, 3)
@@ -180,17 +180,6 @@ const interruptions: Record<string, (app: App) => Promise<unknown>> = {
 }
 
 // Known bugs, see known-bugs.spec.ts: these combinations are left out until they are fixed
-/** The held component is removed or loses its handler: that throws an error halfway, or isn't an undo step */
-const dragStops = [
-	"undo",
-	"undo and redo",
-	"Delete",
-	"select all, copy, paste",
-	"select all and cut",
-	"another resistor",
-	"a wire",
-	"export SVG",
-]
 const knownBugs: Record<string, string[]> = {
 	// the resistor has no points yet, but is already part of the circuit
 	"placing a resistor, no click yet": [
@@ -200,13 +189,6 @@ const knownBugs: Record<string, string[]> = {
 		"another browser tab",
 	],
 	"dragging a slider": ["another resistor"],
-	"mouse held on a component": dragStops,
-	"mouse held on a transistor": dragStops,
-	"mouse held on the end of a resistor": [...dragStops, "right click", "left click with the right button held"],
-	"dragging a group": dragStops,
-	"dragging everything": dragStops,
-	"dragging the end of a resistor": ["export SVG", "left click with the right button held"],
-	"dragging the corner of a rectangle": ["export SVG", "left click with the right button held"],
 	// what is erased already isn't an undo step yet
 	"erasing": ["Escape", "the library", "save", "export TikZ", "export SVG"],
 	// the canvas doesn't notice that the mouse is released
