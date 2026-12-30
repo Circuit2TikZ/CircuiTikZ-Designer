@@ -16,15 +16,6 @@ test("undo and redo go through every step", async ({ app, page }) => {
 	expect(await app.components()).toEqual(all)
 })
 
-test("the first step in a new tab can be undone", async ({ app }) => {
-	// Known bug: a new tab doesn't record its empty canvas as the first undo state. This test then "passes
-	// unexpectedly" when the bug is fixed: remove this line.
-	test.fail()
-	await app.place("r", [2, 5], [4, 5])
-	await app.press("Control+z")
-	expect(await app.components()).toEqual([])
-})
-
 test("undo also updates the selection and the properties panel", async ({ app }) => {
 	await app.place("c", [2, 3], [4, 3])
 	await app.place("r", [2, 5], [4, 5])

@@ -21,8 +21,8 @@ export class App {
 		await expect(this.page.locator("#loadingSpinner")).toBeHidden()
 	}
 
-	/** Clicks at a point of the drawing, in cm like in TikZ (y upwards) */
-	async click(x: number, y: number) {
+	/** Moves the mouse to a point of the drawing, in cm like in TikZ (y upwards) */
+	async move(x: number, y: number, steps = 1) {
 		const [screenX, screenY] = await this.page.locator("#canvas").evaluate(
 			(canvas: SVGSVGElement, [x, y]) => {
 				const pxPerCm = 96 / 2.54
@@ -31,8 +31,22 @@ export class App {
 			},
 			[x, y]
 		)
-		await this.page.mouse.move(screenX, screenY)
-		await this.page.mouse.click(screenX, screenY)
+		await this.page.mouse.move(screenX, screenY, { steps })
+	}
+
+	/** Clicks at a point of the drawing, in cm */
+	async click(x: number, y: number) {
+		await this.move(x, y)
+		await this.page.mouse.down()
+		await this.page.mouse.up()
+	}
+
+	/** Drags with the left mouse button, in cm */
+	async drag(from: [number, number], to: [number, number]) {
+		await this.move(...from)
+		await this.page.mouse.down()
+		await this.move(...to, 4)
+		await this.page.mouse.up()
 	}
 
 	async press(key: string) {
@@ -77,6 +91,40 @@ export class App {
 		await expect(this.page.locator("#loadModal")).toBeHidden()
 	}
 
+	/** Shows the default part of the canvas. The button is hidden while something is selected. */
+	async resetView() {
+		await this.page.locator("#resetViewButton").evaluate((button: HTMLElement) => button.click())
+	}
+
+	/** The input of a property by the text beside it. The first one, if there are several, e.g. of the stroke color. */
+	property(label: string, input = "input, select") {
+		const row = this.page.locator("#propertiesEntries .input-group", {
+			// options of symbols have "(default)" behind their name
+			has: this.page.locator(".input-group-text", {
+				hasText: new RegExp(`^\\s*${label.replace(/\W/g, "\\$&")}\\s*(\\(default\\))?\\s*$`),
+			}),
+		})
+		return row.first().locator(input).last()
+	}
+
+	/** The formula of the label */
+	get label() {
+		return this.property("$", "input")
+	}
+
+	/** A button of the properties panel */
+	button(name: string) {
+		return this.page
+			.locator("#propertiesEntries button")
+			.filter({ has: this.page.getByText(name, { exact: true }) })
+	}
+
+	/** Changes a text or number in the panel, like someone who then goes on somewhere else */
+	async fill(input: ReturnType<App["property"]>, value: string) {
+		await input.fill(value)
+		await input.blur()
+	}
+
 	/** The heading of the properties panel: the name of the selected component, or "General settings" */
 	get panelTitle() {
 		return this.page.locator("#propertiesTitle")
@@ -92,7 +140,7 @@ async function watch(context: BrowserContext, errors: string[]) {
 	)
 	context.on("weberror", (error) => errors.push(error.error().stack ?? String(error.error())))
 	context.on("console", (message) => {
-		if (message.type() == "error") errors.push(message.text())
+		if (message.type() == "error") errors.push(`Console: ${message.text()}`)
 	})
 }
 

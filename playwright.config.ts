@@ -8,6 +8,8 @@ export default defineConfig({
 	testDir: "tests/browser",
 	fullyParallel: true,
 	forbidOnly: !!process.env.CI,
+	// by default only half of the cores
+	workers: process.env.CI ? "100%" : undefined,
 	// a test that only passes sometimes has to be fixed, not repeated
 	retries: 0,
 	reporter: process.env.CI ? [["github"], ["list"], ["html", { open: "never" }]] : "list",
@@ -17,6 +19,8 @@ export default defineConfig({
 		// Bootstrap skips its animations then
 		contextOptions: { reducedMotion: "reduce" },
 		trace: "retain-on-failure",
+		// fails with the name of the element instead of the timeout of the whole test
+		actionTimeout: 5000,
 	},
 	webServer: {
 		command: `node tests/browser/server.mjs ${port}`,

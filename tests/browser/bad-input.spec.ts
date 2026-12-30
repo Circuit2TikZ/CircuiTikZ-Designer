@@ -1,0 +1,117 @@
+import { expect, saveFile, test } from "./app"
+
+// Whatever someone imports: the app says what is wrong and works as before.
+
+const resistor = {
+	type: "path",
+	id: "american resistor",
+	points: [
+		{ x: 0, y: 0 },
+		{ x: 80, y: 0 },
+	],
+}
+const broken: Record<string, string> = {
+	"JSON that ends too early": '{"version": 2, "components": [',
+	"JSON of another program": '{"name": "test", "dependencies": {}}',
+	"an empty object": "{}",
+	"an empty list": "[]",
+	"components that aren't a list": '{"version": 2, "components": 5}',
+	"components that are nothing": '{"version": 2, "components": [null, 1, "a", []]}',
+	"a component without a type": '{"version": 2, "components": [{"id": "nmos"}]}',
+	"a node without a position": saveFile({ type: "node", id: "nmos" }),
+	"a position that isn't a number": saveFile({ type: "node", id: "nmos", position: { x: "a", y: null } }),
+	"a resistor without points": saveFile({ type: "path", id: "american resistor" }),
+	"a resistor with one point": saveFile({ ...resistor, points: [{ x: 0, y: 0 }] }),
+	"a resistor of length 0": saveFile({
+		...resistor,
+		points: [
+			{ x: 0, y: 0 },
+			{ x: 0, y: 0 },
+		],
+	}),
+	"a wire with one point": saveFile({ type: "wire", points: [{ x: 0, y: 0 }], directions: [] }),
+	"an empty group": saveFile({ type: "group", components: [] }),
+	"an unknown component": saveFile({ type: "node", id: "from the future", position: { x: 0, y: 0 } }),
+	"unknown options": saveFile({ ...resistor, options: { "a/b": 5, "": true }, label: 5 }),
+	"a newer version": JSON.stringify({ version: 99, components: [resistor] }),
+	"TikZ that ends too early": "\\begin{tikzpicture} \\draw (0,0) to[american resistor",
+	"TikZ with too many brackets": "\\draw (0,0)) to[R]] (2,0}; \\node[nmos] at (1,1) {;",
+	"TikZ with strange coordinates": "\\draw (a,b) to[R] (1e999,NaN); \\draw (0,0) to[R] (0,0);",
+	"TikZ with a loop": "\\foreach \\x in {1,...,3} {\\draw (\\x,0) to[R] (\\x,2);}",
+	"a macro that calls itself": "\\def\\a{\\a} \\draw (0,0) to[R] (2,0); \\a",
+}
+
+for (const [name, text] of Object.entries(broken)) {
+	test(`import of ${name}`, async ({ app, page, errors }) => {
+		page.on("dialog", (dialog) => dialog.accept())
+		await app.place("c", [2, 5], [4, 5])
+		await page.locator("#loadButton").click()
+		await page.locator("#importTabPaste").click()
+		await page.locator("#pasteTextArea").fill(text)
+		await page.locator("#loadJSONButton").click()
+		// a report or a message, or it was imported
+		await page.waitForTimeout(400)
+		for (const dialog of ["#importReportModal", "#loadModal"]) {
+			const close = page.locator(`${dialog}.show .btn-close`)
+			if (await close.isVisible()) await close.click()
+			await expect(page.locator(dialog)).toBeHidden()
+		}
+
+		// the circuit is still there, and the app can be used with whatever was imported
+		const components = await app.components()
+		expect(components[0]).toMatchObject({ id: "capacitor" })
+		await app.exportTikz()
+		await app.exportSvg()
+		await app.press("Control+a")
+		await app.press("Control+r")
+		await app.press("Delete")
+		expect(await app.components()).toEqual([])
+		await app.press("Control+z")
+		expect(await app.components()).toHaveLength(components.length)
+		await app.open()
+		await expect.poll(async () => (await app.components()).length).toBe(components.length)
+		// the app logs why a component couldn't be loaded, that isn't a crash
+		const crashes = errors.filter((error) => !error.startsWith("Console: "))
+		expect(crashes).toEqual([])
+		errors.length = 0
+	})
+}
+
+test("an unknown component stays in the file", async ({ app, page }) => {
+	const unknown = {
+		type: "node",
+		id: "from the future",
+		position: { x: 100, y: -100 },
+		options: { a: [1, { b: 2 }] },
+	}
+	await app.importText(saveFile(unknown))
+	await expect(page.locator("#importReportDiagnostics")).toContainText("from the future")
+	await page.locator("#importReportModal .btn-close").click()
+	await app.press("ArrowRight")
+	await app.press("Control+z")
+	expect(await app.components()).toEqual([unknown])
+})
+
+test("the text can be corrected after an import with mistakes", async ({ app, page }) => {
+	await app.importText("\\node[notasymbol] at (3, 3) {};")
+	await page.locator("#importReportRetry").click()
+	await expect(page.locator("#importReportModal")).toBeHidden()
+	await expect(page.locator("#pasteTextArea")).toHaveValue("\\node[notasymbol] at (3, 3) {};")
+	await page.locator("#pasteTextArea").fill("\\node[nmos] at (3, 3) {};")
+	await page.locator("#loadJSONButton").click()
+	await expect(page.locator("#loadModal")).toBeHidden()
+	expect((await app.components()).at(-1)).toMatchObject({ id: "nmos" })
+})
+
+test("importing replaces the circuit only if that is chosen", async ({ app, page }) => {
+	await app.place("c", [2, 5], [4, 5])
+	await app.importText("\\node[nmos] at (3, 3) {};")
+	expect((await app.components()).map(({ id }) => id)).toEqual(["capacitor", "nmos"])
+	await page.locator("#loadButton").click()
+	await page.locator("#loadCheckRemove").check()
+	await page.locator("#loadModal .btn-close").click()
+	await app.importText("\\node[pmos] at (3, 3) {};")
+	expect((await app.components()).map(({ id }) => id)).toEqual(["pmos"])
+	await app.press("Control+z")
+	expect((await app.components()).map(({ id }) => id)).toEqual(["capacitor", "nmos"])
+})
