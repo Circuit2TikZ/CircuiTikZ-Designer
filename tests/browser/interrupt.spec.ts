@@ -65,7 +65,7 @@ const gestures: Record<string, (app: App) => Promise<void>> = {
 		await app.move(4, 3)
 	},
 	"mouse held on a component": (app) => hold(app, 3, 7),
-	"mouse held on a transistor": (app) => hold(app, 6, 7),
+	"mouse held on a transistor": (app) => hold(app, 5.7, 7),
 	"dragging a group": async (app) => {
 		await hold(app, 8.7, 7)
 		await app.move(8.7, 6, 3)

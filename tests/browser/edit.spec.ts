@@ -117,3 +117,39 @@ test("undo only removes the last component while the mouse is held on one", asyn
 	await page.mouse.up()
 	expect((await app.components()).map(({ id }) => id)).toEqual(["american resistor", "capacitor"])
 })
+
+test("a wire or text that is started during a drag is not in the undo step of the drag", async ({ app, page }) => {
+	for (const shortcut of ["w", "t"]) {
+		await app.place("c", [2, 3], [4, 3])
+		const start = await app.components()
+		await app.move(3, 3)
+		await page.mouse.down()
+		await app.move(3, 5, 4)
+		await app.press(shortcut)
+		await page.mouse.up()
+		// releasing the button was the first click
+		await app.click(7, 2)
+		if (shortcut == "w") await app.press("Enter")
+		await app.press("Escape")
+		const [moved, added, ...others] = await app.components()
+		expect(moved.points[0].y).toBeLessThan(start[0].points[0].y - 10)
+		expect(added.type).toBe(shortcut == "w" ? "wire" : "rect")
+		expect(others).toEqual([])
+
+		await app.press("Control+z")
+		expect(await app.components()).toEqual([moved])
+		await app.press("Control+z")
+		expect(await app.components()).toEqual(start)
+		await app.clear()
+	}
+})
+
+test("a component that isn't placed yet isn't saved with the browser tab", async ({ app, page }) => {
+	await app.place("c", [2, 3], [4, 3])
+	await app.press("r")
+	await app.click(2, 5)
+	await app.move(3, 2)
+	await app.open()
+	await expect(page.locator("#canvas > g.draggable").first()).toBeVisible()
+	expect((await app.components()).map(({ id }) => id)).toEqual(["capacitor"])
+})

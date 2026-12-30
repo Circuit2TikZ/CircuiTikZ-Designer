@@ -59,16 +59,6 @@ test("a component that isn't placed yet doesn't disturb the export", async ({ ap
 	await expect(page.locator("#exportedContent")).toHaveValue(/capacitor/, { timeout: 500 })
 })
 
-test("a component that isn't placed yet isn't saved with the browser tab", async ({ app, page }) => {
-	await app.place("c", [2, 3], [4, 3])
-	await app.press("r")
-	await app.click(2, 5)
-	await app.move(3, 2)
-	await app.open()
-	await expect(page.locator("#canvas > g.draggable").first()).toBeVisible()
-	expect((await app.components()).map(({ id }) => id)).toEqual(["capacitor"])
-})
-
 test("a label with € is shown", async ({ app, page }) => {
 	// MathJax 3 throws an error
 	await app.place("r", [2, 5], [4, 5])

@@ -1,4 +1,5 @@
 import {
+	ComponentPlacer,
 	MainController,
 	SelectionController,
 	SaveController,
@@ -24,6 +25,10 @@ export class Undo {
 		// get json object
 		let components = []
 		for (const component of MainController.instance.circuitComponents) {
+			if (component === ComponentPlacer.instance.component) {
+				// isn't placed yet, but already in the list
+				continue
+			}
 			let componentObject = component.toJson()
 			componentObject.selected = component.isSelected
 			components.push(componentObject)
