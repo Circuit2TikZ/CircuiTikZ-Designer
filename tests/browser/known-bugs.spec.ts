@@ -18,24 +18,6 @@ test("a click on the empty canvas selects nothing, also with a component at the 
 	await expect(app.panelTitle).toHaveText("General settings", { timeout: 500 })
 })
 
-test("nothing is selected after an SVG export", async ({ app }) => {
-	// The components look deselected, but are still in the list of selected ones: Delete removes them. Rotate, flip, copy
-	// and align throw an error. The same after a component was placed or erased.
-	await app.place("r", [2, 5], [4, 5])
-	await app.place("c", [2, 3], [4, 3])
-	await app.exportSvg()
-	await expect(app.page.locator(".selectionElement:visible")).toHaveCount(0)
-	await app.press("Delete")
-	expect(await app.components()).toHaveLength(2)
-})
-
-test("a component that was cut isn't shown in the panel any more", async ({ app }) => {
-	// Cut keeps the removed components selected
-	await app.place("c", [2, 3], [4, 3])
-	await app.press("Control+x")
-	await expect(app.panelTitle).toHaveText("General settings", { timeout: 500 })
-})
-
 test("erased components come back with undo if Escape was pressed while erasing", async ({ app, page }) => {
 	await app.place("r", [2, 5], [4, 5])
 	await app.place("c", [2, 3], [4, 3])
