@@ -94,3 +94,14 @@ test("a canceled touch leaves the app usable", async ({ app }) => {
 	expect(await components(app)).toHaveLength(2)
 	await expect(app.page.locator("#canvas .dragging")).toHaveCount(0)
 })
+
+test("a tap erases only the component in front", async ({ app, page }) => {
+	for (const title of ["NMOS", "PMOS"]) {
+		await fromLibrary(app, title)
+		await tap(app, 2, 2)
+	}
+	expect(await components(app)).toHaveLength(2)
+	await page.locator("#modeEraser").evaluate((button: HTMLElement) => button.click())
+	await tap(app, 2, 2)
+	expect((await components(app)).map(({ id }) => id)).toEqual(["nmos"])
+})

@@ -29,13 +29,16 @@ export class EraseController {
 		CanvasController.instance.canvas.node.classList.remove("eraseCursor")
 
 		CanvasController.instance.canvas.off("mousedown", this.moveStart)
-		CanvasController.instance.canvas.off("touchdown", this.moveStart)
+		CanvasController.instance.canvas.off("touchstart", this.moveStart)
 
 		CanvasController.instance.canvas.off("mousemove", this.moveListener)
 		CanvasController.instance.canvas.off("touchmove", this.moveListener)
 
-		CanvasController.instance.canvas.off("mouseup", this.addUndo)
-		CanvasController.instance.canvas.off("touchend", this.addUndo)
+		SVG.off(window, "mouseup", this.addUndo)
+		SVG.off(window, "touchend", this.addUndo)
+		SVG.off(window, "touchcancel", this.addUndo)
+		// e.g. Escape while the mouse is still held
+		this.finish()
 	}
 
 	public activate() {
@@ -47,8 +50,10 @@ export class EraseController {
 		CanvasController.instance.canvas.on("mousemove", this.moveListener)
 		CanvasController.instance.canvas.on("touchmove", this.moveListener)
 
-		CanvasController.instance.canvas.on("mouseup", this.addUndo)
-		CanvasController.instance.canvas.on("touchend", this.addUndo)
+		// not only on the canvas: a dialog could be open by then
+		SVG.on(window, "mouseup", this.addUndo)
+		SVG.on(window, "touchend", this.addUndo)
+		SVG.on(window, "touchcancel", this.addUndo)
 	}
 
 	private moveStart(event: MouseEvent | TouchEvent) {
@@ -59,7 +64,11 @@ export class EraseController {
 		if (window.TouchEvent && event instanceof TouchEvent && event.touches.length !== 1) {
 			return
 		}
+		// no mouse events after a touch, they would erase again
+		event.preventDefault()
 		this.dragging = true
+		// a click without moving erases, too
+		this.findAndErase(CanvasController.eventToPoint(event, false))
 	}
 
 	private moveListener(event: MouseEvent | TouchEvent) {
@@ -83,6 +92,11 @@ export class EraseController {
 		if (window.TouchEvent && event instanceof TouchEvent && event.touches.length !== 0) {
 			return
 		}
+		this.finish()
+	}
+
+	/** Everything erased until now becomes one undo step */
+	private finish() {
 		if (this.didErase) {
 			Undo.addState()
 			this.didErase = false
@@ -92,12 +106,13 @@ export class EraseController {
 
 	private findAndErase(pos: SVG.Point) {
 		let intersectionRect = new SVG.Box(pos.x - 5, pos.y - 5, 10, 10)
-		for (const component of MainController.instance.circuitComponents) {
-			if (component.isInsideSelectionRectangle(intersectionRect)) {
-				MainController.instance.removeComponent(component)
-				this.didErase = true
-				break
-			}
+		// the one in front
+		const component = MainController.instance.circuitComponents.findLast((component) =>
+			component.isInsideSelectionRectangle(intersectionRect)
+		)
+		if (component) {
+			MainController.instance.removeComponent(component)
+			this.didErase = true
 		}
 	}
 }

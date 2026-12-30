@@ -322,3 +322,37 @@ test("components are rotated and flipped, also while they are placed", async ({ 
 		expect(await app.exportTikz()).toContain("(1, 2) -- (3, 1)")
 	}
 })
+
+test("a click with the eraser removes one component", async ({ app, page }) => {
+	await load(app, node("circ", 2, 2), node("ocirc", 4, 2))
+	const before = await app.save()
+	await page.locator("#modeEraser").click()
+	await app.click(6, 5)
+	expect(await app.save()).toBe(before)
+	await app.click(2, 2)
+	expect(await ids(app)).toEqual(["ocirc"])
+	await app.press("Control+z")
+	expect(await app.save()).toBe(before)
+	// still erases after undo, instead of selecting it
+	await app.click(4, 2)
+	expect(await ids(app)).toEqual(["circ"])
+	await app.press("Control+z")
+	await app.press("Escape")
+	await app.drag([4, 2], [4, 4])
+	expect((await app.components())[1].position.y).toBeLessThan(-140)
+})
+
+test("erased components come back with undo if Escape was pressed while erasing", async ({ app, page }) => {
+	await app.place("r", [2, 5], [4, 5])
+	await app.place("c", [2, 3], [4, 3])
+	const before = await app.save()
+	await page.locator("#modeEraser").click()
+	await app.move(3, 2)
+	await page.mouse.down()
+	await app.move(3, 3.5, 5)
+	await app.press("Escape")
+	await page.mouse.up()
+	expect(await app.components()).toHaveLength(1)
+	await app.press("Control+z")
+	expect(await app.save()).toBe(before)
+})
