@@ -1,6 +1,7 @@
 import { symbolThickness, thicknessKey } from "../ctikz/classKeys"
 import type { LibraryNumber } from "../ctikz/library"
 import { circuitikzValue, effectiveParams, isDefaultOption, type NodeDrawing } from "../ctikz/nodeDrawing"
+import { FLIPFLOP_PINS, pinLabel, pinLabelOptions, savedPinLabels, takePinLabel } from "../ctikz/pinLabels"
 import { isKnownDefault, numberOptions, offValue, switchedOption, tikzOption, valueName } from "../ctikz/optionSwitches"
 
 export { tikzOption }
@@ -16,6 +17,7 @@ import {
 	ImportedOptionsProperty,
 	OptionValue,
 	parseOption,
+	PinLabelProperty,
 	PropertiesCollection,
 	PropertyCategories,
 	SavedOptions,
@@ -55,6 +57,8 @@ export class SymbolOptionProperties {
 	private thickness: DefaultableSliderProperty | undefined
 	/** E.g. the number of pins. A missing one follows the global default. */
 	private readonly numbers = new Map<DefaultableSliderProperty, LibraryNumber>()
+	/** The labels of the pins of a flip-flop, by the names of the pins */
+	private readonly pinLabels = new Map<string, PinLabelProperty>()
 	/**
 	 * Options that the panel doesn't offer, e.g. from a TikZ import or a newer version of the app. They are saved again,
 	 * exported and drawn, if the drawing code knows them.
@@ -97,7 +101,7 @@ export class SymbolOptionProperties {
 			properties.add(PropertyCategories.stroke, this.thickness)
 		}
 		const all = [symbol.possibleNumbers, symbol.possibleOptions, symbol.possibleEnumOptions]
-		if (all.every((offered) => offered.length == 0)) {
+		if (all.every((offered) => offered.length == 0) && !symbol.hasPinLabels) {
 			return
 		}
 		properties.add(PropertyCategories.options, new SectionHeaderProperty("Options", undefined, "options:header"))
@@ -176,6 +180,19 @@ export class SymbolOptionProperties {
 			}
 			properties.add(PropertyCategories.options, property)
 		}
+		if (symbol.hasPinLabels) {
+			properties.add(PropertyCategories.options, new SectionHeaderProperty("Pins", undefined, "options:pins"))
+			for (const pin of Object.keys(FLIPFLOP_PINS)) {
+				const property = new PinLabelProperty(
+					pin[0].toUpperCase() + pin.slice(1),
+					() => pinLabel(pin, effectiveParams(this.type, this.symbol.tikzName, this.unlabeledTikzOptions)),
+					"options:" + pin
+				)
+				property.addChangeListener(() => onChange())
+				this.pinLabels.set(pin, property)
+				properties.add(PropertyCategories.options, property)
+			}
+		}
 		this.updateDefaults()
 	}
 
@@ -217,6 +234,9 @@ export class SymbolOptionProperties {
 			property.updateHTML()
 		}
 		for (const property of this.switches.keys()) {
+			property.updateHTML()
+		}
+		for (const property of this.pinLabels.values()) {
 			property.updateHTML()
 		}
 		for (const [property, valueChoice] of this.valueChoices) {
@@ -311,6 +331,11 @@ export class SymbolOptionProperties {
 		return Object.fromEntries(set.map(([property, { key }]) => [key, property.value]))
 	}
 
+	/** The labels which are set on the component, by the names of the pins */
+	private get setPinLabels() {
+		return Object.fromEntries([...this.pinLabels].map(([pin, property]) => [pin, property.value]))
+	}
+
 	/** The options which are set, as TikZ options, sorted, then the other ones */
 	public get tikzOptions(): string[] {
 		return [...this.offeredTikzOptions, ...this.otherTikzOptions]
@@ -322,6 +347,11 @@ export class SymbolOptionProperties {
 	}
 
 	private get offeredTikzOptions(): string[] {
+		// after the options that set labels, too, e.g. `add async SR`
+		return [...this.unlabeledTikzOptions, ...pinLabelOptions(this.setPinLabels)]
+	}
+
+	private get unlabeledTikzOptions(): string[] {
 		return [
 			...this.setOptions.map((option) => option.written),
 			...numberOptions(this.symbol.possibleNumbers, this.setNumbers, this.symbol.isNodeSymbol),
@@ -346,6 +376,7 @@ export class SymbolOptionProperties {
 		const options = {
 			...Object.fromEntries(this.setOptions.map(({ key, value }) => [key, value])),
 			...this.setNumbers,
+			...savedPinLabels(this.setPinLabels),
 			...this.other,
 		}
 		return Object.keys(options).length > 0 ? options : undefined
@@ -420,6 +451,9 @@ export class SymbolOptionProperties {
 			if (usable) {
 				delete rest[key]
 			}
+		}
+		for (const [pin, property] of this.pinLabels) {
+			property.value = takePinLabel(pin, rest)
 		}
 		this.imported.updateValue(rest, false, false)
 		this.imported.drawn = true

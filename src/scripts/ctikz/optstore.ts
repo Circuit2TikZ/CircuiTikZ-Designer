@@ -69,7 +69,8 @@ export function splitOptions(s: string): [string, string | undefined][] {
 	const items: string[] = []
 	let depth = 0,
 		cur = ""
-	for (const c of s) {
+	// an escaped brace isn't one
+	for (const c of s.match(/\\.|[^\\]|\\$/gs) ?? []) {
 		if (c === "{") depth++
 		else if (c === "}") depth--
 		if (c === "," && depth === 0) {

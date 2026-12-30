@@ -4,6 +4,8 @@ import "../utils/impSVGNumber"
 import { waitForElementLoaded } from "../utils/domWatcher"
 import hotkeys from "hotkeys-js"
 import { LIBRARY } from "../../generated/ctikz/library"
+import { setTypesetter } from "../ctikz/texts"
+import { typesetText } from "../utils/typeset"
 import { createThumbnail } from "../utils/symbolDrawing"
 import { version } from "../../../package.json"
 // MathJax is bundled with the app. This is the variant with all TeX extensions included: the synchronous
@@ -304,6 +306,7 @@ export class MainController {
 				"load",
 				function () {
 					completeMathJaxRanges()
+					setTypesetter(typesetText)
 					resolve("")
 				},
 				false

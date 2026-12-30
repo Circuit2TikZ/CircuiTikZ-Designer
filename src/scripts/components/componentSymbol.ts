@@ -18,6 +18,7 @@ export class ComponentSymbol {
 	possibleOptions: SymbolOption[]
 	possibleEnumOptions: EnumOption[]
 	possibleNumbers: LibraryNumber[]
+	hasPinLabels: boolean
 	fillable: boolean
 
 	/**
@@ -50,6 +51,7 @@ export class ComponentSymbol {
 			options: options.map(toSymbolOption),
 		}))
 		this.possibleNumbers = component.numbers ?? []
+		this.hasPinLabels = component.pinLabels ?? false
 	}
 
 	/** The options of a new component: the first one of each choice that can't be empty */

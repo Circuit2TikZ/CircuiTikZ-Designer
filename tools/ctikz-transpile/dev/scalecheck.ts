@@ -6,6 +6,7 @@ import * as generated from "../../../src/generated/ctikz/components.ts"
 import { LIBRARY } from "../../../src/generated/ctikz/library.ts"
 import { numberCases } from "./numbercases.ts"
 import { pinsOf } from "../../../src/scripts/ctikz/library.ts"
+import { pinLabelOptions } from "../../../src/scripts/ctikz/pinLabels.ts"
 import { thicknessKey } from "../../../src/scripts/ctikz/classKeys.ts"
 import { documentOptions, effectiveParams, prepareNode } from "../../../src/scripts/ctikz/nodeDrawing.ts"
 import { numberOptions } from "../../../src/scripts/ctikz/optionSwitches.ts"
@@ -22,13 +23,21 @@ const TURNS = [
 	{ rotation: 30, scaleX: -1.5, scaleY: 1.5, lineWidth: 1, thickness: 4 },
 	{ rotation: 90, scaleX: 2, scaleY: 1, lineWidth: 0.4, thickness: 1 },
 ]
+/** Labels of flip-flop pins: texts, clock wedges and negation circles */
+const PIN_LABELS = [
+	{ "pin 1": { text: "A" }, "pin 2": { text: "$x_1$, y", clock: true }, "pin 5": { text: "\\ctikztextnot{EN}" } },
+	{ "pin 3": { negated: true, clock: true }, "pin 4": { text: "", negated: true }, "pin 6": { clock: true } },
+	{ "up": { text: "S", clock: true, negated: true }, "down": { text: "R", negated: true }, "pin 1": { text: "" } },
+	{ "up": { clock: true }, "down": { text: "$\\alpha$", clock: true }, "pin 5": { clock: true, negated: true } },
+]
 const cases: (Case & { label: string; turn: number; name: string; list: string[] })[] = []
 for (const node of nodes) {
 	if (only && !only.test(node.id)) continue
 	// The options last: `european xnor style=direct` changes the shape for the rest of the LaTeX document.
 	const options = [...node.choices.flatMap((choice) => choice.options), ...node.options].map((o) => o.name)
 	const numbers = numberCases(node.numbers).map((values) => numberOptions(node.numbers!, values, true))
-	for (const list of [[], ...numbers, ...options.map((o) => [o])])
+	const labels = node.pinLabels ? PIN_LABELS.map(pinLabelOptions) : []
+	for (const list of [[], ...numbers, ...labels, ...options.map((o) => [o])])
 		TURNS.forEach(({ rotation, scaleX, scaleY, lineWidth, thickness }, turn) => {
 			const key = thickness && thicknessKey("node", node.id)
 			const drawn = key ? [...list, `circuitikz/${key}=${thickness}`] : list
