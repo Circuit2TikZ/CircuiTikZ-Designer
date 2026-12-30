@@ -1,0 +1,108 @@
+import { App, expect, saveFile, test } from "./app"
+
+test("a circuit is drawn with the mouse", async ({ app, page }) => {
+	await app.place("r", [2, 5], [4, 5])
+	await expect(app.panelTitle).toHaveText("Resistor (american)")
+	expect(await app.exportTikz()).toContain("\\draw (2, 5) to[american resistor] (4, 5);")
+	await app.place("c", [6, 3], [6, 1])
+
+	// a wire that snaps to both, ended with Enter
+	await app.press("w")
+	await app.click(4, 5)
+	await app.click(6, 3)
+	await app.press("Enter")
+	const [resistor, capacitor, wire] = await app.components()
+	expect(wire.type).toBe("wire")
+	expect(wire.points[0]).toEqual(resistor.points[1])
+	expect(wire.points.at(-1)).toEqual(capacitor.points[0])
+
+	// a straight one with Ctrl, ended with a second click on the same point
+	await app.click(2, 1)
+	await page.keyboard.down("Control")
+	await app.click(4, 2)
+	await page.keyboard.up("Control")
+	await app.click(4, 2)
+	await app.press("Escape")
+	expect(await app.exportTikz()).toContain("(2, 1) -- (4, 2)")
+
+	// not placed yet
+	await app.press("r")
+	await app.click(8, 5)
+	await app.press("Escape")
+	expect(await app.components()).toHaveLength(4)
+	await expect(page.locator("#modeDragPan")).toHaveClass(/selected/)
+})
+
+test("undo and redo work after placing and deleting, and update the selection", async ({ app, page }) => {
+	// undo and redo go
+	{
+		await app.place("r", [2, 5], [4, 5])
+		await app.place("c", [2, 3], [4, 3])
+		await app.place("l", [2, 1], [4, 1])
+		const all = await app.components()
+		expect(all).toHaveLength(3)
+
+		await app.press("Control+z")
+		expect(await app.components()).toEqual(all.slice(0, 2))
+		await page.locator("#undoButton").click()
+		expect(await app.components()).toEqual(all.slice(0, 1))
+		await page.locator("#redoButton").click()
+		await app.press("Control+y")
+		expect(await app.components()).toEqual(all)
+	}
+	await app.clear()
+
+	// undo also updates
+	{
+		await app.place("c", [2, 3], [4, 3])
+		await app.place("r", [2, 5], [4, 5])
+		await expect(app.panelTitle).toHaveText("Resistor (american)")
+		await app.press("Control+z")
+		await expect(app.panelTitle).not.toHaveText("Resistor (american)")
+		// the component that is gone must not be selected anymore
+		await app.press("Control+c")
+		await app.press("Control+v")
+		expect((await app.components()).filter(({ id }) => id == "american resistor")).toEqual([])
+	}
+	await app.clear()
+
+	// Delete removes
+	{
+		await app.place("r", [2, 5], [4, 5])
+		const before = await app.components()
+		await app.press("Delete")
+		expect(await app.components()).toEqual([])
+		await app.press("Control+z")
+		expect(await app.components()).toEqual(before)
+	}
+})
+
+test("copy, paste and cut", async ({ app }) => {
+	await app.place("r", [2, 5], [4, 5])
+	await app.press("Control+c")
+	await app.press("Control+v")
+	const [original, copy, ...others] = await app.components()
+	expect(others).toEqual([])
+	expect(copy.id).toBe(original.id)
+	// next to the original, not on it
+	expect(copy.points).not.toEqual(original.points)
+
+	await app.press("Control+a")
+	await app.press("Control+x")
+	expect(await app.components()).toEqual([])
+	await app.press("Control+v")
+	expect(await app.components()).toHaveLength(2)
+})
+
+test("components are pasted into another tab", async ({ app, context }) => {
+	const other = new App(await context.newPage())
+	await other.open()
+	await app.page.bringToFront()
+	await app.importText(saveFile({ type: "node", id: "nmos", position: { x: 100, y: -100 } }))
+	await app.press("Control+c")
+	await other.page.bringToFront()
+	await expect(async () => {
+		await other.press("Control+v")
+		expect(await other.components()).toMatchObject([{ type: "node", id: "nmos" }])
+	}).toPass({ timeout: 5000 })
+})

@@ -1,0 +1,96 @@
+import { type CDPSession, devices, type Page } from "@playwright/test"
+import { type App, expect, test } from "./app"
+
+const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices["Pixel 7"]
+test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch })
+
+/** The position of a point of the drawing on the screen, in cm */
+const toScreen = (app: App, x: number, y: number) =>
+	app.page.locator("#canvas").evaluate(
+		(canvas: SVGSVGElement, [x, y]) => {
+			const { x: screenX, y: screenY } = new DOMPoint((x * 96) / 2.54, (-y * 96) / 2.54).matrixTransform(
+				canvas.getScreenCTM()
+			)
+			return [screenX, screenY]
+		},
+		[x, y]
+	)
+const tap = async (app: App, x: number, y: number) => {
+	const [screenX, screenY] = await toScreen(app, x, y)
+	await app.page.touchscreen.tap(screenX, screenY)
+}
+/** A touch only goes on in the session that started it */
+const sessions = new WeakMap<Page, CDPSession>()
+/** Real touches, Playwright itself only knows a tap */
+async function touch(
+	app: App,
+	type: "touchStart" | "touchMove" | "touchEnd" | "touchCancel",
+	...at: [number, number][]
+) {
+	let session = sessions.get(app.page)
+	if (!session) sessions.set(app.page, (session = await app.page.context().newCDPSession(app.page)))
+	const touchPoints = []
+	for (const [id, [x, y]] of at.entries()) {
+		const [screenX, screenY] = await toScreen(app, x, y)
+		touchPoints.push({ x: screenX, y: screenY, id })
+	}
+	await session.send("Input.dispatchTouchEvent", { type, touchPoints })
+}
+const fromLibrary = async (app: App, title: string) => {
+	await app.page.locator("#addComponentButton").tap()
+	await app.page.locator("#componentFilterInput").fill(title)
+	await app.page.locator(`.libComponent[title="${title}"]`).tap()
+	await expect(app.page.locator("#leftOffcanvas")).toBeHidden()
+}
+/** Reads the saved circuit, the menu is folded on small screens */
+const components = async (app: App) => {
+	await app.page.locator("#saveButton").evaluate((button: HTMLElement) => button.click())
+	const saved = JSON.parse(await app.page.locator("#exportedContent").inputValue())
+	await app.page.locator("#exportModal .btn-close").tap()
+	await expect(app.page.locator("#exportModal")).toBeHidden()
+	return saved.components
+}
+
+test("a component is placed with a tap and dragged with a finger", async ({ app }) => {
+	await fromLibrary(app, "NMOS")
+	await tap(app, 2, 2)
+	expect(await components(app)).toMatchObject([{ id: "nmos" }])
+	// unlike with the mouse, placing doesn't go on
+	await tap(app, 3, 3)
+	expect(await components(app)).toHaveLength(1)
+	const [before] = await components(app)
+	await touch(app, "touchStart", [2, 2])
+	await touch(app, "touchMove", [2, 3])
+	await touch(app, "touchMove", [2, 4])
+	await touch(app, "touchEnd")
+	const [after] = await components(app)
+	expect(after.position.y).toBeLessThan(before.position.y - 50)
+})
+
+test("two fingers move the canvas, also during a drag", async ({ app }) => {
+	await fromLibrary(app, "NMOS")
+	await tap(app, 2, 2)
+	await touch(app, "touchStart", [2, 2])
+	await touch(app, "touchMove", [2, 3])
+	await touch(app, "touchStart", [2, 3], [3, 3])
+	await touch(app, "touchMove", [2, 4], [3, 4])
+	await touch(app, "touchEnd")
+	// still usable
+	await fromLibrary(app, "PMOS")
+	await tap(app, 1, 1)
+	expect(await components(app)).toHaveLength(2)
+	await expect(app.page.locator("#canvas .dragging")).toHaveCount(0)
+})
+
+test("a canceled touch leaves the app usable", async ({ app }) => {
+	await fromLibrary(app, "NMOS")
+	await tap(app, 2, 2)
+	await touch(app, "touchStart", [2, 2])
+	await touch(app, "touchMove", [2, 3])
+	// e.g. a call comes in
+	await touch(app, "touchCancel")
+	await fromLibrary(app, "PMOS")
+	await tap(app, 1, 1)
+	expect(await components(app)).toHaveLength(2)
+	await expect(app.page.locator("#canvas .dragging")).toHaveCount(0)
+})

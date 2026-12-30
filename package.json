@@ -40,7 +40,8 @@
 		"electron": "npm run build && electron .",
 		"package": "npm run build && electron-forge package",
 		"make": "npm run build && electron-forge make",
-		"test": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/import/register.mjs --test \"tests/**/*.test.{mjs,ts}\""
+		"test": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/import/register.mjs --test \"tests/**/*.test.{mjs,ts}\"",
+		"test:browser": "npm run build && playwright test"
 	},
 	"browserslist": "> 0.5%, last 2 versions, not dead",
 	"dependencies": {
@@ -78,6 +79,7 @@
 		"@parcel/transformer-typescript-tsc": "^2.15.4",
 		"@parcel/transformer-webmanifest": "^2.15.4",
 		"@parcel/transformer-xml": "^2.15.4",
+		"@playwright/test": "^1.66.1",
 		"@types/bootstrap": "^5.2.10",
 		"@types/file-saver": "^2.0.7",
 		"@types/text-to-svg": "^3.1.4",

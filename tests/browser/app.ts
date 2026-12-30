@@ -1,0 +1,212 @@
+import { expect, test as base, type BrowserContext, type Page } from "@playwright/test"
+
+/** What the tests read of a component in a save file */
+export type SavedComponent = {
+	type: string
+	id?: string
+	points?: { x: number; y: number }[]
+	position?: { x: number; y: number }
+	[field: string]: unknown
+}
+
+/** A save file as an object, `version` 2 is the current format */
+export const saveFile = (...components: object[]) => JSON.stringify({ version: 2, settings: {}, components })
+
+/** Drives one browser tab with the app through its interface */
+export class App {
+	constructor(readonly page: Page) {}
+
+	async open(url = "/") {
+		await this.page.goto(url)
+		await this.page.locator("#loadingSpinner").waitFor({ state: "hidden" })
+	}
+
+	/** Moves the mouse to a point of the drawing, in cm like in TikZ (y upwards) */
+	async move(x: number, y: number, steps = 1) {
+		const [screenX, screenY] = await this.page.locator("#canvas").evaluate(
+			(canvas: SVGSVGElement, [x, y]) => {
+				const pxPerCm = 96 / 2.54
+				const point = new DOMPoint(x * pxPerCm, -y * pxPerCm).matrixTransform(canvas.getScreenCTM())
+				return [point.x, point.y]
+			},
+			[x, y]
+		)
+		await this.page.mouse.move(screenX, screenY, { steps })
+	}
+
+	/** Clicks at a point of the drawing, in cm */
+	async click(x: number, y: number) {
+		await this.move(x, y)
+		await this.page.mouse.down()
+		await this.page.mouse.up()
+	}
+
+	/** Drags with the left mouse button, in cm */
+	async drag(from: [number, number], to: [number, number]) {
+		await this.move(...from)
+		await this.page.mouse.down()
+		await this.move(...to, 4)
+		await this.page.mouse.up()
+	}
+
+	async press(key: string) {
+		await this.page.keyboard.press(key)
+	}
+
+	/** Places a component with its shortcut and stops placing, so it is selected afterwards */
+	async place(shortcut: string, ...points: [number, number][]) {
+		await this.press(shortcut)
+		for (const [x, y] of points) {
+			await this.click(x, y)
+		}
+		await this.press("Escape")
+	}
+
+	/** The content of the export dialog after a click on one of the buttons that open it */
+	private async exported(button: string) {
+		await this.page.locator(button).click()
+		const content = this.page.locator("#exportedContent")
+		// the SVG is formatted before the dialog opens
+		await content.waitFor()
+		const text = await content.inputValue()
+		await this.page.locator("#exportModal .btn-close").click()
+		await this.dialogClosed("#exportModal")
+		return text
+	}
+
+	/** A dialog can only be opened again when the last one is completely gone, with its backdrop */
+	async dialogClosed(dialog: string) {
+		await this.page.locator(dialog).waitFor({ state: "hidden" })
+		await this.page.locator(".modal-backdrop").waitFor({ state: "detached" })
+	}
+
+	save = () => this.exported("#saveButton")
+	exportTikz = () => this.exported("#exportCircuiTikZButton")
+	exportSvg = () => this.exported("#exportSVGButton")
+
+	/**
+	 * Like {@link save}, but about three times as fast: clicks from inside the page don't wait until the mouse could reach
+	 * the buttons. For tests that look at the state often.
+	 */
+	state() {
+		return this.page.evaluate(async () => {
+			const modal = document.getElementById("exportModal")
+			const next = (event: string) =>
+				new Promise((resolve, reject) => {
+					modal.addEventListener(event, resolve, { once: true })
+					setTimeout(() => reject(new Error(`The save dialog has no "${event}"`)), 5000)
+				})
+			const shown = next("shown.bs.modal")
+			document.getElementById("saveButton").click()
+			await shown
+			const text = (document.getElementById("exportedContent") as HTMLTextAreaElement).value
+			const hidden = next("hidden.bs.modal")
+			modal.querySelector<HTMLElement>(".btn-close").click()
+			await hidden
+			return text
+		})
+	}
+
+	/** The components on the canvas, as they are saved */
+	async components(): Promise<SavedComponent[]> {
+		return JSON.parse(await this.state()).components
+	}
+
+	/** Pastes TikZ code or a save file into the import dialog. A report stays open if there is one. */
+	async importText(text: string) {
+		await this.press("Control+Shift+O")
+		await this.page.locator("#pasteTextArea").fill(text)
+		await this.page.locator("#loadJSONButton").click()
+		await this.page.locator("#loadModal").waitFor({ state: "hidden" })
+	}
+
+	/** If the last import had something to report. The dialog opens a moment after the import dialog is closed. */
+	async hasReport(timeout = 1000) {
+		return this.page
+			.locator("#importReportModal")
+			.waitFor({ timeout })
+			.then(
+				() => true,
+				() => false
+			)
+	}
+
+	/** Deletes everything, to go on with an empty canvas. Much faster than loading the app again. */
+	async clear() {
+		await this.press("Control+a")
+		await this.press("Delete")
+		await this.press("Escape")
+	}
+
+	/** Shows the default part of the canvas. The button is hidden while something is selected. */
+	async resetView() {
+		await this.page.locator("#resetViewButton").evaluate((button: HTMLElement) => button.click())
+	}
+
+	/** The input of a property by the text beside it. The first one, if there are several, e.g. of the stroke color. */
+	property(label: string, input = "input, select") {
+		const row = this.page.locator("#propertiesEntries .input-group", {
+			// options of symbols have "(default)" behind their name
+			has: this.page.locator(".input-group-text", {
+				hasText: new RegExp(`^\\s*${label.replace(/\W/g, "\\$&")}\\s*(\\(default\\))?\\s*$`),
+			}),
+		})
+		return row.first().locator(input).last()
+	}
+
+	/** The formula of the label */
+	get label() {
+		return this.property("$", "input")
+	}
+
+	/** A button of the properties panel */
+	button(name: string) {
+		return this.page
+			.locator("#propertiesEntries button")
+			.filter({ has: this.page.getByText(name, { exact: true }) })
+	}
+
+	/** Changes a text or number in the panel, like someone who then goes on somewhere else */
+	async fill(input: ReturnType<App["property"]>, value: string) {
+		await input.fill(value)
+		await input.blur()
+	}
+
+	/** The heading of the properties panel: the name of the selected component, or "General settings" */
+	get panelTitle() {
+		return this.page.locator("#propertiesTitle")
+	}
+}
+
+/** Collects the errors of all pages and keeps the pages away from the internet */
+async function watch(context: BrowserContext, errors: string[]) {
+	// tests must not be counted by the analytics of the website
+	await context.route(
+		(url) => url.hostname != "localhost",
+		(route) => route.fulfill({ contentType: "text/javascript", body: "" })
+	)
+	context.on("weberror", (error) => errors.push(error.error().stack ?? String(error.error())))
+	context.on("console", (message) => {
+		if (message.type() == "error") errors.push(`Console: ${message.text()}`)
+	})
+}
+
+export const test = base.extend<{ errors: string[]; app: App }>({
+	// every test fails if the app reports an error, also if the test itself found nothing
+	errors: [
+		async ({ context }, use) => {
+			const errors: string[] = []
+			await watch(context, errors)
+			await use(errors)
+			expect(errors, "errors in the console").toEqual([])
+		},
+		{ auto: true },
+	],
+	app: async ({ page, errors: _ }, use) => {
+		const app = new App(page)
+		await app.open()
+		await use(app)
+	},
+})
+
+export { expect }
