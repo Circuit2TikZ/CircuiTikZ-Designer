@@ -86,25 +86,25 @@ export class App {
 
 	/**
 	 * Like {@link save}, but about three times as fast: clicks from inside the page don't wait until the mouse could reach
-	 * the buttons. For tests that look at the state often.
+	 * the buttons. For tests that look at the state or export often.
 	 */
-	state() {
-		return this.page.evaluate(async () => {
+	state(button: "saveButton" | "exportCircuiTikZButton" | "exportSVGButton" = "saveButton") {
+		return this.page.evaluate(async (button) => {
 			const modal = document.getElementById("exportModal")
 			const next = (event: string) =>
 				new Promise((resolve, reject) => {
 					modal.addEventListener(event, resolve, { once: true })
-					setTimeout(() => reject(new Error(`The save dialog has no "${event}"`)), 5000)
+					setTimeout(() => reject(new Error(`The export dialog has no "${event}"`)), 5000)
 				})
 			const shown = next("shown.bs.modal")
-			document.getElementById("saveButton").click()
+			document.getElementById(button).click()
 			await shown
 			const text = (document.getElementById("exportedContent") as HTMLTextAreaElement).value
 			const hidden = next("hidden.bs.modal")
 			modal.querySelector<HTMLElement>(".btn-close").click()
 			await hidden
 			return text
-		})
+		}, button)
 	}
 
 	/** The components on the canvas, as they are saved */
@@ -120,15 +120,17 @@ export class App {
 		await this.page.locator("#loadModal").waitFor({ state: "hidden" })
 	}
 
-	/** If the last import had something to report. The dialog opens a moment after the import dialog is closed. */
-	async hasReport(timeout = 1000) {
-		return this.page
-			.locator("#importReportModal")
-			.waitFor({ timeout })
-			.then(
-				() => true,
-				() => false
-			)
+	/**
+	 * If the last import had something to report. The app opens the report 180 ms after it closes the import dialog. A
+	 * longer timer in the same page always ends after that, also on a slow computer.
+	 */
+	async hasReport() {
+		await this.page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 200)))
+		if ((await this.page.locator("#importReportModal, .modal-backdrop").filter({ visible: true }).count()) == 0) {
+			return false
+		}
+		await this.page.locator("#importReportModal").waitFor()
+		return true
 	}
 
 	/** Deletes everything, to go on with an empty canvas. Much faster than loading the app again. */
