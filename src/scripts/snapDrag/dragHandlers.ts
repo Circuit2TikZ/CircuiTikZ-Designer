@@ -42,6 +42,21 @@ function getHighestParentGroup(component: CircuitComponent) {
 	return parent
 }
 
+/**
+ * If a drag is interrupted because its handler is removed, what was moved until then stays and needs an undo state. Not if
+ * the component itself is removed, e.g. by undo.
+ */
+function isInCircuit(component: CircuitComponent) {
+	return MainController.instance.circuitComponents.includes(getHighestParentGroup(component))
+}
+
+/** `draggable(false)` doesn't stop a drag that is going on, it would continue with the next handler of the element */
+function stopDragOfLibrary() {
+	for (const event of ["mousemove.drag", "touchmove.drag", "mouseup.drag", "touchend.drag"]) {
+		SVG.off(window, event)
+	}
+}
+
 let currentlyDragging: CircuitComponent = null
 
 export class SnapDragHandler {
@@ -78,10 +93,7 @@ export class SnapDragHandler {
 			element.remember("_snapDragHandler") ?? (enable ? new SnapDragHandler(componentReference, element) : null)
 		if (enable === false && snapDragHandler) {
 			// enable === false --> not undefined
-			// if the snapDragHandler gets removed while currently moving, this means that the component placement is cancelled, i.e. no state should be added
-			if (snapDragHandler.startedDragging) {
-				snapDragHandler.dragEnd(null, false)
-			}
+			snapDragHandler.dragEnd(null, isInCircuit(componentReference))
 			snapDragHandler.removeHandler()
 			return null
 		}
@@ -132,15 +144,24 @@ export class SnapDragHandler {
 		}
 		SnapController.instance.recalculateAdditionalSnapPoints()
 	}
-	private dragEnd(ev: DragEvent, trackState = true) {
+	/**
+	 * @param ev null if the drag is interrupted, see {@link snapDrag}
+	 */
+	private dragEnd(ev: DragEvent | null, trackState = true) {
 		if (!this.startedDragging) {
 			return
 		}
 		currentlyDragging = null
+		if (!ev) {
+			stopDragOfLibrary()
+		}
 
 		let parent: CircuitComponent = getHighestParentGroup(this.componentReference)
 
 		if (!this.didDrag) {
+			trackState = false
+		}
+		if (!this.didDrag && ev) {
 			// didn't move at all -> essentially clicked the component --> select the component instead; no Undo state
 			let ctrlCommand = ev.detail.event.ctrlKey || (MainController.instance.isMac && ev.detail.event.metaKey)
 			let selectionMode =
@@ -157,7 +178,6 @@ export class SnapDragHandler {
 			} else {
 				SelectionController.instance.selectComponents([parent], selectionMode)
 			}
-			trackState = false
 		}
 
 		// reset drag states
@@ -167,7 +187,7 @@ export class SnapDragHandler {
 		this.element.parent().node.classList.remove("dragging")
 		SnapController.instance.showSnapPoints(false)
 
-		if (window.TouchEvent && ev.detail?.event instanceof TouchEvent) {
+		if (window.TouchEvent && ev?.detail?.event instanceof TouchEvent) {
 			const clientXY = ev.detail.event.touches?.[0] ?? ev.detail.event.changedTouches?.[0]
 			const contextMenuEvent = new PointerEvent("contextmenu", {
 				clientX: clientXY.clientX,
@@ -228,10 +248,7 @@ export class AdjustDragHandler {
 			(enable ? new AdjustDragHandler(componentReference, element, callbacks) : null)
 		if (enable === false && adjustDragHandler) {
 			// enable === false --> not undefined
-			// if the snapDragHandler gets removed while currently moving, this means that the component placement is cancelled, i.e. no state should be added
-			if (adjustDragHandler.startedDragging) {
-				adjustDragHandler.dragEnd(null, false)
-			}
+			adjustDragHandler.dragEnd(null, isInCircuit(componentReference))
 			adjustDragHandler.removeHandler()
 			return null
 		}
@@ -307,15 +324,21 @@ export class AdjustDragHandler {
 
 	/**
 	 * Listener for the "dragend" event. Undo the cursor change from {@link "#dragStart"}.
-	 * @param {DragEvent} event
+	 * @param {DragEvent} event null if the drag is interrupted, see {@link snapDrag}
 	 */
-	dragEnd(event: DragEvent, trackState = true) {
+	dragEnd(event: DragEvent | null, trackState = true) {
 		if (!this.startedDragging) {
 			return
 		}
 		currentlyDragging = null
+		if (!event) {
+			stopDragOfLibrary()
+		}
 
 		if (!this.didDrag) {
+			trackState = false
+		}
+		if (!this.didDrag && event) {
 			// didn't move at all -> essentially clicked the component --> select the component instead
 			let ctrlCommand =
 				event.detail.event.ctrlKey || (MainController.instance.isMac && event.detail.event.metaKey)
@@ -333,7 +356,6 @@ export class AdjustDragHandler {
 			} else {
 				SelectionController.instance.selectComponents([this.componentReference], selectionMode)
 			}
-			trackState = false
 		}
 
 		this.didDrag = false

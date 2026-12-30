@@ -521,7 +521,7 @@ export abstract class CircuitComponent {
 	 * remove the component from the canvas
 	 */
 	public remove(): void {
-		SnapDragHandler.snapDrag(this, false)
+		SnapDragHandler.snapDrag(this, false, this.dragElement)
 		this.visualization.remove()
 		this.viewSelected(false)
 		this.selectionElement?.remove()

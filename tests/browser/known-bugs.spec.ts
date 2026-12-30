@@ -36,18 +36,6 @@ test("a component that was cut isn't shown in the panel any more", async ({ app 
 	await expect(app.panelTitle).toHaveText("General settings", { timeout: 500 })
 })
 
-test("undo only removes the last component while the mouse is held on one", async ({ app, page }) => {
-	// Removing the held component throws an error, so the others aren't removed, or not loaded again
-	await app.place("r", [2, 5], [4, 5])
-	await app.place("c", [2, 3], [4, 3])
-	await app.place("l", [2, 1], [4, 1])
-	await app.move(3, 3)
-	await page.mouse.down()
-	await app.press("Control+z")
-	await page.mouse.up()
-	expect((await app.components()).map(({ id }) => id)).toEqual(["american resistor", "capacitor"])
-})
-
 test("erased components come back with undo if Escape was pressed while erasing", async ({ app, page }) => {
 	await app.place("r", [2, 5], [4, 5])
 	await app.place("c", [2, 3], [4, 3])

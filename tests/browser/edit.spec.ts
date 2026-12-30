@@ -106,3 +106,14 @@ test("components are pasted into another tab", async ({ app, context }) => {
 		expect(await other.components()).toMatchObject([{ type: "node", id: "nmos" }])
 	}).toPass({ timeout: 5000 })
 })
+
+test("undo only removes the last component while the mouse is held on one", async ({ app, page }) => {
+	await app.place("r", [2, 5], [4, 5])
+	await app.place("c", [2, 3], [4, 3])
+	await app.place("l", [2, 1], [4, 1])
+	await app.move(3, 3)
+	await page.mouse.down()
+	await app.press("Control+z")
+	await page.mouse.up()
+	expect((await app.components()).map(({ id }) => id)).toEqual(["american resistor", "capacitor"])
+})
