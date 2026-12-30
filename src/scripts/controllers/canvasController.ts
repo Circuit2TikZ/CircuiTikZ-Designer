@@ -143,10 +143,11 @@ export class CanvasController {
 			if (!ev.key) {
 				return
 			}
-			// a button keeps the focus after a click, but doesn't use the arrow keys itself, except in menus and dialogs
+			// a button keeps the focus after a click, but doesn't use the arrow keys itself, except in menus and open
+			// dialogs (also for a moment the close button of a closed one)
 			const onButton =
 				ev.target instanceof HTMLButtonElement &&
-				!ev.target.matches("[data-bs-toggle=dropdown], .modal *, .offcanvas *, .dropdown-menu *")
+				!ev.target.matches("[data-bs-toggle=dropdown], .modal.show *, .offcanvas.show *, .dropdown-menu *")
 			if (ev.key.startsWith("Arrow") && (ev.target == body || onButton)) {
 				let direction = new SVG.Point()
 				direction.x =
