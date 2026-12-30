@@ -182,7 +182,7 @@ export class ExportController {
 			let requiredTikzLibraries: Set<string> = new Set<string>()
 			for (const circuitElement of MainController.instance.circuitComponents) {
 				circuitElement.requiredTikzLibraries().forEach((item) => requiredTikzLibraries.add(item))
-				circuitElements.push("\t" + circuitElement.toTikzString())
+				circuitElements.push("\t" + circuitElement.toTikzString().replaceAll("\n", "\n\t"))
 			}
 			let libraryStr =
 				requiredTikzLibraries.size > 0 ?
@@ -209,8 +209,8 @@ export class ExportController {
 					`% Text sizes (including \\tiny .. \\Huge below) will only match the design if this code is included in a document using \\documentclass[${baseFontSize}pt]{...} (or an equivalent \\normalsize).`,
 				].concat(arr)
 			}
-			this.exportedContent.rows = arr.length
 			this.exportedContent.value = arr.join("\n")
+			this.exportedContent.rows = this.exportedContent.value.split("\n").length
 		}
 		this.usedIDs.clear()
 		this.export(extensions)
