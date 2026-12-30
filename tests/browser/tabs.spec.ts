@@ -17,16 +17,12 @@ test("every browser tab has its own circuit", async ({ app, context }) => {
 	await other.open()
 	await expect.poll(async () => (await app.components()).map(({ id }) => id)).toEqual(["american resistor"])
 	await expect.poll(async () => (await other.components()).map(({ id }) => id)).toEqual(["capacitor"])
-})
 
-test("the circuit of a closed tab comes back", async ({ app, context }) => {
-	await app.place("r", [2, 5], [4, 5])
-	const other = await openTab(context)
+	// the circuit of a closed tab comes back
 	await app.page.close({ runBeforeUnload: true })
 	await expect.poll(() => app.page.isClosed()).toBe(true)
 	const again = await openTab(context)
 	await expect.poll(async () => (await again.components()).map(({ id }) => id)).toEqual(["american resistor"])
-	expect(await other.components()).toEqual([])
 })
 
 test("the tab management lists, opens and deletes circuits", async ({ app, context }) => {

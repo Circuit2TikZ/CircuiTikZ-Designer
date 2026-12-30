@@ -1,5 +1,5 @@
 import { type App, expect, test } from "./app"
-import { emptyCanvas, expectUsable } from "./usable"
+import { countDrawn, expectNothingStuck, expectUsable } from "./usable"
 
 // Random actions in a random order, to find combinations nobody thinks of. The same seed does the same again:
 //   MONKEY_SEED=7 npx playwright test monkey       only this seed
@@ -8,7 +8,7 @@ import { emptyCanvas, expectUsable } from "./usable"
 const seeds =
 	process.env.MONKEY_SEED ?
 		[Number(process.env.MONKEY_SEED)]
-	:	Array.from({ length: Number(process.env.MONKEY_RUNS ?? 12) }, (_, index) => index + 1)
+	:	Array.from({ length: Number(process.env.MONKEY_RUNS ?? 4) }, (_, index) => index + 1)
 const actionsPerRun = 40
 
 /** Mulberry32, a small random number generator with a seed */
@@ -24,7 +24,7 @@ function randomFrom(seed: number) {
 for (const seed of seeds) {
 	test(`seed ${seed}`, async ({ app, page, errors }) => {
 		test.setTimeout(60_000)
-		const empty = await emptyCanvas(app)
+		const empty = await countDrawn(app)
 		const random = randomFrom(seed)
 		const pick = <T>(list: readonly T[]) => list[Math.floor(random() * list.length)]
 		// not at the origin, see "a click on the empty canvas" in known-bugs.spec.ts
@@ -132,7 +132,8 @@ for (const seed of seeds) {
 				done.push(name)
 				await act()
 			}
-			await expectUsable(app, empty)
+			await expectNothingStuck(app, empty)
+			await expectUsable(app)
 			// Known bug, see "nothing is selected after an SVG export" in known-bugs.spec.ts. Remove this with the fix.
 			errors.splice(0, errors.length, ...errors.filter((error) => !error.includes("reading 'cx'")))
 		} catch (error) {

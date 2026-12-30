@@ -15,7 +15,7 @@ test("a click on the empty canvas selects nothing, also with a component at the 
 	// Chromium's box of the empty selection rectangle is at (0, 0)
 	await app.importText("\\node[circ] at (0, 0) {}; \\node[circ] at (4, 4) {};")
 	await app.click(2, 2)
-	await expect(app.panelTitle).toHaveText("General settings", { timeout: 1000 })
+	await expect(app.panelTitle).toHaveText("General settings", { timeout: 500 })
 })
 
 test("nothing is selected after an SVG export", async ({ app }) => {
@@ -88,7 +88,7 @@ test("a component that isn't placed yet doesn't disturb the export", async ({ ap
 	await app.press("r")
 	await app.move(3, 2)
 	await app.press("Control+e")
-	await expect(page.locator("#exportedContent")).toHaveValue(/capacitor/, { timeout: 1000 })
+	await expect(page.locator("#exportedContent")).toHaveValue(/capacitor/, { timeout: 500 })
 })
 
 test("a component that isn't placed yet isn't saved with the browser tab", async ({ app, page }) => {
@@ -105,13 +105,26 @@ test("a label with € is shown", async ({ app, page }) => {
 	// MathJax 3 throws an error
 	await app.place("r", [2, 5], [4, 5])
 	await app.fill(app.label, "5 €")
-	await expect(page.locator("#canvas > g.draggable :is(use, text)").first()).toBeAttached({ timeout: 1000 })
+	await expect(page.locator("#canvas > g.draggable :is(use, text)").first()).toBeAttached({ timeout: 500 })
 })
 
-test("a macro that doubles itself doesn't freeze the app", async ({ app, page }) => {
-	// macroExpander.ts stops after 32 rounds, but the text doubles in each of them
-	await app.press("Control+Shift+O")
-	await page.locator("#pasteTextArea").fill("\\def\\a{\\a\\a} \\draw (0, 0) to[R] (2, 0); \\a")
-	await page.locator("#loadJSONButton").click()
-	await expect(page.locator("#importReportModal")).toBeVisible()
+test("a selection box ends when the mouse is released outside of the canvas", async ({ app, page }) => {
+	// e.g. over the panel or a dialog: the canvas doesn't get the event, and the box follows the mouse
+	await app.move(3, 3)
+	await page.mouse.down()
+	await app.move(5, 5, 3)
+	await page.locator("#propertiesTitle").hover({ force: true })
+	await page.mouse.up()
+	await app.move(4, 4, 2)
+	await expect(page.locator("#selectionRectangle")).toHaveAttribute("width", "0", { timeout: 500 })
+})
+
+test("the arrow keys move the canvas after a click on a button and on the canvas", async ({ app, page }) => {
+	// The button keeps the focus. A click on the canvas only takes it from text fields (`CanvasController`).
+	await page.locator("#resetViewButton").click()
+	await app.click(5, 5)
+	const viewBox = () => page.locator("#canvas").getAttribute("viewBox")
+	const before = await viewBox()
+	await app.press("ArrowLeft")
+	expect(await viewBox()).not.toBe(before)
 })

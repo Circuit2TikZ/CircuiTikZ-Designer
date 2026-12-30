@@ -1,63 +1,80 @@
 import { App, expect, saveFile, test } from "./app"
 
-test("undo and redo go through every step", async ({ app, page }) => {
-	await app.place("r", [2, 5], [4, 5])
-	await app.place("c", [2, 3], [4, 3])
-	await app.place("l", [2, 1], [4, 1])
-	const all = await app.components()
-	expect(all).toHaveLength(3)
-
-	await app.press("Control+z")
-	expect(await app.components()).toEqual(all.slice(0, 2))
-	await page.locator("#undoButton").click()
-	expect(await app.components()).toEqual(all.slice(0, 1))
-	await page.locator("#redoButton").click()
-	await app.press("Control+y")
-	expect(await app.components()).toEqual(all)
-})
-
-test("undo also updates the selection and the properties panel", async ({ app }) => {
-	await app.place("c", [2, 3], [4, 3])
+test("a circuit is drawn with the mouse", async ({ app, page }) => {
 	await app.place("r", [2, 5], [4, 5])
 	await expect(app.panelTitle).toHaveText("Resistor (american)")
-	await app.press("Control+z")
-	await expect(app.panelTitle).not.toHaveText("Resistor (american)")
-	// the component that is gone must not be selected anymore
-	await app.press("Control+c")
-	await app.press("Control+v")
-	expect((await app.components()).filter(({ id }) => id == "american resistor")).toEqual([])
+	expect(await app.exportTikz()).toContain("\\draw (2, 5) to[american resistor] (4, 5);")
+	await app.place("c", [6, 3], [6, 1])
+
+	// a wire that snaps to both, ended with Enter
+	await app.press("w")
+	await app.click(4, 5)
+	await app.click(6, 3)
+	await app.press("Enter")
+	const [resistor, capacitor, wire] = await app.components()
+	expect(wire.type).toBe("wire")
+	expect(wire.points[0]).toEqual(resistor.points[1])
+	expect(wire.points.at(-1)).toEqual(capacitor.points[0])
+
+	// a straight one with Ctrl, ended with a second click on the same point
+	await app.click(2, 1)
+	await page.keyboard.down("Control")
+	await app.click(4, 2)
+	await page.keyboard.up("Control")
+	await app.click(4, 2)
+	await app.press("Escape")
+	expect(await app.exportTikz()).toContain("(2, 1) -- (4, 2)")
+
+	// not placed yet
+	await app.press("r")
+	await app.click(8, 5)
+	await app.press("Escape")
+	expect(await app.components()).toHaveLength(4)
+	await expect(page.locator("#modeDragPan")).toHaveClass(/selected/)
 })
 
-test("Delete removes the selection and can be undone", async ({ app }) => {
-	await app.place("r", [2, 5], [4, 5])
-	const before = await app.components()
-	await app.press("Delete")
-	expect(await app.components()).toEqual([])
-	await app.press("Control+z")
-	expect(await app.components()).toEqual(before)
-})
+test("undo and redo work after placing and deleting, and update the selection", async ({ app, page }) => {
+	// undo and redo go
+	{
+		await app.place("r", [2, 5], [4, 5])
+		await app.place("c", [2, 3], [4, 3])
+		await app.place("l", [2, 1], [4, 1])
+		const all = await app.components()
+		expect(all).toHaveLength(3)
 
-test("a component is rotated", async ({ app }) => {
-	await app.place("r", [2, 5], [4, 5])
-	await app.press("Control+r")
-	expect(await app.exportTikz()).toContain("\\draw (3, 6) to[american resistor] (3, 4);")
-})
+		await app.press("Control+z")
+		expect(await app.components()).toEqual(all.slice(0, 2))
+		await page.locator("#undoButton").click()
+		expect(await app.components()).toEqual(all.slice(0, 1))
+		await page.locator("#redoButton").click()
+		await app.press("Control+y")
+		expect(await app.components()).toEqual(all)
+	}
+	await app.clear()
 
-test("a wire is flipped", async ({ app }) => {
-	await app.importText("\\draw (1, 1) -- (3, 2);")
-	await app.press("Shift+X")
-	expect(await app.exportTikz()).toContain("(1, 2) -- (3, 1)")
-})
+	// undo also updates
+	{
+		await app.place("c", [2, 3], [4, 3])
+		await app.place("r", [2, 5], [4, 5])
+		await expect(app.panelTitle).toHaveText("Resistor (american)")
+		await app.press("Control+z")
+		await expect(app.panelTitle).not.toHaveText("Resistor (american)")
+		// the component that is gone must not be selected anymore
+		await app.press("Control+c")
+		await app.press("Control+v")
+		expect((await app.components()).filter(({ id }) => id == "american resistor")).toEqual([])
+	}
+	await app.clear()
 
-test("a label is changed in the panel", async ({ app, page }) => {
-	await app.importText("\\draw (1, 1) to[american resistor, l={$R_1$}] (3, 1);")
-	const inputs = page.locator("#propertiesEntries input")
-	const index = await inputs.evaluateAll((all: HTMLInputElement[]) => all.findIndex(({ value }) => value == "R_1"))
-	await inputs.nth(index).fill("R_2")
-	await inputs.nth(index).blur()
-	expect(await app.exportTikz()).toContain("$R_2$")
-	await app.press("Control+z")
-	expect(await app.exportTikz()).toContain("$R_1$")
+	// Delete removes
+	{
+		await app.place("r", [2, 5], [4, 5])
+		const before = await app.components()
+		await app.press("Delete")
+		expect(await app.components()).toEqual([])
+		await app.press("Control+z")
+		expect(await app.components()).toEqual(before)
+	}
 })
 
 test("copy, paste and cut", async ({ app }) => {

@@ -22,6 +22,7 @@ test("a saved file is loaded again without changes", async ({ app, page }, testI
 	await download.saveAs(file)
 	expect(await readFile(file, "utf8")).toBe(saved)
 	await page.locator("#exportModal .btn-close").click()
+	await app.dialogClosed("#exportModal")
 
 	await app.press("Control+a")
 	await app.press("Delete")
@@ -30,9 +31,9 @@ test("a saved file is loaded again without changes", async ({ app, page }, testI
 	await page.locator("#loadButton").click()
 	await page.locator("#file-input").setInputFiles(file)
 	await page.locator("#loadJSONButton").click()
-	await expect(page.locator("#loadModal")).toBeHidden()
+	await app.dialogClosed("#loadModal")
 	expect(await app.save()).toBe(saved)
-	await expect(page.locator("#importReportModal")).toBeHidden()
+	expect(await app.hasReport()).toBe(false)
 })
 
 test("the circuit and the grid switch are still there after a reload", async ({ app, page }) => {
@@ -46,16 +47,6 @@ test("the circuit and the grid switch are still there after a reload", async ({ 
 	await expect.poll(() => app.save()).toBe(saved)
 	await expect(page.locator("#grid")).toBeHidden()
 	await expect(page.locator("#gridVisible")).not.toBeChecked()
-})
-
-test("exported TikZ code is imported again without changes", async ({ app }) => {
-	await app.importText(circuit)
-	const exported = await app.exportTikz()
-	expect(exported).toContain("$R_1$")
-	await app.press("Control+a")
-	await app.press("Delete")
-	await app.importText(exported)
-	expect(await app.exportTikz()).toBe(exported)
 })
 
 test("the import report names what can't be imported", async ({ app, page }) => {

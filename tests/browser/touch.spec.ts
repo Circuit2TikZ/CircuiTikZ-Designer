@@ -51,18 +51,13 @@ const components = async (app: App) => {
 	return saved.components
 }
 
-test("a component is placed with a tap", async ({ app }) => {
+test("a component is placed with a tap and dragged with a finger", async ({ app }) => {
 	await fromLibrary(app, "NMOS")
 	await tap(app, 2, 2)
 	expect(await components(app)).toMatchObject([{ id: "nmos" }])
 	// unlike with the mouse, placing doesn't go on
 	await tap(app, 3, 3)
 	expect(await components(app)).toHaveLength(1)
-})
-
-test("a component is dragged with a finger", async ({ app }) => {
-	await fromLibrary(app, "NMOS")
-	await tap(app, 2, 2)
 	const [before] = await components(app)
 	await touch(app, "touchStart", [2, 2])
 	await touch(app, "touchMove", [2, 3])

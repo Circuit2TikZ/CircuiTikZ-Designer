@@ -41,41 +41,52 @@ const broken: Record<string, string> = {
 	"a macro that calls itself": "\\def\\a{\\a} \\draw (0,0) to[R] (2,0); \\a",
 }
 
-for (const [name, text] of Object.entries(broken)) {
-	test(`import of ${name}`, async ({ app, page, errors }) => {
-		page.on("dialog", (dialog) => dialog.accept())
-		await app.place("c", [2, 5], [4, 5])
-		await page.locator("#loadButton").click()
-		await page.locator("#importTabPaste").click()
-		await page.locator("#pasteTextArea").fill(text)
-		await page.locator("#loadJSONButton").click()
-		// a report or a message, or it was imported
-		await page.waitForTimeout(400)
-		for (const dialog of ["#importReportModal", "#loadModal"]) {
-			const close = page.locator(`${dialog}.show .btn-close`)
-			if (await close.isVisible()) await close.click()
-			await expect(page.locator(dialog)).toBeHidden()
-		}
-
-		// the circuit is still there, and the app can be used with whatever was imported
-		const components = await app.components()
-		expect(components[0]).toMatchObject({ id: "capacitor" })
-		await app.exportTikz()
-		await app.exportSvg()
-		await app.press("Control+a")
-		await app.press("Control+r")
-		await app.press("Delete")
-		expect(await app.components()).toEqual([])
-		await app.press("Control+z")
-		expect(await app.components()).toHaveLength(components.length)
-		await app.open()
-		await expect.poll(async () => (await app.components()).length).toBe(components.length)
-		// the app logs why a component couldn't be loaded, that isn't a crash
-		const crashes = errors.filter((error) => !error.startsWith("Console: "))
-		expect(crashes).toEqual([])
-		errors.length = 0
+test("broken imports are reported and break nothing", async ({ app, page, errors }) => {
+	test.setTimeout(90_000)
+	let messages = 0
+	page.on("dialog", (dialog) => {
+		messages++
+		return dialog.accept()
 	})
-}
+	await app.place("c", [2, 5], [4, 5])
+	for (const [name, text] of Object.entries(broken)) {
+		try {
+			messages = 0
+			const before = (await app.components()).length
+			await page.locator("#loadButton").click()
+			await page.locator("#importTabPaste").click()
+			await page.locator("#pasteTextArea").fill(text)
+			await page.locator("#loadJSONButton").click()
+			// imported, or there is a report, or the dialog stays open with a message
+			// either the dialog stays open after a message, or it closes and there can be a report
+			await expect.poll(async () => messages > 0 || !(await page.locator("#loadModal").isVisible())).toBe(true)
+			const dialog = messages > 0 ? "#loadModal" : "#importReportModal"
+			if (messages > 0 || (await app.hasReport())) await page.locator(`${dialog} .btn-close`).click()
+			await app.dialogClosed(dialog)
+
+			// what was there is still there, and the app can be used with whatever was imported
+			const components = await app.components()
+			expect(components[0]).toMatchObject({ id: "capacitor" })
+			await app.exportTikz()
+			await app.exportSvg()
+			await app.press("Control+a")
+			await app.press("Control+r")
+			await app.press("Control+z")
+			expect((await app.components()).length).toBe(components.length)
+			expect(components.length).toBeGreaterThanOrEqual(before)
+			// the app logs why a component couldn't be loaded, that isn't a crash
+			expect(errors.filter((error) => !error.startsWith("Console: "))).toEqual([])
+			errors.length = 0
+		} catch (error) {
+			throw new Error(`Import of ${name}: ${(error as Error).message}`, { cause: error })
+		}
+	}
+	// all of it is loaded again
+	const { length } = await app.components()
+	await app.open()
+	await expect.poll(async () => (await app.components()).length).toBe(length)
+	errors.length = 0
+})
 
 test("an unknown component stays in the file", async ({ app, page }) => {
 	const unknown = {
@@ -110,6 +121,7 @@ test("importing replaces the circuit only if that is chosen", async ({ app, page
 	await page.locator("#loadButton").click()
 	await page.locator("#loadCheckRemove").check()
 	await page.locator("#loadModal .btn-close").click()
+	await app.dialogClosed("#loadModal")
 	await app.importText("\\node[pmos] at (3, 3) {};")
 	expect((await app.components()).map(({ id }) => id)).toEqual(["pmos"])
 	await app.press("Control+z")

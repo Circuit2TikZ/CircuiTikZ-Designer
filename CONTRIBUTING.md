@@ -88,7 +88,9 @@ To add tests, create a file in `tests/` whose name ends with `.test.mjs` or `.te
 
 Tests that need the interface are in `tests/browser/` and end with `.spec.ts`. They use [Playwright](https://playwright.dev/docs/writing-tests) and the helper in `tests/browser/app.ts`, and also fail if the app logs an error. To repeat them without a new build, run `npx playwright test`, with `--ui` to watch them.
 
-Some of them try to break the app: `interrupt.spec.ts` interrupts everything that is done with the mouse (e.g. undo while a component is dragged), and `monkey.spec.ts` does random things. Both only run a part by default. After changes to the selection, placing, dragging or undo, run all of them with `npm run test:browser:all`. Bugs that aren't fixed yet are in `known-bugs.spec.ts` and expected to fail; a test that "passes unexpectedly" means that you fixed one, the comments there say what to do.
+Some of them try to break the app: `interrupt.spec.ts` interrupts everything that is done with the mouse (e.g. undo while a component is dragged), and `monkey.spec.ts` does random things. After changes to the selection, placing, dragging or undo, let it search longer: `MONKEY_RUNS=100 npx playwright test monkey`.
+
+Loading the app takes longer than most actions, so prefer one test for a whole workflow over a test for each detail. Bugs that aren't fixed yet are in `known-bugs.spec.ts` and expected to fail; a test that "passes unexpectedly" means that you fixed one, the comments there say what to do.
 
 The pull request cannot be merged until the checks `check`, `build` and `pr-title` pass.
 

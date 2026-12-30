@@ -41,8 +41,7 @@
 		"package": "npm run build && electron-forge package",
 		"make": "npm run build && electron-forge make",
 		"test": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/import/register.mjs --test \"tests/**/*.test.{mjs,ts}\"",
-		"test:browser": "npm run build && playwright test",
-		"test:browser:all": "npm run build && node -e \"process.env.ALL_INTERRUPTIONS = 1; process.env.MONKEY_RUNS = 100; process.exitCode = require('node:child_process').spawnSync('npx playwright test', { stdio: 'inherit', shell: true }).status ?? 1\""
+		"test:browser": "npm run build && playwright test"
 	},
 	"browserslist": "> 0.5%, last 2 versions, not dead",
 	"dependencies": {

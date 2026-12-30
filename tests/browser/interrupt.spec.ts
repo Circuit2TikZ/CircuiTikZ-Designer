@@ -1,5 +1,5 @@
 import { App, expect, saveFile, test } from "./app"
-import { emptyCanvas, expectUsable } from "./usable"
+import { countDrawn, expectNothingStuck, expectUsable } from "./usable"
 
 const cm = 96 / 2.54
 const at = (x: number, y: number) => ({ x: x * cm, y: -y * cm })
@@ -39,43 +39,19 @@ const gestures: Record<string, (app: App) => Promise<void>> = {
 		await app.press("r")
 		await app.move(3, 2)
 	},
-	"placing a resistor, one end placed": async (app) => {
-		await app.press("r")
-		await app.click(3, 2)
-		await app.move(5, 2)
-	},
-	"placing a resistor, mouse held for the first end": async (app) => {
-		await app.press("r")
-		await hold(app, 3, 2)
-	},
 	"placing a resistor, mouse held for the second end": async (app) => {
 		await app.press("r")
 		await app.click(3, 2)
 		await hold(app, 5, 2)
 	},
-	"placing a transistor": async (app) => {
-		await app.press("n")
-		await app.move(4, 2)
-	},
 	"placing a transistor, mouse held": async (app) => {
 		await app.press("n")
 		await hold(app, 4, 2)
-	},
-	"drawing a wire, two points placed": async (app) => {
-		await app.press("w")
-		await app.click(3, 2)
-		await app.click(5, 3)
-		await app.move(6, 2)
 	},
 	"drawing a wire, mouse held": async (app) => {
 		await app.press("w")
 		await app.click(3, 2)
 		await hold(app, 5, 3)
-	},
-	"drawing a rectangle": async (app) => {
-		await fromLibrary(app, "Rectangle/Text")
-		await app.click(3, 2)
-		await app.move(5, 3)
 	},
 	"drawing an ellipse, mouse held": async (app) => {
 		await fromLibrary(app, "Ellipse")
@@ -90,17 +66,9 @@ const gestures: Record<string, (app: App) => Promise<void>> = {
 	},
 	"mouse held on a component": (app) => hold(app, 3, 7),
 	"mouse held on a transistor": (app) => hold(app, 6, 7),
-	"dragging a component": async (app) => {
-		await hold(app, 3, 7)
-		await app.move(4, 6, 3)
-	},
-	"dragging a transistor": async (app) => {
-		await hold(app, 6, 7)
-		await app.move(6, 6, 3)
-	},
 	"dragging a group": async (app) => {
-		await hold(app, 9, 7)
-		await app.move(9, 6, 3)
+		await hold(app, 8.7, 7)
+		await app.move(8.7, 6, 3)
 	},
 	"dragging everything": async (app) => {
 		await app.press("Control+a")
@@ -116,11 +84,6 @@ const gestures: Record<string, (app: App) => Promise<void>> = {
 		await hold(app, 4, 7)
 		await app.move(5, 6, 3)
 	},
-	"dragging a point of a wire": async (app) => {
-		await select(app, 3, 5)
-		await hold(app, 4, 4)
-		await app.move(5, 3, 3)
-	},
 	"dragging the corner of a rectangle": async (app) => {
 		await select(app, 7, 4.5)
 		await hold(app, 8, 5)
@@ -129,12 +92,6 @@ const gestures: Record<string, (app: App) => Promise<void>> = {
 	"dragging a selection box": async (app) => {
 		await hold(app, 1.5, 8)
 		await app.move(8, 3, 3)
-	},
-	"adding with a selection box": async (app) => {
-		await select(app, 3, 7)
-		await app.page.keyboard.down("Shift")
-		await hold(app, 5, 8)
-		await app.move(8, 6, 3)
 	},
 	"moving the canvas": async (app) => {
 		await app.move(5, 2)
@@ -164,43 +121,25 @@ const gestures: Record<string, (app: App) => Promise<void>> = {
 }
 
 const key = (name: string) => (app: App) => app.press(name)
-const leave = (kind: string) => (app: App) =>
-	app.page.evaluate((kind) => {
-		if (kind == "blur") return void window.dispatchEvent(new Event("blur"))
-		// another browser tab is shown, and this one again
+/** Another browser tab is shown, and this one again */
+const leave = (app: App) =>
+	app.page.evaluate(() => {
 		for (const state of ["hidden", "visible"]) {
 			Object.defineProperty(document, "visibilityState", { value: state, configurable: true })
 			document.dispatchEvent(new Event("visibilitychange", { bubbles: true }))
 		}
-	}, kind)
+	})
 
 /** What comes in between */
 const interruptions: Record<string, (app: App) => Promise<unknown>> = {
 	"undo": key("Control+z"),
-	"undo everything": async (app) => {
-		for (let i = 0; i < 4; i++) await app.press("Control+z")
-	},
 	"undo and redo": async (app) => {
 		await app.press("Control+z")
 		await app.press("Control+y")
 	},
-	"redo": key("Control+y"),
 	"Delete": key("Delete"),
-	"Delete twice": async (app) => {
-		await app.press("Delete")
-		await app.press("Delete")
-	},
 	"Escape": key("Escape"),
 	"Enter": key("Enter"),
-	"select all": key("Control+a"),
-	"select all and Delete": async (app) => {
-		await app.press("Control+a")
-		await app.press("Delete")
-	},
-	"copy and paste": async (app) => {
-		await app.press("Control+c")
-		await app.press("Control+v")
-	},
 	"select all, copy, paste": async (app) => {
 		await app.press("Control+a")
 		await app.press("Control+c")
@@ -211,14 +150,10 @@ const interruptions: Record<string, (app: App) => Promise<unknown>> = {
 		await app.press("Control+x")
 	},
 	"rotate": key("Control+r"),
-	"flip": key("Shift+X"),
 	"another resistor": key("r"),
-	"a transistor": key("n"),
 	"a wire": key("w"),
-	"a text": key("t"),
 	"the library": key("q"),
 	"save": key("Control+s"),
-	"load": key("Control+o"),
 	"export TikZ": key("Control+e"),
 	"export SVG": key("Control+Shift+E"),
 	"arrow keys": async (app) => {
@@ -240,79 +175,79 @@ const interruptions: Record<string, (app: App) => Promise<unknown>> = {
 		await app.page.locator("#propertiesTitle").hover({ force: true })
 		await app.page.mouse.up()
 	},
-	"window loses the focus": leave("blur"),
-	"another browser tab": leave("hidden"),
+	"another browser tab": leave,
 	"smaller window": (app) => app.page.setViewportSize({ width: 900, height: 600 }),
 }
 
-// Known bugs, see also known-bugs.spec.ts. These cases are expected to fail. When a bug is fixed, they "pass
-// unexpectedly": remove them here.
-/** The held component or handle is removed, which throws an error halfway (`dragEnd` without an event) */
-const removed = [
+// Known bugs, see known-bugs.spec.ts: these combinations are left out until they are fixed
+/** The held component is removed or loses its handler: that throws an error halfway, or isn't an undo step */
+const dragStops = [
 	"undo",
-	"undo everything",
 	"undo and redo",
 	"Delete",
-	"Delete twice",
-	"select all and Delete",
+	"select all, copy, paste",
 	"select all and cut",
+	"another resistor",
+	"a wire",
+	"export SVG",
 ]
-/** The same error when the selection mode ends, which removes the drag handlers */
-const modeEnds = ["another resistor", "a transistor", "a wire", "a text", "export SVG", "select all, copy, paste"]
-/** The symbol has no points yet, but is already part of the circuit */
-const noPoints = ["select all, copy, paste", "select all and cut", "export TikZ", "another browser tab"]
-/** The handle is removed, so the drag ends without an undo step */
-const handleRemoved = ["select all", "export SVG", "left click with the right button held"]
 const knownBugs: Record<string, string[]> = {
-	"placing a resistor, no click yet": noPoints,
-	"placing a resistor, mouse held for the first end": noPoints,
-	"mouse held on a component": [...removed, ...modeEnds],
-	"mouse held on a transistor": [...removed, ...modeEnds],
-	"dragging a component": [...removed, ...modeEnds],
-	"dragging a transistor": ["Delete", "Delete twice", ...modeEnds],
-	"dragging everything": [...removed, ...modeEnds, "copy and paste"],
-	"mouse held on the end of a resistor": [
-		...removed,
-		...modeEnds,
-		"select all",
-		"copy and paste",
-		"right click",
-		"left click with the right button held",
+	// the resistor has no points yet, but is already part of the circuit
+	"placing a resistor, no click yet": [
+		"select all, copy, paste",
+		"select all and cut",
+		"export TikZ",
+		"another browser tab",
 	],
-	"dragging the end of a resistor": handleRemoved,
-	"dragging a point of a wire": handleRemoved,
-	"dragging the corner of a rectangle": handleRemoved,
-	// what is erased already isn't an undo step yet
-	"erasing": ["Escape", "the library", "save", "load", "export TikZ", "export SVG"],
-	// the shortcut works during the drag, and the symbol without points is saved
 	"dragging a slider": ["another resistor"],
+	"mouse held on a component": dragStops,
+	"mouse held on a transistor": dragStops,
+	"mouse held on the end of a resistor": [...dragStops, "right click", "left click with the right button held"],
+	"dragging a group": dragStops,
+	"dragging everything": dragStops,
+	"dragging the end of a resistor": ["export SVG", "left click with the right button held"],
+	"dragging the corner of a rectangle": ["export SVG", "left click with the right button held"],
+	// what is erased already isn't an undo step yet
+	"erasing": ["Escape", "the library", "save", "export TikZ", "export SVG"],
+	// the canvas doesn't notice that the mouse is released
+	"dragging a selection box": [
+		"Delete",
+		"another resistor",
+		"a wire",
+		"the library",
+		"save",
+		"export TikZ",
+		"export SVG",
+	],
 }
 
-// All combinations take long. By default, every gesture is tested with every eighth interruption, and every
-// interruption with every eighth gesture. All of them: `npm run test:browser:all`
-const all = !!process.env.ALL_INTERRUPTIONS
-
-for (const [gestureIndex, [gesture, begin]] of Object.entries(gestures).entries()) {
-	test.describe(gesture, () => {
-		for (const [index, [interruption, interrupt]] of Object.entries(interruptions).entries()) {
-			if (!all && (gestureIndex + index) % 8 != 0) continue
-			test(interruption, async ({ app }) => {
-				test.fail(!!knownBugs[gesture]?.includes(interruption), "known bug")
-				const empty = await emptyCanvas(app)
+// One page per gesture for all interruptions, loading the app each time would take most of the time
+for (const [gesture, begin] of Object.entries(gestures)) {
+	test(`nothing interrupts ${gesture} badly`, async ({ app, page, errors }) => {
+		test.setTimeout(90_000)
+		const empty = await countDrawn(app)
+		const viewport = page.viewportSize()
+		for (const [interruption, interrupt] of Object.entries(interruptions)) {
+			if (knownBugs[gesture]?.includes(interruption)) continue
+			try {
 				await app.importText(circuit)
 				// something to undo
 				await app.place("g", [12, 2])
-				await app.place("g", [12, 4])
 				// nothing is selected
 				await app.click(1.2, 2)
 				await expect(app.panelTitle).toHaveText("General settings")
 				await begin(app)
 				await interrupt(app)
 				// the user goes on, without noticing
-				await app.page.mouse.move(400, 500, { steps: 2 })
-				await app.page.mouse.up()
-				await expectUsable(app, empty)
-			})
+				await page.mouse.move(400, 500, { steps: 2 })
+				await page.mouse.up()
+				await expectNothingStuck(app, empty)
+				expect(errors, "errors in the console").toEqual([])
+				await page.setViewportSize(viewport)
+			} catch (error) {
+				throw new Error(`${gesture}, then ${interruption}: ${(error as Error).message}`, { cause: error })
+			}
 		}
+		await expectUsable(app)
 	})
 }

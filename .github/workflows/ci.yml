@@ -52,6 +52,10 @@ jobs:
               run: npx playwright install --with-deps --only-shell chromium
             - name: Test the app in the browser
               run: npm run test:browser
+            # recording every step takes much longer, so only the failed tests are recorded, by running them again
+            - name: Record the failed tests
+              if: failure()
+              run: npx playwright test --last-failed --trace on
             # shows every step of a failed test: npx playwright show-report <unpacked folder>
             - uses: actions/upload-artifact@v7
               if: failure()

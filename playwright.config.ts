@@ -18,7 +18,6 @@ export default defineConfig({
 		baseURL: `http://localhost:${port}`,
 		// Bootstrap skips its animations then
 		contextOptions: { reducedMotion: "reduce" },
-		trace: "retain-on-failure",
 		// fails with the name of the element instead of the timeout of the whole test
 		actionTimeout: 5000,
 	},

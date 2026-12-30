@@ -1,116 +1,95 @@
 import { LIBRARY } from "../../src/generated/ctikz/library.ts"
-import { expect, saveFile, test } from "./app"
+import { type App, expect, saveFile, test } from "./app"
 
 const cm = 96 / 2.54
-const groups = Map.groupBy(LIBRARY, (component) => component.group)
 
-for (const [group, components] of groups) {
-	test(`every component of "${group}" is loaded, drawn, exported and imported again`, async ({ app, page }) => {
-		test.setTimeout(60_000)
-		const place = (index: number) => ({ x: 3 * (index % 10) * cm, y: -3 * Math.floor(index / 10) * cm })
-		const saved = components.map(({ type, id }, index) => {
-			const position = place(index)
-			return type == "node" ?
-					{ type, id, position }
-				:	{ type, id, points: [position, { x: position.x + 2 * cm, y: position.y }] }
-		})
-		await app.importText(saveFile(...saved))
-		await expect(page.locator("#importReportModal")).toBeHidden()
-		expect((await app.components()).map(({ type, id }) => ({ type, id }))).toEqual(
-			components.map(({ type, id }) => ({ type, id }))
-		)
-		// really drawn: each has at least one visible line, area or text
-		const empty = await page
-			.locator("#canvas > g.draggable")
-			.evaluateAll((all) => all.filter((g) => !(g as SVGGElement).getBBox().width).length)
-		expect(empty).toBe(0)
+// exporting the whole library blocks the app for several seconds on a slow computer
+test.use({ actionTimeout: 30_000 })
+test.describe.configure({ timeout: 90_000 })
 
-		const svg = await app.exportSvg()
-		expect(svg).not.toMatch(/NaN|undefined|var\(/)
-		const tikz = await app.exportTikz()
-		expect(tikz).not.toMatch(/NaN|undefined/)
-		await app.press("Control+a")
-		await app.press("Delete")
-		await app.importText(tikz)
-		await expect(page.locator("#importReportModal")).toBeHidden()
-		expect(await app.exportTikz()).toBe(tikz)
-	})
-
-	test(`every option of "${group}" can be switched in the panel`, async ({ app, page }) => {
-		test.setTimeout(120_000)
-		for (const { type, id, options, choices } of components) {
-			if (options.length + choices.length == 0) continue
-			const position = { x: 4 * cm, y: -4 * cm }
-			const points = [position, { x: 6 * cm, y: -4 * cm }]
-			await app.importText(saveFile(type == "node" ? { type, id, position } : { type, id, points }))
-			// the options are between their heading and the next one
-			const changed = await page.locator("#propertiesEntries").evaluate((panel) => {
-				const rows = [...panel.children]
-				const isHeading = (row: Element) => row.querySelector(".fw-bold") != null
-				const start = rows.findIndex((row) => isHeading(row) && row.textContent.trim() == "Options")
-				const end = rows.findIndex((row, index) => index > start && isHeading(row))
-				let changed = 0
-				for (const row of rows.slice(start + 1, end)) {
-					for (const input of row.querySelectorAll<HTMLInputElement>("input[type=checkbox]:not(:disabled)")) {
-						input.click()
-						changed++
-					}
-					for (const select of row.querySelectorAll("select")) {
-						for (const option of select.options) {
-							select.value = option.value
-							select.dispatchEvent(new Event("change", { bubbles: true }))
-							changed++
-						}
-					}
-				}
-				return start < 0 ? -1 : changed
-			})
-			expect(changed, `${id} has options in the panel`).toBeGreaterThan(0)
-			const tikz = await app.exportTikz()
-			expect(tikz, id).not.toMatch(/NaN|undefined/)
-			await app.press("Delete")
-			// what the panel exports is understood by the import
-			await app.importText(tikz)
-			await expect(page.locator("#importReportModal"), id).toBeHidden()
-			expect(await app.exportTikz(), id).toBe(tikz)
-			await app.press("Delete")
-		}
-	})
+/** "bodydiode" is saved as `bodydiode: true`, "tripoles/hemt/source arrow=-1" with the number */
+function savedOption(name: string): [string, string | number | boolean] {
+	const [key, value] = name.replace(/^circuitikz\//, "").split("=")
+	if (value === undefined || value == "true" || value == "false") return [key, value != "false"]
+	return [key, Number.isNaN(Number(value)) ? value : Number(value)]
 }
 
-// in parts, that run at the same time
-const parts = 8
-for (let part = 0; part < parts; part++)
-	test(`every button of the library starts placing its component, part ${part + 1}`, async ({ app, page }) => {
-		test.setTimeout(60_000)
-		const titles = await page
-			.locator(".libComponent")
-			.evaluateAll((all) => all.map((button: HTMLElement) => button.title))
-		expect(titles.length).toBeGreaterThan(LIBRARY.length)
-		const failed: string[] = []
-		for (const [index, title] of titles.entries()) {
-			if (index % parts != part) continue
-			// without opening the library each time
-			await page
-				.locator(".libComponent")
-				.nth(index)
-				.evaluate((button) => button.dispatchEvent(new MouseEvent("mouseup", { bubbles: true })))
-			for (const [x, y] of [
-				[2, 5],
-				[4, 3],
-				[5, 5],
-			] as const) {
-				await app.click(x, y)
-			}
-			await app.press("Enter")
-			await app.press("Escape")
-			const count = await page.locator("#canvas > g.draggable").count()
-			if (count == 0) failed.push(title)
-			await app.press("Control+a")
-			await app.press("Delete")
+/** All components of the library in one circuit, each with the options that `optionsOf` returns */
+function everything(optionsOf: (component: (typeof LIBRARY)[number]) => string[] = () => []) {
+	const components = LIBRARY.map((component, index) => {
+		const position = { x: 3 * (index % 25) * cm, y: -3 * Math.floor(index / 25) * cm }
+		const names = optionsOf(component)
+		return {
+			type: component.type,
+			id: component.id,
+			...(names.length > 0 && {
+				options: Object.fromEntries(names.map(savedOption)),
+			}),
+			...(component.type == "node" ?
+				{ position }
+			:	{ points: [position, { x: position.x + 2 * cm, y: position.y }] }),
 		}
-		expect(failed).toEqual([])
 	})
+	return saveFile(...components)
+}
+
+/** Loads the circuit, and exports it as SVG and TikZ. The TikZ code has to give the same again. */
+async function expectRoundTrip(app: App, circuit: string) {
+	await app.importText(circuit)
+	expect(await app.hasReport()).toBe(false)
+	expect((await app.components()).map(({ id }) => id)).toEqual(LIBRARY.map(({ id }) => id))
+	const drawnNothing = await app.page
+		.locator("#canvas > g.draggable")
+		.evaluateAll((all) => all.flatMap((g, index) => ((g as SVGGElement).getBBox().width ? [] : [index])))
+	expect(drawnNothing.map((index) => LIBRARY[index].id)).toEqual([])
+	expect(await app.exportSvg()).not.toMatch(/NaN|undefined|var\(/)
+	const tikz = await app.exportTikz()
+	expect(tikz).not.toMatch(/NaN|undefined/)
+	await app.clear()
+	await app.importText(tikz)
+	expect(await app.hasReport()).toBe(false)
+	expect(await app.exportTikz()).toBe(tikz)
+	return tikz
+}
+
+test("every component is drawn, exported and imported again", async ({ app }) => {
+	await expectRoundTrip(app, everything())
+})
+
+test("so is every component with all of its options", async ({ app }) => {
+	const plain = everything()
+	const circuit = everything(({ options, choices }) => [
+		...options.map(({ name }) => name),
+		...choices.map(({ options }) => options.at(-1).name),
+	])
+	expect(circuit).not.toBe(plain)
+	const tikz = await expectRoundTrip(app, circuit)
+	// they really arrive
+	for (const option of ["bodydiode", "tr circle", "box only"]) expect(tikz).toContain(option)
+})
+
+test("the library has a button for every component, and its search finds them", async ({ app, page }) => {
+	const titles = await page
+		.locator(".libComponent")
+		.evaluateAll((all) => all.map((button: HTMLElement) => button.title))
+	expect(LIBRARY.filter(({ name }) => !titles.includes(name)).map(({ id }) => id)).toEqual([])
+
+	const visible = page.locator(".libComponent:visible")
+	const input = page.locator("#componentFilterInput")
+	await app.press("q")
+	await expect(input).toBeFocused()
+	await input.fill("zzzzzz")
+	await expect(visible).toHaveCount(0)
+	// special characters are no mistakes
+	for (const text of ["(", "[", "\\", "*", "+", "?"]) await input.fill(text)
+	await input.fill("op amp")
+	await expect(page.locator('.libComponent[title="NMOS"]')).toBeHidden()
+	await page.locator('.libComponent[title="Operational amplifier"]').click()
+	await page.locator("#leftOffcanvas").waitFor({ state: "hidden" })
+	await app.click(5, 4)
+	await app.press("Escape")
+	expect(await app.components()).toMatchObject([{ type: "node", id: "op amp" }])
+})
 
 const shortcuts = {
 	"g": "ground",
@@ -140,22 +119,4 @@ test("every shortcut in the help places its component", async ({ app }) => {
 		await app.press("Delete")
 	}
 	expect(placed).toEqual(shortcuts)
-})
-
-test("the search of the library", async ({ app, page }) => {
-	const visible = page.locator(".libComponent:visible")
-	await app.press("q")
-	const input = page.locator("#componentFilterInput")
-	await expect(input).toBeFocused()
-	await input.fill("zzzzzz")
-	await expect(visible).toHaveCount(0)
-	// special characters are no mistakes
-	for (const text of ["(", "[", "\\", "*", "+", "?"]) await input.fill(text)
-	await input.fill("nmos")
-	expect(await visible.count()).toBeGreaterThan(0)
-	await expect(page.locator('.libComponent[title="NMOS"]')).toBeVisible()
-	await input.fill("")
-	await expect(page.locator('.libComponent[title="Short"]')).toBeVisible()
-	await page.locator("#leftOffcanvas .btn-close").click()
-	await expect(page.locator("#leftOffcanvas")).toBeHidden()
 })

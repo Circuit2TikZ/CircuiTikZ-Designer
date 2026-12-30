@@ -1,26 +1,31 @@
 import { expect, test } from "./app"
 
-test("the theme is kept after a reload", async ({ app, page }) => {
-	const theme = () => page.locator("html").getAttribute("data-bs-theme")
-	const before = await theme()
-	await page.locator("#darkModeSwitch").click()
-	expect(await theme()).not.toBe(before)
-	const changed = await theme()
-	await app.open()
-	expect(await theme()).toBe(changed)
-	await expect(page.locator("#darkModeSwitch")).toBeChecked({ checked: changed == "dark" })
-})
+test("the theme and the grid are kept after a reload", async ({ app, page }) => {
+	// components snap to the grid that
+	{
+		await page.locator("#majorSliderInput").fill("2")
+		await page.locator("#minorSliderInput").fill("1")
+		await expect(page.locator("#gridInfo")).toHaveText("2 cm")
+		await app.place("r", [2.4, 4.3], [6.4, 3.8])
+		expect(await app.exportTikz()).toContain("(2, 4) to[american resistor] (6, 4)")
+		await app.open()
+		await expect.poll(() => app.exportTikz()).toContain("(6, 4)")
+		await app.press("Escape")
+		await expect(page.locator("#gridInfo")).toHaveText("2 cm")
+	}
+	await app.clear()
 
-test("components snap to the grid that is set, also after a reload", async ({ app, page }) => {
-	await page.locator("#majorSliderInput").fill("2")
-	await page.locator("#minorSliderInput").fill("1")
-	await expect(page.locator("#gridInfo")).toHaveText("2 cm")
-	await app.place("r", [2.4, 4.3], [6.4, 3.8])
-	expect(await app.exportTikz()).toContain("(2, 4) to[american resistor] (6, 4)")
-	await app.open()
-	await expect.poll(() => app.exportTikz()).toContain("(6, 4)")
-	await app.press("Escape")
-	await expect(page.locator("#gridInfo")).toHaveText("2 cm")
+	// the theme is kept
+	{
+		const theme = () => page.locator("html").getAttribute("data-bs-theme")
+		const before = await theme()
+		await page.locator("#darkModeSwitch").click()
+		expect(await theme()).not.toBe(before)
+		const changed = await theme()
+		await app.open()
+		expect(await theme()).toBe(changed)
+		await expect(page.locator("#darkModeSwitch")).toBeChecked({ checked: changed == "dark" })
+	}
 })
 
 test("the view is zoomed, moved, fitted and reset", async ({ app, page }) => {
@@ -29,6 +34,11 @@ test("the view is zoomed, moved, fitted and reset", async ({ app, page }) => {
 	/** rounded, zooming isn't exact */
 	const rounded = async () => (await viewBox()).split(" ").map((n) => Math.round(Number(n) * 1000) / 1000)
 	const start = await rounded()
+	// the arrow keys move it, too, if nothing is selected
+	await app.press("ArrowLeft")
+	expect(await rounded()).not.toEqual(start)
+	await app.press("ArrowRight")
+	expect(await rounded()).toEqual(start)
 	await app.move(4, 4)
 	const before = await width()
 	await page.mouse.wheel(0, -300)
@@ -54,20 +64,20 @@ test("the view is zoomed, moved, fitted and reset", async ({ app, page }) => {
 	expect(y + h).toBeGreaterThan(-50 * cm)
 })
 
-test("the arrow keys move the canvas if nothing is selected", async ({ app, page }) => {
-	const viewBox = () => page.locator("#canvas").getAttribute("viewBox")
-	const start = await viewBox()
-	await app.press("ArrowLeft")
-	expect(await viewBox()).not.toBe(start)
-	await app.press("ArrowRight")
-	expect(await viewBox()).toBe(start)
-})
-
-test("the design name is the title and the name of exported files", async ({ app, page }) => {
+test("exported code is copied, and saved with the design name, which is also the title", async ({
+	app,
+	page,
+	context,
+}) => {
+	await context.grantPermissions(["clipboard-read", "clipboard-write"])
 	const name = page.locator("#view-properties input[type=text]").first()
 	await app.fill(name, "My filter 2")
 	await expect(page).toHaveTitle("My filter 2 - CircuiTikZ Designer")
 	await page.locator("#exportCircuiTikZButton").click()
+	await page.locator("#copyExportedContent").click()
+	const code = await page.locator("#exportedContent").inputValue()
+	expect(code).toContain("tikzpicture")
+	await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(code)
 	await page.locator("#exportModal .dropdown-toggle").click()
 	await page.locator("#exportModalFileExtensionDropdown a", { hasText: ".tex" }).click()
 	const downloading = page.waitForEvent("download")
@@ -78,15 +88,6 @@ test("the design name is the title and the name of exported files", async ({ app
 	await app.place("r", [2, 5], [4, 5])
 	await app.open()
 	await expect(page).toHaveTitle("My filter 2 - CircuiTikZ Designer")
-})
-
-test("the exported code is copied to the clipboard", async ({ app, page, context }) => {
-	await context.grantPermissions(["clipboard-read", "clipboard-write"])
-	await app.place("r", [2, 5], [4, 5])
-	const code = await app.exportTikz()
-	await page.locator("#exportCircuiTikZButton").click()
-	await page.locator("#copyExportedContent").click()
-	await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(code)
 })
 
 test("the SVG is exported for a dark background", async ({ app, page }) => {
