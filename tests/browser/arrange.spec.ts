@@ -161,7 +161,17 @@ test("the drawing order of one and of several components is changed", async ({ a
 		expect(await ids(app)).toEqual(["diamondpole", "odiamondpole", "circ", "ocirc"])
 		await app.button("Forward").click()
 		expect(await ids(app)).toEqual(["circ", "diamondpole", "odiamondpole", "ocirc"])
-		// "Foreground" is in known-bugs.spec.ts
+		await app.button("Foreground").click()
+		expect(await ids(app)).toEqual(["circ", "ocirc", "diamondpole", "odiamondpole"])
+		// three of four
+		await app.drag([1, 3], [7, 1])
+		await app.button("Foreground").click()
+		expect(await ids(app)).toEqual(["odiamondpole", "circ", "ocirc", "diamondpole"])
+		// drawn in the same order
+		const x = await app.page
+			.locator("#canvas > g.draggable")
+			.evaluateAll((all) => all.map((g) => g.getBoundingClientRect().x))
+		expect(x.map((value) => x.filter((other) => other < value).length)).toEqual([3, 0, 1, 2])
 	}
 })
 

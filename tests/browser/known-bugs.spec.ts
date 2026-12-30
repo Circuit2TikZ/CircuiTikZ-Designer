@@ -1,4 +1,4 @@
-import { expect, saveFile, test } from "./app"
+import { expect, test } from "./app"
 
 // Bugs that aren't fixed yet, one test for each cause. They describe how it should be and are expected to fail. When a
 // bug is fixed, its test "passes unexpectedly": move it to the other tests, and remove its cases in interrupt.spec.ts.
@@ -29,31 +29,11 @@ test("nothing is selected after an SVG export", async ({ app }) => {
 	expect(await app.components()).toHaveLength(2)
 })
 
-test("a component that was cut doesn't come back as a ghost", async ({ app, page }) => {
-	// Cut keeps the removed components selected. "Foreground" in the panel draws them again, but they aren't part of the
-	// circuit: they can't be selected or deleted, and aren't saved.
-	for (const y of [1, 3, 5]) await app.place("c", [2, y], [4, y])
-	await app.click(3, 5)
+test("a component that was cut isn't shown in the panel any more", async ({ app }) => {
+	// Cut keeps the removed components selected
+	await app.place("c", [2, 3], [4, 3])
 	await app.press("Control+x")
-	const button = app.button("Foreground")
-	if (await button.isVisible()) await button.click()
-	const drawn = await page.locator("#canvas > g:has(path)").count()
-	expect(drawn).toBe((await app.components()).length)
-})
-
-test("several components are brought to the foreground", async ({ app }) => {
-	// `componentsToForeground` uses the old indices after the first component was moved: the order is wrong, and with
-	// three or more selected components one can disappear from the canvas.
-	const cm = 96 / 2.54
-	const ids = ["circ", "ocirc", "diamondpole", "odiamondpole"]
-	await app.importText(
-		saveFile(...ids.map((id, index) => ({ type: "node", id, position: { x: (2 + 2 * index) * cm, y: -2 * cm } })))
-	)
-	await app.resetView()
-	await app.click(9, 6)
-	await app.drag([1, 3], [5, 1])
-	await app.button("Foreground").click()
-	expect((await app.components()).map(({ id }) => id)).toEqual(["diamondpole", "odiamondpole", "circ", "ocirc"])
+	await expect(app.panelTitle).toHaveText("General settings", { timeout: 500 })
 })
 
 test("undo only removes the last component while the mouse is held on one", async ({ app, page }) => {
