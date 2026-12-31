@@ -1,4 +1,5 @@
 /** The types of the component list in src/generated/ctikz/library.ts */
+import type { BlockText } from "./blockTexts.ts"
 import { type LabeledShape, labeledPins } from "./pinLabels.ts"
 
 export interface LibraryOption {
@@ -56,6 +57,8 @@ export interface LibraryComponent {
 	numbers?: LibraryNumber[]
 	/** the shape, if its pins have labels, see pinLabels.ts */
 	pinLabels?: LabeledShape
+	/** the texts inside of it that can be set, see blockTexts.ts */
+	texts?: BlockText[]
 }
 
 /** The parameters of a drawing by their keys, see PreparedShape */

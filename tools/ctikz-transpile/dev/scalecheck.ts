@@ -10,6 +10,7 @@ import { type LabeledShape, pinLabelOptions } from "../../../src/scripts/ctikz/p
 import { thicknessKey } from "../../../src/scripts/ctikz/classKeys.ts"
 import { documentOptions, effectiveParams, prepareNode } from "../../../src/scripts/ctikz/nodeDrawing.ts"
 import { numberOptions } from "../../../src/scripts/ctikz/optionSwitches.ts"
+import type { Op } from "../../../src/scripts/ctikz/runtime.ts"
 import { OUTER } from "../src/ir.ts"
 import { compare, runGenerated, runOracle, turnPoint, unordered, type Case } from "../src/oracle.ts"
 
@@ -70,7 +71,8 @@ for (const node of nodes) {
 	const options = [...node.choices.flatMap((choice) => choice.options), ...node.options].map((o) => o.name)
 	const numbers = numberCases(node.numbers).map((values) => numberOptions(node.numbers!, values, true))
 	const labels = node.pinLabels ? PIN_LABELS[node.pinLabels] : []
-	for (const list of [[], ...numbers, ...labels, ...options.map((o) => [o])])
+	const texts = (node.texts ?? []).map((key) => [`${key}=$x_1$ y`])
+	for (const list of [[], ...numbers, ...labels, ...texts, ...options.map((o) => [o])])
 		TURNS.forEach(({ rotation, scaleX, scaleY, lineWidth, thickness }, turn) => {
 			const key = thickness && thicknessKey("node", node.id)
 			const drawn = key ? [...list, `circuitikz/${key}=${thickness}`] : list
@@ -112,9 +114,10 @@ cases.forEach((c, i) => {
 		const ops = runGenerated(fns[`${node.id}_draw`], params, size)
 		diff = compare(traces[i].ops, ops)
 		// `unordered` leaves out the texts
-		if (diff && !ops.some((o) => o.op === "text") && !compare(unordered(traces[i].ops), unordered(ops), 0.02)) {
-			diff = undefined
-			reordered++
+		if (diff && !compare(unordered(traces[i].ops), unordered(ops), 0.02)) {
+			const textsOnly = (ops: Op[]) => ops.filter((o) => o.op === "text")
+			diff = compare(textsOnly(traces[i].ops), textsOnly(ops))
+			if (!diff) reordered++
 		}
 		const rest = outer.map((v, j) => v / size[j < 2 ? 0 : 1])
 		for (const [name, want] of traces[i].anchors) {

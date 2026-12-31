@@ -1,19 +1,23 @@
 import { type PinLabel, pinTextProblem, type SetPinLabel } from "../ctikz/pinLabels"
 import { CanvasController, EditableProperty, Undo } from "../internal"
 
-/** The label of a pin in one row: its text, and buttons for the clock wedge and the negation circle */
+/** A text inside of a symbol in one row, for a pin with buttons for the clock wedge and the negation circle */
 export class PinLabelProperty extends EditableProperty<SetPinLabel> {
 	private input: HTMLInputElement
-	private buttons: Record<"clock" | "negated", HTMLButtonElement>
+	private buttons: Partial<Record<"clock" | "negated", HTMLButtonElement>> = {}
 	private invalidDiv: HTMLDivElement
 
 	/**
 	 * @param resolveDefault what is drawn if nothing is set, e.g. the "D" of a D flip-flop
+	 * @param problemOf what is wrong with a text, or ""
+	 * @param isPin whether it is the label of a pin
 	 */
 	public constructor(
 		private readonly label: string,
 		private readonly resolveDefault: () => PinLabel,
-		id = ""
+		id = "",
+		private readonly problemOf = pinTextProblem,
+		private readonly isPin = true
 	) {
 		super({}, "", id)
 	}
@@ -55,14 +59,14 @@ export class PinLabelProperty extends EditableProperty<SetPinLabel> {
 		this.input = document.createElement("input")
 		this.input.type = "text"
 		this.input.classList.add("form-control")
-		this.input.setAttribute("aria-label", `Text of ${this.label.toLowerCase()}`)
+		this.input.setAttribute("aria-label", this.isPin ? `Text of ${this.label.toLowerCase()}` : this.label)
 		this.input.title = "LaTeX text, e.g. $Q_1$ for a formula or \\ctikztextnot{Q} for a line above it"
 		this.input.addEventListener("mousedown", () => {
 			CanvasController.instance.draggingFromInput = this.input
 		})
 		this.input.addEventListener("input", () => {
 			const text = this.input.value.trim()
-			const problem = pinTextProblem(text)
+			const problem = this.problemOf(text)
 			this.showProblem(problem)
 			if (problem === "") {
 				for (const member of this.members) {
@@ -96,9 +100,11 @@ export class PinLabelProperty extends EditableProperty<SetPinLabel> {
 			col.appendChild(button)
 			return button
 		}
-		this.buttons = {
-			clock: createButton("clock", "▷", "Clock input"),
-			negated: createButton("negated", "○", "Negated"),
+		if (this.isPin) {
+			this.buttons = {
+				clock: createButton("clock", "▷", "Clock input"),
+				negated: createButton("negated", "○", "Negated"),
+			}
 		}
 
 		this.invalidDiv = document.createElement("div")
@@ -116,7 +122,9 @@ export class PinLabelProperty extends EditableProperty<SetPinLabel> {
 	}
 
 	protected disable(disabled = true): void {
-		this.input.disabled = this.buttons.clock.disabled = this.buttons.negated.disabled = disabled
+		for (const element of [this.input, ...Object.values(this.buttons)]) {
+			element.disabled = disabled
+		}
 	}
 
 	public updateHTML(): void {
@@ -130,15 +138,15 @@ export class PinLabelProperty extends EditableProperty<SetPinLabel> {
 			this.input.value = isSame ? labels[0].text : ""
 		}
 		this.input.placeholder = isSame ? "" : "different texts"
-		for (const part of ["clock", "negated"] as const) {
-			const on = labels.every((label) => label[part])
-			this.buttons[part].classList.toggle("active", on)
-			this.buttons[part].setAttribute("aria-pressed", String(on))
+		for (const [part, button] of Object.entries(this.buttons)) {
+			const on = labels.every((label) => label[part as "clock" | "negated"])
+			button.classList.toggle("active", on)
+			button.setAttribute("aria-pressed", String(on))
 		}
 	}
 
 	public getMultiEditVersion(properties: PinLabelProperty[]): PinLabelProperty {
-		const result = new MultiPinLabelProperty(this.label, properties, this.id)
+		const result = new MultiPinLabelProperty(this.label, properties, this.id, this.problemOf, this.isPin)
 		result.getHTMLElement()
 		return result
 	}
@@ -149,9 +157,11 @@ class MultiPinLabelProperty extends PinLabelProperty {
 	public constructor(
 		label: string,
 		private readonly properties: PinLabelProperty[],
-		id: string
+		id: string,
+		problemOf: (text: string) => string,
+		isPin: boolean
 	) {
-		super(label, () => properties[0].effective, id)
+		super(label, () => properties[0].effective, id, problemOf, isPin)
 	}
 
 	protected get members(): PinLabelProperty[] {

@@ -78,7 +78,20 @@ test("texts that would stop LaTeX are refused", () => {
 		"\\$5",
 	])
 		assert.equal(pinTextProblem(text), "", text)
-	for (const text of ["$Q", "{", "}{", "Q_1", "x^2", "\\alpha", "\\overline{Q}", "50 %", "#1", "a&b", "a\\"])
+	for (const text of [
+		"$Q",
+		"{",
+		"}{",
+		"Q_1",
+		"x^2",
+		"\\alpha",
+		"\\overline{Q}",
+		"50 %",
+		"#1",
+		"a&b",
+		"a\\",
+		"50 \\\\%",
+	])
 		assert.notEqual(pinTextProblem(text), "", text)
 })
 

@@ -1,3 +1,11 @@
+import {
+	type BlockText,
+	blockText,
+	blockTextOptions,
+	blockTextProblem,
+	blockTextTitle,
+	takeBlockText,
+} from "../ctikz/blockTexts"
 import { symbolThickness, thicknessKey } from "../ctikz/classKeys"
 import type { LibraryNumber } from "../ctikz/library"
 import { circuitikzValue, effectiveParams, isDefaultOption, type NodeDrawing } from "../ctikz/nodeDrawing"
@@ -26,6 +34,7 @@ import {
 	ImportedOptionsProperty,
 	OptionValue,
 	parseOption,
+	PinLabelProperty,
 	PinLabelsProperty,
 	PropertiesCollection,
 	PropertyCategories,
@@ -66,6 +75,8 @@ export class SymbolOptionProperties {
 	private thickness: DefaultableSliderProperty | undefined
 	/** E.g. the number of pins. A missing one follows the global default. */
 	private readonly numbers = new Map<DefaultableSliderProperty, LibraryNumber>()
+	/** The texts inside of the symbol. A missing one follows the global default. */
+	private readonly texts = new Map<PinLabelProperty, BlockText>()
 	/** The labels of the pins of a flip-flop or a multiplexer */
 	private readonly pinLabels: PinLabelsProperty | undefined
 	/**
@@ -109,11 +120,27 @@ export class SymbolOptionProperties {
 			this.thickness.addChangeListener(() => onChange())
 			properties.add(PropertyCategories.stroke, this.thickness)
 		}
-		const all = [symbol.possibleNumbers, symbol.possibleOptions, symbol.possibleEnumOptions]
+		const all = [symbol.possibleTexts, symbol.possibleNumbers, symbol.possibleOptions, symbol.possibleEnumOptions]
 		if (all.every((offered) => offered.length == 0) && !symbol.pinLabels) {
 			return
 		}
 		properties.add(PropertyCategories.options, new SectionHeaderProperty("Options", undefined, "options:header"))
+		for (const key of symbol.possibleTexts) {
+			const property = new PinLabelProperty(
+				blockTextTitle(key),
+				() => ({
+					text: blockText(key, effectiveParams(this.type, this.symbol.tikzName, this.untitledTikzOptions)),
+					clock: false,
+					negated: false,
+				}),
+				"options:text_" + key,
+				blockTextProblem,
+				false
+			)
+			property.addChangeListener(() => onChange())
+			this.texts.set(property, key)
+			properties.add(PropertyCategories.options, property)
+		}
 		for (const number of symbol.possibleNumbers) {
 			const property = new DefaultableSliderProperty(
 				number.displayName,
@@ -242,7 +269,7 @@ export class SymbolOptionProperties {
 	/** Shows what "default" means for the options that follow the global defaults. Call it when they change. */
 	public updateDefaults() {
 		this.thickness?.updateHTML()
-		for (const property of this.numbers.keys()) {
+		for (const property of [...this.texts.keys(), ...this.numbers.keys()]) {
 			property.updateHTML()
 		}
 		for (const property of this.switches.keys()) {
@@ -352,6 +379,12 @@ export class SymbolOptionProperties {
 		return Object.fromEntries(set.map(([property, { key }]) => [key, property.value]))
 	}
 
+	/** The texts which are set on the component, by their keys */
+	private get setTexts(): Partial<Record<BlockText, string>> {
+		const set = [...this.texts].filter(([property]) => property.value.text !== undefined)
+		return Object.fromEntries(set.map(([property, key]) => [key, property.value.text]))
+	}
+
 	/** The options which are set, as TikZ options, sorted, then the other ones */
 	public get tikzOptions(): string[] {
 		return [...this.offeredTikzOptions, ...this.otherTikzOptions]
@@ -369,6 +402,11 @@ export class SymbolOptionProperties {
 	}
 
 	private get unlabeledTikzOptions(): string[] {
+		return [...this.untitledTikzOptions, ...blockTextOptions(this.setTexts)]
+	}
+
+	/** Without the texts of the user */
+	private get untitledTikzOptions(): string[] {
 		return [
 			...this.setOptions.map((option) => option.written),
 			...numberOptions(this.symbol.possibleNumbers, this.setNumbers, this.symbol.isNodeSymbol),
@@ -401,6 +439,7 @@ export class SymbolOptionProperties {
 		const options = {
 			...Object.fromEntries(this.setOptions.map(({ key, value }) => [key, value])),
 			...this.setNumbers,
+			...this.setTexts,
 			...(this.pinLabels ? savedPinLabels(this.symbol.pinLabels, this.pinLabels.labels) : {}),
 			...this.other,
 		}
@@ -476,6 +515,10 @@ export class SymbolOptionProperties {
 			if (usable) {
 				delete rest[key]
 			}
+		}
+		for (const [property, key] of this.texts) {
+			const text = takeBlockText(key, rest)
+			property.value = text === undefined ? {} : { text }
 		}
 		if (this.pinLabels) {
 			const shape = this.symbol.pinLabels
