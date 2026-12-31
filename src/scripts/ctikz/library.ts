@@ -41,6 +41,13 @@ export interface LibraryNumber {
 	default: number
 }
 
+/** A color of a part of a component, e.g. of the segments of a display that are on */
+export interface LibraryColor {
+	/** the key in save files: the parameter of the drawing, relative to /tikz/circuitikz. Its value is an xcolor expression. */
+	key: string
+	displayName: string
+}
+
 export interface LibraryComponent {
 	type: "node" | "path"
 	/** CircuiTikZ's name, e.g. "nmos" or "american resistor" */
@@ -56,6 +63,7 @@ export interface LibraryComponent {
 	options: LibraryOption[]
 	choices: LibraryChoice[]
 	numbers?: LibraryNumber[]
+	colors?: LibraryColor[]
 	/** the shape, if its pins have labels, see pinLabels.ts */
 	pinLabels?: LabeledShape
 	/** the texts inside of it that can be set, see blockTexts.ts */

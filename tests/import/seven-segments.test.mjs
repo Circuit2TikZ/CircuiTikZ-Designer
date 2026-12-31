@@ -6,6 +6,7 @@ const src = new URL("../../src/", import.meta.url).href
 const { transformTikz } = await import(`${src}scripts/import/tikzTransformer.ts`)
 const { tikzOption } = await import(`${src}scripts/ctikz/optionSwitches.ts`)
 const { effectiveParams } = await import(`${src}scripts/ctikz/nodeDrawing.ts`)
+const { toHex, toXcolor } = await import(`${src}scripts/ctikz/color.ts`)
 
 const importNode = (options) => transformTikz(`\\node[${options}] at (0,0) {};`)
 const display = (value, dot, box, key = "value") => ({
@@ -39,4 +40,25 @@ test("the short ways to write a display", () => {
 	const wrong = importNode("seven segment val=X dot off box on")
 	assert.equal(wrong.components[0].id, "bare7seg")
 	assert.equal(wrong.diagnostics.length, 1)
+})
+
+test("sizes and colors", () => {
+	const { components, diagnostics } = importNode(
+		"bare7seg, circuitikz/seven seg/width=0.2, circuitikz/seven seg/thickness=2pt, circuitikz/seven seg/box sep=1mm, " +
+			"circuitikz/seven seg/color on={rgb,255:red,0;green,128;blue,0}, circuitikz/seven seg/color off=yellow!30"
+	)
+	assert.deepEqual(diagnostics, [])
+	assert.deepEqual(components[0].options, {
+		"seven seg/width": 0.2,
+		"seven seg/thickness": 2,
+		"seven seg/box sep": 2.8453,
+		"seven seg/color on": "rgb,255:red,0;green,128;blue,0",
+		"seven seg/color off": "yellow!30",
+	})
+})
+
+test("colors of the panel", () => {
+	assert.equal(toHex("yellow!30"), "#ffffb3")
+	assert.equal(toHex(toXcolor("#12aBff")), "#12abff")
+	for (const unknown of ["mycolor", "red!50!mycolor", "red!x"]) assert.equal(toHex(unknown), undefined, unknown)
 })

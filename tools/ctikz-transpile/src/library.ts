@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import type {
 	LibraryChoice,
+	LibraryColor,
 	LibraryComponent,
 	LibraryNumber,
 	LibraryOption,
@@ -40,6 +41,7 @@ interface Settings {
 	pins: Record<string, string[]>
 	options: (OptionRule | ChoiceRule)[]
 	numbers: NumberRule[]
+	colors: LibraryColor[]
 	add: { type: "node" | "path"; id: string; after: string; fillable: boolean }[]
 	presets: LibraryPreset[]
 	skip: string[]
@@ -208,7 +210,9 @@ export async function buildLibrary(): Promise<LibraryComponent[]> {
 		}
 
 		const { shape } = prepare([], 0)!
-		const texts = blockTextsOf(keysRead(type, id, []))
+		const read = keysRead(type, id, [])
+		const texts = blockTextsOf(read)
+		const colors = settings.colors.filter(({ key }) => read.includes(key))
 		const component: LibraryComponent = {
 			type,
 			id,
@@ -219,6 +223,7 @@ export async function buildLibrary(): Promise<LibraryComponent[]> {
 			options,
 			choices,
 			...(numbers.length ? { numbers } : {}),
+			...(colors.length ? { colors } : {}),
 			...(shape === "flipflop" || shape === "muxdemux" ? { pinLabels: shape } : {}),
 			...(texts.length ? { texts } : {}),
 		}

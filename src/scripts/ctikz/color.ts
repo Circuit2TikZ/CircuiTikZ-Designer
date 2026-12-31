@@ -54,3 +54,19 @@ export function toRgb(color: string, current: Rgb): Rgb {
 	}
 	return out
 }
+
+/** An xcolor expression as `#rrggbb`, black for `.`. Undefined if it has an unknown color, e.g. one of the document. */
+export function toHex(color: string): string | undefined {
+	try {
+		const parts = toRgb(color, NAMED.black).map((x) => Math.round(x * 255))
+		return parts.some(Number.isNaN) ? undefined : "#" + parts.map((x) => x.toString(16).padStart(2, "0")).join("")
+	} catch {
+		return undefined
+	}
+}
+
+/** `#rrggbb` as xcolor writes it, without the braces that it needs as the value of an option */
+export function toXcolor(hex: string): string {
+	const [r, g, b] = single(hex, NAMED.black).map((x) => Math.round(x * 255))
+	return `rgb,255:red,${r};green,${g};blue,${b}`
+}

@@ -865,6 +865,25 @@
 		// from the middle to the outermost position
 		{ "key": "multipoles/rotary/angle", "displayName": "Angle", "min": 5, "max": 180, "step": 5 },
 		{ "key": "multipoles/rotary/wiper", "displayName": "Wiper angle", "min": -180, "max": 180, "step": 5 },
+		// seven segment display: the width relative to the size of the symbols, the others in pt
+		{ "key": "seven seg/width", "displayName": "Digit width", "min": 0.1, "max": 2, "step": 0.05 },
+		{ "key": "seven seg/thickness", "displayName": "Segment thickness", "min": 0.5, "max": 20, "step": 0.5 },
+		{ "key": "seven seg/segment sep", "displayName": "Segment gap", "min": 0, "max": 5, "step": 0.1 },
+		{
+			"key": "seven seg/box sep",
+			"displayName": "Box gap",
+			"min": 0,
+			"max": 20,
+			"step": 0.5,
+			"also": ["bare7seg"],
+		},
+	],
+
+	// The colors in the properties panel, in this order. A component gets those that its drawing reads.
+	// "key": where CircuiTikZ stores it, also in save files.
+	"colors": [
+		{ "key": "seven seg/color on", "displayName": "Color on" },
+		{ "key": "seven seg/color off", "displayName": "Color off" },
 	],
 
 	// Components which are not in the manual

@@ -7,7 +7,8 @@ import {
 	takeBlockText,
 } from "../ctikz/blockTexts"
 import { symbolThickness, thicknessKey } from "../ctikz/classKeys"
-import type { LibraryNumber } from "../ctikz/library"
+import { toHex } from "../ctikz/color"
+import type { LibraryColor, LibraryNumber } from "../ctikz/library"
 import { circuitikzValue, effectiveParams, isDefaultOption, type NodeDrawing } from "../ctikz/nodeDrawing"
 import { OPEN_KEY } from "../ctikz/optstore"
 import {
@@ -28,6 +29,7 @@ import {
 	ChoiceEntry,
 	ChoiceProperty,
 	ComponentSymbol,
+	DefaultableColorProperty,
 	DefaultableSliderProperty,
 	DefaultableSwitchProperty,
 	EnumOption,
@@ -75,6 +77,8 @@ export class SymbolOptionProperties {
 	private thickness: DefaultableSliderProperty | undefined
 	/** E.g. the number of pins. A missing one follows the global default. */
 	private readonly numbers = new Map<DefaultableSliderProperty, LibraryNumber>()
+	/** E.g. of the segments of a display. A missing one follows the global default. */
+	private readonly colors = new Map<DefaultableColorProperty, LibraryColor>()
 	/** The texts inside of the symbol. A missing one follows the global default. */
 	private readonly texts = new Map<PinLabelProperty, BlockText>()
 	/** The labels of the pins of a flip-flop or a multiplexer */
@@ -120,7 +124,13 @@ export class SymbolOptionProperties {
 			this.thickness.addChangeListener(() => onChange())
 			properties.add(PropertyCategories.stroke, this.thickness)
 		}
-		const all = [symbol.possibleTexts, symbol.possibleNumbers, symbol.possibleOptions, symbol.possibleEnumOptions]
+		const all = [
+			symbol.possibleTexts,
+			symbol.possibleNumbers,
+			symbol.possibleColors,
+			symbol.possibleOptions,
+			symbol.possibleEnumOptions,
+		]
 		if (all.every((offered) => offered.length == 0) && !symbol.pinLabels) {
 			return
 		}
@@ -158,6 +168,18 @@ export class SymbolOptionProperties {
 				onChange()
 			})
 			this.numbers.set(property, number)
+			properties.add(PropertyCategories.options, property)
+		}
+		for (const color of symbol.possibleColors) {
+			const property = new DefaultableColorProperty(
+				color.displayName,
+				null,
+				() => String(effectiveParams(this.type, this.symbol.tikzName, this.drawnTikzOptions)[color.key]),
+				undefined,
+				"options:color_" + color.key
+			)
+			property.addChangeListener(() => onChange())
+			this.colors.set(property, color)
 			properties.add(PropertyCategories.options, property)
 		}
 		// an option which is a value of a style, e.g. `quadpoles style=inline`, is a list of the style's values: the
@@ -269,7 +291,7 @@ export class SymbolOptionProperties {
 	/** Shows what "default" means for the options that follow the global defaults. Call it when they change. */
 	public updateDefaults() {
 		this.thickness?.updateHTML()
-		for (const property of [...this.texts.keys(), ...this.numbers.keys()]) {
+		for (const property of [...this.texts.keys(), ...this.numbers.keys(), ...this.colors.keys()]) {
 			property.updateHTML()
 		}
 		for (const property of this.switches.keys()) {
@@ -379,6 +401,12 @@ export class SymbolOptionProperties {
 		return Object.fromEntries(set.map(([property, { key }]) => [key, property.value]))
 	}
 
+	/** The colors which are set on the component, by their keys */
+	private get setColors(): Record<string, string> {
+		const set = [...this.colors].filter(([property]) => property.value !== null)
+		return Object.fromEntries(set.map(([property, { key }]) => [key, property.value]))
+	}
+
 	/** The texts which are set on the component, by their keys */
 	private get setTexts(): Partial<Record<BlockText, string>> {
 		const set = [...this.texts].filter(([property]) => property.value.text !== undefined)
@@ -410,6 +438,7 @@ export class SymbolOptionProperties {
 		return [
 			...this.setOptions.map((option) => option.written),
 			...numberOptions(this.symbol.possibleNumbers, this.setNumbers, this.symbol.isNodeSymbol),
+			...Object.entries(this.setColors).map(([key, color]) => tikzOption(key, color, this.symbol.isNodeSymbol)),
 		]
 	}
 
@@ -439,6 +468,7 @@ export class SymbolOptionProperties {
 		const options = {
 			...Object.fromEntries(this.setOptions.map(({ key, value }) => [key, value])),
 			...this.setNumbers,
+			...this.setColors,
 			...this.setTexts,
 			...(this.pinLabels ? savedPinLabels(this.symbol.pinLabels, this.pinLabels.labels) : {}),
 			...this.other,
@@ -512,6 +542,15 @@ export class SymbolOptionProperties {
 			const usable =
 				typeof value === "number" && isKnownDefault(key, value) && !(value === 0 && zero !== undefined)
 			property.value = usable ? value : null
+			if (usable) {
+				delete rest[key]
+			}
+		}
+		for (const [property, { key }] of this.colors) {
+			const color = rest[key]
+			// a color that the app doesn't know stays in the imported options
+			const usable = typeof color === "string" && toHex(color) !== undefined
+			property.value = usable ? color : null
 			if (usable) {
 				delete rest[key]
 			}

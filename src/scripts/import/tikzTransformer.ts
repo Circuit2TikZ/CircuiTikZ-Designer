@@ -30,7 +30,8 @@ import { DEFAULT_LINE_WIDTH, documentOptions, drawNode } from "../ctikz/nodeDraw
 import { blockTextOfOption } from "../ctikz/blockTexts"
 import { hasClosedBraces, isPinText } from "../ctikz/pinLabels"
 import { isKnownDefault, OFF_KEYS, offValue, switchedOption, tikzOption } from "../ctikz/optionSwitches"
-import { splitOptions } from "../ctikz/optstore"
+import { splitOptions, toPt, UNIT_PT } from "../ctikz/optstore"
+import { LIBRARY } from "../../generated/ctikz/library"
 import { OPTIONS } from "../../generated/ctikz/options"
 import type { OptionValue } from "../save/legacyOptions"
 import { expandMacros } from "./macroExpander"
@@ -2304,6 +2305,14 @@ function arrowsFromOptions(entries: TikzOption[], consumed: Set<string>): { star
 	return undefined
 }
 
+/** The numbers of the panel which are lengths: it has them in pt, `seven seg/thickness=1mm` is 2.8453 */
+const PT_NUMBERS = new Set(
+	LIBRARY.flatMap((component) => component.numbers ?? [])
+		.map((number) => number.key)
+		.filter((key) => OPTIONS.params[key] === "length")
+)
+const LENGTH = new RegExp(`^[-+]?(\\d+\\.?\\d*|\\.\\d+)\\s*(${Object.keys(UNIT_PT).join("|")})$`)
+
 /** A key of CircuiTikZ that the drawing knows, with its value: `nobodydiode` is `bodydiode: false` */
 function parseKnownOption(rawKey: string, rawValue: string | undefined): [string, OptionValue] | undefined {
 	const key = rawKey.trim().replace(/^(\/tikz\/)?circuitikz\//, "")
@@ -2319,6 +2328,8 @@ function parseKnownOption(rawKey: string, rawValue: string | undefined): [string
 		parsed = [key, text]
 	} else if (text === "true" || text === "false") {
 		parsed = [key, text === "true"]
+	} else if (PT_NUMBERS.has(key) && LENGTH.test(text)) {
+		parsed = [key, Number(toPt(text).toFixed(4))]
 	} else {
 		// the zeros at the start of `seven seg/bits=0110000` count
 		const isDigits = /^0\d/.test(text) && OPTIONS.params[key] === "string"
