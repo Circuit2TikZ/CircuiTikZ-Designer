@@ -66,8 +66,9 @@ test("the pins with a label are offered", () => {
 })
 
 test("the flip-flops with labels in the library come back from the TikZ import", () => {
-	assert.equal(PRESETS.length, 2)
-	for (const { id, name, options } of PRESETS) {
+	const presets = PRESETS.filter(({ id }) => id === "flipflop")
+	assert.equal(presets.length, 2)
+	for (const { id, name, options } of presets) {
 		const list = labelList("flipflop", options)
 		const { components, diagnostics } = transformTikz(`\\node[${[id, ...list].join(", ")}] at (0, 0){};`)
 		assert.deepEqual(diagnostics, [], name)

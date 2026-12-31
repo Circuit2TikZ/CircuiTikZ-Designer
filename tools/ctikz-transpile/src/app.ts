@@ -37,8 +37,14 @@ for (const name of nodes) {
 }
 for (const name of paths) {
 	const shape = handlers[`/tikz/${name}`]?.path
-	if (shape) names.add(shape)
-	else console.log(`no shape for ${name}`)
+	if (!shape) console.log(`no shape for ${name}`)
+	else if (shapes.shapes.has(shape)) names.add(shape)
+	// `inline not` is a `not port`: a style for the shape of each port style
+	else
+		for (const table of [handlers, ...Object.values(handlers).map((h) => h.restyle ?? {})]) {
+			const styled = table[`/tikz/${shape}`]?.tikz?.[0].replace(/^\/tikz\/shape=/, "")
+			if (styled) names.add(styled)
+		}
 }
 // not in the component list: the path components "open" and "short", and the arrow of voltages and currents
 for (const shape of ["openshape", "shortshape", "currarrow"]) names.add(shape)
@@ -193,10 +199,10 @@ for (const { type, id, options, choices } of library) {
 			console.log(`${id} [${list}]: ${(err as Error).message.slice(0, 100)}`)
 		}
 }
-const { labelList } = await import("../../../src/scripts/ctikz/pinLabels.ts")
+const { presetOptions } = await import("../../../src/scripts/ctikz/library.ts")
 for (const { id, options } of listPresets()) {
 	const component = library.find((component) => component.id === id)!
-	for (const text of textsOf(component.type, id, labelList(component.pinLabels!, options))) texts.add(text)
+	for (const text of textsOf(component.type, id, presetOptions(component, options))) texts.add(text)
 }
 // The numbers of the pins: the app composes the larger ones from the digits. It gets the width of a digit from the "10".
 for (const text of [...texts]) {

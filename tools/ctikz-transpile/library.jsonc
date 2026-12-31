@@ -46,6 +46,8 @@
 		// Transistors
 		"npn": "NPN",
 		"pnp": "PNP",
+		"bjtnpn": "NPN (multi-terminal)",
+		"bjtpnp": "PNP (multi-terminal)",
 		"nigbt": "NIGBT",
 		"pigbt": "PIGBT",
 		"Lnigbt": "LNIGBT",
@@ -133,6 +135,12 @@
 		"european blank not port": "Blank not port (european)",
 		"ieeestd schmitt port": "Non-Inverting Schmitt trigger (IEEE)",
 		"ieeestd invschmitt port": "Inverting Schmitt trigger (IEEE)",
+		"inline not": "NOT gate inline",
+		"inline buffer": "Buffer port inline",
+		"inline schmitt": "Non-Inverting Schmitt trigger inline",
+		"inline invschmitt": "Inverting Schmitt trigger inline",
+		"inline tgate": "Transmission gate inline",
+		"inline double tgate": "Double Transmission gate inline",
 		// Flipflops
 		"clockwedge": "Clock wedge",
 		// Chips and multiplexers
@@ -377,6 +385,9 @@
 		],
 		"in, bin, out, up, down": ["ieeestd buffer port"],
 		"in, bin, out, bout, gate, notgate": ["ieee tgate", "ieee double tgate"],
+		"bgate, bnotgate": ["inline tgate", "inline double tgate"],
+		// C and E are the outer ends of the last ones
+		"B, C, E, cbase, C{tripoles/bjt/collectors}, E{tripoles/bjt/emitters}": ["bjtnpn", "bjtpnp"],
 		"in, bin, out, bout": ["ieeestd schmitt port", "ieeestd invschmitt port"],
 		"pin 1, pin 3, pin 4, pin 6": ["latch", "flipflop SR", "flipflop D", "flipflop T"],
 		"pin 1, pin 2, pin 3, pin 4, pin 6": ["flipflop JK"],
@@ -542,6 +553,15 @@
 		{ "name": "no input leads" },
 		{ "name": "no output leads" },
 		{ "name": "american or shape=roundy", "displayName": "roundy shape" },
+		{
+			"choice": "Port style",
+			"only": ["inline not", "inline buffer", "inline schmitt", "inline invschmitt"],
+			"options": [
+				{ "name": "american ports", "displayName": "American" },
+				{ "name": "european ports", "displayName": "European" },
+				{ "name": "ieee ports", "displayName": "IEEE" },
+			],
+		},
 		{
 			"choice": "Not symbol",
 			"options": [
@@ -853,6 +873,40 @@
 			"zero": "number inputs",
 		},
 		{
+			"key": "tripoles/bjt/collectors",
+			"name": "collectors",
+			"displayName": "Collectors",
+			"min": 1,
+			"max": 10,
+			"step": 1,
+		},
+		{
+			"key": "tripoles/bjt/emitters",
+			"name": "emitters",
+			"displayName": "Emitters",
+			"min": 1,
+			"max": 10,
+			"step": 1,
+		},
+		// relative to the height of the transistor
+		{
+			"key": "tripoles/bjt/multi height",
+			"name": "bjt multi height",
+			"displayName": "Pin distance",
+			"min": 0.1,
+			"max": 2,
+			"step": 0.05,
+			"also": ["bjtnpn", "bjtpnp"],
+		},
+		{
+			"key": "tripoles/bjt/pins width",
+			"name": "bjt pins width",
+			"displayName": "Pin length",
+			"min": 0,
+			"max": 1,
+			"step": 0.05,
+		},
+		{
 			"key": "blocks/gridnode/gridlines",
 			"name": "gridlines",
 			"displayName": "Grid lines",
@@ -886,11 +940,21 @@
 		{ "key": "seven seg/color off", "displayName": "Color off" },
 	],
 
-	// Components which are not in the manual
-	"add": [{ "type": "path", "id": "stroke triac", "after": "full triac", "fillable": true }],
+	// Components which are not in the manual, or only with options
+	"add": [
+		{ "type": "path", "id": "stroke triac", "after": "full triac", "fillable": true },
+		{ "type": "node", "id": "bjtnpn", "after": "pnp", "fillable": false },
+		{ "type": "node", "id": "bjtpnp", "after": "pnp", "fillable": false },
+	],
 
 	// Buttons of the library for a component with options, which aren't styles of CircuiTikZ: examples of the manual
 	"presets": [
+		{ "id": "bjtnpn", "name": "NPN with two emitters", "options": { "tripoles/bjt/emitters": 2 } },
+		{
+			"id": "bjtpnp",
+			"name": "PNP with three collectors and two emitters",
+			"options": { "tripoles/bjt/collectors": 3, "tripoles/bjt/emitters": 2 },
+		},
 		{
 			"id": "flipflop",
 			"name": "Flip-flop with negated clock and reset",
@@ -934,12 +998,6 @@
 		"rectjoinfill",
 		"matube",
 		"three-pins jumper",
-		"inline not",
-		"inline buffer",
-		"inline schmitt",
-		"inline invschmitt",
-		"inline tgate",
-		"inline double tgate",
 		// examples of the manual, see "presets"
 		"flipflop AB",
 		"flipflop myJK",

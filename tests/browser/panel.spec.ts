@@ -364,13 +364,24 @@ test("the texts of blocks are typed in the panel", async ({ app, page }) => {
 	expect((await app.components()).map((c) => c.options)).toEqual([{ t: "R" }, { t: "R" }])
 })
 
-test("flip-flops with labels, multiplexers and displays are placed from the library", async ({ app, page }) => {
+test("transistors with several emitters, flip-flops with labels, multiplexers and displays are placed from the library", async ({
+	app,
+	page,
+}) => {
 	const pick = async (title: string) => {
 		await app.press("q")
 		await page.locator("#componentFilterInput").fill(title)
 		await page.locator(`.libComponent[title="${title}"]`).click()
 		await page.locator("#leftOffcanvas").waitFor({ state: "hidden" })
 	}
+	await pick("NPN with two emitters")
+	await app.click(4, 5)
+	await app.press("Escape")
+	await app.property("Collectors").fill("3")
+	await app.property("Collectors").press("Enter")
+	expect(await app.exportTikz()).toContain("\\node[bjtnpn, collectors=3, emitters=2]")
+	await app.clear()
+
 	// the next one that is placed has the labels, too
 	await pick("Flip-flop JK with the clock at the bottom")
 	await app.click(2, 5)

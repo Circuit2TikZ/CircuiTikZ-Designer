@@ -31,8 +31,13 @@ export const TEXT_KEYS =
 /** Values with a number that are keys of TikZ itself, not below /tikz/circuitikz: the inputs of the logic gates */
 export const TIKZ_NUMBERS = ["number inputs", "inner inputs"]
 
+const TWO_BJT_PINS = "tripoles/bjt/emitters=2, tripoles/bjt/collectors=2"
 /** Options for shapes that have none or only one of their numbered pins at the defaults: two show how the anchors differ */
-const ALL_PINS: Record<string, string> = { muxdemux: "multipoles/muxdemux/NR=2, multipoles/muxdemux/NT=2" }
+const ALL_PINS: Record<string, string> = {
+	muxdemux: "multipoles/muxdemux/NR=2, multipoles/muxdemux/NT=2",
+	bjtnpn: TWO_BJT_PINS,
+	bjtpnp: TWO_BJT_PINS,
+}
 
 export const SPIKE: ComponentSpec[] = [
 	{

@@ -583,6 +583,15 @@ class TransformContext {
 		return family ? this.stylePrefs[family] : undefined
 	}
 
+	/** The option for the port style of the source, for inline gates: the Designer draws them with european ports. */
+	portStyleOption(symbol: ComponentSymbol): string | undefined {
+		const style = this.stylePrefs["logic port"]
+		const option = style && style !== "european" ? `${style === "ieeestd" ? "ieee" : style} ports` : undefined
+		return symbol.possibleEnumOptions.some((choice) => choice.options.some(({ name }) => name === option)) ?
+				option
+			:	undefined
+	}
+
 	/** The global defaults of the source, or undefined when it set none */
 	globalDefaults(): Record<string, OptionValue> | undefined {
 		return Object.keys(this.defaults).length > 0 ? { ...this.defaults } : undefined
@@ -2438,6 +2447,8 @@ function buildPathSymbolSave(
 
 	// The symbol's own options (`box`, `bodydiode`, ...).
 	const recognised = symbolOptionsFromEntries(hit.symbol, hit.options, consumed, hit.matchedKey).saved
+	const portStyle = ctx.portStyleOption(hit.symbol)
+	if (portStyle && !Object.keys(recognised).some((key) => / ports$/.test(key))) recognised[portStyle] = true
 
 	// Capture `name=...` where present.
 	let name: string | undefined
@@ -2454,6 +2465,13 @@ function buildPathSymbolSave(
 		if ((o.key === hit.matchedKey || o.key === hit.symbol.tikzName) && o.value) {
 			primaryLabel = stripMathDelimiters(o.value)
 		}
+	}
+	// the path styles for nodes, e.g. `inline not=I1`
+	if (primaryLabel && !OPTIONS.handlers[`/tikz/${hit.symbol.tikzName}`]?.path?.endsWith("shape")) {
+		ctx.collector.info(
+			`CircuiTikZ writes "${primaryLabel}" inside of '${hit.symbol.tikzName}' - imported it as the label.`,
+			{ line: stmt.line, column: stmt.column, code: "text-as-label" }
+		)
 	}
 
 	const rotate = hit.options.find((o) => o.key.trim() === "rotate")
