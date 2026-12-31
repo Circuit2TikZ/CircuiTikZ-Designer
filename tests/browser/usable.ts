@@ -21,7 +21,8 @@ const viewBox = (app: App) => app.page.locator("#canvas").getAttribute("viewBox"
  */
 export async function expectNothingStuck(app: App, empty: number) {
 	const { page } = app
-	for (const button of ["left", "right", "middle"] as const) await page.mouse.up({ button })
+	// not the middle one: on Linux it pastes the last selected text, into the search if the library is open
+	for (const button of ["left", "right"] as const) await page.mouse.up({ button })
 	for (const key of ["Shift", "Control", "Alt", "ArrowRight"]) await page.keyboard.up(key)
 	for (const dialog of ["#exportModal", "#loadModal", "#importReportModal", "#leftOffcanvas"]) {
 		const close = page.locator(`${dialog}.show .btn-close`)
