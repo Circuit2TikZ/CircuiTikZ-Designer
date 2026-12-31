@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { header } from "./codegen.ts"
-import { DIRECTION, input, type V, OUTER } from "./ir.ts"
+import { DIRECTION, input, MACRO_PARAMS, type V, OUTER } from "./ir.ts"
 import { ctikzVersion, load } from "./load.ts"
 import type { OptionTable, ParamKind, ValueExpr } from "../../../src/scripts/ctikz/optstore.ts"
 import { freeParams, TEXT_KEYS, TIKZ_NUMBERS } from "./transpile.ts"
@@ -207,6 +207,11 @@ export function analyzeOptions(): OptionsResult {
 							throw new Error(`${k} gets a value that is not text: ${toksToString(m.body)}`)
 						set[k] = t
 					}
+					for (const [macro, { name }] of Object.entries(MACRO_PARAMS)) {
+						const m = e.meaning(macro)
+						if (m?.t === "macro" && JSON.stringify(m) !== JSON.stringify(start.state.meanings.get(macro)))
+							set[name] = toksToString(m.body).trim()
+					}
 					// the bipole length is a register (\pgf@circ@Rlen), not a key value
 					const rlen = e.getReg("dimen", rlenReg)
 					if (JSON.stringify(rlen) !== rlenBefore) {
@@ -215,7 +220,13 @@ export function analyzeOptions(): OptionsResult {
 						else throw new Error(`bipoles/length gets ${JSON.stringify(rlen).slice(0, 80)}`)
 					}
 					const other = [...e.st.meanings.changedKeys(start.state.meanings)].filter((n) => {
-						if (SCRATCH.test(n) || flags.has(n) || valueBody.has(n.slice(PARAM.length))) return false
+						if (
+							SCRATCH.test(n) ||
+							flags.has(n) ||
+							n in MACRO_PARAMS ||
+							valueBody.has(n.slice(PARAM.length))
+						)
+							return false
 						const [a, b] = [e.st.meanings.get(n), start.state.meanings.get(n)]
 						return JSON.stringify(a) !== JSON.stringify(b)
 					})

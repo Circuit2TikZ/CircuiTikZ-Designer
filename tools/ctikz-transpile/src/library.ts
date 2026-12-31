@@ -9,6 +9,7 @@ import type {
 	LibraryComponent,
 	LibraryNumber,
 	LibraryOption,
+	LibraryPreset,
 } from "../../../src/scripts/ctikz/library.ts"
 import { header } from "./codegen.ts"
 import { ctikzVersion } from "./load.ts"
@@ -40,6 +41,7 @@ interface Settings {
 	options: (OptionRule | ChoiceRule)[]
 	numbers: NumberRule[]
 	add: { type: "node" | "path"; id: string; after: string; fillable: boolean }[]
+	presets: LibraryPreset[]
 	skip: string[]
 }
 
@@ -227,15 +229,28 @@ export async function buildLibrary(): Promise<LibraryComponent[]> {
 	return library
 }
 
+/** The buttons of the library for a component with options */
+export function listPresets(): LibraryPreset[] {
+	return readSettings().presets
+}
+
 export function libraryCode(library: LibraryComponent[]): string {
+	const presets = listPresets()
+	for (const { id, name } of presets)
+		if (!library.some((component) => component.id === id)) throw new Error(`${name}: there is no component ${id}`)
 	return [
 		...header(ctikzVersion()),
-		'import type { LibraryComponent } from "../../scripts/ctikz/library.ts"',
+		'import type { LibraryComponent, LibraryPreset } from "../../scripts/ctikz/library.ts"',
 		"",
 		"/** The components of the app in the order of the library, see tools/ctikz-transpile/library.jsonc */",
 		"export const LIBRARY: LibraryComponent[] = [",
 		// one component per line, for readable diffs
 		...library.map((component) => `\t${JSON.stringify(component)},`),
+		"]",
+		"",
+		"/** More buttons of the library: components with options */",
+		"export const PRESETS: LibraryPreset[] = [",
+		...presets.map((preset) => `\t${JSON.stringify(preset)},`),
 		"]",
 		"",
 	].join("\n")

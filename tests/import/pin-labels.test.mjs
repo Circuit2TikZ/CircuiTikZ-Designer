@@ -18,7 +18,7 @@ const {
 } = await import(`${src}scripts/ctikz/pinLabels.ts`)
 const { pinsOf } = await import(`${src}scripts/ctikz/library.ts`)
 const { findText, setTypesetter, transformPath } = await import(`${src}scripts/ctikz/texts.ts`)
-const { LIBRARY } = await import(`${src}generated/ctikz/library.ts`)
+const { LIBRARY, PRESETS } = await import(`${src}generated/ctikz/library.ts`)
 
 const component = (id) => LIBRARY.find((c) => c.id === id)
 const pins = (id, ...options) => pinsOf(component(id), options, effectiveParams("node", id, options)).sort()
@@ -63,6 +63,17 @@ test("the pins with a label are offered", () => {
 		assert.deepEqual(pins(id, "add async SR"), ["down", ...component(id).pins, "up"], id)
 	}
 	assert.deepEqual(pins("flipflop SR", "flipflop def={t1={}, t5=X}"), ["pin 3", "pin 4", "pin 5", "pin 6"])
+})
+
+test("the flip-flops with labels in the library come back from the TikZ import", () => {
+	assert.equal(PRESETS.length, 2)
+	for (const { id, name, options } of PRESETS) {
+		const list = labelList("flipflop", options)
+		const { components, diagnostics } = transformTikz(`\\node[${[id, ...list].join(", ")}] at (0, 0){};`)
+		assert.deepEqual(diagnostics, [], name)
+		assert.deepEqual(components[0].options, options, name)
+		assert.ok(pins(id, ...list).length >= 5, name)
+	}
 })
 
 test("texts that would stop LaTeX are refused", () => {

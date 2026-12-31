@@ -1,4 +1,5 @@
 /** The types of the component list in src/generated/ctikz/library.ts */
+import type { SavedOptions } from "../save/legacyOptions.ts"
 import type { BlockText } from "./blockTexts.ts"
 import { type LabeledShape, labeledPins } from "./pinLabels.ts"
 
@@ -59,6 +60,15 @@ export interface LibraryComponent {
 	pinLabels?: LabeledShape
 	/** the texts inside of it that can be set, see blockTexts.ts */
 	texts?: BlockText[]
+}
+
+/** A button of the library for a component with labels of its pins. It is saved and exported like the component. */
+export interface LibraryPreset {
+	/** the component */
+	id: string
+	name: string
+	/** like in save files */
+	options: SavedOptions
 }
 
 /** The parameters of a drawing by their keys, see PreparedShape */

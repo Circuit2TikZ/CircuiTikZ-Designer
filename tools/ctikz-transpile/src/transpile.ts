@@ -1,7 +1,7 @@
 import { writeFileSync, mkdirSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { DIRECTION, input, op, OUTER, type Stmt } from "./ir.ts"
+import { DIRECTION, input, MACRO_PARAMS, op, OUTER, type Stmt } from "./ir.ts"
 import { ctikzVersion, load } from "./load.ts"
 import { UNIT_PT } from "../../../src/scripts/ctikz/optstore.ts"
 import { ANGLE, generate, schema, type ComponentCode } from "./codegen.ts"
@@ -292,6 +292,13 @@ export function freeParams(e: Engine, pgf: Pgf, keys: ComponentSpec["keys"], fix
 				const dom = choiceDomain(e, key, text)
 				if (dom) e.domains.set(key, dom)
 			}
+		}
+		for (const [macro, { name, values }] of Object.entries(MACRO_PARAMS)) {
+			const m = e.meaning(macro)
+			if (fixed.has(name) || m?.t !== "macro") continue
+			params[name] = toksToString(m.body).trim()
+			e.defMacro(macro, [{ k: "sym", v: input(name) }], true)
+			e.domains.set(name, values)
 		}
 		for (const key of TIKZ_NUMBERS) {
 			const name = `pgfk@/tikz/${key}`

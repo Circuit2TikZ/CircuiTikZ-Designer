@@ -363,3 +363,44 @@ test("the texts of blocks are typed in the panel", async ({ app, page }) => {
 	await field("Text").fill("R")
 	expect((await app.components()).map((c) => c.options)).toEqual([{ t: "R" }, { t: "R" }])
 })
+
+test("flip-flops with labels, multiplexers and displays are placed from the library", async ({ app, page }) => {
+	const pick = async (title: string) => {
+		await app.press("q")
+		await page.locator("#componentFilterInput").fill(title)
+		await page.locator(`.libComponent[title="${title}"]`).click()
+		await page.locator("#leftOffcanvas").waitFor({ state: "hidden" })
+	}
+	// the next one that is placed has the labels, too
+	await pick("Flip-flop JK with the clock at the bottom")
+	await app.click(2, 5)
+	await app.click(6, 5)
+	await app.press("Escape")
+	const flipflops = await app.components()
+	expect(flipflops).toHaveLength(2)
+	for (const { id, options } of flipflops) {
+		expect(id).toBe("flipflop")
+		expect(options).toMatchObject({ "multipoles/flipflop/t2": "K", "multipoles/flipflop/c3": 1 })
+	}
+	await app.clear()
+
+	await pick("Arithmetic logic unit (ALU)")
+	await app.click(4, 5)
+	await app.press("Escape")
+	expect(await app.exportTikz()).toContain("\\node[ALU]")
+	await app.clear()
+
+	await pick("Seven segment display")
+	await app.click(4, 5)
+	await app.press("Escape")
+	await app.property("Digit").selectOption({ label: "0" })
+	await app.property("Dot").selectOption({ label: "off" })
+	await app.property("Box").selectOption({ label: "on" })
+	const [display] = await app.components()
+	expect(display.options).toEqual({ "seven seg/value": 0, "seven seg/dot": "off", "seven seg/box": "on" })
+	const tikz = await app.exportTikz()
+	expect(tikz).toContain("circuitikz/seven seg/value=0")
+	await app.clear()
+	await app.importText(tikz)
+	expect((await app.components())[0].options).toEqual(display.options)
+})

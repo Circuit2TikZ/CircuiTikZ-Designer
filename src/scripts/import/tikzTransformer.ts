@@ -2320,7 +2320,9 @@ function parseKnownOption(rawKey: string, rawValue: string | undefined): [string
 	} else if (text === "true" || text === "false") {
 		parsed = [key, text === "true"]
 	} else {
-		parsed = [key, /^-?(\d+\.?\d*|\.\d+)$/.test(text) ? Number(text) : text]
+		// the zeros at the start of `seven seg/bits=0110000` count
+		const isDigits = /^0\d/.test(text) && OPTIONS.params[key] === "string"
+		parsed = [key, !isDigits && /^-?(\d+\.?\d*|\.\d+)$/.test(text) ? Number(text) : text]
 	}
 	return isKnownDefault(...parsed) ? parsed : undefined
 }
@@ -3172,11 +3174,35 @@ function expandRotarySwitch(e: TikzOption): TikzOption[] | undefined {
 	]
 }
 
+/** CircuiTikZ's short ways to write a seven segment display: `seven segment val=A dot off box on`, `seven segment bits=…` */
+function expandSevenSegments(e: TikzOption): TikzOption[] | undefined {
+	const kind = /^seven segment (val|bits)$/.exec(e.key.trim().replace(/\s+/g, " "))?.[1]
+	if (!kind) return undefined
+	const shape = { ...e, key: "bare7seg", value: undefined }
+	const text = (e.value ?? "").trim().replace(/^\{(.*)\}$/s, "$1")
+	const [, digit, dot, box] = /^(.*?)dot(.*?)box(.*)$/s.exec(text)?.map((part) => part.trim()) ?? []
+	const isKnown =
+		(kind === "bits" ? /^[01]{7}$/ : /^(\d|1[0-5]|[a-fA-F]|-)$/).test(digit) &&
+		/^(none|empty|off|on)$/.test(dot) &&
+		/^(off|on)$/.test(box)
+	// what can't be read is reported
+	if (!isKnown) return [shape, e]
+	// the panel has the digits like CircuiTikZ draws them: 10 and a are A
+	const value =
+		kind === "bits" ? digit
+		: /^\d\d$/.test(digit) ? "ABCDEF"[Number(digit) - 10]
+		: digit.toUpperCase()
+	const options = Object.entries({ [kind === "bits" ? "bits" : "value"]: value, dot, box })
+	return [shape, ...options.map(([key, value]) => ({ ...e, key: `circuitikz/seven seg/${key}`, value }))]
+}
+
 /** Replaces lists of other keys by these: `muxdemux def={NL=2}` by `circuitikz/multipoles/muxdemux/NL=2` */
 function expandLists(entries: TikzOption[]): TikzOption[] {
 	return entries.flatMap((e) => {
 		const rotarySwitch = expandRotarySwitch(e)
 		if (rotarySwitch) return rotarySwitch
+		const sevenSegments = expandSevenSegments(e)
+		if (sevenSegments) return sevenSegments
 		const list = OPTIONS.handlers[`/tikz/${e.key.trim()}`]?.list
 		if (list === undefined || !e.value) return [e]
 		const items = splitOptions(e.value.trim().replace(/^\{(.*)\}$/s, "$1"))

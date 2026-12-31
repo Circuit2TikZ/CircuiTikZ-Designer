@@ -17,7 +17,11 @@
 		"Switches, buttons and jumpers": ["Switches, buttons and jumpers"],
 		"Logic gates": ["Logic gates"],
 		"Flipflops": ["Flip-flops"],
-		"Chips and multiplexers": ["Chips (integrated circuits)", "Multiplexer and de-multiplexer"],
+		"Chips and multiplexers": [
+			"Chips (integrated circuits)",
+			"Multiplexer and de-multiplexer",
+			"Seven segment displays",
+		],
 		"Resistive bipoles": ["Resistive bipoles"],
 		"Capacitive and dynamic bipoles": ["Capacitors and inductors: dynamical bipoles"],
 		"Diodes": ["Diodes and such"],
@@ -136,6 +140,9 @@
 		"qfpchip": "QFP chip",
 		"flipflop": "Generic flip-flop",
 		"muxdemux": "Multiplexer / demultiplexer",
+		"demux": "Demultiplexer 1 to 8",
+		"one bit adder": "One-bit adder",
+		"ALU": "Arithmetic logic unit (ALU)",
 		// Resistive bipoles
 		"american resistor": "Resistor (american)",
 		"variable american resistor": "Variable resistor (american)",
@@ -380,7 +387,11 @@
 		"pin {multipoles/qfpchip/num pins}": ["qfpchip"],
 		"lpin {multipoles/muxdemux/NL}, bpin {multipoles/muxdemux/NB}, rpin {multipoles/muxdemux/NR}, tpin {multipoles/muxdemux/NT}": [
 			"muxdemux",
+			"demux",
+			"one bit adder",
+			"ALU",
 		],
+		"north, north east, east, south east, south, south west, west, north west": ["bare7seg"],
 		"in, out {multipoles/rotary/channels}": ["rotaryswitch"],
 		"wiper": [
 			"variable american resistor",
@@ -545,6 +556,44 @@
 		{ "name": "rotated numbers", "displayName": "Rotated numbers", "also": ["flipflop"] },
 		{ "name": "no topmark", "displayName": "No top mark" },
 		{ "name": "multipoles/muxdemux/square pins=1", "displayName": "Square pins" },
+		// seven segment display
+		{
+			"choice": "Digit",
+			"only": ["bare7seg"],
+			"options": [
+				{ "name": "seven seg/value=0", "displayName": "0" },
+				{ "name": "seven seg/value=1", "displayName": "1" },
+				{ "name": "seven seg/value=2", "displayName": "2" },
+				{ "name": "seven seg/value=3", "displayName": "3" },
+				{ "name": "seven seg/value=4", "displayName": "4" },
+				{ "name": "seven seg/value=5", "displayName": "5" },
+				{ "name": "seven seg/value=6", "displayName": "6" },
+				{ "name": "seven seg/value=7", "displayName": "7" },
+				{ "name": "seven seg/value=8", "displayName": "8" },
+				{ "name": "seven seg/value=9", "displayName": "9" },
+				{ "name": "seven seg/value=A", "displayName": "A" },
+				{ "name": "seven seg/value=B", "displayName": "B" },
+				{ "name": "seven seg/value=C", "displayName": "C" },
+				{ "name": "seven seg/value=D", "displayName": "D" },
+				{ "name": "seven seg/value=E", "displayName": "E" },
+				{ "name": "seven seg/value=F", "displayName": "F" },
+				{ "name": "seven seg/value=-", "displayName": "-" },
+			],
+		},
+		{
+			"choice": "Dot",
+			"only": ["bare7seg"],
+			"options": [
+				{ "name": "seven seg/dot=on", "displayName": "on" },
+				{ "name": "seven seg/dot=off", "displayName": "off" },
+				{ "name": "seven seg/dot=empty", "displayName": "empty space" },
+			],
+		},
+		{
+			"choice": "Box",
+			"only": ["bare7seg"],
+			"options": [{ "name": "seven seg/box=on", "displayName": "on" }],
+		},
 		// path components
 		{ "name": "twolineschoke", "displayName": "two lines" },
 		{ "name": "diode straight whiskers", "displayName": "straight whiskers" },
@@ -706,7 +755,7 @@
 			"min": 0,
 			"max": 16,
 			"step": 0.5,
-			"also": ["muxdemux"],
+			"also": ["muxdemux", "demux"],
 		},
 		{
 			"key": "multipoles/muxdemux/inset Lh",
@@ -725,7 +774,7 @@
 			"min": 0,
 			"max": 32,
 			"step": 0.5,
-			"also": ["muxdemux"],
+			"also": ["muxdemux", "demux"],
 		},
 		{
 			"key": "multipoles/muxdemux/base len",
@@ -742,7 +791,7 @@
 			"min": 0,
 			"max": 1,
 			"step": 0.05,
-			"only": ["dipchip", "qfpchip", "muxdemux"],
+			"only": ["dipchip", "qfpchip", "muxdemux", "demux", "one bit adder", "ALU"],
 		},
 		{
 			"key": "multipoles/external pad fraction",
@@ -821,6 +870,36 @@
 	// Components which are not in the manual
 	"add": [{ "type": "path", "id": "stroke triac", "after": "full triac", "fillable": true }],
 
+	// Buttons of the library for a component with options, which aren't styles of CircuiTikZ: examples of the manual
+	"presets": [
+		{
+			"id": "flipflop",
+			"name": "Flip-flop with negated clock and reset",
+			"options": {
+				"multipoles/flipflop/t1": "A",
+				"multipoles/flipflop/t3": "B",
+				"multipoles/flipflop/t6": "Q",
+				"multipoles/flipflop/t4": "\\ctikztextnot{Q}",
+				"multipoles/flipflop/t2": "\\texttt{CLK}",
+				"multipoles/flipflop/c2": 1,
+				"multipoles/flipflop/n2": 1,
+				"multipoles/flipflop/td": "rst",
+				"multipoles/flipflop/nd": 1,
+			},
+		},
+		{
+			"id": "flipflop",
+			"name": "Flip-flop JK with the clock at the bottom",
+			"options": {
+				"multipoles/flipflop/t1": "J",
+				"multipoles/flipflop/t2": "K",
+				"multipoles/flipflop/t6": "Q",
+				"multipoles/flipflop/t4": "\\ctikztextnot{Q}",
+				"multipoles/flipflop/c3": 1,
+			},
+		},
+	],
+
 	// Components of the manual that the app doesn't have (yet)
 	"skip": [
 		"short",
@@ -842,11 +921,8 @@
 		"inline invschmitt",
 		"inline tgate",
 		"inline double tgate",
+		// examples of the manual, see "presets"
 		"flipflop AB",
 		"flipflop myJK",
-		"demux",
-		"one bit adder",
-		"ALU",
-		"bare7seg",
 	],
 }

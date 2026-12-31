@@ -179,9 +179,9 @@ export function renderDrawing(
 }
 
 /** The drawing of a new component in the default colors, for the library */
-export function createThumbnail(symbol: ComponentSymbol): SVG.Svg {
+export function createThumbnail(symbol: ComponentSymbol, tikzOptions = optionNames(symbol.defaultOptions)): SVG.Svg {
 	const placement = { direction: 0, mirror: false, invert: false, scale: 1, voltageConvention: "noold" }
-	const drawing = drawComponent(symbol, optionNames(symbol.defaultOptions), { x: 1, y: 1 }, (options) =>
+	const drawing = drawComponent(symbol, tikzOptions, { x: 1, y: 1 }, (options) =>
 		symbol.isNodeSymbol ?
 			drawNode(symbol.tikzName, options, null)
 		:	drawPathSymbol(symbol.tikzName, options, null, placement)
