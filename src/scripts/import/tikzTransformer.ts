@@ -35,6 +35,7 @@ import { PX } from "../ctikz/svg"
 import { LIBRARY } from "../../generated/ctikz/library"
 import { OPTIONS } from "../../generated/ctikz/options"
 import type { OptionValue } from "../save/legacyOptions"
+import { SUSPICIOUS_NUMBER_HINT } from "./diagnostics"
 import { expandMacros } from "./macroExpander"
 import { annotationOfName, componentOfName, type StyleFamily } from "./symbolNames"
 import {
@@ -258,8 +259,8 @@ class TransformContext {
 			}
 			if (!value) continue
 			if (opts.scale && (key === "scale" || key === "xscale" || key === "yscale")) {
-				const s = parseFloat(value)
-				if (!Number.isFinite(s)) continue
+				const s = this.readNumber(e)
+				if (s === undefined) continue
 				t =
 					key === "scale" ? scaleAffine(s, s)
 					: key === "xscale" ? scaleAffine(s, 1)
@@ -286,8 +287,8 @@ class TransformContext {
 				}
 				t = translateAffine(v.x, v.y)
 			} else if (opts.rotate && key === "rotate") {
-				const deg = parseFloat(value)
-				if (!Number.isFinite(deg)) continue
+				const deg = this.readNumber(e)
+				if (deg === undefined) continue
 				t = rotateAffine(deg)
 			} else {
 				continue
@@ -297,6 +298,54 @@ class TransformContext {
 		}
 		this.transformStack.push({ m, transformShape })
 		return used
+	}
+
+	/** The options with a warning about their number: the ones of a scope are read again for each path in it */
+	private readonly warnedNumbers = new WeakSet<TikzOption>()
+
+	/**
+	 * The number that an option starts with, or undefined. LaTeX stops with an error if something else follows (`9x0`), or
+	 * calculates (`45+45`), so there is a warning that the number might be wrong.
+	 */
+	readNumber(e: TikzOption): number | undefined {
+		// pgf ignores the unit pt
+		const match = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(?:pt$)?/i.exec(stripBraces(e.value ?? ""))
+		if (!match) return undefined
+		if (match[0].length < stripBraces(e.value).length) this.warnAboutNumber(e, `used ${Number(match[1])}`)
+		return Number(match[1])
+	}
+
+	/** @param consequence what the import did instead, e.g. "used 9" */
+	warnAboutNumber(e: TikzOption, consequence: string): void {
+		if (this.warnedNumbers.has(e)) return
+		this.warnedNumbers.add(e)
+		this.collector.warning(
+			`The number in "${e.key.trim()}=${e.value?.trim()}" might not be correct - ${consequence}.`,
+			{
+				line: e.line,
+				column: e.column,
+				code: "suspicious-number",
+				suggestion: SUSPICIOUS_NUMBER_HINT,
+			}
+		)
+	}
+
+	/**
+	 * Warns if the drawing can't read the number of a CircuiTikZ key: `multipoles/dipchip/width=2x`
+	 *
+	 * @returns whether it could be read
+	 */
+	checkKnownNumber(e: TikzOption, consequence: string): boolean {
+		const [key, value] = parseKnownOption(e.key, e.value) ?? []
+		// the table has the thickness of a class as a text
+		const kind =
+			/^[^/]+\/thickness$/.test(key) ?
+				(OPTIONS.params[key] ?? "").replace("string", "number")
+			:	OPTIONS.params[key]
+		if (typeof value !== "string" || (kind !== "number" && kind !== "length")) return true
+		if (kind === "length" && LENGTH.test(value)) return true
+		this.warnAboutNumber(e, consequence)
+		return false
 	}
 
 	popTransform(): void {
@@ -980,6 +1029,7 @@ function transformStatement(stmt: TikzStatement, ctx: TransformContext): Compone
 			const csStmt = stmt as CtikzsetStatement
 			for (const opt of csStmt.options.entries) {
 				const val = opt.value ? `=${opt.value}` : ""
+				if (!ctx.checkKnownNumber(opt, "ignored it")) continue
 				const done = ctx.applyGlobalOption(opt.key, opt.value) ?? ctx.applyKnownDefault(opt.key, opt.value)
 				if (done) {
 					ctx.collector.info(`Applied \\ctikzset option "${opt.key}${val}" (${done}).`, {
@@ -1366,7 +1416,7 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 	}
 	const flushWaiting = () => {
 		for (const el of waitingNodes) {
-			const t = nodePathPosition(el) ?? 1
+			const t = nodePathPosition(el, ctx) ?? 1
 			const a = prev ?? last
 			const b = last
 			placeEmbedded(el, { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
@@ -1540,7 +1590,7 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 					break
 				}
 				// `(1,0) node[near end]{a}` sits on the segment that just ended; without `pos` it sits on the point.
-				const t = el.command === "node" ? nodePathPosition(el) : undefined
+				const t = el.command === "node" ? nodePathPosition(el, ctx) : undefined
 				const pos =
 					t !== undefined && prev && last ?
 						{ x: prev.x + (last.x - prev.x) * t, y: prev.y + (last.y - prev.y) * t }
@@ -1660,7 +1710,7 @@ function roundShape(
 }
 
 /** Where along its segment `midway`, `near end`, `pos=0.3`, ... put a node (0 = start, 1 = end). */
-function nodePathPosition(el: TikzPathEmbeddedNode): number | undefined {
+function nodePathPosition(el: TikzPathEmbeddedNode, ctx: TransformContext): number | undefined {
 	const named: Record<string, number> = {
 		"at start": 0,
 		"very near start": 0.125,
@@ -1674,8 +1724,8 @@ function nodePathPosition(el: TikzPathEmbeddedNode): number | undefined {
 		const key = e.key.trim()
 		if (key in named && !e.value) return named[key]
 		if (key === "pos" && e.value) {
-			const v = parseFloat(e.value)
-			if (Number.isFinite(v)) return v
+			const v = ctx.readNumber(e)
+			if (v !== undefined) return v
 		}
 	}
 	return undefined
@@ -1850,7 +1900,8 @@ function stripMathDelimiters(s: string): string {
 function extractVoltageFromOptions(
 	componentName: string,
 	entries: TikzOption[],
-	consumed: Set<string>
+	consumed: Set<string>,
+	ctx: TransformContext
 ): { label: string; pos?: string; dir?: string; dist?: number; bump?: number; shift?: number; style?: string } | null {
 	let voltageLabel: string | undefined
 	let pos: string | undefined
@@ -1875,14 +1926,14 @@ function extractVoltageFromOptions(
 			}
 			consumed.add(k)
 		} else if (setting === distanceKey && e.value) {
-			dist = parseFloat(e.value)
-			consumed.add(k)
+			dist = ctx.readNumber(e)
+			if (dist !== undefined) consumed.add(k)
 		} else if (setting === bumpKey && e.value) {
-			bump = parseFloat(e.value)
-			consumed.add(k)
+			bump = ctx.readNumber(e)
+			if (bump !== undefined) consumed.add(k)
 		} else if (setting === "voltage/shift" && e.value) {
-			shift = parseFloat(e.value)
-			consumed.add(k)
+			shift = ctx.readNumber(e)
+			if (shift !== undefined) consumed.add(k)
 		} else if (k === "voltage" && e.value) {
 			// `voltage=european` sets the voltage display style
 			style = e.value
@@ -1902,9 +1953,9 @@ function extractVoltageFromOptions(
 	} = { label: voltageLabel }
 	if (pos) result.pos = pos
 	if (dir) result.dir = dir
-	if (dist !== undefined && !isNaN(dist)) result.dist = dist
-	if (bump !== undefined && !isNaN(bump)) result.bump = bump
-	if (shift !== undefined && !isNaN(shift)) result.shift = shift
+	if (dist !== undefined) result.dist = dist
+	if (bump !== undefined) result.bump = bump
+	if (shift !== undefined) result.shift = shift
 	if (style) result.style = style
 	return result
 }
@@ -1917,7 +1968,8 @@ function extractVoltageFromOptions(
  */
 function extractCurrentFromOptions(
 	entries: TikzOption[],
-	consumed: Set<string>
+	consumed: Set<string>,
+	ctx: TransformContext
 ): { label: string; below?: boolean; backwards?: boolean; start?: boolean; dist?: number } | null {
 	let currentLabel: string | undefined
 	let below: boolean | undefined
@@ -1942,8 +1994,8 @@ function extractCurrentFromOptions(
 			if (modifiers.length >= 2) start = modifiers[0] === ">" || modifiers[0] === "<"
 			consumed.add(k)
 		} else if (k === "current/distance" && e.value) {
-			dist = parseFloat(e.value)
-			consumed.add(k)
+			dist = ctx.readNumber(e)
+			if (dist !== undefined) consumed.add(k)
 		}
 	}
 
@@ -1954,7 +2006,7 @@ function extractCurrentFromOptions(
 	if (below !== undefined) result.below = below
 	if (backwards !== undefined) result.backwards = backwards
 	if (start !== undefined) result.start = start
-	if (dist !== undefined && !isNaN(dist)) result.dist = dist
+	if (dist !== undefined) result.dist = dist
 	return result
 }
 
@@ -1985,7 +2037,8 @@ function extractPathLabelFromOptions(
 			consumed.add(k)
 		} else if (k === "label distance" && e.value) {
 			const d = parseDimension(e.value)
-			if (d) distanceCm = convertDimension(d, "cm")
+			if (!d) continue
+			distanceCm = convertDimension(d, "cm")
 			consumed.add(k)
 		}
 	}
@@ -2083,9 +2136,9 @@ function roundedCornersFromOptions(
 	consumed: Set<string>
 ): { value: number; unit: "pt" } | undefined {
 	const corners = entries.findLast((e) => e.key.trim() === "rounded corners")
-	if (!corners) return undefined
+	const d = corners?.value === undefined ? { value: 4, unit: "pt" } : parseDimension(corners.value)
+	if (!corners || !d) return undefined
 	consumed.add(corners.key)
-	const d = parseDimension(corners.value) ?? { value: 4, unit: "pt" }
 	return { value: roundTo(convertDimension(d, "pt"), 6), unit: "pt" }
 }
 
@@ -2133,8 +2186,9 @@ function extractStrokeFromOptions(
 		} else if (k === "color" && v) {
 			stroke.color = stroke.color ?? colorOption(v, k, ctx, where)
 		} else if ((k === "draw opacity" || k === "opacity") && v) {
-			const o = parseFloat(v)
-			if (Number.isFinite(o)) stroke.opacity = o
+			const o = ctx.readNumber(e)
+			if (o === undefined) continue
+			stroke.opacity = o
 		} else if (lineWidthOf(e) !== undefined) {
 			widthPt = lineWidthOf(e)
 		} else if (k in DASH_KEYWORDS && !v) {
@@ -2194,8 +2248,8 @@ function extractFillFromOptions(
 			else if (!e.value) filled = true
 			consumed.add(e.key)
 		} else if (k === "fill opacity" && e.value) {
-			opacity = parseFloat(e.value)
-			consumed.add(e.key)
+			opacity = ctx.readNumber(e)
+			if (opacity !== undefined) consumed.add(e.key)
 		}
 	}
 	// `fill` without a colour uses the current colour: a bare colour option, else black.
@@ -2332,7 +2386,13 @@ function withoutBraces(value: string): string {
  * Saves the options which the library doesn't list but the symbol reads: CircuiTikZ's own value of a choice
  * (`thyristor style=legacy`) and the settings that keepLook writes into a component (`bipoles/thickness=5`).
  */
-function saveOtherOptions(save: any, entries: TikzOption[], consumed: Set<string>, symbol?: ComponentSymbol): void {
+function saveOtherOptions(
+	save: any,
+	entries: TikzOption[],
+	consumed: Set<string>,
+	ctx: TransformContext,
+	symbol?: ComponentSymbol
+): void {
 	const offered = new Set(
 		symbol?.possibleEnumOptions.flatMap((choice) => choice.options.map((o) => parseOption(o.name)[0]))
 	)
@@ -2358,6 +2418,7 @@ function saveOtherOptions(save: any, entries: TikzOption[], consumed: Set<string
 		if (save.type === "node" && written !== tikzOption(key, value, true).split("=")[0]) continue
 		if (!offered.has(key) && !keptAsOption(save, key)) continue
 		save.options = { ...save.options, [key]: value }
+		ctx.checkKnownNumber(e, "kept it for the export, but it isn't drawn")
 		consumed.add(e.key)
 	}
 }
@@ -2494,8 +2555,8 @@ function buildPathSymbolSave(
 	}
 
 	// Extract voltage, current, label and colours from the option list.
-	const voltage = extractVoltageFromOptions(hit.symbol.tikzName, hit.options, consumed)
-	const current = extractCurrentFromOptions(hit.options, consumed)
+	const voltage = extractVoltageFromOptions(hit.symbol.tikzName, hit.options, consumed, ctx)
+	const current = extractCurrentFromOptions(hit.options, consumed, ctx)
 	const pathLabel = extractPathLabelFromOptions(hit.options, consumed)
 	const colors = symbolColorsFromOptions(hit.options, consumed, ctx, stmt)
 
@@ -2547,7 +2608,7 @@ function buildPathSymbolSave(
 	if (invert) save.invert = true
 	if (poles) save.poles = { start: poles.start, end: poles.end }
 	if (current && current.below === undefined && ctx.currentIsBelow(save)) current.below = true
-	saveOtherOptions(save, hit.options, consumed, hit.symbol)
+	saveOtherOptions(save, hit.options, consumed, ctx, hit.symbol)
 
 	// Report any options that weren't consumed by any of the above extractors.
 	reportUnconsumedOptions(hit.options, consumed, ctx, stmt.line, stmt.column, hit.symbol.tikzName)
@@ -2587,20 +2648,21 @@ function buildShortOpenSave(
 	const label = extractPathLabelFromOptions(entries, consumed)
 	if (label) save.label = label
 	if (kind === "short") {
-		const current = extractCurrentFromOptions(entries, consumed)
+		const current = extractCurrentFromOptions(entries, consumed, ctx)
 		if (current) save.current = current
 	} else {
-		const voltage = extractVoltageFromOptions(kind, entries, consumed)
+		const voltage = extractVoltageFromOptions(kind, entries, consumed, ctx)
 		if (voltage) save.voltage = voltage
 	}
 	for (const e of entries) {
 		if (/^(\/tikz\/)?(circuitikz\/)?bipoles\/length$/.test(e.key.trim()) && e.value) {
 			const d = parseDimension(e.value)
-			if (d) save.scale = roundTo(convertDimension(d, "cm") / 1.4, 3)
+			if (!d) continue
+			save.scale = roundTo(convertDimension(d, "cm") / 1.4, 3)
 			consumed.add(e.key)
 		}
 	}
-	saveOtherOptions(save, entries, consumed)
+	saveOtherOptions(save, entries, consumed, ctx)
 	reportUnconsumedOptions(entries, consumed, ctx, stmt.line, stmt.column, kind)
 	return save as ComponentSaveObject
 }
@@ -2802,7 +2864,7 @@ function buildMainNodeSave(
 			ctx.rememberAnchors(spec.name, at, anchors)
 		}
 		if (spec.label && spec.label.trim().length > 0) save.label = { value: stripMathDelimiters(spec.label) }
-		saveOtherOptions(save, entries, consumed, hit.symbol)
+		saveOtherOptions(save, entries, consumed, ctx, hit.symbol)
 		reportUnconsumedOptions(entries, consumed, ctx, spec.line, spec.column)
 		return { save, extra: [], textBox: false, strokeWidthPt: 0 }
 	}
@@ -3317,24 +3379,24 @@ function nodeShape(
 	let rotation = inherited.rotation
 	let sx = inherited.scale
 	let sy = inherited.scale
-	const own = numericOption(entries, "rotate") ?? numericOption(entries, "rotation")
+	const own = numericOption(entries, ctx, "rotate") ?? numericOption(entries, ctx, "rotation")
 	if (own !== undefined) {
 		rotation += own
 		consumed.add("rotate")
 		consumed.add("rotation")
 	}
-	const s = numericOption(entries, "scale")
+	const s = numericOption(entries, ctx, "scale")
 	if (s !== undefined && s > 0) {
 		sx *= s
 		sy *= s
 		consumed.add("scale")
 	}
-	const xs = numericOption(entries, "xscale")
+	const xs = numericOption(entries, ctx, "xscale")
 	if (xs !== undefined && xs !== 0) {
 		sx *= xs
 		consumed.add("xscale")
 	}
-	const ys = numericOption(entries, "yscale")
+	const ys = numericOption(entries, ctx, "yscale")
 	if (ys !== undefined && ys !== 0) {
 		sy *= ys
 		consumed.add("yscale")
@@ -3406,7 +3468,10 @@ function applyCoordShift(
 		if (!value) continue
 		if (key === "xshift" || key === "yshift") {
 			const d = dimensionToPx(value, "pt")
-			if (d === undefined) continue
+			if (d === undefined) {
+				ctx.warnAboutNumber(e, "ignored it")
+				continue
+			}
 			if (key === "xshift") dx += d
 			else dy += d
 		} else if (key === "shift") {
@@ -3519,11 +3584,11 @@ function toPixels(value: number, unit: string): number {
 // Utility helpers
 // ===================================================================================== //
 
-function numericOption(entries: TikzOption[], key: string): number | undefined {
+function numericOption(entries: TikzOption[], ctx: TransformContext, key: string): number | undefined {
 	for (const e of entries) {
 		if (e.key === key && e.value) {
-			const n = parseFloat(e.value)
-			if (!Number.isNaN(n)) return n
+			const n = ctx.readNumber(e)
+			if (n !== undefined) return n
 		}
 	}
 	return undefined

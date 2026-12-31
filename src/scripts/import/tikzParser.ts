@@ -1,4 +1,4 @@
-import type { DiagnosticsCollector } from "./diagnostics"
+import { SUSPICIOUS_NUMBER_HINT, type DiagnosticsCollector } from "./diagnostics"
 import { tokenizeTikz } from "./tikzLexer"
 import type { TikzToken, TikzTokenType } from "./tikzLexer"
 
@@ -764,6 +764,29 @@ class TikzParser {
 		return element
 	}
 
+	/**
+	 * The two numbers of a coordinate, or undefined. LaTeX stops with an error if something else follows one (`9x0`), or
+	 * calculates (`1+1`), so there is a warning that the number might be wrong.
+	 */
+	private coordinateNumbers(...parts: [TikzToken[], TikzToken[]]): { value: number; unit?: string }[] | undefined {
+		const numbers = parts.map(numberFromTokens)
+		if (numbers.includes(undefined)) return undefined
+		numbers.forEach(({ value, unit, length }, i) => {
+			const tokens = parts[i]
+			if (length === tokens.length) return
+			this.collector.warning(
+				`The number "${this.sourceOfTokens(tokens)}" might not be correct - used ${value}${unit ?? ""}.`,
+				{
+					line: tokens[0].line,
+					column: tokens[0].column,
+					code: "suspicious-number",
+					suggestion: SUSPICIOUS_NUMBER_HINT,
+				}
+			)
+		})
+		return numbers
+	}
+
 	private classifyParenBody(bodyTokens: TikzToken[], open: TikzToken): TikzPathCoordinate | TikzPathNamedPoint {
 		if (bodyTokens.length === 0) {
 			return {
@@ -788,9 +811,9 @@ class TikzParser {
 			// Numeric xy.
 			const left = bodyTokens.slice(0, commaIdx)
 			const right = bodyTokens.slice(commaIdx + 1)
-			const x = numberFromTokens(left)
-			const y = numberFromTokens(right)
-			if (x && y) {
+			const numbers = this.coordinateNumbers(left, right)
+			if (numbers) {
+				const [x, y] = numbers
 				return {
 					kind: "coord",
 					relative: false,
@@ -813,9 +836,9 @@ class TikzParser {
 		if (colonIdx !== -1) {
 			const left = bodyTokens.slice(0, colonIdx)
 			const right = bodyTokens.slice(colonIdx + 1)
-			const angle = numberFromTokens(left)
-			const radius = numberFromTokens(right)
-			if (angle && radius) {
+			const numbers = this.coordinateNumbers(left, right)
+			if (numbers) {
+				const [angle, radius] = numbers
 				return {
 					kind: "coord",
 					relative: false,
@@ -1310,19 +1333,24 @@ class TikzParser {
  *   NUMBER                    → {value, unit}
  *   NUMBER IDENTIFIER(unit)   → {value, unit}
  *   IDENTIFIER(unit-less name) → undefined
+ * `length` is how many tokens it used.
  */
-function numberFromTokens(tokens: TikzToken[]): { value: number; unit?: string } | undefined {
+function numberFromTokens(tokens: TikzToken[]): { value: number; unit?: string; length: number } | undefined {
 	if (tokens.length === 0) return undefined
 	const first = tokens[0]
 	if (first.type !== "NUMBER") return undefined
 	const value = first.parsed?.numeric
 	if (value === undefined || Number.isNaN(value)) return undefined
 	let unit = first.parsed?.unit
+	let length = 1
 	if (unit === undefined && tokens.length >= 2 && tokens[1].type === "IDENTIFIER") {
 		const candidate = tokens[1].value
-		if (/^(cm|mm|pt|in|em|ex)$/.test(candidate)) unit = candidate
+		if (/^(cm|mm|pt|in|em|ex)$/.test(candidate)) {
+			unit = candidate
+			length = 2
+		}
 	}
-	return { value, unit }
+	return { value, unit, length }
 }
 
 /**

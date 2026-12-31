@@ -61,7 +61,7 @@ function mixColor(expr: string): [number, number, number] | undefined {
 	let color = XCOLOR_BASE[parts[0]]
 	if (!color) return undefined
 	for (let i = 1; i < parts.length; i += 2) {
-		const pct = parseFloat(parts[i])
+		const pct = /^[\d.]+$/.test(parts[i]) ? Number(parts[i]) : NaN
 		const other = XCOLOR_BASE[parts[i + 1] ?? "white"]
 		if (!Number.isFinite(pct) || pct < 0 || pct > 100 || !other) return undefined
 		const t = pct / 100
