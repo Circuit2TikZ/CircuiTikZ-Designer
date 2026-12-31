@@ -1281,6 +1281,18 @@ export class MainController {
 		document.getElementById("componentFilterInput").addEventListener("input", this.filterComponents)
 		document.getElementById("filterRegexButton").addEventListener("click", this.filterComponents)
 
+		const searchBar = document.getElementById("componentFilterInput")
+		const focusSearch = () => {
+			searchBar.focus()
+			leftOffcanvas.removeEventListener("shown.bs.offcanvas", focusSearch)
+		}
+		// The search would keep the focus until the library is gone, and get the shortcuts that are pressed meanwhile. If the
+		// library closes while it still opens, "shown" comes after "hide".
+		leftOffcanvas.addEventListener("hide.bs.offcanvas", () => {
+			leftOffcanvas.removeEventListener("shown.bs.offcanvas", focusSearch)
+			searchBar.blur()
+		})
+
 		const addComponentButton: HTMLAnchorElement = document.getElementById("addComponentButton") as HTMLAnchorElement
 		addComponentButton.addEventListener(
 			"click",
@@ -1288,13 +1300,8 @@ export class MainController {
 				this.switchMode(Modes.DRAG_PAN)
 				leftOffcanvasOC.toggle()
 				if (leftOffcanvas.classList.contains("showing") && ev.pointerType !== "touch") {
-					let searchBar = document.getElementById("componentFilterInput")
-					const refocus = () => {
-						searchBar.focus()
-						leftOffcanvas.removeEventListener("shown.bs.offcanvas", refocus)
-					}
-					refocus()
-					leftOffcanvas.addEventListener("shown.bs.offcanvas", refocus)
+					searchBar.focus()
+					leftOffcanvas.addEventListener("shown.bs.offcanvas", focusSearch)
 				}
 			}).bind(this),
 			{ passive: true }
