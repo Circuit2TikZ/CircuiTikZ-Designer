@@ -78,11 +78,12 @@ const TURNS: Placement[] = [
 ]
 
 const cases: Case[] = []
-const mine: { label: string; ops: () => Op[] | string }[] = []
+const mine: { label: string; ops: () => Op[] | string; texts: boolean }[] = []
 for (const p of paths) {
 	if (only && !only.test(p.id)) continue
 	const options = [...p.options, ...p.choices.flatMap((choice) => choice.options)].map((o) => o.name)
-	for (const list of [[], ...options.map((o) => [o])])
+	const texts = p.texts ? [p.texts.map((key) => `${key}=$x_1$ y${key}`)] : []
+	for (const list of [[], ...texts, ...options.map((o) => [o])])
 		for (const t of TURNS) {
 			const fill = t.fill && p.fillable ? "red" : null
 			const thickness = t.thickness && thicknessKey("path", p.id)
@@ -104,7 +105,7 @@ for (const p of paths) {
 					`\\ctikzset{${doc}}\\begin{pgfscope}\\pgfsetlinewidth{${t.lineWidth}pt}` +
 					`\\draw[line width=${t.lineWidth}pt] (0,0) to[${keys.join(", ")}] (${t.end.join()});\\end{pgfscope}`,
 			})
-			mine.push({ label: keys.join(", "), ops: () => draw(p.id, drawn, fill, t) })
+			mine.push({ label: keys.join(", "), ops: () => draw(p.id, drawn, fill, t), texts: texts.includes(list) })
 		}
 }
 
@@ -128,6 +129,11 @@ function draw(name: string, options: string[], fill: string | null, t: Placement
 	const mid: [number, number] = [end[0] / 2, end[1] / 2]
 	const place = (ops: Op[], [x, y]: [number, number]) => {
 		for (const o of ops) {
+			if (o.op === "text") {
+				if ([".", "initial", "document"].includes(o.fill)) o.fill = t.color || "black"
+				o.m[4] += x
+				o.m[5] += y
+			}
 			const points = "p" in o ? o.p : []
 			for (let i = 0; i < points.length; i += 2) {
 				points[i] += x
@@ -164,12 +170,14 @@ function draw(name: string, options: string[], fill: string | null, t: Placement
 			:	[]
 	})
 	// LaTeX draws the nodes after the path, but it boxes (and traces) them before
-	return [...place(body, mid), ...poles, ...rt.ops].filter((o) => o.op !== "text")
+	return [...place(body, mid), ...poles, ...rt.ops]
 }
 
+const textsOnly = (ops: Op[]) => ops.filter((o) => o.op === "text")
+const withoutTexts = (ops: Op[]) => ops.filter((o) => o.op !== "text")
 /** Without texts, and without the moves of \drawpoles, which draw nothing */
 const traced = (ops: Op[]) =>
-	ops.filter((o, i) => o.op !== "text" && !(o.op === "M" && ops[i + 1]?.op === "M" && i > ops.length - 9))
+	withoutTexts(ops).filter((o, i, ops) => !(o.op === "M" && ops[i + 1]?.op === "M" && i > ops.length - 9))
 
 const traces = runOracle(cases)
 const fails = new Map<string, string[]>()
@@ -181,11 +189,12 @@ mine.forEach((m, i) => {
 		const ops = m.ops()
 		if (typeof ops === "string") diff = ops
 		else {
-			diff = compare(traced(traces[i].ops), ops)
+			diff = compare(traced(traces[i].ops), withoutTexts(ops))
 			if (diff && !compare(unordered(traces[i].ops), unordered(ops), 0.02)) {
 				diff = undefined
 				reordered++
 			}
+			if (m.texts) diff ??= compare(textsOnly(traces[i].ops), textsOnly(ops))
 		}
 	}
 	if (!diff) pass++

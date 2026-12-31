@@ -27,7 +27,8 @@ import { currentDefaults, placePath, voltageDefaults, voltageSetting, type Volta
 import { symbolThickness, thicknessKey } from "../ctikz/classKeys"
 import { keptAsOption } from "../ctikz/keepLook"
 import { DEFAULT_LINE_WIDTH, documentOptions, drawNode } from "../ctikz/nodeDrawing"
-import { isPinText } from "../ctikz/pinLabels"
+import { blockTextOfOption } from "../ctikz/blockTexts"
+import { hasClosedBraces, isPinText } from "../ctikz/pinLabels"
 import { isKnownDefault, OFF_KEYS, offValue, switchedOption, tikzOption } from "../ctikz/optionSwitches"
 import { splitOptions } from "../ctikz/optstore"
 import { OPTIONS } from "../../generated/ctikz/options"
@@ -2324,6 +2325,12 @@ function parseKnownOption(rawKey: string, rawValue: string | undefined): [string
 	return isKnownDefault(...parsed) ? parsed : undefined
 }
 
+/** The value of `t={A, B}` as TeX reads it. The braces of `{A}{B}` don't belong together. */
+function withoutBraces(value: string): string {
+	const text = value.trim()
+	return /^\{.*\}$/s.test(text) && hasClosedBraces(text.slice(1, -1)) ? text.slice(1, -1).trim() : text
+}
+
 /**
  * Saves the options which the library doesn't list but the symbol reads: CircuiTikZ's own value of a choice
  * (`thyristor style=legacy`) and the settings that keepLook writes into a component (`bipoles/thickness=5`).
@@ -2336,7 +2343,13 @@ function saveOtherOptions(save: any, entries: TikzOption[], consumed: Set<string
 		if (consumed.has(e.key)) continue
 		const pinText = e.key.trim().replace(/^(\/tikz\/)?circuitikz\//, "")
 		if (symbol?.pinLabels && isPinText(symbol.pinLabels, pinText) && e.value !== undefined) {
-			save.options = { ...save.options, [pinText]: e.value.trim() }
+			save.options = { ...save.options, [pinText]: withoutBraces(e.value) }
+			consumed.add(e.key)
+			continue
+		}
+		const blockText = blockTextOfOption(e.key, symbol?.possibleTexts ?? [], save.type === "node")
+		if (blockText && e.value !== undefined) {
+			save.options = { ...save.options, [blockText]: withoutBraces(e.value) }
 			consumed.add(e.key)
 			continue
 		}

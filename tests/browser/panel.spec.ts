@@ -320,3 +320,46 @@ test("labels of several multiplexers: the pins that all of them have", async ({ 
 	await expect(rows).toHaveCount(6)
 	await expect(page.locator('[aria-label="Text of left 2"]')).toHaveValue("x")
 })
+
+test("the texts of blocks are typed in the panel", async ({ app, page }) => {
+	const field = (name: string) => page.locator(`input[aria-label="${name}"]`)
+	await app.importText(
+		"\\draw (0, 5) to[twoport] (3, 5) (4, 5) to[twoportsplit, t1=A] (7, 5); \\node[fourport, t={a, b}] at (9, 5) {};"
+	)
+	const start = await app.components()
+	// the import selects everything
+	await app.click(1.5, 3)
+	await app.click(1.5, 5)
+	await field("Text").fill("0.50")
+	await expect(page.locator('button[aria-label^="Clock input"]')).toHaveCount(0)
+	await field("Text").fill("\\small $x_1$")
+	// the last valid text stays
+	await field("Text").fill("x_1")
+	await expect(page.locator(".invalid-feedback:visible")).toContainText("needs $ around it")
+	await app.click(5.5, 5)
+	await expect(field("Input text")).toHaveValue("A")
+	await field("Output text").fill("50 \\%")
+	await app.click(1.5, 3)
+	const [twoport, split, fourport] = await app.components()
+	expect(twoport.options).toEqual({ t: "\\small $x_1$" })
+	expect(split.options).toEqual({ t1: "A", t2: "50 \\%" })
+	expect(fourport.options).toEqual({ t: "a, b" })
+
+	const tikz = await app.exportTikz()
+	for (let i = 0; i < 2; i++) await app.press("Control+z")
+	expect(await app.components()).toEqual(start)
+	await app.clear()
+	await app.importText(tikz)
+	expect(await app.hasReport()).toBe(false)
+	expect((await app.components()).map((c) => c.options)).toEqual([twoport, split, fourport].map((c) => c.options))
+	expect(await app.exportTikz()).toBe(tikz)
+	expect((await app.exportSvg()).toLowerCase()).not.toContain("<text")
+
+	// both have a text
+	await app.clear()
+	await app.importText("\\draw (0, 5) to[amp, t=G] (3, 5) (4, 5) to[register] (7, 5);")
+	await app.press("Control+a")
+	await expect(field("Text")).toHaveAttribute("placeholder", "different texts")
+	await field("Text").fill("R")
+	expect((await app.components()).map((c) => c.options)).toEqual([{ t: "R" }, { t: "R" }])
+})

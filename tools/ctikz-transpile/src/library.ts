@@ -111,8 +111,9 @@ export function listComponents(settings = readSettings()): Listed[] {
 
 /** The whole list. The generated drawing code has to exist: it tells which options and pins a component has. */
 export async function buildLibrary(): Promise<LibraryComponent[]> {
-	const { prepareNode, preparePathSymbol } = await import("../../../src/scripts/ctikz/nodeDrawing.ts")
+	const { keysRead, prepareNode, preparePathSymbol } = await import("../../../src/scripts/ctikz/nodeDrawing.ts")
 	const { pinsOf } = await import("../../../src/scripts/ctikz/library.ts")
+	const { blockTextsOf } = await import("../../../src/scripts/ctikz/blockTexts.ts")
 	const { OPTIONS } = await import("../../../src/generated/ctikz/options.ts")
 	const settings = readSettings()
 	const pinLists = new Map(
@@ -205,6 +206,7 @@ export async function buildLibrary(): Promise<LibraryComponent[]> {
 		}
 
 		const { shape } = prepare([], 0)!
+		const texts = blockTextsOf(keysRead(type, id, []))
 		const component: LibraryComponent = {
 			type,
 			id,
@@ -216,6 +218,7 @@ export async function buildLibrary(): Promise<LibraryComponent[]> {
 			choices,
 			...(numbers.length ? { numbers } : {}),
 			...(shape === "flipflop" || shape === "muxdemux" ? { pinLabels: shape } : {}),
+			...(texts.length ? { texts } : {}),
 		}
 		const missing = pinsOf(component, []).filter((pin) => !hasPin([])(pin))
 		if (missing.length > 0) throw new Error(`${id} has no anchor ${missing.join(", ")}`)

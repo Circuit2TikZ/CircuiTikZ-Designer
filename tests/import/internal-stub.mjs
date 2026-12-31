@@ -41,6 +41,7 @@ const createSymbol = (component) => ({
 	tikzName: component.id,
 	isNodeSymbol: component.type === "node",
 	pinLabels: component.pinLabels,
+	possibleTexts: component.texts ?? [],
 	fillable: component.fillable,
 	possibleOptions: component.options,
 	possibleEnumOptions: component.choices,

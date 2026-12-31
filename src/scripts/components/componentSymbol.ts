@@ -1,3 +1,4 @@
+import type { BlockText } from "../ctikz/blockTexts"
 import type { LibraryComponent, LibraryNumber } from "../ctikz/library"
 import { numberOf, pinsOf } from "../ctikz/library"
 import type { LabeledShape } from "../ctikz/pinLabels"
@@ -21,6 +22,7 @@ export class ComponentSymbol {
 	possibleNumbers: LibraryNumber[]
 	/** The shape, if its pins have labels */
 	pinLabels: LabeledShape | undefined
+	possibleTexts: BlockText[]
 	fillable: boolean
 
 	/**
@@ -54,6 +56,7 @@ export class ComponentSymbol {
 		}))
 		this.possibleNumbers = component.numbers ?? []
 		this.pinLabels = component.pinLabels
+		this.possibleTexts = component.texts ?? []
 	}
 
 	/** The options of a new component: the first one of each choice that can't be empty */
