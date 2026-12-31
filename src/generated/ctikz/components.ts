@@ -15,14 +15,14 @@ import * as m from "../../scripts/ctikz/runtime.ts"
 
 type P = Record<string, any>
 
-export const DEFAULTS: P = {"color:pgf@circ@setcolor":false,"color":"black","bipoles/length":39.83385826771653,"nodes width":0.04,"poles/full fill opacity":1,"poles/open fill opacity":1,"open poles fill":"white","current arrow scale":16,"lineWidth":0.4,"normal@currarrow":true,"normal@flowarrow":true,"crossing vertical/relative thickness":1,"crossing vertical/color":"default","crossing vertical/dash":"default","bipoles/crossing/size":0.2,"bipole/inverted":false,"bipoles/border margin":1.1,"bipoles/thickness":2,"connectors/scale":1,"connectors/thickness":"none","bipoles/iecconn/height":0.2,"bipoles/iecconn/width":0.3,"connectors/fill":"none","misc/scale":1,"misc/thickness":"none","dc symbol/width":0.3,"dc symbol/height":0.15,"dc symbol/segments":2,"dc symbol/text offset":6,"dc symbol/relative thickness":1,"ac symbol/height":0.15,"ac symbol/width":0.3,"ac symbol/text offset":6,"grounds/scale":1,"grounds/thickness":"none","monopoles/ground/width":0.25,"monopoles/ground/connectionthickness":1,"monopoles/ground/thickness":2,"monopoles/rground/thickness":2,"monopoles/tground/thickness":3,"grounds/fill":"none","power supplies/scale":1,"power supplies/thickness":"none","monopoles/vcc/width":0.2,"monopoles/vcc/arrow":"legacy","monopoles/vee/arrow":"legacy","bipoles/tline/bare":false,"RF/scale":1,"RF/fill":"none","RF/thickness":"none","bipoles/tline/height":0.3,"bipoles/tline/width":0.6,"bipoles/mstline/height":0.3,"bipoles/mstline/width":1.2,"monopoles/waves/width":0.5,"monopoles/harmonics/width":0.5,"monopoles/bareantenna/width":0.25,"monopoles/bareantenna/label/xanchor":1,"monopoles/bareantenna/label/yanchor":0.5,"monopoles/dinantenna/width":0.2,"monopoles/dinantenna/height":0.6,"tubes/scale":1,"tubes/thickness":"none","monopoles/dynode/width":0.4,"monopoles/dynode/height":0.8,"monopoles/dynode/arc pos":0.5,"monopoles/dynode/arc angle":30,"monopoles/dynode/top width":1,"monopoles/msrstub/height":1,"monopoles/msrstub/width":0.6,"monopoles/msrstub/radius":0.25,"monopoles/msport/width":0.5,"monopoles/antenna/width":0.25,"monopoles/antenna/label/xanchor":0.4,"monopoles/antenna/label/yanchor":0.75,"monopoles/txantenna/label/xanchor":0.4,"monopoles/txantenna/label/yanchor":0.75,"monopoles/txantenna/width":0.25,"monopoles/rxantenna/label/xanchor":0.4,"monopoles/rxantenna/label/yanchor":0.75,"monopoles/rxantenna/width":0.25,"monopoles/match/width":0.4,"bipoles/short/height":0.1,"bipoles/short/width":0.1,"default/scale":1,"bipoles/open/height":0.3,"bipoles/open/width":0.3,"bipoles/multiwire/height":0.4,"bipoles/multiwire/width":0.2,"bipoles/multiwire/spacing":0.05,"resistors/scale":1,"resistors/fill":"none","resistors/thickness":"none","bipoles/generic/height":0.3,"bipoles/generic/width":0.8,"resistors/modifier thickness":1,"bipoles/fix tunable direction":true,"tunable start arrow":"default","tunable end arrow":"default","bipoles/tgeneric/height":0.7,"bipoles/tgeneric/width":0.8,"bipoles/ageneric/height":0.3,"bipoles/ageneric/width":0.8,"bipoles/memristor/height":0.3,"bipoles/memristor/wave height":0.5,"bipoles/memristor/width":0.8,"opto arrows/relative thickness":1,"opto arrows/color":"default","opto arrows/dash":"default","opto start arrow":"default","opto end arrow":"default","bipoles/photoresistor/height":0.6,"bipoles/photoresistor/height 2":0.3,"bipoles/photoresistor/width":0.8,"bipoles/thermistor/main":0.7,"bipoles/thermistor/height":0.428,"bipoles/thermistor/width":0.8,"bipoles/thermistorptc/width":0.8,"bipoles/thermistorptc/main":0.7,"bipoles/thermistorptc/height":0.428,"bipoles/thermistorptc/height 2":0.75,"bipoles/thermistorntc/width":0.8,"bipoles/thermistorntc/main":0.7,"bipoles/thermistorntc/height":0.428,"bipoles/thermistorntc/height 2":0.75,"bipoles/varistor/main":0.7,"bipoles/varistor/height":0.428,"bipoles/varistor/width":0.8,"wiper start arrow":"default","wiper end arrow":"default","bipoles/generic potentiometer/height":0.8,"bipoles/generic potentiometer/height 2":0.3,"bipoles/generic potentiometer/width":0.8,"bipoles/generic potentiometer/wiper pos":0.5,"bipoles/ldgeneric/height":0.8,"bipoles/ldgeneric/width":0.8,"bipoles/ldgeneric/internal scale":0.8,"resistors/zigs":3,"bipoles/resistor/height":0.3,"bipoles/resistor/width":0.8,"resistors/zigzag stub":0,"bipoles/vresistor/height":0.6,"bipoles/vresistor/width":0.8,"bipoles/potentiometer/height":0.8,"bipoles/potentiometer/height 2":0.3,"bipoles/potentiometer/width":0.8,"bipoles/potentiometer/wiper pos":0.5,"bipoles/resistivesens/height":0.6,"bipoles/resistivesens/width":0.8,"bipoles/ldresistor/height":0.8,"bipoles/ldresistor/width":0.8,"bipoles/ldresistor/internal scale":0.8,"capacitors/scale":1,"capacitors/fill":"none","capacitors/thickness":"none","bipoles/capacitor/height":0.6,"bipoles/capacitor/width":0.2,"capacitors/modifier thickness":1,"bipoles/pcapacitor/bend width":1.1,"bipoles/ccapacitor/height":0.6,"bipoles/ccapacitor/width":0.2,"bipoles/ccapacitor/bend width":1.1,"bipoles/ecapacitor/height":0.5,"bipoles/ecapacitor/width":0.2,"bipoles/ecapacitor/font":"\\fontsize {6}{7}\\selectfont \\boldmath ","bipoles/vcapacitor/height":0.6,"bipoles/vcapacitor/width":0.2,"bipoles/vcapacitor/tunable width":3,"bipoles/piezoelectric/height":0.7,"bipoles/piezoelectric/width":0.4,"bipoles/cpe/height":0.6,"bipoles/cpe/width":0.4,"inductors/scale":1,"inductors/thickness":"none","bipoles/cuteinductor/height":0.3,"bipoles/cuteinductor/lower coil height":0.15,"bipoles/cuteinductor/width":0.6,"bipoles/cuteinductor/coils":5,"bipoles/cuteinductor/coil aspect":0.5,"bipoles/inductors/core distance":2,"bipoles/inductors/dot x distance":4,"bipoles/inductors/dot y distance":1,"inductors/modifier thickness":1,"twolineschoke":false,"bipoles/cutechoke/height":0.3,"bipoles/cutechoke/lower coil height":0.15,"bipoles/cutechoke/width":0.6,"bipoles/cutechoke/coils":5,"bipoles/cutechoke/coil aspect":0.5,"bipoles/cutechoke/cstep":0.3,"bipoles/cutechoke/cdist":1.3,"bipoles/cutechoke/cthick":1,"bipoles/vcuteinductor/height":0.6,"bipoles/vcuteinductor/lower coil height":0.3,"bipoles/vcuteinductor/width":0.6,"bipoles/vcuteinductor/coils":5,"bipoles/vcuteinductor/coil aspect":0.5,"bipoles/americaninductor/height":0.3,"bipoles/americaninductor/height 2":0.1,"bipoles/americaninductor/width":0.8,"bipoles/americaninductor/coils":4,"bipoles/americaninductor/coil height":0.15,"bipoles/vamericaninductor/height":0.6,"bipoles/vamericaninductor/height 2":0.2,"bipoles/vamericaninductor/width":0.8,"bipoles/vamericaninductor/coils":4,"bipoles/vamericaninductor/coil height":0.15,"bipoles/fullgeneric/height":0.3,"bipoles/fullgeneric/width":0.8,"bipoles/tfullgeneric/height":0.7,"bipoles/tfullgeneric/width":0.8,"voltage dir/RP:pgf@circ@fixbatteries":false,"batteries/scale":1,"batteries/thickness":"none","bipoles/battery/height":0.6,"bipoles/battery/width":0.3,"bipoles/battery1/height":0.6,"bipoles/battery1/width":0.3,"bipoles/battery2/height":0.6,"bipoles/battery2/width":0.3,"pd arrows to cathode":false,"bipoles/solar/height":0.6,"bipoles/solar/width":0.3,"sources/scale":1,"sources/fill":"none","sources/thickness":"none","bipoles/vsource/height":0.6,"bipoles/vsource/width":0.6,"voltage dir/RP":false,"outer a":1,"outer b":0,"outer c":0,"outer d":1,"bipoles/vsourceam/height":0.6,"bipoles/vsourceam/width":0.6,"bipoles/vsourceam/margin":0.7,"bipoles/vsourceam/inner plus":"$+$","bipoles/vsourceam/inner minus":"$\\vphantom {+}-$","sources/symbol/sign rotation":"default","bipoles/vsourcesin/height":0.6,"bipoles/vsourcesin/width":0.6,"sources/symbol/thickness":1,"sources/symbol/rotate":90,"bipoles/vsourcesquare/height":0.6,"bipoles/vsourcesquare/width":0.6,"bipoles/vsourcetri/height":0.6,"bipoles/vsourcetri/width":0.6,"bipoles/pvsource/height":0.6,"bipoles/pvsource/width":0.6,"bipoles/pvmodule/height":0.6,"bipoles/pvmodule/width":1.2,"bipoles/esource/height":0.6,"bipoles/esource/width":0.6,"bipoles/dcisource/angle":80,"bipoles/dcisource/height":0.6,"bipoles/dcisource/width":0.6,"bipoles/dcvsource/height":0.6,"bipoles/dcvsource/width":0.6,"bipoles/isource/height":0.6,"bipoles/isource/width":0.6,"bipoles/oosource/height":0.39,"bipoles/oosource/width":0.6,"prim/delta":false,"prim/xdelta":false,"prim/wye":false,"prim/eyw":false,"prim/zig":false,"oo upper winding":false,"upper/delta":false,"upper/xdelta":false,"upper/wye":false,"upper/eyw":false,"upper/zig":false,"direction":0,"bipoles/oosourceatrans/height":0.36,"bipoles/oosourceatrans/width":0.5,"bipoles/oosourceatrans/vectorgroupscale":3.33,"bipoles/oosourcetrans/vectorgroupscale":2.78,"bipoles/oosourcetrans/vectorgroupoffset":0.6,"bipoles/oosourcetrans/upper circle size":0.7,"bipoles/oosourcetrans/upper circle offset":1.3,"sources/symbol/delta scale":1,"sources/symbol/xdelta scale":1,"sources/symbol/wye scale":1,"sources/symbol/eyw scale":1,"sources/symbol/zig scale":1,"sources/symbol/delta rot":0,"sources/symbol/xdelta rot":0,"sources/symbol/wye rot":0,"sources/symbol/eyw rot":0,"sources/symbol/zig rot":0,"sources/symbol/prim rot":0,"sources/symbol/upper rot":0,"sources/symbol/xdelta split":0.58,"sec/delta":false,"sec/xdelta":false,"sec/wye":false,"sec/eyw":false,"sec/zig":false,"bipoles/oosourcetrans/height":0.36,"bipoles/oosourcetrans/width":0.6,"sources/symbol/sec rot":0,"tert/delta":false,"tert/xdelta":false,"tert/wye":false,"tert/eyw":false,"tert/zig":false,"bipoles/ooosource/height":0.6,"bipoles/ooosource/width":0.564,"bipoles/ooosource/vectorgroupscale":1,"sources/symbol/tert rot":0,"bipoles/isourceam/height":0.6,"bipoles/isourceam/width":0.6,"bipoles/isourcesin/angle":90,"csources/scale":1,"csources/fill":"none","csources/thickness":"none","bipoles/ecsource/height":0.7,"bipoles/ecsource/width":0.7,"bipoles/cvsource/height":0.7,"bipoles/cvsource/width":0.7,"bipoles/cvsourceam/height":0.7,"bipoles/cvsourceam/width":0.7,"bipoles/cvsourcesin/height":0.7,"bipoles/cvsourcesin/width":0.7,"csources/symbol/thickness":1,"csources/symbol/rotate":90,"bipoles/cisource/height":0.7,"bipoles/cisource/width":0.7,"bipoles/cisourceam/height":0.7,"bipoles/cisourceam/width":0.7,"bipoles/noise sources/fillcolor":"gray!50","bipoles/nullator/height":0.3,"bipoles/nullator/width":0.6,"bipoles/norator/height":0.25,"bipoles/norator/width":0.6,"diodes/scale":1,"diodes/thickness":"none","bipoles/diode/height":0.5,"bipoles/diode/width":0.4,"diode straight whiskers":false,"led arrows from cathode":false,"bipoles/varcap/height":0.5,"bipoles/varcap/width":0.45,"bipole/is strokedsymbol":false,"diodes/fill":"none","bipoles/ddiode/width":0.8,"bipoles/bidirectionaldiode/height":1.1,"bipoles/bidirectionaldiode/width":1,"bipoles/bidirectionaldiode/diode width left":0.3,"bipoles/bidirectionaldiode/diode width right":0.3,"tripoles/thyristor/height":1.1,"tripoles/thyristor/height 2":0.5,"tripoles/thyristor/width":1,"tripoles/thyristor/diode height":0.5,"tripoles/thyristor/diode width left":0.4,"tripoles/thyristor/diode width right":0.3,"tripoles/thyristor/gate height":0,"tripoles/thyristor/gate kink":1,"gto gate start arrow":"default","gto gate end arrow":"default","tripoles/thyristor/gto space up":0.5,"tripoles/thyristor/gto space down":0,"tripoles/thyristor/gto bar width":0.2,"tripoles/triac/height":1.1,"tripoles/triac/width":1,"tripoles/triac/diode width left":0.3,"tripoles/triac/diode width right":0.3,"tripoles/triac/gate kink":1,"switches/scale":1,"switches/thickness":"none","switch start arrow":"default","switch end arrow":"default","bipoles/spst/height":0.35,"bipoles/spst/width":0.35,"bipoles/spst/depth":0.2,"switch arrows/relative thickness":1,"switch arrows/color":"default","switch arrows/dash":"default","bipoles/nos/height":0.3,"bipoles/nos/width":0.35,"bipoles/nos/depth":0.2,"bipoles/ncs/height":0.35,"bipoles/ncs/width":0.35,"bipoles/ncs/depth":0.2,"switches/fill":"none","bipoles/pushbutton/height":0.5,"bipoles/pushbutton/height 2":0.2,"bipoles/pushbutton/width":0.5,"bipoles/reed/height":0.4,"bipoles/reed/width":0.8,"bipoles/reed/depth":0.4,"bipoles/cuteswitch/shape":"ocirc","bipoles/cuteswitch/height":0.6,"bipoles/cuteswitch/height 2":0.2,"bipoles/cuteswitch/width":0.5,"bipoles/cuteswitch/thickness":1,"default/thickness":"none","tripoles/toggleswitch/height":0.8,"tripoles/toggleswitch/height 2":0,"tripoles/toggleswitch/width":0.8,"tripoles/thickness":2,"tripoles/spdt/width":0.85,"tripoles/spdt/height":0.45,"tripoles/spdt/margin":0.45,"proximeter/width":0.3,"proximeter/hlines thickness":0.5,"proximeter/hlines position":0.3,"bipoles/jumper/width":0.4,"bipoles/jumper/height":0.4,"bipoles/jumper/depth":0.1,"bipoles/jumper/shape":"ocirc","bipoles/jumper/curvature":2,"bipoles/jumper/open shift":3,"bipoles/solder jumper/width":0.36,"bipoles/solder jumper/height":0.3,"bipoles/solder jumper/close height":0.6,"bipoles/double solder jumper/width":0.57,"instruments/scale":1,"instruments/fill":"none","instruments/thickness":"none","bipoles/ammeter/height":0.6,"bipoles/ammeter/width":0.6,"bipoles/ohmmeter/height":0.6,"bipoles/ohmmeter/width":0.6,"bipoles/voltmeter/height":0.6,"bipoles/voltmeter/width":0.6,"straight instruments":true,"bipoles/oscope/height":0.6,"bipoles/oscope/width":0.6,"bipoles/oscope/waveform":"ramps","bipoles/twoport/text":"","bipoles/smeter/height":0.6,"bipoles/smeter/width":0.6,"bipoles/smeter/index position":80,"bipoles/qmeter/depth":0.4,"bipoles/qmeter/height":0.8,"bipoles/qmeter/width":0.6,"bipoles/qmeter/index position":80,"bipoles/iloop/width":0.4,"bipoles/iloop/height":0.6,"bipoles/currtap/height":0.4,"bipoles/currtap/dot size":0.5,"bipoles/currtap/fill":"default","bipoles/currtap/dash":"none","bipoles/currtap/color":"default","bipoles/currtap/thickness":"default","mechanicals/scale":1,"mechanicals/thickness":"none","bipoles/spring/height":0.5,"bipoles/spring/width":0.5,"mechanicals/fill":"none","bipoles/inerter/height":0.7,"bipoles/inerter/width":0.175,"bipoles/mass/height":0.55,"bipoles/mass/box height":0.4,"bipoles/mass/width":0.5,"bipoles/damper/height":0.35,"bipoles/damper/length":0.3,"bipoles/damper/width":0.4,"electromechanicals/scale":1,"electromechanicals/fill":"none","electromechanicals/thickness":"none","tripoles/elmech/height":0.8,"tripoles/elmech/width":0.6,"misc/fill":"none","bipoles/loudspeaker/height":0.8,"bipoles/loudspeaker/depth":0.3,"bipoles/loudspeaker/width":0.8,"bipoles/mic/height":1.2,"bipoles/mic/depth":0.1,"bipoles/mic/width":0.8,"bipoles/mic/bar thickness":1,"bipoles/tlmic/width":0.5,"bipoles/european gas filled surge arrester/height":0.3,"bipoles/european gas filled surge arrester/width":0.8,"bipoles/european gas filled surge arrester/inside":0.3,"bipoles/american gas filled surge arrester/height":0.6,"bipoles/american gas filled surge arrester/width":0.6,"bipoles/american gas filled surge arrester/inside":0.15,"bipoles/american gas filled surge arrester/dot x":0.25,"bipoles/american gas filled surge arrester/dot y":0.45,"bipoles/american gas filled surge arrester/size":0.1,"bipoles/thermocouple/height":0.25,"bipoles/thermocouple/height 2":0.6,"bipoles/thermocouple/width":0.14,"bipoles/fuse/height":0.2,"bipoles/fuse/width":0.5,"bipoles/afuse/height":0.2,"bipoles/afuse/width":0.5,"bipoles/wfuse/dots":true,"bipoles/wfuse/height":0.2,"bipoles/wfuse/width":0.5,"bipoles/wfuse/shape":"ocirc","bipoles/relais/height":0.8,"bipoles/relais/width":0.3,"bipoles/squid/height":0.6,"bipoles/squid/width":0.6,"bipoles/barrier/height":0.21,"bipoles/barrier/width":0,"bipoles/openbarrier/width":0.3,"bipoles/openbarrier/gap":1,"bipoles/lamp/height":0.6,"bipoles/lamp/width":0.6,"bipoles/bulb/height":0.8,"bipoles/bulb/width":0.8,"bipoles/wbulb/height":0.8,"bipoles/wbulb/width":0.8,"bipoles/neonlampcc/height":0.6,"bipoles/neonlampac/height":0.6,"sparkgap/circle":false,"sparkgap/dot":false,"sparkgap start arrow":"default","sparkgap end arrow":"default","sparkgap/gap":0.05,"bipoles/sparkgap/height":0.6,"bipoles/buzzer/height":0.6,"bipoles/buzzer/width":0.4,"bipoles/buzzer/span":0.6,"all leads":true,"all leads:pgfcirc@draw@output@leads":true,"logic ports/scale":1,"logic ports/fill":"none","logic ports/thickness":"none","tripoles/american and port/width":1.1,"tripoles/american and port/height":0.8,"tripoles/american and port/port width":0.7,"tripoles/american and port/origin":0.8,"tripoles/american and port/inputs":2,"number inputs":0,"tripoles/american nand port/width":1.1,"tripoles/american nand port/height":0.8,"tripoles/american nand port/port width":0.7,"tripoles/american nand port/circle width":0.15,"tripoles/american nand port/origin":0.8,"tripoles/american nand port/inputs":2,"american or shape/roundy":false,"tripoles/american nor port/width":1.1,"tripoles/american nor port/height":0.8,"tripoles/american nor port/port width":0.7,"tripoles/american nor port/circle width":0.15,"tripoles/american nor port/origin":0.8,"tripoles/american nor port/inputs":2,"tripoles/american nor port/angle":70,"tripoles/american nor port/inner":0.3,"tripoles/american or port/width":1.1,"tripoles/american or port/height":0.8,"tripoles/american or port/port width":0.7,"tripoles/american or port/origin":0.8,"tripoles/american or port/inputs":2,"tripoles/american or port/angle":70,"tripoles/american or port/inner":0.3,"tripoles/american xor port/width":1.1,"tripoles/american xor port/height":0.8,"tripoles/american xor port/port width":0.7,"tripoles/american xor port/distance":0.1,"tripoles/american xor port/origin":0.8,"tripoles/american xor port/inputs":2,"tripoles/american xor port/angle":70,"tripoles/american xor port/inner":0.3,"tripoles/american xnor port/width":1.1,"tripoles/american xnor port/height":0.8,"tripoles/american xnor port/port width":0.7,"tripoles/american xnor port/distance":0.1,"tripoles/american xnor port/circle width":0.15,"tripoles/american xnor port/origin":0.8,"tripoles/american xnor port/inputs":2,"tripoles/american xnor port/angle":70,"tripoles/american xnor port/inner":0.3,"bipoles/not port/width":1,"bipoles/not port/height":1,"bipoles/not port/circle width":0.15,"european ports font":"","tripoles/european and port/width":1.4,"tripoles/european and port/height":0.65,"tripoles/european and port/reserved":0.6,"tripoles/european and port/origin":0.8,"tripoles/european and port/inputs":2,"tripoles/european or port/width":1.4,"tripoles/european or port/height":0.65,"tripoles/european or port/reserved":0.6,"tripoles/european or port/origin":0.8,"tripoles/european or port/inputs":2,"tripoles/european xor port/width":1.4,"tripoles/european xor port/height":0.65,"tripoles/european xor port/reserved":0.6,"tripoles/european xor port/origin":0.8,"tripoles/european xor port/inputs":2,"tripoles/european not symbol/circle":false,"tripoles/european not symbol/ieee circle":false,"tripoles/european not port/width":1.4,"tripoles/european not port/not height":0.3,"tripoles/european not port/not width":0.9,"tripoles/european not port/height":0.65,"tripoles/european not port/reserved":0.6,"tripoles/european not port/origin":0.8,"tripoles/european not port/inputs":1,"tripoles/european not shape":"ocirc","ieeestd ports/baselen":0.4,"ieeestd ports/height":2,"ieeestd ports/not radius":0.154,"ieeestd ports/not radius fill":1,"tripoles/european buffer port/width":1.4,"tripoles/european buffer port/height":0.65,"tripoles/european buffer port/reserved":0.6,"tripoles/european buffer port/origin":0.8,"tripoles/european buffer port/inputs":1,"tripoles/european nand port/width":1.4,"tripoles/european nand port/not height":0.3,"tripoles/european nand port/not width":0.9,"tripoles/european nand port/height":0.65,"tripoles/european nand port/reserved":0.6,"tripoles/european nand port/origin":0.8,"tripoles/european nand port/inputs":2,"tripoles/european nor port/width":1.4,"tripoles/european nor port/not height":0.3,"tripoles/european nor port/not width":0.9,"tripoles/european nor port/height":0.65,"tripoles/european nor port/reserved":0.6,"tripoles/european nor port/origin":0.8,"tripoles/european nor port/inputs":2,"tripoles/european xnor port/width":1.4,"tripoles/european xnor port/not height":0.3,"tripoles/european xnor port/not width":0.9,"tripoles/european xnor port/height":0.65,"tripoles/european xnor port/reserved":0.6,"tripoles/european xnor port/origin":0.8,"tripoles/european xnor port/inputs":2,"tripoles/european blank port/width":1.4,"tripoles/european blank port/height":0.65,"tripoles/european blank port/reserved":0.6,"tripoles/european blank port/origin":0.8,"tripoles/european blank port/inputs":2,"tripoles/european blank not port/width":1.4,"tripoles/european blank not port/not height":0.3,"tripoles/european blank not port/not width":0.9,"tripoles/european blank not port/height":0.65,"tripoles/european blank not port/reserved":0.6,"tripoles/european blank not port/origin":0.8,"tripoles/european blank not port/inputs":2,"component text/center":true,"left text distance":3,"ieeestd ports/pin length":0.7,"inner inputs":0,"ieeestd ports/xor bar distance":0.192,"ieeestd ports/xor leads in":1,"ieeestd ports/schmitt symbol size":0.3,"tgate scale":0.7,"transistors/rounded caps":false,"tr circle":false,"component text/up":true,"diode/full":false,"diode/stroke":false,"center transistors text":true,"bodydiode":false,"schottky base":false,"photo":false,"transistors/arrow pos/end":false,"pgf@circuit@bpt@drawbase":true,"transistors/scale":1,"transistors/fill":"none","transistors/thickness":"none","tripoles/schottky base size":0.05,"tripoles/npn/width":0.6,"tripoles/npn/base height":0.4,"tripoles/npn/base height 2":0.15,"tripoles/npn/conn height":0,"tripoles/npn/height":1.1,"tripoles/npn/base width":0.5,"tripoles/npn/arrow pos":0.5,"tripoles/npn/bodydiode scale":0.3,"tripoles/npn/bodydiode distance":0.3,"tripoles/npn/bodydiode conn":0.6,"tripoles/npn/curr direction":1,"transistor circle/relative thickness":1,"transistor circle/color":"default","transistor circle/dash":"default","transistor circle/scale circle radius":1,"transistor circle/default base in":0.9,"transistor circle/partial borders":"none","transistor circle/partial border dash":"{2pt}{2pt}","transistor bodydiode/relative thickness":1,"transistor bodydiode/color":"default","transistor bodydiode/dash":"default","transistor bodydiode/dot scale":0.7,"tripoles/pnp/width":0.6,"tripoles/pnp/base height":0.4,"tripoles/pnp/base height 2":0.15,"tripoles/pnp/conn height":0,"tripoles/pnp/height":1.1,"tripoles/pnp/base width":0.5,"tripoles/pnp/arrow pos":0.5,"tripoles/pnp/bodydiode scale":0.3,"tripoles/pnp/bodydiode distance":0.3,"tripoles/pnp/bodydiode conn":0.6,"tripoles/pnp/curr direction":-1,"tripoles/bjt/emitters":1,"tripoles/bjt/collectors":1,"tripoles/bjt/pins width":0.3,"tripoles/bjt/multi height":0.5,"tripoles/bjt/width":0.3,"tripoles/bjt/base height 2":0.4,"tripoles/bjt/base height":1.1,"tripoles/bjt/height":0.4,"tripoles/bjt/base width":1,"tripoles/bjt/npn/curr direction":1,"tripoles/bjt/pnp/curr direction":-1,"pgf@circuit@bpt@drawgate":true,"tripoles/pigbt/width":0.6,"tripoles/pigbt/gate height":0.45,"tripoles/pigbt/gate height 2":0.15,"tripoles/pigbt/base height":0.4,"tripoles/pigbt/outer base height":0.4,"tripoles/pigbt/outer base thickness":1,"tripoles/pigbt/conn height":0,"tripoles/pigbt/height":1.1,"tripoles/pigbt/gate width":0.62,"tripoles/pigbt/base width":0.5,"tripoles/pigbt/bodydiode scale":0.3,"tripoles/pigbt/bodydiode distance":0.3,"tripoles/pigbt/bodydiode conn":0.6,"tripoles/pigbt/curr direction":-1,"tr gap fill":"none","tripoles/nigbt/width":0.6,"tripoles/nigbt/gate height":0.45,"tripoles/nigbt/gate height 2":0.15,"tripoles/nigbt/base height":0.4,"tripoles/nigbt/outer base height":0.4,"tripoles/nigbt/outer base thickness":1,"tripoles/nigbt/conn height":0,"tripoles/nigbt/height":1.1,"tripoles/nigbt/gate width":0.62,"tripoles/nigbt/base width":0.5,"tripoles/nigbt/bodydiode scale":0.3,"tripoles/nigbt/bodydiode distance":0.3,"tripoles/nigbt/bodydiode conn":0.6,"tripoles/nigbt/curr direction":1,"tripoles/Lnigbt/width":0.6,"tripoles/Lnigbt/gate height":0.45,"tripoles/Lnigbt/gate height 2":0.15,"tripoles/Lnigbt/base height":0.4,"tripoles/Lnigbt/outer base height":0.4,"tripoles/Lnigbt/outer base thickness":1,"tripoles/Lnigbt/conn height":0.4,"tripoles/Lnigbt/height":1.1,"tripoles/Lnigbt/gate width":0.62,"tripoles/Lnigbt/base width":0.5,"tripoles/Lnigbt/bodydiode scale":0.3,"tripoles/Lnigbt/bodydiode distance":0.3,"tripoles/Lnigbt/bodydiode conn":0.6,"tripoles/Lnigbt/curr direction":1,"tripoles/Lpigbt/width":0.6,"tripoles/Lpigbt/gate height":0.45,"tripoles/Lpigbt/gate height 2":0.15,"tripoles/Lpigbt/base height":0.4,"tripoles/Lpigbt/outer base height":0.4,"tripoles/Lpigbt/outer base thickness":1,"tripoles/Lpigbt/conn height":0.4,"tripoles/Lpigbt/height":1.1,"tripoles/Lpigbt/gate width":0.62,"tripoles/Lpigbt/base width":0.5,"tripoles/Lpigbt/bodydiode scale":0.3,"tripoles/Lpigbt/bodydiode distance":0.3,"tripoles/Lpigbt/bodydiode conn":0.6,"tripoles/Lpigbt/curr direction":-1,"transistors/gate thickness":1,"tripoles/pgfet/width":0.6,"tripoles/pgfet/gate height":0.5,"tripoles/pgfet/gate height 2":0.25,"tripoles/pgfet/base height":0.5,"tripoles/pgfet/outer base height":0.25,"tripoles/pgfet/outer base thickness":1,"tripoles/pgfet/conn height":0,"tripoles/pgfet/height":1.1,"tripoles/pgfet/gate width":0.5,"tripoles/pgfet/base width":0.36084,"tripoles/pgfet/bodydiode scale":0.3,"tripoles/pgfet/bodydiode distance":0.6,"tripoles/pgfet/bodydiode conn":0.6,"tripoles/pgfet/curr direction":-1,"tripoles/ngfet/width":0.6,"tripoles/ngfet/gate height":0.5,"tripoles/ngfet/gate height 2":0.25,"tripoles/ngfet/base height":0.5,"tripoles/ngfet/outer base height":0.25,"tripoles/ngfet/outer base thickness":1,"tripoles/ngfet/conn height":0,"tripoles/ngfet/height":1.1,"tripoles/ngfet/gate width":0.5,"tripoles/ngfet/base width":0.36084,"tripoles/ngfet/bodydiode scale":0.3,"tripoles/ngfet/bodydiode distance":0.6,"tripoles/ngfet/bodydiode conn":0.6,"tripoles/ngfet/curr direction":1,"transistors/fdsoi":false,"arrowmos":false,"ferroel gate":false,"bulk":false,"fdsoidot":false,"transistors/modifier thickness":1,"tripoles/nmos/width":0.7,"tripoles/nmos/gate height":0.35,"tripoles/nmos/base height":0.5,"tripoles/nmos/conn height":0,"tripoles/nmos/height":1.1,"tripoles/nmos/base width":0.5,"tripoles/nmos/gate width":0.62,"tripoles/nmos/arrow pos":0.6,"tripoles/nmos/bodydiode scale":0.3,"tripoles/nmos/bodydiode distance":0.3,"tripoles/nmos/bodydiode conn":0.6,"tripoles/nmos/curr direction":1,"emptycircle":false,"nocircle":false,"tripoles/pmos/width":0.7,"tripoles/pmos/gate height":0.35,"tripoles/pmos/base height":0.5,"tripoles/pmos/conn height":0,"tripoles/pmos/height":1.1,"tripoles/pmos/base width":0.5,"tripoles/pmos/gate width":0.62,"tripoles/pmos/arrow pos":0.4,"tripoles/pmos/bodydiode scale":0.3,"tripoles/pmos/bodydiode distance":0.3,"tripoles/pmos/bodydiode conn":0.6,"tripoles/pmos/curr direction":-1,"tripoles/nmosd/width":0.7,"tripoles/nmosd/gate height":0.35,"tripoles/nmosd/base height":0.5,"tripoles/nmosd/conn height":0,"tripoles/nmosd/height":1.1,"tripoles/nmosd/base width":0.5,"tripoles/nmosd/gate width":0.62,"tripoles/nmosd/arrow pos":0.6,"tripoles/nmosd/bodydiode scale":0.3,"tripoles/nmosd/bodydiode distance":0.3,"tripoles/nmosd/bodydiode conn":0.6,"tripoles/nmosd/curr direction":1,"tripoles/nmosd/depletion width":0.1,"tripoles/nmosd/depletion color":"default","tripoles/pmosd/gate height":0.35,"tripoles/pmosd/width":0.7,"tripoles/pmosd/base height":0.5,"tripoles/pmosd/conn height":0,"tripoles/pmosd/height":1.1,"tripoles/pmosd/base width":0.5,"tripoles/pmosd/gate width":0.62,"tripoles/pmosd/arrow pos":0.4,"tripoles/pmosd/bodydiode scale":0.3,"tripoles/pmosd/bodydiode distance":0.3,"tripoles/pmosd/bodydiode conn":0.6,"tripoles/pmosd/curr direction":-1,"tripoles/pmosd/depletion width":0.1,"tripoles/pmosd/depletion color":"default","tripoles/hemt/split gate":false,"tripoles/hemt/width":0.7,"tripoles/hemt/gate height":0.35,"tripoles/hemt/base height":0.5,"tripoles/hemt/conn height":0,"tripoles/hemt/height":1.1,"tripoles/hemt/base width":0.5,"tripoles/hemt/gate width":0.5,"tripoles/hemt/bodydiode scale":0.3,"tripoles/hemt/bodydiode distance":0.3,"tripoles/hemt/bodydiode conn":0.6,"tripoles/hemt/curr direction":1,"tripoles/hemt/gate asym":0,"tripoles/hemt/source arrow":0,"doublegate":false,"tripoles/nfet/width":0.7,"tripoles/nfet/gate height":0.35,"tripoles/nfet/base height":0.5,"tripoles/nfet/conn height":0,"tripoles/nfet/height":1.1,"tripoles/nfet/base width":0.5,"tripoles/nfet/gate width":0.62,"tripoles/nfet/bodydiode scale":0.3,"tripoles/nfet/bodydiode distance":0.3,"tripoles/nfet/bodydiode conn":0.6,"tripoles/nfet/curr direction":1,"tripoles/pfet/width":0.7,"tripoles/pfet/gate height":0.35,"tripoles/pfet/base height":0.5,"tripoles/pfet/conn height":0,"tripoles/pfet/height":1.1,"tripoles/pfet/base width":0.5,"tripoles/pfet/gate width":0.62,"tripoles/pfet/bodydiode scale":0.3,"tripoles/pfet/bodydiode distance":0.3,"tripoles/pfet/bodydiode conn":0.6,"tripoles/pfet/curr direction":-1,"tripoles/nfetd/width":0.7,"tripoles/nfetd/gate height":0.35,"tripoles/nfetd/base height":0.5,"tripoles/nfetd/conn height":0,"tripoles/nfetd/height":1.1,"tripoles/nfetd/base width":0.5,"tripoles/nfetd/gate width":0.62,"tripoles/nfetd/bodydiode scale":0.3,"tripoles/nfetd/bodydiode distance":0.3,"tripoles/nfetd/bodydiode conn":0.6,"tripoles/nfetd/curr direction":1,"tripoles/pfetd/width":0.7,"tripoles/pfetd/gate height":0.35,"tripoles/pfetd/base height":0.5,"tripoles/pfetd/conn height":0,"tripoles/pfetd/height":1.1,"tripoles/pfetd/base width":0.5,"tripoles/pfetd/gate width":0.62,"tripoles/pfetd/bodydiode scale":0.3,"tripoles/pfetd/bodydiode distance":0.3,"tripoles/pfetd/bodydiode conn":0.6,"tripoles/pfetd/curr direction":-1,"solderdot":false,"tripoles/nigfete/width":0.7,"tripoles/nigfete/gate height":0.35,"tripoles/nigfete/base height":0.5,"tripoles/nigfete/conn height":0.35,"tripoles/nigfete/height":1.1,"tripoles/nigfete/base width":0.5,"tripoles/nigfete/gate width":0.62,"tripoles/nigfete/bodydiode scale":0.3,"tripoles/nigfete/bodydiode distance":0.3,"tripoles/nigfete/bodydiode conn":0.6,"tripoles/nigfete/curr direction":1,"transistor solderdot scale":0.7,"tripoles/nigfetebulk/width":0.7,"tripoles/nigfetebulk/gate height":0.35,"tripoles/nigfetebulk/base height":0.5,"tripoles/nigfetebulk/conn height":0.35,"tripoles/nigfetebulk/height":1.1,"tripoles/nigfetebulk/base width":0.5,"tripoles/nigfetebulk/gate width":0.62,"tripoles/nigfetebulk/bodydiode scale":0.3,"tripoles/nigfetebulk/bodydiode distance":0.3,"tripoles/nigfetebulk/bodydiode conn":0.6,"tripoles/nigfetebulk/curr direction":1,"tripoles/nigfetd/width":0.7,"tripoles/nigfetd/gate height":0.35,"tripoles/nigfetd/base height":0.5,"tripoles/nigfetd/conn height":0.35,"tripoles/nigfetd/height":1.1,"tripoles/nigfetd/base width":0.5,"tripoles/nigfetd/gate width":0.62,"tripoles/nigfetd/bodydiode scale":0.3,"tripoles/nigfetd/bodydiode distance":0.3,"tripoles/nigfetd/bodydiode conn":0.6,"tripoles/nigfetd/curr direction":1,"tripoles/pigfete/width":0.7,"tripoles/pigfete/gate height":0.35,"tripoles/pigfete/base height":0.5,"tripoles/pigfete/conn height":0.35,"tripoles/pigfete/height":1.1,"tripoles/pigfete/base width":0.5,"tripoles/pigfete/gate width":0.62,"tripoles/pigfete/bodydiode scale":0.3,"tripoles/pigfete/bodydiode distance":0.3,"tripoles/pigfete/bodydiode conn":0.6,"tripoles/pigfete/curr direction":-1,"tripoles/pigfetebulk/width":0.7,"tripoles/pigfetebulk/gate height":0.35,"tripoles/pigfetebulk/conn height":0.35,"tripoles/pigfetebulk/base height":0.5,"tripoles/pigfetebulk/height":1.1,"tripoles/pigfetebulk/base width":0.5,"tripoles/pigfetebulk/gate width":0.62,"tripoles/pigfetebulk/bodydiode scale":0.3,"tripoles/pigfetebulk/bodydiode distance":0.3,"tripoles/pigfetebulk/bodydiode conn":0.6,"tripoles/pigfetebulk/curr direction":-1,"tripoles/pigfetd/width":0.7,"tripoles/pigfetd/gate height":0.35,"tripoles/pigfetd/base height":0.5,"tripoles/pigfetd/conn height":0.35,"tripoles/pigfetd/height":1.1,"tripoles/pigfetd/base width":0.5,"tripoles/pigfetd/gate width":0.62,"tripoles/pigfetd/bodydiode scale":0.3,"tripoles/pigfetd/bodydiode distance":0.3,"tripoles/pigfetd/bodydiode conn":0.6,"tripoles/pigfetd/curr direction":-1,"tripoles/njfet/width":0.7,"tripoles/njfet/gate height":0.5,"tripoles/njfet/gate height 2":0.35,"tripoles/njfet/gate width":0.5,"tripoles/njfet/base width":0.5,"tripoles/njfet/conn height":0.35,"tripoles/njfet/union height":0.35,"tripoles/njfet/conn kink":1,"tripoles/njfet/height":1.1,"tripoles/njfet/bodydiode scale":0.3,"tripoles/njfet/bodydiode distance":0.3,"tripoles/njfet/bodydiode conn":0.6,"tripoles/njfet/curr direction":1,"transistor circle/njfet base in":1.05,"tripoles/pjfet/width":0.7,"tripoles/pjfet/gate height":0.5,"tripoles/pjfet/gate height 2":0.35,"tripoles/pjfet/gate width":0.5,"tripoles/pjfet/base width":0.5,"tripoles/pjfet/conn height":0.35,"tripoles/pjfet/union height":0.35,"tripoles/pjfet/conn kink":1,"tripoles/pjfet/height":1.1,"tripoles/pjfet/bodydiode scale":0.3,"tripoles/pjfet/bodydiode distance":0.3,"tripoles/pjfet/bodydiode conn":0.6,"tripoles/pjfet/curr direction":-1,"transistor circle/pjfet base in":1.05,"tripoles/nujt/width":0.7,"tripoles/nujt/gate height":0.5,"tripoles/nujt/gate height 2":0.35,"tripoles/nujt/gate width":0.5,"tripoles/nujt/base width":0.5,"tripoles/nujt/conn height":0.35,"tripoles/nujt/union height":0,"tripoles/nujt/conn kink":0.82,"tripoles/nujt/height":1.1,"tripoles/nujt/bodydiode scale":0.3,"tripoles/nujt/bodydiode distance":0.3,"tripoles/nujt/bodydiode conn":0.6,"tripoles/nujt/curr direction":1,"tripoles/pujt/width":0.7,"tripoles/pujt/gate height":0.5,"tripoles/pujt/gate height 2":0.35,"tripoles/pujt/gate width":0.5,"tripoles/pujt/base width":0.5,"tripoles/pujt/conn height":0.35,"tripoles/pujt/union height":0,"tripoles/pujt/conn kink":0.82,"tripoles/pujt/height":1.1,"tripoles/pujt/bodydiode scale":0.3,"tripoles/pujt/bodydiode distance":0.3,"tripoles/pujt/bodydiode conn":0.6,"tripoles/pujt/curr direction":-1,"tripoles/isfet/width":1,"tripoles/isfet/gate height":0.35,"tripoles/isfet/base height":0.5,"tripoles/isfet/height":1.1,"tripoles/isfet/base width":0.3,"tripoles/isfet/gate width":0.5,"tripoles/isfet/conn height":0,"tripoles/isfet/wave width":0.16,"tripoles/isfet/wave amp":0.06,"tripoles/isfet/waves y sep":0.22,"tripoles/isfet/waves x sep":0.8,"tripoles/isfet/bodydiode scale":0.3,"tripoles/isfet/bodydiode distance":0.3,"tripoles/isfet/bodydiode conn":0.6,"tripoles/isfet/curr direction":1,"transistor circle/isfet base in":0.65,"noinv input up":false,"amplifiers/scale":1,"amplifiers/fill":"none","amplifiers/thickness":"none","tripoles/op amp/width":1.7,"tripoles/op amp/port width":0.7,"tripoles/op amp/height":1.4,"tripoles/op amp/input height":0.5,"tripoles/op amp/up pos":0.45,"tripoles/op amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","amplifiers/plus":"$+$","amplifiers/minus":"$\\vphantom {+}-$","tripoles/en amp/width":1.7,"tripoles/en amp/port width":0.7,"tripoles/en amp/height":1.6,"tripoles/en amp/input height":0.3,"tripoles/en amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","tripoles/en amp/font2":"\\fontsize {12}{14}\\selectfont ","tripoles/en amp/text":"$\\mathstrut {\\triangleright }\\,{\\infty }$","noinv output up":true,"quadpoles/thickness":2,"tripoles/fd op amp/width":1.7,"tripoles/fd op amp/port width":0.7,"tripoles/fd op amp/height":1.4,"tripoles/fd op amp/input height":0.5,"tripoles/fd op amp/output height":0.5,"tripoles/fd op amp/up pos":0.45,"tripoles/fd op amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","tripoles/fd inst amp/width":1.7,"tripoles/fd inst amp/port width":0.7,"tripoles/fd inst amp/height":1.4,"tripoles/fd inst amp/height 2":0.6,"tripoles/fd inst amp/input height":0.5,"tripoles/fd inst amp/output height":0.5,"tripoles/fd inst amp/up pos":0.4,"tripoles/fd inst amp/refv pos":0.7,"tripoles/fd inst amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","tripoles/gm amp/width":1.7,"tripoles/gm amp/port width":0.7,"tripoles/gm amp/height":1.4,"tripoles/gm amp/height 2":0.5,"tripoles/gm amp/input height":0.5,"tripoles/gm amp/up pos":0.45,"tripoles/gm amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","tripoles/inst amp/width":1.7,"tripoles/inst amp/port width":0.7,"tripoles/inst amp/height":1.4,"tripoles/inst amp/height 2":0.6,"tripoles/inst amp/input height":0.5,"tripoles/inst amp/up pos":0.4,"tripoles/inst amp/refv pos":0.7,"tripoles/inst amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","tripoles/inst amp ra/width":2.4,"tripoles/inst amp ra/port width":0.7,"tripoles/inst amp ra/height":2.9,"tripoles/inst amp ra/height 2":0.4,"tripoles/inst amp ra/input height":0.7,"tripoles/inst amp ra/up pos":0.4,"tripoles/inst amp ra/refv pos":0.7,"tripoles/inst amp ra/ra pos":0.6,"tripoles/inst amp ra/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","bipoles/buffer/height":1,"bipoles/buffer/width":1,"tripoles/plain amp/width":1.7,"tripoles/plain amp/port width":0.7,"tripoles/plain amp/height":1.4,"tripoles/plain amp/input height":0.5,"tripoles/plain amp/up pos":0.45,"tubes/fill":"none","tripoles/magnetron/width":1,"filament":false,"nocathode":false,"fullcathode":false,"tubes/width":1,"tubes/height":1.4,"tubes/tube radius":0.4,"tubes/anode distance":0.4,"tubes/anode width":0.4,"tubes/cathode distance":0.4,"tubes/cathode width":0.4,"tubes/cathode corners":0.06,"tubes/cathode right extend":0.075,"tubes/filament distance":0.1,"tubes/filament angle":15,"tubes/partial borders":"none","tubes/partial border dash":"{2pt}{2pt}","tubes/grid protrusion":0.25,"tubes/grid dashes":5,"tubes/grid shift":0,"tubes/grid separation":0.2,"quadpoles/transformer/inner":0.4,"quadpoles/transformer/width":1.5,"quadpoles/transformer/width1":0.4,"quadpoles/transformer/height":1.5,"quadpoles/transformer/height1":0.8,"inductor":"cute","quadpoles/transformer core/inner":0.4,"quadpoles/transformer core/width":1.5,"quadpoles/transformer core/height":1.5,"quadpoles/transformer core/core height":0.5,"quadpoles/transformer core/core width":0.05,"transformer core/relative thickness":1,"transformer core/color":"default","transformer core/dash":"default","inductors/fill":"none","quadpoles/gyrator/inner":0.4,"quadpoles/gyrator/width":1.5,"quadpoles/gyrator/height":1.5,"double bipole L invert":false,"double bipole R invert":false,"quadpoles/double bipole/inner":0.4,"quadpoles/double bipole/width":1.5,"quadpoles/double bipole/height":1.5,"inner blocks dashed":false,">":false,"dashed":false,"blocks/scale":1,"blocks/fill":"none","blocks/thickness":"none","bipoles/twoport/width":0.7,"bipoles/twoport/height":0.7,"dashed blocks pattern":"{0.1cm}{0.1cm}","block left anchors pos":0.5,"block right anchors pos":0.5,"blocks/inner thickness":1,"blocks/inner color":"default","border text distance":2,"bipoles/twoportsplit/width":0.7,"bipoles/twoportsplit/height":0.7,"bipoles/twoport/text in":"","bipoles/twoport/text out":"","bipoles/bandpass/width":0.7,"bipoles/bandstop/width":0.7,"bipoles/highpass/width":0.7,"bipoles/highpass2/width":0.7,"bipoles/lowpass/width":0.7,"bipoles/lowpass2/width":0.7,"bipoles/allpass/width":0.7,"bipoles/vallpass/width":0.7,"bipoles/bgenerator/width":0.7,"bipoles/qgenerator/width":0.7,"bipoles/cgenerator/width":0.7,"bipoles/ngenerator/width":0.7,"bipoles/adc/width":0.7,"bipoles/dac/width":0.7,"bipoles/dsp/width":0.7,"bipoles/fft/width":0.7,"bipoles/piattenuator/width":0.7,"bipoles/vpiattenuator/width":0.7,"bipoles/tattenuator/width":0.7,"bipoles/vtattenuator/width":0.7,"bipoles/phaseshifter/width":0.7,"bipoles/vphaseshifter/width":0.7,"bipoles/biast/width":0.7,"bipoles/sinetable/width":0.7,"bipoles/register/width":0.7,"bipoles/detector/width":0.7,"bipoles/saturation/width":0.7,"bipoles/sigmoid/width":0.7,"bipoles/allornothing/width":0.7,"bipoles/camera/height":1.2,"bipoles/camera/depth":0.3,"bipoles/camera/width":0.4,"bipoles/tvset/width":0.6,"bipoles/tvset/height":0.4,"bipoles/trx/width":1,"bipoles/trx/height":0.4,"bipoles/swr/width":0.6,"bipoles/swr/height":0.4,"bipoles/power/width":1,"bipoles/power/height":0.4,"bipoles/sacdc/width":0.7,"blocks dc in segments":1,"blocks dc out segments":1,"bipoles/sdcdc/width":0.7,"bipoles/sdcac/width":0.7,"bipoles/tacdc/width":0.7,"bipoles/tdcac/width":0.7,"box":false,"bipoles/vco/width":0.7,"bipoles/amp/width":0.7,"bipoles/fiber/width":0.7,"ideal filter":false,"ideal filter numbers":false,"bipoles/lowpassp/width":0.7,"blocks/filter grid/dash":"{0.04cm}{0.04cm}","blocks/filter grid/color":"default","blocks/filter grid/thickness":0.5,"blocks/filter grid/opacity":0.3,"blocks/filter plot/relative thickness":2,"blocks/filter plot/rounding":0.15,"ideal filter number low":0,"ideal filter number high":1,"bipoles/highpassp/width":0.7,"bipoles/bandpassp/width":0.7,"bipoles/bandstopp/width":0.7,"bipoles/resonantp/width":0.7,"bipoles/notchp/width":0.7,"box:pgf@circuit@boxedcircled":true,"tripoles/mixer/width":0.7,"tripoles/adder/width":0.7,"tripoles/oscillator/width":0.7,"tripoles/circulator/width":0.7,"quadpoles/gridnode/width":0.7,"blocks/gridnode/gridlines":7,"resistor/european":false,"tripoles/wilkinson/height":1.3,"tripoles/wilkinson/width":1.3,"tripoles/splitter/height":1.3,"tripoles/splitter/width":1.3,"tripoles/genericsplitter/height":1.3,"tripoles/genericsplitter/width":1.3,"quadpoles/fourport/width":1.3,"quadpoles/fourport/height":1.3,"quadpoles/coupler/width":1.3,"quadpoles/coupler/height":1.3,"quadpoles/coupler2/width":1.3,"quadpoles/coupler2/height":1.3,"tripoles/mzm/height":1.3,"tripoles/mzm/width":1.3,"show numbers":true,"straight numbers":true,"topmark":true,"chips/scale":1,"chips/fill":"none","chips/thickness":"none","multipoles/thickness":2,"multipoles/font":"\\tiny ","multipoles/draw only pins":"all","multipoles/dipchip/width":1.2,"multipoles/dipchip/num pins":8,"multipoles/dipchip/pin spacing":0.4,"multipoles/external pins thickness":1,"multipoles/external pins width":0.2,"multipoles/external pad fraction":0,"multipoles/qfpchip/num pins":8,"multipoles/qfpchip/pin spacing":0.4,"multipoles/rotary/arrow/cw":false,"multipoles/rotary/arrow/cw:pgf@circ@rotaryarrow@cw":false,"multipoles/rotary/arrow/ccw":false,"multipoles/rotary/thickness":1,"multipoles/rotary/shape":"ocirc","multipoles/rotary/channels":5,"multipoles/rotary/angle":60,"multipoles/rotary/wiper":20,"seven seg/dot/on":false,"seven seg/box/on":false,"displays/scale":1,"displays/fill":"none","displays/thickness":"none","seven seg/width":0.4,"seven seg/thickness":4,"seven seg/segment sep":0.2,"seven seg/box sep":1,"seven seg/color on":"red","seven seg/color off":"gray!20!white","seven seg/bits":"0000000","seven seg/dot state":"empty","logic ports/ieee":false,"flipflops/scale":1,"flipflops/fill":"none","flipflops/thickness":"none","multipoles/flipflop/font":"\\small ","multipoles/flipflop/fontud":"\\tiny ","multipoles/flipflop/width":1.2,"multipoles/flipflop/pin spacing":0.6,"multipoles/flipflop/clock wedge size":0.2,"multipoles/flipflop/t1":"","multipoles/flipflop/t2":"","multipoles/flipflop/t3":"","multipoles/flipflop/t4":"","multipoles/flipflop/t5":"","multipoles/flipflop/t6":"","multipoles/flipflop/tu":"","multipoles/flipflop/td":"","multipoles/flipflop/c1":0,"multipoles/flipflop/c2":0,"multipoles/flipflop/c3":0,"multipoles/flipflop/c4":0,"multipoles/flipflop/c5":0,"multipoles/flipflop/c6":0,"multipoles/flipflop/cu":0,"multipoles/flipflop/cd":0,"multipoles/flipflop/n1":0,"multipoles/flipflop/n2":0,"multipoles/flipflop/n3":0,"multipoles/flipflop/n4":0,"multipoles/flipflop/n5":0,"multipoles/flipflop/n6":0,"multipoles/flipflop/nu":0,"multipoles/flipflop/nd":0,"muxdemuxes/scale":1,"muxdemuxes/fill":"none","muxdemuxes/thickness":"none","multipoles/draw only left pins":"all","multipoles/draw only right pins":"all","multipoles/draw only top pins":"all","multipoles/draw only bottom pins":"all","multipoles/muxdemux/base len":0.4,"multipoles/muxdemux/Lh":8,"multipoles/muxdemux/Rh":6,"multipoles/muxdemux/w":3,"multipoles/muxdemux/inset w":0,"multipoles/muxdemux/inset Lh":0,"multipoles/muxdemux/inset Rh":0,"multipoles/muxdemux/NL":8,"multipoles/muxdemux/NR":1,"multipoles/muxdemux/NB":3,"multipoles/muxdemux/NT":0,"multipoles/muxdemux/square pins":0,"muxdemux/inner label font":"\\tiny ","muxdemux/outer label font":"\\tiny ","muxdemux/border label font":"\\tiny ","muxdemux/inner label xsep":2,"muxdemux/inner label ysep":2,"muxdemux/outer label xsep":2,"muxdemux/outer label ysep":2,"muxdemux/border label ysep":2,"muxdemux/clock wedge size":0.2,"wedge inversion mark/width":0.2,"wedge inversion mark/height":0.1}
+export const DEFAULTS: P = {"color:pgf@circ@setcolor":false,"color":"black","bipoles/length":39.83385826771653,"nodes width":0.04,"poles/full fill opacity":1,"poles/open fill opacity":1,"open poles fill":"white","current arrow scale":16,"lineWidth":0.4,"normal@currarrow":true,"normal@flowarrow":true,"crossing vertical/relative thickness":1,"crossing vertical/color":"default","crossing vertical/dash":"default","bipoles/crossing/size":0.2,"bipole/inverted":false,"bipoles/border margin":1.1,"bipoles/thickness":2,"connectors/scale":1,"connectors/thickness":"none","bipoles/iecconn/height":0.2,"bipoles/iecconn/width":0.3,"connectors/fill":"none","misc/scale":1,"misc/thickness":"none","dc symbol/width":0.3,"dc symbol/height":0.15,"dc symbol/segments":2,"dc symbol/text offset":6,"dc symbol/relative thickness":1,"ac symbol/height":0.15,"ac symbol/width":0.3,"ac symbol/text offset":6,"grounds/scale":1,"grounds/thickness":"none","monopoles/ground/width":0.25,"monopoles/ground/connectionthickness":1,"monopoles/ground/thickness":2,"monopoles/rground/thickness":2,"monopoles/tground/thickness":3,"grounds/fill":"none","power supplies/scale":1,"power supplies/thickness":"none","monopoles/vcc/width":0.2,"monopoles/vcc/arrow":"legacy","monopoles/vee/arrow":"legacy","bipoles/tline/bare":false,"RF/scale":1,"RF/fill":"none","RF/thickness":"none","bipoles/tline/height":0.3,"bipoles/tline/width":0.6,"bipoles/mstline/height":0.3,"bipoles/mstline/width":1.2,"monopoles/waves/width":0.5,"monopoles/harmonics/width":0.5,"monopoles/bareantenna/width":0.25,"monopoles/bareantenna/label/xanchor":1,"monopoles/bareantenna/label/yanchor":0.5,"monopoles/dinantenna/width":0.2,"monopoles/dinantenna/height":0.6,"tubes/scale":1,"tubes/thickness":"none","monopoles/dynode/width":0.4,"monopoles/dynode/height":0.8,"monopoles/dynode/arc pos":0.5,"monopoles/dynode/arc angle":30,"monopoles/dynode/top width":1,"monopoles/msrstub/height":1,"monopoles/msrstub/width":0.6,"monopoles/msrstub/radius":0.25,"monopoles/msport/width":0.5,"monopoles/antenna/width":0.25,"monopoles/antenna/label/xanchor":0.4,"monopoles/antenna/label/yanchor":0.75,"monopoles/txantenna/label/xanchor":0.4,"monopoles/txantenna/label/yanchor":0.75,"monopoles/txantenna/width":0.25,"monopoles/rxantenna/label/xanchor":0.4,"monopoles/rxantenna/label/yanchor":0.75,"monopoles/rxantenna/width":0.25,"monopoles/match/width":0.4,"bipoles/short/height":0.1,"bipoles/short/width":0.1,"default/scale":1,"bipoles/open/height":0.3,"bipoles/open/width":0.3,"bipoles/multiwire/height":0.4,"bipoles/multiwire/width":0.2,"bipoles/multiwire/spacing":0.05,"resistors/scale":1,"resistors/fill":"none","resistors/thickness":"none","bipoles/generic/height":0.3,"bipoles/generic/width":0.8,"resistors/modifier thickness":1,"bipoles/fix tunable direction":true,"tunable start arrow":"default","tunable end arrow":"default","bipoles/tgeneric/height":0.7,"bipoles/tgeneric/width":0.8,"bipoles/ageneric/height":0.3,"bipoles/ageneric/width":0.8,"bipoles/memristor/height":0.3,"bipoles/memristor/wave height":0.5,"bipoles/memristor/width":0.8,"opto arrows/relative thickness":1,"opto arrows/color":"default","opto arrows/dash":"default","opto start arrow":"default","opto end arrow":"default","bipoles/photoresistor/height":0.6,"bipoles/photoresistor/height 2":0.3,"bipoles/photoresistor/width":0.8,"bipoles/thermistor/main":0.7,"bipoles/thermistor/height":0.428,"bipoles/thermistor/width":0.8,"bipoles/thermistorptc/width":0.8,"bipoles/thermistorptc/main":0.7,"bipoles/thermistorptc/height":0.428,"bipoles/thermistorptc/height 2":0.75,"bipoles/thermistorntc/width":0.8,"bipoles/thermistorntc/main":0.7,"bipoles/thermistorntc/height":0.428,"bipoles/thermistorntc/height 2":0.75,"bipoles/varistor/main":0.7,"bipoles/varistor/height":0.428,"bipoles/varistor/width":0.8,"wiper start arrow":"default","wiper end arrow":"default","bipoles/generic potentiometer/height":0.8,"bipoles/generic potentiometer/height 2":0.3,"bipoles/generic potentiometer/width":0.8,"bipoles/generic potentiometer/wiper pos":0.5,"bipoles/ldgeneric/height":0.8,"bipoles/ldgeneric/width":0.8,"bipoles/ldgeneric/internal scale":0.8,"resistors/zigs":3,"bipoles/resistor/height":0.3,"bipoles/resistor/width":0.8,"resistors/zigzag stub":0,"bipoles/vresistor/height":0.6,"bipoles/vresistor/width":0.8,"bipoles/potentiometer/height":0.8,"bipoles/potentiometer/height 2":0.3,"bipoles/potentiometer/width":0.8,"bipoles/potentiometer/wiper pos":0.5,"bipoles/resistivesens/height":0.6,"bipoles/resistivesens/width":0.8,"bipoles/ldresistor/height":0.8,"bipoles/ldresistor/width":0.8,"bipoles/ldresistor/internal scale":0.8,"capacitors/scale":1,"capacitors/fill":"none","capacitors/thickness":"none","bipoles/capacitor/height":0.6,"bipoles/capacitor/width":0.2,"capacitors/modifier thickness":1,"bipoles/pcapacitor/bend width":1.1,"bipoles/ccapacitor/height":0.6,"bipoles/ccapacitor/width":0.2,"bipoles/ccapacitor/bend width":1.1,"bipoles/ecapacitor/height":0.5,"bipoles/ecapacitor/width":0.2,"bipoles/ecapacitor/font":"\\fontsize {6}{7}\\selectfont \\boldmath ","bipoles/vcapacitor/height":0.6,"bipoles/vcapacitor/width":0.2,"bipoles/vcapacitor/tunable width":3,"bipoles/piezoelectric/height":0.7,"bipoles/piezoelectric/width":0.4,"bipoles/cpe/height":0.6,"bipoles/cpe/width":0.4,"inductors/scale":1,"inductors/thickness":"none","bipoles/cuteinductor/height":0.3,"bipoles/cuteinductor/lower coil height":0.15,"bipoles/cuteinductor/width":0.6,"bipoles/cuteinductor/coils":5,"bipoles/cuteinductor/coil aspect":0.5,"bipoles/inductors/core distance":2,"bipoles/inductors/dot x distance":4,"bipoles/inductors/dot y distance":1,"inductors/modifier thickness":1,"twolineschoke":false,"bipoles/cutechoke/height":0.3,"bipoles/cutechoke/lower coil height":0.15,"bipoles/cutechoke/width":0.6,"bipoles/cutechoke/coils":5,"bipoles/cutechoke/coil aspect":0.5,"bipoles/cutechoke/cstep":0.3,"bipoles/cutechoke/cdist":1.3,"bipoles/cutechoke/cthick":1,"bipoles/vcuteinductor/height":0.6,"bipoles/vcuteinductor/lower coil height":0.3,"bipoles/vcuteinductor/width":0.6,"bipoles/vcuteinductor/coils":5,"bipoles/vcuteinductor/coil aspect":0.5,"bipoles/americaninductor/height":0.3,"bipoles/americaninductor/height 2":0.1,"bipoles/americaninductor/width":0.8,"bipoles/americaninductor/coils":4,"bipoles/americaninductor/coil height":0.15,"bipoles/vamericaninductor/height":0.6,"bipoles/vamericaninductor/height 2":0.2,"bipoles/vamericaninductor/width":0.8,"bipoles/vamericaninductor/coils":4,"bipoles/vamericaninductor/coil height":0.15,"bipoles/fullgeneric/height":0.3,"bipoles/fullgeneric/width":0.8,"bipoles/tfullgeneric/height":0.7,"bipoles/tfullgeneric/width":0.8,"voltage dir/RP:pgf@circ@fixbatteries":false,"batteries/scale":1,"batteries/thickness":"none","bipoles/battery/height":0.6,"bipoles/battery/width":0.3,"bipoles/battery1/height":0.6,"bipoles/battery1/width":0.3,"bipoles/battery2/height":0.6,"bipoles/battery2/width":0.3,"pd arrows to cathode":false,"bipoles/solar/height":0.6,"bipoles/solar/width":0.3,"sources/scale":1,"sources/fill":"none","sources/thickness":"none","bipoles/vsource/height":0.6,"bipoles/vsource/width":0.6,"voltage dir/RP":false,"outer a":1,"outer b":0,"outer c":0,"outer d":1,"bipoles/vsourceam/height":0.6,"bipoles/vsourceam/width":0.6,"bipoles/vsourceam/margin":0.7,"bipoles/vsourceam/inner plus":"$+$","bipoles/vsourceam/inner minus":"$\\vphantom {+}-$","sources/symbol/sign rotation":"default","bipoles/vsourcesin/height":0.6,"bipoles/vsourcesin/width":0.6,"sources/symbol/thickness":1,"sources/symbol/rotate":90,"bipoles/vsourcesquare/height":0.6,"bipoles/vsourcesquare/width":0.6,"bipoles/vsourcetri/height":0.6,"bipoles/vsourcetri/width":0.6,"bipoles/pvsource/height":0.6,"bipoles/pvsource/width":0.6,"bipoles/pvmodule/height":0.6,"bipoles/pvmodule/width":1.2,"bipoles/esource/height":0.6,"bipoles/esource/width":0.6,"bipoles/dcisource/angle":80,"bipoles/dcisource/height":0.6,"bipoles/dcisource/width":0.6,"bipoles/dcvsource/height":0.6,"bipoles/dcvsource/width":0.6,"bipoles/isource/height":0.6,"bipoles/isource/width":0.6,"bipoles/oosource/height":0.39,"bipoles/oosource/width":0.6,"prim/delta":false,"prim/xdelta":false,"prim/wye":false,"prim/eyw":false,"prim/zig":false,"oo upper winding":false,"upper/delta":false,"upper/xdelta":false,"upper/wye":false,"upper/eyw":false,"upper/zig":false,"direction":0,"bipoles/oosourceatrans/height":0.36,"bipoles/oosourceatrans/width":0.5,"bipoles/oosourceatrans/vectorgroupscale":3.33,"bipoles/oosourcetrans/vectorgroupscale":2.78,"bipoles/oosourcetrans/vectorgroupoffset":0.6,"bipoles/oosourcetrans/upper circle size":0.7,"bipoles/oosourcetrans/upper circle offset":1.3,"sources/symbol/delta scale":1,"sources/symbol/xdelta scale":1,"sources/symbol/wye scale":1,"sources/symbol/eyw scale":1,"sources/symbol/zig scale":1,"sources/symbol/delta rot":0,"sources/symbol/xdelta rot":0,"sources/symbol/wye rot":0,"sources/symbol/eyw rot":0,"sources/symbol/zig rot":0,"sources/symbol/prim rot":0,"sources/symbol/upper rot":0,"sources/symbol/xdelta split":0.58,"sec/delta":false,"sec/xdelta":false,"sec/wye":false,"sec/eyw":false,"sec/zig":false,"bipoles/oosourcetrans/height":0.36,"bipoles/oosourcetrans/width":0.6,"sources/symbol/sec rot":0,"tert/delta":false,"tert/xdelta":false,"tert/wye":false,"tert/eyw":false,"tert/zig":false,"bipoles/ooosource/height":0.6,"bipoles/ooosource/width":0.564,"bipoles/ooosource/vectorgroupscale":1,"sources/symbol/tert rot":0,"bipoles/isourceam/height":0.6,"bipoles/isourceam/width":0.6,"bipoles/isourcesin/angle":90,"csources/scale":1,"csources/fill":"none","csources/thickness":"none","bipoles/ecsource/height":0.7,"bipoles/ecsource/width":0.7,"bipoles/cvsource/height":0.7,"bipoles/cvsource/width":0.7,"bipoles/cvsourceam/height":0.7,"bipoles/cvsourceam/width":0.7,"bipoles/cvsourcesin/height":0.7,"bipoles/cvsourcesin/width":0.7,"csources/symbol/thickness":1,"csources/symbol/rotate":90,"bipoles/cisource/height":0.7,"bipoles/cisource/width":0.7,"bipoles/cisourceam/height":0.7,"bipoles/cisourceam/width":0.7,"bipoles/noise sources/fillcolor":"gray!50","bipoles/nullator/height":0.3,"bipoles/nullator/width":0.6,"bipoles/norator/height":0.25,"bipoles/norator/width":0.6,"diodes/scale":1,"diodes/thickness":"none","bipoles/diode/height":0.5,"bipoles/diode/width":0.4,"diode straight whiskers":false,"led arrows from cathode":false,"bipoles/varcap/height":0.5,"bipoles/varcap/width":0.45,"bipole/is strokedsymbol":false,"diodes/fill":"none","bipoles/ddiode/width":0.8,"bipoles/bidirectionaldiode/height":1.1,"bipoles/bidirectionaldiode/width":1,"bipoles/bidirectionaldiode/diode width left":0.3,"bipoles/bidirectionaldiode/diode width right":0.3,"tripoles/thyristor/height":1.1,"tripoles/thyristor/height 2":0.5,"tripoles/thyristor/width":1,"tripoles/thyristor/diode height":0.5,"tripoles/thyristor/diode width left":0.4,"tripoles/thyristor/diode width right":0.3,"tripoles/thyristor/gate height":0,"tripoles/thyristor/gate kink":1,"gto gate start arrow":"default","gto gate end arrow":"default","tripoles/thyristor/gto space up":0.5,"tripoles/thyristor/gto space down":0,"tripoles/thyristor/gto bar width":0.2,"tripoles/triac/height":1.1,"tripoles/triac/width":1,"tripoles/triac/diode width left":0.3,"tripoles/triac/diode width right":0.3,"tripoles/triac/gate kink":1,"switches/scale":1,"switches/thickness":"none","switch start arrow":"default","switch end arrow":"default","bipoles/spst/height":0.35,"bipoles/spst/width":0.35,"bipoles/spst/depth":0.2,"switch arrows/relative thickness":1,"switch arrows/color":"default","switch arrows/dash":"default","bipoles/nos/height":0.3,"bipoles/nos/width":0.35,"bipoles/nos/depth":0.2,"bipoles/ncs/height":0.35,"bipoles/ncs/width":0.35,"bipoles/ncs/depth":0.2,"switches/fill":"none","bipoles/pushbutton/height":0.5,"bipoles/pushbutton/height 2":0.2,"bipoles/pushbutton/width":0.5,"bipoles/reed/height":0.4,"bipoles/reed/width":0.8,"bipoles/reed/depth":0.4,"bipoles/cuteswitch/shape":"ocirc","bipoles/cuteswitch/height":0.6,"bipoles/cuteswitch/height 2":0.2,"bipoles/cuteswitch/width":0.5,"bipoles/cuteswitch/thickness":1,"default/thickness":"none","tripoles/toggleswitch/height":0.8,"tripoles/toggleswitch/height 2":0,"tripoles/toggleswitch/width":0.8,"tripoles/thickness":2,"tripoles/spdt/width":0.85,"tripoles/spdt/height":0.45,"tripoles/spdt/margin":0.45,"proximeter/width":0.3,"proximeter/hlines thickness":0.5,"proximeter/hlines position":0.3,"bipoles/jumper/width":0.4,"bipoles/jumper/height":0.4,"bipoles/jumper/depth":0.1,"bipoles/jumper/shape":"ocirc","bipoles/jumper/curvature":2,"bipoles/jumper/open shift":3,"bipoles/tjumper/width":0.6,"tjumper connections":"00","bipoles/solder jumper/width":0.36,"bipoles/solder jumper/height":0.3,"bipoles/solder jumper/close height":0.6,"bipoles/double solder jumper/width":0.57,"instruments/scale":1,"instruments/fill":"none","instruments/thickness":"none","bipoles/ammeter/height":0.6,"bipoles/ammeter/width":0.6,"bipoles/ohmmeter/height":0.6,"bipoles/ohmmeter/width":0.6,"bipoles/voltmeter/height":0.6,"bipoles/voltmeter/width":0.6,"straight instruments":true,"bipoles/oscope/height":0.6,"bipoles/oscope/width":0.6,"bipoles/oscope/waveform":"ramps","bipoles/twoport/text":"","bipoles/smeter/height":0.6,"bipoles/smeter/width":0.6,"bipoles/smeter/index position":80,"bipoles/qmeter/depth":0.4,"bipoles/qmeter/height":0.8,"bipoles/qmeter/width":0.6,"bipoles/qmeter/index position":80,"bipoles/iloop/width":0.4,"bipoles/iloop/height":0.6,"bipoles/currtap/height":0.4,"bipoles/currtap/dot size":0.5,"bipoles/currtap/fill":"default","bipoles/currtap/dash":"none","bipoles/currtap/color":"default","bipoles/currtap/thickness":"default","mechanicals/scale":1,"mechanicals/thickness":"none","bipoles/spring/height":0.5,"bipoles/spring/width":0.5,"mechanicals/fill":"none","bipoles/inerter/height":0.7,"bipoles/inerter/width":0.175,"bipoles/mass/height":0.55,"bipoles/mass/box height":0.4,"bipoles/mass/width":0.5,"bipoles/damper/height":0.35,"bipoles/damper/length":0.3,"bipoles/damper/width":0.4,"electromechanicals/scale":1,"electromechanicals/fill":"none","electromechanicals/thickness":"none","tripoles/elmech/height":0.8,"tripoles/elmech/width":0.6,"misc/fill":"none","bipoles/loudspeaker/height":0.8,"bipoles/loudspeaker/depth":0.3,"bipoles/loudspeaker/width":0.8,"bipoles/mic/height":1.2,"bipoles/mic/depth":0.1,"bipoles/mic/width":0.8,"bipoles/mic/bar thickness":1,"bipoles/tlmic/width":0.5,"bipoles/european gas filled surge arrester/height":0.3,"bipoles/european gas filled surge arrester/width":0.8,"bipoles/european gas filled surge arrester/inside":0.3,"bipoles/american gas filled surge arrester/height":0.6,"bipoles/american gas filled surge arrester/width":0.6,"bipoles/american gas filled surge arrester/inside":0.15,"bipoles/american gas filled surge arrester/dot x":0.25,"bipoles/american gas filled surge arrester/dot y":0.45,"bipoles/american gas filled surge arrester/size":0.1,"bipoles/thermocouple/height":0.25,"bipoles/thermocouple/height 2":0.6,"bipoles/thermocouple/width":0.14,"bipoles/fuse/height":0.2,"bipoles/fuse/width":0.5,"bipoles/afuse/height":0.2,"bipoles/afuse/width":0.5,"bipoles/wfuse/dots":true,"bipoles/wfuse/height":0.2,"bipoles/wfuse/width":0.5,"bipoles/wfuse/shape":"ocirc","bipoles/relais/height":0.8,"bipoles/relais/width":0.3,"bipoles/squid/height":0.6,"bipoles/squid/width":0.6,"bipoles/barrier/height":0.21,"bipoles/barrier/width":0,"bipoles/openbarrier/width":0.3,"bipoles/openbarrier/gap":1,"bipoles/lamp/height":0.6,"bipoles/lamp/width":0.6,"bipoles/bulb/height":0.8,"bipoles/bulb/width":0.8,"bipoles/wbulb/height":0.8,"bipoles/wbulb/width":0.8,"bipoles/neonlampcc/height":0.6,"bipoles/neonlampac/height":0.6,"sparkgap/circle":false,"sparkgap/dot":false,"sparkgap start arrow":"default","sparkgap end arrow":"default","sparkgap/gap":0.05,"bipoles/sparkgap/height":0.6,"bipoles/buzzer/height":0.6,"bipoles/buzzer/width":0.4,"bipoles/buzzer/span":0.6,"all leads":true,"all leads:pgfcirc@draw@output@leads":true,"logic ports/scale":1,"logic ports/fill":"none","logic ports/thickness":"none","tripoles/american and port/width":1.1,"tripoles/american and port/height":0.8,"tripoles/american and port/port width":0.7,"tripoles/american and port/origin":0.8,"tripoles/american and port/inputs":2,"number inputs":0,"tripoles/american nand port/width":1.1,"tripoles/american nand port/height":0.8,"tripoles/american nand port/port width":0.7,"tripoles/american nand port/circle width":0.15,"tripoles/american nand port/origin":0.8,"tripoles/american nand port/inputs":2,"american or shape/roundy":false,"tripoles/american nor port/width":1.1,"tripoles/american nor port/height":0.8,"tripoles/american nor port/port width":0.7,"tripoles/american nor port/circle width":0.15,"tripoles/american nor port/origin":0.8,"tripoles/american nor port/inputs":2,"tripoles/american nor port/angle":70,"tripoles/american nor port/inner":0.3,"tripoles/american or port/width":1.1,"tripoles/american or port/height":0.8,"tripoles/american or port/port width":0.7,"tripoles/american or port/origin":0.8,"tripoles/american or port/inputs":2,"tripoles/american or port/angle":70,"tripoles/american or port/inner":0.3,"tripoles/american xor port/width":1.1,"tripoles/american xor port/height":0.8,"tripoles/american xor port/port width":0.7,"tripoles/american xor port/distance":0.1,"tripoles/american xor port/origin":0.8,"tripoles/american xor port/inputs":2,"tripoles/american xor port/angle":70,"tripoles/american xor port/inner":0.3,"tripoles/american xnor port/width":1.1,"tripoles/american xnor port/height":0.8,"tripoles/american xnor port/port width":0.7,"tripoles/american xnor port/distance":0.1,"tripoles/american xnor port/circle width":0.15,"tripoles/american xnor port/origin":0.8,"tripoles/american xnor port/inputs":2,"tripoles/american xnor port/angle":70,"tripoles/american xnor port/inner":0.3,"bipoles/not port/width":1,"bipoles/not port/height":1,"bipoles/not port/circle width":0.15,"european ports font":"","tripoles/european and port/width":1.4,"tripoles/european and port/height":0.65,"tripoles/european and port/reserved":0.6,"tripoles/european and port/origin":0.8,"tripoles/european and port/inputs":2,"tripoles/european or port/width":1.4,"tripoles/european or port/height":0.65,"tripoles/european or port/reserved":0.6,"tripoles/european or port/origin":0.8,"tripoles/european or port/inputs":2,"tripoles/european xor port/width":1.4,"tripoles/european xor port/height":0.65,"tripoles/european xor port/reserved":0.6,"tripoles/european xor port/origin":0.8,"tripoles/european xor port/inputs":2,"tripoles/european not symbol/circle":false,"tripoles/european not symbol/ieee circle":false,"tripoles/european not port/width":1.4,"tripoles/european not port/not height":0.3,"tripoles/european not port/not width":0.9,"tripoles/european not port/height":0.65,"tripoles/european not port/reserved":0.6,"tripoles/european not port/origin":0.8,"tripoles/european not port/inputs":1,"tripoles/european not shape":"ocirc","ieeestd ports/baselen":0.4,"ieeestd ports/height":2,"ieeestd ports/not radius":0.154,"ieeestd ports/not radius fill":1,"tripoles/european buffer port/width":1.4,"tripoles/european buffer port/height":0.65,"tripoles/european buffer port/reserved":0.6,"tripoles/european buffer port/origin":0.8,"tripoles/european buffer port/inputs":1,"tripoles/european nand port/width":1.4,"tripoles/european nand port/not height":0.3,"tripoles/european nand port/not width":0.9,"tripoles/european nand port/height":0.65,"tripoles/european nand port/reserved":0.6,"tripoles/european nand port/origin":0.8,"tripoles/european nand port/inputs":2,"tripoles/european nor port/width":1.4,"tripoles/european nor port/not height":0.3,"tripoles/european nor port/not width":0.9,"tripoles/european nor port/height":0.65,"tripoles/european nor port/reserved":0.6,"tripoles/european nor port/origin":0.8,"tripoles/european nor port/inputs":2,"tripoles/european xnor port/width":1.4,"tripoles/european xnor port/not height":0.3,"tripoles/european xnor port/not width":0.9,"tripoles/european xnor port/height":0.65,"tripoles/european xnor port/reserved":0.6,"tripoles/european xnor port/origin":0.8,"tripoles/european xnor port/inputs":2,"tripoles/european blank port/width":1.4,"tripoles/european blank port/height":0.65,"tripoles/european blank port/reserved":0.6,"tripoles/european blank port/origin":0.8,"tripoles/european blank port/inputs":2,"tripoles/european blank not port/width":1.4,"tripoles/european blank not port/not height":0.3,"tripoles/european blank not port/not width":0.9,"tripoles/european blank not port/height":0.65,"tripoles/european blank not port/reserved":0.6,"tripoles/european blank not port/origin":0.8,"tripoles/european blank not port/inputs":2,"component text/center":true,"left text distance":3,"ieeestd ports/pin length":0.7,"inner inputs":0,"ieeestd ports/xor bar distance":0.192,"ieeestd ports/xor leads in":1,"ieeestd ports/schmitt symbol size":0.3,"tgate scale":0.7,"transistors/rounded caps":false,"tr circle":false,"component text/up":true,"diode/full":false,"diode/stroke":false,"center transistors text":true,"bodydiode":false,"schottky base":false,"photo":false,"transistors/arrow pos/end":false,"pgf@circuit@bpt@drawbase":true,"transistors/scale":1,"transistors/fill":"none","transistors/thickness":"none","tripoles/schottky base size":0.05,"tripoles/npn/width":0.6,"tripoles/npn/base height":0.4,"tripoles/npn/base height 2":0.15,"tripoles/npn/conn height":0,"tripoles/npn/height":1.1,"tripoles/npn/base width":0.5,"tripoles/npn/arrow pos":0.5,"tripoles/npn/bodydiode scale":0.3,"tripoles/npn/bodydiode distance":0.3,"tripoles/npn/bodydiode conn":0.6,"tripoles/npn/curr direction":1,"transistor circle/relative thickness":1,"transistor circle/color":"default","transistor circle/dash":"default","transistor circle/scale circle radius":1,"transistor circle/default base in":0.9,"transistor circle/partial borders":"none","transistor circle/partial border dash":"{2pt}{2pt}","transistor bodydiode/relative thickness":1,"transistor bodydiode/color":"default","transistor bodydiode/dash":"default","transistor bodydiode/dot scale":0.7,"tripoles/pnp/width":0.6,"tripoles/pnp/base height":0.4,"tripoles/pnp/base height 2":0.15,"tripoles/pnp/conn height":0,"tripoles/pnp/height":1.1,"tripoles/pnp/base width":0.5,"tripoles/pnp/arrow pos":0.5,"tripoles/pnp/bodydiode scale":0.3,"tripoles/pnp/bodydiode distance":0.3,"tripoles/pnp/bodydiode conn":0.6,"tripoles/pnp/curr direction":-1,"tripoles/bjt/emitters":1,"tripoles/bjt/collectors":1,"tripoles/bjt/pins width":0.3,"tripoles/bjt/multi height":0.5,"tripoles/bjt/width":0.3,"tripoles/bjt/base height 2":0.4,"tripoles/bjt/base height":1.1,"tripoles/bjt/height":0.4,"tripoles/bjt/base width":1,"tripoles/bjt/npn/curr direction":1,"tripoles/bjt/pnp/curr direction":-1,"pgf@circuit@bpt@drawgate":true,"tripoles/pigbt/width":0.6,"tripoles/pigbt/gate height":0.45,"tripoles/pigbt/gate height 2":0.15,"tripoles/pigbt/base height":0.4,"tripoles/pigbt/outer base height":0.4,"tripoles/pigbt/outer base thickness":1,"tripoles/pigbt/conn height":0,"tripoles/pigbt/height":1.1,"tripoles/pigbt/gate width":0.62,"tripoles/pigbt/base width":0.5,"tripoles/pigbt/bodydiode scale":0.3,"tripoles/pigbt/bodydiode distance":0.3,"tripoles/pigbt/bodydiode conn":0.6,"tripoles/pigbt/curr direction":-1,"tr gap fill":"none","tripoles/nigbt/width":0.6,"tripoles/nigbt/gate height":0.45,"tripoles/nigbt/gate height 2":0.15,"tripoles/nigbt/base height":0.4,"tripoles/nigbt/outer base height":0.4,"tripoles/nigbt/outer base thickness":1,"tripoles/nigbt/conn height":0,"tripoles/nigbt/height":1.1,"tripoles/nigbt/gate width":0.62,"tripoles/nigbt/base width":0.5,"tripoles/nigbt/bodydiode scale":0.3,"tripoles/nigbt/bodydiode distance":0.3,"tripoles/nigbt/bodydiode conn":0.6,"tripoles/nigbt/curr direction":1,"tripoles/Lnigbt/width":0.6,"tripoles/Lnigbt/gate height":0.45,"tripoles/Lnigbt/gate height 2":0.15,"tripoles/Lnigbt/base height":0.4,"tripoles/Lnigbt/outer base height":0.4,"tripoles/Lnigbt/outer base thickness":1,"tripoles/Lnigbt/conn height":0.4,"tripoles/Lnigbt/height":1.1,"tripoles/Lnigbt/gate width":0.62,"tripoles/Lnigbt/base width":0.5,"tripoles/Lnigbt/bodydiode scale":0.3,"tripoles/Lnigbt/bodydiode distance":0.3,"tripoles/Lnigbt/bodydiode conn":0.6,"tripoles/Lnigbt/curr direction":1,"tripoles/Lpigbt/width":0.6,"tripoles/Lpigbt/gate height":0.45,"tripoles/Lpigbt/gate height 2":0.15,"tripoles/Lpigbt/base height":0.4,"tripoles/Lpigbt/outer base height":0.4,"tripoles/Lpigbt/outer base thickness":1,"tripoles/Lpigbt/conn height":0.4,"tripoles/Lpigbt/height":1.1,"tripoles/Lpigbt/gate width":0.62,"tripoles/Lpigbt/base width":0.5,"tripoles/Lpigbt/bodydiode scale":0.3,"tripoles/Lpigbt/bodydiode distance":0.3,"tripoles/Lpigbt/bodydiode conn":0.6,"tripoles/Lpigbt/curr direction":-1,"transistors/gate thickness":1,"tripoles/pgfet/width":0.6,"tripoles/pgfet/gate height":0.5,"tripoles/pgfet/gate height 2":0.25,"tripoles/pgfet/base height":0.5,"tripoles/pgfet/outer base height":0.25,"tripoles/pgfet/outer base thickness":1,"tripoles/pgfet/conn height":0,"tripoles/pgfet/height":1.1,"tripoles/pgfet/gate width":0.5,"tripoles/pgfet/base width":0.36084,"tripoles/pgfet/bodydiode scale":0.3,"tripoles/pgfet/bodydiode distance":0.6,"tripoles/pgfet/bodydiode conn":0.6,"tripoles/pgfet/curr direction":-1,"tripoles/ngfet/width":0.6,"tripoles/ngfet/gate height":0.5,"tripoles/ngfet/gate height 2":0.25,"tripoles/ngfet/base height":0.5,"tripoles/ngfet/outer base height":0.25,"tripoles/ngfet/outer base thickness":1,"tripoles/ngfet/conn height":0,"tripoles/ngfet/height":1.1,"tripoles/ngfet/gate width":0.5,"tripoles/ngfet/base width":0.36084,"tripoles/ngfet/bodydiode scale":0.3,"tripoles/ngfet/bodydiode distance":0.6,"tripoles/ngfet/bodydiode conn":0.6,"tripoles/ngfet/curr direction":1,"transistors/fdsoi":false,"arrowmos":false,"ferroel gate":false,"bulk":false,"fdsoidot":false,"transistors/modifier thickness":1,"tripoles/nmos/width":0.7,"tripoles/nmos/gate height":0.35,"tripoles/nmos/base height":0.5,"tripoles/nmos/conn height":0,"tripoles/nmos/height":1.1,"tripoles/nmos/base width":0.5,"tripoles/nmos/gate width":0.62,"tripoles/nmos/arrow pos":0.6,"tripoles/nmos/bodydiode scale":0.3,"tripoles/nmos/bodydiode distance":0.3,"tripoles/nmos/bodydiode conn":0.6,"tripoles/nmos/curr direction":1,"emptycircle":false,"nocircle":false,"tripoles/pmos/width":0.7,"tripoles/pmos/gate height":0.35,"tripoles/pmos/base height":0.5,"tripoles/pmos/conn height":0,"tripoles/pmos/height":1.1,"tripoles/pmos/base width":0.5,"tripoles/pmos/gate width":0.62,"tripoles/pmos/arrow pos":0.4,"tripoles/pmos/bodydiode scale":0.3,"tripoles/pmos/bodydiode distance":0.3,"tripoles/pmos/bodydiode conn":0.6,"tripoles/pmos/curr direction":-1,"tripoles/nmosd/width":0.7,"tripoles/nmosd/gate height":0.35,"tripoles/nmosd/base height":0.5,"tripoles/nmosd/conn height":0,"tripoles/nmosd/height":1.1,"tripoles/nmosd/base width":0.5,"tripoles/nmosd/gate width":0.62,"tripoles/nmosd/arrow pos":0.6,"tripoles/nmosd/bodydiode scale":0.3,"tripoles/nmosd/bodydiode distance":0.3,"tripoles/nmosd/bodydiode conn":0.6,"tripoles/nmosd/curr direction":1,"tripoles/nmosd/depletion width":0.1,"tripoles/nmosd/depletion color":"default","tripoles/pmosd/gate height":0.35,"tripoles/pmosd/width":0.7,"tripoles/pmosd/base height":0.5,"tripoles/pmosd/conn height":0,"tripoles/pmosd/height":1.1,"tripoles/pmosd/base width":0.5,"tripoles/pmosd/gate width":0.62,"tripoles/pmosd/arrow pos":0.4,"tripoles/pmosd/bodydiode scale":0.3,"tripoles/pmosd/bodydiode distance":0.3,"tripoles/pmosd/bodydiode conn":0.6,"tripoles/pmosd/curr direction":-1,"tripoles/pmosd/depletion width":0.1,"tripoles/pmosd/depletion color":"default","tripoles/hemt/split gate":false,"tripoles/hemt/width":0.7,"tripoles/hemt/gate height":0.35,"tripoles/hemt/base height":0.5,"tripoles/hemt/conn height":0,"tripoles/hemt/height":1.1,"tripoles/hemt/base width":0.5,"tripoles/hemt/gate width":0.5,"tripoles/hemt/bodydiode scale":0.3,"tripoles/hemt/bodydiode distance":0.3,"tripoles/hemt/bodydiode conn":0.6,"tripoles/hemt/curr direction":1,"tripoles/hemt/gate asym":0,"tripoles/hemt/source arrow":0,"doublegate":false,"tripoles/nfet/width":0.7,"tripoles/nfet/gate height":0.35,"tripoles/nfet/base height":0.5,"tripoles/nfet/conn height":0,"tripoles/nfet/height":1.1,"tripoles/nfet/base width":0.5,"tripoles/nfet/gate width":0.62,"tripoles/nfet/bodydiode scale":0.3,"tripoles/nfet/bodydiode distance":0.3,"tripoles/nfet/bodydiode conn":0.6,"tripoles/nfet/curr direction":1,"tripoles/pfet/width":0.7,"tripoles/pfet/gate height":0.35,"tripoles/pfet/base height":0.5,"tripoles/pfet/conn height":0,"tripoles/pfet/height":1.1,"tripoles/pfet/base width":0.5,"tripoles/pfet/gate width":0.62,"tripoles/pfet/bodydiode scale":0.3,"tripoles/pfet/bodydiode distance":0.3,"tripoles/pfet/bodydiode conn":0.6,"tripoles/pfet/curr direction":-1,"tripoles/nfetd/width":0.7,"tripoles/nfetd/gate height":0.35,"tripoles/nfetd/base height":0.5,"tripoles/nfetd/conn height":0,"tripoles/nfetd/height":1.1,"tripoles/nfetd/base width":0.5,"tripoles/nfetd/gate width":0.62,"tripoles/nfetd/bodydiode scale":0.3,"tripoles/nfetd/bodydiode distance":0.3,"tripoles/nfetd/bodydiode conn":0.6,"tripoles/nfetd/curr direction":1,"tripoles/pfetd/width":0.7,"tripoles/pfetd/gate height":0.35,"tripoles/pfetd/base height":0.5,"tripoles/pfetd/conn height":0,"tripoles/pfetd/height":1.1,"tripoles/pfetd/base width":0.5,"tripoles/pfetd/gate width":0.62,"tripoles/pfetd/bodydiode scale":0.3,"tripoles/pfetd/bodydiode distance":0.3,"tripoles/pfetd/bodydiode conn":0.6,"tripoles/pfetd/curr direction":-1,"solderdot":false,"tripoles/nigfete/width":0.7,"tripoles/nigfete/gate height":0.35,"tripoles/nigfete/base height":0.5,"tripoles/nigfete/conn height":0.35,"tripoles/nigfete/height":1.1,"tripoles/nigfete/base width":0.5,"tripoles/nigfete/gate width":0.62,"tripoles/nigfete/bodydiode scale":0.3,"tripoles/nigfete/bodydiode distance":0.3,"tripoles/nigfete/bodydiode conn":0.6,"tripoles/nigfete/curr direction":1,"transistor solderdot scale":0.7,"tripoles/nigfetebulk/width":0.7,"tripoles/nigfetebulk/gate height":0.35,"tripoles/nigfetebulk/base height":0.5,"tripoles/nigfetebulk/conn height":0.35,"tripoles/nigfetebulk/height":1.1,"tripoles/nigfetebulk/base width":0.5,"tripoles/nigfetebulk/gate width":0.62,"tripoles/nigfetebulk/bodydiode scale":0.3,"tripoles/nigfetebulk/bodydiode distance":0.3,"tripoles/nigfetebulk/bodydiode conn":0.6,"tripoles/nigfetebulk/curr direction":1,"tripoles/nigfetd/width":0.7,"tripoles/nigfetd/gate height":0.35,"tripoles/nigfetd/base height":0.5,"tripoles/nigfetd/conn height":0.35,"tripoles/nigfetd/height":1.1,"tripoles/nigfetd/base width":0.5,"tripoles/nigfetd/gate width":0.62,"tripoles/nigfetd/bodydiode scale":0.3,"tripoles/nigfetd/bodydiode distance":0.3,"tripoles/nigfetd/bodydiode conn":0.6,"tripoles/nigfetd/curr direction":1,"tripoles/pigfete/width":0.7,"tripoles/pigfete/gate height":0.35,"tripoles/pigfete/base height":0.5,"tripoles/pigfete/conn height":0.35,"tripoles/pigfete/height":1.1,"tripoles/pigfete/base width":0.5,"tripoles/pigfete/gate width":0.62,"tripoles/pigfete/bodydiode scale":0.3,"tripoles/pigfete/bodydiode distance":0.3,"tripoles/pigfete/bodydiode conn":0.6,"tripoles/pigfete/curr direction":-1,"tripoles/pigfetebulk/width":0.7,"tripoles/pigfetebulk/gate height":0.35,"tripoles/pigfetebulk/conn height":0.35,"tripoles/pigfetebulk/base height":0.5,"tripoles/pigfetebulk/height":1.1,"tripoles/pigfetebulk/base width":0.5,"tripoles/pigfetebulk/gate width":0.62,"tripoles/pigfetebulk/bodydiode scale":0.3,"tripoles/pigfetebulk/bodydiode distance":0.3,"tripoles/pigfetebulk/bodydiode conn":0.6,"tripoles/pigfetebulk/curr direction":-1,"tripoles/pigfetd/width":0.7,"tripoles/pigfetd/gate height":0.35,"tripoles/pigfetd/base height":0.5,"tripoles/pigfetd/conn height":0.35,"tripoles/pigfetd/height":1.1,"tripoles/pigfetd/base width":0.5,"tripoles/pigfetd/gate width":0.62,"tripoles/pigfetd/bodydiode scale":0.3,"tripoles/pigfetd/bodydiode distance":0.3,"tripoles/pigfetd/bodydiode conn":0.6,"tripoles/pigfetd/curr direction":-1,"tripoles/njfet/width":0.7,"tripoles/njfet/gate height":0.5,"tripoles/njfet/gate height 2":0.35,"tripoles/njfet/gate width":0.5,"tripoles/njfet/base width":0.5,"tripoles/njfet/conn height":0.35,"tripoles/njfet/union height":0.35,"tripoles/njfet/conn kink":1,"tripoles/njfet/height":1.1,"tripoles/njfet/bodydiode scale":0.3,"tripoles/njfet/bodydiode distance":0.3,"tripoles/njfet/bodydiode conn":0.6,"tripoles/njfet/curr direction":1,"transistor circle/njfet base in":1.05,"tripoles/pjfet/width":0.7,"tripoles/pjfet/gate height":0.5,"tripoles/pjfet/gate height 2":0.35,"tripoles/pjfet/gate width":0.5,"tripoles/pjfet/base width":0.5,"tripoles/pjfet/conn height":0.35,"tripoles/pjfet/union height":0.35,"tripoles/pjfet/conn kink":1,"tripoles/pjfet/height":1.1,"tripoles/pjfet/bodydiode scale":0.3,"tripoles/pjfet/bodydiode distance":0.3,"tripoles/pjfet/bodydiode conn":0.6,"tripoles/pjfet/curr direction":-1,"transistor circle/pjfet base in":1.05,"tripoles/nujt/width":0.7,"tripoles/nujt/gate height":0.5,"tripoles/nujt/gate height 2":0.35,"tripoles/nujt/gate width":0.5,"tripoles/nujt/base width":0.5,"tripoles/nujt/conn height":0.35,"tripoles/nujt/union height":0,"tripoles/nujt/conn kink":0.82,"tripoles/nujt/height":1.1,"tripoles/nujt/bodydiode scale":0.3,"tripoles/nujt/bodydiode distance":0.3,"tripoles/nujt/bodydiode conn":0.6,"tripoles/nujt/curr direction":1,"tripoles/pujt/width":0.7,"tripoles/pujt/gate height":0.5,"tripoles/pujt/gate height 2":0.35,"tripoles/pujt/gate width":0.5,"tripoles/pujt/base width":0.5,"tripoles/pujt/conn height":0.35,"tripoles/pujt/union height":0,"tripoles/pujt/conn kink":0.82,"tripoles/pujt/height":1.1,"tripoles/pujt/bodydiode scale":0.3,"tripoles/pujt/bodydiode distance":0.3,"tripoles/pujt/bodydiode conn":0.6,"tripoles/pujt/curr direction":-1,"tripoles/isfet/width":1,"tripoles/isfet/gate height":0.35,"tripoles/isfet/base height":0.5,"tripoles/isfet/height":1.1,"tripoles/isfet/base width":0.3,"tripoles/isfet/gate width":0.5,"tripoles/isfet/conn height":0,"tripoles/isfet/wave width":0.16,"tripoles/isfet/wave amp":0.06,"tripoles/isfet/waves y sep":0.22,"tripoles/isfet/waves x sep":0.8,"tripoles/isfet/bodydiode scale":0.3,"tripoles/isfet/bodydiode distance":0.3,"tripoles/isfet/bodydiode conn":0.6,"tripoles/isfet/curr direction":1,"transistor circle/isfet base in":0.65,"noinv input up":false,"amplifiers/scale":1,"amplifiers/fill":"none","amplifiers/thickness":"none","tripoles/op amp/width":1.7,"tripoles/op amp/port width":0.7,"tripoles/op amp/height":1.4,"tripoles/op amp/input height":0.5,"tripoles/op amp/up pos":0.45,"tripoles/op amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","amplifiers/plus":"$+$","amplifiers/minus":"$\\vphantom {+}-$","tripoles/en amp/width":1.7,"tripoles/en amp/port width":0.7,"tripoles/en amp/height":1.6,"tripoles/en amp/input height":0.3,"tripoles/en amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","tripoles/en amp/font2":"\\fontsize {12}{14}\\selectfont ","tripoles/en amp/text":"$\\mathstrut {\\triangleright }\\,{\\infty }$","noinv output up":true,"quadpoles/thickness":2,"tripoles/fd op amp/width":1.7,"tripoles/fd op amp/port width":0.7,"tripoles/fd op amp/height":1.4,"tripoles/fd op amp/input height":0.5,"tripoles/fd op amp/output height":0.5,"tripoles/fd op amp/up pos":0.45,"tripoles/fd op amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","tripoles/fd inst amp/width":1.7,"tripoles/fd inst amp/port width":0.7,"tripoles/fd inst amp/height":1.4,"tripoles/fd inst amp/height 2":0.6,"tripoles/fd inst amp/input height":0.5,"tripoles/fd inst amp/output height":0.5,"tripoles/fd inst amp/up pos":0.4,"tripoles/fd inst amp/refv pos":0.7,"tripoles/fd inst amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","tripoles/gm amp/width":1.7,"tripoles/gm amp/port width":0.7,"tripoles/gm amp/height":1.4,"tripoles/gm amp/height 2":0.5,"tripoles/gm amp/input height":0.5,"tripoles/gm amp/up pos":0.45,"tripoles/gm amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","tripoles/inst amp/width":1.7,"tripoles/inst amp/port width":0.7,"tripoles/inst amp/height":1.4,"tripoles/inst amp/height 2":0.6,"tripoles/inst amp/input height":0.5,"tripoles/inst amp/up pos":0.4,"tripoles/inst amp/refv pos":0.7,"tripoles/inst amp/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","tripoles/inst amp ra/width":2.4,"tripoles/inst amp ra/port width":0.7,"tripoles/inst amp ra/height":2.9,"tripoles/inst amp ra/height 2":0.4,"tripoles/inst amp ra/input height":0.7,"tripoles/inst amp ra/up pos":0.4,"tripoles/inst amp ra/refv pos":0.7,"tripoles/inst amp ra/ra pos":0.6,"tripoles/inst amp ra/font":"\\fontsize {10}{12}\\selectfont \\boldmath ","bipoles/buffer/height":1,"bipoles/buffer/width":1,"tripoles/plain amp/width":1.7,"tripoles/plain amp/port width":0.7,"tripoles/plain amp/height":1.4,"tripoles/plain amp/input height":0.5,"tripoles/plain amp/up pos":0.45,"tubes/fill":"none","tripoles/magnetron/width":1,"filament":false,"nocathode":false,"fullcathode":false,"tubes/width":1,"tubes/height":1.4,"tubes/tube radius":0.4,"tubes/anode distance":0.4,"tubes/anode width":0.4,"tubes/cathode distance":0.4,"tubes/cathode width":0.4,"tubes/cathode corners":0.06,"tubes/cathode right extend":0.075,"tubes/filament distance":0.1,"tubes/filament angle":15,"tubes/partial borders":"none","tubes/partial border dash":"{2pt}{2pt}","tubes/grid protrusion":0.25,"tubes/grid dashes":5,"tubes/grid shift":0,"tubes/grid separation":0.2,"anodedot":false,"nogrid":false,"nixieanode":false,"tubes/anodes":3,"quadpoles/transformer/inner":0.4,"quadpoles/transformer/width":1.5,"quadpoles/transformer/width1":0.4,"quadpoles/transformer/height":1.5,"quadpoles/transformer/height1":0.8,"inductor":"cute","quadpoles/transformer core/inner":0.4,"quadpoles/transformer core/width":1.5,"quadpoles/transformer core/height":1.5,"quadpoles/transformer core/core height":0.5,"quadpoles/transformer core/core width":0.05,"transformer core/relative thickness":1,"transformer core/color":"default","transformer core/dash":"default","inductors/fill":"none","quadpoles/gyrator/inner":0.4,"quadpoles/gyrator/width":1.5,"quadpoles/gyrator/height":1.5,"double bipole L invert":false,"double bipole R invert":false,"quadpoles/double bipole/inner":0.4,"quadpoles/double bipole/width":1.5,"quadpoles/double bipole/height":1.5,"inner blocks dashed":false,">":false,"dashed":false,"blocks/scale":1,"blocks/fill":"none","blocks/thickness":"none","bipoles/twoport/width":0.7,"bipoles/twoport/height":0.7,"dashed blocks pattern":"{0.1cm}{0.1cm}","block left anchors pos":0.5,"block right anchors pos":0.5,"blocks/inner thickness":1,"blocks/inner color":"default","border text distance":2,"bipoles/twoportsplit/width":0.7,"bipoles/twoportsplit/height":0.7,"bipoles/twoport/text in":"","bipoles/twoport/text out":"","bipoles/bandpass/width":0.7,"bipoles/bandstop/width":0.7,"bipoles/highpass/width":0.7,"bipoles/highpass2/width":0.7,"bipoles/lowpass/width":0.7,"bipoles/lowpass2/width":0.7,"bipoles/allpass/width":0.7,"bipoles/vallpass/width":0.7,"bipoles/bgenerator/width":0.7,"bipoles/qgenerator/width":0.7,"bipoles/cgenerator/width":0.7,"bipoles/ngenerator/width":0.7,"bipoles/adc/width":0.7,"bipoles/dac/width":0.7,"bipoles/dsp/width":0.7,"bipoles/fft/width":0.7,"bipoles/piattenuator/width":0.7,"bipoles/vpiattenuator/width":0.7,"bipoles/tattenuator/width":0.7,"bipoles/vtattenuator/width":0.7,"bipoles/phaseshifter/width":0.7,"bipoles/vphaseshifter/width":0.7,"bipoles/biast/width":0.7,"bipoles/sinetable/width":0.7,"bipoles/register/width":0.7,"bipoles/detector/width":0.7,"bipoles/saturation/width":0.7,"bipoles/sigmoid/width":0.7,"bipoles/allornothing/width":0.7,"bipoles/camera/height":1.2,"bipoles/camera/depth":0.3,"bipoles/camera/width":0.4,"bipoles/tvset/width":0.6,"bipoles/tvset/height":0.4,"bipoles/trx/width":1,"bipoles/trx/height":0.4,"bipoles/swr/width":0.6,"bipoles/swr/height":0.4,"bipoles/power/width":1,"bipoles/power/height":0.4,"bipoles/sacdc/width":0.7,"blocks dc in segments":1,"blocks dc out segments":1,"bipoles/sdcdc/width":0.7,"bipoles/sdcac/width":0.7,"bipoles/tacdc/width":0.7,"bipoles/tdcac/width":0.7,"box":false,"bipoles/vco/width":0.7,"bipoles/amp/width":0.7,"bipoles/fiber/width":0.7,"ideal filter":false,"ideal filter numbers":false,"bipoles/lowpassp/width":0.7,"blocks/filter grid/dash":"{0.04cm}{0.04cm}","blocks/filter grid/color":"default","blocks/filter grid/thickness":0.5,"blocks/filter grid/opacity":0.3,"blocks/filter plot/relative thickness":2,"blocks/filter plot/rounding":0.15,"ideal filter number low":0,"ideal filter number high":1,"bipoles/highpassp/width":0.7,"bipoles/bandpassp/width":0.7,"bipoles/bandstopp/width":0.7,"bipoles/resonantp/width":0.7,"bipoles/notchp/width":0.7,"box:pgf@circuit@boxedcircled":true,"tripoles/mixer/width":0.7,"tripoles/adder/width":0.7,"tripoles/oscillator/width":0.7,"tripoles/circulator/width":0.7,"quadpoles/gridnode/width":0.7,"blocks/gridnode/gridlines":7,"resistor/european":false,"tripoles/wilkinson/height":1.3,"tripoles/wilkinson/width":1.3,"tripoles/splitter/height":1.3,"tripoles/splitter/width":1.3,"tripoles/genericsplitter/height":1.3,"tripoles/genericsplitter/width":1.3,"quadpoles/fourport/width":1.3,"quadpoles/fourport/height":1.3,"quadpoles/coupler/width":1.3,"quadpoles/coupler/height":1.3,"quadpoles/coupler2/width":1.3,"quadpoles/coupler2/height":1.3,"tripoles/mzm/height":1.3,"tripoles/mzm/width":1.3,"show numbers":true,"straight numbers":true,"topmark":true,"chips/scale":1,"chips/fill":"none","chips/thickness":"none","multipoles/thickness":2,"multipoles/font":"\\tiny ","multipoles/draw only pins":"all","multipoles/dipchip/width":1.2,"multipoles/dipchip/num pins":8,"multipoles/dipchip/pin spacing":0.4,"multipoles/external pins thickness":1,"multipoles/external pins width":0.2,"multipoles/external pad fraction":0,"multipoles/qfpchip/num pins":8,"multipoles/qfpchip/pin spacing":0.4,"multipoles/rotary/arrow/cw":false,"multipoles/rotary/arrow/cw:pgf@circ@rotaryarrow@cw":false,"multipoles/rotary/arrow/ccw":false,"multipoles/rotary/thickness":1,"multipoles/rotary/shape":"ocirc","multipoles/rotary/channels":5,"multipoles/rotary/angle":60,"multipoles/rotary/wiper":20,"seven seg/dot/on":false,"seven seg/box/on":false,"displays/scale":1,"displays/fill":"none","displays/thickness":"none","seven seg/width":0.4,"seven seg/thickness":4,"seven seg/segment sep":0.2,"seven seg/box sep":1,"seven seg/color on":"red","seven seg/color off":"gray!20!white","seven seg/bits":"0000000","seven seg/dot state":"empty","logic ports/ieee":false,"flipflops/scale":1,"flipflops/fill":"none","flipflops/thickness":"none","multipoles/flipflop/font":"\\small ","multipoles/flipflop/fontud":"\\tiny ","multipoles/flipflop/width":1.2,"multipoles/flipflop/pin spacing":0.6,"multipoles/flipflop/clock wedge size":0.2,"multipoles/flipflop/t1":"","multipoles/flipflop/t2":"","multipoles/flipflop/t3":"","multipoles/flipflop/t4":"","multipoles/flipflop/t5":"","multipoles/flipflop/t6":"","multipoles/flipflop/tu":"","multipoles/flipflop/td":"","multipoles/flipflop/c1":0,"multipoles/flipflop/c2":0,"multipoles/flipflop/c3":0,"multipoles/flipflop/c4":0,"multipoles/flipflop/c5":0,"multipoles/flipflop/c6":0,"multipoles/flipflop/cu":0,"multipoles/flipflop/cd":0,"multipoles/flipflop/n1":0,"multipoles/flipflop/n2":0,"multipoles/flipflop/n3":0,"multipoles/flipflop/n4":0,"multipoles/flipflop/n5":0,"multipoles/flipflop/n6":0,"multipoles/flipflop/nu":0,"multipoles/flipflop/nd":0,"muxdemuxes/scale":1,"muxdemuxes/fill":"none","muxdemuxes/thickness":"none","multipoles/draw only left pins":"all","multipoles/draw only right pins":"all","multipoles/draw only top pins":"all","multipoles/draw only bottom pins":"all","multipoles/muxdemux/base len":0.4,"multipoles/muxdemux/Lh":8,"multipoles/muxdemux/Rh":6,"multipoles/muxdemux/w":3,"multipoles/muxdemux/inset w":0,"multipoles/muxdemux/inset Lh":0,"multipoles/muxdemux/inset Rh":0,"multipoles/muxdemux/NL":8,"multipoles/muxdemux/NR":1,"multipoles/muxdemux/NB":3,"multipoles/muxdemux/NT":0,"multipoles/muxdemux/square pins":0,"muxdemux/inner label font":"\\tiny ","muxdemux/outer label font":"\\tiny ","muxdemux/border label font":"\\tiny ","muxdemux/inner label xsep":2,"muxdemux/inner label ysep":2,"muxdemux/outer label xsep":2,"muxdemux/outer label ysep":2,"muxdemux/border label ysep":2,"muxdemux/clock wedge size":0.2,"wedge inversion mark/width":0.2,"wedge inversion mark/height":0.1}
 
 /** The shapes whose drawing depends on the node's rotation and mirroring (the parameters `outer a` … `outer d` and `direction`) */
 export const ORIENTED = new Set(["vsourceAMshape","vsourcesinshape","vsourcesquareshape","vsourcetrishape","oosourceatransshape","oosourcetransshape","ooosourceshape","isourcesinshape","cvsourceAMshape","cvsourcesinshape","cisourcesinshape","oscopeshape","rmetershape","rmeterwashape","smetershape","european and port","european or port","european xor port","european not port","european buffer port","european nand port","european nor port","european xnor port","european blank port","european blank not port","double bipole","twoportshape","twoportsplitshape","bandpassshape","bandstopshape","highpassshape","highpass2shape","lowpassshape","lowpass2shape","allpassshape","vallpassshape","bgeneratorshape","qgeneratorshape","cgeneratorshape","ngeneratorshape","adcshape","dacshape","dspshape","fftshape","piattenuatorshape","vpiattenuatorshape","tattenuatorshape","vtattenuatorshape","phaseshiftershape","vphaseshiftershape","biastshape","sinetableshape","registershape","saturationshape","sigmoidshape","allornothingshape","tvsetshape","trxshape","swrshape","powershape","sacdcshape","sdcdcshape","sdcacshape","sacacshape","tacdcshape","tdcacshape","tacacshape","vcoshape","ampshape","iampshape","vampshape","lowpasspshape","highpasspshape","bandpasspshape","bandstoppshape","resonantpshape","notchpshape","mzm","dipchip","qfpchip","flipflop","muxdemux","european xnor port direct"])
 
 /** The keys that the shapes read, e.g. `resistors/scale`: which shapes a global default changes */
-export const READ_KEYS: string[] = [">","RF/fill","RF/scale","RF/thickness","ac symbol/height","ac symbol/text offset","ac symbol/width","all leads","all leads:pgfcirc@draw@output@leads","american or shape/roundy","amplifiers/fill","amplifiers/minus","amplifiers/plus","amplifiers/scale","amplifiers/thickness","arrowmos","batteries/scale","batteries/thickness","bipole/inverted","bipole/is strokedsymbol","bipoles/adc/width","bipoles/afuse/height","bipoles/afuse/width","bipoles/ageneric/height","bipoles/ageneric/width","bipoles/allornothing/width","bipoles/allpass/width","bipoles/american gas filled surge arrester/dot x","bipoles/american gas filled surge arrester/dot y","bipoles/american gas filled surge arrester/height","bipoles/american gas filled surge arrester/inside","bipoles/american gas filled surge arrester/size","bipoles/american gas filled surge arrester/width","bipoles/americaninductor/coil height","bipoles/americaninductor/coils","bipoles/americaninductor/height","bipoles/americaninductor/height 2","bipoles/americaninductor/width","bipoles/ammeter/height","bipoles/ammeter/width","bipoles/amp/width","bipoles/bandpass/width","bipoles/bandpassp/width","bipoles/bandstop/width","bipoles/bandstopp/width","bipoles/barrier/height","bipoles/barrier/width","bipoles/battery/height","bipoles/battery/width","bipoles/battery1/height","bipoles/battery1/width","bipoles/battery2/height","bipoles/battery2/width","bipoles/bgenerator/width","bipoles/biast/width","bipoles/bidirectionaldiode/diode width left","bipoles/bidirectionaldiode/diode width right","bipoles/bidirectionaldiode/height","bipoles/bidirectionaldiode/width","bipoles/border margin","bipoles/buffer/height","bipoles/buffer/width","bipoles/bulb/height","bipoles/bulb/width","bipoles/buzzer/height","bipoles/buzzer/span","bipoles/buzzer/width","bipoles/camera/depth","bipoles/camera/height","bipoles/camera/width","bipoles/capacitor/height","bipoles/capacitor/width","bipoles/ccapacitor/bend width","bipoles/ccapacitor/height","bipoles/ccapacitor/width","bipoles/cgenerator/width","bipoles/cisource/height","bipoles/cisource/width","bipoles/cisourceam/height","bipoles/cisourceam/width","bipoles/cpe/height","bipoles/cpe/width","bipoles/crossing/size","bipoles/currtap/color","bipoles/currtap/dash","bipoles/currtap/dot size","bipoles/currtap/fill","bipoles/currtap/height","bipoles/currtap/thickness","bipoles/cutechoke/cdist","bipoles/cutechoke/coil aspect","bipoles/cutechoke/coils","bipoles/cutechoke/cstep","bipoles/cutechoke/cthick","bipoles/cutechoke/height","bipoles/cutechoke/lower coil height","bipoles/cutechoke/width","bipoles/cuteinductor/coil aspect","bipoles/cuteinductor/coils","bipoles/cuteinductor/height","bipoles/cuteinductor/lower coil height","bipoles/cuteinductor/width","bipoles/cuteswitch/height","bipoles/cuteswitch/height 2","bipoles/cuteswitch/shape","bipoles/cuteswitch/thickness","bipoles/cuteswitch/width","bipoles/cvsource/height","bipoles/cvsource/width","bipoles/cvsourceam/height","bipoles/cvsourceam/width","bipoles/cvsourcesin/height","bipoles/cvsourcesin/width","bipoles/dac/width","bipoles/damper/height","bipoles/damper/length","bipoles/damper/width","bipoles/dcisource/angle","bipoles/dcisource/height","bipoles/dcisource/width","bipoles/dcvsource/height","bipoles/dcvsource/width","bipoles/ddiode/width","bipoles/detector/width","bipoles/diode/height","bipoles/diode/width","bipoles/double solder jumper/width","bipoles/dsp/width","bipoles/ecapacitor/font","bipoles/ecapacitor/height","bipoles/ecapacitor/width","bipoles/ecsource/height","bipoles/ecsource/width","bipoles/esource/height","bipoles/esource/width","bipoles/european gas filled surge arrester/height","bipoles/european gas filled surge arrester/inside","bipoles/european gas filled surge arrester/width","bipoles/fft/width","bipoles/fiber/width","bipoles/fix tunable direction","bipoles/fullgeneric/height","bipoles/fullgeneric/width","bipoles/fuse/height","bipoles/fuse/width","bipoles/generic potentiometer/height","bipoles/generic potentiometer/height 2","bipoles/generic potentiometer/width","bipoles/generic potentiometer/wiper pos","bipoles/generic/height","bipoles/generic/width","bipoles/highpass/width","bipoles/highpass2/width","bipoles/highpassp/width","bipoles/iecconn/height","bipoles/iecconn/width","bipoles/iloop/height","bipoles/iloop/width","bipoles/inductors/core distance","bipoles/inductors/dot x distance","bipoles/inductors/dot y distance","bipoles/inerter/height","bipoles/inerter/width","bipoles/isource/height","bipoles/isource/width","bipoles/isourceam/height","bipoles/isourceam/width","bipoles/isourcesin/angle","bipoles/jumper/curvature","bipoles/jumper/depth","bipoles/jumper/height","bipoles/jumper/open shift","bipoles/jumper/shape","bipoles/jumper/width","bipoles/lamp/height","bipoles/lamp/width","bipoles/ldgeneric/height","bipoles/ldgeneric/internal scale","bipoles/ldgeneric/width","bipoles/ldresistor/height","bipoles/ldresistor/internal scale","bipoles/ldresistor/width","bipoles/length","bipoles/loudspeaker/depth","bipoles/loudspeaker/height","bipoles/loudspeaker/width","bipoles/lowpass/width","bipoles/lowpass2/width","bipoles/lowpassp/width","bipoles/mass/box height","bipoles/mass/height","bipoles/mass/width","bipoles/memristor/height","bipoles/memristor/wave height","bipoles/memristor/width","bipoles/mic/bar thickness","bipoles/mic/depth","bipoles/mic/height","bipoles/mic/width","bipoles/mstline/height","bipoles/mstline/width","bipoles/multiwire/height","bipoles/multiwire/spacing","bipoles/multiwire/width","bipoles/ncs/depth","bipoles/ncs/height","bipoles/ncs/width","bipoles/neonlampac/height","bipoles/neonlampcc/height","bipoles/ngenerator/width","bipoles/noise sources/fillcolor","bipoles/norator/height","bipoles/norator/width","bipoles/nos/depth","bipoles/nos/height","bipoles/nos/width","bipoles/not port/circle width","bipoles/not port/height","bipoles/not port/width","bipoles/notchp/width","bipoles/nullator/height","bipoles/nullator/width","bipoles/ohmmeter/height","bipoles/ohmmeter/width","bipoles/ooosource/height","bipoles/ooosource/vectorgroupscale","bipoles/ooosource/width","bipoles/oosource/height","bipoles/oosource/width","bipoles/oosourceatrans/height","bipoles/oosourceatrans/vectorgroupscale","bipoles/oosourceatrans/width","bipoles/oosourcetrans/height","bipoles/oosourcetrans/upper circle offset","bipoles/oosourcetrans/upper circle size","bipoles/oosourcetrans/vectorgroupoffset","bipoles/oosourcetrans/vectorgroupscale","bipoles/oosourcetrans/width","bipoles/open/height","bipoles/open/width","bipoles/openbarrier/gap","bipoles/openbarrier/width","bipoles/oscope/height","bipoles/oscope/waveform","bipoles/oscope/width","bipoles/pcapacitor/bend width","bipoles/phaseshifter/width","bipoles/photoresistor/height","bipoles/photoresistor/height 2","bipoles/photoresistor/width","bipoles/piattenuator/width","bipoles/piezoelectric/height","bipoles/piezoelectric/width","bipoles/potentiometer/height","bipoles/potentiometer/height 2","bipoles/potentiometer/width","bipoles/potentiometer/wiper pos","bipoles/power/height","bipoles/power/width","bipoles/pushbutton/height","bipoles/pushbutton/height 2","bipoles/pushbutton/width","bipoles/pvmodule/height","bipoles/pvmodule/width","bipoles/pvsource/height","bipoles/pvsource/width","bipoles/qgenerator/width","bipoles/qmeter/depth","bipoles/qmeter/height","bipoles/qmeter/index position","bipoles/qmeter/width","bipoles/reed/depth","bipoles/reed/height","bipoles/reed/width","bipoles/register/width","bipoles/relais/height","bipoles/relais/width","bipoles/resistivesens/height","bipoles/resistivesens/width","bipoles/resistor/height","bipoles/resistor/width","bipoles/resonantp/width","bipoles/sacdc/width","bipoles/saturation/width","bipoles/sdcac/width","bipoles/sdcdc/width","bipoles/short/height","bipoles/short/width","bipoles/sigmoid/width","bipoles/sinetable/width","bipoles/smeter/height","bipoles/smeter/index position","bipoles/smeter/width","bipoles/solar/height","bipoles/solar/width","bipoles/solder jumper/close height","bipoles/solder jumper/height","bipoles/solder jumper/width","bipoles/sparkgap/height","bipoles/spring/height","bipoles/spring/width","bipoles/spst/depth","bipoles/spst/height","bipoles/spst/width","bipoles/squid/height","bipoles/squid/width","bipoles/swr/height","bipoles/swr/width","bipoles/tacdc/width","bipoles/tattenuator/width","bipoles/tdcac/width","bipoles/tfullgeneric/height","bipoles/tfullgeneric/width","bipoles/tgeneric/height","bipoles/tgeneric/width","bipoles/thermistor/height","bipoles/thermistor/main","bipoles/thermistor/width","bipoles/thermistorntc/height","bipoles/thermistorntc/height 2","bipoles/thermistorntc/main","bipoles/thermistorntc/width","bipoles/thermistorptc/height","bipoles/thermistorptc/height 2","bipoles/thermistorptc/main","bipoles/thermistorptc/width","bipoles/thermocouple/height","bipoles/thermocouple/height 2","bipoles/thermocouple/width","bipoles/thickness","bipoles/tline/bare","bipoles/tline/height","bipoles/tline/width","bipoles/tlmic/width","bipoles/trx/height","bipoles/trx/width","bipoles/tvset/height","bipoles/tvset/width","bipoles/twoport/height","bipoles/twoport/text","bipoles/twoport/text in","bipoles/twoport/text out","bipoles/twoport/width","bipoles/twoportsplit/height","bipoles/twoportsplit/width","bipoles/vallpass/width","bipoles/vamericaninductor/coil height","bipoles/vamericaninductor/coils","bipoles/vamericaninductor/height","bipoles/vamericaninductor/height 2","bipoles/vamericaninductor/width","bipoles/varcap/height","bipoles/varcap/width","bipoles/varistor/height","bipoles/varistor/main","bipoles/varistor/width","bipoles/vcapacitor/height","bipoles/vcapacitor/tunable width","bipoles/vcapacitor/width","bipoles/vco/width","bipoles/vcuteinductor/coil aspect","bipoles/vcuteinductor/coils","bipoles/vcuteinductor/height","bipoles/vcuteinductor/lower coil height","bipoles/vcuteinductor/width","bipoles/voltmeter/height","bipoles/voltmeter/width","bipoles/vphaseshifter/width","bipoles/vpiattenuator/width","bipoles/vresistor/height","bipoles/vresistor/width","bipoles/vsource/height","bipoles/vsource/width","bipoles/vsourceam/height","bipoles/vsourceam/inner minus","bipoles/vsourceam/inner plus","bipoles/vsourceam/margin","bipoles/vsourceam/width","bipoles/vsourcesin/height","bipoles/vsourcesin/width","bipoles/vsourcesquare/height","bipoles/vsourcesquare/width","bipoles/vsourcetri/height","bipoles/vsourcetri/width","bipoles/vtattenuator/width","bipoles/wbulb/height","bipoles/wbulb/width","bipoles/wfuse/dots","bipoles/wfuse/height","bipoles/wfuse/shape","bipoles/wfuse/width","block left anchors pos","block right anchors pos","blocks dc in segments","blocks dc out segments","blocks/fill","blocks/filter grid/color","blocks/filter grid/dash","blocks/filter grid/opacity","blocks/filter grid/thickness","blocks/filter plot/relative thickness","blocks/filter plot/rounding","blocks/gridnode/gridlines","blocks/inner color","blocks/inner thickness","blocks/scale","blocks/thickness","bodydiode","border text distance","box","box:pgf@circuit@boxedcircled","bulk","capacitors/fill","capacitors/modifier thickness","capacitors/scale","capacitors/thickness","center transistors text","chips/fill","chips/scale","chips/thickness","color","color:pgf@circ@setcolor","component text/center","component text/up","connectors/fill","connectors/scale","connectors/thickness","crossing vertical/color","crossing vertical/dash","crossing vertical/relative thickness","csources/fill","csources/scale","csources/symbol/rotate","csources/symbol/thickness","csources/thickness","current arrow scale","dashed","dashed blocks pattern","dc symbol/height","dc symbol/relative thickness","dc symbol/segments","dc symbol/text offset","dc symbol/width","default/scale","default/thickness","diode straight whiskers","diode/full","diode/stroke","diodes/fill","diodes/scale","diodes/thickness","direction","displays/fill","displays/scale","displays/thickness","double bipole L invert","double bipole R invert","doublegate","electromechanicals/fill","electromechanicals/scale","electromechanicals/thickness","emptycircle","european ports font","fdsoidot","ferroel gate","filament","flipflops/fill","flipflops/scale","flipflops/thickness","fullcathode","grounds/fill","grounds/scale","grounds/thickness","gto gate end arrow","gto gate start arrow","ideal filter","ideal filter number high","ideal filter number low","ideal filter numbers","ieeestd ports/baselen","ieeestd ports/height","ieeestd ports/not radius","ieeestd ports/not radius fill","ieeestd ports/pin length","ieeestd ports/schmitt symbol size","ieeestd ports/xor bar distance","ieeestd ports/xor leads in","inductor","inductors/fill","inductors/modifier thickness","inductors/scale","inductors/thickness","inner blocks dashed","inner inputs","instruments/fill","instruments/scale","instruments/thickness","led arrows from cathode","left text distance","lineWidth","logic ports/fill","logic ports/ieee","logic ports/scale","logic ports/thickness","mechanicals/fill","mechanicals/scale","mechanicals/thickness","misc/fill","misc/scale","misc/thickness","monopoles/antenna/label/xanchor","monopoles/antenna/label/yanchor","monopoles/antenna/width","monopoles/bareantenna/label/xanchor","monopoles/bareantenna/label/yanchor","monopoles/bareantenna/width","monopoles/dinantenna/height","monopoles/dinantenna/width","monopoles/dynode/arc angle","monopoles/dynode/arc pos","monopoles/dynode/height","monopoles/dynode/top width","monopoles/dynode/width","monopoles/ground/connectionthickness","monopoles/ground/thickness","monopoles/ground/width","monopoles/harmonics/width","monopoles/match/width","monopoles/msport/width","monopoles/msrstub/height","monopoles/msrstub/radius","monopoles/msrstub/width","monopoles/rground/thickness","monopoles/rxantenna/label/xanchor","monopoles/rxantenna/label/yanchor","monopoles/rxantenna/width","monopoles/tground/thickness","monopoles/txantenna/label/xanchor","monopoles/txantenna/label/yanchor","monopoles/txantenna/width","monopoles/vcc/arrow","monopoles/vcc/width","monopoles/vee/arrow","monopoles/waves/width","multipoles/dipchip/num pins","multipoles/dipchip/pin spacing","multipoles/dipchip/width","multipoles/draw only bottom pins","multipoles/draw only left pins","multipoles/draw only pins","multipoles/draw only right pins","multipoles/draw only top pins","multipoles/external pad fraction","multipoles/external pins thickness","multipoles/external pins width","multipoles/flipflop/c1","multipoles/flipflop/c2","multipoles/flipflop/c3","multipoles/flipflop/c4","multipoles/flipflop/c5","multipoles/flipflop/c6","multipoles/flipflop/cd","multipoles/flipflop/clock wedge size","multipoles/flipflop/cu","multipoles/flipflop/font","multipoles/flipflop/fontud","multipoles/flipflop/n1","multipoles/flipflop/n2","multipoles/flipflop/n3","multipoles/flipflop/n4","multipoles/flipflop/n5","multipoles/flipflop/n6","multipoles/flipflop/nd","multipoles/flipflop/nu","multipoles/flipflop/pin spacing","multipoles/flipflop/t1","multipoles/flipflop/t2","multipoles/flipflop/t3","multipoles/flipflop/t4","multipoles/flipflop/t5","multipoles/flipflop/t6","multipoles/flipflop/td","multipoles/flipflop/tu","multipoles/flipflop/width","multipoles/font","multipoles/muxdemux/Lh","multipoles/muxdemux/NB","multipoles/muxdemux/NL","multipoles/muxdemux/NR","multipoles/muxdemux/NT","multipoles/muxdemux/Rh","multipoles/muxdemux/base len","multipoles/muxdemux/inset Lh","multipoles/muxdemux/inset Rh","multipoles/muxdemux/inset w","multipoles/muxdemux/square pins","multipoles/muxdemux/w","multipoles/qfpchip/num pins","multipoles/qfpchip/pin spacing","multipoles/rotary/angle","multipoles/rotary/arrow/ccw","multipoles/rotary/arrow/cw","multipoles/rotary/arrow/cw:pgf@circ@rotaryarrow@cw","multipoles/rotary/channels","multipoles/rotary/shape","multipoles/rotary/thickness","multipoles/rotary/wiper","multipoles/thickness","muxdemux/border label font","muxdemux/border label ysep","muxdemux/clock wedge size","muxdemux/inner label font","muxdemux/inner label xsep","muxdemux/inner label ysep","muxdemux/outer label font","muxdemux/outer label xsep","muxdemux/outer label ysep","muxdemuxes/fill","muxdemuxes/scale","muxdemuxes/thickness","nocathode","nocircle","nodes width","noinv input up","noinv output up","normal@currarrow","normal@flowarrow","number inputs","oo upper winding","open poles fill","opto arrows/color","opto arrows/dash","opto arrows/relative thickness","opto end arrow","opto start arrow","outer a","outer b","outer c","outer d","pd arrows to cathode","pgf@circuit@bpt@drawbase","pgf@circuit@bpt@drawgate","photo","poles/full fill opacity","poles/open fill opacity","power supplies/scale","power supplies/thickness","prim/delta","prim/eyw","prim/wye","prim/xdelta","prim/zig","proximeter/hlines position","proximeter/hlines thickness","proximeter/width","quadpoles/coupler/height","quadpoles/coupler/width","quadpoles/coupler2/height","quadpoles/coupler2/width","quadpoles/double bipole/height","quadpoles/double bipole/inner","quadpoles/double bipole/width","quadpoles/fourport/height","quadpoles/fourport/width","quadpoles/gridnode/width","quadpoles/gyrator/height","quadpoles/gyrator/inner","quadpoles/gyrator/width","quadpoles/thickness","quadpoles/transformer core/core height","quadpoles/transformer core/core width","quadpoles/transformer core/height","quadpoles/transformer core/inner","quadpoles/transformer core/width","quadpoles/transformer/height","quadpoles/transformer/height1","quadpoles/transformer/inner","quadpoles/transformer/width","quadpoles/transformer/width1","resistor/european","resistors/fill","resistors/modifier thickness","resistors/scale","resistors/thickness","resistors/zigs","resistors/zigzag stub","schottky base","sec/delta","sec/eyw","sec/wye","sec/xdelta","sec/zig","seven seg/bits","seven seg/box sep","seven seg/box/on","seven seg/color off","seven seg/color on","seven seg/dot state","seven seg/dot/on","seven seg/segment sep","seven seg/thickness","seven seg/width","show numbers","solderdot","sources/fill","sources/scale","sources/symbol/delta rot","sources/symbol/delta scale","sources/symbol/eyw rot","sources/symbol/eyw scale","sources/symbol/prim rot","sources/symbol/rotate","sources/symbol/sec rot","sources/symbol/sign rotation","sources/symbol/tert rot","sources/symbol/thickness","sources/symbol/upper rot","sources/symbol/wye rot","sources/symbol/wye scale","sources/symbol/xdelta rot","sources/symbol/xdelta scale","sources/symbol/xdelta split","sources/symbol/zig rot","sources/symbol/zig scale","sources/thickness","sparkgap end arrow","sparkgap start arrow","sparkgap/circle","sparkgap/dot","sparkgap/gap","straight instruments","straight numbers","switch arrows/color","switch arrows/dash","switch arrows/relative thickness","switch end arrow","switch start arrow","switches/fill","switches/scale","switches/thickness","tert/delta","tert/eyw","tert/wye","tert/xdelta","tert/zig","tgate scale","topmark","tr circle","tr gap fill","transformer core/color","transformer core/dash","transformer core/relative thickness","transistor bodydiode/color","transistor bodydiode/dash","transistor bodydiode/dot scale","transistor bodydiode/relative thickness","transistor circle/color","transistor circle/dash","transistor circle/default base in","transistor circle/isfet base in","transistor circle/njfet base in","transistor circle/partial border dash","transistor circle/partial borders","transistor circle/pjfet base in","transistor circle/relative thickness","transistor circle/scale circle radius","transistor solderdot scale","transistors/arrow pos/end","transistors/fdsoi","transistors/fill","transistors/gate thickness","transistors/modifier thickness","transistors/rounded caps","transistors/scale","transistors/thickness","tripoles/Lnigbt/base height","tripoles/Lnigbt/base width","tripoles/Lnigbt/bodydiode conn","tripoles/Lnigbt/bodydiode distance","tripoles/Lnigbt/bodydiode scale","tripoles/Lnigbt/conn height","tripoles/Lnigbt/curr direction","tripoles/Lnigbt/gate height","tripoles/Lnigbt/gate height 2","tripoles/Lnigbt/gate width","tripoles/Lnigbt/height","tripoles/Lnigbt/outer base height","tripoles/Lnigbt/outer base thickness","tripoles/Lnigbt/width","tripoles/Lpigbt/base height","tripoles/Lpigbt/base width","tripoles/Lpigbt/bodydiode conn","tripoles/Lpigbt/bodydiode distance","tripoles/Lpigbt/bodydiode scale","tripoles/Lpigbt/conn height","tripoles/Lpigbt/curr direction","tripoles/Lpigbt/gate height","tripoles/Lpigbt/gate height 2","tripoles/Lpigbt/gate width","tripoles/Lpigbt/height","tripoles/Lpigbt/outer base height","tripoles/Lpigbt/outer base thickness","tripoles/Lpigbt/width","tripoles/adder/width","tripoles/american and port/height","tripoles/american and port/inputs","tripoles/american and port/origin","tripoles/american and port/port width","tripoles/american and port/width","tripoles/american nand port/circle width","tripoles/american nand port/height","tripoles/american nand port/inputs","tripoles/american nand port/origin","tripoles/american nand port/port width","tripoles/american nand port/width","tripoles/american nor port/angle","tripoles/american nor port/circle width","tripoles/american nor port/height","tripoles/american nor port/inner","tripoles/american nor port/inputs","tripoles/american nor port/origin","tripoles/american nor port/port width","tripoles/american nor port/width","tripoles/american or port/angle","tripoles/american or port/height","tripoles/american or port/inner","tripoles/american or port/inputs","tripoles/american or port/origin","tripoles/american or port/port width","tripoles/american or port/width","tripoles/american xnor port/angle","tripoles/american xnor port/circle width","tripoles/american xnor port/distance","tripoles/american xnor port/height","tripoles/american xnor port/inner","tripoles/american xnor port/inputs","tripoles/american xnor port/origin","tripoles/american xnor port/port width","tripoles/american xnor port/width","tripoles/american xor port/angle","tripoles/american xor port/distance","tripoles/american xor port/height","tripoles/american xor port/inner","tripoles/american xor port/inputs","tripoles/american xor port/origin","tripoles/american xor port/port width","tripoles/american xor port/width","tripoles/bjt/base height","tripoles/bjt/base height 2","tripoles/bjt/base width","tripoles/bjt/collectors","tripoles/bjt/emitters","tripoles/bjt/height","tripoles/bjt/multi height","tripoles/bjt/npn/curr direction","tripoles/bjt/pins width","tripoles/bjt/pnp/curr direction","tripoles/bjt/width","tripoles/circulator/width","tripoles/elmech/height","tripoles/elmech/width","tripoles/en amp/font","tripoles/en amp/font2","tripoles/en amp/height","tripoles/en amp/input height","tripoles/en amp/port width","tripoles/en amp/text","tripoles/en amp/width","tripoles/european and port/height","tripoles/european and port/inputs","tripoles/european and port/origin","tripoles/european and port/reserved","tripoles/european and port/width","tripoles/european blank not port/height","tripoles/european blank not port/inputs","tripoles/european blank not port/not height","tripoles/european blank not port/not width","tripoles/european blank not port/origin","tripoles/european blank not port/reserved","tripoles/european blank not port/width","tripoles/european blank port/height","tripoles/european blank port/inputs","tripoles/european blank port/origin","tripoles/european blank port/reserved","tripoles/european blank port/width","tripoles/european buffer port/height","tripoles/european buffer port/inputs","tripoles/european buffer port/origin","tripoles/european buffer port/reserved","tripoles/european buffer port/width","tripoles/european nand port/height","tripoles/european nand port/inputs","tripoles/european nand port/not height","tripoles/european nand port/not width","tripoles/european nand port/origin","tripoles/european nand port/reserved","tripoles/european nand port/width","tripoles/european nor port/height","tripoles/european nor port/inputs","tripoles/european nor port/not height","tripoles/european nor port/not width","tripoles/european nor port/origin","tripoles/european nor port/reserved","tripoles/european nor port/width","tripoles/european not port/height","tripoles/european not port/inputs","tripoles/european not port/not height","tripoles/european not port/not width","tripoles/european not port/origin","tripoles/european not port/reserved","tripoles/european not port/width","tripoles/european not shape","tripoles/european not symbol/circle","tripoles/european not symbol/ieee circle","tripoles/european or port/height","tripoles/european or port/inputs","tripoles/european or port/origin","tripoles/european or port/reserved","tripoles/european or port/width","tripoles/european xnor port/height","tripoles/european xnor port/inputs","tripoles/european xnor port/not height","tripoles/european xnor port/not width","tripoles/european xnor port/origin","tripoles/european xnor port/reserved","tripoles/european xnor port/width","tripoles/european xor port/height","tripoles/european xor port/inputs","tripoles/european xor port/origin","tripoles/european xor port/reserved","tripoles/european xor port/width","tripoles/fd inst amp/font","tripoles/fd inst amp/height","tripoles/fd inst amp/height 2","tripoles/fd inst amp/input height","tripoles/fd inst amp/output height","tripoles/fd inst amp/port width","tripoles/fd inst amp/refv pos","tripoles/fd inst amp/up pos","tripoles/fd inst amp/width","tripoles/fd op amp/font","tripoles/fd op amp/height","tripoles/fd op amp/input height","tripoles/fd op amp/output height","tripoles/fd op amp/port width","tripoles/fd op amp/up pos","tripoles/fd op amp/width","tripoles/genericsplitter/height","tripoles/genericsplitter/width","tripoles/gm amp/font","tripoles/gm amp/height","tripoles/gm amp/height 2","tripoles/gm amp/input height","tripoles/gm amp/port width","tripoles/gm amp/up pos","tripoles/gm amp/width","tripoles/hemt/base height","tripoles/hemt/base width","tripoles/hemt/bodydiode conn","tripoles/hemt/bodydiode distance","tripoles/hemt/bodydiode scale","tripoles/hemt/conn height","tripoles/hemt/curr direction","tripoles/hemt/gate asym","tripoles/hemt/gate height","tripoles/hemt/gate width","tripoles/hemt/height","tripoles/hemt/source arrow","tripoles/hemt/split gate","tripoles/hemt/width","tripoles/inst amp ra/font","tripoles/inst amp ra/height","tripoles/inst amp ra/height 2","tripoles/inst amp ra/input height","tripoles/inst amp ra/port width","tripoles/inst amp ra/ra pos","tripoles/inst amp ra/refv pos","tripoles/inst amp ra/up pos","tripoles/inst amp ra/width","tripoles/inst amp/font","tripoles/inst amp/height","tripoles/inst amp/height 2","tripoles/inst amp/input height","tripoles/inst amp/port width","tripoles/inst amp/refv pos","tripoles/inst amp/up pos","tripoles/inst amp/width","tripoles/isfet/base height","tripoles/isfet/base width","tripoles/isfet/bodydiode conn","tripoles/isfet/bodydiode distance","tripoles/isfet/bodydiode scale","tripoles/isfet/conn height","tripoles/isfet/curr direction","tripoles/isfet/gate height","tripoles/isfet/gate width","tripoles/isfet/height","tripoles/isfet/wave amp","tripoles/isfet/wave width","tripoles/isfet/waves x sep","tripoles/isfet/waves y sep","tripoles/isfet/width","tripoles/magnetron/width","tripoles/mixer/width","tripoles/mzm/height","tripoles/mzm/width","tripoles/nfet/base height","tripoles/nfet/base width","tripoles/nfet/bodydiode conn","tripoles/nfet/bodydiode distance","tripoles/nfet/bodydiode scale","tripoles/nfet/conn height","tripoles/nfet/curr direction","tripoles/nfet/gate height","tripoles/nfet/gate width","tripoles/nfet/height","tripoles/nfet/width","tripoles/nfetd/base height","tripoles/nfetd/base width","tripoles/nfetd/bodydiode conn","tripoles/nfetd/bodydiode distance","tripoles/nfetd/bodydiode scale","tripoles/nfetd/conn height","tripoles/nfetd/curr direction","tripoles/nfetd/gate height","tripoles/nfetd/gate width","tripoles/nfetd/height","tripoles/nfetd/width","tripoles/ngfet/base height","tripoles/ngfet/base width","tripoles/ngfet/bodydiode conn","tripoles/ngfet/bodydiode distance","tripoles/ngfet/bodydiode scale","tripoles/ngfet/conn height","tripoles/ngfet/curr direction","tripoles/ngfet/gate height","tripoles/ngfet/gate height 2","tripoles/ngfet/gate width","tripoles/ngfet/height","tripoles/ngfet/outer base height","tripoles/ngfet/outer base thickness","tripoles/ngfet/width","tripoles/nigbt/base height","tripoles/nigbt/base width","tripoles/nigbt/bodydiode conn","tripoles/nigbt/bodydiode distance","tripoles/nigbt/bodydiode scale","tripoles/nigbt/conn height","tripoles/nigbt/curr direction","tripoles/nigbt/gate height","tripoles/nigbt/gate height 2","tripoles/nigbt/gate width","tripoles/nigbt/height","tripoles/nigbt/outer base height","tripoles/nigbt/outer base thickness","tripoles/nigbt/width","tripoles/nigfetd/base height","tripoles/nigfetd/base width","tripoles/nigfetd/bodydiode conn","tripoles/nigfetd/bodydiode distance","tripoles/nigfetd/bodydiode scale","tripoles/nigfetd/conn height","tripoles/nigfetd/curr direction","tripoles/nigfetd/gate height","tripoles/nigfetd/gate width","tripoles/nigfetd/height","tripoles/nigfetd/width","tripoles/nigfete/base height","tripoles/nigfete/base width","tripoles/nigfete/bodydiode conn","tripoles/nigfete/bodydiode distance","tripoles/nigfete/bodydiode scale","tripoles/nigfete/conn height","tripoles/nigfete/curr direction","tripoles/nigfete/gate height","tripoles/nigfete/gate width","tripoles/nigfete/height","tripoles/nigfete/width","tripoles/nigfetebulk/base height","tripoles/nigfetebulk/base width","tripoles/nigfetebulk/bodydiode conn","tripoles/nigfetebulk/bodydiode distance","tripoles/nigfetebulk/bodydiode scale","tripoles/nigfetebulk/conn height","tripoles/nigfetebulk/curr direction","tripoles/nigfetebulk/gate height","tripoles/nigfetebulk/gate width","tripoles/nigfetebulk/height","tripoles/nigfetebulk/width","tripoles/njfet/base width","tripoles/njfet/bodydiode conn","tripoles/njfet/bodydiode distance","tripoles/njfet/bodydiode scale","tripoles/njfet/conn height","tripoles/njfet/conn kink","tripoles/njfet/curr direction","tripoles/njfet/gate height","tripoles/njfet/gate height 2","tripoles/njfet/gate width","tripoles/njfet/height","tripoles/njfet/union height","tripoles/njfet/width","tripoles/nmos/arrow pos","tripoles/nmos/base height","tripoles/nmos/base width","tripoles/nmos/bodydiode conn","tripoles/nmos/bodydiode distance","tripoles/nmos/bodydiode scale","tripoles/nmos/conn height","tripoles/nmos/curr direction","tripoles/nmos/gate height","tripoles/nmos/gate width","tripoles/nmos/height","tripoles/nmos/width","tripoles/nmosd/arrow pos","tripoles/nmosd/base height","tripoles/nmosd/base width","tripoles/nmosd/bodydiode conn","tripoles/nmosd/bodydiode distance","tripoles/nmosd/bodydiode scale","tripoles/nmosd/conn height","tripoles/nmosd/curr direction","tripoles/nmosd/depletion color","tripoles/nmosd/depletion width","tripoles/nmosd/gate height","tripoles/nmosd/gate width","tripoles/nmosd/height","tripoles/nmosd/width","tripoles/npn/arrow pos","tripoles/npn/base height","tripoles/npn/base height 2","tripoles/npn/base width","tripoles/npn/bodydiode conn","tripoles/npn/bodydiode distance","tripoles/npn/bodydiode scale","tripoles/npn/conn height","tripoles/npn/curr direction","tripoles/npn/height","tripoles/npn/width","tripoles/nujt/base width","tripoles/nujt/bodydiode conn","tripoles/nujt/bodydiode distance","tripoles/nujt/bodydiode scale","tripoles/nujt/conn height","tripoles/nujt/conn kink","tripoles/nujt/curr direction","tripoles/nujt/gate height","tripoles/nujt/gate height 2","tripoles/nujt/gate width","tripoles/nujt/height","tripoles/nujt/union height","tripoles/nujt/width","tripoles/op amp/font","tripoles/op amp/height","tripoles/op amp/input height","tripoles/op amp/port width","tripoles/op amp/up pos","tripoles/op amp/width","tripoles/oscillator/width","tripoles/pfet/base height","tripoles/pfet/base width","tripoles/pfet/bodydiode conn","tripoles/pfet/bodydiode distance","tripoles/pfet/bodydiode scale","tripoles/pfet/conn height","tripoles/pfet/curr direction","tripoles/pfet/gate height","tripoles/pfet/gate width","tripoles/pfet/height","tripoles/pfet/width","tripoles/pfetd/base height","tripoles/pfetd/base width","tripoles/pfetd/bodydiode conn","tripoles/pfetd/bodydiode distance","tripoles/pfetd/bodydiode scale","tripoles/pfetd/conn height","tripoles/pfetd/curr direction","tripoles/pfetd/gate height","tripoles/pfetd/gate width","tripoles/pfetd/height","tripoles/pfetd/width","tripoles/pgfet/base height","tripoles/pgfet/base width","tripoles/pgfet/bodydiode conn","tripoles/pgfet/bodydiode distance","tripoles/pgfet/bodydiode scale","tripoles/pgfet/conn height","tripoles/pgfet/curr direction","tripoles/pgfet/gate height","tripoles/pgfet/gate height 2","tripoles/pgfet/gate width","tripoles/pgfet/height","tripoles/pgfet/outer base height","tripoles/pgfet/outer base thickness","tripoles/pgfet/width","tripoles/pigbt/base height","tripoles/pigbt/base width","tripoles/pigbt/bodydiode conn","tripoles/pigbt/bodydiode distance","tripoles/pigbt/bodydiode scale","tripoles/pigbt/conn height","tripoles/pigbt/curr direction","tripoles/pigbt/gate height","tripoles/pigbt/gate height 2","tripoles/pigbt/gate width","tripoles/pigbt/height","tripoles/pigbt/outer base height","tripoles/pigbt/outer base thickness","tripoles/pigbt/width","tripoles/pigfetd/base height","tripoles/pigfetd/base width","tripoles/pigfetd/bodydiode conn","tripoles/pigfetd/bodydiode distance","tripoles/pigfetd/bodydiode scale","tripoles/pigfetd/conn height","tripoles/pigfetd/curr direction","tripoles/pigfetd/gate height","tripoles/pigfetd/gate width","tripoles/pigfetd/height","tripoles/pigfetd/width","tripoles/pigfete/base height","tripoles/pigfete/base width","tripoles/pigfete/bodydiode conn","tripoles/pigfete/bodydiode distance","tripoles/pigfete/bodydiode scale","tripoles/pigfete/conn height","tripoles/pigfete/curr direction","tripoles/pigfete/gate height","tripoles/pigfete/gate width","tripoles/pigfete/height","tripoles/pigfete/width","tripoles/pigfetebulk/base height","tripoles/pigfetebulk/base width","tripoles/pigfetebulk/bodydiode conn","tripoles/pigfetebulk/bodydiode distance","tripoles/pigfetebulk/bodydiode scale","tripoles/pigfetebulk/conn height","tripoles/pigfetebulk/curr direction","tripoles/pigfetebulk/gate height","tripoles/pigfetebulk/gate width","tripoles/pigfetebulk/height","tripoles/pigfetebulk/width","tripoles/pjfet/base width","tripoles/pjfet/bodydiode conn","tripoles/pjfet/bodydiode distance","tripoles/pjfet/bodydiode scale","tripoles/pjfet/conn height","tripoles/pjfet/conn kink","tripoles/pjfet/curr direction","tripoles/pjfet/gate height","tripoles/pjfet/gate height 2","tripoles/pjfet/gate width","tripoles/pjfet/height","tripoles/pjfet/union height","tripoles/pjfet/width","tripoles/plain amp/height","tripoles/plain amp/input height","tripoles/plain amp/port width","tripoles/plain amp/up pos","tripoles/plain amp/width","tripoles/pmos/arrow pos","tripoles/pmos/base height","tripoles/pmos/base width","tripoles/pmos/bodydiode conn","tripoles/pmos/bodydiode distance","tripoles/pmos/bodydiode scale","tripoles/pmos/conn height","tripoles/pmos/curr direction","tripoles/pmos/gate height","tripoles/pmos/gate width","tripoles/pmos/height","tripoles/pmos/width","tripoles/pmosd/arrow pos","tripoles/pmosd/base height","tripoles/pmosd/base width","tripoles/pmosd/bodydiode conn","tripoles/pmosd/bodydiode distance","tripoles/pmosd/bodydiode scale","tripoles/pmosd/conn height","tripoles/pmosd/curr direction","tripoles/pmosd/depletion color","tripoles/pmosd/depletion width","tripoles/pmosd/gate height","tripoles/pmosd/gate width","tripoles/pmosd/height","tripoles/pmosd/width","tripoles/pnp/arrow pos","tripoles/pnp/base height","tripoles/pnp/base height 2","tripoles/pnp/base width","tripoles/pnp/bodydiode conn","tripoles/pnp/bodydiode distance","tripoles/pnp/bodydiode scale","tripoles/pnp/conn height","tripoles/pnp/curr direction","tripoles/pnp/height","tripoles/pnp/width","tripoles/pujt/base width","tripoles/pujt/bodydiode conn","tripoles/pujt/bodydiode distance","tripoles/pujt/bodydiode scale","tripoles/pujt/conn height","tripoles/pujt/conn kink","tripoles/pujt/curr direction","tripoles/pujt/gate height","tripoles/pujt/gate height 2","tripoles/pujt/gate width","tripoles/pujt/height","tripoles/pujt/union height","tripoles/pujt/width","tripoles/schottky base size","tripoles/spdt/height","tripoles/spdt/margin","tripoles/spdt/width","tripoles/splitter/height","tripoles/splitter/width","tripoles/thickness","tripoles/thyristor/diode height","tripoles/thyristor/diode width left","tripoles/thyristor/diode width right","tripoles/thyristor/gate height","tripoles/thyristor/gate kink","tripoles/thyristor/gto bar width","tripoles/thyristor/gto space down","tripoles/thyristor/gto space up","tripoles/thyristor/height","tripoles/thyristor/height 2","tripoles/thyristor/width","tripoles/toggleswitch/height","tripoles/toggleswitch/height 2","tripoles/toggleswitch/width","tripoles/triac/diode width left","tripoles/triac/diode width right","tripoles/triac/gate kink","tripoles/triac/height","tripoles/triac/width","tripoles/wilkinson/height","tripoles/wilkinson/width","tubes/anode distance","tubes/anode width","tubes/cathode corners","tubes/cathode distance","tubes/cathode right extend","tubes/cathode width","tubes/filament angle","tubes/filament distance","tubes/fill","tubes/grid dashes","tubes/grid protrusion","tubes/grid separation","tubes/grid shift","tubes/height","tubes/partial border dash","tubes/partial borders","tubes/scale","tubes/thickness","tubes/tube radius","tubes/width","tunable end arrow","tunable start arrow","twolineschoke","upper/delta","upper/eyw","upper/wye","upper/xdelta","upper/zig","voltage dir/RP","voltage dir/RP:pgf@circ@fixbatteries","wedge inversion mark/height","wedge inversion mark/width","wiper end arrow","wiper start arrow"]
-export const READS: Record<string, number[]> = {"circ":[182,420,421,622,643],"ocirc":[182,420,421,622,629,644],"diamondpole":[182,420,421,622,643],"odiamondpole":[182,420,421,622,629,644],"squarepole":[182,420,421,622,643],"osquarepole":[182,420,421,622,629,644],"trarrow":[182,435,499],"currarrow":[182,420,421,435,625],"flowarrow":[182,420,421,435,625,626],"inputarrow":[182,420,421,435],"jump crossing":[82,182,427,428,429,499],"plain crossing":[82,182,427,428,429,499],"iecconnshape":[18,59,154,155,182,329,420,421,425,426,499],"iecsocketR":[154,155,182,329,425,426,499],"iecsocketL":[154,155,182,329,425,426,499],"iecplugL":[154,155,182,329,420,421,425,426,499],"iecplugR":[154,155,182,329,420,421,425,426,499],"bnc":[182,329,420,421,424,425,426,499,622],"dc symbol":[4,182,329,420,421,438,439,440,441,442,499,508,509],"ac symbol":[4,5,6,182,329,420,421,499,508,509],"ground":[182,471,472,499,523,524,525],"tlground":[182,471,472,499,524,525],"rground":[182,471,472,499,525,532],"tground":[182,471,472,499,525,536],"sground":[182,329,470,471,472,499,525],"nground":[182,471,472,499,523,524,525],"pground":[182,470,471,472,499,523,524,525],"cground":[182,471,472,499,523,524,525],"eground":[182,471,472,499,525,536],"eground2":[182,471,472,499,525,536],"vcc":[182,329,499,540,541,645,646],"vee":[182,329,499,541,542,645,646],"tlineshape":[1,2,3,18,59,182,329,330,331,332,420,421,499],"mstlineshape":[1,2,3,18,59,182,199,200,329,420,421,499],"tlinestub":[1,2,3,182,329,332,499],"waves":[2,182,420,421,543],"harmonics":[2,182,420,421,526,543],"bareantenna":[1,2,3,182,329,420,421,499,513,514,515],"dinantenna":[2,3,182,329,420,421,499,516,517],"bareTXantenna":[1,2,3,182,329,420,421,499,513,514,515],"bareRXantenna":[1,2,3,182,329,420,421,499,513,514,515],"dynode":[182,329,420,421,499,518,519,520,521,522,1354,1355],"mslstub":[1,2,3,182,199,200,329,499],"msrstub":[1,2,3,182,329,499,529,530,531],"msport":[1,2,3,182,199,329,499,528],"antenna":[2,3,182,329,420,421,499,510,511,512],"txantenna":[2,3,182,329,420,421,499,512,537,538,539],"rxantenna":[2,3,182,329,420,421,499,512,533,534,535],"match":[2,182,527],"shortshape":[18,182,286,287,420,421,499],"openshape":[18,59,182,238,239,420,421,443,499],"multiwireshape":[18,59,182,201,203,420,421,443,499],"bmultiwireshape":[18,59,182,201,202,203,420,421,443,499],"tmultiwireshape":[18,59,182,201,202,203,420,421,443,499],"genericshape":[18,59,149,150,182,329,420,421,499,680,682,683],"xgenericshape":[18,59,149,150,182,329,420,421,499,680,682,683],"sgenericshape":[18,59,149,150,182,329,420,421,499,680,682,683],"singenericshape":[18,59,149,150,182,329,420,421,499,680,681,682,683],"tgenericshape":[18,59,140,182,313,314,329,420,421,499,680,681,682,683,1358,1359],"agenericshape":[18,23,24,59,182,329,420,421,499,680,682,683],"memristorshape":[18,59,182,192,193,194,329,420,421,499,680,682,683],"photoresistorshape":[18,59,182,247,248,249,329,420,421,499,630,631,632,633,634,680,682,683],"thermistorshape":[18,59,182,315,316,317,329,420,421,499,680,681,682,683],"thermistorptcshape":[18,59,182,322,323,324,325,329,420,421,499,680,681,682,683],"thermistorntcshape":[18,59,182,318,319,320,321,329,420,421,499,680,681,682,683],"varistorshape":[18,59,182,329,353,354,355,420,421,499,680,681,682,683],"movshape":[18,59,182,329,353,354,355,420,421,499,680,681,682,683],"genericpotentiometershape":[18,59,145,146,147,148,182,329,420,421,499,680,682,683,1370,1371],"ldgenericshape":[18,59,149,176,177,178,182,329,420,421,499,630,631,632,633,634,680,682,683],"resistorshape":[18,59,182,279,280,329,420,421,499,682,683,684,685],"vresistorshape":[18,59,140,182,329,369,370,420,421,499,681,682,683,684,685,1358,1359],"potentiometershape":[18,59,182,253,254,255,256,329,420,421,499,681,682,683,684,685,1370,1371],"resistivesensshape":[18,59,182,277,278,329,420,421,499,681,682,683,684,685],"ldresistorshape":[18,59,179,180,181,182,329,420,421,499,630,631,632,633,634,680,682,683,684,685],"capacitorshape":[18,59,70,71,182,329,412,414,415,420,421,499],"capacitivesensshape":[18,59,70,71,182,329,412,413,414,415,420,421,499],"ccapacitorshape":[18,59,72,73,74,182,245,329,412,414,415,420,421,499],"ecapacitorshape":[18,59,128,129,130,182,329,412,414,415,420,421,499],"vcapacitorshape":[18,59,140,182,329,356,357,358,412,413,414,415,420,421,499,1358,1359],"piezoelectricshape":[18,59,182,251,252,329,412,414,415,420,421,499],"ferrocapshape":[18,59,70,71,182,329,412,413,414,415,420,421,499],"cpeshape":[18,59,80,81,182,329,412,414,415,420,421,499],"cuteinductorshape":[18,59,97,98,99,100,101,158,159,160,182,329,420,421,490,491,499],"scuteinductorshape":[18,59,97,98,99,100,101,158,159,160,182,329,420,421,489,490,491,499],"cutechokeshape":[18,59,89,90,91,92,93,94,95,96,98,99,100,182,329,420,421,490,491,499,1360],"vcuteinductorshape":[18,59,98,99,100,158,182,329,360,361,362,363,364,420,421,489,490,491,499,1358,1359],"americaninductorshape":[18,33,34,35,36,37,59,158,159,160,182,329,420,421,490,491,499],"samericaninductorshape":[18,33,34,35,36,37,59,158,159,160,182,329,420,421,489,490,491,499],"vamericaninductorshape":[18,59,158,182,329,346,347,348,349,350,420,421,489,490,491,499,1358,1359],"fullgenericshape":[18,59,141,142,158,159,160,182,329,420,421,490,491,499],"sfullgenericshape":[18,59,141,142,158,159,160,182,329,420,421,489,490,491,499],"tfullgenericshape":[18,59,140,158,182,311,312,329,420,421,489,490,491,499,1358,1359],"batteryshape":[16,17,18,47,48,59,182,329,420,421,499,1367],"battery1shape":[16,17,18,49,50,59,182,329,420,421,499,1367],"battery2shape":[16,17,18,51,52,59,182,329,420,421,499,1367],"solarshape":[16,17,18,59,182,293,294,329,420,421,499,630,631,632,633,634,639,1367],"baerttyshape":[16,17,18,47,48,59,182,329,420,421,499],"vsourceshape":[18,59,182,329,371,372,420,421,499,704,705,724],"vsourceAMshape":[18,59,182,329,373,374,375,376,377,420,421,499,635,636,637,638,704,705,713,724,1366],"vsourcesinshape":[18,59,182,329,378,379,420,421,499,635,636,637,638,704,705,711,715,724],"vsourcesquareshape":[18,59,182,329,380,381,420,421,499,635,636,637,638,704,705,711,715,724],"vsourcetrishape":[18,59,182,329,382,383,420,421,499,635,636,637,638,704,705,711,715,724],"pvsourceshape":[18,59,182,264,265,329,420,421,499,704,705,724],"pvmoduleshape":[18,59,182,262,263,329,420,421,499,704,705,724],"esourceshape":[18,59,133,134,182,329,420,421,499,704,705,724],"dcisourceshape":[18,59,117,118,119,182,329,420,421,435,499,625,704,705,724],"dcvsourceshape":[18,59,120,121,182,329,420,421,499,704,705,724],"isourceshape":[18,59,163,164,182,329,420,421,499,704,705,724],"oosourceshape":[18,59,182,227,228,329,420,421,499,704,705,724],"oosourceatransshape":[18,59,182,229,230,231,233,234,235,236,329,420,421,451,499,628,647,648,649,650,651,704,705,706,707,708,709,710,715,716,717,718,719,720,721,722,723,724,1361,1362,1363,1364,1365],"oosourcetransshape":[18,59,182,232,233,234,235,236,237,329,420,421,451,499,628,647,648,649,650,651,687,688,689,690,691,704,705,706,707,708,709,710,712,715,716,717,718,719,720,721,722,723,724,1361,1362,1363,1364,1365],"ooosourceshape":[18,59,182,224,225,226,235,329,420,421,451,499,647,648,649,650,651,687,688,689,690,691,704,705,706,707,708,709,710,712,714,715,717,718,719,720,721,722,723,724,740,741,742,743,744],"isourceAMshape":[18,59,165,166,182,329,420,421,435,499,625,704,705,724],"isourcesinshape":[18,59,163,164,167,182,329,420,421,499,635,636,637,638,704,705,711,715,724],"ecsourceshape":[18,59,131,132,182,329,420,421,430,431,434,499],"cvsourceshape":[18,59,107,108,182,329,420,421,430,431,434,499],"cvsourceAMshape":[18,59,109,110,182,329,374,375,376,420,421,430,431,434,499,635,636,637,638,713,1366],"cvsourcesinshape":[18,59,111,112,182,329,420,421,430,431,432,433,434,499,635,636,637,638],"cisourcesinshape":[18,59,111,112,182,329,420,421,430,431,432,433,434,499,635,636,637,638],"cisourceshape":[18,59,76,77,182,329,420,421,430,431,434,499],"cisourceAMshape":[18,59,78,79,182,329,420,421,430,431,434,435,499,625],"vsourceCshape":[18,59,182,329,371,372,420,421,499,704,705,724],"isourceCshape":[18,59,163,164,182,329,420,421,499,704,705,724],"cvsourceCshape":[18,59,107,108,182,329,420,421,430,431,434,499],"cisourceCshape":[18,59,76,77,182,329,420,421,430,431,434,499],"vsourceNshape":[18,59,182,210,329,371,372,420,421,499,704,705,724],"isourceNshape":[18,59,163,164,182,210,329,420,421,499,704,705,724],"nullatorshape":[18,59,182,220,221,329,420,421,499,704,705,724],"noratorshape":[18,59,182,211,212,329,420,421,499,704,705,724],"fulldiodeshape":[18,59,124,125,182,329,420,421,449,450,499],"fullzdiodeshape":[18,59,124,125,182,329,420,421,449,450,499],"fullzzdiodeshape":[18,59,124,125,182,329,420,421,445,449,450,499],"fullsdiodeshape":[18,59,124,125,182,329,420,421,449,450,499],"fulltdiodeshape":[18,59,124,125,182,329,420,421,449,450,499],"fulllediodeshape":[18,59,124,125,182,329,420,421,449,450,497,499,630,631,632,633,634],"fulllaserdiodeshape":[18,59,124,125,182,329,420,421,449,450,499,630,631,632,633,634],"fullpdiodeshape":[18,59,124,125,182,329,420,421,449,450,499,630,631,632,633,634,639],"fullvarcapshape":[18,59,182,329,351,352,420,421,449,499],"emptydiodeshape":[18,19,59,124,125,182,329,420,421,448,449,450,499],"emptyzdiodeshape":[18,19,59,124,125,182,329,420,421,448,449,450,499],"emptyzzdiodeshape":[18,19,59,124,125,182,329,420,421,445,448,449,450,499],"emptysdiodeshape":[18,19,59,124,125,182,329,420,421,448,449,450,499],"emptytdiodeshape":[18,19,59,124,125,182,329,420,421,448,449,450,499],"emptylediodeshape":[18,19,59,124,125,182,329,420,421,448,449,450,497,499,630,631,632,633,634],"emptylaserdiodeshape":[18,19,59,124,125,182,329,420,421,448,449,450,499,630,631,632,633,634],"emptypdiodeshape":[18,19,59,124,125,182,329,420,421,448,449,450,499,630,631,632,633,634,639],"emptyvarcapshape":[18,19,59,182,329,351,352,420,421,448,449,499],"emptytvsdiodeshape":[18,19,59,122,124,182,329,420,421,445,448,449,450,499],"fulltvsdiodeshape":[18,59,122,124,182,329,420,421,445,449,450,499],"fullshdiodeshape":[18,59,124,125,182,329,420,421,449,450,499],"emptyshdiodeshape":[18,59,124,125,182,329,420,421,448,449,450,499],"emptybidirectionaldiodeshape":[18,55,56,57,58,59,182,329,420,421,448,449,450,499],"fullbidirectionaldiodeshape":[18,55,56,57,58,59,182,329,420,421,449,450,499],"fullthyristorshape":[18,19,59,182,329,420,421,449,450,499,1317,1318,1319,1320,1321,1325,1326,1327],"emptythyristorshape":[18,19,59,182,329,420,421,448,449,450,499,1317,1318,1319,1320,1321,1325,1326,1327],"fullgtoshape":[18,19,59,182,329,420,421,449,450,473,474,499,1317,1318,1319,1320,1321,1323,1324,1325,1326,1327],"emptygtoshape":[18,19,59,182,329,420,421,448,449,450,473,474,499,1317,1318,1319,1320,1321,1323,1324,1325,1326,1327],"fullgtobarshape":[18,19,59,182,329,420,421,449,450,499,1317,1318,1319,1320,1321,1322,1325,1326,1327],"emptygtobarshape":[18,19,59,182,329,420,421,448,449,450,499,1317,1318,1319,1320,1321,1322,1325,1326,1327],"fullputshape":[18,19,59,182,329,420,421,449,450,499,1317,1318,1319,1320,1321,1325,1326,1327],"emptyputshape":[18,19,59,182,329,420,421,448,449,450,499,1317,1318,1319,1320,1321,1325,1326,1327],"fullagtobarshape":[18,19,59,182,329,420,421,449,450,499,1317,1318,1319,1320,1321,1322,1325,1326,1327],"emptyagtobarshape":[18,19,59,182,329,420,421,448,449,450,499,1317,1318,1319,1320,1321,1322,1325,1326,1327],"fulltriacshape":[18,59,182,329,420,421,449,450,499,1331,1332,1333,1334,1335],"emptytriacshape":[18,59,182,329,420,421,448,449,450,499,1331,1332,1333,1334,1335],"fulligctshape":[18,19,59,182,329,420,421,449,450,499,1317,1318,1319,1320,1321,1322,1325,1326,1327],"emptyigctshape":[18,19,59,182,329,420,421,448,449,450,499,1317,1318,1319,1320,1321,1322,1325,1326,1327],"cspstshape":[18,59,182,301,302,303,329,420,421,499,732,733,734,735,736,738,739],"ospstshape":[18,59,182,301,302,303,329,420,421,499,732,733,734,735,736,738,739],"nosshape":[18,59,182,213,214,215,329,420,421,499,738,739],"ncsshape":[18,59,182,204,205,206,329,420,421,499,738,739],"oncsshape":[18,59,182,204,205,206,329,420,421,499,732,733,734,735,736,738,739],"cncsshape":[18,59,182,204,205,206,329,420,421,499,732,733,734,735,736,738,739],"onosshape":[18,59,182,204,205,206,329,420,421,499,732,733,734,735,736,738,739],"cnosshape":[18,59,182,204,205,206,329,420,421,499,732,733,734,735,736,738,739],"pushbuttonshape":[18,59,182,259,260,261,329,420,421,499,622,629,644,737,738,739],"ncpushbuttonshape":[18,59,182,259,260,261,329,420,421,499,622,629,644,737,738,739],"pushbuttoncshape":[18,59,182,259,260,261,329,420,421,499,622,629,644,737,738,739],"ncpushbuttonoshape":[18,59,182,259,260,261,329,420,421,499,622,629,644,737,738,739],"reedshape":[18,59,182,214,215,271,272,273,329,420,421,499,737,738,739],"cuteclosedswitchshape":[18,59,102,103,104,105,106,182,420,421,499,622,629,643,644,737,738],"cuteopenswitchshape":[18,59,102,103,104,105,106,182,420,421,499,622,629,643,644,737,738],"cuteclosingswitchshape":[18,59,102,103,104,105,106,182,329,420,421,499,622,629,643,644,732,733,734,735,736,737,738,739],"cuteopeningswitchshape":[18,59,102,103,104,105,106,182,329,420,421,499,622,629,643,644,732,733,734,735,736,737,738,739],"toggleswitchshape":[18,59,182,329,420,421,443,444,499,1328,1329,1330],"spdt":[182,420,421,499,622,629,644,737,738,739,1311,1312,1313,1316],"cute spdt up":[102,104,105,182,420,421,622,629,643,644,737,738,1313],"cute spdt mid":[102,104,105,182,420,421,622,629,643,644,737,738,1313],"cute spdt down":[102,104,105,182,420,421,622,629,643,644,737,738,1313],"cute spdt up arrow":[102,104,105,182,329,420,421,499,622,629,643,644,732,733,734,735,736,737,738,739,1313],"cute spdt mid arrow":[102,104,105,182,329,420,421,499,622,629,643,644,732,733,734,735,736,737,738,739,1313],"cute spdt down arrow":[102,104,105,182,329,420,421,499,622,629,643,644,732,733,734,735,736,737,738,739,1313],"proximeter":[182,420,421,499,652,653,654,737,738,739,1316],"bjumpershape":[18,59,168,169,170,171,172,173,182,420,421,499,622,629,643,644,737,738],"cjumpershape":[18,59,168,169,170,172,173,182,420,421,499,622,629,643,644,737,738],"ojumpershape":[18,59,168,169,170,171,172,173,182,420,421,499,622,629,643,644,737,738],"osjumpershape":[18,59,182,296,297,420,421,499,738],"csjumpershape":[18,59,182,295,296,297,420,421,499,738],"odsjumpershape":[18,59,126,182,296,420,421,499,738],"ldsjumpershape":[18,59,126,182,295,296,420,421,499,738],"rdsjumpershape":[18,59,126,182,295,296,420,421,499,738],"cdsjumpershape":[18,59,126,182,295,296,420,421,499,738],"ammetershape":[18,38,39,59,182,329,420,421,494,495,496,499],"ohmmetershape":[18,59,182,222,223,329,420,421,494,495,496,499],"voltmetershape":[18,59,182,329,365,366,420,421,494,495,496,499],"oscopeshape":[18,59,182,242,243,244,329,420,421,494,495,496,499,635,636,637,638,730],"rmetershape":[18,59,133,134,182,329,339,420,421,494,495,496,499,635,636,637,638,730],"rmeterwashape":[18,59,133,134,182,329,339,420,421,494,495,496,499,635,636,637,638,730],"smetershape":[18,59,182,290,291,292,329,339,420,421,494,495,496,499,635,636,637,638,730],"qiprobeshape":[18,59,182,267,268,269,270,329,420,421,435,494,495,496,499,625],"qvprobeshape":[18,59,182,267,268,269,270,329,420,421,494,495,496,499,622],"qpprobeshape":[18,59,182,267,268,269,270,329,420,421,435,494,495,496,499,622,625],"iloopshape":[18,59,156,157,182,329,420,421,495,496,499],"iloop2shape":[18,59,156,157,182,329,420,421,495,496,499],"currtapshape":[18,59,83,84,85,86,87,88,182,420,421,495,499],"springshape":[18,59,182,299,300,329,420,421,499,505,506],"inertershape":[18,59,161,162,182,329,420,421,499,504,505,506],"massshape":[18,59,182,189,190,191,329,420,421,499,504,505,506],"dampershape":[18,59,114,115,116,182,329,420,421,499,504,505,506],"viscoeshape":[18,59,114,115,116,182,329,420,421,499,504,505,506],"elmech":[182,329,420,421,458,459,460,499,859,860],"loudspeakershape":[18,59,182,183,184,185,329,420,421,499,507,508,509],"micshape":[18,59,182,195,196,197,198,329,420,421,499,507,508,509],"tlmicshape":[18,59,182,195,329,333,420,421,499,507,508,509],"european gas filled surge arrestershape":[18,59,135,136,137,182,329,420,421,499,507,508,509],"american gas filled surge arrestershape":[18,27,28,29,30,31,32,59,182,329,420,421,499,507,508,509],"thermocoupleshape":[18,59,182,326,327,328,329,420,421,499,508,509],"fuseshape":[18,59,143,144,182,329,420,421,499,507,508,509],"afuseshape":[18,21,22,59,182,329,420,421,499,507,508,509],"wfuseshape":[18,59,182,387,388,389,390,420,421,499,507,508,622,629,643,644],"relaisshape":[18,59,182,275,276,329,420,421,499,507,508,509],"squidshape":[18,59,182,304,305,329,420,421,499,508,509],"barriershape":[18,45,46,59,182,329,420,421,499,508,509],"openbarriershape":[18,45,59,182,240,241,329,420,421,499,508,509],"lampshape":[18,59,174,175,182,329,420,421,499,507,508,509],"bulbshape":[18,59,62,63,182,329,420,421,499,507,508,509],"wbulbshape":[18,59,182,329,385,386,420,421,499,507,508,509],"neonlampccshape":[18,59,182,208,329,420,421,499,507,508,509,622,643],"neonlampacshape":[18,59,182,207,329,420,421,499,507,508,509,622,629,643,644],"sparkgapshape":[18,59,182,298,329,420,421,499,507,508,509,622,643,725,726,727,728,729],"buzzershape":[18,59,64,65,66,182,329,420,421,499,507,508,509],"rbuzzershape":[18,59,64,65,66,182,329,420,421,499,507,508,509],"american and port":[7,8,182,420,421,499,500,502,503,627,804,805,806,807,808,1316],"american nand port":[7,8,182,420,421,499,500,502,503,627,809,810,811,812,813,814,1316],"american nor port":[7,8,9,182,420,421,499,500,502,503,627,815,816,817,818,819,820,821,822,1316],"american or port":[7,8,9,182,420,421,499,500,502,503,627,823,824,825,826,827,828,829,1316],"american xor port":[7,8,9,182,420,421,499,500,502,503,627,839,840,841,842,843,844,845,846,1316],"american xnor port":[7,8,9,182,420,421,499,500,502,503,627,830,831,832,833,834,835,836,837,838,840,1316],"american not port":[7,8,182,216,217,218,420,421,499,500,502,503,1316],"american buffer port":[7,8,182,217,218,420,421,499,500,502,503,1316],"invschmitt":[7,8,182,216,217,218,420,421,499,500,502,503,1316],"schmitt":[7,8,182,217,218,420,421,499,500,502,503,1316],"european and port":[7,8,182,420,421,462,499,500,502,503,627,635,636,637,638,868,869,870,871,872,1316],"european or port":[7,8,182,420,421,462,499,500,502,503,627,635,636,637,638,914,915,916,917,918,1316],"european xor port":[7,8,182,420,421,462,499,500,502,503,627,635,636,637,638,926,927,928,929,930,1316],"european not port":[7,8,182,420,421,462,479,480,481,482,499,500,502,503,622,627,629,635,636,637,638,644,904,905,906,907,908,909,910,911,912,913,1316],"european buffer port":[7,8,182,420,421,462,499,500,502,503,627,635,636,637,638,885,886,887,888,889,1316],"european nand port":[7,8,182,420,421,462,479,480,481,482,499,500,502,503,622,627,629,635,636,637,638,644,890,891,892,893,894,895,896,911,912,913,1316],"european nor port":[7,8,182,420,421,462,479,480,481,482,499,500,502,503,622,627,629,635,636,637,638,644,897,898,899,900,901,902,903,911,912,913,1316],"european xnor port":[7,8,182,420,421,462,479,480,481,482,499,500,502,503,622,627,629,635,636,637,638,644,911,912,913,919,920,921,922,923,924,925,1316],"european blank port":[7,8,182,420,421,462,499,500,502,503,627,635,636,637,638,880,881,882,883,884,1316],"european blank not port":[7,8,182,420,421,462,479,480,481,482,499,500,502,503,622,627,629,635,636,637,638,644,873,874,875,876,877,878,879,911,912,913,1316],"ieeestd and port":[7,8,182,420,421,422,479,480,483,493,498,499,500,502,503,627,1316],"ieeestd nand port":[7,8,182,420,421,422,479,480,481,482,483,493,498,499,500,502,503,627,1316],"ieeestd or port":[7,8,182,420,421,422,479,480,483,493,498,499,500,502,503,627,1316],"ieeestd nor port":[7,8,182,420,421,422,479,480,481,482,483,493,498,499,500,502,503,627,1316],"ieeestd xor port":[7,8,182,420,421,422,479,480,483,485,486,493,498,499,500,502,503,627,1316],"ieeestd xnor port":[7,8,182,420,421,422,479,480,481,482,483,485,486,493,498,499,500,502,503,627,1316],"ieeestd buffer port":[7,8,182,420,421,422,479,480,483,498,499,500,502,503,1316],"ieeestd not port":[7,8,182,420,421,422,479,480,481,482,483,498,499,500,502,503,1316],"ieeestd schmitt port":[7,8,182,420,421,422,479,480,483,498,499,500,502,503,1316],"ieeestd invschmitt port":[7,8,182,420,421,422,479,480,481,482,483,498,499,500,502,503,1316],"schmitt symbol":[182,420,421,479,480,484,502],"notcirc":[182,420,421,479,480,481,482,499,500,502,503,1316],"ieee tgate":[7,8,182,420,421,422,479,480,481,482,483,498,499,500,502,503,745,1316],"ieee double tgate":[7,8,182,420,421,422,479,480,481,482,483,498,499,500,502,503,745,1316],"npn":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,499,622,630,631,632,633,634,640,642,643,686,747,752,753,754,755,756,757,758,761,762,764,765,767,769,772,773,774,1128,1129,1130,1131,1132,1133,1134,1135,1136,1137,1138,1310,1316],"pnp":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,499,622,630,631,632,633,634,640,642,643,686,747,752,753,754,755,756,757,758,761,762,764,765,767,769,772,773,774,1286,1287,1288,1289,1290,1291,1292,1293,1294,1295,1296,1310,1316],"bjtnpn":[182,420,421,422,423,435,499,686,767,773,774,847,848,849,850,851,852,853,854,855,857,1128,1310,1316],"bjtpnp":[182,420,421,422,423,435,499,686,767,773,774,847,848,849,850,851,852,853,855,856,857,1286,1310,1316],"pigbt":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,499,622,641,643,747,748,752,753,754,755,756,757,758,761,762,764,765,767,769,772,773,774,1195,1196,1197,1198,1199,1200,1201,1202,1203,1204,1205,1206,1207,1208,1316],"nigbt":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,499,622,641,643,747,748,752,753,754,755,756,757,758,761,762,764,765,767,769,772,773,774,1042,1043,1044,1045,1046,1047,1048,1049,1050,1051,1052,1053,1054,1055,1316],"Lnigbt":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,499,622,641,643,747,748,752,753,754,755,756,757,758,761,762,764,765,767,769,772,773,774,775,776,777,778,779,780,781,782,783,784,785,786,787,788,1316],"Lpigbt":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,499,622,641,643,747,748,752,753,754,755,756,757,758,761,762,764,765,767,769,772,773,774,789,790,791,792,793,794,795,796,797,798,799,800,801,802,1316],"pgfet":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,499,622,643,747,752,753,754,755,758,765,767,769,770,772,773,774,1181,1182,1183,1184,1185,1186,1187,1188,1189,1190,1191,1192,1193,1194,1316],"ngfet":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,499,622,643,747,752,753,754,755,758,765,767,769,770,772,773,774,1028,1029,1030,1031,1032,1033,1034,1035,1036,1037,1038,1039,1040,1041,1316],"nmos":[15,19,124,125,182,329,407,411,416,420,421,422,423,435,446,447,448,449,450,463,464,499,622,625,641,643,747,748,752,753,754,755,756,757,758,761,762,764,765,767,768,769,770,771,772,773,774,1102,1103,1104,1105,1106,1107,1108,1109,1110,1111,1112,1113,1316],"pmos":[15,19,124,125,182,329,407,411,416,420,421,422,423,435,446,447,448,449,450,461,463,464,499,621,622,625,641,643,747,748,752,753,754,755,756,757,758,761,762,764,765,767,768,769,770,771,772,773,774,1104,1110,1111,1260,1261,1262,1263,1264,1265,1266,1267,1268,1269,1270,1271,1316],"nmosd":[15,19,124,125,182,329,407,411,416,420,421,422,423,435,446,447,448,449,450,463,464,499,622,625,641,643,747,748,752,753,754,755,756,757,758,761,762,764,765,767,768,769,770,771,772,773,774,1104,1110,1111,1114,1115,1116,1117,1118,1119,1120,1121,1122,1123,1124,1125,1126,1127,1282,1316],"pmosd":[15,19,124,125,182,329,407,411,416,420,421,422,423,435,446,447,448,449,450,461,463,464,499,621,622,625,641,643,747,748,752,753,754,755,756,757,758,761,762,764,765,767,768,769,770,771,772,773,774,1104,1110,1111,1123,1272,1273,1274,1275,1276,1277,1278,1279,1280,1281,1282,1283,1284,1285,1316],"hemt":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,499,622,641,643,747,752,753,754,755,756,757,758,761,762,764,765,767,769,772,773,774,956,957,958,959,960,961,962,963,964,965,966,967,968,969,1316],"nfet":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,457,464,499,622,641,643,747,748,752,753,754,755,756,757,758,761,762,764,765,767,768,769,770,771,772,773,774,1006,1007,1008,1009,1010,1011,1012,1013,1014,1015,1016,1316],"pfet":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,457,464,499,622,641,643,747,748,752,753,754,755,756,757,758,761,762,764,765,767,768,769,770,771,772,773,774,1159,1160,1161,1162,1163,1164,1165,1166,1167,1168,1169,1316],"nfetd":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,457,464,499,622,641,643,747,748,752,753,754,755,756,757,758,761,762,764,765,767,768,769,770,771,772,773,774,1017,1018,1019,1020,1021,1022,1023,1024,1025,1026,1027,1316],"pfetd":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,457,464,499,622,641,643,747,748,752,753,754,755,756,757,758,761,762,764,765,767,768,769,770,771,772,773,774,1170,1171,1172,1173,1174,1175,1176,1177,1178,1179,1180,1316],"nigfete":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,457,464,499,622,641,643,703,747,748,752,753,754,755,756,757,758,761,762,764,765,766,767,768,769,770,771,772,773,774,1067,1068,1069,1070,1071,1072,1073,1074,1075,1076,1077,1316],"nigfetebulk":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,457,464,499,622,641,643,703,747,748,752,753,754,755,756,757,758,761,762,764,765,766,767,768,769,770,771,772,773,774,1078,1079,1080,1081,1082,1083,1084,1085,1086,1087,1088,1316],"nigfetd":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,457,464,499,622,641,643,703,747,748,752,753,754,755,756,757,758,761,762,764,765,766,767,768,769,770,771,772,773,774,1056,1057,1058,1059,1060,1061,1062,1063,1064,1065,1066,1074,1316],"pigfete":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,457,464,499,622,641,643,703,747,748,752,753,754,755,756,757,758,761,762,764,765,766,767,768,769,770,771,772,773,774,1220,1221,1222,1223,1224,1225,1226,1227,1228,1229,1230,1316],"pigfetebulk":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,457,464,499,622,641,643,747,748,752,753,754,755,756,757,758,761,762,764,765,767,768,769,770,771,772,773,774,1231,1232,1233,1234,1235,1236,1237,1238,1239,1240,1241,1316],"pigfetd":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,457,464,499,622,641,643,703,747,748,752,753,754,755,756,757,758,761,762,764,765,766,767,768,769,770,771,772,773,774,1074,1209,1210,1211,1212,1213,1214,1215,1216,1217,1218,1219,1316],"njfet":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,499,622,641,643,747,752,753,754,755,756,757,760,761,762,764,765,767,769,772,773,774,1089,1090,1091,1092,1093,1094,1095,1096,1097,1098,1099,1100,1101,1316],"pjfet":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,499,622,641,643,747,752,753,754,755,756,757,761,762,763,764,765,767,769,772,773,774,1242,1243,1244,1245,1246,1247,1248,1249,1250,1251,1252,1253,1254,1316],"nujt":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,499,622,641,643,747,752,753,754,755,756,757,758,761,762,764,765,767,769,772,773,774,1139,1140,1141,1142,1143,1144,1145,1146,1147,1148,1149,1150,1151,1316],"pujt":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,499,622,641,643,747,752,753,754,755,756,757,758,761,762,764,765,767,769,772,773,774,1297,1298,1299,1300,1301,1302,1303,1304,1305,1306,1307,1308,1309,1316],"isfet":[19,124,125,182,329,407,416,420,421,422,423,435,446,447,448,449,450,499,622,643,703,747,752,753,754,755,756,757,759,761,762,764,765,766,767,769,772,773,774,987,988,989,990,991,992,993,994,995,996,997,998,999,1000,1001,1074,1316],"op amp":[10,11,12,13,14,182,420,421,422,498,499,623,1152,1153,1154,1155,1156,1157,1316],"en amp":[10,11,12,13,14,182,420,421,422,498,499,623,861,862,863,864,865,866,867,1316],"fd op amp":[10,11,12,13,14,182,420,421,422,498,499,623,624,668,940,941,942,943,944,945,946],"fd inst amp":[10,11,12,13,14,182,420,421,422,498,499,623,624,931,932,933,934,935,936,937,938,939,1316],"gm amp":[10,11,12,13,14,182,420,421,422,498,499,623,949,950,951,952,953,954,955,1316],"inst amp":[10,11,12,13,14,182,420,421,422,498,499,623,979,980,981,982,983,984,985,986,1316],"inst amp ra":[10,11,12,13,14,182,420,421,422,498,499,623,970,971,972,973,974,975,976,977,978,1316],"buffer":[10,13,14,60,61,182,420,421,422,498,499,1316],"plain amp":[10,13,14,182,420,421,422,498,499,623,1255,1256,1257,1258,1259,1316],"plain mono amp":[10,13,14,182,420,421,422,498,499,1255,1257,1258,1259,1316],"plain gm mono amp":[10,13,14,182,420,421,422,498,499,950,951,953,954,955,1316],"magnetron":[182,329,420,421,499,1002,1346,1354,1355],"diodetube":[182,465,469,499,620,1316,1338,1339,1340,1341,1342,1343,1344,1345,1346,1351,1352,1353,1354,1355,1356,1357],"triode":[182,465,469,499,620,1316,1338,1339,1340,1341,1342,1343,1344,1345,1346,1347,1348,1350,1351,1352,1353,1354,1355,1356,1357],"tetrode":[182,465,469,499,620,1316,1338,1339,1340,1341,1342,1343,1344,1345,1346,1347,1348,1349,1350,1351,1352,1353,1354,1355,1356,1357],"pentode":[182,465,469,499,620,1316,1338,1339,1340,1341,1342,1343,1344,1345,1346,1347,1348,1349,1350,1351,1352,1353,1354,1355,1356,1357],"pentode suppressor to cathode":[182,465,469,499,620,1316,1338,1339,1340,1341,1342,1343,1344,1345,1346,1347,1348,1349,1350,1351,1352,1353,1354,1355,1356,1357],"transformer":[33,34,35,37,97,98,99,100,101,141,142,182,329,420,421,487,490,491,499,674,675,676,677,678],"transformer core":[33,34,35,37,93,97,98,99,100,101,141,142,182,329,420,421,487,490,491,499,669,670,671,672,673,675,678,749,750,751],"gyrator":[35,99,141,182,420,421,487,488,490,491,499,665,666,667,668],"double bipole":[149,150,182,329,373,374,375,376,377,420,421,455,456,499,508,635,636,637,638,659,660,661,680,682,683,704,705,713,724,1366],"twoportshape":[0,18,59,182,329,338,339,342,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"twoportsplitshape":[0,18,59,182,329,340,341,343,344,391,392,395,403,404,405,406,408,420,421,422,436,437,451,492,499],"bandpassshape":[0,18,41,59,182,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"bandstopshape":[0,18,43,59,182,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"highpassshape":[0,18,59,151,182,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"highpass2shape":[0,18,59,152,182,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"lowpassshape":[0,18,59,182,186,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"lowpass2shape":[0,18,59,182,187,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"allpassshape":[0,18,26,59,182,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"vallpassshape":[0,18,59,182,329,345,391,392,395,403,404,405,406,420,421,436,437,451,492,499,1358,1359],"bgeneratorshape":[0,18,53,59,182,329,339,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"qgeneratorshape":[0,18,59,182,266,329,339,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"cgeneratorshape":[0,18,59,75,182,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"ngeneratorshape":[0,18,59,182,209,329,339,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"adcshape":[0,18,20,59,182,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"dacshape":[0,18,59,113,182,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"dspshape":[0,18,59,127,182,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"fftshape":[0,18,59,138,182,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"piattenuatorshape":[0,18,59,182,250,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"vpiattenuatorshape":[0,18,59,182,329,368,391,392,395,403,404,405,406,420,421,436,437,451,492,499,1358,1359],"tattenuatorshape":[0,18,59,182,309,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"vtattenuatorshape":[0,18,59,182,329,384,391,392,395,403,404,405,406,420,421,436,437,451,492,499,1358,1359],"phaseshiftershape":[0,18,59,182,246,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"vphaseshiftershape":[0,18,59,182,246,329,367,391,392,395,403,404,405,406,420,421,436,437,451,492,499,1358,1359],"biastshape":[0,18,54,59,182,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"sinetableshape":[0,18,59,182,289,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499,1358,1359],"registershape":[0,18,59,182,274,329,339,342,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"detectorshape":[0,18,19,59,123,124,125,150,182,280,329,391,392,395,403,404,405,406,420,421,436,437,446,448,449,450,492,499],"saturationshape":[0,18,59,182,283,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"sigmoidshape":[0,18,59,182,288,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"allornothingshape":[0,18,25,59,182,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"camerashape":[18,59,67,68,69,182,329,420,421,499,507,508,509],"tvsetshape":[0,18,59,182,329,336,337,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"trxshape":[0,18,59,182,329,334,335,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"swrshape":[0,18,59,182,306,307,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"powershape":[0,18,59,182,257,258,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"sacdcshape":[0,18,59,182,282,329,391,392,393,394,395,403,404,405,406,420,421,436,437,451,492,499],"sdcdcshape":[0,18,59,182,285,329,391,392,393,394,395,403,404,405,406,420,421,436,437,451,492,499],"sdcacshape":[0,18,59,182,284,329,391,392,393,394,395,403,404,405,406,420,421,436,437,451,492,499],"sacacshape":[0,18,59,182,284,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"tacdcshape":[0,18,59,182,308,329,391,392,393,394,395,403,404,405,406,420,421,436,437,451,492,499],"tdcacshape":[0,18,59,182,310,329,391,392,393,394,395,403,404,405,406,420,421,436,437,451,492,499],"tacacshape":[0,18,59,182,310,329,391,392,395,403,404,405,406,420,421,436,437,451,492,499],"vcoshape":[0,18,59,182,329,342,359,391,392,395,403,404,405,406,409,420,421,436,437,451,492,499],"ampshape":[0,18,40,59,182,329,339,342,391,392,395,403,404,405,406,409,420,421,436,437,451,492,499],"iampshape":[0,18,40,59,182,329,339,342,391,392,395,403,404,405,406,409,420,421,436,437,451,492,499],"vampshape":[0,18,40,59,182,329,339,342,391,392,395,403,404,405,406,409,420,421,436,437,451,492,499,1358,1359],"fibershape":[0,18,59,139,182,329,391,392,395,403,404,405,406,420,421,436,437,492,499],"lowpasspshape":[0,18,59,182,188,329,391,392,395,396,397,398,399,400,401,403,404,405,406,420,421,436,437,451,475,476,477,478,492,499],"highpasspshape":[0,18,59,153,182,329,391,392,395,396,397,398,399,400,401,403,404,405,406,420,421,436,437,451,475,476,477,478,492,499],"bandpasspshape":[0,18,42,59,182,329,391,392,395,396,397,398,399,400,401,403,404,405,406,420,421,436,437,451,475,476,477,478,492,499],"bandstoppshape":[0,18,44,59,182,329,391,392,395,396,397,398,399,400,401,403,404,405,406,420,421,436,437,451,475,476,477,478,492,499],"resonantpshape":[0,18,59,182,281,329,391,392,395,396,397,398,399,400,401,403,404,405,406,420,421,436,437,451,475,476,477,478,492,499],"notchpshape":[0,18,59,182,219,329,391,392,395,396,397,398,399,400,401,403,404,405,406,420,421,436,437,451,475,476,477,478,492,499],"mixer":[182,329,342,391,392,395,403,404,405,406,409,410,420,421,492,499,1003],"adder":[182,329,342,391,392,395,403,404,405,406,409,410,420,421,492,499,803,1316],"oscillator":[182,329,342,391,392,395,403,404,405,406,409,410,420,421,492,499,1158],"circulator":[182,329,342,391,392,395,403,404,405,406,409,410,420,421,492,499,858],"gridnode":[0,182,329,391,392,395,402,403,404,405,406,420,421,436,437,492,499,664],"wilkinson":[0,149,150,182,279,280,329,391,392,395,403,404,405,406,420,421,499,679,680,682,683,684,685,1336,1337],"splitter":[0,149,150,182,279,280,329,391,392,395,403,404,405,406,420,421,499,679,680,682,683,684,685,1314,1315],"genericsplitter":[0,182,329,391,392,395,403,404,405,406,420,421,499,947,948],"fourport":[182,329,339,391,392,395,403,404,405,406,420,421,499,662,663],"coupler":[182,329,339,391,392,395,403,404,405,406,420,421,499,655,656],"coupler2":[182,329,339,391,392,395,403,404,405,406,420,421,499,657,658],"mzm":[0,182,329,391,392,395,403,404,405,406,420,421,451,492,499,1004,1005],"dipchip":[7,182,417,418,419,420,421,499,544,545,546,549,552,553,554,584,607,635,636,637,638,702,731,746],"qfpchip":[7,182,417,418,419,420,421,499,549,552,553,554,584,597,598,607,635,636,637,638,702,731,746],"rotaryswitch":[182,329,420,421,499,599,600,601,602,603,604,605,606,622,629,643,644,735,736,737,738,739,1313],"bare7seg":[182,420,421,452,453,454,499,607,692,693,694,695,696,697,698,699,700,701],"flipflop":[182,420,421,466,467,468,479,480,481,482,499,500,501,502,503,553,554,555,556,557,558,559,560,561,562,563,564,565,566,567,568,569,570,571,572,573,574,575,576,577,578,579,580,581,582,583,607,622,629,635,636,637,638,644,731,913,1316],"clockwedge":[182,467,562,574],"muxdemux":[7,182,420,421,479,480,481,499,501,547,548,550,551,553,554,585,586,587,588,589,590,591,592,593,594,595,596,607,608,609,610,611,612,613,614,615,616,617,618,619,622,629,635,636,637,638,644,731,913,1368,1369],"european xnor port direct":[7,8,182,420,421,462,499,500,502,503,627,635,636,637,638,919,920,923,924,925,1316]}
+export const READ_KEYS: string[] = [">","RF/fill","RF/scale","RF/thickness","ac symbol/height","ac symbol/text offset","ac symbol/width","all leads","all leads:pgfcirc@draw@output@leads","american or shape/roundy","amplifiers/fill","amplifiers/minus","amplifiers/plus","amplifiers/scale","amplifiers/thickness","anodedot","arrowmos","batteries/scale","batteries/thickness","bipole/inverted","bipole/is strokedsymbol","bipoles/adc/width","bipoles/afuse/height","bipoles/afuse/width","bipoles/ageneric/height","bipoles/ageneric/width","bipoles/allornothing/width","bipoles/allpass/width","bipoles/american gas filled surge arrester/dot x","bipoles/american gas filled surge arrester/dot y","bipoles/american gas filled surge arrester/height","bipoles/american gas filled surge arrester/inside","bipoles/american gas filled surge arrester/size","bipoles/american gas filled surge arrester/width","bipoles/americaninductor/coil height","bipoles/americaninductor/coils","bipoles/americaninductor/height","bipoles/americaninductor/height 2","bipoles/americaninductor/width","bipoles/ammeter/height","bipoles/ammeter/width","bipoles/amp/width","bipoles/bandpass/width","bipoles/bandpassp/width","bipoles/bandstop/width","bipoles/bandstopp/width","bipoles/barrier/height","bipoles/barrier/width","bipoles/battery/height","bipoles/battery/width","bipoles/battery1/height","bipoles/battery1/width","bipoles/battery2/height","bipoles/battery2/width","bipoles/bgenerator/width","bipoles/biast/width","bipoles/bidirectionaldiode/diode width left","bipoles/bidirectionaldiode/diode width right","bipoles/bidirectionaldiode/height","bipoles/bidirectionaldiode/width","bipoles/border margin","bipoles/buffer/height","bipoles/buffer/width","bipoles/bulb/height","bipoles/bulb/width","bipoles/buzzer/height","bipoles/buzzer/span","bipoles/buzzer/width","bipoles/camera/depth","bipoles/camera/height","bipoles/camera/width","bipoles/capacitor/height","bipoles/capacitor/width","bipoles/ccapacitor/bend width","bipoles/ccapacitor/height","bipoles/ccapacitor/width","bipoles/cgenerator/width","bipoles/cisource/height","bipoles/cisource/width","bipoles/cisourceam/height","bipoles/cisourceam/width","bipoles/cpe/height","bipoles/cpe/width","bipoles/crossing/size","bipoles/currtap/color","bipoles/currtap/dash","bipoles/currtap/dot size","bipoles/currtap/fill","bipoles/currtap/height","bipoles/currtap/thickness","bipoles/cutechoke/cdist","bipoles/cutechoke/coil aspect","bipoles/cutechoke/coils","bipoles/cutechoke/cstep","bipoles/cutechoke/cthick","bipoles/cutechoke/height","bipoles/cutechoke/lower coil height","bipoles/cutechoke/width","bipoles/cuteinductor/coil aspect","bipoles/cuteinductor/coils","bipoles/cuteinductor/height","bipoles/cuteinductor/lower coil height","bipoles/cuteinductor/width","bipoles/cuteswitch/height","bipoles/cuteswitch/height 2","bipoles/cuteswitch/shape","bipoles/cuteswitch/thickness","bipoles/cuteswitch/width","bipoles/cvsource/height","bipoles/cvsource/width","bipoles/cvsourceam/height","bipoles/cvsourceam/width","bipoles/cvsourcesin/height","bipoles/cvsourcesin/width","bipoles/dac/width","bipoles/damper/height","bipoles/damper/length","bipoles/damper/width","bipoles/dcisource/angle","bipoles/dcisource/height","bipoles/dcisource/width","bipoles/dcvsource/height","bipoles/dcvsource/width","bipoles/ddiode/width","bipoles/detector/width","bipoles/diode/height","bipoles/diode/width","bipoles/double solder jumper/width","bipoles/dsp/width","bipoles/ecapacitor/font","bipoles/ecapacitor/height","bipoles/ecapacitor/width","bipoles/ecsource/height","bipoles/ecsource/width","bipoles/esource/height","bipoles/esource/width","bipoles/european gas filled surge arrester/height","bipoles/european gas filled surge arrester/inside","bipoles/european gas filled surge arrester/width","bipoles/fft/width","bipoles/fiber/width","bipoles/fix tunable direction","bipoles/fullgeneric/height","bipoles/fullgeneric/width","bipoles/fuse/height","bipoles/fuse/width","bipoles/generic potentiometer/height","bipoles/generic potentiometer/height 2","bipoles/generic potentiometer/width","bipoles/generic potentiometer/wiper pos","bipoles/generic/height","bipoles/generic/width","bipoles/highpass/width","bipoles/highpass2/width","bipoles/highpassp/width","bipoles/iecconn/height","bipoles/iecconn/width","bipoles/iloop/height","bipoles/iloop/width","bipoles/inductors/core distance","bipoles/inductors/dot x distance","bipoles/inductors/dot y distance","bipoles/inerter/height","bipoles/inerter/width","bipoles/isource/height","bipoles/isource/width","bipoles/isourceam/height","bipoles/isourceam/width","bipoles/isourcesin/angle","bipoles/jumper/curvature","bipoles/jumper/depth","bipoles/jumper/height","bipoles/jumper/open shift","bipoles/jumper/shape","bipoles/jumper/width","bipoles/lamp/height","bipoles/lamp/width","bipoles/ldgeneric/height","bipoles/ldgeneric/internal scale","bipoles/ldgeneric/width","bipoles/ldresistor/height","bipoles/ldresistor/internal scale","bipoles/ldresistor/width","bipoles/length","bipoles/loudspeaker/depth","bipoles/loudspeaker/height","bipoles/loudspeaker/width","bipoles/lowpass/width","bipoles/lowpass2/width","bipoles/lowpassp/width","bipoles/mass/box height","bipoles/mass/height","bipoles/mass/width","bipoles/memristor/height","bipoles/memristor/wave height","bipoles/memristor/width","bipoles/mic/bar thickness","bipoles/mic/depth","bipoles/mic/height","bipoles/mic/width","bipoles/mstline/height","bipoles/mstline/width","bipoles/multiwire/height","bipoles/multiwire/spacing","bipoles/multiwire/width","bipoles/ncs/depth","bipoles/ncs/height","bipoles/ncs/width","bipoles/neonlampac/height","bipoles/neonlampcc/height","bipoles/ngenerator/width","bipoles/noise sources/fillcolor","bipoles/norator/height","bipoles/norator/width","bipoles/nos/depth","bipoles/nos/height","bipoles/nos/width","bipoles/not port/circle width","bipoles/not port/height","bipoles/not port/width","bipoles/notchp/width","bipoles/nullator/height","bipoles/nullator/width","bipoles/ohmmeter/height","bipoles/ohmmeter/width","bipoles/ooosource/height","bipoles/ooosource/vectorgroupscale","bipoles/ooosource/width","bipoles/oosource/height","bipoles/oosource/width","bipoles/oosourceatrans/height","bipoles/oosourceatrans/vectorgroupscale","bipoles/oosourceatrans/width","bipoles/oosourcetrans/height","bipoles/oosourcetrans/upper circle offset","bipoles/oosourcetrans/upper circle size","bipoles/oosourcetrans/vectorgroupoffset","bipoles/oosourcetrans/vectorgroupscale","bipoles/oosourcetrans/width","bipoles/open/height","bipoles/open/width","bipoles/openbarrier/gap","bipoles/openbarrier/width","bipoles/oscope/height","bipoles/oscope/waveform","bipoles/oscope/width","bipoles/pcapacitor/bend width","bipoles/phaseshifter/width","bipoles/photoresistor/height","bipoles/photoresistor/height 2","bipoles/photoresistor/width","bipoles/piattenuator/width","bipoles/piezoelectric/height","bipoles/piezoelectric/width","bipoles/potentiometer/height","bipoles/potentiometer/height 2","bipoles/potentiometer/width","bipoles/potentiometer/wiper pos","bipoles/power/height","bipoles/power/width","bipoles/pushbutton/height","bipoles/pushbutton/height 2","bipoles/pushbutton/width","bipoles/pvmodule/height","bipoles/pvmodule/width","bipoles/pvsource/height","bipoles/pvsource/width","bipoles/qgenerator/width","bipoles/qmeter/depth","bipoles/qmeter/height","bipoles/qmeter/index position","bipoles/qmeter/width","bipoles/reed/depth","bipoles/reed/height","bipoles/reed/width","bipoles/register/width","bipoles/relais/height","bipoles/relais/width","bipoles/resistivesens/height","bipoles/resistivesens/width","bipoles/resistor/height","bipoles/resistor/width","bipoles/resonantp/width","bipoles/sacdc/width","bipoles/saturation/width","bipoles/sdcac/width","bipoles/sdcdc/width","bipoles/short/height","bipoles/short/width","bipoles/sigmoid/width","bipoles/sinetable/width","bipoles/smeter/height","bipoles/smeter/index position","bipoles/smeter/width","bipoles/solar/height","bipoles/solar/width","bipoles/solder jumper/close height","bipoles/solder jumper/height","bipoles/solder jumper/width","bipoles/sparkgap/height","bipoles/spring/height","bipoles/spring/width","bipoles/spst/depth","bipoles/spst/height","bipoles/spst/width","bipoles/squid/height","bipoles/squid/width","bipoles/swr/height","bipoles/swr/width","bipoles/tacdc/width","bipoles/tattenuator/width","bipoles/tdcac/width","bipoles/tfullgeneric/height","bipoles/tfullgeneric/width","bipoles/tgeneric/height","bipoles/tgeneric/width","bipoles/thermistor/height","bipoles/thermistor/main","bipoles/thermistor/width","bipoles/thermistorntc/height","bipoles/thermistorntc/height 2","bipoles/thermistorntc/main","bipoles/thermistorntc/width","bipoles/thermistorptc/height","bipoles/thermistorptc/height 2","bipoles/thermistorptc/main","bipoles/thermistorptc/width","bipoles/thermocouple/height","bipoles/thermocouple/height 2","bipoles/thermocouple/width","bipoles/thickness","bipoles/tjumper/width","bipoles/tline/bare","bipoles/tline/height","bipoles/tline/width","bipoles/tlmic/width","bipoles/trx/height","bipoles/trx/width","bipoles/tvset/height","bipoles/tvset/width","bipoles/twoport/height","bipoles/twoport/text","bipoles/twoport/text in","bipoles/twoport/text out","bipoles/twoport/width","bipoles/twoportsplit/height","bipoles/twoportsplit/width","bipoles/vallpass/width","bipoles/vamericaninductor/coil height","bipoles/vamericaninductor/coils","bipoles/vamericaninductor/height","bipoles/vamericaninductor/height 2","bipoles/vamericaninductor/width","bipoles/varcap/height","bipoles/varcap/width","bipoles/varistor/height","bipoles/varistor/main","bipoles/varistor/width","bipoles/vcapacitor/height","bipoles/vcapacitor/tunable width","bipoles/vcapacitor/width","bipoles/vco/width","bipoles/vcuteinductor/coil aspect","bipoles/vcuteinductor/coils","bipoles/vcuteinductor/height","bipoles/vcuteinductor/lower coil height","bipoles/vcuteinductor/width","bipoles/voltmeter/height","bipoles/voltmeter/width","bipoles/vphaseshifter/width","bipoles/vpiattenuator/width","bipoles/vresistor/height","bipoles/vresistor/width","bipoles/vsource/height","bipoles/vsource/width","bipoles/vsourceam/height","bipoles/vsourceam/inner minus","bipoles/vsourceam/inner plus","bipoles/vsourceam/margin","bipoles/vsourceam/width","bipoles/vsourcesin/height","bipoles/vsourcesin/width","bipoles/vsourcesquare/height","bipoles/vsourcesquare/width","bipoles/vsourcetri/height","bipoles/vsourcetri/width","bipoles/vtattenuator/width","bipoles/wbulb/height","bipoles/wbulb/width","bipoles/wfuse/dots","bipoles/wfuse/height","bipoles/wfuse/shape","bipoles/wfuse/width","block left anchors pos","block right anchors pos","blocks dc in segments","blocks dc out segments","blocks/fill","blocks/filter grid/color","blocks/filter grid/dash","blocks/filter grid/opacity","blocks/filter grid/thickness","blocks/filter plot/relative thickness","blocks/filter plot/rounding","blocks/gridnode/gridlines","blocks/inner color","blocks/inner thickness","blocks/scale","blocks/thickness","bodydiode","border text distance","box","box:pgf@circuit@boxedcircled","bulk","capacitors/fill","capacitors/modifier thickness","capacitors/scale","capacitors/thickness","center transistors text","chips/fill","chips/scale","chips/thickness","color","color:pgf@circ@setcolor","component text/center","component text/up","connectors/fill","connectors/scale","connectors/thickness","crossing vertical/color","crossing vertical/dash","crossing vertical/relative thickness","csources/fill","csources/scale","csources/symbol/rotate","csources/symbol/thickness","csources/thickness","current arrow scale","dashed","dashed blocks pattern","dc symbol/height","dc symbol/relative thickness","dc symbol/segments","dc symbol/text offset","dc symbol/width","default/scale","default/thickness","diode straight whiskers","diode/full","diode/stroke","diodes/fill","diodes/scale","diodes/thickness","direction","displays/fill","displays/scale","displays/thickness","double bipole L invert","double bipole R invert","doublegate","electromechanicals/fill","electromechanicals/scale","electromechanicals/thickness","emptycircle","european ports font","fdsoidot","ferroel gate","filament","flipflops/fill","flipflops/scale","flipflops/thickness","fullcathode","grounds/fill","grounds/scale","grounds/thickness","gto gate end arrow","gto gate start arrow","ideal filter","ideal filter number high","ideal filter number low","ideal filter numbers","ieeestd ports/baselen","ieeestd ports/height","ieeestd ports/not radius","ieeestd ports/not radius fill","ieeestd ports/pin length","ieeestd ports/schmitt symbol size","ieeestd ports/xor bar distance","ieeestd ports/xor leads in","inductor","inductors/fill","inductors/modifier thickness","inductors/scale","inductors/thickness","inner blocks dashed","inner inputs","instruments/fill","instruments/scale","instruments/thickness","led arrows from cathode","left text distance","lineWidth","logic ports/fill","logic ports/ieee","logic ports/scale","logic ports/thickness","mechanicals/fill","mechanicals/scale","mechanicals/thickness","misc/fill","misc/scale","misc/thickness","monopoles/antenna/label/xanchor","monopoles/antenna/label/yanchor","monopoles/antenna/width","monopoles/bareantenna/label/xanchor","monopoles/bareantenna/label/yanchor","monopoles/bareantenna/width","monopoles/dinantenna/height","monopoles/dinantenna/width","monopoles/dynode/arc angle","monopoles/dynode/arc pos","monopoles/dynode/height","monopoles/dynode/top width","monopoles/dynode/width","monopoles/ground/connectionthickness","monopoles/ground/thickness","monopoles/ground/width","monopoles/harmonics/width","monopoles/match/width","monopoles/msport/width","monopoles/msrstub/height","monopoles/msrstub/radius","monopoles/msrstub/width","monopoles/rground/thickness","monopoles/rxantenna/label/xanchor","monopoles/rxantenna/label/yanchor","monopoles/rxantenna/width","monopoles/tground/thickness","monopoles/txantenna/label/xanchor","monopoles/txantenna/label/yanchor","monopoles/txantenna/width","monopoles/vcc/arrow","monopoles/vcc/width","monopoles/vee/arrow","monopoles/waves/width","multipoles/dipchip/num pins","multipoles/dipchip/pin spacing","multipoles/dipchip/width","multipoles/draw only bottom pins","multipoles/draw only left pins","multipoles/draw only pins","multipoles/draw only right pins","multipoles/draw only top pins","multipoles/external pad fraction","multipoles/external pins thickness","multipoles/external pins width","multipoles/flipflop/c1","multipoles/flipflop/c2","multipoles/flipflop/c3","multipoles/flipflop/c4","multipoles/flipflop/c5","multipoles/flipflop/c6","multipoles/flipflop/cd","multipoles/flipflop/clock wedge size","multipoles/flipflop/cu","multipoles/flipflop/font","multipoles/flipflop/fontud","multipoles/flipflop/n1","multipoles/flipflop/n2","multipoles/flipflop/n3","multipoles/flipflop/n4","multipoles/flipflop/n5","multipoles/flipflop/n6","multipoles/flipflop/nd","multipoles/flipflop/nu","multipoles/flipflop/pin spacing","multipoles/flipflop/t1","multipoles/flipflop/t2","multipoles/flipflop/t3","multipoles/flipflop/t4","multipoles/flipflop/t5","multipoles/flipflop/t6","multipoles/flipflop/td","multipoles/flipflop/tu","multipoles/flipflop/width","multipoles/font","multipoles/muxdemux/Lh","multipoles/muxdemux/NB","multipoles/muxdemux/NL","multipoles/muxdemux/NR","multipoles/muxdemux/NT","multipoles/muxdemux/Rh","multipoles/muxdemux/base len","multipoles/muxdemux/inset Lh","multipoles/muxdemux/inset Rh","multipoles/muxdemux/inset w","multipoles/muxdemux/square pins","multipoles/muxdemux/w","multipoles/qfpchip/num pins","multipoles/qfpchip/pin spacing","multipoles/rotary/angle","multipoles/rotary/arrow/ccw","multipoles/rotary/arrow/cw","multipoles/rotary/arrow/cw:pgf@circ@rotaryarrow@cw","multipoles/rotary/channels","multipoles/rotary/shape","multipoles/rotary/thickness","multipoles/rotary/wiper","multipoles/thickness","muxdemux/border label font","muxdemux/border label ysep","muxdemux/clock wedge size","muxdemux/inner label font","muxdemux/inner label xsep","muxdemux/inner label ysep","muxdemux/outer label font","muxdemux/outer label xsep","muxdemux/outer label ysep","muxdemuxes/fill","muxdemuxes/scale","muxdemuxes/thickness","nixieanode","nocathode","nocircle","nodes width","nogrid","noinv input up","noinv output up","normal@currarrow","normal@flowarrow","number inputs","oo upper winding","open poles fill","opto arrows/color","opto arrows/dash","opto arrows/relative thickness","opto end arrow","opto start arrow","outer a","outer b","outer c","outer d","pd arrows to cathode","pgf@circuit@bpt@drawbase","pgf@circuit@bpt@drawgate","photo","poles/full fill opacity","poles/open fill opacity","power supplies/scale","power supplies/thickness","prim/delta","prim/eyw","prim/wye","prim/xdelta","prim/zig","proximeter/hlines position","proximeter/hlines thickness","proximeter/width","quadpoles/coupler/height","quadpoles/coupler/width","quadpoles/coupler2/height","quadpoles/coupler2/width","quadpoles/double bipole/height","quadpoles/double bipole/inner","quadpoles/double bipole/width","quadpoles/fourport/height","quadpoles/fourport/width","quadpoles/gridnode/width","quadpoles/gyrator/height","quadpoles/gyrator/inner","quadpoles/gyrator/width","quadpoles/thickness","quadpoles/transformer core/core height","quadpoles/transformer core/core width","quadpoles/transformer core/height","quadpoles/transformer core/inner","quadpoles/transformer core/width","quadpoles/transformer/height","quadpoles/transformer/height1","quadpoles/transformer/inner","quadpoles/transformer/width","quadpoles/transformer/width1","resistor/european","resistors/fill","resistors/modifier thickness","resistors/scale","resistors/thickness","resistors/zigs","resistors/zigzag stub","schottky base","sec/delta","sec/eyw","sec/wye","sec/xdelta","sec/zig","seven seg/bits","seven seg/box sep","seven seg/box/on","seven seg/color off","seven seg/color on","seven seg/dot state","seven seg/dot/on","seven seg/segment sep","seven seg/thickness","seven seg/width","show numbers","solderdot","sources/fill","sources/scale","sources/symbol/delta rot","sources/symbol/delta scale","sources/symbol/eyw rot","sources/symbol/eyw scale","sources/symbol/prim rot","sources/symbol/rotate","sources/symbol/sec rot","sources/symbol/sign rotation","sources/symbol/tert rot","sources/symbol/thickness","sources/symbol/upper rot","sources/symbol/wye rot","sources/symbol/wye scale","sources/symbol/xdelta rot","sources/symbol/xdelta scale","sources/symbol/xdelta split","sources/symbol/zig rot","sources/symbol/zig scale","sources/thickness","sparkgap end arrow","sparkgap start arrow","sparkgap/circle","sparkgap/dot","sparkgap/gap","straight instruments","straight numbers","switch arrows/color","switch arrows/dash","switch arrows/relative thickness","switch end arrow","switch start arrow","switches/fill","switches/scale","switches/thickness","tert/delta","tert/eyw","tert/wye","tert/xdelta","tert/zig","tgate scale","tjumper connections","topmark","tr circle","tr gap fill","transformer core/color","transformer core/dash","transformer core/relative thickness","transistor bodydiode/color","transistor bodydiode/dash","transistor bodydiode/dot scale","transistor bodydiode/relative thickness","transistor circle/color","transistor circle/dash","transistor circle/default base in","transistor circle/isfet base in","transistor circle/njfet base in","transistor circle/partial border dash","transistor circle/partial borders","transistor circle/pjfet base in","transistor circle/relative thickness","transistor circle/scale circle radius","transistor solderdot scale","transistors/arrow pos/end","transistors/fdsoi","transistors/fill","transistors/gate thickness","transistors/modifier thickness","transistors/rounded caps","transistors/scale","transistors/thickness","tripoles/Lnigbt/base height","tripoles/Lnigbt/base width","tripoles/Lnigbt/bodydiode conn","tripoles/Lnigbt/bodydiode distance","tripoles/Lnigbt/bodydiode scale","tripoles/Lnigbt/conn height","tripoles/Lnigbt/curr direction","tripoles/Lnigbt/gate height","tripoles/Lnigbt/gate height 2","tripoles/Lnigbt/gate width","tripoles/Lnigbt/height","tripoles/Lnigbt/outer base height","tripoles/Lnigbt/outer base thickness","tripoles/Lnigbt/width","tripoles/Lpigbt/base height","tripoles/Lpigbt/base width","tripoles/Lpigbt/bodydiode conn","tripoles/Lpigbt/bodydiode distance","tripoles/Lpigbt/bodydiode scale","tripoles/Lpigbt/conn height","tripoles/Lpigbt/curr direction","tripoles/Lpigbt/gate height","tripoles/Lpigbt/gate height 2","tripoles/Lpigbt/gate width","tripoles/Lpigbt/height","tripoles/Lpigbt/outer base height","tripoles/Lpigbt/outer base thickness","tripoles/Lpigbt/width","tripoles/adder/width","tripoles/american and port/height","tripoles/american and port/inputs","tripoles/american and port/origin","tripoles/american and port/port width","tripoles/american and port/width","tripoles/american nand port/circle width","tripoles/american nand port/height","tripoles/american nand port/inputs","tripoles/american nand port/origin","tripoles/american nand port/port width","tripoles/american nand port/width","tripoles/american nor port/angle","tripoles/american nor port/circle width","tripoles/american nor port/height","tripoles/american nor port/inner","tripoles/american nor port/inputs","tripoles/american nor port/origin","tripoles/american nor port/port width","tripoles/american nor port/width","tripoles/american or port/angle","tripoles/american or port/height","tripoles/american or port/inner","tripoles/american or port/inputs","tripoles/american or port/origin","tripoles/american or port/port width","tripoles/american or port/width","tripoles/american xnor port/angle","tripoles/american xnor port/circle width","tripoles/american xnor port/distance","tripoles/american xnor port/height","tripoles/american xnor port/inner","tripoles/american xnor port/inputs","tripoles/american xnor port/origin","tripoles/american xnor port/port width","tripoles/american xnor port/width","tripoles/american xor port/angle","tripoles/american xor port/distance","tripoles/american xor port/height","tripoles/american xor port/inner","tripoles/american xor port/inputs","tripoles/american xor port/origin","tripoles/american xor port/port width","tripoles/american xor port/width","tripoles/bjt/base height","tripoles/bjt/base height 2","tripoles/bjt/base width","tripoles/bjt/collectors","tripoles/bjt/emitters","tripoles/bjt/height","tripoles/bjt/multi height","tripoles/bjt/npn/curr direction","tripoles/bjt/pins width","tripoles/bjt/pnp/curr direction","tripoles/bjt/width","tripoles/circulator/width","tripoles/elmech/height","tripoles/elmech/width","tripoles/en amp/font","tripoles/en amp/font2","tripoles/en amp/height","tripoles/en amp/input height","tripoles/en amp/port width","tripoles/en amp/text","tripoles/en amp/width","tripoles/european and port/height","tripoles/european and port/inputs","tripoles/european and port/origin","tripoles/european and port/reserved","tripoles/european and port/width","tripoles/european blank not port/height","tripoles/european blank not port/inputs","tripoles/european blank not port/not height","tripoles/european blank not port/not width","tripoles/european blank not port/origin","tripoles/european blank not port/reserved","tripoles/european blank not port/width","tripoles/european blank port/height","tripoles/european blank port/inputs","tripoles/european blank port/origin","tripoles/european blank port/reserved","tripoles/european blank port/width","tripoles/european buffer port/height","tripoles/european buffer port/inputs","tripoles/european buffer port/origin","tripoles/european buffer port/reserved","tripoles/european buffer port/width","tripoles/european nand port/height","tripoles/european nand port/inputs","tripoles/european nand port/not height","tripoles/european nand port/not width","tripoles/european nand port/origin","tripoles/european nand port/reserved","tripoles/european nand port/width","tripoles/european nor port/height","tripoles/european nor port/inputs","tripoles/european nor port/not height","tripoles/european nor port/not width","tripoles/european nor port/origin","tripoles/european nor port/reserved","tripoles/european nor port/width","tripoles/european not port/height","tripoles/european not port/inputs","tripoles/european not port/not height","tripoles/european not port/not width","tripoles/european not port/origin","tripoles/european not port/reserved","tripoles/european not port/width","tripoles/european not shape","tripoles/european not symbol/circle","tripoles/european not symbol/ieee circle","tripoles/european or port/height","tripoles/european or port/inputs","tripoles/european or port/origin","tripoles/european or port/reserved","tripoles/european or port/width","tripoles/european xnor port/height","tripoles/european xnor port/inputs","tripoles/european xnor port/not height","tripoles/european xnor port/not width","tripoles/european xnor port/origin","tripoles/european xnor port/reserved","tripoles/european xnor port/width","tripoles/european xor port/height","tripoles/european xor port/inputs","tripoles/european xor port/origin","tripoles/european xor port/reserved","tripoles/european xor port/width","tripoles/fd inst amp/font","tripoles/fd inst amp/height","tripoles/fd inst amp/height 2","tripoles/fd inst amp/input height","tripoles/fd inst amp/output height","tripoles/fd inst amp/port width","tripoles/fd inst amp/refv pos","tripoles/fd inst amp/up pos","tripoles/fd inst amp/width","tripoles/fd op amp/font","tripoles/fd op amp/height","tripoles/fd op amp/input height","tripoles/fd op amp/output height","tripoles/fd op amp/port width","tripoles/fd op amp/up pos","tripoles/fd op amp/width","tripoles/genericsplitter/height","tripoles/genericsplitter/width","tripoles/gm amp/font","tripoles/gm amp/height","tripoles/gm amp/height 2","tripoles/gm amp/input height","tripoles/gm amp/port width","tripoles/gm amp/up pos","tripoles/gm amp/width","tripoles/hemt/base height","tripoles/hemt/base width","tripoles/hemt/bodydiode conn","tripoles/hemt/bodydiode distance","tripoles/hemt/bodydiode scale","tripoles/hemt/conn height","tripoles/hemt/curr direction","tripoles/hemt/gate asym","tripoles/hemt/gate height","tripoles/hemt/gate width","tripoles/hemt/height","tripoles/hemt/source arrow","tripoles/hemt/split gate","tripoles/hemt/width","tripoles/inst amp ra/font","tripoles/inst amp ra/height","tripoles/inst amp ra/height 2","tripoles/inst amp ra/input height","tripoles/inst amp ra/port width","tripoles/inst amp ra/ra pos","tripoles/inst amp ra/refv pos","tripoles/inst amp ra/up pos","tripoles/inst amp ra/width","tripoles/inst amp/font","tripoles/inst amp/height","tripoles/inst amp/height 2","tripoles/inst amp/input height","tripoles/inst amp/port width","tripoles/inst amp/refv pos","tripoles/inst amp/up pos","tripoles/inst amp/width","tripoles/isfet/base height","tripoles/isfet/base width","tripoles/isfet/bodydiode conn","tripoles/isfet/bodydiode distance","tripoles/isfet/bodydiode scale","tripoles/isfet/conn height","tripoles/isfet/curr direction","tripoles/isfet/gate height","tripoles/isfet/gate width","tripoles/isfet/height","tripoles/isfet/wave amp","tripoles/isfet/wave width","tripoles/isfet/waves x sep","tripoles/isfet/waves y sep","tripoles/isfet/width","tripoles/magnetron/width","tripoles/mixer/width","tripoles/mzm/height","tripoles/mzm/width","tripoles/nfet/base height","tripoles/nfet/base width","tripoles/nfet/bodydiode conn","tripoles/nfet/bodydiode distance","tripoles/nfet/bodydiode scale","tripoles/nfet/conn height","tripoles/nfet/curr direction","tripoles/nfet/gate height","tripoles/nfet/gate width","tripoles/nfet/height","tripoles/nfet/width","tripoles/nfetd/base height","tripoles/nfetd/base width","tripoles/nfetd/bodydiode conn","tripoles/nfetd/bodydiode distance","tripoles/nfetd/bodydiode scale","tripoles/nfetd/conn height","tripoles/nfetd/curr direction","tripoles/nfetd/gate height","tripoles/nfetd/gate width","tripoles/nfetd/height","tripoles/nfetd/width","tripoles/ngfet/base height","tripoles/ngfet/base width","tripoles/ngfet/bodydiode conn","tripoles/ngfet/bodydiode distance","tripoles/ngfet/bodydiode scale","tripoles/ngfet/conn height","tripoles/ngfet/curr direction","tripoles/ngfet/gate height","tripoles/ngfet/gate height 2","tripoles/ngfet/gate width","tripoles/ngfet/height","tripoles/ngfet/outer base height","tripoles/ngfet/outer base thickness","tripoles/ngfet/width","tripoles/nigbt/base height","tripoles/nigbt/base width","tripoles/nigbt/bodydiode conn","tripoles/nigbt/bodydiode distance","tripoles/nigbt/bodydiode scale","tripoles/nigbt/conn height","tripoles/nigbt/curr direction","tripoles/nigbt/gate height","tripoles/nigbt/gate height 2","tripoles/nigbt/gate width","tripoles/nigbt/height","tripoles/nigbt/outer base height","tripoles/nigbt/outer base thickness","tripoles/nigbt/width","tripoles/nigfetd/base height","tripoles/nigfetd/base width","tripoles/nigfetd/bodydiode conn","tripoles/nigfetd/bodydiode distance","tripoles/nigfetd/bodydiode scale","tripoles/nigfetd/conn height","tripoles/nigfetd/curr direction","tripoles/nigfetd/gate height","tripoles/nigfetd/gate width","tripoles/nigfetd/height","tripoles/nigfetd/width","tripoles/nigfete/base height","tripoles/nigfete/base width","tripoles/nigfete/bodydiode conn","tripoles/nigfete/bodydiode distance","tripoles/nigfete/bodydiode scale","tripoles/nigfete/conn height","tripoles/nigfete/curr direction","tripoles/nigfete/gate height","tripoles/nigfete/gate width","tripoles/nigfete/height","tripoles/nigfete/width","tripoles/nigfetebulk/base height","tripoles/nigfetebulk/base width","tripoles/nigfetebulk/bodydiode conn","tripoles/nigfetebulk/bodydiode distance","tripoles/nigfetebulk/bodydiode scale","tripoles/nigfetebulk/conn height","tripoles/nigfetebulk/curr direction","tripoles/nigfetebulk/gate height","tripoles/nigfetebulk/gate width","tripoles/nigfetebulk/height","tripoles/nigfetebulk/width","tripoles/njfet/base width","tripoles/njfet/bodydiode conn","tripoles/njfet/bodydiode distance","tripoles/njfet/bodydiode scale","tripoles/njfet/conn height","tripoles/njfet/conn kink","tripoles/njfet/curr direction","tripoles/njfet/gate height","tripoles/njfet/gate height 2","tripoles/njfet/gate width","tripoles/njfet/height","tripoles/njfet/union height","tripoles/njfet/width","tripoles/nmos/arrow pos","tripoles/nmos/base height","tripoles/nmos/base width","tripoles/nmos/bodydiode conn","tripoles/nmos/bodydiode distance","tripoles/nmos/bodydiode scale","tripoles/nmos/conn height","tripoles/nmos/curr direction","tripoles/nmos/gate height","tripoles/nmos/gate width","tripoles/nmos/height","tripoles/nmos/width","tripoles/nmosd/arrow pos","tripoles/nmosd/base height","tripoles/nmosd/base width","tripoles/nmosd/bodydiode conn","tripoles/nmosd/bodydiode distance","tripoles/nmosd/bodydiode scale","tripoles/nmosd/conn height","tripoles/nmosd/curr direction","tripoles/nmosd/depletion color","tripoles/nmosd/depletion width","tripoles/nmosd/gate height","tripoles/nmosd/gate width","tripoles/nmosd/height","tripoles/nmosd/width","tripoles/npn/arrow pos","tripoles/npn/base height","tripoles/npn/base height 2","tripoles/npn/base width","tripoles/npn/bodydiode conn","tripoles/npn/bodydiode distance","tripoles/npn/bodydiode scale","tripoles/npn/conn height","tripoles/npn/curr direction","tripoles/npn/height","tripoles/npn/width","tripoles/nujt/base width","tripoles/nujt/bodydiode conn","tripoles/nujt/bodydiode distance","tripoles/nujt/bodydiode scale","tripoles/nujt/conn height","tripoles/nujt/conn kink","tripoles/nujt/curr direction","tripoles/nujt/gate height","tripoles/nujt/gate height 2","tripoles/nujt/gate width","tripoles/nujt/height","tripoles/nujt/union height","tripoles/nujt/width","tripoles/op amp/font","tripoles/op amp/height","tripoles/op amp/input height","tripoles/op amp/port width","tripoles/op amp/up pos","tripoles/op amp/width","tripoles/oscillator/width","tripoles/pfet/base height","tripoles/pfet/base width","tripoles/pfet/bodydiode conn","tripoles/pfet/bodydiode distance","tripoles/pfet/bodydiode scale","tripoles/pfet/conn height","tripoles/pfet/curr direction","tripoles/pfet/gate height","tripoles/pfet/gate width","tripoles/pfet/height","tripoles/pfet/width","tripoles/pfetd/base height","tripoles/pfetd/base width","tripoles/pfetd/bodydiode conn","tripoles/pfetd/bodydiode distance","tripoles/pfetd/bodydiode scale","tripoles/pfetd/conn height","tripoles/pfetd/curr direction","tripoles/pfetd/gate height","tripoles/pfetd/gate width","tripoles/pfetd/height","tripoles/pfetd/width","tripoles/pgfet/base height","tripoles/pgfet/base width","tripoles/pgfet/bodydiode conn","tripoles/pgfet/bodydiode distance","tripoles/pgfet/bodydiode scale","tripoles/pgfet/conn height","tripoles/pgfet/curr direction","tripoles/pgfet/gate height","tripoles/pgfet/gate height 2","tripoles/pgfet/gate width","tripoles/pgfet/height","tripoles/pgfet/outer base height","tripoles/pgfet/outer base thickness","tripoles/pgfet/width","tripoles/pigbt/base height","tripoles/pigbt/base width","tripoles/pigbt/bodydiode conn","tripoles/pigbt/bodydiode distance","tripoles/pigbt/bodydiode scale","tripoles/pigbt/conn height","tripoles/pigbt/curr direction","tripoles/pigbt/gate height","tripoles/pigbt/gate height 2","tripoles/pigbt/gate width","tripoles/pigbt/height","tripoles/pigbt/outer base height","tripoles/pigbt/outer base thickness","tripoles/pigbt/width","tripoles/pigfetd/base height","tripoles/pigfetd/base width","tripoles/pigfetd/bodydiode conn","tripoles/pigfetd/bodydiode distance","tripoles/pigfetd/bodydiode scale","tripoles/pigfetd/conn height","tripoles/pigfetd/curr direction","tripoles/pigfetd/gate height","tripoles/pigfetd/gate width","tripoles/pigfetd/height","tripoles/pigfetd/width","tripoles/pigfete/base height","tripoles/pigfete/base width","tripoles/pigfete/bodydiode conn","tripoles/pigfete/bodydiode distance","tripoles/pigfete/bodydiode scale","tripoles/pigfete/conn height","tripoles/pigfete/curr direction","tripoles/pigfete/gate height","tripoles/pigfete/gate width","tripoles/pigfete/height","tripoles/pigfete/width","tripoles/pigfetebulk/base height","tripoles/pigfetebulk/base width","tripoles/pigfetebulk/bodydiode conn","tripoles/pigfetebulk/bodydiode distance","tripoles/pigfetebulk/bodydiode scale","tripoles/pigfetebulk/conn height","tripoles/pigfetebulk/curr direction","tripoles/pigfetebulk/gate height","tripoles/pigfetebulk/gate width","tripoles/pigfetebulk/height","tripoles/pigfetebulk/width","tripoles/pjfet/base width","tripoles/pjfet/bodydiode conn","tripoles/pjfet/bodydiode distance","tripoles/pjfet/bodydiode scale","tripoles/pjfet/conn height","tripoles/pjfet/conn kink","tripoles/pjfet/curr direction","tripoles/pjfet/gate height","tripoles/pjfet/gate height 2","tripoles/pjfet/gate width","tripoles/pjfet/height","tripoles/pjfet/union height","tripoles/pjfet/width","tripoles/plain amp/height","tripoles/plain amp/input height","tripoles/plain amp/port width","tripoles/plain amp/up pos","tripoles/plain amp/width","tripoles/pmos/arrow pos","tripoles/pmos/base height","tripoles/pmos/base width","tripoles/pmos/bodydiode conn","tripoles/pmos/bodydiode distance","tripoles/pmos/bodydiode scale","tripoles/pmos/conn height","tripoles/pmos/curr direction","tripoles/pmos/gate height","tripoles/pmos/gate width","tripoles/pmos/height","tripoles/pmos/width","tripoles/pmosd/arrow pos","tripoles/pmosd/base height","tripoles/pmosd/base width","tripoles/pmosd/bodydiode conn","tripoles/pmosd/bodydiode distance","tripoles/pmosd/bodydiode scale","tripoles/pmosd/conn height","tripoles/pmosd/curr direction","tripoles/pmosd/depletion color","tripoles/pmosd/depletion width","tripoles/pmosd/gate height","tripoles/pmosd/gate width","tripoles/pmosd/height","tripoles/pmosd/width","tripoles/pnp/arrow pos","tripoles/pnp/base height","tripoles/pnp/base height 2","tripoles/pnp/base width","tripoles/pnp/bodydiode conn","tripoles/pnp/bodydiode distance","tripoles/pnp/bodydiode scale","tripoles/pnp/conn height","tripoles/pnp/curr direction","tripoles/pnp/height","tripoles/pnp/width","tripoles/pujt/base width","tripoles/pujt/bodydiode conn","tripoles/pujt/bodydiode distance","tripoles/pujt/bodydiode scale","tripoles/pujt/conn height","tripoles/pujt/conn kink","tripoles/pujt/curr direction","tripoles/pujt/gate height","tripoles/pujt/gate height 2","tripoles/pujt/gate width","tripoles/pujt/height","tripoles/pujt/union height","tripoles/pujt/width","tripoles/schottky base size","tripoles/spdt/height","tripoles/spdt/margin","tripoles/spdt/width","tripoles/splitter/height","tripoles/splitter/width","tripoles/thickness","tripoles/thyristor/diode height","tripoles/thyristor/diode width left","tripoles/thyristor/diode width right","tripoles/thyristor/gate height","tripoles/thyristor/gate kink","tripoles/thyristor/gto bar width","tripoles/thyristor/gto space down","tripoles/thyristor/gto space up","tripoles/thyristor/height","tripoles/thyristor/height 2","tripoles/thyristor/width","tripoles/toggleswitch/height","tripoles/toggleswitch/height 2","tripoles/toggleswitch/width","tripoles/triac/diode width left","tripoles/triac/diode width right","tripoles/triac/gate kink","tripoles/triac/height","tripoles/triac/width","tripoles/wilkinson/height","tripoles/wilkinson/width","tubes/anode distance","tubes/anode width","tubes/anodes","tubes/cathode corners","tubes/cathode distance","tubes/cathode right extend","tubes/cathode width","tubes/filament angle","tubes/filament distance","tubes/fill","tubes/grid dashes","tubes/grid protrusion","tubes/grid separation","tubes/grid shift","tubes/height","tubes/partial border dash","tubes/partial borders","tubes/scale","tubes/thickness","tubes/tube radius","tubes/width","tunable end arrow","tunable start arrow","twolineschoke","upper/delta","upper/eyw","upper/wye","upper/xdelta","upper/zig","voltage dir/RP","voltage dir/RP:pgf@circ@fixbatteries","wedge inversion mark/height","wedge inversion mark/width","wiper end arrow","wiper start arrow"]
+export const READS: Record<string, number[]> = {"circ":[183,422,423,625,647],"ocirc":[183,422,423,625,633,648],"diamondpole":[183,422,423,625,647],"odiamondpole":[183,422,423,625,633,648],"squarepole":[183,422,423,625,647],"osquarepole":[183,422,423,625,633,648],"trarrow":[183,437,501],"currarrow":[183,422,423,437,629],"flowarrow":[183,422,423,437,629,630],"inputarrow":[183,422,423,437],"jump crossing":[83,183,429,430,431,501],"plain crossing":[83,183,429,430,431,501],"iecconnshape":[19,60,155,156,183,330,422,423,427,428,501],"iecsocketR":[155,156,183,330,427,428,501],"iecsocketL":[155,156,183,330,427,428,501],"iecplugL":[155,156,183,330,422,423,427,428,501],"iecplugR":[155,156,183,330,422,423,427,428,501],"bnc":[183,330,422,423,426,427,428,501,625],"dc symbol":[4,183,330,422,423,440,441,442,443,444,501,510,511],"ac symbol":[4,5,6,183,330,422,423,501,510,511],"ground":[183,473,474,501,525,526,527],"tlground":[183,473,474,501,526,527],"rground":[183,473,474,501,527,534],"tground":[183,473,474,501,527,538],"sground":[183,330,472,473,474,501,527],"nground":[183,473,474,501,525,526,527],"pground":[183,472,473,474,501,525,526,527],"cground":[183,473,474,501,525,526,527],"eground":[183,473,474,501,527,538],"eground2":[183,473,474,501,527,538],"vcc":[183,330,501,542,543,649,650],"vee":[183,330,501,543,544,649,650],"tlineshape":[1,2,3,19,60,183,330,332,333,334,422,423,501],"mstlineshape":[1,2,3,19,60,183,200,201,330,422,423,501],"tlinestub":[1,2,3,183,330,334,501],"waves":[2,183,422,423,545],"harmonics":[2,183,422,423,528,545],"bareantenna":[1,2,3,183,330,422,423,501,515,516,517],"dinantenna":[2,3,183,330,422,423,501,518,519],"bareTXantenna":[1,2,3,183,330,422,423,501,515,516,517],"bareRXantenna":[1,2,3,183,330,422,423,501,515,516,517],"dynode":[183,330,422,423,501,520,521,522,523,524,1360,1361],"mslstub":[1,2,3,183,200,201,330,501],"msrstub":[1,2,3,183,330,501,531,532,533],"msport":[1,2,3,183,200,330,501,530],"antenna":[2,3,183,330,422,423,501,512,513,514],"txantenna":[2,3,183,330,422,423,501,514,539,540,541],"rxantenna":[2,3,183,330,422,423,501,514,535,536,537],"match":[2,183,529],"shortshape":[19,183,287,288,422,423,501],"openshape":[19,60,183,239,240,422,423,445,501],"multiwireshape":[19,60,183,202,204,422,423,445,501],"bmultiwireshape":[19,60,183,202,203,204,422,423,445,501],"tmultiwireshape":[19,60,183,202,203,204,422,423,445,501],"genericshape":[19,60,150,151,183,330,422,423,501,684,686,687],"xgenericshape":[19,60,150,151,183,330,422,423,501,684,686,687],"sgenericshape":[19,60,150,151,183,330,422,423,501,684,686,687],"singenericshape":[19,60,150,151,183,330,422,423,501,684,685,686,687],"tgenericshape":[19,60,141,183,314,315,330,422,423,501,684,685,686,687,1364,1365],"agenericshape":[19,24,25,60,183,330,422,423,501,684,686,687],"memristorshape":[19,60,183,193,194,195,330,422,423,501,684,686,687],"photoresistorshape":[19,60,183,248,249,250,330,422,423,501,634,635,636,637,638,684,686,687],"thermistorshape":[19,60,183,316,317,318,330,422,423,501,684,685,686,687],"thermistorptcshape":[19,60,183,323,324,325,326,330,422,423,501,684,685,686,687],"thermistorntcshape":[19,60,183,319,320,321,322,330,422,423,501,684,685,686,687],"varistorshape":[19,60,183,330,355,356,357,422,423,501,684,685,686,687],"movshape":[19,60,183,330,355,356,357,422,423,501,684,685,686,687],"genericpotentiometershape":[19,60,146,147,148,149,183,330,422,423,501,684,686,687,1376,1377],"ldgenericshape":[19,60,150,177,178,179,183,330,422,423,501,634,635,636,637,638,684,686,687],"resistorshape":[19,60,183,280,281,330,422,423,501,686,687,688,689],"vresistorshape":[19,60,141,183,330,371,372,422,423,501,685,686,687,688,689,1364,1365],"potentiometershape":[19,60,183,254,255,256,257,330,422,423,501,685,686,687,688,689,1376,1377],"resistivesensshape":[19,60,183,278,279,330,422,423,501,685,686,687,688,689],"ldresistorshape":[19,60,180,181,182,183,330,422,423,501,634,635,636,637,638,684,686,687,688,689],"capacitorshape":[19,60,71,72,183,330,414,416,417,422,423,501],"capacitivesensshape":[19,60,71,72,183,330,414,415,416,417,422,423,501],"ccapacitorshape":[19,60,73,74,75,183,246,330,414,416,417,422,423,501],"ecapacitorshape":[19,60,129,130,131,183,330,414,416,417,422,423,501],"vcapacitorshape":[19,60,141,183,330,358,359,360,414,415,416,417,422,423,501,1364,1365],"piezoelectricshape":[19,60,183,252,253,330,414,416,417,422,423,501],"ferrocapshape":[19,60,71,72,183,330,414,415,416,417,422,423,501],"cpeshape":[19,60,81,82,183,330,414,416,417,422,423,501],"cuteinductorshape":[19,60,98,99,100,101,102,159,160,161,183,330,422,423,492,493,501],"scuteinductorshape":[19,60,98,99,100,101,102,159,160,161,183,330,422,423,491,492,493,501],"cutechokeshape":[19,60,90,91,92,93,94,95,96,97,99,100,101,183,330,422,423,492,493,501,1366],"vcuteinductorshape":[19,60,99,100,101,159,183,330,362,363,364,365,366,422,423,491,492,493,501,1364,1365],"americaninductorshape":[19,34,35,36,37,38,60,159,160,161,183,330,422,423,492,493,501],"samericaninductorshape":[19,34,35,36,37,38,60,159,160,161,183,330,422,423,491,492,493,501],"vamericaninductorshape":[19,60,159,183,330,348,349,350,351,352,422,423,491,492,493,501,1364,1365],"fullgenericshape":[19,60,142,143,159,160,161,183,330,422,423,492,493,501],"sfullgenericshape":[19,60,142,143,159,160,161,183,330,422,423,491,492,493,501],"tfullgenericshape":[19,60,141,159,183,312,313,330,422,423,491,492,493,501,1364,1365],"batteryshape":[17,18,19,48,49,60,183,330,422,423,501,1373],"battery1shape":[17,18,19,50,51,60,183,330,422,423,501,1373],"battery2shape":[17,18,19,52,53,60,183,330,422,423,501,1373],"solarshape":[17,18,19,60,183,294,295,330,422,423,501,634,635,636,637,638,643,1373],"baerttyshape":[17,18,19,48,49,60,183,330,422,423,501],"vsourceshape":[19,60,183,330,373,374,422,423,501,708,709,728],"vsourceAMshape":[19,60,183,330,375,376,377,378,379,422,423,501,639,640,641,642,708,709,717,728,1372],"vsourcesinshape":[19,60,183,330,380,381,422,423,501,639,640,641,642,708,709,715,719,728],"vsourcesquareshape":[19,60,183,330,382,383,422,423,501,639,640,641,642,708,709,715,719,728],"vsourcetrishape":[19,60,183,330,384,385,422,423,501,639,640,641,642,708,709,715,719,728],"pvsourceshape":[19,60,183,265,266,330,422,423,501,708,709,728],"pvmoduleshape":[19,60,183,263,264,330,422,423,501,708,709,728],"esourceshape":[19,60,134,135,183,330,422,423,501,708,709,728],"dcisourceshape":[19,60,118,119,120,183,330,422,423,437,501,629,708,709,728],"dcvsourceshape":[19,60,121,122,183,330,422,423,501,708,709,728],"isourceshape":[19,60,164,165,183,330,422,423,501,708,709,728],"oosourceshape":[19,60,183,228,229,330,422,423,501,708,709,728],"oosourceatransshape":[19,60,183,230,231,232,234,235,236,237,330,422,423,453,501,632,651,652,653,654,655,708,709,710,711,712,713,714,719,720,721,722,723,724,725,726,727,728,1367,1368,1369,1370,1371],"oosourcetransshape":[19,60,183,233,234,235,236,237,238,330,422,423,453,501,632,651,652,653,654,655,691,692,693,694,695,708,709,710,711,712,713,714,716,719,720,721,722,723,724,725,726,727,728,1367,1368,1369,1370,1371],"ooosourceshape":[19,60,183,225,226,227,236,330,422,423,453,501,651,652,653,654,655,691,692,693,694,695,708,709,710,711,712,713,714,716,718,719,721,722,723,724,725,726,727,728,744,745,746,747,748],"isourceAMshape":[19,60,166,167,183,330,422,423,437,501,629,708,709,728],"isourcesinshape":[19,60,164,165,168,183,330,422,423,501,639,640,641,642,708,709,715,719,728],"ecsourceshape":[19,60,132,133,183,330,422,423,432,433,436,501],"cvsourceshape":[19,60,108,109,183,330,422,423,432,433,436,501],"cvsourceAMshape":[19,60,110,111,183,330,376,377,378,422,423,432,433,436,501,639,640,641,642,717,1372],"cvsourcesinshape":[19,60,112,113,183,330,422,423,432,433,434,435,436,501,639,640,641,642],"cisourcesinshape":[19,60,112,113,183,330,422,423,432,433,434,435,436,501,639,640,641,642],"cisourceshape":[19,60,77,78,183,330,422,423,432,433,436,501],"cisourceAMshape":[19,60,79,80,183,330,422,423,432,433,436,437,501,629],"vsourceCshape":[19,60,183,330,373,374,422,423,501,708,709,728],"isourceCshape":[19,60,164,165,183,330,422,423,501,708,709,728],"cvsourceCshape":[19,60,108,109,183,330,422,423,432,433,436,501],"cisourceCshape":[19,60,77,78,183,330,422,423,432,433,436,501],"vsourceNshape":[19,60,183,211,330,373,374,422,423,501,708,709,728],"isourceNshape":[19,60,164,165,183,211,330,422,423,501,708,709,728],"nullatorshape":[19,60,183,221,222,330,422,423,501,708,709,728],"noratorshape":[19,60,183,212,213,330,422,423,501,708,709,728],"fulldiodeshape":[19,60,125,126,183,330,422,423,451,452,501],"fullzdiodeshape":[19,60,125,126,183,330,422,423,451,452,501],"fullzzdiodeshape":[19,60,125,126,183,330,422,423,447,451,452,501],"fullsdiodeshape":[19,60,125,126,183,330,422,423,451,452,501],"fulltdiodeshape":[19,60,125,126,183,330,422,423,451,452,501],"fulllediodeshape":[19,60,125,126,183,330,422,423,451,452,499,501,634,635,636,637,638],"fulllaserdiodeshape":[19,60,125,126,183,330,422,423,451,452,501,634,635,636,637,638],"fullpdiodeshape":[19,60,125,126,183,330,422,423,451,452,501,634,635,636,637,638,643],"fullvarcapshape":[19,60,183,330,353,354,422,423,451,501],"emptydiodeshape":[19,20,60,125,126,183,330,422,423,450,451,452,501],"emptyzdiodeshape":[19,20,60,125,126,183,330,422,423,450,451,452,501],"emptyzzdiodeshape":[19,20,60,125,126,183,330,422,423,447,450,451,452,501],"emptysdiodeshape":[19,20,60,125,126,183,330,422,423,450,451,452,501],"emptytdiodeshape":[19,20,60,125,126,183,330,422,423,450,451,452,501],"emptylediodeshape":[19,20,60,125,126,183,330,422,423,450,451,452,499,501,634,635,636,637,638],"emptylaserdiodeshape":[19,20,60,125,126,183,330,422,423,450,451,452,501,634,635,636,637,638],"emptypdiodeshape":[19,20,60,125,126,183,330,422,423,450,451,452,501,634,635,636,637,638,643],"emptyvarcapshape":[19,20,60,183,330,353,354,422,423,450,451,501],"emptytvsdiodeshape":[19,20,60,123,125,183,330,422,423,447,450,451,452,501],"fulltvsdiodeshape":[19,60,123,125,183,330,422,423,447,451,452,501],"fullshdiodeshape":[19,60,125,126,183,330,422,423,451,452,501],"emptyshdiodeshape":[19,60,125,126,183,330,422,423,450,451,452,501],"emptybidirectionaldiodeshape":[19,56,57,58,59,60,183,330,422,423,450,451,452,501],"fullbidirectionaldiodeshape":[19,56,57,58,59,60,183,330,422,423,451,452,501],"fullthyristorshape":[19,20,60,183,330,422,423,451,452,501,1322,1323,1324,1325,1326,1330,1331,1332],"emptythyristorshape":[19,20,60,183,330,422,423,450,451,452,501,1322,1323,1324,1325,1326,1330,1331,1332],"fullgtoshape":[19,20,60,183,330,422,423,451,452,475,476,501,1322,1323,1324,1325,1326,1328,1329,1330,1331,1332],"emptygtoshape":[19,20,60,183,330,422,423,450,451,452,475,476,501,1322,1323,1324,1325,1326,1328,1329,1330,1331,1332],"fullgtobarshape":[19,20,60,183,330,422,423,451,452,501,1322,1323,1324,1325,1326,1327,1330,1331,1332],"emptygtobarshape":[19,20,60,183,330,422,423,450,451,452,501,1322,1323,1324,1325,1326,1327,1330,1331,1332],"fullputshape":[19,20,60,183,330,422,423,451,452,501,1322,1323,1324,1325,1326,1330,1331,1332],"emptyputshape":[19,20,60,183,330,422,423,450,451,452,501,1322,1323,1324,1325,1326,1330,1331,1332],"fullagtobarshape":[19,20,60,183,330,422,423,451,452,501,1322,1323,1324,1325,1326,1327,1330,1331,1332],"emptyagtobarshape":[19,20,60,183,330,422,423,450,451,452,501,1322,1323,1324,1325,1326,1327,1330,1331,1332],"fulltriacshape":[19,60,183,330,422,423,451,452,501,1336,1337,1338,1339,1340],"emptytriacshape":[19,60,183,330,422,423,450,451,452,501,1336,1337,1338,1339,1340],"fulligctshape":[19,20,60,183,330,422,423,451,452,501,1322,1323,1324,1325,1326,1327,1330,1331,1332],"emptyigctshape":[19,20,60,183,330,422,423,450,451,452,501,1322,1323,1324,1325,1326,1327,1330,1331,1332],"cspstshape":[19,60,183,302,303,304,330,422,423,501,736,737,738,739,740,742,743],"ospstshape":[19,60,183,302,303,304,330,422,423,501,736,737,738,739,740,742,743],"nosshape":[19,60,183,214,215,216,330,422,423,501,742,743],"ncsshape":[19,60,183,205,206,207,330,422,423,501,742,743],"oncsshape":[19,60,183,205,206,207,330,422,423,501,736,737,738,739,740,742,743],"cncsshape":[19,60,183,205,206,207,330,422,423,501,736,737,738,739,740,742,743],"onosshape":[19,60,183,205,206,207,330,422,423,501,736,737,738,739,740,742,743],"cnosshape":[19,60,183,205,206,207,330,422,423,501,736,737,738,739,740,742,743],"pushbuttonshape":[19,60,183,260,261,262,330,422,423,501,625,633,648,741,742,743],"ncpushbuttonshape":[19,60,183,260,261,262,330,422,423,501,625,633,648,741,742,743],"pushbuttoncshape":[19,60,183,260,261,262,330,422,423,501,625,633,648,741,742,743],"ncpushbuttonoshape":[19,60,183,260,261,262,330,422,423,501,625,633,648,741,742,743],"reedshape":[19,60,183,215,216,272,273,274,330,422,423,501,741,742,743],"cuteclosedswitchshape":[19,60,103,104,105,106,107,183,422,423,501,625,633,647,648,741,742],"cuteopenswitchshape":[19,60,103,104,105,106,107,183,422,423,501,625,633,647,648,741,742],"cuteclosingswitchshape":[19,60,103,104,105,106,107,183,330,422,423,501,625,633,647,648,736,737,738,739,740,741,742,743],"cuteopeningswitchshape":[19,60,103,104,105,106,107,183,330,422,423,501,625,633,647,648,736,737,738,739,740,741,742,743],"toggleswitchshape":[19,60,183,330,422,423,445,446,501,1333,1334,1335],"spdt":[183,422,423,501,625,633,648,741,742,743,1316,1317,1318,1321],"cute spdt up":[103,105,106,183,422,423,625,633,647,648,741,742,1318],"cute spdt mid":[103,105,106,183,422,423,625,633,647,648,741,742,1318],"cute spdt down":[103,105,106,183,422,423,625,633,647,648,741,742,1318],"cute spdt up arrow":[103,105,106,183,330,422,423,501,625,633,647,648,736,737,738,739,740,741,742,743,1318],"cute spdt mid arrow":[103,105,106,183,330,422,423,501,625,633,647,648,736,737,738,739,740,741,742,743,1318],"cute spdt down arrow":[103,105,106,183,330,422,423,501,625,633,647,648,736,737,738,739,740,741,742,743,1318],"proximeter":[183,422,423,501,656,657,658,741,742,743,1321],"bjumpershape":[19,60,169,170,171,172,173,174,183,422,423,501,625,633,647,648,741,742],"cjumpershape":[19,60,169,170,171,173,174,183,422,423,501,625,633,647,648,741,742],"ojumpershape":[19,60,169,170,171,172,173,174,183,422,423,501,625,633,647,648,741,742],"tjumpershape":[19,60,169,170,171,172,173,183,331,422,423,501,625,633,647,648,741,742,750],"osjumpershape":[19,60,183,297,298,422,423,501,742],"csjumpershape":[19,60,183,296,297,298,422,423,501,742],"odsjumpershape":[19,60,127,183,297,422,423,501,742],"ldsjumpershape":[19,60,127,183,296,297,422,423,501,742],"rdsjumpershape":[19,60,127,183,296,297,422,423,501,742],"cdsjumpershape":[19,60,127,183,296,297,422,423,501,742],"ammetershape":[19,39,40,60,183,330,422,423,496,497,498,501],"ohmmetershape":[19,60,183,223,224,330,422,423,496,497,498,501],"voltmetershape":[19,60,183,330,367,368,422,423,496,497,498,501],"oscopeshape":[19,60,183,243,244,245,330,422,423,496,497,498,501,639,640,641,642,734],"rmetershape":[19,60,134,135,183,330,341,422,423,496,497,498,501,639,640,641,642,734],"rmeterwashape":[19,60,134,135,183,330,341,422,423,496,497,498,501,639,640,641,642,734],"smetershape":[19,60,183,291,292,293,330,341,422,423,496,497,498,501,639,640,641,642,734],"qiprobeshape":[19,60,183,268,269,270,271,330,422,423,437,496,497,498,501,629],"qvprobeshape":[19,60,183,268,269,270,271,330,422,423,496,497,498,501,625],"qpprobeshape":[19,60,183,268,269,270,271,330,422,423,437,496,497,498,501,625,629],"iloopshape":[19,60,157,158,183,330,422,423,497,498,501],"iloop2shape":[19,60,157,158,183,330,422,423,497,498,501],"currtapshape":[19,60,84,85,86,87,88,89,183,422,423,497,501],"springshape":[19,60,183,300,301,330,422,423,501,507,508],"inertershape":[19,60,162,163,183,330,422,423,501,506,507,508],"massshape":[19,60,183,190,191,192,330,422,423,501,506,507,508],"dampershape":[19,60,115,116,117,183,330,422,423,501,506,507,508],"viscoeshape":[19,60,115,116,117,183,330,422,423,501,506,507,508],"elmech":[183,330,422,423,460,461,462,501,864,865],"loudspeakershape":[19,60,183,184,185,186,330,422,423,501,509,510,511],"micshape":[19,60,183,196,197,198,199,330,422,423,501,509,510,511],"tlmicshape":[19,60,183,196,330,335,422,423,501,509,510,511],"european gas filled surge arrestershape":[19,60,136,137,138,183,330,422,423,501,509,510,511],"american gas filled surge arrestershape":[19,28,29,30,31,32,33,60,183,330,422,423,501,509,510,511],"thermocoupleshape":[19,60,183,327,328,329,330,422,423,501,510,511],"fuseshape":[19,60,144,145,183,330,422,423,501,509,510,511],"afuseshape":[19,22,23,60,183,330,422,423,501,509,510,511],"wfuseshape":[19,60,183,389,390,391,392,422,423,501,509,510,625,633,647,648],"relaisshape":[19,60,183,276,277,330,422,423,501,509,510,511],"squidshape":[19,60,183,305,306,330,422,423,501,510,511],"barriershape":[19,46,47,60,183,330,422,423,501,510,511],"openbarriershape":[19,46,60,183,241,242,330,422,423,501,510,511],"lampshape":[19,60,175,176,183,330,422,423,501,509,510,511],"bulbshape":[19,60,63,64,183,330,422,423,501,509,510,511],"wbulbshape":[19,60,183,330,387,388,422,423,501,509,510,511],"neonlampccshape":[19,60,183,209,330,422,423,501,509,510,511,625,647],"neonlampacshape":[19,60,183,208,330,422,423,501,509,510,511,625,633,647,648],"sparkgapshape":[19,60,183,299,330,422,423,501,509,510,511,625,647,729,730,731,732,733],"buzzershape":[19,60,65,66,67,183,330,422,423,501,509,510,511],"rbuzzershape":[19,60,65,66,67,183,330,422,423,501,509,510,511],"american and port":[7,8,183,422,423,501,502,504,505,631,809,810,811,812,813,1321],"american nand port":[7,8,183,422,423,501,502,504,505,631,814,815,816,817,818,819,1321],"american nor port":[7,8,9,183,422,423,501,502,504,505,631,820,821,822,823,824,825,826,827,1321],"american or port":[7,8,9,183,422,423,501,502,504,505,631,828,829,830,831,832,833,834,1321],"american xor port":[7,8,9,183,422,423,501,502,504,505,631,844,845,846,847,848,849,850,851,1321],"american xnor port":[7,8,9,183,422,423,501,502,504,505,631,835,836,837,838,839,840,841,842,843,845,1321],"american not port":[7,8,183,217,218,219,422,423,501,502,504,505,1321],"american buffer port":[7,8,183,218,219,422,423,501,502,504,505,1321],"invschmitt":[7,8,183,217,218,219,422,423,501,502,504,505,1321],"schmitt":[7,8,183,218,219,422,423,501,502,504,505,1321],"european and port":[7,8,183,422,423,464,501,502,504,505,631,639,640,641,642,873,874,875,876,877,1321],"european or port":[7,8,183,422,423,464,501,502,504,505,631,639,640,641,642,919,920,921,922,923,1321],"european xor port":[7,8,183,422,423,464,501,502,504,505,631,639,640,641,642,931,932,933,934,935,1321],"european not port":[7,8,183,422,423,464,481,482,483,484,501,502,504,505,625,631,633,639,640,641,642,648,909,910,911,912,913,914,915,916,917,918,1321],"european buffer port":[7,8,183,422,423,464,501,502,504,505,631,639,640,641,642,890,891,892,893,894,1321],"european nand port":[7,8,183,422,423,464,481,482,483,484,501,502,504,505,625,631,633,639,640,641,642,648,895,896,897,898,899,900,901,916,917,918,1321],"european nor port":[7,8,183,422,423,464,481,482,483,484,501,502,504,505,625,631,633,639,640,641,642,648,902,903,904,905,906,907,908,916,917,918,1321],"european xnor port":[7,8,183,422,423,464,481,482,483,484,501,502,504,505,625,631,633,639,640,641,642,648,916,917,918,924,925,926,927,928,929,930,1321],"european blank port":[7,8,183,422,423,464,501,502,504,505,631,639,640,641,642,885,886,887,888,889,1321],"european blank not port":[7,8,183,422,423,464,481,482,483,484,501,502,504,505,625,631,633,639,640,641,642,648,878,879,880,881,882,883,884,916,917,918,1321],"ieeestd and port":[7,8,183,422,423,424,481,482,485,495,500,501,502,504,505,631,1321],"ieeestd nand port":[7,8,183,422,423,424,481,482,483,484,485,495,500,501,502,504,505,631,1321],"ieeestd or port":[7,8,183,422,423,424,481,482,485,495,500,501,502,504,505,631,1321],"ieeestd nor port":[7,8,183,422,423,424,481,482,483,484,485,495,500,501,502,504,505,631,1321],"ieeestd xor port":[7,8,183,422,423,424,481,482,485,487,488,495,500,501,502,504,505,631,1321],"ieeestd xnor port":[7,8,183,422,423,424,481,482,483,484,485,487,488,495,500,501,502,504,505,631,1321],"ieeestd buffer port":[7,8,183,422,423,424,481,482,485,500,501,502,504,505,1321],"ieeestd not port":[7,8,183,422,423,424,481,482,483,484,485,500,501,502,504,505,1321],"ieeestd schmitt port":[7,8,183,422,423,424,481,482,485,500,501,502,504,505,1321],"ieeestd invschmitt port":[7,8,183,422,423,424,481,482,483,484,485,500,501,502,504,505,1321],"schmitt symbol":[183,422,423,481,482,486,504],"notcirc":[183,422,423,481,482,483,484,501,502,504,505,1321],"ieee tgate":[7,8,183,422,423,424,481,482,483,484,485,500,501,502,504,505,749,1321],"ieee double tgate":[7,8,183,422,423,424,481,482,483,484,485,500,501,502,504,505,749,1321],"npn":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,501,625,634,635,636,637,638,644,646,647,690,752,757,758,759,760,761,762,763,766,767,769,770,772,774,777,778,779,1133,1134,1135,1136,1137,1138,1139,1140,1141,1142,1143,1315,1321],"pnp":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,501,625,634,635,636,637,638,644,646,647,690,752,757,758,759,760,761,762,763,766,767,769,770,772,774,777,778,779,1291,1292,1293,1294,1295,1296,1297,1298,1299,1300,1301,1315,1321],"bjtnpn":[183,422,423,424,425,437,501,690,772,778,779,852,853,854,855,856,857,858,859,860,862,1133,1315,1321],"bjtpnp":[183,422,423,424,425,437,501,690,772,778,779,852,853,854,855,856,857,858,860,861,862,1291,1315,1321],"pigbt":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,501,625,645,647,752,753,757,758,759,760,761,762,763,766,767,769,770,772,774,777,778,779,1200,1201,1202,1203,1204,1205,1206,1207,1208,1209,1210,1211,1212,1213,1321],"nigbt":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,501,625,645,647,752,753,757,758,759,760,761,762,763,766,767,769,770,772,774,777,778,779,1047,1048,1049,1050,1051,1052,1053,1054,1055,1056,1057,1058,1059,1060,1321],"Lnigbt":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,501,625,645,647,752,753,757,758,759,760,761,762,763,766,767,769,770,772,774,777,778,779,780,781,782,783,784,785,786,787,788,789,790,791,792,793,1321],"Lpigbt":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,501,625,645,647,752,753,757,758,759,760,761,762,763,766,767,769,770,772,774,777,778,779,794,795,796,797,798,799,800,801,802,803,804,805,806,807,1321],"pgfet":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,501,625,647,752,757,758,759,760,763,770,772,774,775,777,778,779,1186,1187,1188,1189,1190,1191,1192,1193,1194,1195,1196,1197,1198,1199,1321],"ngfet":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,501,625,647,752,757,758,759,760,763,770,772,774,775,777,778,779,1033,1034,1035,1036,1037,1038,1039,1040,1041,1042,1043,1044,1045,1046,1321],"nmos":[16,20,125,126,183,330,409,413,418,422,423,424,425,437,448,449,450,451,452,465,466,501,625,629,645,647,752,753,757,758,759,760,761,762,763,766,767,769,770,772,773,774,775,776,777,778,779,1107,1108,1109,1110,1111,1112,1113,1114,1115,1116,1117,1118,1321],"pmos":[16,20,125,126,183,330,409,413,418,422,423,424,425,437,448,449,450,451,452,463,465,466,501,624,625,629,645,647,752,753,757,758,759,760,761,762,763,766,767,769,770,772,773,774,775,776,777,778,779,1109,1115,1116,1265,1266,1267,1268,1269,1270,1271,1272,1273,1274,1275,1276,1321],"nmosd":[16,20,125,126,183,330,409,413,418,422,423,424,425,437,448,449,450,451,452,465,466,501,625,629,645,647,752,753,757,758,759,760,761,762,763,766,767,769,770,772,773,774,775,776,777,778,779,1109,1115,1116,1119,1120,1121,1122,1123,1124,1125,1126,1127,1128,1129,1130,1131,1132,1287,1321],"pmosd":[16,20,125,126,183,330,409,413,418,422,423,424,425,437,448,449,450,451,452,463,465,466,501,624,625,629,645,647,752,753,757,758,759,760,761,762,763,766,767,769,770,772,773,774,775,776,777,778,779,1109,1115,1116,1128,1277,1278,1279,1280,1281,1282,1283,1284,1285,1286,1287,1288,1289,1290,1321],"hemt":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,501,625,645,647,752,757,758,759,760,761,762,763,766,767,769,770,772,774,777,778,779,961,962,963,964,965,966,967,968,969,970,971,972,973,974,1321],"nfet":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,459,466,501,625,645,647,752,753,757,758,759,760,761,762,763,766,767,769,770,772,773,774,775,776,777,778,779,1011,1012,1013,1014,1015,1016,1017,1018,1019,1020,1021,1321],"pfet":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,459,466,501,625,645,647,752,753,757,758,759,760,761,762,763,766,767,769,770,772,773,774,775,776,777,778,779,1164,1165,1166,1167,1168,1169,1170,1171,1172,1173,1174,1321],"nfetd":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,459,466,501,625,645,647,752,753,757,758,759,760,761,762,763,766,767,769,770,772,773,774,775,776,777,778,779,1022,1023,1024,1025,1026,1027,1028,1029,1030,1031,1032,1321],"pfetd":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,459,466,501,625,645,647,752,753,757,758,759,760,761,762,763,766,767,769,770,772,773,774,775,776,777,778,779,1175,1176,1177,1178,1179,1180,1181,1182,1183,1184,1185,1321],"nigfete":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,459,466,501,625,645,647,707,752,753,757,758,759,760,761,762,763,766,767,769,770,771,772,773,774,775,776,777,778,779,1072,1073,1074,1075,1076,1077,1078,1079,1080,1081,1082,1321],"nigfetebulk":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,459,466,501,625,645,647,707,752,753,757,758,759,760,761,762,763,766,767,769,770,771,772,773,774,775,776,777,778,779,1083,1084,1085,1086,1087,1088,1089,1090,1091,1092,1093,1321],"nigfetd":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,459,466,501,625,645,647,707,752,753,757,758,759,760,761,762,763,766,767,769,770,771,772,773,774,775,776,777,778,779,1061,1062,1063,1064,1065,1066,1067,1068,1069,1070,1071,1079,1321],"pigfete":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,459,466,501,625,645,647,707,752,753,757,758,759,760,761,762,763,766,767,769,770,771,772,773,774,775,776,777,778,779,1225,1226,1227,1228,1229,1230,1231,1232,1233,1234,1235,1321],"pigfetebulk":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,459,466,501,625,645,647,752,753,757,758,759,760,761,762,763,766,767,769,770,772,773,774,775,776,777,778,779,1236,1237,1238,1239,1240,1241,1242,1243,1244,1245,1246,1321],"pigfetd":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,459,466,501,625,645,647,707,752,753,757,758,759,760,761,762,763,766,767,769,770,771,772,773,774,775,776,777,778,779,1079,1214,1215,1216,1217,1218,1219,1220,1221,1222,1223,1224,1321],"njfet":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,501,625,645,647,752,757,758,759,760,761,762,765,766,767,769,770,772,774,777,778,779,1094,1095,1096,1097,1098,1099,1100,1101,1102,1103,1104,1105,1106,1321],"pjfet":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,501,625,645,647,752,757,758,759,760,761,762,766,767,768,769,770,772,774,777,778,779,1247,1248,1249,1250,1251,1252,1253,1254,1255,1256,1257,1258,1259,1321],"nujt":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,501,625,645,647,752,757,758,759,760,761,762,763,766,767,769,770,772,774,777,778,779,1144,1145,1146,1147,1148,1149,1150,1151,1152,1153,1154,1155,1156,1321],"pujt":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,501,625,645,647,752,757,758,759,760,761,762,763,766,767,769,770,772,774,777,778,779,1302,1303,1304,1305,1306,1307,1308,1309,1310,1311,1312,1313,1314,1321],"isfet":[20,125,126,183,330,409,418,422,423,424,425,437,448,449,450,451,452,501,625,647,707,752,757,758,759,760,761,762,764,766,767,769,770,771,772,774,777,778,779,992,993,994,995,996,997,998,999,1000,1001,1002,1003,1004,1005,1006,1079,1321],"op amp":[10,11,12,13,14,183,422,423,424,500,501,627,1157,1158,1159,1160,1161,1162,1321],"en amp":[10,11,12,13,14,183,422,423,424,500,501,627,866,867,868,869,870,871,872,1321],"fd op amp":[10,11,12,13,14,183,422,423,424,500,501,627,628,672,945,946,947,948,949,950,951],"fd inst amp":[10,11,12,13,14,183,422,423,424,500,501,627,628,936,937,938,939,940,941,942,943,944,1321],"gm amp":[10,11,12,13,14,183,422,423,424,500,501,627,954,955,956,957,958,959,960,1321],"inst amp":[10,11,12,13,14,183,422,423,424,500,501,627,984,985,986,987,988,989,990,991,1321],"inst amp ra":[10,11,12,13,14,183,422,423,424,500,501,627,975,976,977,978,979,980,981,982,983,1321],"buffer":[10,13,14,61,62,183,422,423,424,500,501,1321],"plain amp":[10,13,14,183,422,423,424,500,501,627,1260,1261,1262,1263,1264,1321],"plain mono amp":[10,13,14,183,422,423,424,500,501,1260,1262,1263,1264,1321],"plain gm mono amp":[10,13,14,183,422,423,424,500,501,955,956,958,959,960,1321],"magnetron":[183,330,422,423,501,1007,1352,1360,1361],"diodetube":[183,467,471,501,623,1321,1343,1344,1346,1347,1348,1349,1350,1351,1352,1357,1358,1359,1360,1361,1362,1363],"triode":[183,467,471,501,623,1321,1343,1344,1346,1347,1348,1349,1350,1351,1352,1353,1354,1356,1357,1358,1359,1360,1361,1362,1363],"tetrode":[183,467,471,501,623,1321,1343,1344,1346,1347,1348,1349,1350,1351,1352,1353,1354,1355,1356,1357,1358,1359,1360,1361,1362,1363],"pentode":[183,467,471,501,623,1321,1343,1344,1346,1347,1348,1349,1350,1351,1352,1353,1354,1355,1356,1357,1358,1359,1360,1361,1362,1363],"pentode suppressor to cathode":[183,467,471,501,623,1321,1343,1344,1346,1347,1348,1349,1350,1351,1352,1353,1354,1355,1356,1357,1358,1359,1360,1361,1362,1363],"matube":[15,183,467,471,501,622,623,625,626,1321,1343,1344,1345,1346,1347,1348,1349,1350,1351,1352,1353,1354,1356,1357,1358,1359,1360,1361,1362,1363],"transformer":[34,35,36,38,98,99,100,101,102,142,143,183,330,422,423,489,492,493,501,678,679,680,681,682],"transformer core":[34,35,36,38,94,98,99,100,101,102,142,143,183,330,422,423,489,492,493,501,673,674,675,676,677,679,682,754,755,756],"gyrator":[36,100,142,183,422,423,489,490,492,493,501,669,670,671,672],"double bipole":[150,151,183,330,375,376,377,378,379,422,423,457,458,501,510,639,640,641,642,663,664,665,684,686,687,708,709,717,728,1372],"twoportshape":[0,19,60,183,330,340,341,344,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"twoportsplitshape":[0,19,60,183,330,342,343,345,346,393,394,397,405,406,407,408,410,422,423,424,438,439,453,494,501],"bandpassshape":[0,19,42,60,183,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"bandstopshape":[0,19,44,60,183,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"highpassshape":[0,19,60,152,183,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"highpass2shape":[0,19,60,153,183,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"lowpassshape":[0,19,60,183,187,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"lowpass2shape":[0,19,60,183,188,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"allpassshape":[0,19,27,60,183,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"vallpassshape":[0,19,60,183,330,347,393,394,397,405,406,407,408,422,423,438,439,453,494,501,1364,1365],"bgeneratorshape":[0,19,54,60,183,330,341,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"qgeneratorshape":[0,19,60,183,267,330,341,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"cgeneratorshape":[0,19,60,76,183,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"ngeneratorshape":[0,19,60,183,210,330,341,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"adcshape":[0,19,21,60,183,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"dacshape":[0,19,60,114,183,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"dspshape":[0,19,60,128,183,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"fftshape":[0,19,60,139,183,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"piattenuatorshape":[0,19,60,183,251,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"vpiattenuatorshape":[0,19,60,183,330,370,393,394,397,405,406,407,408,422,423,438,439,453,494,501,1364,1365],"tattenuatorshape":[0,19,60,183,310,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"vtattenuatorshape":[0,19,60,183,330,386,393,394,397,405,406,407,408,422,423,438,439,453,494,501,1364,1365],"phaseshiftershape":[0,19,60,183,247,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"vphaseshiftershape":[0,19,60,183,247,330,369,393,394,397,405,406,407,408,422,423,438,439,453,494,501,1364,1365],"biastshape":[0,19,55,60,183,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"sinetableshape":[0,19,60,183,290,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501,1364,1365],"registershape":[0,19,60,183,275,330,341,344,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"detectorshape":[0,19,20,60,124,125,126,151,183,281,330,393,394,397,405,406,407,408,422,423,438,439,448,450,451,452,494,501],"saturationshape":[0,19,60,183,284,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"sigmoidshape":[0,19,60,183,289,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"allornothingshape":[0,19,26,60,183,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"camerashape":[19,60,68,69,70,183,330,422,423,501,509,510,511],"tvsetshape":[0,19,60,183,330,338,339,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"trxshape":[0,19,60,183,330,336,337,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"swrshape":[0,19,60,183,307,308,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"powershape":[0,19,60,183,258,259,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"sacdcshape":[0,19,60,183,283,330,393,394,395,396,397,405,406,407,408,422,423,438,439,453,494,501],"sdcdcshape":[0,19,60,183,286,330,393,394,395,396,397,405,406,407,408,422,423,438,439,453,494,501],"sdcacshape":[0,19,60,183,285,330,393,394,395,396,397,405,406,407,408,422,423,438,439,453,494,501],"sacacshape":[0,19,60,183,285,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"tacdcshape":[0,19,60,183,309,330,393,394,395,396,397,405,406,407,408,422,423,438,439,453,494,501],"tdcacshape":[0,19,60,183,311,330,393,394,395,396,397,405,406,407,408,422,423,438,439,453,494,501],"tacacshape":[0,19,60,183,311,330,393,394,397,405,406,407,408,422,423,438,439,453,494,501],"vcoshape":[0,19,60,183,330,344,361,393,394,397,405,406,407,408,411,422,423,438,439,453,494,501],"ampshape":[0,19,41,60,183,330,341,344,393,394,397,405,406,407,408,411,422,423,438,439,453,494,501],"iampshape":[0,19,41,60,183,330,341,344,393,394,397,405,406,407,408,411,422,423,438,439,453,494,501],"vampshape":[0,19,41,60,183,330,341,344,393,394,397,405,406,407,408,411,422,423,438,439,453,494,501,1364,1365],"fibershape":[0,19,60,140,183,330,393,394,397,405,406,407,408,422,423,438,439,494,501],"lowpasspshape":[0,19,60,183,189,330,393,394,397,398,399,400,401,402,403,405,406,407,408,422,423,438,439,453,477,478,479,480,494,501],"highpasspshape":[0,19,60,154,183,330,393,394,397,398,399,400,401,402,403,405,406,407,408,422,423,438,439,453,477,478,479,480,494,501],"bandpasspshape":[0,19,43,60,183,330,393,394,397,398,399,400,401,402,403,405,406,407,408,422,423,438,439,453,477,478,479,480,494,501],"bandstoppshape":[0,19,45,60,183,330,393,394,397,398,399,400,401,402,403,405,406,407,408,422,423,438,439,453,477,478,479,480,494,501],"resonantpshape":[0,19,60,183,282,330,393,394,397,398,399,400,401,402,403,405,406,407,408,422,423,438,439,453,477,478,479,480,494,501],"notchpshape":[0,19,60,183,220,330,393,394,397,398,399,400,401,402,403,405,406,407,408,422,423,438,439,453,477,478,479,480,494,501],"mixer":[183,330,344,393,394,397,405,406,407,408,411,412,422,423,494,501,1008],"adder":[183,330,344,393,394,397,405,406,407,408,411,412,422,423,494,501,808,1321],"oscillator":[183,330,344,393,394,397,405,406,407,408,411,412,422,423,494,501,1163],"circulator":[183,330,344,393,394,397,405,406,407,408,411,412,422,423,494,501,863],"gridnode":[0,183,330,393,394,397,404,405,406,407,408,422,423,438,439,494,501,668],"wilkinson":[0,150,151,183,280,281,330,393,394,397,405,406,407,408,422,423,501,683,684,686,687,688,689,1341,1342],"splitter":[0,150,151,183,280,281,330,393,394,397,405,406,407,408,422,423,501,683,684,686,687,688,689,1319,1320],"genericsplitter":[0,183,330,393,394,397,405,406,407,408,422,423,501,952,953],"fourport":[183,330,341,393,394,397,405,406,407,408,422,423,501,666,667],"coupler":[183,330,341,393,394,397,405,406,407,408,422,423,501,659,660],"coupler2":[183,330,341,393,394,397,405,406,407,408,422,423,501,661,662],"mzm":[0,183,330,393,394,397,405,406,407,408,422,423,453,494,501,1009,1010],"dipchip":[7,183,419,420,421,422,423,501,546,547,548,551,554,555,556,586,609,639,640,641,642,706,735,751],"qfpchip":[7,183,419,420,421,422,423,501,551,554,555,556,586,599,600,609,639,640,641,642,706,735,751],"rotaryswitch":[183,330,422,423,501,601,602,603,604,605,606,607,608,625,633,647,648,739,740,741,742,743,1318],"bare7seg":[183,422,423,454,455,456,501,609,696,697,698,699,700,701,702,703,704,705],"flipflop":[183,422,423,468,469,470,481,482,483,484,501,502,503,504,505,555,556,557,558,559,560,561,562,563,564,565,566,567,568,569,570,571,572,573,574,575,576,577,578,579,580,581,582,583,584,585,609,625,633,639,640,641,642,648,735,918,1321],"clockwedge":[183,469,564,576],"muxdemux":[7,183,422,423,481,482,483,501,503,549,550,552,553,555,556,587,588,589,590,591,592,593,594,595,596,597,598,609,610,611,612,613,614,615,616,617,618,619,620,621,625,633,639,640,641,642,648,735,918,1374,1375],"wedgeinv":[183,620,1374,1375],"circleinv":[183,422,423,481,482,483,501,609,619,620,621],"european xnor port direct":[7,8,183,422,423,464,501,502,504,505,631,639,640,641,642,924,925,928,929,930,1321]}
 
 // shape "circ", from pgfcircshapes.tex:58–82
 // shape "ocirc", from pgfcircshapes.tex:86–119
@@ -220,6 +220,7 @@ export const READS: Record<string, number[]> = {"circ":[182,420,421,622,643],"oc
 // shape "bjumpershape", from pgfcircbipoles.tex:6391
 // shape "cjumpershape", from pgfcircbipoles.tex:6392
 // shape "ojumpershape", from pgfcircbipoles.tex:6393
+// shape "tjumpershape", from pgfcircbipoles.tex:6405–6537
 // shape "osjumpershape", from pgfcircbipoles.tex:6591
 // shape "csjumpershape", from pgfcircbipoles.tex:6592
 // shape "odsjumpershape", from pgfcircbipoles.tex:6641
@@ -347,6 +348,7 @@ export const READS: Record<string, number[]> = {"circ":[182,420,421,622,643],"oc
 // shape "tetrode", from pgfcirctripoles.tex:8989–9049
 // shape "pentode", from pgfcirctripoles.tex:9051–9115
 // shape "pentode suppressor to cathode", from pgfcirctripoles.tex:9117–9180
+// shape "matube", from pgfcirctripoles.tex:9227–9307
 // shape "transformer", from pgfcircquadpoles.tex:291–293
 // shape "transformer core", from pgfcircquadpoles.tex:295–333
 // shape "gyrator", from pgfcircquadpoles.tex:336–361
@@ -424,6 +426,8 @@ export const READS: Record<string, number[]> = {"circ":[182,420,421,622,643],"oc
 // shape "flipflop", from pgfcircmultipoles.tex:1297–1633
 // shape "clockwedge", from pgfcircmultipoles.tex:1636–1680
 // shape "muxdemux", from pgfcircmultipoles.tex:1834–2456
+// shape "wedgeinv", from pgfcircmultipoles.tex:2622–2664
+// shape "circleinv", from pgfcircmultipoles.tex:2667–2707
 // shape "european xnor port direct", from \ctikzset{european xnor style=direct}
 export function circ_draw(rt: Runtime, p: P): void {
 	const c0 = p["nodes width"] * p["bipoles/length"]
@@ -22888,6 +22892,664 @@ export function ojumpershape_draw(rt: Runtime, p: P): void {
 	rt.restore()
 	rt.setLineWidth(p["lineWidth"])
 	rt.restore()
+}
+
+export function tjumpershape_draw(rt: Runtime, p: P): void {
+	const c0 = String(p["tjumper connections"]).charAt(0)
+	const c1 = String(p["tjumper connections"]).slice(1)
+	const c2 = Number(c1)
+	const c3 = +(c2 === 0)
+	const c4 = +(c2 === 2)
+	const c5 = p["switches/scale"] * p["bipoles/length"]
+	const c6 = p["bipoles/tjumper/width"] * c5
+	const c7 = (-0.45) * c6
+	const c8 = p["bipoles/length"] * p["nodes width"]
+	const c9 = p["bipoles/jumper/open shift"] * c8
+	const c10 = (-0.25) * c6
+	const c11 = p["bipoles/jumper/open shift"] + p["bipoles/jumper/curvature"]
+	const c12 = c11 * c8
+	const c13 = 0.25 * c6
+	const c14 = 0.45 * c6
+	const c15 = c2 * c8
+	const c16 = c2 + p["bipoles/jumper/curvature"]
+	const c17 = c16 * c8
+	const c18 = Number(c0)
+	const c19 = +(p["bipoles/jumper/open shift"] === 0)
+	const c20 = (-0.475) * c6
+	const c21 = (-0.375) * c6
+	const c22 = (-0.125) * c6
+	const c23 = (-0.025) * c6
+	const c24 = 0.475 * c6
+	const c25 = 0.375 * c6
+	const c26 = 0.125 * c6
+	const c27 = 0.025 * c6
+	const c28 = +(c18 === 0)
+	const c29 = c18 * c8
+	const c30 = c18 + p["bipoles/jumper/curvature"]
+	const c31 = c30 * c8
+	const c32 = p["nodes width"] * p["bipoles/length"]
+	const c33 = (-0.5) * c6
+	const c34 = c32 + c33
+	const c35 = 0.55228475 * c32
+	const c36 = c35 + c33
+	const c37 = (-0.55228475) * c32
+	const c38 = c37 + c33
+	const c39 = -c32
+	const c40 = c39 + c33
+	const c41 = +(p["switches/fill"] === "none")
+	const c42 = 0.5 * c6
+	const c43 = c42 + c33
+	const c44 = c32 + c43
+	const c45 = c35 + c43
+	const c46 = c37 + c43
+	const c47 = c39 + c43
+	const c48 = c42 + c43
+	const c49 = c32 + c48
+	const c50 = c35 + c48
+	const c51 = c37 + c48
+	const c52 = c39 + c48
+	const c53 = c32 + c32
+	const c54 = c39 + c53
+	const c55 = 0.707106781187 * c54
+	const c56 = (-0.707106781187) * c54
+	const c57 = c55 + c56
+	const c58 = c57 + c33
+	const c59 = 0.707106781187 * c54
+	const c60 = c59 + c55
+	const c61 = (-0.707106781187) * c32
+	const c62 = c61 + c56
+	const c63 = c62 + c33
+	const c64 = (-0.707106781187) * c32
+	const c65 = c64 + c55
+	const c66 = 0.707106781187 * c32
+	const c67 = c61 + c66
+	const c68 = c67 + c33
+	const c69 = c64 + c61
+	const c70 = c55 + c66
+	const c71 = c70 + c33
+	const c72 = c59 + c61
+	const c73 = c57 + c43
+	const c74 = c62 + c43
+	const c75 = c67 + c43
+	const c76 = c70 + c43
+	const c77 = c57 + c48
+	const c78 = c62 + c48
+	const c79 = c67 + c48
+	const c80 = c70 + c48
+	rt.save()
+	rt.setCornersArced(0, 0)
+	if (p["color:pgf@circ@setcolor"]) {
+		rt.setColor(p["color"])
+	}
+	if (c0 === "S") {
+		if (c3 === 0) {
+			if (c4 !== 0) {
+				rt.moveto(c7, c9)
+				rt.curveto(c10, c12, c13, c12, c14, c9)
+			} else {
+				rt.moveto(c7, c15)
+				rt.curveto(c10, c17, c13, c17, c14, c15)
+			}
+			rt.usePath("stroke")
+		}
+	} else {
+		if (c18 === 2) {
+			if (c4 !== 0) {
+				if (c19 === 0) {
+					rt.moveto(c20, c9)
+					rt.curveto(c21, c12, c22, c12, c23, c9)
+					rt.usePath("stroke")
+				}
+				if (c19 === 0) {
+					rt.moveto(c24, c9)
+					rt.curveto(c25, c12, c26, c12, c27, c9)
+					rt.usePath("stroke")
+				}
+			} else {
+				if (c19 === 0) {
+					rt.moveto(c20, c9)
+					rt.curveto(c21, c12, c22, c12, c23, c9)
+					rt.usePath("stroke")
+				}
+				if (c3 === 0) {
+					rt.moveto(c24, c15)
+					rt.curveto(c25, c17, c26, c17, c27, c15)
+					rt.usePath("stroke")
+				}
+			}
+		} else {
+			if (c4 !== 0) {
+				if (c28 === 0) {
+					rt.moveto(c20, c29)
+					rt.curveto(c21, c31, c22, c31, c23, c29)
+					rt.usePath("stroke")
+				}
+				if (c19 === 0) {
+					rt.moveto(c24, c9)
+					rt.curveto(c25, c12, c26, c12, c27, c9)
+					rt.usePath("stroke")
+				}
+			} else {
+				if (c28 === 0) {
+					rt.moveto(c20, c29)
+					rt.curveto(c21, c31, c22, c31, c23, c29)
+					rt.usePath("stroke")
+				}
+				if (c3 === 0) {
+					rt.moveto(c24, c15)
+					rt.curveto(c25, c17, c26, c17, c27, c15)
+					rt.usePath("stroke")
+				}
+			}
+		}
+	}
+	if (p["bipoles/jumper/shape"] === "ocirc") {
+		rt.save()
+		rt.setCornersArced(0, 0)
+		rt.moveto(c34, 0)
+		rt.curveto(c34, c35, c36, c32, c33, c32)
+		rt.curveto(c38, c32, c40, c35, c40, 0)
+		rt.curveto(c40, c37, c38, c39, c33, c39)
+		rt.curveto(c36, c39, c34, c37, c34, 0)
+		rt.closepath()
+		rt.moveto(c33, 0)
+		if (p["color:pgf@circ@setcolor"]) {
+			rt.setColor(p["color"])
+		}
+		rt.setFillOpacity(p["poles/open fill opacity"])
+		rt.setFillColor(p["open poles fill"])
+		if (c41 === 0) {
+			rt.setFillColor(p["switches/fill"])
+		}
+		rt.usePath("fill,stroke")
+		rt.usePath("fill,stroke")
+		rt.restore()
+		rt.save()
+		rt.setCornersArced(0, 0)
+		rt.moveto(c44, 0)
+		rt.curveto(c44, c35, c45, c32, c43, c32)
+		rt.curveto(c46, c32, c47, c35, c47, 0)
+		rt.curveto(c47, c37, c46, c39, c43, c39)
+		rt.curveto(c45, c39, c44, c37, c44, 0)
+		rt.closepath()
+		rt.moveto(c43, 0)
+		if (p["color:pgf@circ@setcolor"]) {
+			rt.setColor(p["color"])
+		}
+		rt.setFillOpacity(p["poles/open fill opacity"])
+		rt.setFillColor(p["open poles fill"])
+		if (c41 === 0) {
+			rt.setFillColor(p["switches/fill"])
+		}
+		rt.usePath("fill,stroke")
+		rt.usePath("fill,stroke")
+		rt.restore()
+		rt.save()
+		rt.setCornersArced(0, 0)
+		rt.moveto(c49, 0)
+		rt.curveto(c49, c35, c50, c32, c48, c32)
+		rt.curveto(c51, c32, c52, c35, c52, 0)
+		rt.curveto(c52, c37, c51, c39, c48, c39)
+		rt.curveto(c50, c39, c49, c37, c49, 0)
+		rt.closepath()
+		rt.moveto(c48, 0)
+		if (p["color:pgf@circ@setcolor"]) {
+			rt.setColor(p["color"])
+		}
+		rt.setFillOpacity(p["poles/open fill opacity"])
+		rt.setFillColor(p["open poles fill"])
+		if (c41 === 0) {
+			rt.setFillColor(p["switches/fill"])
+		}
+		rt.usePath("fill,stroke")
+	} else {
+		if (p["bipoles/jumper/shape"] === "circ") {
+			rt.save()
+			rt.setCornersArced(0, 0)
+			rt.moveto(c34, 0)
+			rt.curveto(c34, c35, c36, c32, c33, c32)
+			rt.curveto(c38, c32, c40, c35, c40, 0)
+			rt.curveto(c40, c37, c38, c39, c33, c39)
+			rt.curveto(c36, c39, c34, c37, c34, 0)
+			rt.closepath()
+			rt.moveto(c33, 0)
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			rt.setFillColor(".")
+			rt.setFillOpacity(p["poles/full fill opacity"])
+			rt.usePath("fill,stroke")
+			rt.restore()
+			rt.save()
+			rt.setCornersArced(0, 0)
+			rt.moveto(c44, 0)
+			rt.curveto(c44, c35, c45, c32, c43, c32)
+			rt.curveto(c46, c32, c47, c35, c47, 0)
+			rt.curveto(c47, c37, c46, c39, c43, c39)
+			rt.curveto(c45, c39, c44, c37, c44, 0)
+			rt.closepath()
+			rt.moveto(c43, 0)
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			rt.setFillColor(".")
+			rt.setFillOpacity(p["poles/full fill opacity"])
+			rt.usePath("fill,stroke")
+			rt.restore()
+			rt.save()
+			rt.setCornersArced(0, 0)
+			rt.moveto(c49, 0)
+			rt.curveto(c49, c35, c50, c32, c48, c32)
+			rt.curveto(c51, c32, c52, c35, c52, 0)
+			rt.curveto(c52, c37, c51, c39, c48, c39)
+			rt.curveto(c50, c39, c49, c37, c49, 0)
+			rt.closepath()
+			rt.moveto(c48, 0)
+			if (p["color:pgf@circ@setcolor"]) {
+				rt.setColor(p["color"])
+			}
+			rt.setFillColor(".")
+			rt.setFillOpacity(p["poles/full fill opacity"])
+		} else {
+			if (p["bipoles/jumper/shape"] === "diamondpole") {
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.moveto(c58, c60)
+				rt.lineto(c63, c65)
+				rt.lineto(c68, c69)
+				rt.lineto(c71, c72)
+				rt.closepath()
+				rt.moveto(c68, c69)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				rt.setFillColor(".")
+				rt.setFillOpacity(p["poles/full fill opacity"])
+				rt.usePath("fill,stroke")
+				rt.restore()
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.moveto(c73, c60)
+				rt.lineto(c74, c65)
+				rt.lineto(c75, c69)
+				rt.lineto(c76, c72)
+				rt.closepath()
+				rt.moveto(c75, c69)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				rt.setFillColor(".")
+				rt.setFillOpacity(p["poles/full fill opacity"])
+				rt.usePath("fill,stroke")
+				rt.restore()
+				rt.save()
+				rt.setCornersArced(0, 0)
+				rt.moveto(c77, c60)
+				rt.lineto(c78, c65)
+				rt.lineto(c79, c69)
+				rt.lineto(c80, c72)
+				rt.closepath()
+				rt.moveto(c79, c69)
+				if (p["color:pgf@circ@setcolor"]) {
+					rt.setColor(p["color"])
+				}
+				rt.setFillColor(".")
+				rt.setFillOpacity(p["poles/full fill opacity"])
+			} else {
+				if (p["bipoles/jumper/shape"] === "odiamondpole") {
+					rt.save()
+					rt.setCornersArced(0, 0)
+					rt.moveto(c58, c60)
+					rt.lineto(c63, c65)
+					rt.lineto(c68, c69)
+					rt.lineto(c71, c72)
+					rt.closepath()
+					rt.moveto(c68, c69)
+					if (p["color:pgf@circ@setcolor"]) {
+						rt.setColor(p["color"])
+					}
+					rt.setFillOpacity(p["poles/open fill opacity"])
+					rt.setFillColor(p["open poles fill"])
+					if (c41 === 0) {
+						rt.setFillColor(p["switches/fill"])
+					}
+					rt.usePath("fill,stroke")
+					rt.usePath("fill,stroke")
+					rt.restore()
+					rt.save()
+					rt.setCornersArced(0, 0)
+					rt.moveto(c73, c60)
+					rt.lineto(c74, c65)
+					rt.lineto(c75, c69)
+					rt.lineto(c76, c72)
+					rt.closepath()
+					rt.moveto(c75, c69)
+					if (p["color:pgf@circ@setcolor"]) {
+						rt.setColor(p["color"])
+					}
+					rt.setFillOpacity(p["poles/open fill opacity"])
+					rt.setFillColor(p["open poles fill"])
+					if (c41 === 0) {
+						rt.setFillColor(p["switches/fill"])
+					}
+					rt.usePath("fill,stroke")
+					rt.usePath("fill,stroke")
+					rt.restore()
+					rt.save()
+					rt.setCornersArced(0, 0)
+					rt.moveto(c77, c60)
+					rt.lineto(c78, c65)
+					rt.lineto(c79, c69)
+					rt.lineto(c80, c72)
+					rt.closepath()
+					rt.moveto(c79, c69)
+					if (p["color:pgf@circ@setcolor"]) {
+						rt.setColor(p["color"])
+					}
+					rt.setFillOpacity(p["poles/open fill opacity"])
+					rt.setFillColor(p["open poles fill"])
+					if (c41 === 0) {
+						rt.setFillColor(p["switches/fill"])
+					}
+					rt.usePath("fill,stroke")
+				} else {
+					if (p["bipoles/jumper/shape"] === "squarepole") {
+						rt.save()
+						rt.setCornersArced(0, 0)
+						rt.rect(c40, c39, c53, c53)
+						if (p["color:pgf@circ@setcolor"]) {
+							rt.setColor(p["color"])
+						}
+						rt.setFillColor(".")
+						rt.setFillOpacity(p["poles/full fill opacity"])
+						rt.usePath("fill,stroke")
+						rt.restore()
+						rt.save()
+						rt.setCornersArced(0, 0)
+						rt.rect(c47, c39, c53, c53)
+						if (p["color:pgf@circ@setcolor"]) {
+							rt.setColor(p["color"])
+						}
+						rt.setFillColor(".")
+						rt.setFillOpacity(p["poles/full fill opacity"])
+						rt.usePath("fill,stroke")
+						rt.restore()
+						rt.save()
+						rt.setCornersArced(0, 0)
+						rt.rect(c52, c39, c53, c53)
+						if (p["color:pgf@circ@setcolor"]) {
+							rt.setColor(p["color"])
+						}
+						rt.setFillColor(".")
+						rt.setFillOpacity(p["poles/full fill opacity"])
+					} else {
+						rt.save()
+						rt.setCornersArced(0, 0)
+						rt.rect(c40, c39, c53, c53)
+						if (p["color:pgf@circ@setcolor"]) {
+							rt.setColor(p["color"])
+						}
+						rt.setFillOpacity(p["poles/open fill opacity"])
+						rt.setFillColor(p["open poles fill"])
+						if (c41 === 0) {
+							rt.setFillColor(p["switches/fill"])
+						}
+						rt.usePath("fill,stroke")
+						rt.usePath("fill,stroke")
+						rt.restore()
+						rt.save()
+						rt.setCornersArced(0, 0)
+						rt.rect(c47, c39, c53, c53)
+						if (p["color:pgf@circ@setcolor"]) {
+							rt.setColor(p["color"])
+						}
+						rt.setFillOpacity(p["poles/open fill opacity"])
+						rt.setFillColor(p["open poles fill"])
+						if (c41 === 0) {
+							rt.setFillColor(p["switches/fill"])
+						}
+						rt.usePath("fill,stroke")
+						rt.usePath("fill,stroke")
+						rt.restore()
+						rt.save()
+						rt.setCornersArced(0, 0)
+						rt.rect(c52, c39, c53, c53)
+						if (p["color:pgf@circ@setcolor"]) {
+							rt.setColor(p["color"])
+						}
+						rt.setFillOpacity(p["poles/open fill opacity"])
+						rt.setFillColor(p["open poles fill"])
+						if (c41 === 0) {
+							rt.setFillColor(p["switches/fill"])
+						}
+						rt.usePath("fill,stroke")
+					}
+				}
+			}
+		}
+	}
+	rt.usePath("fill,stroke")
+	rt.restore()
+	rt.setLineWidth(p["lineWidth"])
+	rt.restore()
+}
+
+export function tjumpershape_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
+	name = m.ANCHOR_ALIASES.compass[name] ?? name
+	name = m.ANCHOR_ALIASES.vertical[name] ?? name
+	const a0 = p["switches/scale"] * p["bipoles/length"]
+	const a1 = p["bipoles/jumper/height"] * a0
+	const a2 = 0.5 * a1
+	const a3 = p["bipoles/tjumper/width"] * a0
+	const a4 = 0.5 * a3
+	const a5 = (-0.5) * a3
+	const a6 = p["bipoles/jumper/depth"] * a0
+	const a7 = (-0.5) * a6
+	const a8 = p["bipoles/length"] * p["nodes width"]
+	const a9 = String(p["tjumper connections"]).charAt(0)
+	const a10 = +(a9 === "S")
+	const a11 = String(p["tjumper connections"]).slice(1)
+	const a12 = Number(a11)
+	const a13 = +(a12 === 0)
+	const a14 = +(a12 === 2)
+	const a15 = (-0.45) * a3
+	const a16 = (-0.25) * a3
+	const a17 = a16 - a15
+	const a18 = 0.5 * a17
+	const a19 = a15 + a18
+	const a20 = 0.25 * a3
+	const a21 = a20 - a16
+	const a22 = 0.5 * a21
+	const a23 = a16 + a22
+	const a24 = a23 - a19
+	const a25 = 0.5 * a24
+	const a26 = a19 + a25
+	const a27 = 0.45 * a3
+	const a28 = a27 - a20
+	const a29 = 0.5 * a28
+	const a30 = a20 + a29
+	const a31 = a30 - a23
+	const a32 = 0.5 * a31
+	const a33 = a23 + a32
+	const a34 = a33 - a26
+	const a35 = 0.5 * a34
+	const a36 = a26 + a35
+	const a37 = p["bipoles/jumper/open shift"] * a8
+	const a38 = p["bipoles/jumper/open shift"] + p["bipoles/jumper/curvature"]
+	const a39 = a38 * a8
+	const a40 = a39 - a37
+	const a41 = 0.5 * a40
+	const a42 = a37 + a41
+	const a43 = a39 - a39
+	const a44 = 0.5 * a43
+	const a45 = a39 + a44
+	const a46 = a45 - a42
+	const a47 = 0.5 * a46
+	const a48 = a42 + a47
+	const a49 = a37 - a39
+	const a50 = 0.5 * a49
+	const a51 = a39 + a50
+	const a52 = a51 - a45
+	const a53 = 0.5 * a52
+	const a54 = a45 + a53
+	const a55 = a54 - a48
+	const a56 = 0.5 * a55
+	const a57 = a48 + a56
+	const a58 = a12 * a8
+	const a59 = a12 + p["bipoles/jumper/curvature"]
+	const a60 = a59 * a8
+	const a61 = a60 - a58
+	const a62 = 0.5 * a61
+	const a63 = a58 + a62
+	const a64 = a60 - a60
+	const a65 = 0.5 * a64
+	const a66 = a60 + a65
+	const a67 = a66 - a63
+	const a68 = 0.5 * a67
+	const a69 = a63 + a68
+	const a70 = a58 - a60
+	const a71 = 0.5 * a70
+	const a72 = a60 + a71
+	const a73 = a72 - a66
+	const a74 = 0.5 * a73
+	const a75 = a66 + a74
+	const a76 = a75 - a69
+	const a77 = 0.5 * a76
+	const a78 = a69 + a77
+	const a79 = Number(a9)
+	const a80 = +(p["bipoles/jumper/open shift"] === 0)
+	const a81 = (-0.2375) * a3
+	const a82 = (-0.475) * a3
+	const a83 = (-0.375) * a3
+	const a84 = a83 - a82
+	const a85 = 0.5 * a84
+	const a86 = a82 + a85
+	const a87 = (-0.125) * a3
+	const a88 = a87 - a83
+	const a89 = 0.5 * a88
+	const a90 = a83 + a89
+	const a91 = a90 - a86
+	const a92 = 0.5 * a91
+	const a93 = a86 + a92
+	const a94 = (-0.025) * a3
+	const a95 = a94 - a87
+	const a96 = 0.5 * a95
+	const a97 = a87 + a96
+	const a98 = a97 - a90
+	const a99 = 0.5 * a98
+	const a100 = a90 + a99
+	const a101 = a100 - a93
+	const a102 = 0.5 * a101
+	const a103 = a93 + a102
+	const a104 = a80 ? 0 : a57
+	const a105 = +(a79 === 0)
+	const a106 = a79 * a8
+	const a107 = a79 + p["bipoles/jumper/curvature"]
+	const a108 = a107 * a8
+	const a109 = a108 - a106
+	const a110 = 0.5 * a109
+	const a111 = a106 + a110
+	const a112 = a108 - a108
+	const a113 = 0.5 * a112
+	const a114 = a108 + a113
+	const a115 = a114 - a111
+	const a116 = 0.5 * a115
+	const a117 = a111 + a116
+	const a118 = 0.2375 * a3
+	const a119 = 0.475 * a3
+	const a120 = 0.375 * a3
+	const a121 = a120 - a119
+	const a122 = 0.5 * a121
+	const a123 = a119 + a122
+	const a124 = 0.125 * a3
+	const a125 = a124 - a120
+	const a126 = 0.5 * a125
+	const a127 = a120 + a126
+	const a128 = a127 - a123
+	const a129 = 0.5 * a128
+	const a130 = a123 + a129
+	const a131 = 0.025 * a3
+	const a132 = a131 - a124
+	const a133 = 0.5 * a132
+	const a134 = a124 + a133
+	const a135 = a134 - a127
+	const a136 = 0.5 * a135
+	const a137 = a127 + a136
+	const a138 = a137 - a130
+	const a139 = 0.5 * a138
+	const a140 = a130 + a139
+	switch (name) {
+		case "text":
+		case "center":
+		case "ctap": return { x: 0, y: 0 }
+		case "north": return { x: 0, y: a2 }
+		case "north east": return { x: a4, y: a2 }
+		case "north west": return { x: a5, y: a2 }
+		case "east":
+		case "right":
+		case "a":
+		case "cout": return { x: a4, y: 0 }
+		case "south": return { x: 0, y: a7 }
+		case "south east": return { x: a4, y: a7 }
+		case "south west": return { x: a5, y: a7 }
+		case "west":
+		case "left":
+		case "b":
+		case "cin": return { x: a5, y: 0 }
+		case "out": return { x: a4 + a8, y: 0 }
+		case "in": return { x: a5 - a8, y: 0 }
+		case "tap": return { x: 0, y: -a8 }
+		case "top arc left":
+		{
+			if (a10 !== 0) {
+				if (a13 !== 0) {
+					return { x: 0, y: 0 }
+				} else {
+					if (a14 !== 0) {
+						return { x: a36, y: a57 }
+					} else {
+						return { x: a36, y: a78 }
+					}
+				}
+			} else {
+				if (a79 === 2) {
+					const j_0 = a80 ? a81 : a103
+					const j_1 = a104
+					return { x: j_0, y: j_1 }
+				} else {
+					const j_0 = a105 ? a81 : a103
+					const j_1 = a105 ? 0 : a117 + 0.5 * (a114 + 0.5 * (a108 + 0.5 * (a106 - a108) - a114) - a117)
+					return { x: j_0, y: j_1 }
+				}
+			}
+		}
+		case "top arc right":
+		{
+			if (a10 !== 0) {
+				if (a13 !== 0) {
+					return { x: 0, y: 0 }
+				} else {
+					if (a14 !== 0) {
+						return { x: a36, y: a57 }
+					} else {
+						return { x: a36, y: a78 }
+					}
+				}
+			} else {
+				if (a14 !== 0) {
+					const j_0 = a80 ? a118 : a140
+					const j_1 = a104
+					return { x: j_0, y: j_1 }
+				} else {
+					const j_0 = a13 ? a118 : a140
+					const j_1 = a13 ? 0 : a78
+					return { x: j_0, y: j_1 }
+				}
+			}
+		}
+	}
+	if (/^[-+]?[\d.]+$/.test(name)) return tjumpershape_border(rt, p, Math.trunc(Number(name)))
+	throw new Error(`unknown anchor ${name}`)
 }
 
 export function osjumpershape_draw(rt: Runtime, p: P): void {
@@ -48785,6 +49447,593 @@ export function pentode_suppressor_to_cathode_anchor(rt: Runtime, p: P, name: st
 	throw new Error(`unknown anchor ${name}`)
 }
 
+export function matube_draw(rt: Runtime, p: P): void {
+	const c0 = +(p["tubes/width"] > p["tubes/height"])
+	const c1 = p["tubes/scale"] * p["bipoles/length"]
+	const c2 = p["tubes/height"] * c1
+	const c3 = p["tubes/tube radius"] * c2
+	const c4 = p["tubes/width"] * c1
+	const c5 = p["tubes/tube radius"] * c4
+	const c6 = c5 - c3
+	const c7 = 0.55228475 * c3
+	const c8 = (-0.55228475) * c3
+	const c9 = c3 - c5
+	const c10 = -c3
+	const c11 = -c5
+	const c12 = 0.55228475 * c5
+	const c13 = (-0.55228475) * c5
+	const c14 = +(p["tubes/fill"] === "none")
+	const c15 = (-0.5) * c4
+	const c16 = 0.5 * c2
+	const c17 = p["tubes/grid shift"] * c16
+	const c18 = 0.5 * c4
+	const c19 = p["tubes/tube radius"] * c18
+	const c20 = -c19
+	const c21 = p["tubes/grid protrusion"] * c18
+	const c22 = c20 - c21
+	const c23 = c21 + c19
+	const c24 = c5 + c23
+	const c25 = 2 * p["tubes/grid dashes"]
+	const c26 = c25 + 1
+	const c27 = c24 / c26
+	const c28 = p["tubes/cathode distance"] * c16
+	const c29 = -c28
+	const c30 = p["tubes/filament distance"] * c16
+	const c31 = c29 - c30
+	const c32 = m.sin(p["tubes/filament angle"])
+	const c33 = p["tubes/tube radius"] * c32
+	const c34 = c33 * c18
+	const c35 = -c34
+	const c36 = m.cos(p["tubes/filament angle"])
+	const c37 = p["tubes/tube radius"] * c36
+	const c38 = p["tubes/tube radius"] + c37
+	const c39 = c38 * c16
+	const c40 = -c39
+	const c41 = (-0.5) * c2
+	const c42 = p["tubes/anode width"] * c4
+	const c43 = (-0.5) * c42
+	const c44 = 2 * p["tubes/anodes"]
+	const c45 = c44 - 1
+	const c46 = c42 / c45
+	const c47 = c46 / 2
+	const c48 = c43 + c47
+	const c49 = p["tubes/anode distance"] * c16
+	const c50 = p["nodes width"] * p["bipoles/length"]
+	const c51 = 0.5 * c50
+	const c52 = c49 - c51
+	const c53 = 0.55228475 * c50
+	const c54 = c52 + c53
+	const c55 = c52 + c50
+	const c56 = (-0.55228475) * c50
+	const c57 = c52 + c56
+	const c58 = c52 - c50
+	const c59 = 4 * c47
+	const c60 = String(p["tubes/partial borders"]).charAt(0)
+	const c61 = Number(c60)
+	const c62 = +(c61 === 0)
+	const c63 = +(c61 === 1)
+	const c64 = +(c61 === 2)
+	const c65 = String(p["tubes/partial borders"]).charAt(1)
+	const c66 = Number(c65)
+	const c67 = +(c66 === 0)
+	const c68 = +(c66 === 1)
+	const c69 = +(c66 === 2)
+	const c70 = String(p["tubes/partial borders"]).charAt(2)
+	const c71 = Number(c70)
+	const c72 = +(c71 === 0)
+	const c73 = +(c71 === 1)
+	const c74 = +(c71 === 2)
+	const c75 = String(p["tubes/partial borders"]).charAt(3)
+	const c76 = Number(c75)
+	const c77 = +(c76 === 0)
+	const c78 = +(c76 === 1)
+	const c79 = +(c76 === 2)
+	const c80 = String(p["tubes/partial borders"]).charAt(4)
+	const c81 = Number(c80)
+	const c82 = +(c81 === 0)
+	const c83 = +(c81 === 1)
+	const c84 = +(c81 === 2)
+	const c85 = String(p["tubes/partial borders"]).slice(5)
+	const c86 = Number(c85)
+	const c87 = p["tubes/cathode width"] * c18
+	const c88 = -c87
+	const c89 = p["tubes/cathode corners"] * c16
+	rt.save()
+	rt.setCornersArced(0, 0)
+	if (p["tubes/thickness"] === "none") {
+		rt.setLineWidth(p["tripoles/thickness"] * p["lineWidth"])
+	} else {
+		rt.setLineWidth(p["tubes/thickness"] * p["lineWidth"])
+	}
+	if (c0 !== 0) {
+		rt.moveto(0, c3)
+		rt.lineto(c6, c3)
+		const cp_5 = rt.currentPoint()
+		rt.curveto(cp_5.x + c7, cp_5.y, cp_5.x + c3, cp_5.y - c3 + c7, cp_5.x + c3, cp_5.y - c3)
+		const cp_6 = rt.currentPoint()
+		rt.curveto(cp_6.x, cp_6.y + c8, cp_6.x - c3 + c7, cp_6.y - c3, cp_6.x - c3, cp_6.y - c3)
+		rt.lineto(c9, c10)
+		const cp_7 = rt.currentPoint()
+		rt.curveto(cp_7.x + c8, cp_7.y, cp_7.x - c3, cp_7.y + c3 + c8, cp_7.x - c3, cp_7.y + c3)
+		const cp_8 = rt.currentPoint()
+		rt.curveto(cp_8.x, cp_8.y + c7, cp_8.x + c3 + c8, cp_8.y + c3, cp_8.x + c3, cp_8.y + c3)
+	} else {
+		rt.moveto(c11, 0)
+		rt.lineto(c11, c9)
+		const cp_9 = rt.currentPoint()
+		rt.curveto(cp_9.x, cp_9.y + c12, cp_9.x + c5 + c13, cp_9.y + c5, cp_9.x + c5, cp_9.y + c5)
+		const cp_10 = rt.currentPoint()
+		rt.curveto(cp_10.x + c12, cp_10.y, cp_10.x + c5, cp_10.y - c5 + c12, cp_10.x + c5, cp_10.y - c5)
+		rt.lineto(c5, c6)
+		const cp_11 = rt.currentPoint()
+		rt.curveto(cp_11.x, cp_11.y + c13, cp_11.x - c5 + c12, cp_11.y - c5, cp_11.x - c5, cp_11.y - c5)
+		const cp_12 = rt.currentPoint()
+		rt.curveto(cp_12.x + c13, cp_12.y, cp_12.x - c5, cp_12.y + c5 + c13, cp_12.x - c5, cp_12.y + c5)
+	}
+	rt.closepath()
+	if (p["tubes/partial borders"] === "none") {
+		if (c14 !== 0) {
+			rt.usePath("stroke")
+		} else {
+			rt.setFillColor(p["tubes/fill"])
+			rt.usePath("fill,stroke")
+		}
+		if (!(p["nogrid"])) {
+			rt.moveto(c15, c17)
+			rt.lineto(c22, c17)
+			let n_14 = p["tubes/grid dashes"]
+			let d_15 = c22
+			for (;;) {
+				let t_16 = d_15 + c27
+				rt.moveto(t_16, c17)
+				let t_17 = t_16 + c27
+				rt.lineto(t_17, c17)
+				let t_18 = n_14 - 1
+				if (t_18 > 0) {
+					n_14 = t_18
+					d_15 = t_17
+					continue
+				} else {
+					n_14 = t_18
+					d_15 = t_17
+					break
+				}
+			}
+		}
+		if (p["filament"]) {
+			rt.moveto(0, c31)
+			rt.lineto(c35, c40)
+			rt.lineto(c35, c41)
+			rt.moveto(0, c31)
+			rt.lineto(c34, c40)
+			rt.lineto(c34, c41)
+		}
+		let n_21 = 0
+		let d_22 = c48
+		for (;;) {
+			rt.moveto(d_22, c16)
+			rt.lineto(d_22, c49)
+			if (p["anodedot"]) {
+				rt.moveto(d_22 + c50, c52)
+				rt.curveto(d_22 + c50, c54, d_22 + c53, c55, d_22, c55)
+				rt.curveto(d_22 + c56, c55, d_22 - c50, c54, d_22 - c50, c52)
+				rt.curveto(d_22 - c50, c57, d_22 + c56, c58, d_22, c58)
+				rt.curveto(d_22 + c53, c58, d_22 + c50, c57, d_22 + c50, c52)
+				rt.closepath()
+				rt.moveto(d_22, c52)
+			} else {
+				rt.moveto(d_22 - c47, c49)
+				rt.lineto(d_22 + c47, c49)
+			}
+			let t_23 = d_22 + c59
+			let t_24 = n_21 + 1
+			if (t_24 < p["tubes/anodes"]) {
+				n_21 = t_24
+				d_22 = t_23
+				continue
+			} else {
+				n_21 = t_24
+				d_22 = t_23
+				break
+			}
+		}
+	} else {
+		if (c14 !== 0) {
+			rt.usePath("discard")
+		} else {
+			rt.setFillColor(p["tubes/fill"])
+			rt.usePath("fill")
+		}
+		if (c0 !== 0) {
+			rt.save()
+			rt.moveto(c11, 0)
+			const cp_14 = rt.currentPoint()
+			rt.curveto(cp_14.x, cp_14.y + c7, cp_14.x + c3 + c8, cp_14.y + c3, cp_14.x + c3, cp_14.y + c3)
+			if (c62 !== 0) {
+				rt.usePath("discard")
+			} else {
+				if (c63 !== 0) {
+					rt.setDash(0)
+				} else {
+					if (c64 !== 0) {
+						rt.setDashSpec(0, p["tubes/partial border dash"])
+					}
+				}
+				rt.usePath("stroke")
+			}
+			rt.restore()
+			rt.save()
+			rt.moveto(c9, c3)
+			rt.lineto(c6, c3)
+			if (c67 !== 0) {
+				rt.usePath("discard")
+			} else {
+				if (c68 !== 0) {
+					rt.setDash(0)
+				} else {
+					if (c69 !== 0) {
+						rt.setDashSpec(0, p["tubes/partial border dash"])
+					}
+				}
+				rt.usePath("stroke")
+			}
+			rt.restore()
+			rt.save()
+			rt.moveto(c6, c3)
+			const cp_15 = rt.currentPoint()
+			rt.curveto(cp_15.x + c7, cp_15.y, cp_15.x + c3, cp_15.y - c3 + c7, cp_15.x + c3, cp_15.y - c3)
+			if (c72 !== 0) {
+				rt.usePath("discard")
+			} else {
+				if (c73 !== 0) {
+					rt.setDash(0)
+				} else {
+					if (c74 !== 0) {
+						rt.setDashSpec(0, p["tubes/partial border dash"])
+					}
+				}
+				rt.usePath("stroke")
+			}
+			rt.restore()
+			rt.save()
+			rt.moveto(c5, 0)
+			const cp_16 = rt.currentPoint()
+			rt.curveto(cp_16.x, cp_16.y + c8, cp_16.x - c3 + c7, cp_16.y - c3, cp_16.x - c3, cp_16.y - c3)
+			if (c77 !== 0) {
+				rt.usePath("discard")
+			} else {
+				if (c78 !== 0) {
+					rt.setDash(0)
+				} else {
+					if (c79 !== 0) {
+						rt.setDashSpec(0, p["tubes/partial border dash"])
+					}
+				}
+				rt.usePath("stroke")
+			}
+			rt.restore()
+			rt.save()
+			rt.moveto(c6, c10)
+			rt.lineto(c9, c10)
+			if (c82 !== 0) {
+				rt.usePath("discard")
+			} else {
+				if (c83 !== 0) {
+					rt.setDash(0)
+				} else {
+					if (c84 !== 0) {
+						rt.setDashSpec(0, p["tubes/partial border dash"])
+					}
+				}
+				rt.usePath("stroke")
+			}
+			rt.restore()
+			rt.save()
+			rt.moveto(c9, c10)
+			const cp_17 = rt.currentPoint()
+			rt.curveto(cp_17.x + c8, cp_17.y, cp_17.x - c3, cp_17.y + c3 + c8, cp_17.x - c3, cp_17.y + c3)
+		} else {
+			rt.save()
+			rt.moveto(0, c3)
+			const cp_18 = rt.currentPoint()
+			rt.curveto(cp_18.x + c12, cp_18.y, cp_18.x + c5, cp_18.y - c5 + c12, cp_18.x + c5, cp_18.y - c5)
+			if (c62 !== 0) {
+				rt.usePath("discard")
+			} else {
+				if (c63 !== 0) {
+					rt.setDash(0)
+				} else {
+					if (c64 !== 0) {
+						rt.setDashSpec(0, p["tubes/partial border dash"])
+					}
+				}
+				rt.usePath("stroke")
+			}
+			rt.restore()
+			rt.save()
+			rt.moveto(c5, c9)
+			rt.lineto(c5, c6)
+			if (c67 !== 0) {
+				rt.usePath("discard")
+			} else {
+				if (c68 !== 0) {
+					rt.setDash(0)
+				} else {
+					if (c69 !== 0) {
+						rt.setDashSpec(0, p["tubes/partial border dash"])
+					}
+				}
+				rt.usePath("stroke")
+			}
+			rt.restore()
+			rt.save()
+			rt.moveto(c5, c6)
+			const cp_19 = rt.currentPoint()
+			rt.curveto(cp_19.x, cp_19.y + c13, cp_19.x - c5 + c12, cp_19.y - c5, cp_19.x - c5, cp_19.y - c5)
+			if (c72 !== 0) {
+				rt.usePath("discard")
+			} else {
+				if (c73 !== 0) {
+					rt.setDash(0)
+				} else {
+					if (c74 !== 0) {
+						rt.setDashSpec(0, p["tubes/partial border dash"])
+					}
+				}
+				rt.usePath("stroke")
+			}
+			rt.restore()
+			rt.save()
+			rt.moveto(0, c10)
+			const cp_20 = rt.currentPoint()
+			rt.curveto(cp_20.x + c13, cp_20.y, cp_20.x - c5, cp_20.y + c5 + c13, cp_20.x - c5, cp_20.y + c5)
+			if (c77 !== 0) {
+				rt.usePath("discard")
+			} else {
+				if (c78 !== 0) {
+					rt.setDash(0)
+				} else {
+					if (c79 !== 0) {
+						rt.setDashSpec(0, p["tubes/partial border dash"])
+					}
+				}
+				rt.usePath("stroke")
+			}
+			rt.restore()
+			rt.save()
+			rt.moveto(c11, c6)
+			rt.lineto(c11, c9)
+			if (c82 !== 0) {
+				rt.usePath("discard")
+			} else {
+				if (c83 !== 0) {
+					rt.setDash(0)
+				} else {
+					if (c84 !== 0) {
+						rt.setDashSpec(0, p["tubes/partial border dash"])
+					}
+				}
+				rt.usePath("stroke")
+			}
+			rt.restore()
+			rt.save()
+			rt.moveto(c11, c9)
+			const cp_21 = rt.currentPoint()
+			rt.curveto(cp_21.x, cp_21.y + c12, cp_21.x + c5 + c13, cp_21.y + c5, cp_21.x + c5, cp_21.y + c5)
+		}
+		if (c86 === 0) {
+			rt.usePath("discard")
+		} else {
+			if (c86 === 1) {
+				rt.setDash(0)
+			} else {
+				if (c86 === 2) {
+					rt.setDashSpec(0, p["tubes/partial border dash"])
+				}
+			}
+			rt.usePath("stroke")
+		}
+		rt.restore()
+		if (!(p["nogrid"])) {
+			rt.moveto(c15, c17)
+			rt.lineto(c22, c17)
+			let n_23 = p["tubes/grid dashes"]
+			let d_24 = c22
+			for (;;) {
+				let t_25 = d_24 + c27
+				rt.moveto(t_25, c17)
+				let t_26 = t_25 + c27
+				rt.lineto(t_26, c17)
+				let t_27 = n_23 - 1
+				if (t_27 > 0) {
+					n_23 = t_27
+					d_24 = t_26
+					continue
+				} else {
+					n_23 = t_27
+					d_24 = t_26
+					break
+				}
+			}
+		}
+		if (p["filament"]) {
+			rt.moveto(0, c31)
+			rt.lineto(c35, c40)
+			rt.lineto(c35, c41)
+			rt.moveto(0, c31)
+			rt.lineto(c34, c40)
+			rt.lineto(c34, c41)
+		}
+		let n_30 = 0
+		let d_31 = c48
+		for (;;) {
+			rt.moveto(d_31, c16)
+			rt.lineto(d_31, c49)
+			if (p["anodedot"]) {
+				rt.moveto(d_31 + c50, c52)
+				rt.curveto(d_31 + c50, c54, d_31 + c53, c55, d_31, c55)
+				rt.curveto(d_31 + c56, c55, d_31 - c50, c54, d_31 - c50, c52)
+				rt.curveto(d_31 - c50, c57, d_31 + c56, c58, d_31, c58)
+				rt.curveto(d_31 + c53, c58, d_31 + c50, c57, d_31 + c50, c52)
+				rt.closepath()
+				rt.moveto(d_31, c52)
+			} else {
+				rt.moveto(d_31 - c47, c49)
+				rt.lineto(d_31 + c47, c49)
+			}
+			let t_32 = d_31 + c59
+			let t_33 = n_30 + 1
+			if (t_33 < p["tubes/anodes"]) {
+				n_30 = t_33
+				d_31 = t_32
+				continue
+			} else {
+				n_30 = t_33
+				d_31 = t_32
+				break
+			}
+		}
+	}
+	if (p["nixieanode"]) {
+		rt.moveto(0, c41)
+		rt.lineto(0, c29)
+		rt.moveto(c88, c29)
+		rt.lineto(c87, c29)
+	} else {
+		if (!(p["nocathode"])) {
+			rt.setCornersArced(c89, c89)
+			rt.moveto(c88, c41)
+			rt.lineto(c88, c29)
+			rt.lineto(c87, c29)
+			if (p["fullcathode"]) {
+				rt.lineto(c87, c41)
+			} else {
+				rt.lineto(c87, c29 - p["tubes/cathode right extend"] * c16)
+			}
+		}
+	}
+	rt.usePath("stroke")
+	rt.restore()
+}
+
+export function matube_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
+	name = m.ANCHOR_ALIASES.compass[name] ?? name
+	const a0 = p["tubes/scale"] * p["bipoles/length"]
+	const a1 = p["tubes/width"] * a0
+	const a2 = 0.5 * a1
+	const a3 = p["tubes/tube radius"] * a1
+	const a4 = p["tubes/height"] * a0
+	const a5 = p["tubes/tube radius"] * a4
+	const a6 = +(p["tubes/width"] > p["tubes/height"])
+	const a7 = a3 - a5
+	const a8 = a6 ? a7 : a3
+	const a9 = a5 - a3
+	const a10 = a6 ? a5 : a9
+	const a11 = (-0.5) * a1
+	const a12 = (-0.5) * a4
+	const a13 = 0.5 * a4
+	const a14 = p["tubes/cathode width"] * a11
+	const a15 = m.sin(p["tubes/filament angle"])
+	const a16 = p["tubes/tube radius"] * a15
+	const a17 = a16 * a11
+	const a18 = p["tubes/grid shift"] * a13
+	switch (name) {
+		case "text":
+		case "right":
+		case "east": return { x: a2, y: 0 }
+		case "tube ne": return { x: a3, y: a5 }
+		case "tubesq ne":
+		case "tube top right":
+		{
+			const j_2 = a8
+			const j_3 = a10
+			return { x: j_2, y: j_3 }
+		}
+		case "tube top": return { x: 0, y: a5 }
+		case "tube bottom": return { x: 0, y: -a5 }
+		case "tube right": return { x: a3, y: 0 }
+		case "tube left": return { x: -a3, y: 0 }
+		case "tube bottom right":
+		{
+			const j_2 = a8
+			const j_3 = a10
+			return { x: j_2, y: -j_3 }
+		}
+		case "tube top left":
+		{
+			const j_2 = a8
+			const j_3 = a10
+			return { x: -j_2, y: j_3 }
+		}
+		case "tube bottom left":
+		{
+			const j_2 = a8
+			const j_3 = a10
+			return { x: -j_2, y: -j_3 }
+		}
+		case "tube top center":
+		{
+			const j_3 = a10
+			return { x: 0, y: j_3 }
+		}
+		case "tube bottom center":
+		{
+			const j_3 = a10
+			return { x: 0, y: -j_3 }
+		}
+		case "tube right center":
+		{
+			const j_2 = a8
+			return { x: j_2, y: 0 }
+		}
+		case "tube left center":
+		{
+			const j_2 = a8
+			return { x: -j_2, y: 0 }
+		}
+		case "center": return { x: 0, y: 0 }
+		case "left":
+		case "west": return { x: a11, y: 0 }
+		case "south":
+		case "nixie a": return { x: 0, y: a12 }
+		case "north":
+		case "anode": return { x: 0, y: a13 }
+		case "south west": return { x: a11, y: a12 }
+		case "north east": return { x: a2, y: a13 }
+		case "north west": return { x: a11, y: a13 }
+		case "south east": return { x: a2, y: a12 }
+		case "cathode":
+		case "cathode 1": return { x: a14, y: a12 }
+		case "cathode 2": return { x: -a14, y: a12 }
+		case "filament 1": return { x: a17, y: a12 }
+		case "filament 2": return { x: -a17, y: a12 }
+		case "filament center": return { x: 0, y: -(p["tubes/cathode distance"] * a13) - p["tubes/filament distance"] * a13 }
+		case "grid":
+		case "control": return { x: a11, y: a18 }
+	}
+	{
+		const f = /^anode (\d+)$/.exec(name)
+		if (f) {
+			const index = Number(f[1])
+			const b0 = p["tubes/scale"] * p["bipoles/length"]
+			const b1 = p["tubes/width"] * b0
+			const b2 = p["tubes/anode width"] * b1
+			return { x: (-0.5) * b2 + (0.5 + 2 * (index - 1)) * (b2 / (2 * p["tubes/anodes"] - 1)), y: 0.5 * (p["tubes/height"] * b0) }
+		}
+	}
+	{
+		const f = /^nixie k(\d+)$/.exec(name)
+		if (f) {
+			const index = Number(f[1])
+			const b0 = p["tubes/scale"] * p["bipoles/length"]
+			const b1 = p["tubes/width"] * b0
+			const b2 = p["tubes/anode width"] * b1
+			return { x: (-0.5) * b2 + (0.5 + 2 * (index - 1)) * (b2 / (2 * p["tubes/anodes"] - 1)), y: 0.5 * (p["tubes/height"] * b0) }
+		}
+	}
+	throw new Error(`unknown anchor ${name}`)
+}
+
 export function transformer_draw(rt: Runtime, p: P): void {
 	const c0 = p["inductors/scale"] * p["bipoles/length"]
 	const c1 = p["quadpoles/transformer/height"] * c0
@@ -66744,6 +67993,135 @@ export function muxdemux_anchor(rt: Runtime, p: P, name: string): { x: number; y
 	throw new Error(`unknown anchor ${name}`)
 }
 
+export function wedgeinv_draw(rt: Runtime, p: P): void {
+	const c0 = p["muxdemuxes/scale"] * p["bipoles/length"]
+	rt.save()
+	rt.setCornersArced(0, 0)
+	rt.setJoin("bevel")
+	rt.moveto(0, 0)
+	rt.lineto(0, p["wedge inversion mark/height"] * c0)
+	rt.lineto(p["wedge inversion mark/width"] * c0, 0)
+	rt.closepath()
+	rt.usePath("stroke")
+	rt.restore()
+}
+
+export function wedgeinv_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
+	name = m.ANCHOR_ALIASES.compass[name] ?? name
+	const a0 = p["muxdemuxes/scale"] * p["bipoles/length"]
+	const a1 = p["wedge inversion mark/height"] * a0
+	const a2 = p["wedge inversion mark/width"] * a0
+	const a3 = 0.5 * a2
+	switch (name) {
+		case "text":
+		case "center":
+		case "base":
+		case "left":
+		case "west":
+		case "south west": return { x: 0, y: 0 }
+		case "top":
+		case "north west": return { x: 0, y: a1 }
+		case "apex":
+		case "right":
+		case "east":
+		case "south east": return { x: a2, y: 0 }
+		case "mid": return { x: a3, y: 0.5 * a1 }
+		case "south": return { x: a3, y: 0 }
+		case "north": return { x: a3, y: a1 }
+		case "north east": return { x: a2, y: a1 }
+	}
+	throw new Error(`unknown anchor ${name}`)
+}
+
+export function circleinv_draw(rt: Runtime, p: P): void {
+	const c0 = 0.5 * p["ieeestd ports/baselen"]
+	const c1 = c0 * p["ieeestd ports/height"]
+	const c2 = p["muxdemuxes/scale"] * p["bipoles/length"]
+	const c3 = c1 * c2
+	const c4 = p["ieeestd ports/not radius"] * c3
+	const c5 = c4 + c4
+	const c6 = 0.55228475 * c4
+	const c7 = c6 + c4
+	const c8 = (-0.55228475) * c4
+	const c9 = c8 + c4
+	const c10 = -c4
+	const c11 = c10 + c4
+	rt.save()
+	rt.setCornersArced(0, 0)
+	rt.save()
+	if (p["color:pgf@circ@setcolor"]) {
+		rt.setColor(p["color"])
+	}
+	if (p["muxdemuxes/thickness"] === "none") {
+		rt.setLineWidth(p["multipoles/thickness"] * p["lineWidth"])
+	} else {
+		rt.setLineWidth(p["muxdemuxes/thickness"] * p["lineWidth"])
+	}
+	rt.moveto(c5, 0)
+	rt.curveto(c5, c6, c7, c4, c4, c4)
+	rt.curveto(c9, c4, c11, c6, c11, 0)
+	rt.curveto(c11, c8, c9, c10, c4, c10)
+	rt.curveto(c7, c10, c5, c8, c5, 0)
+	rt.closepath()
+	rt.moveto(c4, 0)
+	rt.setFillColor("white")
+	if (!(p["muxdemuxes/fill"] === "none")) {
+		rt.setFillColor(p["muxdemuxes/fill"])
+	}
+	rt.usePath("fill,stroke")
+	rt.usePath("fill,stroke")
+	rt.restore()
+	rt.restore()
+}
+
+export function circleinv_anchor(rt: Runtime, p: P, name: string): { x: number; y: number } {
+	name = m.ANCHOR_ALIASES.compass[name] ?? name
+	const a0 = 0.5 * p["ieeestd ports/baselen"]
+	const a1 = a0 * p["ieeestd ports/height"]
+	const a2 = p["muxdemuxes/scale"] * p["bipoles/length"]
+	const a3 = a1 * a2
+	const a4 = p["ieeestd ports/not radius"] * a3
+	const a5 = a4 + a4
+	const a6 = -a4
+	const a7 = a6 + a4
+	switch (name) {
+		case "text":
+		case "geocenter": return { x: a4, y: 0 }
+		case "right":
+		case "east":
+		case "apex": return { x: a5, y: 0 }
+		case "left":
+		case "west":
+		case "center":
+		case "base": return { x: a7, y: 0 }
+		case "south":
+		case "bottom": return { x: a4, y: a6 }
+		case "north":
+		case "mid":
+		case "top": return { x: a4, y: a4 }
+		case "south west": return { x: a7, y: a6 }
+		case "north east": return { x: a5, y: a4 }
+		case "north west": return { x: a7, y: a4 }
+		case "south east": return { x: a5, y: a6 }
+	}
+	if (/^[-+]?[\d.]+$/.test(name)) return circleinv_border(rt, p, Math.trunc(Number(name)))
+	throw new Error(`unknown anchor ${name}`)
+}
+
+export function circleinv_border(rt: Runtime, p: P, angle: number): { x: number; y: number } {
+	const c0 = 0.5 * p["ieeestd ports/baselen"]
+	const c1 = c0 * p["ieeestd ports/height"]
+	const c2 = p["muxdemuxes/scale"] * p["bipoles/length"]
+	const c3 = c1 * c2
+	const c4 = p["ieeestd ports/not radius"] * c3
+	const c5 = m.sin(angle)
+	const c6 = c5 / c4
+	const c7 = m.cos(angle)
+	const c8 = c7 / c4
+	const c9 = m.atan2(c6, c8)
+	return { x: c4 * m.cos(c9) + c4, y: c4 * m.sin(c9) }
+}
+
 export function european_xnor_port_direct_draw(rt: Runtime, p: P): void {
 	const c0 = +(p["number inputs"] === 0)
 	const c1 = c0 ? p["tripoles/european xnor port/inputs"] : p["number inputs"]
@@ -68202,7 +69580,7 @@ export function openshape_draw(rt: Runtime, p: P): void {
 	return shared_shortshape_draw(openshape_draw_K, rt, p)
 }
 
-// border of photoresistorshape, thermistorptcshape, thermistorntcshape, genericpotentiometershape, potentiometershape, cuteinductorshape, cutechokeshape, vcuteinductorshape, americaninductorshape, vamericaninductorshape, fullthyristorshape, emptythyristorshape, fullgtoshape, emptygtoshape, fullgtobarshape, emptygtobarshape, fullputshape, emptyputshape, fullagtobarshape, emptyagtobarshape, fulligctshape, emptyigctshape, cspstshape, ospstshape, nosshape, ncsshape, oncsshape, cncsshape, onosshape, cnosshape, pushbuttonshape, ncpushbuttonshape, pushbuttoncshape, ncpushbuttonoshape, reedshape, cuteclosedswitchshape, cuteopenswitchshape, cuteclosingswitchshape, cuteopeningswitchshape, toggleswitchshape, bjumpershape, cjumpershape, ojumpershape, qiprobeshape, qvprobeshape, qpprobeshape, massshape, loudspeakershape, micshape, thermocoupleshape, camerashape
+// border of photoresistorshape, thermistorptcshape, thermistorntcshape, genericpotentiometershape, potentiometershape, cuteinductorshape, cutechokeshape, vcuteinductorshape, americaninductorshape, vamericaninductorshape, fullthyristorshape, emptythyristorshape, fullgtoshape, emptygtoshape, fullgtobarshape, emptygtobarshape, fullputshape, emptyputshape, fullagtobarshape, emptyagtobarshape, fulligctshape, emptyigctshape, cspstshape, ospstshape, nosshape, ncsshape, oncsshape, cncsshape, onosshape, cnosshape, pushbuttonshape, ncpushbuttonshape, pushbuttoncshape, ncpushbuttonoshape, reedshape, cuteclosedswitchshape, cuteopenswitchshape, cuteclosingswitchshape, cuteopeningswitchshape, toggleswitchshape, bjumpershape, cjumpershape, ojumpershape, tjumpershape, qiprobeshape, qvprobeshape, qpprobeshape, massshape, loudspeakershape, micshape, thermocoupleshape, camerashape
 function shared_photoresistorshape_border(K: readonly string[], rt: Runtime, p: P, angle: number): { x: number; y: number } {
 	const c0 = m.sin(angle)
 	const c1 = -c0
@@ -68401,6 +69779,10 @@ export function cjumpershape_border(rt: Runtime, p: P, angle: number): { x: numb
 const ojumpershape_border_K = ["bipole/inverted", "switches/scale", "bipoles/length", "bipoles/jumper/width", "bipoles/border margin", "bipoles/jumper/height", "bipoles/jumper/depth"] as const
 export function ojumpershape_border(rt: Runtime, p: P, angle: number): { x: number; y: number } {
 	return shared_photoresistorshape_border(ojumpershape_border_K, rt, p, angle)
+}
+const tjumpershape_border_K = ["bipole/inverted", "switches/scale", "bipoles/length", "bipoles/tjumper/width", "bipoles/border margin", "bipoles/jumper/height", "bipoles/jumper/depth"] as const
+export function tjumpershape_border(rt: Runtime, p: P, angle: number): { x: number; y: number } {
+	return shared_photoresistorshape_border(tjumpershape_border_K, rt, p, angle)
 }
 const qiprobeshape_border_K = ["bipole/inverted", "instruments/scale", "bipoles/length", "bipoles/qmeter/width", "bipoles/border margin", "bipoles/qmeter/height", "bipoles/qmeter/depth"] as const
 export function qiprobeshape_border(rt: Runtime, p: P, angle: number): { x: number; y: number } {

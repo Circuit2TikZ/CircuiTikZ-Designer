@@ -31,6 +31,8 @@
 
 	// Names of components which are different from the manual. An ID here also decides which of several names is used as the ID.
 	"names": {
+		"wedgeinv": "Inversion wedge",
+		"circleinv": "Inversion circle",
 		// Grounds and supply voltages
 		"tlground": "Ground (tailless)",
 		"eground2": "European style ground (v2)",
@@ -232,6 +234,7 @@
 		"european gas filled surge arrester": "Gas filled surge arrester (european)",
 		"american gas filled surge arrester": "Gas filled surge arrester (american)",
 		"wbulb": "Wiggly bulb",
+		"three-pins jumper": "Three-pins jumper",
 		"neonlampcc": "Neon lamp (double cathode style)",
 		"mic": "Microphone",
 		"tlmic": "Microphone (tailless)",
@@ -263,6 +266,9 @@
 	// The anchors that are offered as pins. Nodes which are not in the list have those that the manual shows, path components
 	// only have their ends. "in {number inputs}" are the pins in 1, in 2, … up to the value of this key in "numbers".
 	"pins": {
+		"base, apex, top, mid": ["wedgeinv"],
+		"base, apex, top, bottom": ["circleinv"],
+		"anode {tubes/anodes}, cathode, control": ["matube"],
 		"center": [
 			"rground",
 			"sground",
@@ -470,6 +476,7 @@
 		"in, out, top arc": ["open jumper"],
 		"left, right, top arc": ["closed jumper"],
 		"in, out, tap": ["open double solder jumper"],
+		"in, out, tap, top arc left, top arc right": ["three-pins jumper"],
 		"left, right, tap up, tap down": [
 			"left double solder jumper",
 			"right double solder jumper",
@@ -559,6 +566,9 @@
 				{ "name": "fullcathode", "addPins": ["cathode 1", "cathode 2"], "subPins": ["cathode"] },
 			],
 		},
+		{ "name": "nogrid", "displayName": "no grid", "subPins": ["control"] },
+		{ "name": "anodedot", "displayName": "anodes as dots" },
+		{ "name": "nixieanode", "displayName": "nixie anode", "addPins": ["nixie a"], "subPins": ["cathode"] },
 		// transformers
 		{
 			"choice": "Style",
@@ -744,6 +754,26 @@
 			"options": [
 				{ "name": "bipoles/wfuse/shape=ocirc", "displayName": "open" },
 				{ "name": "bipoles/wfuse/shape=circ", "displayName": "filled" },
+			],
+		},
+		{
+			// the left and the right half, or an arc from end to end. The manual of 1.8.7 says that 1 is open and 2 is closed,
+			// but CircuiTikZ draws 1 like the closed jumper and 2 like the open one.
+			"choice": "Connections",
+			"selectNone": false,
+			"only": ["three-pins jumper"],
+			"options": [
+				{ "name": "tjumper connections=00", "displayName": "bare – bare" },
+				{ "name": "tjumper connections=01", "displayName": "bare – closed" },
+				{ "name": "tjumper connections=02", "displayName": "bare – open" },
+				{ "name": "tjumper connections=10", "displayName": "closed – bare" },
+				{ "name": "tjumper connections=11", "displayName": "closed – closed" },
+				{ "name": "tjumper connections=12", "displayName": "closed – open" },
+				{ "name": "tjumper connections=20", "displayName": "open – bare" },
+				{ "name": "tjumper connections=21", "displayName": "open – closed" },
+				{ "name": "tjumper connections=22", "displayName": "open – open" },
+				{ "name": "tjumper connections=S1", "displayName": "ends closed" },
+				{ "name": "tjumper connections=S2", "displayName": "ends open" },
 			],
 		},
 		{ "name": "bipoles/currtap/fill=none", "displayName": "no fill" },
@@ -1068,6 +1098,26 @@
 			"step": 5,
 			"limits": [-180, 180],
 		},
+		// tube with several anodes: the sizes are relative, the length of an anode depends on their number
+		{ "key": "tubes/anodes", "displayName": "Anodes", "min": 1, "max": 20, "step": 1, "only": ["matube"] },
+		{ "key": "tubes/width", "displayName": "Width", "min": 0.2, "max": 6, "step": 0.1, "only": ["matube"] },
+		{ "key": "tubes/height", "displayName": "Height", "min": 0.2, "max": 4, "step": 0.1, "only": ["matube"] },
+		{
+			"key": "tubes/anode width",
+			"displayName": "Anode width",
+			"min": 0.1,
+			"max": 1,
+			"step": 0.05,
+			"only": ["matube"],
+		},
+		{
+			"key": "tubes/cathode width",
+			"displayName": "Cathode width",
+			"min": 0.05,
+			"max": 1,
+			"step": 0.05,
+			"only": ["matube"],
+		},
 		// seven segment display: the width relative to the size of the symbols, the others in pt
 		{
 			"key": "seven seg/width",
@@ -1106,6 +1156,8 @@
 	// Components which are not in the manual, or only with options
 	"add": [
 		{ "type": "path", "id": "stroke triac", "after": "full triac", "fillable": true },
+		{ "type": "node", "id": "wedgeinv", "after": "notcirc", "fillable": false },
+		{ "type": "node", "id": "circleinv", "after": "notcirc", "fillable": true },
 		{ "type": "node", "id": "bjtnpn", "after": "pnp", "fillable": false },
 		{ "type": "node", "id": "bjtpnp", "after": "pnp", "fillable": false },
 	],
@@ -1159,8 +1211,6 @@
 		"igct",
 		"crossing",
 		"rectjoinfill",
-		"matube",
-		"three-pins jumper",
 		// examples of the manual, see "presets"
 		"flipflop AB",
 		"flipflop myJK",

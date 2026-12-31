@@ -64,7 +64,8 @@ export function parseOption(option: string): OptionKey {
 	const [, key, value] = /^(?:circuitikz\/)?([^=]*)(?:=(.*))?$/s.exec(option)!
 	if (value === undefined || value === "true") return [key, true]
 	if (value === "false") return [key, false]
-	return [key, /^[-+]?(\d+\.?\d*|\.\d+)$/.test(value) ? Number(value) : value]
+	// digits with a zero at the start are a text: `tjumper connections=01`
+	return [key, /^[-+]?(\d+\.?\d*|\.\d+)$/.test(value) && !/^0\d/.test(value) ? Number(value) : value]
 }
 
 /**
