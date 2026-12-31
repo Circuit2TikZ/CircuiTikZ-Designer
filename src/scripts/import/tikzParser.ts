@@ -873,41 +873,10 @@ class TikzParser {
 			}
 		}
 
-		// Named point: single IDENTIFIER, optionally followed by DOT + anchor.
-		// The anchor is usually a single IDENTIFIER (e.g. `R1.north`, `oa.-`) but CircuiTikZ's
-		// DIP-chip / multi-pin components expose compound anchor names like `pin 15`, `pin 1`,
-		// `pin edge`. We accept anchors that are a run of IDENTIFIER / NUMBER tokens and
-		// preserve their original spacing via source slice so the transformer can match the
-		// CircuiTikZ pin-name convention directly (`pin 15`, not `pin15` or `pin.15`).
-		if (bodyTokens[0].type === "IDENTIFIER") {
-			const name = bodyTokens[0].value
-			let anchor: string | undefined
-			let anchorEnd = 0
-			if (bodyTokens.length >= 3 && bodyTokens[1].type === "DOT" && bodyTokens[2].type === "IDENTIFIER") {
-				// Greedy: absorb trailing IDENTIFIER / NUMBER tokens into the anchor.
-				let lastAnchorIdx = 2
-				for (let k = 3; k < bodyTokens.length; k++) {
-					const t = bodyTokens[k]
-					if (t.type === "IDENTIFIER" || t.type === "NUMBER") {
-						lastAnchorIdx = k
-					} else {
-						break
-					}
-				}
-				// Preserve original spacing so `pin 15` stays as `pin 15`.
-				anchor = this.collector.sourceText.slice(bodyTokens[2].offset, bodyTokens[lastAnchorIdx].end).trim()
-				anchorEnd = lastAnchorIdx
-			}
-			const expectedLen = anchor ? anchorEnd + 1 : 1
-			if (bodyTokens.length === expectedLen) {
-				return {
-					kind: "named-point",
-					name,
-					anchor,
-					line: open.line,
-					column: open.column,
-				}
-			}
+		// Named point: `R1`, `R1.north`, `ic.pin 15`, `R1.30`
+		const named = this.referenceFromTokens(bodyTokens)
+		if (named) {
+			return { kind: "named-point", ...named, line: open.line, column: open.column }
 		}
 
 		// Raw fallback - include the literal text so the transformer can retry or flag.
@@ -991,18 +960,22 @@ class TikzParser {
 	}
 
 	/**
-	 * Read `name` or `name.anchor` from the tokens of one side of an intersection. The anchor
-	 * may be several IDENTIFIER / NUMBER tokens (`pin 15`); its original spacing is kept.
+	 * Read `name` or `name.anchor`, on its own or as one side of an intersection. The anchor may be several
+	 * IDENTIFIER / NUMBER tokens (`pin 15`); its original spacing is kept. It can also be an angle (`R1.30`, `R1.-90`).
 	 */
 	private referenceFromTokens(toks: TikzToken[]): { name: string; anchor?: string } | null {
 		if (toks.length === 0 || toks[0].type !== "IDENTIFIER") return null
 		if (toks.length === 1) return { name: toks[0].value }
+		const text = (from: number) => this.collector.sourceText.slice(from, toks[toks.length - 1].end).trim()
+		// the lexer reads `.30` as a number
+		if (toks.length === 2 && toks[1].type === "NUMBER" && text(toks[1].offset).startsWith(".")) {
+			return { name: toks[0].value, anchor: text(toks[1].offset + 1) }
+		}
 		if (toks.length < 3 || toks[1].type !== "DOT") return null
 		for (let k = 2; k < toks.length; k++) {
 			if (toks[k].type !== "IDENTIFIER" && toks[k].type !== "NUMBER") return null
 		}
-		const anchor = this.collector.sourceText.slice(toks[2].offset, toks[toks.length - 1].end).trim()
-		return { name: toks[0].value, anchor }
+		return { name: toks[0].value, anchor: text(toks[2].offset) }
 	}
 
 	private parseEmbeddedNode(): TikzPathEmbeddedNode {

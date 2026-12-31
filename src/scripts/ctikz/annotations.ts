@@ -93,6 +93,8 @@ export interface PlacedPath {
 	fixBatteries: boolean
 	/** an anchor of the symbol, also an angle */
 	anchor(name: string | number): Point
+	/** An anchor for other paths: an inverted component turns its angles (`A.30`) only while it is drawn */
+	laterAnchor(name: string | number): Point
 	/** a numeric key; undefined if the component doesn't have it */
 	setting(key: string): number | undefined
 }
@@ -182,6 +184,14 @@ export function placePath(
 		oldVoltageDirection: params["voltage dir/RP"] === true,
 		fixBatteries: params["voltage dir/RP:pgf@circ@fixbatteries"] === true,
 		anchor,
+		laterAnchor(anchorName) {
+			params["bipole/inverted"] = false
+			try {
+				return anchor(anchorName)
+			} finally {
+				params["bipole/inverted"] = invert
+			}
+		},
 		setting: (key) => (params[key] as number | undefined) ?? ANNOTATION_SETTINGS[key],
 	}
 }
