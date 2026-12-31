@@ -31,6 +31,7 @@ import { blockTextOfOption } from "../ctikz/blockTexts"
 import { hasClosedBraces, isPinText } from "../ctikz/pinLabels"
 import { isKnownDefault, OFF_KEYS, offValue, switchedOption, tikzOption } from "../ctikz/optionSwitches"
 import { splitOptions, toPt, UNIT_PT } from "../ctikz/optstore"
+import { PX } from "../ctikz/svg"
 import { LIBRARY } from "../../generated/ctikz/library"
 import { OPTIONS } from "../../generated/ctikz/options"
 import type { OptionValue } from "../save/legacyOptions"
@@ -498,14 +499,59 @@ class TransformContext {
 		return "written into the components that use it"
 	}
 
+	/**
+	 * Remember what a path component with a name defines: `to[R, name=A]` has the node (A) with its anchors, and the
+	 * coordinates (Astart) and (Aend).
+	 */
+	rememberPathComponent(entries: TikzOption[], start: Point, end: Point): void {
+		const name = entries.findLast((e) => /^(name|n)$/.test(e.key.trim()) && e.value)?.value.trim()
+		if (!name) return
+		this.rememberPoint(name + "start", start)
+		this.rememberPoint(name + "end", end)
+		// the only point of `short` and `open`
+		const middle = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 }
+		this.rememberPoint(name, middle)
+		this.namedAnchors.delete(name)
+
+		const hit = findSymbolInOptions(entries, this, false)
+		if (!hit) return
+		const { drawn } = symbolOptionsFromEntries(hit.symbol, entries, new Set(), hit.matchedKey)
+		const { size, mirror, invert } = pathPlacementFromOptions(entries, new Set())
+		const placed = this.withDefaults(() =>
+			placePath(
+				hit.symbol.tikzName,
+				drawn.map((option) => option.name),
+				{ x: (end.x - start.x) / PX, y: (start.y - end.y) / PX },
+				{ mirror, invert, scale: size, voltageConvention: String(this.defaults["voltage dir"] ?? "noold") }
+			)
+		)
+		if (!placed) return
+		this.rememberAnchors(name, start, {
+			get(anchor) {
+				try {
+					const { x, y } = placed.laterAnchor(anchor)
+					return Number.isFinite(x + y) ? { x: x * PX, y: -y * PX } : undefined
+				} catch {
+					return undefined
+				}
+			},
+			keys: () => [...hit.symbol.pinNames(drawn), "left", "right", ...COMPASS_ANCHORS, "center"],
+		})
+	}
+
 	/** The thickness of a symbol which sets none itself, with the `\ctikzset` keys so far */
 	symbolThickness(type: "node" | "path", id: string): number {
+		return this.withDefaults(() => symbolThickness(type, id))
+	}
+
+	/** Runs `action` as if the `\ctikzset` keys so far were the global defaults of the app */
+	private withDefaults<T>(action: () => T): T {
 		const { defaults } = documentOptions
 		documentOptions.defaults = Object.entries(this.defaults)
 			.map(([key, value]) => tikzOption(key, value, false))
 			.join(", ")
 		try {
-			return symbolThickness(type, id)
+			return action()
 		} finally {
 			documentOptions.defaults = defaults
 		}
@@ -639,7 +685,8 @@ function symbolAnchors(
 	return {
 		get(name) {
 			const point = drawing?.anchor(name)
-			if (!point) return undefined
+			// shapes without a border, e.g. transistors, have all angles in the center
+			if (!point) return drawing && /^[-+]?[\d.]+$/.test(name) ? { x: 0, y: 0 } : undefined
 			// already scaled, but not yet mirrored and rotated
 			const [x, y] = rotateYDown(point.x * Math.sign(scale.x), point.y * Math.sign(scale.y), rotation)
 			return { x, y }
@@ -1345,6 +1392,8 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 			if (lines.points.length === 0) lines.points.push(last)
 			lines.points.push(p)
 			lines.connectors.push(conn)
+			// here, since the rest of the path can already use the name
+			if (conn.toOptions) ctx.rememberPathComponent(conn.toOptions.entries, last, p)
 		} else {
 			finishLines()
 			lines.points.push(p)
