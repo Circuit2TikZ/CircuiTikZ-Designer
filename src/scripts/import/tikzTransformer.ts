@@ -2335,7 +2335,7 @@ function saveOtherOptions(save: any, entries: TikzOption[], consumed: Set<string
 	for (const e of entries) {
 		if (consumed.has(e.key)) continue
 		const pinText = e.key.trim().replace(/^(\/tikz\/)?circuitikz\//, "")
-		if (symbol?.hasPinLabels && isPinText(pinText) && e.value !== undefined) {
+		if (symbol?.pinLabels && isPinText(symbol.pinLabels, pinText) && e.value !== undefined) {
 			save.options = { ...save.options, [pinText]: e.value.trim() }
 			consumed.add(e.key)
 			continue

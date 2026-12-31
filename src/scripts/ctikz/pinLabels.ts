@@ -1,7 +1,11 @@
-// The labels of flip-flop pins: a text, a clock wedge and a negation circle for each pin. No browser imports, so the tests
-// can load this file.
+// The labels of the pins of flip-flops and multiplexers: a text, a clock wedge and a negation circle for each pin. No
+// browser imports, so the tests can load this file.
 import type { OptionValue } from "../save/legacyOptions.ts"
 import { tikzOption } from "./optionSwitches.ts"
+import { OPEN_KEY } from "./optstore.ts"
+
+/** The shapes whose pins have labels */
+export type LabeledShape = "flipflop" | "muxdemux"
 
 export interface PinLabel {
 	text: string
@@ -12,7 +16,7 @@ export interface PinLabel {
 /** What is set on a component. Missing ones are those of CircuiTikZ's style, e.g. the "D" of `flipflop D`. */
 export type SetPinLabel = Partial<PinLabel>
 
-/** The pins and how they are called in the keys: `t1` is the text of pin 1, `c1` its clock wedge, `n1` its circle */
+/** The pins and how they are called in the keys */
 export const FLIPFLOP_PINS: Record<string, string> = {
 	"pin 1": "1",
 	"pin 2": "2",
@@ -23,67 +27,121 @@ export const FLIPFLOP_PINS: Record<string, string> = {
 	"up": "u",
 	"down": "d",
 }
-const PATH = "multipoles/flipflop/"
-const LIST = "flipflop def"
+
+interface LabelKeys {
+	path: string
+	/** the option that takes a list of them */
+	list: string
+	/** what comes before the name of the pin: `t1` is the text of pin 1, `c1` its clock wedge, `n1` its circle */
+	prefixes: Record<keyof PinLabel, string>
+	/** the name of a pin in the keys */
+	pinKey: (pin: string) => string
+	/** whether a number means that the wedge or the circle is drawn */
+	isOn: (value: number) => boolean
+}
+const KEYS: Record<LabeledShape, LabelKeys> = {
+	flipflop: {
+		path: "multipoles/flipflop/",
+		list: "flipflop def",
+		prefixes: { text: "t", clock: "c", negated: "n" },
+		pinKey: (pin) => FLIPFLOP_PINS[pin],
+		isOn: (value) => value > 0,
+	},
+	// The text inside at the pin. CircuiTikZ has more places for texts (`LU1`, `N`, …) and wedges (`wiL1`).
+	muxdemux: {
+		path: "multipoles/muxdemux/label/",
+		list: "muxdemux label",
+		prefixes: { text: "", clock: "c", negated: "n" },
+		pinKey: (pin) => pin.replace(/^([lrbt])pin /, (_, side: string) => side.toUpperCase()),
+		isOn: (value) => value !== 0,
+	},
+}
+
+function labelKey(shape: LabeledShape, pin: string, part: keyof PinLabel): string {
+	const { path, prefixes, pinKey } = KEYS[shape]
+	return path + prefixes[part] + pinKey(pin)
+}
+
+/** How a pin is called in the panel: "Pin 1", "Left 1" */
+export function pinTitle(pin: string): string {
+	const sides: Record<string, string> = { l: "left", r: "right", b: "bottom", t: "top" }
+	const title = pin.replace(/^([lrbt])pin /, (_, side: string) => sides[side] + " ")
+	return title[0].toUpperCase() + title.slice(1)
+}
 
 /** The label of a pin that is drawn, `params`: the parameters of the drawing */
-export function pinLabel(pin: string, params: Record<string, unknown>): PinLabel {
-	const get = (kind: string) => params[PATH + kind + FLIPFLOP_PINS[pin]]
+export function pinLabel(shape: LabeledShape, pin: string, params: Record<string, unknown>): PinLabel {
+	const get = (part: keyof PinLabel) => params[labelKey(shape, pin, part)]
+	const isOn = (value: unknown) => KEYS[shape].isOn(Number(value ?? 0))
 	return {
 		// TeX writes a space after a command
-		text: String(get("t") ?? "").replace(/(\\[a-zA-Z]+) \{/g, "$1{"),
-		clock: Number(get("c")) > 0,
-		negated: Number(get("n")) > 0,
+		text: String(get("text") ?? "").replace(/(\\[a-zA-Z]+) \{/g, "$1{"),
+		clock: isOn(get("clock")),
+		negated: isOn(get("negated")),
 	}
 }
 
-/** The pins which CircuiTikZ draws: only those with a label */
+/** The pins of a flip-flop which CircuiTikZ draws: only those with a label */
 export function labeledPins(params: Record<string, unknown>): string[] {
 	return Object.keys(FLIPFLOP_PINS).filter((pin) => {
-		const { text, clock, negated } = pinLabel(pin, params)
+		const { text, clock, negated } = pinLabel("flipflop", pin, params)
 		return text !== "" || clock || negated
 	})
 }
 
 /** The labels as they are saved, by their keys */
-export function savedPinLabels(labels: Record<string, SetPinLabel>): Record<string, OptionValue> {
+export function savedPinLabels(shape: LabeledShape, labels: Record<string, SetPinLabel>): Record<string, OptionValue> {
 	const saved: Record<string, OptionValue> = {}
 	for (const [pin, { text, clock, negated }] of Object.entries(labels)) {
-		const name = FLIPFLOP_PINS[pin]
-		if (text !== undefined) saved[`${PATH}t${name}`] = text
-		if (clock !== undefined) saved[`${PATH}c${name}`] = Number(clock)
-		if (negated !== undefined) saved[`${PATH}n${name}`] = Number(negated)
+		if (text !== undefined) saved[labelKey(shape, pin, "text")] = text
+		if (clock !== undefined) saved[labelKey(shape, pin, "clock")] = Number(clock)
+		if (negated !== undefined) saved[labelKey(shape, pin, "negated")] = Number(negated)
 	}
 	return saved
 }
 
 /** The labels as a TikZ option, `flipflop def={t1=A, c1=1}`, or none */
-export function pinLabelOptions(labels: Record<string, SetPinLabel>): string[] {
-	const items = Object.entries(savedPinLabels(labels)).map(([key, value]) =>
-		tikzOption(key.slice(PATH.length), value, false)
-	)
-	return items.length > 0 ? [`${LIST}={${items.join(", ")}}`] : []
+export function pinLabelOptions(shape: LabeledShape, labels: Record<string, SetPinLabel>): string[] {
+	return labelList(shape, savedPinLabels(shape, labels))
 }
 
-/** Whether a key is the text of a pin: it stays a text, also if it looks like a number */
-export const isPinText = (key: string) => Object.values(FLIPFLOP_PINS).some((name) => key === `${PATH}t${name}`)
+/** Saved labels as a TikZ option, or none. For a multiplexer, also those that aren't in the panel. */
+export function labelList(shape: LabeledShape, saved: Record<string, OptionValue>): string[] {
+	const { path, list } = KEYS[shape]
+	const items = Object.entries(saved).map(([key, value]) => tikzOption(key.slice(path.length), value, false))
+	return items.length > 0 ? [`${list}={${items.join(", ")}}`] : []
+}
+
+const FLIPFLOP_TEXTS = new Set(Object.keys(FLIPFLOP_PINS).map((pin) => labelKey("flipflop", pin, "text")))
+
+/** Whether a key is the text of a label: it stays a text, also if it looks like a number */
+export function isPinText(shape: LabeledShape, key: string): boolean {
+	return shape === "flipflop" ? FLIPFLOP_TEXTS.has(key) : OPEN_KEY.test(key) && !/\/(?:c|n|wi|wo)[LRBT]\d+$/.test(key)
+}
+
+/** The multiplexer pins which have a label in saved options, also if the multiplexer has fewer pins */
+export function savedMuxPins(options: Record<string, OptionValue>): string[] {
+	const names = Object.keys(options).flatMap((key) => {
+		const [, side, number] = /^multipoles\/muxdemux\/label\/[cn]?([LRBT])([1-9]\d*)$/.exec(key) ?? []
+		return side ? [`${side.toLowerCase()}pin ${number}`] : []
+	})
+	return [...new Set(names)]
+}
 
 /** Takes the label of a pin out of saved options. What can't be used stays there. */
-export function takePinLabel(pin: string, options: Record<string, OptionValue>): SetPinLabel {
+export function takePinLabel(shape: LabeledShape, pin: string, options: Record<string, OptionValue>): SetPinLabel {
 	const label: SetPinLabel = {}
-	const name = FLIPFLOP_PINS[pin]
-	const text = options[`${PATH}t${name}`]
+	const textKey = labelKey(shape, pin, "text")
+	const text = options[textKey]
 	if (text !== undefined && hasClosedBraces(String(text))) {
 		label.text = String(text)
-		delete options[`${PATH}t${name}`]
+		delete options[textKey]
 	}
-	for (const [kind, letter] of [
-		["clock", "c"],
-		["negated", "n"],
-	] as const) {
-		const key = `${PATH}${letter}${name}`
-		if (typeof options[key] === "number") {
-			label[kind] = options[key] > 0
+	for (const part of ["clock", "negated"] as const) {
+		const key = labelKey(shape, pin, part)
+		const value = options[key]
+		if (typeof value === "number") {
+			label[part] = KEYS[shape].isOn(value)
 			delete options[key]
 		}
 	}

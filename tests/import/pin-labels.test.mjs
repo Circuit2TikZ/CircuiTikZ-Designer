@@ -1,13 +1,21 @@
-/** The labels of flip-flop pins: TikZ export and import, saving, pins, and how the user's texts are drawn */
+/** The labels of flip-flop and multiplexer pins: TikZ export and import, saving, pins, and how the user's texts are drawn */
 import test from "node:test"
 import assert from "node:assert/strict"
 
 const src = new URL("../../src/", import.meta.url).href
 const { transformTikz } = await import(`${src}scripts/import/tikzTransformer.ts`)
 const { drawNode, effectiveParams } = await import(`${src}scripts/ctikz/nodeDrawing.ts`)
-const { pinLabel, pinLabelOptions, pinTextAsFormula, pinTextProblem, savedPinLabels, takePinLabel } = await import(
-	`${src}scripts/ctikz/pinLabels.ts`
-)
+const {
+	labelList,
+	pinLabel,
+	pinLabelOptions,
+	pinTextAsFormula,
+	pinTextProblem,
+	pinTitle,
+	savedMuxPins,
+	savedPinLabels,
+	takePinLabel,
+} = await import(`${src}scripts/ctikz/pinLabels.ts`)
 const { pinsOf } = await import(`${src}scripts/ctikz/library.ts`)
 const { findText, setTypesetter, transformPath } = await import(`${src}scripts/ctikz/texts.ts`)
 const { LIBRARY } = await import(`${src}generated/ctikz/library.ts`)
@@ -22,27 +30,27 @@ test("labels come back from the TikZ import as they are exported", () => {
 		// texts that look like something else
 		{ "pin 1": { text: "1" }, "pin 2": { text: "true" }, "pin 3": { text: "\\{x\\}" }, "pin 5": { text: "0.50" } },
 	]) {
-		const code = `\\node[${["flipflop D", ...pinLabelOptions(labels)].join(", ")}] at (0, 0){};`
+		const code = `\\node[${["flipflop D", ...pinLabelOptions("flipflop", labels)].join(", ")}] at (0, 0){};`
 		const { components, diagnostics } = transformTikz(code)
 		assert.deepEqual(diagnostics, [], code)
 		const options = { ...components[0].options }
-		const read = Object.fromEntries(Object.keys(labels).map((pin) => [pin, takePinLabel(pin, options)]))
+		const read = Object.fromEntries(Object.keys(labels).map((pin) => [pin, takePinLabel("flipflop", pin, options)]))
 		assert.deepEqual(read, labels, code)
 		assert.deepEqual(options, {}, "nothing else is imported")
 
-		const params = effectiveParams("node", "flipflop D", pinLabelOptions(labels))
+		const params = effectiveParams("node", "flipflop D", pinLabelOptions("flipflop", labels))
 		for (const [pin, label] of Object.entries(labels)) {
-			const drawn = pinLabel(pin, params)
+			const drawn = pinLabel("flipflop", pin, params)
 			for (const [part, value] of Object.entries(label)) assert.equal(drawn[part], value, `${code} ${pin}`)
 		}
 	}
-	assert.deepEqual(pinLabelOptions({ "pin 1": {} }), [])
+	assert.deepEqual(pinLabelOptions("flipflop", { "pin 1": {} }), [])
 })
 
 test("what can't be used as a label stays in the options", () => {
 	const options = { "multipoles/flipflop/t1": "{", "multipoles/flipflop/c1": "x", "other": 1 }
 	const before = { ...options }
-	assert.deepEqual(takePinLabel("pin 1", options), {})
+	assert.deepEqual(takePinLabel("flipflop", "pin 1", options), {})
 	assert.deepEqual(options, before)
 })
 
@@ -112,9 +120,60 @@ test("paths are written with M, L, C, Q and Z", () => {
 })
 
 test("how labels are saved", () => {
-	assert.deepEqual(savedPinLabels({ "pin 1": { text: "A", clock: true }, "up": { negated: false } }), {
+	assert.deepEqual(savedPinLabels("flipflop", { "pin 1": { text: "A", clock: true }, "up": { negated: false } }), {
 		"multipoles/flipflop/t1": "A",
 		"multipoles/flipflop/c1": 1,
 		"multipoles/flipflop/nu": 0,
 	})
+})
+
+const LABEL = "multipoles/muxdemux/label/"
+
+test("the labels of a multiplexer come back from the TikZ import", () => {
+	const labels = {
+		"lpin 1": { text: "0.50" },
+		"lpin 2": { text: "true", clock: true },
+		"rpin 1": { negated: true, clock: false },
+		"tpin 12": { text: "$x_1$, y" },
+	}
+	const [option] = pinLabelOptions("muxdemux", labels)
+	assert.equal(option, "muxdemux label={L1=0.50, L2=true, cL2=1, cR1=0, nR1=1, T12={$x_1$, y}}")
+	const { components, diagnostics } = transformTikz(`\\node[muxdemux, ${option}] at (0, 0){};`)
+	assert.deepEqual(diagnostics, [])
+	const options = { ...components[0].options }
+	assert.deepEqual(savedMuxPins(options), Object.keys(labels))
+	const read = Object.keys(labels).map((pin) => [pin, takePinLabel("muxdemux", pin, options)])
+	assert.deepEqual(Object.fromEntries(read), labels)
+	assert.deepEqual(options, {}, "nothing else is imported")
+	const params = effectiveParams("node", "muxdemux", [option])
+	assert.deepEqual(pinLabel("muxdemux", "lpin 2", params), { text: "true", clock: true, negated: false })
+})
+
+test("the labels at the other places of a multiplexer are kept", () => {
+	const written = "muxdemux label={N=7, LU1=1.0, TR2=x, Wi={a, b}, wiL1=-1, woB3=1}"
+	const { components, diagnostics } = transformTikz(`\\node[muxdemux, ${written}] at (0, 0){};`)
+	assert.deepEqual(diagnostics, [])
+	const { options } = components[0]
+	assert.deepEqual(options, {
+		[LABEL + "N"]: "7",
+		[LABEL + "LU1"]: "1.0",
+		[LABEL + "TR2"]: "x",
+		[LABEL + "Wi"]: "a, b",
+		[LABEL + "wiL1"]: -1,
+		[LABEL + "woB3"]: 1,
+	})
+	assert.deepEqual(savedMuxPins(options), [])
+	assert.deepEqual(labelList("muxdemux", options), [written])
+	// other components don't have them
+	const other = transformTikz("\\node[npn, muxdemux label={L1=a}] at (0, 0){};")
+	assert.equal(other.components[0].options, undefined)
+	assert.notDeepEqual(other.diagnostics, [])
+})
+
+test("a multiplexer keeps all of its pins, with or without labels", () => {
+	const count = (...options) => pins("muxdemux", ...options).length
+	assert.equal(count(), 12)
+	assert.equal(count("muxdemux label={L1=A, L20=x}"), 12)
+	assert.equal(count("muxdemux def={NL=2}", "muxdemux label={L1=A}"), 6)
+	assert.deepEqual(["pin 1", "up", "lpin 1", "tpin 12"].map(pinTitle), ["Pin 1", "Up", "Left 1", "Top 12"])
 })

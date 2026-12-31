@@ -1,4 +1,4 @@
-import { exprToString, input, op, type V } from "../ir.ts"
+import { exprToString, input, isNum, op, type V } from "../ir.ts"
 import { TexError, valueToks, type Engine } from "../tex/engine.ts"
 import { CAT, ch, cs, strToks, toksToString, type Tok } from "../tex/tokens.ts"
 import type { Pgf } from "./pgf.ts"
@@ -7,6 +7,9 @@ type Cm = ReturnType<Pgf["cm"]>
 
 const sameCm = (m: Cm, c: Cm): boolean =>
 	(["a", "b", "c", "d", "tx", "ty"] as const).every((k) => exprToString(m[k]) === exprToString(c[k]))
+
+/** tokens in braces */
+const group = (toks: Tok[]): Tok[] => [ch("{", CAT.bgroup), ...toks, ch("}", CAT.egroup)]
 
 const BUILTIN = new Set(["circle", "rectangle", "coordinate"])
 
@@ -144,7 +147,19 @@ export class Shapes {
 		}
 		// \pgfnode{shape}{anchor}{text}{name}{usage}: a node inside a shape (e.g. a sub-symbol)
 		N("pgfnode", () => {
-			const shapeName = e.expandToString(e.readArg()).trim()
+			const shapeToks = e.expandFully(e.readArg())
+			const choice = shapeToks.length === 1 && shapeToks[0].k === "sym" ? shapeToks[0].v : undefined
+			if (choice && !isNum(choice) && choice.k === "op" && choice.op === "?:") {
+				// A shape that depends on an option: a conditional with a node in each branch. Without the name, which
+				// could not stand for both: a reference to it fails.
+				const [anchor, text, , usage] = [1, 2, 3, 4].map(() => e.readArg())
+				const rest = [anchor, text, [], usage].flatMap(group)
+				const node = (shape: V) => [cs("pgfnode"), ...group([{ k: "sym", v: shape }]), ...rest]
+				const [c, yes, no] = choice.a
+				e.pushToks([cs("ctz@ifvalue"), { k: "sym", v: c }, ...node(yes), cs("else"), ...node(no), cs("fi")])
+				return
+			}
+			const shapeName = e.expandToString(shapeToks).trim()
 			const anchor = e.expandToString(e.readArg()).trim() || "center"
 			const text = e.readArg()
 			// a name built from a symbolic count (`\thisshape-out \the\count` in a loop over the

@@ -1,5 +1,5 @@
 /** The types of the component list in src/generated/ctikz/library.ts */
-import { labeledPins } from "./pinLabels.ts"
+import { type LabeledShape, labeledPins } from "./pinLabels.ts"
 
 export interface LibraryOption {
 	/** the TikZ option, as it is exported */
@@ -54,8 +54,8 @@ export interface LibraryComponent {
 	options: LibraryOption[]
 	choices: LibraryChoice[]
 	numbers?: LibraryNumber[]
-	/** whether its pins have labels, see pinLabels.ts */
-	pinLabels?: true
+	/** the shape, if its pins have labels, see pinLabels.ts */
+	pinLabels?: LabeledShape
 }
 
 /** The parameters of a drawing by their keys, see PreparedShape */
@@ -96,7 +96,7 @@ export function pinsOf(component: LibraryComponent, optionNames: string[], param
 	const active = all.filter((option) => optionNames.includes(option.name))
 	const removed = new Set(active.flatMap((option) => option.subPins ?? []))
 	const listed =
-		component.pinLabels && params ?
+		component.pinLabels === "flipflop" && params ?
 			labeledPins(params)
 		:	component.pins.flatMap((name) => countedPins(component, name, params))
 	const pins = [...listed, ...active.flatMap((option) => option.addPins ?? [])]

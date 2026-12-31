@@ -1,7 +1,16 @@
 import { symbolThickness, thicknessKey } from "../ctikz/classKeys"
 import type { LibraryNumber } from "../ctikz/library"
 import { circuitikzValue, effectiveParams, isDefaultOption, type NodeDrawing } from "../ctikz/nodeDrawing"
-import { FLIPFLOP_PINS, pinLabel, pinLabelOptions, savedPinLabels, takePinLabel } from "../ctikz/pinLabels"
+import { OPEN_KEY } from "../ctikz/optstore"
+import {
+	FLIPFLOP_PINS,
+	labelList,
+	pinLabel,
+	pinLabelOptions,
+	savedMuxPins,
+	savedPinLabels,
+	takePinLabel,
+} from "../ctikz/pinLabels"
 import { isKnownDefault, numberOptions, offValue, switchedOption, tikzOption, valueName } from "../ctikz/optionSwitches"
 
 export { tikzOption }
@@ -17,7 +26,7 @@ import {
 	ImportedOptionsProperty,
 	OptionValue,
 	parseOption,
-	PinLabelProperty,
+	PinLabelsProperty,
 	PropertiesCollection,
 	PropertyCategories,
 	SavedOptions,
@@ -57,8 +66,8 @@ export class SymbolOptionProperties {
 	private thickness: DefaultableSliderProperty | undefined
 	/** E.g. the number of pins. A missing one follows the global default. */
 	private readonly numbers = new Map<DefaultableSliderProperty, LibraryNumber>()
-	/** The labels of the pins of a flip-flop, by the names of the pins */
-	private readonly pinLabels = new Map<string, PinLabelProperty>()
+	/** The labels of the pins of a flip-flop or a multiplexer */
+	private readonly pinLabels: PinLabelsProperty | undefined
 	/**
 	 * Options that the panel doesn't offer, e.g. from a TikZ import or a newer version of the app. They are saved again,
 	 * exported and drawn, if the drawing code knows them.
@@ -101,7 +110,7 @@ export class SymbolOptionProperties {
 			properties.add(PropertyCategories.stroke, this.thickness)
 		}
 		const all = [symbol.possibleNumbers, symbol.possibleOptions, symbol.possibleEnumOptions]
-		if (all.every((offered) => offered.length == 0) && !symbol.hasPinLabels) {
+		if (all.every((offered) => offered.length == 0) && !symbol.pinLabels) {
 			return
 		}
 		properties.add(PropertyCategories.options, new SectionHeaderProperty("Options", undefined, "options:header"))
@@ -117,7 +126,10 @@ export class SymbolOptionProperties {
 				undefined,
 				"options:number_" + number.key
 			)
-			property.addChangeListener(() => onChange())
+			property.addChangeListener(() => {
+				this.updatePins()
+				onChange()
+			})
 			this.numbers.set(property, number)
 			properties.add(PropertyCategories.options, property)
 		}
@@ -180,18 +192,18 @@ export class SymbolOptionProperties {
 			}
 			properties.add(PropertyCategories.options, property)
 		}
-		if (symbol.hasPinLabels) {
-			properties.add(PropertyCategories.options, new SectionHeaderProperty("Pins", undefined, "options:pins"))
-			for (const pin of Object.keys(FLIPFLOP_PINS)) {
-				const property = new PinLabelProperty(
-					pin[0].toUpperCase() + pin.slice(1),
-					() => pinLabel(pin, effectiveParams(this.type, this.symbol.tikzName, this.unlabeledTikzOptions)),
-					"options:" + pin
-				)
-				property.addChangeListener(() => onChange())
-				this.pinLabels.set(pin, property)
-				properties.add(PropertyCategories.options, property)
-			}
+		const shape = symbol.pinLabels
+		if (shape) {
+			// flip-flops and multiplexers have no pins in common
+			const id = "options:pins_" + shape
+			properties.add(PropertyCategories.options, new SectionHeaderProperty("Pins", undefined, id + "_header"))
+			this.pinLabels = new PinLabelsProperty(
+				(pin) =>
+					pinLabel(shape, pin, effectiveParams(this.type, this.symbol.tikzName, this.unlabeledTikzOptions)),
+				onChange,
+				id
+			)
+			properties.add(PropertyCategories.options, this.pinLabels)
 		}
 		this.updateDefaults()
 	}
@@ -236,9 +248,7 @@ export class SymbolOptionProperties {
 		for (const property of this.switches.keys()) {
 			property.updateHTML()
 		}
-		for (const property of this.pinLabels.values()) {
-			property.updateHTML()
-		}
+		this.updatePins()
 		for (const [property, valueChoice] of this.valueChoices) {
 			const inEffect = property.entries.find(
 				(entry) => entry.key !== DEFAULT_ENTRY && this.isDefault({ name: entry.key })
@@ -246,6 +256,17 @@ export class SymbolOptionProperties {
 			const name = inEffect ? `Default (${inEffect.name.replace(/ \(CircuiTikZ\)$/, "")})` : "Default"
 			property.renameEntry(DEFAULT_ENTRY, name)
 		}
+	}
+
+	/** Shows the rows of the pins that there are: a multiplexer can have any number of them */
+	private updatePins() {
+		if (!this.pinLabels) {
+			return
+		}
+		const params = effectiveParams(this.type, this.symbol.tikzName, this.unlabeledTikzOptions)
+		// a flip-flop only has the pins with a label, but each one can get a label
+		const isFlipflop = this.symbol.pinLabels === "flipflop"
+		this.pinLabels.showPins(isFlipflop ? Object.keys(FLIPFLOP_PINS) : this.symbol.pinNames([], params))
 	}
 
 	/** The switch of an option, if the symbol has it and the option can follow the global defaults */
@@ -331,11 +352,6 @@ export class SymbolOptionProperties {
 		return Object.fromEntries(set.map(([property, { key }]) => [key, property.value]))
 	}
 
-	/** The labels which are set on the component, by the names of the pins */
-	private get setPinLabels() {
-		return Object.fromEntries([...this.pinLabels].map(([pin, property]) => [pin, property.value]))
-	}
-
 	/** The options which are set, as TikZ options, sorted, then the other ones */
 	public get tikzOptions(): string[] {
 		return [...this.offeredTikzOptions, ...this.otherTikzOptions]
@@ -348,7 +364,8 @@ export class SymbolOptionProperties {
 
 	private get offeredTikzOptions(): string[] {
 		// after the options that set labels, too, e.g. `add async SR`
-		return [...this.unlabeledTikzOptions, ...pinLabelOptions(this.setPinLabels)]
+		const labels = this.pinLabels ? pinLabelOptions(this.symbol.pinLabels, this.pinLabels.labels) : []
+		return [...this.unlabeledTikzOptions, ...labels]
 	}
 
 	private get unlabeledTikzOptions(): string[] {
@@ -359,7 +376,15 @@ export class SymbolOptionProperties {
 	}
 
 	private get otherTikzOptions(): string[] {
-		return Object.entries(this.other).map(([key, value]) => tikzOption(key, value, this.symbol.isNodeSymbol))
+		const entries = Object.entries(this.other)
+		const isLabel = ([key]: [string, OptionValue]) => OPEN_KEY.test(key)
+		return [
+			...entries
+				.filter((entry) => !isLabel(entry))
+				.map(([key, value]) => tikzOption(key, value, this.symbol.isNodeSymbol)),
+			// those at other places than the ones of the panel, e.g. outside of a multiplexer
+			...labelList("muxdemux", Object.fromEntries(entries.filter(isLabel))),
+		]
 	}
 
 	private get other(): SavedOptions {
@@ -376,7 +401,7 @@ export class SymbolOptionProperties {
 		const options = {
 			...Object.fromEntries(this.setOptions.map(({ key, value }) => [key, value])),
 			...this.setNumbers,
-			...savedPinLabels(this.setPinLabels),
+			...(this.pinLabels ? savedPinLabels(this.symbol.pinLabels, this.pinLabels.labels) : {}),
 			...this.other,
 		}
 		return Object.keys(options).length > 0 ? options : undefined
@@ -452,8 +477,10 @@ export class SymbolOptionProperties {
 				delete rest[key]
 			}
 		}
-		for (const [pin, property] of this.pinLabels) {
-			property.value = takePinLabel(pin, rest)
+		if (this.pinLabels) {
+			const shape = this.symbol.pinLabels
+			const pins = shape === "flipflop" ? Object.keys(FLIPFLOP_PINS) : savedMuxPins(rest)
+			this.pinLabels.labels = Object.fromEntries(pins.map((pin) => [pin, takePinLabel(shape, pin, rest)]))
 		}
 		this.imported.updateValue(rest, false, false)
 		this.imported.drawn = true

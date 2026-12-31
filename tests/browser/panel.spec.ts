@@ -246,3 +246,77 @@ test("labels of several flip-flops at once, and back to those of the symbol", as
 	await first.fill("J")
 	expect((await app.components())[1]).toEqual(start[1])
 })
+
+test("the pins of a multiplexer get labels, also when their number changes", async ({ app, page }) => {
+	const text = (pin: string) => page.locator(`[aria-label="Text of ${pin}"]`)
+	const button = (name: string, pin: string) => page.locator(`button[aria-label="${name}, ${pin}"]`)
+	const rows = page.locator('[aria-label^="Text of "]')
+	const key = (name: string) => `multipoles/muxdemux/label/${name}`
+	await app.importText("\\node[muxdemux, muxdemux label={LU1=u, N=top, R3=r}] at (4, 5) {};")
+	await app.press("Control+a")
+	await expect(rows).toHaveCount(12)
+
+	await text("left 1").fill("0.50")
+	await text("bottom 2").fill("$S_1$")
+	await button("Clock input", "left 8").click()
+	await button("Negated", "right 1").click()
+	const labels = {
+		[key("L1")]: "0.50",
+		[key("cL8")]: 1,
+		[key("nR1")]: 1,
+		[key("B2")]: "$S_1$",
+		// not in the panel, or without a pin
+		[key("LU1")]: "u",
+		[key("N")]: "top",
+		[key("R3")]: "r",
+	}
+	const [mux] = await app.components()
+	expect(mux.options).toEqual(labels)
+
+	// a label waits for its pin
+	await page.locator("#propertiesEntries .row", { hasText: "Left pins" }).locator('input[type="number"]').fill("2")
+	await app.click(1, 1)
+	await app.press("Control+a")
+	await expect(rows).toHaveCount(6)
+	await expect(text("left 8")).toHaveCount(0)
+	await page.locator("#propertiesEntries .row", { hasText: "Right pins" }).locator('input[type="number"]').fill("3")
+	await expect(rows).toHaveCount(8)
+	await expect(text("right 3")).toHaveValue("r")
+	await app.click(1, 1)
+	expect((await app.components())[0].options).toEqual({
+		...labels,
+		"multipoles/muxdemux/NL": 2,
+		"multipoles/muxdemux/NR": 3,
+	})
+
+	const tikz = await app.exportTikz()
+	const saved = await app.components()
+	for (let i = 0; i < 2; i++) await app.press("Control+z")
+	expect(await app.components()).toEqual([mux])
+	await app.press("Control+a")
+	await expect(rows).toHaveCount(12)
+
+	await app.clear()
+	await app.importText(tikz)
+	expect(await app.hasReport()).toBe(false)
+	expect((await app.components())[0].options).toEqual(saved[0].options)
+	expect(await app.exportTikz()).toBe(tikz)
+	expect((await app.exportSvg()).toLowerCase()).not.toContain("<text")
+})
+
+test("labels of several multiplexers: the pins that all of them have", async ({ app, page }) => {
+	const rows = page.locator('[aria-label^="Text of "]')
+	await app.importText(
+		"\\node[muxdemux, muxdemux def={NL=2}] at (2, 5) {}; \\node[muxdemux, muxdemux def={NL=4, NB=0}] at (7, 5) {};"
+	)
+	await app.press("Control+a")
+	await expect(rows).toHaveCount(3)
+	await page.locator('[aria-label="Text of left 2"]').fill("x")
+	for (const component of await app.components()) {
+		expect(component.options["multipoles/muxdemux/label/L2"]).toBe("x")
+	}
+	// the rows follow the number of pins
+	await page.locator("#propertiesEntries .row", { hasText: "Left pins" }).locator('input[type="number"]').fill("5")
+	await expect(rows).toHaveCount(6)
+	await expect(page.locator('[aria-label="Text of left 2"]')).toHaveValue("x")
+})

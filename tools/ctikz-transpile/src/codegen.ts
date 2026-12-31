@@ -25,7 +25,7 @@ const INFIX: Record<string, [string, number]> = {
 	"/": ["/", 6],
 	"mod": ["%", 6],
 }
-const BOOL_OPS = new Set(["<", ">", "<=", ">=", "==", "!=", "!", "&&", "||", "inlist"])
+const BOOL_OPS = new Set(["<", ">", "<=", ">=", "==", "!=", "!", "&&", "||", "inlist", "haskey"])
 const FN: Record<string, string> = {
 	trunc: "Math.trunc",
 	round: "m.round",
@@ -87,7 +87,13 @@ function js(v: V, prec = 0, asBool = false): string {
 	else if (e.op === "textheight") s = `rt.textHeight(${a.map((x) => js(x)).join(", ")})`
 	else if (e.op === "adjust") s = `rt.transformAdjust(${a.map((x) => js(x)).join(", ")})`
 	else if (e.op === "linescale") s = `rt.lineScale(${js(a[0])})`
-	else if (e.op === "num") s = `Number(${js(a[0])})`
+	else if (e.op === "key" || e.op === "haskey") {
+		s = `p[${a.map((x) => js(x, 5)).join(" + ")}]`
+		if (e.op === "haskey") {
+			s += " !== undefined"
+			p = 3
+		}
+	} else if (e.op === "num") s = `Number(${js(a[0])})`
 	else if (e.op === "brx" || e.op === "bry")
 		s = `m.borderRect(${a.map((x) => js(x)).join(", ")}).${e.op === "brx" ? "x" : "y"}`
 	else s = `${FN[e.op]}(${a.map((x) => js(x)).join(", ")})`

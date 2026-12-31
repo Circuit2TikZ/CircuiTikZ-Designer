@@ -6,7 +6,7 @@ import * as generated from "../../../src/generated/ctikz/components.ts"
 import { LIBRARY } from "../../../src/generated/ctikz/library.ts"
 import { numberCases } from "./numbercases.ts"
 import { pinsOf } from "../../../src/scripts/ctikz/library.ts"
-import { pinLabelOptions } from "../../../src/scripts/ctikz/pinLabels.ts"
+import { type LabeledShape, pinLabelOptions } from "../../../src/scripts/ctikz/pinLabels.ts"
 import { thicknessKey } from "../../../src/scripts/ctikz/classKeys.ts"
 import { documentOptions, effectiveParams, prepareNode } from "../../../src/scripts/ctikz/nodeDrawing.ts"
 import { numberOptions } from "../../../src/scripts/ctikz/optionSwitches.ts"
@@ -23,20 +23,53 @@ const TURNS = [
 	{ rotation: 30, scaleX: -1.5, scaleY: 1.5, lineWidth: 1, thickness: 4 },
 	{ rotation: 90, scaleX: 2, scaleY: 1, lineWidth: 0.4, thickness: 1 },
 ]
-/** Labels of flip-flop pins: texts, clock wedges and negation circles */
-const PIN_LABELS = [
+/** Labels of flip-flop pins */
+const FLIPFLOP = [
 	{ "pin 1": { text: "A" }, "pin 2": { text: "$x_1$, y", clock: true }, "pin 5": { text: "\\ctikztextnot{EN}" } },
 	{ "pin 3": { negated: true, clock: true }, "pin 4": { text: "", negated: true }, "pin 6": { clock: true } },
 	{ "up": { text: "S", clock: true, negated: true }, "down": { text: "R", negated: true }, "pin 1": { text: "" } },
 	{ "up": { clock: true }, "down": { text: "$\\alpha$", clock: true }, "pin 5": { clock: true, negated: true } },
-]
+].map((labels) => pinLabelOptions("flipflop", labels))
+const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
+/** Labels of multiplexer pins at all places, for the first `n` pins of each side */
+const muxLabels = (n: number, kinds: (side: string, i: number) => string[]) =>
+	`muxdemux label={${["L", "R", "B", "T"].flatMap((side) => range(n).flatMap((i) => kinds(side, i))).join(", ")}}`
+const OUTSIDE: Record<string, string[]> = { L: ["LU", "LD"], R: ["RU", "RD"], B: ["BL", "BR"], T: ["TL", "TR"] }
+const MANY = "muxdemux def={NL=5, NR=3, NB=4, NT=2, Lh=8, Rh=4, w=5}"
+const INSET = "muxdemux def={Lh=4, NL=2, Rh=8, NR=1, NB=1, NT=1, w=5, inset w=1, inset Lh=2, inset Rh=0}"
+/** Labels of pins: texts, clock wedges and negation circles */
+const PIN_LABELS: Record<LabeledShape, string[][]> = {
+	muxdemux: [
+		pinLabelOptions("muxdemux", {
+			"lpin 1": { text: "A" },
+			"lpin 2": { text: "$x_1$, y", clock: true },
+			"rpin 1": { text: "\\ctikztextnot{EN}", negated: true },
+			"bpin 1": { text: "0.50", clock: true, negated: true },
+			"bpin 2": { clock: true },
+		}),
+		[MANY, muxLabels(5, (side, i) => [`${side}${i}=${side}i${i}`])],
+		[MANY, muxLabels(5, (side, i) => [`${side}${i}=x${i}`, `c${side}${i}=${i % 2}`, `n${side}${i}=${i % 3}`])],
+		[MANY, muxLabels(5, (side, i) => OUTSIDE[side].map((kind) => `${kind}${i}=${kind}${i}`))],
+		[MANY, muxLabels(5, (side, i) => [`wi${side}${i}=${i % 2 ? 1 : -1}`, `wo${side}${i + 1}=${i % 3 ? 1 : -1}`])],
+		[MANY, "muxdemux label={N=n, S=s, W=w, E=e, Ni=ni, Si=si, Wi=wi, Ei=ei}"],
+		[INSET, muxLabels(2, (side, i) => [`${side}${i}=a${i}`, `c${side}${i}=1`, `n${side}${i}=1`])],
+		[INSET, "muxdemux label={L1=1, L2=, LU1=true, N=a, Wi={b, c}, cL2=-1, L9=x}", "no input leads"],
+		[
+			MANY,
+			"circuitikz/multipoles/muxdemux/square pins=1",
+			muxLabels(5, (side, i) => [`${side}${i}=q`, `n${side}${i}=1`]),
+		],
+		[MANY, "circuitikz/muxdemux/inner label xsep=6pt", muxLabels(3, (side, i) => [`${side}${i}=q`])],
+	],
+	flipflop: FLIPFLOP,
+}
 const cases: (Case & { label: string; turn: number; name: string; list: string[] })[] = []
 for (const node of nodes) {
 	if (only && !only.test(node.id)) continue
 	// The options last: `european xnor style=direct` changes the shape for the rest of the LaTeX document.
 	const options = [...node.choices.flatMap((choice) => choice.options), ...node.options].map((o) => o.name)
 	const numbers = numberCases(node.numbers).map((values) => numberOptions(node.numbers!, values, true))
-	const labels = node.pinLabels ? PIN_LABELS.map(pinLabelOptions) : []
+	const labels = node.pinLabels ? PIN_LABELS[node.pinLabels] : []
 	for (const list of [[], ...numbers, ...labels, ...options.map((o) => [o])])
 		TURNS.forEach(({ rotation, scaleX, scaleY, lineWidth, thickness }, turn) => {
 			const key = thickness && thicknessKey("node", node.id)
