@@ -126,3 +126,27 @@ test("a shortcut right after the library closes isn't lost in its search", async
 	await app.press("Escape")
 	expect((await app.components()).map(({ id }) => id)).toEqual(["ground"])
 })
+
+test("the snap points stay on a component with an upright text while it is dragged", async ({ app, page }) => {
+	// rounding errors of the direction drew these again, with new snap points
+	await app.importText("\\draw (0, -3) to[american voltage source] (2.5, -2);")
+	await app.press("Escape")
+	const distances = () =>
+		page.evaluate(() => {
+			const box = (element: Element) => element.getBoundingClientRect()
+			const text = box(document.querySelector("#canvas .clickBackground"))
+			const points = document.querySelectorAll('#canvas > circle[stroke="var(--bs-cyan)"]')
+			return Array.from(points, (point) => Math.round(box(point).x - text.x))
+		})
+	await app.move(1.25, -2.5)
+	await page.mouse.down()
+	await app.move(1.35, -2.6)
+	const first = await distances()
+	expect(first).toHaveLength(2)
+	for (let i = 2; i <= 30; i++) {
+		await app.move(1.25 + i * 0.1, -2.5 - i * 0.07)
+		expect(await distances()).toEqual(first)
+	}
+	await page.mouse.up()
+	expect(await distances()).toEqual([])
+})
