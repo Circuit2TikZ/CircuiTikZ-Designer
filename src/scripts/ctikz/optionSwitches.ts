@@ -3,7 +3,7 @@
 // default. No browser imports, so the tests can load this file.
 import { OPTIONS } from "../../generated/ctikz/options.ts"
 import type { LibraryNumber } from "./library.ts"
-import { isCount } from "./optstore.ts"
+import { isCount, OPEN_KEY } from "./optstore.ts"
 import { parseOption, type OptionKey, type OptionValue } from "../save/legacyOptions.ts"
 
 /**
@@ -113,7 +113,7 @@ export function isKnownDefault(key: string, value: unknown): value is OptionValu
 		return false
 	}
 	return (
-		(key in OPTIONS.params || handler !== undefined) &&
+		(key in OPTIONS.params || handler !== undefined || OPEN_KEY.test(key)) &&
 		(typeof value === "boolean" || typeof value === "number" || typeof value === "string")
 	)
 }

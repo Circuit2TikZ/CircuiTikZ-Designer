@@ -22,6 +22,16 @@ interface LoopSpec {
 	label: string
 }
 
+/** Runs an iteration that ends at the mark: a join around the loop may run it, one inside the iteration may not */
+function untilMark(e: Engine, end: MarkTok, run: () => void): void {
+	e.ownMarks.add(end)
+	try {
+		run()
+	} finally {
+		e.ownMarks.delete(end)
+	}
+}
+
 function mark(label: string, run: () => void): MarkTok {
 	return { k: "mark", label, run }
 }
@@ -116,11 +126,15 @@ export function summarize(e: Engine, spec: LoopSpec): void {
 		e.st.loopVars.set(key, name)
 	}
 	const snap = e.snapshot()
+	const positive = e.positive
 	const body = e.explore(() => {
+		// the variables have other values in the next iteration and after the loop
+		e.positive = new Set(positive)
 		const cont = spec.iteration(true)
 		e.writeBackLoopVars()
 		e.emit({ k: cont ? "continue" : "break" })
 	})
+	e.positive = positive
 	e.restore(snap)
 	for (const key of changed) e.st.loopVars.delete(key)
 	e.emit({ k: "loop", body })
@@ -155,7 +169,7 @@ export function installLoops(e: Engine): void {
 						e.defMacro("pgfmathcounter", strToks(String(n + 1)))
 					}
 				})
-				e.execToks([...body, cs("relax"), next, cs("fi")])
+				untilMark(e, next, () => e.execToks([...body, cs("relax"), next, cs("fi")]))
 				return cont
 			},
 		})
@@ -168,7 +182,8 @@ export function installLoops(e: Engine): void {
 			label: "\\loop",
 			iteration: () => {
 				let cont = false
-				e.execToks([...body, mark("loop-next", () => (cont = true)), cs("else"), cs("fi")])
+				const next = mark("loop-next", () => (cont = true))
+				untilMark(e, next, () => e.execToks([...body, next, cs("else"), cs("fi")]))
 				return cont
 			},
 		})

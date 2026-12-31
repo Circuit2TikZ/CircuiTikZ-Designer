@@ -37,6 +37,9 @@ export interface OptionTable {
 	handlers: Record<string, OptionHandler>
 }
 
+/** Parameters without a default, which the generated code reads by a computed name: the labels of multiplexer pins */
+export const OPEN_KEY = /^multipoles\/muxdemux\/label\/[A-Za-z]+\d*$/
+
 /** Larger counts, e.g. from a broken file, would only freeze the app: it draws them in a loop */
 const MAX_COUNT = 1000
 
@@ -210,7 +213,7 @@ export function applyOptions(
 		}
 		// a value key: /tikz/circuitikz/<param>
 		const param = full.startsWith("/tikz/circuitikz/") ? full.slice("/tikz/circuitikz/".length) : undefined
-		if (param !== undefined && param in table.params && value !== undefined) {
+		if (param !== undefined && (param in table.params || OPEN_KEY.test(param)) && value !== undefined) {
 			p[param] = convert(param, value)
 			return
 		}

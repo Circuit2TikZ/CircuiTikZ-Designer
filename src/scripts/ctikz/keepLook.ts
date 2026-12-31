@@ -5,6 +5,7 @@ import { DEFAULTS } from "../../generated/ctikz/components.ts"
 import { ANNOTATION_SETTINGS, OPTIONS } from "../../generated/ctikz/options.ts"
 import { circuitikzValue, classOf, keysRead } from "./nodeDrawing.ts"
 import { isKnownDefault, tikzOption } from "./optionSwitches.ts"
+import { OPEN_KEY } from "./optstore.ts"
 import { choiceTargets, circuitikzChoiceValue, isStyleChoice } from "./styleChoices.ts"
 import type { OptionValue } from "../save/legacyOptions.ts"
 
@@ -168,7 +169,7 @@ function affects(component: Saved, key: string): boolean {
 			}
 		}
 	}
-	if (reads.has(key)) {
+	if (reads.has(key) || (OPEN_KEY.test(key) && reads.has("multipoles/muxdemux/NL"))) {
 		return true
 	}
 	const shapeClass = classOf(type, name, written)

@@ -1,5 +1,6 @@
 import type { LibraryComponent, LibraryNumber } from "../ctikz/library"
 import { numberOf, pinsOf } from "../ctikz/library"
+import type { LabeledShape } from "../ctikz/pinLabels"
 
 export type SymbolOption = {
 	name: string
@@ -18,7 +19,8 @@ export class ComponentSymbol {
 	possibleOptions: SymbolOption[]
 	possibleEnumOptions: EnumOption[]
 	possibleNumbers: LibraryNumber[]
-	hasPinLabels: boolean
+	/** The shape, if its pins have labels */
+	pinLabels: LabeledShape | undefined
 	fillable: boolean
 
 	/**
@@ -51,7 +53,7 @@ export class ComponentSymbol {
 			options: options.map(toSymbolOption),
 		}))
 		this.possibleNumbers = component.numbers ?? []
-		this.hasPinLabels = component.pinLabels ?? false
+		this.pinLabels = component.pinLabels
 	}
 
 	/** The options of a new component: the first one of each choice that can't be empty */

@@ -32,6 +32,8 @@
 \def\makeatother{\catcode`\@=12\relax}
 \let\repeat=\fi
 \let\repeatpgfmathloop=\fi
+% taken out of the texts by \pgftext
+\let\llap\relax \let\rlap\relax
 \def\typeout#1{}
 \def\PackageWarning#1#2{}
 \def\PackageWarningNoLine#1#2{}
@@ -75,12 +77,10 @@
 \def\pgfkeysnovalue{\pgfkeysnovalue}
 \def\pgfkeysnovalue@text{\pgfkeysnovalue}
 \def\pgfkeysvalueof#1{\csname pgfk@#1\endcsname}
-\long\def\pgfkeysifdefined#1{%
-  \ifcsname pgfk@#1\endcsname
-    \expandafter\pgfutil@firstoftwo
-  \else
-    \expandafter\pgfutil@secondoftwo
-  \fi}
+% (with the code between \else and \fi: the transpiler can join branches that end there)
+\long\def\pgfkeysifdefined#1#2#3{\ifcsname pgfk@#1\endcsname#2\else#3\fi}
+% CircuiTikZ calls this hook without defining it: \csname would do that in one branch only
+\let\ctikz@hook@end@draw@default\relax
 \def\pgfutil@in@#1#2{\ctz@in@{#1}{#2}}
 \newif\ifpgfutil@in@
 %

@@ -40,7 +40,7 @@ export const strokeStyleChoices = []
 const createSymbol = (component) => ({
 	tikzName: component.id,
 	isNodeSymbol: component.type === "node",
-	hasPinLabels: component.pinLabels ?? false,
+	pinLabels: component.pinLabels,
 	fillable: component.fillable,
 	possibleOptions: component.options,
 	possibleEnumOptions: component.choices,

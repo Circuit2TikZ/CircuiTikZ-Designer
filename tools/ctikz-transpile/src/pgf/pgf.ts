@@ -174,6 +174,11 @@ export class Pgf {
 		let cur = ""
 		let prev: Tok | undefined
 		for (const t of e.expandFully(toks)) {
+			// a text without a width, on one side of the point
+			if (t.k === "cs" && (t.name === "llap" || t.name === "rlap")) {
+				h = t.name === "llap" ? "right" : "left"
+				continue
+			}
 			if (t.k === "sym") {
 				if (cur) parts.push(cur)
 				cur = ""
