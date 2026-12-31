@@ -9,6 +9,7 @@ import {
 	dashArrayToPattern,
 	PropertyCategories,
 	SectionHeaderProperty,
+	MAX_LENGTH,
 	SliderProperty,
 } from "../internal"
 
@@ -69,7 +70,7 @@ export function Strokable<TBase extends AbstractConstructor<CircuitComponent>>(B
 				100,
 				1,
 				new SVG.Number(this.strokeInfo.opacity * 100, "%"),
-				undefined,
+				{ min: 0, max: 100 },
 				undefined,
 				"stroke:opacity"
 			)
@@ -97,7 +98,7 @@ export function Strokable<TBase extends AbstractConstructor<CircuitComponent>>(B
 				10,
 				0.1,
 				this.strokeInfo.width,
-				undefined,
+				{ min: 0, max: MAX_LENGTH },
 				undefined,
 				"stroke:width"
 			)

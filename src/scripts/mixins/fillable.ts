@@ -35,7 +35,7 @@ export function Fillable<TBase extends AbstractConstructor<CircuitComponent>>(Ba
 				100,
 				1,
 				new SVG.Number(this.fillInfo.opacity * 100, "%"),
-				undefined,
+				{ min: 0, max: 100 },
 				undefined,
 				"fill:opacity"
 			)

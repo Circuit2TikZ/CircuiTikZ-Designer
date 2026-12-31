@@ -451,3 +451,57 @@ test("the sizes and colors of a seven segment display", async ({ app }) => {
 	expect(await app.exportTikz()).toContain("circuitikz/seven seg/color on=mycolor")
 	await expect(app.page.locator('[stroke="rgb(255,0,0)"]').first()).toBeAttached()
 })
+
+test("larger numbers than the ones of the slider can be typed, up to the limits of the component", async ({ app }) => {
+	const type = async (label: string, value: string, shown = value) => {
+		const input = app.property(label, "input[type=number]")
+		await app.fill(input, value)
+		await expect(input).toHaveValue(shown)
+	}
+	// as many pins as LaTeX draws, but both sides have the same number
+	await app.importText("\\node[dipchip] at (4,4) {};")
+	await type("Pins", "101", "102")
+	await type("Width", "7.25")
+	await type("Scale", "12")
+	await type("Line width", "6")
+	// LaTeX can't draw much larger ones
+	await type("Width", "1000", "100")
+	await type("Width", "7.25")
+	await type("Pin spacing", "0.02")
+	await type("Pin spacing", "99", "50")
+	await type("Pin spacing", "0.4")
+	await type("Scale", "1000", "100")
+	await type("Scale", "12")
+	await type("Line width", "1000", "20")
+	await type("Line width", "6")
+	const [chip] = await app.components()
+	expect(chip.options).toEqual({
+		"multipoles/dipchip/num pins": 102,
+		"multipoles/dipchip/width": 7.25,
+		"multipoles/dipchip/pin spacing": 0.4,
+	})
+	const tikz = await app.exportTikz()
+	await app.clear()
+	await app.importText(tikz)
+	expect(await app.hasReport()).toBe(false)
+	expect(await app.components()).toEqual([chip])
+	// the app draws at most 1000
+	await type("Scale", "1")
+	await type("Pins", "99999", "1000")
+	await app.clear()
+
+	// angles don't have to be on the steps of the slider, but have limits
+	await app.importText("\\node[rotaryswitch] at (4,4) {};")
+	await type("Angle", "47")
+	await type("Angle", "200", "180")
+	await app.clear()
+
+	// CircuiTikZ draws at most 16 inputs of the american gates. Several gates get the number that each one can have.
+	await app.importText("\\node[american and port] at (4,4) {};\\node[ieeestd and port] at (8,4) {};")
+	await app.press("Control+a")
+	await app.fill(app.property("Inputs", "input[type=number]"), "40")
+	expect((await app.components()).map((gate) => gate.options)).toEqual([
+		{ "number inputs": 16 },
+		{ "number inputs": 40 },
+	])
+})

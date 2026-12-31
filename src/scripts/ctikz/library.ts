@@ -30,11 +30,11 @@ export interface LibraryNumber {
 	/** the TikZ key that takes it in a list, e.g. "muxdemux def" for `muxdemux def={NL=2, NR=1}` */
 	list?: string
 	displayName: string
-	/** for the panel. Other values are possible in files. */
+	/** for the slider of the panel. Larger values can be typed, and others are possible in files. */
 	min: number
 	max: number
 	step: number
-	/** CircuiTikZ draws at least and at most so many, whatever the value is */
+	/** the smallest and the largest value that can be typed, if they aren't the usual ones: LaTeX fails beyond them or draws the same */
 	limits?: [number, number]
 	/** what the value 0 stands for: a number or another key */
 	zero?: number | string

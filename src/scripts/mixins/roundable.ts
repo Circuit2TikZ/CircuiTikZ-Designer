@@ -3,6 +3,7 @@ import {
 	AbstractConstructor,
 	CircuitComponent,
 	ComponentSaveObject,
+	MAX_LENGTH,
 	PropertyCategories,
 	SliderProperty,
 } from "../internal"
@@ -32,7 +33,7 @@ export function Roundable<TBase extends AbstractConstructor<CircuitComponent>>(B
 				50,
 				0.5,
 				new SVG.Number(0, "pt"),
-				true,
+				{ min: 0, max: MAX_LENGTH },
 				undefined,
 				"corners:rounded"
 			)

@@ -7,10 +7,11 @@ import {
 	takeBlockText,
 } from "../ctikz/blockTexts"
 import { symbolThickness, thicknessKey } from "../ctikz/classKeys"
+import { OPTIONS } from "../../generated/ctikz/options"
 import { toHex } from "../ctikz/color"
 import type { LibraryColor, LibraryNumber } from "../ctikz/library"
 import { circuitikzValue, effectiveParams, isDefaultOption, type NodeDrawing } from "../ctikz/nodeDrawing"
-import { OPEN_KEY } from "../ctikz/optstore"
+import { MAX_COUNT, OPEN_KEY } from "../ctikz/optstore"
 import {
 	FLIPFLOP_PINS,
 	labelList,
@@ -34,6 +35,8 @@ import {
 	DefaultableSwitchProperty,
 	EnumOption,
 	ImportedOptionsProperty,
+	MAX_FACTOR,
+	MAX_LENGTH,
 	OptionValue,
 	parseOption,
 	PinLabelProperty,
@@ -43,6 +46,7 @@ import {
 	SavedOptions,
 	SectionHeaderProperty,
 	SymbolOption,
+	type TypedLimits,
 } from "../internal"
 
 const toKeyValue = (name: string) => {
@@ -52,6 +56,18 @@ const toKeyValue = (name: string) => {
 
 /** The entry of a choice for "none of its options": it follows the global default if the choice can have one */
 const DEFAULT_ENTRY = "-"
+
+/** The values that can be typed for a number: more than the slider offers, if CircuiTikZ has no limit */
+function typedLimits(number: LibraryNumber): TypedLimits {
+	const kind = OPTIONS.params[number.key]
+	const steps = kind === "count"
+	const largest =
+		steps ? MAX_COUNT
+		: kind === "length" ? MAX_LENGTH
+		: MAX_FACTOR
+	const [min, max] = number.limits ?? [number.min, largest]
+	return { min, max, steps }
+}
 
 /** A choice between values of one key, e.g. `tripoles/european not symbol`. It can follow a global default. */
 interface ValueChoice {
@@ -117,7 +133,7 @@ export class SymbolOptionProperties {
 				0.1,
 				null,
 				() => symbolThickness(this.type, symbol.tikzName, this.otherTikzOptions),
-				true,
+				{ min: 0, max: MAX_FACTOR },
 				"How thick the lines of the symbol are, relative to the line width",
 				"options:thickness"
 			)
@@ -159,7 +175,7 @@ export class SymbolOptionProperties {
 				number.step,
 				null,
 				() => this.numberInEffect(number.key),
-				true,
+				typedLimits(number),
 				undefined,
 				"options:number_" + number.key
 			)

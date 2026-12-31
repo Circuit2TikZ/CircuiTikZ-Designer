@@ -32,7 +32,8 @@ export function LineWidthable<TBase extends AbstractConstructor<CircuitComponent
 				5,
 				0.1,
 				new SVG.Number(DEFAULT_LINE_WIDTH, "pt"),
-				true,
+				// from about 22 pt, LaTeX can't draw some switches
+				{ min: 0.1, max: 20 },
 				"The width of all lines of the component",
 				"symbolcolor:width"
 			)
