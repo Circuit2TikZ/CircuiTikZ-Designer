@@ -424,6 +424,9 @@
 		],
 		"curve left, curve right, kink left, kink right": ["ferrocap"],
 		"midtap": ["cute inductor", "european inductor"],
+		"primup, primdown, centerprim": ["oosourceatrans"],
+		"primup, primdown, centerprim, secup, secdown, centersec": ["oosourcetrans"],
+		"prim1, prim2, centerprim, sec1, sec2, sec3, centersec, tert1, tert2, tert3, centertert": ["ooosource"],
 		"gate": [
 			"empty triac",
 			"empty thyristor",
@@ -456,9 +459,12 @@
 		"up, down": ["amp", "iamp"],
 		"clk": ["register"],
 		"dc up in, dc up out, dc down in, dc down out": ["sdcdc"],
-		"ac up in, dc up out, ac down in, dc down out": ["sacdc", "tacdc"],
-		"dc up in, ac up out, dc down in, ac down out": ["sdcac", "tdcac"],
-		"ac up in, ac up out, ac down in, ac down out": ["sacac", "tacac"],
+		"ac up in, dc up out, ac down in, dc down out": ["sacdc"],
+		"ac up in, ac mid in, dc up out, ac down in, dc down out": ["tacdc"],
+		"dc up in, ac up out, dc down in, ac down out": ["sdcac"],
+		"dc up in, ac up out, dc down in, ac mid out, ac down out": ["tdcac"],
+		"ac up in, ac up out, ac down in, ac down out": ["sacac"],
+		"ac up in, ac mid in, ac down in, ac up out, ac mid out, ac down out": ["tacac"],
 		"plus, minus": ["trx"],
 		"u1, u2, plus, minus": ["power"],
 		"in, out, top arc": ["open jumper"],
@@ -500,10 +506,28 @@
 				"pfetd",
 				"nujt",
 				"pujt",
+				"njfet",
+				"pjfet",
 			],
 		},
 		{ "name": "arrowmos" },
 		{ "name": "bulk", "addPins": ["bulk"] },
+		// the back gate. It is only drawn at a bulk, which some transistors always have. Only the MOSFETs with an arrow have the dot.
+		{ "name": "fdsoi", "displayName": "FDSOI back gate", "addPins": ["bulk"], "only": ["nigfete", "pigfete"] },
+		{
+			"name": "fdsoi",
+			"displayName": "FDSOI back gate",
+			"only": ["nfet", "nfetd", "pfet", "pfetd", "nigfetebulk", "nigfetd", "pigfetebulk", "pigfetd"],
+		},
+		{
+			"choice": "FDSOI back gate (with bulk)",
+			"only": ["nmos", "nmosd", "pmos", "pmosd"],
+			"also": ["nmos", "nmosd", "pmos", "pmosd"],
+			"options": [
+				{ "name": "fdsoi", "displayName": "line" },
+				{ "name": "fdsoidot", "displayName": "dot" },
+			],
+		},
 		{ "name": "tripoles/hemt/split gate=true", "displayName": "split gate" },
 		{ "name": "ferroel gate" },
 		{ "name": "solderdot" },
@@ -614,6 +638,54 @@
 			"only": ["bare7seg"],
 			"options": [{ "name": "seven seg/box=on", "displayName": "on" }],
 		},
+		// transformer sources
+		{
+			"choice": "Primary winding",
+			"options": [
+				{ "name": "prim=delta", "displayName": "delta" },
+				{ "name": "prim=wye", "displayName": "wye" },
+				{ "name": "prim=eyw", "displayName": "wye upside down" },
+				{ "name": "prim=xdelta", "displayName": "split delta" },
+				{ "name": "prim=zig", "displayName": "zigzag" },
+			],
+		},
+		{
+			"choice": "Secondary winding",
+			"options": [
+				{ "name": "sec=delta", "displayName": "delta" },
+				{ "name": "sec=wye", "displayName": "wye" },
+				{ "name": "sec=eyw", "displayName": "wye upside down" },
+				{ "name": "sec=xdelta", "displayName": "split delta" },
+				{ "name": "sec=zig", "displayName": "zigzag" },
+			],
+		},
+		{
+			"choice": "Tertiary winding",
+			"options": [
+				{ "name": "tert=delta", "displayName": "delta" },
+				{ "name": "tert=wye", "displayName": "wye" },
+				{ "name": "tert=eyw", "displayName": "wye upside down" },
+				{ "name": "tert=xdelta", "displayName": "split delta" },
+				{ "name": "tert=zig", "displayName": "zigzag" },
+			],
+		},
+		{
+			"name": "oo upper winding=0.7",
+			"displayName": "Upper winding",
+			"addPins": ["uppertop", "topleft", "topright", "centerupper"],
+		},
+		{
+			"choice": "Symbol of upper winding",
+			"only": ["oosourcetrans", "oosourceatrans"],
+			"also": ["oosourcetrans", "oosourceatrans"],
+			"options": [
+				{ "name": "upper=delta", "displayName": "delta" },
+				{ "name": "upper=wye", "displayName": "wye" },
+				{ "name": "upper=eyw", "displayName": "wye upside down" },
+				{ "name": "upper=xdelta", "displayName": "split delta" },
+				{ "name": "upper=zig", "displayName": "zigzag" },
+			],
+		},
 		// path components
 		{ "name": "twolineschoke", "displayName": "two lines" },
 		{ "name": "diode straight whiskers", "displayName": "straight whiskers" },
@@ -652,6 +724,28 @@
 				{ "name": "multipoles/rotary/shape=circ", "displayName": "filled" },
 			],
 		},
+		// CircuiTikZ has more shapes, but the pins are only at the right place for these
+		{
+			"choice": "Contacts",
+			"options": [
+				{ "name": "bipoles/cuteswitch/shape=ocirc", "displayName": "open" },
+				{ "name": "bipoles/cuteswitch/shape=circ", "displayName": "filled" },
+			],
+		},
+		{
+			"choice": "Contacts",
+			"options": [
+				{ "name": "bipoles/jumper/shape=ocirc", "displayName": "open" },
+				{ "name": "bipoles/jumper/shape=circ", "displayName": "filled" },
+			],
+		},
+		{
+			"choice": "Contacts",
+			"options": [
+				{ "name": "bipoles/wfuse/shape=ocirc", "displayName": "open" },
+				{ "name": "bipoles/wfuse/shape=circ", "displayName": "filled" },
+			],
+		},
 		{ "name": "bipoles/currtap/fill=none", "displayName": "no fill" },
 		{ "name": "bipoles/wfuse/dots=false", "displayName": "no dots" },
 		{ "name": "sparkgap/circle", "displayName": "circle" },
@@ -659,6 +753,8 @@
 		{ "name": "ideal filter" },
 		{ "name": "bipoles/tline/bare", "displayName": "bare" },
 		// blocks
+		{ "name": ">", "displayName": "Input arrow" },
+		{ "name": "dashed", "displayName": "Dashed border" },
 		{
 			"choice": "Boxed",
 			"only": ["mixer", "adder", "oscillator", "circulator"],
@@ -811,7 +907,22 @@
 			"min": 0,
 			"max": 1,
 			"step": 0.05,
-			"only": ["dipchip", "qfpchip", "muxdemux", "demux", "one bit adder", "ALU"],
+			"only": [
+				"dipchip",
+				"qfpchip",
+				"muxdemux",
+				"demux",
+				"one bit adder",
+				"ALU",
+				"latch",
+				"flipflop SR",
+				"flipflop D",
+				"flipflop T",
+				"flipflop JK",
+				"flipflop",
+			],
+			// without labels, it has no pins
+			"also": ["flipflop"],
 		},
 		{
 			"key": "multipoles/external pad fraction",

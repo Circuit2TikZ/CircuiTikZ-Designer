@@ -71,9 +71,12 @@ for (const [id, symbol] of symbols) {
 	const { DEFAULTS } = await import(`${src}generated/ctikz/components.ts`)
 	// CircuiTikZ has no "off" for these, so they can't follow a global default
 	const NO_OFF = [
+		">",
 		"add async SR",
 		"box",
 		"boxed",
+		"circuitikz/>",
+		"dashed",
 		"dot on notQ",
 		"en amp text A",
 		"filament",
