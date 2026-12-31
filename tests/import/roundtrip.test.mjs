@@ -138,6 +138,16 @@ test("characters of texts and arrow tips are no mistakes, others are", () => {
 	assert.equal(unrecognised('\\node at (0,0) {ü € <a> "q" it\'s};'), 0)
 	assert.equal(unrecognised("\\draw (0,0) to[R, l={$u'(t)$}, v=$u'$] (2,0);"), 0)
 	assert.equal(unrecognised("\\draw[|-|] (0,0) -- (2,0);"), 0)
+	assert.equal(unrecognised("\\node[twoport, t=5 €] at (0,0) {};"), 0)
+	const { component, messages } = importOne("\\draw (0,0) to[R, l=5 €, v=ü'] (2,0);")
+	assert.equal(component.label.value, "5 €")
+	assert.equal(component.voltage.label, "ü'")
+	assert.deepEqual(messages, [])
+	// an option that isn't known because of the character is still reported, once
+	assert.match(
+		importOne("\\draw (0,0) to[R, §x=1] (2,0);").messages.join("\n"),
+		/^[^\n]*"§x=1" was not imported[^\n]*$/
+	)
 	assert.equal(unrecognised("\\draw (0,0) § (2,0);"), 1)
 	assert.equal(unrecognised("\\resizebox{1cm}{!}{\\begin{circuitikz}\\draw (0,0) § (2,0);\\end{circuitikz}}"), 1)
 })

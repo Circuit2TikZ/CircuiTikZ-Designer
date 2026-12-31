@@ -62,7 +62,7 @@ export function tokenizeTikz(source: string, collector: DiagnosticsCollector): T
 	let i = 0
 	let line = 1
 	let col = 1
-	// where a character may be part of a text or of an arrow tip: `{Größe}`, `$u'(t)$`, `[|-|]`
+	// where a character may be part of a text, an option or an arrow tip: `{Größe}`, `$u'(t)$`, `[l=5 €]`, `[|-|]`
 	let braces = 0
 	let brackets = 0
 	let math = false
@@ -337,7 +337,9 @@ export function tokenizeTikz(source: string, collector: DiagnosticsCollector): T
 		// ---------- Unrecognised character ------------------------------- //
 		advance()
 		push("ILLEGAL", start, startLine, startCol)
-		if (braces > 0 || math || (ch === "|" && brackets > 0)) continue
+		// Texts and options are cut out of the source with all their characters: `[R, l=5 €]`. If an option isn't known because
+		// of one, the transformer reports the whole option.
+		if (braces > 0 || math || brackets > 0) continue
 		collector.warning(`Unrecognised character '${ch}' - ignored.`, {
 			line: startLine,
 			column: startCol,
