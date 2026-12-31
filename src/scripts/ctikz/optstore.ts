@@ -41,7 +41,7 @@ export interface OptionTable {
 export const OPEN_KEY = /^multipoles\/muxdemux\/label\/[A-Za-z]+\d*$/
 
 /** Larger counts, e.g. from a broken file, would only freeze the app: it draws them in a loop */
-const MAX_COUNT = 1000
+export const MAX_COUNT = 1000
 
 /** Whether a count can be drawn: a whole number that isn't negative or huge */
 export function isCount(value: unknown): boolean {

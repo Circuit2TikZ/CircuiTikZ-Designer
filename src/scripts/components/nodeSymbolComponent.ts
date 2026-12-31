@@ -10,6 +10,7 @@ import {
 	InfoProperty,
 	LineWidthable,
 	MainController,
+	MAX_FACTOR,
 	NodeComponent,
 	NodeSaveObject,
 	PropertyCategories,
@@ -89,7 +90,7 @@ export class NodeSymbolComponent extends LineWidthable(SymbolColorable(NodeCompo
 			10,
 			0.01,
 			new SVG.Number(1),
-			true,
+			{ min: 0.1, max: MAX_FACTOR },
 			undefined,
 			"manipulation:scale"
 		)

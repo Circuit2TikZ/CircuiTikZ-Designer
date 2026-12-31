@@ -15,6 +15,7 @@ import {
 	labelMetrics,
 	EnvironmentVariableController,
 	tikzMath,
+	MAX_FACTOR,
 } from "../internal"
 import {
 	drawVoltage,
@@ -122,7 +123,7 @@ export function Voltageable<TBase extends AbstractConstructor<BipoleComponent>>(
 				0.1,
 				null,
 				() => this.voltageSettingInEffect(this.bumpSetting),
-				false,
+				{ min: -MAX_FACTOR, max: MAX_FACTOR },
 				"How much the voltage arrow should bump away from the component",
 				"voltage:bump"
 			)
@@ -137,7 +138,7 @@ export function Voltageable<TBase extends AbstractConstructor<BipoleComponent>>(
 				0.1,
 				null,
 				() => this.voltageSettingInEffect(this.distanceSetting),
-				true,
+				{ min: 0, max: 0.99 },
 				"How far away from the component the voltage arrow should start/end",
 				"voltage:distance"
 			)
@@ -151,7 +152,7 @@ export function Voltageable<TBase extends AbstractConstructor<BipoleComponent>>(
 				0.1,
 				null,
 				() => this.voltageSettingInEffect({ key: "voltage/shift", defaultValue: 0 }),
-				false,
+				{ min: -MAX_FACTOR, max: MAX_FACTOR },
 				undefined,
 				"voltage:shift"
 			)

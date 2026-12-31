@@ -8,6 +8,7 @@ import {
 	PathComponent,
 	PathLabelable,
 	PathSaveObject,
+	MAX_FACTOR,
 	PropertyCategories,
 	SectionHeaderProperty,
 	SelectionController,
@@ -76,7 +77,7 @@ export abstract class BipoleComponent extends PathLabelable(PathComponent) {
 			10,
 			0.01,
 			new SVG.Number(1),
-			true,
+			{ min: 0.1, max: MAX_FACTOR },
 			undefined,
 			"manipulation:scale"
 		)

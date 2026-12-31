@@ -19,6 +19,7 @@ import {
 	PropertyCategories,
 	renderMathJax,
 	SectionHeaderProperty,
+	MAX_FACTOR,
 	SliderProperty,
 	TikzNodeCommand,
 } from "../internal"
@@ -110,7 +111,7 @@ export function PositionLabelable<TBase extends AbstractConstructor<CircuitCompo
 				1,
 				0.01,
 				new SVG.Number(0.12, "cm"),
-				undefined,
+				{ min: -MAX_FACTOR, max: MAX_FACTOR },
 				undefined,
 				"label:gap"
 			)
@@ -272,7 +273,7 @@ export function PathLabelable<TBase extends AbstractConstructor<PathComponent>>(
 				1,
 				0.01,
 				new SVG.Number(0.12, "cm"),
-				undefined,
+				{ min: -MAX_FACTOR, max: MAX_FACTOR },
 				undefined,
 				"label:gap"
 			)

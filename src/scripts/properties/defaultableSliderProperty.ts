@@ -1,4 +1,4 @@
-import { CanvasController, EditableProperty, Undo } from "../internal"
+import { CanvasController, EditableProperty, type TypedLimits, Undo } from "../internal"
 
 /**
  * A number which can follow a global default, e.g. the voltage shift of a component: the value is null while it follows
@@ -13,8 +13,7 @@ export class DefaultableSliderProperty extends EditableProperty<number | null> {
 
 	/**
 	 * @param resolveDefault the value while it follows the default, e.g. from the global defaults
-	 * @param restrictToRange whether a typed value is limited to min and max, too. If they and the step are whole
-	 *   numbers, it is also rounded to the step.
+	 * @param limits of a typed value. Without them, any number can be typed.
 	 */
 	public constructor(
 		label: string,
@@ -23,7 +22,7 @@ export class DefaultableSliderProperty extends EditableProperty<number | null> {
 		public readonly step: number,
 		initialValue: number | null,
 		private readonly resolveDefault: () => number,
-		public readonly restrictToRange = false,
+		public readonly limits?: TypedLimits,
 		tooltip = "",
 		id = ""
 	) {
@@ -65,8 +64,8 @@ export class DefaultableSliderProperty extends EditableProperty<number | null> {
 		// the slider gets the rest of the line
 		this.numberInput.style.flex = "0 0 4.5rem"
 		this.numberInput.type = "number"
-		this.numberInput.min = String(this.min)
-		this.numberInput.max = String(this.max)
+		this.numberInput.min = String((this.limits ?? this).min)
+		this.numberInput.max = String((this.limits ?? this).max)
 		this.numberInput.step = String(this.step)
 		this.numberInput.addEventListener("input", () => {
 			const value = Number.parseFloat(this.numberInput.value)
@@ -103,13 +102,12 @@ export class DefaultableSliderProperty extends EditableProperty<number | null> {
 
 	/** The value that the property gets for a typed one */
 	public limit(value: number): number {
-		if (!this.restrictToRange) {
+		if (!this.limits) {
 			return value
 		}
-		const limited = Math.min(Math.max(value, this.min), this.max)
-		return [this.min, this.max, this.step].every(Number.isInteger) ?
-				this.min + Math.round((limited - this.min) / this.step) * this.step
-			:	limited
+		const { min, max, steps } = this.limits
+		const limited = Math.min(Math.max(value, min), max)
+		return steps ? min + Math.round((limited - min) / this.step) * this.step : limited
 	}
 
 	/** Sets the value on the component */
@@ -183,7 +181,7 @@ class MultiDefaultableSliderProperty extends DefaultableSliderProperty {
 			first.step,
 			null,
 			() => members[0].effective,
-			first.restrictToRange,
+			first.limits,
 			first["tooltip"],
 			first.id
 		)
@@ -205,9 +203,13 @@ class MultiDefaultableSliderProperty extends DefaultableSliderProperty {
 		return this.members.every((member) => member.value === null)
 	}
 
+	/** The members can have different limits, e.g. a gate that has at most 16 inputs: setTo limits the value for each one */
+	public limit(value: number): number {
+		return value
+	}
+
 	protected setTo(value: number) {
 		for (const member of this.members) {
-			// a member can have a smaller range, e.g. a gate that has at most 16 inputs
 			member.updateValue(member.limit(value), true)
 		}
 		this.updateHTML()

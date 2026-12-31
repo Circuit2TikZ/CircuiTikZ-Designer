@@ -72,7 +72,7 @@ export function Currentable<TBase extends AbstractConstructor<BipoleComponent>>(
 				0.1,
 				null,
 				() => this.placedPath()?.setting("current/distance") ?? 0.5,
-				true,
+				{ min: 0, max: 1 },
 				"How far along the line the current arrow is.",
 				"current:distance"
 			)

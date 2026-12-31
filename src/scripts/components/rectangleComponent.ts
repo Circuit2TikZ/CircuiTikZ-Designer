@@ -15,6 +15,7 @@ import {
 	SectionHeaderProperty,
 	ShapeComponent,
 	ShapeSaveObject,
+	MAX_LENGTH,
 	SliderProperty,
 	SnapPoint,
 	strokeStyleChoices,
@@ -248,7 +249,7 @@ export class RectangleComponent extends Roundable(ShapeComponent) {
 			10,
 			0.1,
 			new SVG.Number(5, "pt"),
-			undefined,
+			{ min: 0, max: MAX_LENGTH },
 			undefined,
 			"text:innersep"
 		)

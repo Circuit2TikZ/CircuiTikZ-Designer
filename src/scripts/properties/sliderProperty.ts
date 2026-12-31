@@ -1,6 +1,23 @@
 import * as SVG from "@svgdotjs/svg.js"
 import { CanvasController, EditableProperty, Undo } from "../internal"
 
+/** The values that can be typed. They can go beyond the slider, which only offers the usual ones. */
+export interface TypedLimits {
+	min: number
+	max: number
+	/** whether it is rounded to the steps of the slider, e.g. for the pins of a chip with two sides */
+	steps?: boolean
+}
+
+/**
+ * The largest factor of a size, e.g. of the scale, without a limit of its own. Most are multiples of 1.4 cm: LaTeX stops
+ * with "Dimension too large" from about 200 to 400.
+ */
+export const MAX_FACTOR = 100
+
+/** The largest length in pt without a limit of its own. LaTeX has lengths up to 16383 pt. */
+export const MAX_LENGTH = 1000
+
 export class SliderProperty extends EditableProperty<SVG.Number> {
 	public eq(first: SVG.Number, second: SVG.Number): boolean {
 		if (first == null || second == null) {
@@ -20,7 +37,7 @@ export class SliderProperty extends EditableProperty<SVG.Number> {
 
 	private fractionDigits: number
 	private integerDigits: number
-	private restrictToRange: boolean
+	private limits: TypedLimits | undefined
 
 	public constructor(
 		label: string,
@@ -28,7 +45,7 @@ export class SliderProperty extends EditableProperty<SVG.Number> {
 		max: number,
 		step: number,
 		initalValue?: SVG.Number,
-		restrictToRange: boolean = false,
+		limits?: TypedLimits,
 		tooltip = "",
 		id: string = ""
 	) {
@@ -37,7 +54,7 @@ export class SliderProperty extends EditableProperty<SVG.Number> {
 		this.min = min
 		this.max = max
 		this.step = step
-		this.restrictToRange = restrictToRange
+		this.limits = limits
 
 		if (step > 0) {
 			this.fractionDigits = 0
@@ -84,8 +101,8 @@ export class SliderProperty extends EditableProperty<SVG.Number> {
 		this.numberInput.style.minWidth = "4.5rem"
 		this.numberInput.type = "number"
 		this.numberInput.value = !Number.isNaN(this.value.value) ? this.value.value.toString() : "*"
-		this.numberInput.min = this.min.toString()
-		this.numberInput.max = this.max.toString()
+		this.numberInput.min = (this.limits?.min ?? this.min).toString()
+		this.numberInput.max = (this.limits?.max ?? this.max).toString()
 		this.numberInput.step = this.step.toString()
 		col.appendChild(this.numberInput)
 
@@ -97,9 +114,8 @@ export class SliderProperty extends EditableProperty<SVG.Number> {
 			let newValue = Number.parseFloat(this.numberInput.value)
 
 			if (!isNaN(newValue)) {
-				if (this.restrictToRange) {
-					newValue = newValue < this.min ? this.min : newValue
-					newValue = newValue > this.max ? this.max : newValue
+				if (this.limits) {
+					newValue = Math.min(Math.max(newValue, this.limits.min), this.limits.max)
 				}
 				this.updateValue(new SVG.Number(newValue, this.value.unit))
 				this.updateSliderInput()
@@ -168,7 +184,7 @@ export class SliderProperty extends EditableProperty<SVG.Number> {
 			this.max,
 			this.step,
 			allEqual ? properties[0].value : new SVG.Number(NaN, first.value.unit),
-			this.restrictToRange,
+			this.limits,
 			this.tooltip,
 			this.id
 		)
