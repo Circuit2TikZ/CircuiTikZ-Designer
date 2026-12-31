@@ -142,7 +142,8 @@ export class PathSymbolComponent extends Currentable(
 		const tikzOptions = this.symbolOptions()
 		// the drawing only needs to know if there is a fill color, updateSymbolColors sets the variable
 		const fill = this.symbolFillColor === null ? null : "var(--fill-color)"
-		const placement = { ...this.placement(), direction: this.rotationDeg }
+		// without the rounding errors of moving, which would draw it again
+		const placement = { ...this.placement(), direction: Math.round(this.rotationDeg * 1e6) / 1e6 }
 		const currentKey = () => {
 			const { direction, mirror, ...always } = placement
 			return JSON.stringify([
@@ -178,10 +179,16 @@ export class PathSymbolComponent extends Currentable(
 		const { mid, viewBox, pins } = this.geometry
 		renderDrawing(this.componentVisualization, drawing, pathPalette, mid, viewBox, this.idPrefix)
 
-		this.snappingPoints = [
-			...this.createEndSnapPoints(),
-			...pins.map((pin) => new SnapPoint(this, pin.name, pin.point.add(mid))),
-		]
+		// The same points as long as it has the same pins: a drag or a group keeps the ones it started with
+		const pinPoints = this.snappingPoints?.slice(2)
+		if (pinPoints?.length === pins.length && pins.every(({ name }, i) => name === pinPoints[i].anchorName)) {
+			pins.forEach(({ point }, i) => pinPoints[i].updateRelPosition(point.add(mid)))
+		} else {
+			this.snappingPoints = [
+				...this.createEndSnapPoints(),
+				...pins.map((pin) => new SnapPoint(this, pin.name, pin.point.add(mid))),
+			]
+		}
 		return true
 	}
 
