@@ -35,6 +35,7 @@ import { LIBRARY } from "../../generated/ctikz/library"
 import { OPTIONS } from "../../generated/ctikz/options"
 import type { OptionValue } from "../save/legacyOptions"
 import { expandMacros } from "./macroExpander"
+import { annotationOfName, componentOfName, type StyleFamily } from "./symbolNames"
 import {
 	convertDimension,
 	cssToHex,
@@ -163,68 +164,6 @@ export function transformTikz(sourceText: string): ImportResult {
 // Transform context: symbol lookup, named-point table, diagnostics
 // ===================================================================================== //
 
-/**
- * CircuiTikZ short-form aliases. In CircuiTikZ itself, `to[R=1k]` expands into the currently
- * configured resistor symbol (american or european depending on `\ctikzset{resistors/style=...}`).
- * The Designer's symbol library stores the expanded names (`"american resistor"`, …) so we need
- * this map to resolve the short form.
- *
- * Each entry lists candidate long-names in preference order - if the first isn't available (some
- * bundles ship only one style), the next is tried. Lowercase keys; lookup lowercases the input.
- */
-/** Lowercase CircuiTikZ annotation keys that must not resolve through the alias table. */
-const ANNOTATION_KEYS = new Set<string>(["l", "v", "i"])
-
-export const CIRCUITIKZ_ALIASES: Record<string, string[]> = {
-	// Passives
-	"r": ["american resistor", "european resistor", "generic"],
-	"vr": ["american potentiometer", "european potentiometer", "american resistor"],
-	"l": ["american inductor", "cute inductor", "european inductor"],
-	"vl": ["american inductor", "cute inductor"],
-	"c": ["capacitor"],
-	"vc": ["capacitor"],
-	// Diodes
-	"d": ["empty diode", "full diode", "empty led", "full led"],
-	"led": ["empty led", "full led"],
-	"zd": ["empty Zener diode", "full Zener diode"],
-	"zzd": ["empty ZZener diode", "full ZZener diode"],
-	"sd": ["empty Schottky diode", "full Schottky diode"],
-	"td": ["empty tunnel diode", "full tunnel diode"],
-	"pd": ["empty photodiode", "full photodiode"],
-	"tvsd": ["empty TVS diode", "full TVS diode"],
-	"sr": ["empty Shockley diode", "full Shockley diode"],
-	// Sources
-	"v": ["american voltage source", "european voltage source", "battery"],
-	"i": ["american current source", "european current source"],
-	"sv": ["sinusoidal voltage source", "american voltage source"],
-	"si": ["sinusoidal current source", "american current source"],
-	"iv": ["american voltage source"],
-	// Meters
-	"ammeter": ["ammeter"],
-	"voltmeter": ["voltmeter"],
-	"ohmmeter": ["rmeter"],
-	// Switches / misc
-	"sw": ["cute switch", "switch"],
-	"short": [], // `to[short]` means "just a wire" - empty candidate list so we fall through to wire.
-	"battery": ["battery"],
-	"battery1": ["battery1"],
-	"battery2": ["battery2"],
-	"lamp": ["lamp"],
-	"bulb": ["lamp"],
-	"ground": ["ground"],
-	// Logic gates: `and port` is the style chosen with `logic ports=...` (american by default).
-	...Object.fromEntries(
-		["and", "or", "not", "nand", "nor", "xor", "xnor", "buffer"].map((g) => [
-			`${g} port`,
-			[`american ${g} port`, `european ${g} port`, `ieeestd ${g} port`],
-		])
-	),
-	"schmitt port": ["ieeestd schmitt port"],
-	"invschmitt port": ["ieeestd invschmitt port"],
-	"blank port": ["european blank port"],
-	"blank not port": ["european blank not port"],
-}
-
 class TransformContext {
 	/** `MainController.instance.symbols` snapshot - captured once per import for speed. */
 	private readonly symbols: ComponentSymbol[]
@@ -256,31 +195,11 @@ class TransformContext {
 	}
 
 	findSymbol(name: string): ComponentSymbol | undefined {
-		// 1. Direct match (canonical, dash-to-space, or lowercased form).
-		const direct =
-			this.symbolsByTikzName.get(name) ??
-			this.symbolsByTikzName.get(name.replace(/-/g, " ")) ??
-			this.symbolsByTikzName.get(name.toLowerCase())
-		if (direct) return direct
-		// 2. CircuiTikZ short-form aliases (R, V, L, C, D, ...). Try each candidate long-name in
-		// preference order until one resolves. CircuiTikZ keys are case-sensitive: lowercase
-		// `l`, `v` and `i` are the label, voltage and current annotations, never a component.
-		if (ANNOTATION_KEYS.has(name)) return undefined
-		let aliases = CIRCUITIKZ_ALIASES[name.toLowerCase()]
-		if (aliases) {
-			// A global style (\ctikzset{resistor=european}, \begin{circuitikz}[european], ...) moves
-			// the candidates of that style to the front.
-			const pref = this.preferredStyle(name)
-			if (pref)
-				aliases = [...aliases].sort(
-					(a, b) => Number(b.startsWith(pref + " ")) - Number(a.startsWith(pref + " "))
-				)
-			for (const candidate of aliases) {
-				const hit = this.symbolsByTikzName.get(candidate) ?? this.symbolsByTikzName.get(candidate.toLowerCase())
-				if (hit) return hit
-			}
-		}
-		return undefined
+		// `l`, `v` and `i` are the label, the voltage and the current of a component
+		if (/^[lvi]$/.test(name)) return undefined
+		// CircuiTikZ's names first: they only differ by upper and lower case, e.g. `vC` and `VC`, or `VCo` and `vco`
+		const id = componentOfName(name, this.stylePrefs) ?? componentOfName(name.replace(/-/g, " "), this.stylePrefs)
+		return this.symbolsByTikzName.get(id) ?? this.symbolsByTikzName.get(name.toLowerCase())
 	}
 
 	rememberPoint(name: string, point: { x: number; y: number }): void {
@@ -453,44 +372,68 @@ class TransformContext {
 			return `${s} ${family}s`
 		}
 		// Presets set several families at once, as CircuiTikZ's own styles do.
+		if (!v && k === "cute") {
+			style("resistor", "american")
+			style("inductor", "cute")
+			style("voltage source", "european")
+			style("current source", "european")
+			style("logic port", "american")
+			this.defaults["voltage"] = "european"
+			return "cute style (inductors, american resistors and logic ports, european sources and voltages)"
+		}
 		if (!v && (k === "american" || k === "european")) {
 			style("resistor", k)
 			style("inductor", k)
 			style("voltage source", k)
 			style("current source", k)
 			style("logic port", k)
+			style("surge arrester", k)
 			this.defaults["voltage"] = k
 			return `${k} style (resistors, inductors, sources, voltages, logic ports)`
 		}
-		// `american ports`, `european ports`, `ieee ports`
-		const ports = !v ? /^(american|european|ieee)\s+ports$/.exec(k) : null
+		// `american ports`, `european ports`, `ieee ports`, and `americanports` as a package option
+		const ports = !v ? /^(american|european|ieee)\s*ports?$/.exec(k) : null
 		if (ports) return style("logic port", ports[1] === "ieee" ? "ieeestd" : ports[1])
 		if ((k === "logic ports" || k === "logic ports/style") && v) {
 			if (v === "ieee" || v === "ieeestd") return style("logic port", "ieeestd")
 			return v === "american" || v === "european" ? style("logic port", v) : undefined
 		}
-		// `american resistors`, `cute inductors`, `full diodes`, `european voltages`, ...
+		// `american resistors`, `cute inductors`, `full diodes`, `european voltages`, ..., and the package options without
+		// the space, also without the last "s"
 		const plural =
 			!v ?
-				/^(american|european|cute|full|empty|straight|raised)\s+(resistors|inductors|diodes|voltages|currents)$/.exec(
+				/^(american|european|cute|full|empty|stroke|straight|raised)\s*(resistor|inductor|diode|voltage|current)s?$/.exec(
 					k
 				)
 			:	null
 		if (plural) {
 			const [, s, what] = plural
-			if (what === "resistors" && (s === "american" || s === "european")) return style("resistor", s)
-			if (what === "inductors" && (s === "american" || s === "european" || s === "cute"))
+			if (what === "resistor" && (s === "american" || s === "european")) return style("resistor", s)
+			if (what === "inductor" && (s === "american" || s === "european" || s === "cute"))
 				return style("inductor", s)
-			if (what === "diodes" && (s === "full" || s === "empty")) return style("diode", s)
-			if (what === "voltages") {
-				if (s === "american" || s === "european") style("voltage source", s)
+			if (what === "diode" && (s === "full" || s === "empty" || s === "stroke")) return style("diode", s)
+			if (what === "voltage") {
+				// as in CircuiTikZ, only the american and the raised voltages come with american sources
+				if (s === "american" || s === "raised") style("voltage source", "american")
+				if (s === "european" || s === "straight") style("voltage source", "european")
 				if (s === "american" || s === "european" || s === "straight" || s === "raised") {
 					this.defaults["voltage"] = s
 					return `${s} voltages`
 				}
 			}
-			if (what === "currents" && (s === "american" || s === "european")) return style("current source", s)
+			if (what === "current" && (s === "american" || s === "european")) return style("current source", s)
 			return undefined
+		}
+		// the package options for the directions of voltages
+		const directions: Record<string, string> = {
+			oldvoltagedirection: "old",
+			nooldvoltagedirection: "noold",
+			rpvoltages: "RP",
+			efvoltages: "EF",
+		}
+		if (!v && Object.hasOwn(directions, k)) {
+			this.defaults["voltage dir"] = directions[k]
+			return `voltage dir=${directions[k]}`
 		}
 		if (!v) return undefined
 		const family = (
@@ -501,16 +444,18 @@ class TransformContext {
 				"inductors/style": "inductor",
 				"diode": "diode",
 				"diodes/style": "diode",
+				"gas filled surge arrester choice": "surge arrester",
 			} as Record<string, StyleFamily>
 		)[k]
 		if (family) {
 			const allowed: Record<StyleFamily, string[]> = {
 				"resistor": ["american", "european"],
 				"inductor": ["american", "european", "cute"],
-				"diode": ["full", "empty"],
+				"diode": ["full", "empty", "stroke"],
 				"voltage source": ["american", "european"],
 				"current source": ["american", "european"],
 				"logic port": ["american", "european", "ieeestd"],
+				"surge arrester": ["american", "european"],
 			}
 			return allowed[family].includes(v) ? style(family, v) : undefined
 		}
@@ -529,7 +474,7 @@ class TransformContext {
 		}
 		if (k === "voltage" || k === "voltages") {
 			if (v !== "american" && v !== "european" && v !== "straight" && v !== "raised") return undefined
-			if (v === "american" || v === "european") style("voltage source", v)
+			style("voltage source", v === "american" || v === "raised" ? "american" : "european")
 			this.defaults["voltage"] = v
 			return `${v} voltages`
 		}
@@ -575,12 +520,6 @@ class TransformContext {
 		if (!path) return false
 		const options = { position: voltage?.pos ?? "", direction: voltage?.dir ?? "" } as VoltageOptions
 		return currentDefaults(path, voltage !== undefined && voltageDefaults(path, options).backward).below
-	}
-
-	/** The style family an alias belongs to, so `R` can pick the european resistor when asked. */
-	preferredStyle(alias: string): string | undefined {
-		const family = ALIAS_STYLE_FAMILY[alias.toLowerCase()]
-		return family ? this.stylePrefs[family] : undefined
 	}
 
 	/** The option for the port style of the source, for inline gates: the Designer draws them with european ports. */
@@ -900,35 +839,6 @@ function parseShiftVector(value: string): { x: number; y: number } | undefined {
 	return x === undefined || y === undefined ? undefined : { x, y }
 }
 
-// ------------- Global style families --------------------------------------------------- //
-
-type StyleFamily = "resistor" | "inductor" | "diode" | "voltage source" | "current source" | "logic port"
-
-/** Which family each short alias belongs to (`R` follows `\ctikzset{resistor=...}`, ...). */
-const ALIAS_STYLE_FAMILY: Record<string, StyleFamily> = {
-	r: "resistor",
-	vr: "resistor",
-	l: "inductor",
-	vl: "inductor",
-	d: "diode",
-	led: "diode",
-	zd: "diode",
-	zzd: "diode",
-	sd: "diode",
-	td: "diode",
-	pd: "diode",
-	tvsd: "diode",
-	sr: "diode",
-	v: "voltage source",
-	i: "current source",
-	...Object.fromEntries(
-		["and", "or", "not", "nand", "nor", "xor", "xnor", "buffer"].map((g) => [
-			`${g} port`,
-			"logic port" as StyleFamily,
-		])
-	),
-}
-
 // ------------- Wire end markers (poles) ------------------------------------------------ //
 
 /** CircuiTikZ pole shorthands, as in `to[R, *-o]`. Keys match PathSymbolComponent's poleChoices. */
@@ -1239,7 +1149,7 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext, transformKeys
 
 		for (let i = 0; i < connectors.length; i++) {
 			const c = connectors[i]
-			let symbolHit: { symbol: ComponentSymbol; options: TikzOption[]; matchedKey: string } | null = null
+			let symbolHit: SymbolHit | null = null
 			if (c.toOptions) symbolHit = findSymbolInOptions(c.toOptions.entries, ctx, false)
 			// `\draw[R] (a) -- (b)` idiom: top-level symbol applies to the single segment if no
 			// to-clause claimed it. We only apply it once.
@@ -1724,6 +1634,16 @@ function nodePathPosition(el: TikzPathEmbeddedNode): number | undefined {
 
 // ------------- Path-symbol detection --------------------------------------------------- //
 
+/** The symbol that an option list names */
+interface SymbolHit {
+	symbol: ComponentSymbol
+	/** the options with the value of the name as an option of its own: `V=5` is `V, v=5` */
+	options: TikzOption[]
+	/** the option list as it is written */
+	source: TikzOption[]
+	matchedKey: string
+}
+
 /**
  * Walk option entries looking for the first one whose key matches a known symbol's tikzName -
  * directly or through the CircuiTikZ short-form alias table.
@@ -1731,15 +1651,21 @@ function nodePathPosition(el: TikzPathEmbeddedNode): number | undefined {
  * `matchedKey` is the original option key the user wrote (e.g. "R") - needed later to recognise
  * the "R=1k" label idiom when the symbol's long tikzName is "american resistor".
  */
-function findSymbolInOptions(
-	entries: TikzOption[],
-	ctx: TransformContext,
-	nodeMode: boolean
-): { symbol: ComponentSymbol; options: TikzOption[]; matchedKey: string } | null {
+function findSymbolInOptions(entries: TikzOption[], ctx: TransformContext, nodeMode: boolean): SymbolHit | null {
 	for (const e of entries) {
 		const candidate = ctx.findSymbol(e.key)
 		if (candidate && candidate.isNodeSymbol === nodeMode) {
-			return { symbol: candidate, options: entries, matchedKey: e.key }
+			const annotation = annotationOfName(e.key)
+			// `V=5` is `V, v=5`
+			const options =
+				annotation === "l" ? entries : (
+					entries.flatMap((other) =>
+						other === e ?
+							[{ ...e, value: undefined }, ...(e.value ? [{ ...e, key: annotation }] : [])]
+						:	[other]
+					)
+				)
+			return { symbol: candidate, options, source: entries, matchedKey: e.key }
 		}
 	}
 	return null
@@ -2425,8 +2351,33 @@ function reportUnconsumedOptions(
 
 // ------------- PathSymbolComponent save-object ------------------------------------------- //
 
+/**
+ * The size and the orientation of a path component. `bipoles/length` is its scale: the Designer writes its scale s as
+ * `/tikz/circuitikz/bipoles/length=<1.4 s>cm`.
+ */
+function pathPlacementFromOptions(
+	entries: TikzOption[],
+	consumed: Set<string>
+): { size: number; mirror: boolean; invert: boolean } {
+	let size = 1
+	let mirror = false
+	let invert = false
+	for (const o of entries) {
+		const k = o.key.trim()
+		if (k === "mirror" && !o.value) mirror = true
+		else if ((k === "invert" || k === "reversed") && !o.value) invert = true
+		else if (/^(\/tikz\/)?(circuitikz\/)?bipoles\/length$/.test(k) && o.value) {
+			const d = parseDimension(o.value)
+			if (!d) continue
+			size = roundTo(convertDimension(d, "cm") / 1.4, 3)
+		} else continue
+		consumed.add(o.key)
+	}
+	return { size, mirror, invert }
+}
+
 function buildPathSymbolSave(
-	hit: { symbol: ComponentSymbol; options: TikzOption[]; matchedKey: string },
+	hit: SymbolHit,
 	start: { x: number; y: number },
 	end: { x: number; y: number },
 	stmt: DrawStatement,
@@ -2450,12 +2401,12 @@ function buildPathSymbolSave(
 	const portStyle = ctx.portStyleOption(hit.symbol)
 	if (portStyle && !Object.keys(recognised).some((key) => / ports$/.test(key))) recognised[portStyle] = true
 
-	// Capture `name=...` where present.
+	// `name=...` or `n=...`
 	let name: string | undefined
 	for (const o of hit.options) {
-		if (o.key === "name" && o.value) {
+		if ((o.key === "name" || o.key === "n") && o.value) {
 			name = o.value
-			consumed.add("name")
+			consumed.add(o.key)
 		}
 	}
 
@@ -2479,7 +2430,7 @@ function buildPathSymbolSave(
 		consumed.add(rotate.key)
 		// The options of the path (`\draw[R, rotate=30]`) are already in the coordinates. In `to[…]`, TikZ turns the
 		// position of the symbol around the origin, but not the symbol, and tears the lead off the start.
-		if (hit.options !== stmt.options?.entries && Number(rotate.value) !== 0) {
+		if (hit.source !== stmt.options?.entries && Number(rotate.value) !== 0) {
 			ctx.collector.warning(
 				`Option "rotate=${rotate.value ?? ""}" of '${hit.symbol.tikzName}' was ignored: ` +
 					"the direction of a path component comes from its two points.",
@@ -2504,7 +2455,7 @@ function buildPathSymbolSave(
 	const pathWidth = lineWidthFromOptions(ctx.withInheritedStyle(stmt.options?.entries ?? []))
 	const thicknessOption = thicknessKey("path", hit.symbol.tikzName)
 	let thickness = thicknessFromOptions(thicknessOption, hit.options, consumed)
-	if (hit.options === stmt.options?.entries) {
+	if (hit.source === stmt.options?.entries) {
 		// `\draw[R, line width=1pt]`: these are the options of the path
 		lineWidthFromOptions(hit.options, consumed)
 	} else if (thicknessOption) {
@@ -2517,21 +2468,7 @@ function buildPathSymbolSave(
 	}
 	if (thickness !== undefined) recognised[thicknessOption] = thickness
 
-	// `bipoles/length` is the path symbol's scale: the Designer writes its scale s as `/tikz/circuitikz/bipoles/length=<1.4 s>cm`.
-	let size = 1
-	let mirror = false
-	let invert = false
-	for (const o of hit.options) {
-		const k = o.key.trim()
-		if (k === "mirror" && !o.value) mirror = true
-		else if (k === "invert" && !o.value) invert = true
-		else if (/^(\/tikz\/)?(circuitikz\/)?bipoles\/length$/.test(k) && o.value) {
-			const d = parseDimension(o.value)
-			if (!d) continue
-			size = roundTo(convertDimension(d, "cm") / 1.4, 3)
-		} else continue
-		consumed.add(o.key)
-	}
+	const { size, mirror, invert } = pathPlacementFromOptions(hit.options, consumed)
 
 	// Build the save object.
 	const save: any = {
@@ -2802,6 +2739,9 @@ function buildMainNodeSave(
 				consumed.add(e.key)
 			}
 		}
+		// `vcc=5V` is `vcc` with the text 5V
+		const supply = entries.find((e) => e.key === hit.matchedKey && /^v(cc|dd|ee|ss)$/.test(e.key))?.value
+		if (supply) save.label = { value: stripMathDelimiters(stripBraces(supply)) }
 		const styled = ctx.withInheritedStyle(entries)
 		Object.assign(save, symbolColorsFromOptions(styled, consumed, ctx, where))
 		saveLineWidth(save, lineWidthFromOptions(styled, consumed))
