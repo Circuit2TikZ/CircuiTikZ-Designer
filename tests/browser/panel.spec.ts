@@ -363,3 +363,80 @@ test("the texts of blocks are typed in the panel", async ({ app, page }) => {
 	await field("Text").fill("R")
 	expect((await app.components()).map((c) => c.options)).toEqual([{ t: "R" }, { t: "R" }])
 })
+
+test("flip-flops with labels, multiplexers and displays are placed from the library", async ({ app, page }) => {
+	const pick = async (title: string) => {
+		await app.press("q")
+		await page.locator("#componentFilterInput").fill(title)
+		await page.locator(`.libComponent[title="${title}"]`).click()
+		await page.locator("#leftOffcanvas").waitFor({ state: "hidden" })
+	}
+	// the next one that is placed has the labels, too
+	await pick("Flip-flop JK with the clock at the bottom")
+	await app.click(2, 5)
+	await app.click(6, 5)
+	await app.press("Escape")
+	const flipflops = await app.components()
+	expect(flipflops).toHaveLength(2)
+	for (const { id, options } of flipflops) {
+		expect(id).toBe("flipflop")
+		expect(options).toMatchObject({ "multipoles/flipflop/t2": "K", "multipoles/flipflop/c3": 1 })
+	}
+	await app.clear()
+
+	await pick("Arithmetic logic unit (ALU)")
+	await app.click(4, 5)
+	await app.press("Escape")
+	expect(await app.exportTikz()).toContain("\\node[ALU]")
+	await app.clear()
+
+	await pick("Seven segment display")
+	await app.click(4, 5)
+	await app.press("Escape")
+	await app.property("Digit").selectOption({ label: "0" })
+	await app.property("Dot").selectOption({ label: "off" })
+	await app.property("Box").selectOption({ label: "on" })
+	const [display] = await app.components()
+	expect(display.options).toEqual({ "seven seg/value": 0, "seven seg/dot": "off", "seven seg/box": "on" })
+	const tikz = await app.exportTikz()
+	expect(tikz).toContain("circuitikz/seven seg/value=0")
+	await app.clear()
+	await app.importText(tikz)
+	expect((await app.components())[0].options).toEqual(display.options)
+})
+
+test("the sizes and colors of a seven segment display", async ({ app }) => {
+	await app.importText("\\node[seven segment val=5 dot on box on] at (2,-2) {}; \\node[bare7seg] at (4,-2) {};")
+	await app.press("Control+a")
+	const colorOn = app.property("Color on")
+	await expect(colorOn).toHaveValue("#ff0000")
+	await expect(app.property("Color off")).toHaveValue("#e6e6e6")
+
+	// of both displays
+	await colorOn.fill("#008000")
+	await app.fill(app.property("Segment thickness", "input[type=number]"), "2")
+	const set = { "seven seg/color on": "rgb,255:red,0;green,128;blue,0", "seven seg/thickness": 2 }
+	for (const { options } of await app.components()) expect(options).toMatchObject(set)
+	await expect(app.page.locator('[stroke="rgb(0,128,0)"]').first()).toBeAttached()
+
+	const tikz = await app.exportTikz()
+	expect(tikz).toContain("circuitikz/seven seg/color on={rgb,255:red,0;green,128;blue,0}")
+	expect(tikz).toContain("circuitikz/seven seg/thickness=2")
+	const saved = (await app.components()).map(({ options }) => options)
+	await app.clear()
+	await app.importText(tikz)
+	expect((await app.components()).map(({ options }) => options)).toEqual(saved)
+
+	await app.press("Control+a")
+	await app.property("Color on", "button").click()
+	await expect(colorOn).toHaveValue("#ff0000")
+	for (const { options } of await app.components()) expect(options).not.toHaveProperty("seven seg/color on")
+	await app.clear()
+
+	// a color of the document can't be drawn, but it is kept
+	await app.importText(
+		"\\node[seven segment val=8 dot off box off, circuitikz/seven seg/color on=mycolor] at (2,-2) {};"
+	)
+	expect(await app.exportTikz()).toContain("circuitikz/seven seg/color on=mycolor")
+	await expect(app.page.locator('[stroke="rgb(255,0,0)"]').first()).toBeAttached()
+})

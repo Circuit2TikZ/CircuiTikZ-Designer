@@ -6,7 +6,7 @@ import { Runtime, type Op, type TextMetrics, type TextOp } from "../../../src/sc
 import { textMatrix } from "../../../src/scripts/ctikz/texts.ts"
 import { toRgb } from "../../../src/scripts/ctikz/color.ts"
 import { CTIKZ_DIR } from "./source.ts"
-import { DIRECTION, OUTER } from "./ir.ts"
+import { DIRECTION, MACRO_PARAMS, OUTER } from "./ir.ts"
 import { typeset } from "./typeset.ts"
 
 // The oracle: draws the same shapes with real LaTeX, with PGF's system layer redefined to write
@@ -109,6 +109,7 @@ function caseTex(c: Case, i: number): string {
 	const keys: string[] = []
 	const switches: string[] = []
 	const flags: string[] = []
+	const macros = new Map(Object.entries(MACRO_PARAMS).map(([macro, { name }]) => [name, macro]))
 	for (const [k, v] of Object.entries(c.params)) {
 		if (k === "lineWidth" || k === "bipoles/length" || OUTER.includes(k) || k === DIRECTION) continue
 		const fk = c.flagKeys?.[k]
@@ -117,7 +118,8 @@ function caseTex(c: Case, i: number): string {
 			// and always, since a value key can switch a flag (`color=red`)
 			if (fk.flag) flags.push(`\\csname ${fk.flag}${v ? "true" : "false"}\\endcsname`)
 			else if (v !== c.defaults?.[k]) switches.push(v ? fk.on : fk.off)
-		} else if (typeof v === "string") keys.push(`${k}={${v}}`)
+		} else if (macros.has(k)) flags.push(`\\expandafter\\def\\csname ${macros.get(k)}\\endcsname{${v}}`)
+		else if (typeof v === "string") keys.push(`${k}={${v}}`)
 		else keys.push(`${k}=${fmt(v)}${c.lengthKeys?.includes(k) ? "pt" : ""}`)
 	}
 	if (c.params["bipoles/length"] !== undefined) keys.push(`bipoles/length=${fmt(c.params["bipoles/length"])}pt`)

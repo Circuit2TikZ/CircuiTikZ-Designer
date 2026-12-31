@@ -30,7 +30,8 @@ import { DEFAULT_LINE_WIDTH, documentOptions, drawNode } from "../ctikz/nodeDraw
 import { blockTextOfOption } from "../ctikz/blockTexts"
 import { hasClosedBraces, isPinText } from "../ctikz/pinLabels"
 import { isKnownDefault, OFF_KEYS, offValue, switchedOption, tikzOption } from "../ctikz/optionSwitches"
-import { splitOptions } from "../ctikz/optstore"
+import { splitOptions, toPt, UNIT_PT } from "../ctikz/optstore"
+import { LIBRARY } from "../../generated/ctikz/library"
 import { OPTIONS } from "../../generated/ctikz/options"
 import type { OptionValue } from "../save/legacyOptions"
 import { expandMacros } from "./macroExpander"
@@ -2304,6 +2305,14 @@ function arrowsFromOptions(entries: TikzOption[], consumed: Set<string>): { star
 	return undefined
 }
 
+/** The numbers of the panel which are lengths: it has them in pt, `seven seg/thickness=1mm` is 2.8453 */
+const PT_NUMBERS = new Set(
+	LIBRARY.flatMap((component) => component.numbers ?? [])
+		.map((number) => number.key)
+		.filter((key) => OPTIONS.params[key] === "length")
+)
+const LENGTH = new RegExp(`^[-+]?(\\d+\\.?\\d*|\\.\\d+)\\s*(${Object.keys(UNIT_PT).join("|")})$`)
+
 /** A key of CircuiTikZ that the drawing knows, with its value: `nobodydiode` is `bodydiode: false` */
 function parseKnownOption(rawKey: string, rawValue: string | undefined): [string, OptionValue] | undefined {
 	const key = rawKey.trim().replace(/^(\/tikz\/)?circuitikz\//, "")
@@ -2319,8 +2328,12 @@ function parseKnownOption(rawKey: string, rawValue: string | undefined): [string
 		parsed = [key, text]
 	} else if (text === "true" || text === "false") {
 		parsed = [key, text === "true"]
+	} else if (PT_NUMBERS.has(key) && LENGTH.test(text)) {
+		parsed = [key, Number(toPt(text).toFixed(4))]
 	} else {
-		parsed = [key, /^-?(\d+\.?\d*|\.\d+)$/.test(text) ? Number(text) : text]
+		// the zeros at the start of `seven seg/bits=0110000` count
+		const isDigits = /^0\d/.test(text) && OPTIONS.params[key] === "string"
+		parsed = [key, !isDigits && /^-?(\d+\.?\d*|\.\d+)$/.test(text) ? Number(text) : text]
 	}
 	return isKnownDefault(...parsed) ? parsed : undefined
 }
@@ -3172,11 +3185,35 @@ function expandRotarySwitch(e: TikzOption): TikzOption[] | undefined {
 	]
 }
 
+/** CircuiTikZ's short ways to write a seven segment display: `seven segment val=A dot off box on`, `seven segment bits=…` */
+function expandSevenSegments(e: TikzOption): TikzOption[] | undefined {
+	const kind = /^seven segment (val|bits)$/.exec(e.key.trim().replace(/\s+/g, " "))?.[1]
+	if (!kind) return undefined
+	const shape = { ...e, key: "bare7seg", value: undefined }
+	const text = (e.value ?? "").trim().replace(/^\{(.*)\}$/s, "$1")
+	const [, digit, dot, box] = /^(.*?)dot(.*?)box(.*)$/s.exec(text)?.map((part) => part.trim()) ?? []
+	const isKnown =
+		(kind === "bits" ? /^[01]{7}$/ : /^(\d|1[0-5]|[a-fA-F]|-)$/).test(digit) &&
+		/^(none|empty|off|on)$/.test(dot) &&
+		/^(off|on)$/.test(box)
+	// what can't be read is reported
+	if (!isKnown) return [shape, e]
+	// the panel has the digits like CircuiTikZ draws them: 10 and a are A
+	const value =
+		kind === "bits" ? digit
+		: /^\d\d$/.test(digit) ? "ABCDEF"[Number(digit) - 10]
+		: digit.toUpperCase()
+	const options = Object.entries({ [kind === "bits" ? "bits" : "value"]: value, dot, box })
+	return [shape, ...options.map(([key, value]) => ({ ...e, key: `circuitikz/seven seg/${key}`, value }))]
+}
+
 /** Replaces lists of other keys by these: `muxdemux def={NL=2}` by `circuitikz/multipoles/muxdemux/NL=2` */
 function expandLists(entries: TikzOption[]): TikzOption[] {
 	return entries.flatMap((e) => {
 		const rotarySwitch = expandRotarySwitch(e)
 		if (rotarySwitch) return rotarySwitch
+		const sevenSegments = expandSevenSegments(e)
+		if (sevenSegments) return sevenSegments
 		const list = OPTIONS.handlers[`/tikz/${e.key.trim()}`]?.list
 		if (list === undefined || !e.value) return [e]
 		const items = splitOptions(e.value.trim().replace(/^\{(.*)\}$/s, "$1"))

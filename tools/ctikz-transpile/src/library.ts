@@ -6,9 +6,11 @@ import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import type {
 	LibraryChoice,
+	LibraryColor,
 	LibraryComponent,
 	LibraryNumber,
 	LibraryOption,
+	LibraryPreset,
 } from "../../../src/scripts/ctikz/library.ts"
 import { header } from "./codegen.ts"
 import { ctikzVersion } from "./load.ts"
@@ -39,7 +41,9 @@ interface Settings {
 	pins: Record<string, string[]>
 	options: (OptionRule | ChoiceRule)[]
 	numbers: NumberRule[]
+	colors: LibraryColor[]
 	add: { type: "node" | "path"; id: string; after: string; fillable: boolean }[]
+	presets: LibraryPreset[]
 	skip: string[]
 }
 
@@ -206,7 +210,9 @@ export async function buildLibrary(): Promise<LibraryComponent[]> {
 		}
 
 		const { shape } = prepare([], 0)!
-		const texts = blockTextsOf(keysRead(type, id, []))
+		const read = keysRead(type, id, [])
+		const texts = blockTextsOf(read)
+		const colors = settings.colors.filter(({ key }) => read.includes(key))
 		const component: LibraryComponent = {
 			type,
 			id,
@@ -217,6 +223,7 @@ export async function buildLibrary(): Promise<LibraryComponent[]> {
 			options,
 			choices,
 			...(numbers.length ? { numbers } : {}),
+			...(colors.length ? { colors } : {}),
 			...(shape === "flipflop" || shape === "muxdemux" ? { pinLabels: shape } : {}),
 			...(texts.length ? { texts } : {}),
 		}
@@ -227,15 +234,28 @@ export async function buildLibrary(): Promise<LibraryComponent[]> {
 	return library
 }
 
+/** The buttons of the library for a component with options */
+export function listPresets(): LibraryPreset[] {
+	return readSettings().presets
+}
+
 export function libraryCode(library: LibraryComponent[]): string {
+	const presets = listPresets()
+	for (const { id, name } of presets)
+		if (!library.some((component) => component.id === id)) throw new Error(`${name}: there is no component ${id}`)
 	return [
 		...header(ctikzVersion()),
-		'import type { LibraryComponent } from "../../scripts/ctikz/library.ts"',
+		'import type { LibraryComponent, LibraryPreset } from "../../scripts/ctikz/library.ts"',
 		"",
 		"/** The components of the app in the order of the library, see tools/ctikz-transpile/library.jsonc */",
 		"export const LIBRARY: LibraryComponent[] = [",
 		// one component per line, for readable diffs
 		...library.map((component) => `\t${JSON.stringify(component)},`),
+		"]",
+		"",
+		"/** More buttons of the library: components with options */",
+		"export const PRESETS: LibraryPreset[] = [",
+		...presets.map((preset) => `\t${JSON.stringify(preset)},`),
 		"]",
 		"",
 	].join("\n")

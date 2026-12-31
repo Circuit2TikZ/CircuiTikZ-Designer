@@ -284,3 +284,9 @@ export function exprToString(v: V): string {
 	if (v.k === "var") return v.name
 	return `${v.op}(${v.a.map(exprToString).join(", ")})`
 }
+
+/** State that keys set in a macro of CircuiTikZ instead of a value of their own, with the name of the parameter and its values */
+export const MACRO_PARAMS: Record<string, { name: string; values: string[] }> = {
+	// `seven seg/dot=none` only switches the space for the dot off
+	"pgf@circ@sevenseg@dotstate": { name: "seven seg/dot state", values: ["empty", "off", "on"] },
+}

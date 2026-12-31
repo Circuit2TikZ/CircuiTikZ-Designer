@@ -3,7 +3,9 @@ import { Button as _bootstrapButton, Collapse as _bootstrapCollapse, Offcanvas, 
 import "../utils/impSVGNumber"
 import { waitForElementLoaded } from "../utils/domWatcher"
 import hotkeys from "hotkeys-js"
-import { LIBRARY } from "../../generated/ctikz/library"
+import { LIBRARY, PRESETS } from "../../generated/ctikz/library"
+import type { LibraryPreset } from "../ctikz/library"
+import { labelList } from "../ctikz/pinLabels"
 import { setTypesetter } from "../ctikz/texts"
 import { typesetText } from "../utils/typeset"
 import { createThumbnail } from "../utils/symbolDrawing"
@@ -1343,7 +1345,13 @@ export class MainController {
 			const accordionItemBody = accordionItemCollapse.appendChild(document.createElement("div"))
 			accordionItemBody.classList.add("accordion-body", "iconLibAccordionBody")
 
-			for (const symbol of symbols) {
+			const buttons = symbols.flatMap((symbol): [ComponentSymbol, LibraryPreset?][] => [
+				[symbol],
+				...PRESETS.filter(({ id }) => id === symbol.tikzName).map(
+					(preset): [ComponentSymbol, LibraryPreset] => [symbol, preset]
+				),
+			])
+			for (const [symbol, preset] of buttons) {
 				const addButton: HTMLDivElement = accordionItemBody.appendChild(document.createElement("div"))
 				addButton.classList.add("libComponent")
 				addButton.setAttribute(
@@ -1361,7 +1369,7 @@ export class MainController {
 						.join(" ")
 				)
 				addButton.ariaRoleDescription = "button"
-				addButton.title = symbol.displayName || symbol.tikzName
+				addButton.title = preset?.name ?? (symbol.displayName || symbol.tikzName)
 
 				const listener = (ev: MouseEvent) => {
 					ev.preventDefault()
@@ -1373,7 +1381,7 @@ export class MainController {
 
 					let newComponent: CircuitComponent
 					if (symbol.isNodeSymbol) {
-						newComponent = new NodeSymbolComponent(symbol)
+						newComponent = new NodeSymbolComponent(symbol, preset?.options)
 					} else {
 						newComponent = new PathSymbolComponent(symbol)
 					}
@@ -1385,7 +1393,11 @@ export class MainController {
 				addButton.addEventListener("mouseup", listener)
 				addButton.addEventListener("touchstart", listener, { passive: false })
 
-				createThumbnail(symbol).addTo(addButton)
+				const thumbnail =
+					preset ?
+						createThumbnail(symbol, labelList(symbol.pinLabels, preset.options))
+					:	createThumbnail(symbol)
+				thumbnail.addTo(addButton)
 			}
 		}
 	}

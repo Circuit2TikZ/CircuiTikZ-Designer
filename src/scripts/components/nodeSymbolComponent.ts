@@ -73,7 +73,11 @@ export class NodeSymbolComponent extends LineWidthable(SymbolColorable(NodeCompo
 	private bodyDiodeSolidProperty: BooleanProperty
 	private bodyDiodeOptionProperty: DefaultableSwitchProperty
 
-	constructor(symbol: ComponentSymbol) {
+	/** @param preset the options of a new component, see LibraryPreset */
+	constructor(
+		symbol: ComponentSymbol,
+		private readonly preset?: SavedOptions
+	) {
 		super()
 		this.displayName = symbol.displayName
 		this.referenceSymbol = symbol
@@ -99,6 +103,9 @@ export class NodeSymbolComponent extends LineWidthable(SymbolColorable(NodeCompo
 		this.properties.add(PropertyCategories.manipulation, this.scaleProperty)
 
 		this.symbolOptionProperties = new SymbolOptionProperties(symbol, this.properties, () => this.update())
+		if (preset) {
+			this.symbolOptionProperties.applyJson(preset)
+		}
 		this.bodyDiodeOptionProperty = this.symbolOptionProperties.findSwitch("bodydiode")
 		if (this.bodyDiodeOptionProperty) {
 			this.bodyDiodeSolidProperty = new BooleanProperty(
@@ -330,7 +337,7 @@ export class NodeSymbolComponent extends LineWidthable(SymbolColorable(NodeCompo
 	}
 
 	public copyForPlacement(): NodeSymbolComponent {
-		let newComponent = new NodeSymbolComponent(this.referenceSymbol)
+		let newComponent = new NodeSymbolComponent(this.referenceSymbol, this.preset)
 		newComponent.rotationDeg = this.rotationDeg
 		newComponent.scaleState = new SVG.Point(this.scaleState)
 		return newComponent

@@ -1,5 +1,5 @@
 import type { BlockText } from "../ctikz/blockTexts"
-import type { LibraryComponent, LibraryNumber } from "../ctikz/library"
+import type { LibraryColor, LibraryComponent, LibraryNumber } from "../ctikz/library"
 import { numberOf, pinsOf } from "../ctikz/library"
 import type { LabeledShape } from "../ctikz/pinLabels"
 
@@ -20,6 +20,7 @@ export class ComponentSymbol {
 	possibleOptions: SymbolOption[]
 	possibleEnumOptions: EnumOption[]
 	possibleNumbers: LibraryNumber[]
+	possibleColors: LibraryColor[]
 	/** The shape, if its pins have labels */
 	pinLabels: LabeledShape | undefined
 	possibleTexts: BlockText[]
@@ -55,6 +56,7 @@ export class ComponentSymbol {
 			options: options.map(toSymbolOption),
 		}))
 		this.possibleNumbers = component.numbers ?? []
+		this.possibleColors = component.colors ?? []
 		this.pinLabels = component.pinLabels
 		this.possibleTexts = component.texts ?? []
 	}

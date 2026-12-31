@@ -9,7 +9,7 @@ import { pinsOf } from "../../../src/scripts/ctikz/library.ts"
 import { type LabeledShape, pinLabelOptions } from "../../../src/scripts/ctikz/pinLabels.ts"
 import { thicknessKey } from "../../../src/scripts/ctikz/classKeys.ts"
 import { documentOptions, effectiveParams, prepareNode } from "../../../src/scripts/ctikz/nodeDrawing.ts"
-import { numberOptions } from "../../../src/scripts/ctikz/optionSwitches.ts"
+import { numberOptions, tikzOption } from "../../../src/scripts/ctikz/optionSwitches.ts"
 import type { Op } from "../../../src/scripts/ctikz/runtime.ts"
 import { OUTER } from "../src/ir.ts"
 import { compare, runGenerated, runOracle, turnPoint, unordered, type Case } from "../src/oracle.ts"
@@ -71,8 +71,16 @@ for (const node of nodes) {
 	const options = [...node.choices.flatMap((choice) => choice.options), ...node.options].map((o) => o.name)
 	const numbers = numberCases(node.numbers).map((values) => numberOptions(node.numbers!, values, true))
 	const labels = node.pinLabels ? PIN_LABELS[node.pinLabels] : []
+	// with the segments of a display that are on and off
+	const colors = (node.colors ?? []).flatMap(({ key }) =>
+		["red!50!blue", "rgb,255:red,18;green,52;blue,86"].map((color) => [
+			tikzOption(key, color, true),
+			"circuitikz/seven seg/value=5",
+			"circuitikz/seven seg/dot=on",
+		])
+	)
 	const texts = (node.texts ?? []).map((key) => [`${key}=$x_1$ y`])
-	for (const list of [[], ...numbers, ...labels, ...texts, ...options.map((o) => [o])])
+	for (const list of [[], ...numbers, ...labels, ...colors, ...texts, ...options.map((o) => [o])])
 		TURNS.forEach(({ rotation, scaleX, scaleY, lineWidth, thickness }, turn) => {
 			const key = thickness && thicknessKey("node", node.id)
 			const drawn = key ? [...list, `circuitikz/${key}=${thickness}`] : list

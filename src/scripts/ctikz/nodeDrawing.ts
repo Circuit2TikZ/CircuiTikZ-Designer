@@ -1,3 +1,4 @@
+import { toRgb } from "./color.ts"
 import * as generated from "../../generated/ctikz/components.ts"
 import { OPTIONS, SHAPE_CLASSES } from "../../generated/ctikz/options.ts"
 import { TEXTS } from "../../generated/ctikz/texts.ts"
@@ -141,6 +142,18 @@ export function prepareArrow(scale: number, lineWidth = DEFAULT_LINE_WIDTH, arro
 const UPRIGHT: Orientation = { rotation: 0, scaleX: 1, scaleY: 1 }
 const poleParameters = (scale: number): Params => ({ "bipoles/length": BIPOLE_LENGTH * scale })
 
+/** Throws an error for a color that only the LaTeX document knows, e.g. `seven seg/color on=mycolor` */
+function checkColors(op: PathOp) {
+	if (op.op !== "use") {
+		return
+	}
+	for (const color of [op.fill, op.stroke]) {
+		if (!color.startsWith("var(")) {
+			toRgb(color, [0, 0, 0])
+		}
+	}
+}
+
 function drawPrepared(node: PreparedShape | null): NodeDrawing | null {
 	if (!node) {
 		return null
@@ -150,8 +163,11 @@ function drawPrepared(node: PreparedShape | null): NodeDrawing | null {
 	let ops: PathOp[] | string
 	try {
 		ops = outlineTexts(node.draw(metrics), TEXTS)
+		if (typeof ops !== "string") {
+			ops.forEach(checkColors)
+		}
 	} catch {
-		// an invalid combination of options, or a drawing which depends on the size of an unknown text
+		// an invalid combination of options, a drawing which depends on the size of an unknown text, or an unknown color
 		return null
 	}
 	// numbers that make no sense together, e.g. a division by 0
