@@ -2,6 +2,7 @@
 // Compares the app's scaled nodes (src/scripts/ctikz/nodeDrawing.ts) with LaTeX: drawings and pins of all nodes in
 // the app, with each option and some values of each number on their own, scaled, mirrored and rotated, with line widths and thicknesses. The lines have
 // to keep their width.
+// C1, E1, … of the bjtnpn and bjtpnp differ if the node has a line width: LaTeX computes them with the one where the anchor is used.
 import * as generated from "../../../src/generated/ctikz/components.ts"
 import { LIBRARY } from "../../../src/generated/ctikz/library.ts"
 import { numberCases } from "./numbercases.ts"

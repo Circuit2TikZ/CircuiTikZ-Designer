@@ -55,7 +55,7 @@ const sym = (name: string): Tok => ({ k: "sym", v: input(name) })
 const PARAM = "pgfk@/tikz/circuitikz/"
 /** Parameters that have to be whole numbers, most of them because the shapes draw something so many times, see ParamKind */
 const COUNTS =
-	/^(number|inner) inputs$|^multipoles\/(dipchip|qfpchip)\/num pins$|^multipoles\/muxdemux\/N[LRBT]$|^multipoles\/external pad fraction$|^blocks\/gridnode\/gridlines$|^multipoles\/rotary\/channels$/
+	/^(number|inner) inputs$|^multipoles\/(dipchip|qfpchip)\/num pins$|^multipoles\/muxdemux\/N[LRBT]$|^multipoles\/external pad fraction$|^blocks\/gridnode\/gridlines$|^multipoles\/rotary\/channels$|^tripoles\/bjt\/(emitters|collectors)$/
 /** scratch macros of pgfkeys, pgfmath and CircuiTikZ's own temporaries */
 const SCRATCH = /^(pgfkeys|pgfmath|pgf@temp|pgfutil|pgf@x|pgf@y|tikz@temp)|@@|^@|tmp/
 
@@ -266,6 +266,17 @@ export function analyzeOptions(): OptionsResult {
 	}
 	// these keys only store their value, but the options of a node are searched in /tikz
 	for (const key of TIKZ_NUMBERS) if (key in params) handlers[`/tikz/${key}`] ??= { set: { [key]: "#1" } }
+	// The base state has the american ports: only after another style it shows which keys `american ports` redefines
+	e.restore(base)
+	e.execToks([cs("ctikzset"), ch("{", 1), ...strToks("logic ports=ieee"), ch("}", 2)])
+	const ieee = e.snapshot()
+	for (const key of Object.keys(handlers).filter((k) =>
+		/^\/tikz\/(circuitikz\/logic ports\/|(\w+ ports|american|european)$)/.test(k)
+	)) {
+		const redefined = analyze(key, ieee).h?.other?.filter((n) => /^pgfk@.+ port\/\.@cmd$/.test(n)) ?? []
+		const other = [...new Set([...(handlers[key].other ?? []), ...redefined])]
+		if (other.length) handlers[key].other = other.sort()
+	}
 	// keys that redefine others (`logic ports=european` and `and port`): those as they are after it
 	for (const [key, h] of Object.entries(handlers)) {
 		const redefined = (h.other ?? []).map((n) => /^pgfk@(.+)\/\.@cmd$/.exec(n)?.[1]).filter((k) => k !== undefined)

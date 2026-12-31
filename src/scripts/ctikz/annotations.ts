@@ -160,7 +160,7 @@ export function placePath(
 	}
 	const [first, second] = invert ? [...symbol.pathAnchors].reverse() : symbol.pathAnchors
 	const { params } = symbol
-	const kind = symbol.shape.replace(/shape$/, "")
+	const kind = symbol.kind.replace(/shape$/, "")
 	const length = params["bipoles/length"] as number
 	const classScale = Number(params[`${SHAPE_CLASSES[symbol.shape]}/scale`] ?? 1)
 	return {

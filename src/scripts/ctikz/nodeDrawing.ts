@@ -2,7 +2,7 @@ import { toRgb } from "./color.ts"
 import * as generated from "../../generated/ctikz/components.ts"
 import { OPTIONS, SHAPE_CLASSES } from "../../generated/ctikz/options.ts"
 import { TEXTS } from "../../generated/ctikz/texts.ts"
-import { applyOptions, setComponentFill } from "./optstore.ts"
+import { applyOptions, setComponentFill, styledShape } from "./optstore.ts"
 import { Runtime, type Op, type PathOp, type Point, type TextMetrics } from "./runtime.ts"
 import { PX } from "./svg.ts"
 import { findText, outlineTexts } from "./texts.ts"
@@ -233,7 +233,8 @@ function changesNothing(type: "node" | "path", prepared: PreparedShape, option: 
 	if (applied.unknown.length > 0 || applied.ignored.length > 0) {
 		return false
 	}
-	if (Object.entries(applied.shapes).some(([shape, drawn]) => shape === prepared.shape && drawn !== shape)) {
+	const isOwn = (shape: string) => shape === prepared.shape || shape === prepared.kind
+	if (Object.entries(applied.shapes).some(([shape, drawn]) => isOwn(shape) && drawn !== prepared.shape)) {
 		return false
 	}
 	return Object.keys(params).every((key) => params[key] === prepared.params[key])
@@ -368,8 +369,8 @@ export function preparePathSymbol(
 	if (!style?.path) {
 		return null
 	}
-	return prepareShape(
-		style.path,
+	const prepared = prepareShape(
+		portShape(style.path, options),
 		name,
 		// the style changes the path, so the options after it are relative to /tikz/circuitikz (they are also searched in /tikz)
 		[`/tikz/${name}`, ...options],
@@ -385,6 +386,20 @@ export function preparePathSymbol(
 		},
 		`voltage dir=${voltageConvention}`
 	)
+	return prepared && { ...prepared, kind: style.path }
+}
+
+/** The shape of an inline gate, e.g. `not port`, in the port style of the document or its own. Other shapes stay. */
+function portShape(name: string, options: string[]): string {
+	const standard = styledShape(OPTIONS.handlers[`/tikz/${name}`])
+	if (!standard) {
+		return name
+	}
+	const params = { ...generated.DEFAULTS }
+	return [documentOptions.package, documentOptions.preset, documentOptions.defaults, options.join(", ")].reduce(
+		(shape, list) => applyOptions(params, list, OPTIONS, "/tikz/circuitikz").shapes[name] ?? shape,
+		standard
+	)
 }
 
 /** A shape with its parameters, ready to be drawn */
@@ -393,6 +408,8 @@ export interface PreparedShape {
 	id: string
 	/** CircuiTikZ's name of the shape */
 	shape: string
+	/** `bipole/kind`: the shape as the path style names it, e.g. `not port`, which is a shape of the port style */
+	kind: string
 	params: Params
 	oriented: boolean
 	pathAnchors: [string, string]
@@ -478,6 +495,7 @@ function prepareShape(
 	return {
 		id: functionName(shape, "").slice(0, -1),
 		shape,
+		kind: shape,
 		params,
 		oriented,
 		// as in \pgf@circ@bipole@path@base

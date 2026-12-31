@@ -49,6 +49,11 @@ export function isCount(value: unknown): boolean {
 	return /^\+?\d+$/.test(text) && Number(text) <= MAX_COUNT
 }
 
+/** The shape that a style like `not port/.style={shape=european not port}` stands for */
+export function styledShape(handler?: OptionHandler): string | undefined {
+	return handler?.tikz?.find((key) => key.startsWith("/tikz/shape="))?.slice("/tikz/shape=".length)
+}
+
 /** TeX units in pt */
 export const UNIT_PT: Record<string, number> = {
 	pt: 1,
@@ -142,7 +147,7 @@ export interface ApplyResult {
 	unknown: string[]
 	/** keys that act on TikZ state or on fixed macros, which the generated shapes don't model */
 	ignored: string[]
-	/** shapes that were declared again, see OptionHandler.shapes */
+	/** shapes that were declared again, see OptionHandler.shapes, and those of redefined styles like `not port` */
 	shapes: Record<string, string>
 }
 
@@ -205,7 +210,11 @@ export function applyOptions(
 						evalExpr(t.expr, v, before)
 					:	convert(param, typeof t === "boolean" ? t : t.replaceAll("#1", () => v))
 			Object.assign(res.shapes, h.shapes)
-			for (const [k, r] of Object.entries(h.restyle ?? {})) over.set(k, r)
+			for (const [k, r] of Object.entries(h.restyle ?? {})) {
+				over.set(k, r)
+				const shape = styledShape(r)
+				if (shape) res.shapes[k.replace(/^\/tikz\//, "")] = shape
+			}
 			// a redefined key (pgfk@<key>/.@cmd) that `restyle` models is not ignored
 			const other = (h.other ?? []).filter((m) => !(m.replace(/^pgfk@(.*)\/\.@cmd$/, "$1") in (h.restyle ?? {})))
 			if (h.tikz || other.length) res.ignored.push(full)

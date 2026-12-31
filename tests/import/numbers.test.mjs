@@ -6,9 +6,9 @@ const src = new URL("../../src/", import.meta.url).href
 const { transformTikz } = await import(`${src}scripts/import/tikzTransformer.ts`)
 const { documentOptions, drawNode, effectiveParams } = await import(`${src}scripts/ctikz/nodeDrawing.ts`)
 const { isKnownDefault, numberOptions } = await import(`${src}scripts/ctikz/optionSwitches.ts`)
-const { pinsOf, numberOf } = await import(`${src}scripts/ctikz/library.ts`)
+const { numberOf, pinsOf, presetOptions } = await import(`${src}scripts/ctikz/library.ts`)
 const { findText } = await import(`${src}scripts/ctikz/texts.ts`)
-const { LIBRARY } = await import(`${src}generated/ctikz/library.ts`)
+const { LIBRARY, PRESETS } = await import(`${src}generated/ctikz/library.ts`)
 const { TEXTS } = await import(`${src}generated/ctikz/texts.ts`)
 
 const component = (id) => LIBRARY.find((c) => c.id === id)
@@ -33,6 +33,22 @@ test("numbers come back from the TikZ import as they are exported", () => {
 			assert.deepEqual(diagnostics, [], code)
 			assert.ok(drawNode(id, options, null), code)
 		}
+	}
+})
+
+test("the pins of transistors with several collectors and emitters", () => {
+	assert.deepEqual(pins("bjtnpn"), ["B", "C", "E", "cbase", "C1", "E1"])
+	assert.deepEqual(pins("bjtpnp", "collectors=3", "emitters=2"), [
+		...["B", "C", "E", "cbase"],
+		...["C1", "C2", "C3", "E1", "E2"],
+	])
+	const presets = PRESETS.filter(({ id }) => id.startsWith("bjt"))
+	assert.equal(presets.length, 2)
+	for (const { id, options } of presets) {
+		const list = presetOptions(component(id), options)
+		const { components, diagnostics } = transformTikz(`\\node[${[id, ...list].join(", ")}] at (0, 0){};`)
+		assert.deepEqual(components[0].options, options)
+		assert.deepEqual(diagnostics, [])
 	}
 })
 

@@ -4,8 +4,7 @@ import "../utils/impSVGNumber"
 import { waitForElementLoaded } from "../utils/domWatcher"
 import hotkeys from "hotkeys-js"
 import { LIBRARY, PRESETS } from "../../generated/ctikz/library"
-import type { LibraryPreset } from "../ctikz/library"
-import { labelList } from "../ctikz/pinLabels"
+import { type LibraryPreset, presetOptions } from "../ctikz/library"
 import { setTypesetter } from "../ctikz/texts"
 import { typesetText } from "../utils/typeset"
 import { createThumbnail } from "../utils/symbolDrawing"
@@ -1402,7 +1401,13 @@ export class MainController {
 
 				const thumbnail =
 					preset ?
-						createThumbnail(symbol, labelList(symbol.pinLabels, preset.options))
+						createThumbnail(
+							symbol,
+							presetOptions(
+								{ pinLabels: symbol.pinLabels, numbers: symbol.possibleNumbers },
+								preset.options
+							)
+						)
 					:	createThumbnail(symbol)
 				thumbnail.addTo(addButton)
 			}

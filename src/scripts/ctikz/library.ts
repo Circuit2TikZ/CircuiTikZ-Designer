@@ -1,7 +1,8 @@
 /** The types of the component list in src/generated/ctikz/library.ts */
 import type { SavedOptions } from "../save/legacyOptions.ts"
 import type { BlockText } from "./blockTexts.ts"
-import { type LabeledShape, labeledPins } from "./pinLabels.ts"
+import { numberOptions } from "./optionSwitches.ts"
+import { type LabeledShape, labeledPins, labelList } from "./pinLabels.ts"
 
 export interface LibraryOption {
 	/** the TikZ option, as it is exported */
@@ -70,13 +71,23 @@ export interface LibraryComponent {
 	texts?: BlockText[]
 }
 
-/** A button of the library for a component with labels of its pins. It is saved and exported like the component. */
+/** A button of the library for a component with labels of its pins or with numbers. It is saved and exported like the component. */
 export interface LibraryPreset {
 	/** the component */
 	id: string
 	name: string
 	/** like in save files */
 	options: SavedOptions
+}
+
+/** The options of a preset as TikZ options */
+export function presetOptions(
+	{ pinLabels, numbers }: { pinLabels?: LabeledShape; numbers?: LibraryNumber[] },
+	options: SavedOptions
+): string[] {
+	return pinLabels ?
+			labelList(pinLabels, options)
+		:	numberOptions(numbers ?? [], options as Record<string, number>, true)
 }
 
 /** The parameters of a drawing by their keys, see PreparedShape */
