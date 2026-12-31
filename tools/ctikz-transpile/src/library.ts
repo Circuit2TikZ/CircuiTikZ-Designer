@@ -28,6 +28,8 @@ interface ChoiceRule {
 	choice: string
 	selectNone?: boolean
 	only?: string[]
+	/** components that get it, too: it has an effect there only together with other options */
+	also?: string[]
 	options: LibraryOption[]
 }
 interface NumberRule extends Omit<LibraryNumber, "default"> {
@@ -190,7 +192,7 @@ export async function buildLibrary(): Promise<LibraryComponent[]> {
 			if ("choice" in rule) {
 				const all = rule.options.map(create)
 				// one of them can be the default
-				if (!all.some((option) => changes([option.name]))) continue
+				if (!rule.also?.includes(id) && !all.some((option) => changes([option.name]))) continue
 				choices.push({ displayName: rule.choice, selectNone: rule.selectNone ?? true, options: all })
 			} else {
 				const option = create(rule)

@@ -3234,10 +3234,13 @@ function numberFromOption(symbol: ComponentSymbol, e: TikzOption): [string, numb
 		.trim()
 		.replace(/\s+/g, " ")
 		.replace(/^\/tikz\//, "")
+	// a key with another name that only sets the number: `external pins width`
+	const sets = OPTIONS.handlers[`/tikz/${written}`]?.set ?? {}
 	const number = symbol.possibleNumbers.find(
 		({ key, name, list }) =>
 			written === tikzOption(key, 0, true).split("=")[0] ||
 			written === `circuitikz/${key}` ||
+			sets[key] === "#1" ||
 			(name !== undefined && !list && (written === name || written === `circuitikz/${name}`))
 	)
 	const parsed = number && parseKnownOption(number.key, e.value)
@@ -3262,8 +3265,12 @@ function symbolOptionsFromEntries(
 			.trim()
 			// CircuiTikZ has two names for the same option
 			.replace(/^boxed(?= only$|$)/, "box")
+			// its default
+			.replace(/^oo upper winding$/, "oo upper winding=0.7")
 	const text = (e: TikzOption) => norm(e.value ? `${e.key}=${e.value}` : e.key)
 	const all = [...symbol.possibleOptions, ...symbol.possibleEnumOptions.flatMap((e) => e.options)]
+	/** `nobase` and `nogate` do the same, the Designer offers the one that fits the transistor */
+	const isNoGate = (name: string) => name === "nogate" || name === "nobase"
 	/** How an option that is off is written, with and without "circuitikz/" */
 	const offTexts = (option: SymbolOption): string[] => {
 		const off = offValue(option.name)
@@ -3276,7 +3283,7 @@ function symbolOptionsFromEntries(
 	const saved: SavedOptions = {}
 	for (const e of entries) {
 		if (e.key === matchedKey || e.key === symbol.tikzName) continue
-		const on = all.find((o) => norm(o.name) === text(e))
+		const on = all.find((o) => norm(o.name) === text(e) || (isNoGate(o.name) && isNoGate(text(e))))
 		const off = on ? undefined : all.find((o) => offTexts(o).includes(text(e)))
 		if (on) {
 			drawn.push(on)

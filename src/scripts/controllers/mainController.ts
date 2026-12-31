@@ -1362,17 +1362,17 @@ export class MainController {
 				addButton.classList.add("libComponent")
 				addButton.setAttribute(
 					"searchData",
-					[symbol.tikzName, symbol.isNodeSymbol ? "node" : "path"]
-						.concat(
-							symbol.possibleOptions
-								.map((option) => option.displayName ?? option.name)
-								.concat(
-									symbol.possibleEnumOptions.flatMap((enumOption) =>
-										enumOption.options.map((option) => option.displayName ?? option.name)
-									)
-								)
-						)
-						.join(" ")
+					// each label once: the search finds letters that are far apart
+					[
+						...new Set([
+							symbol.tikzName,
+							symbol.isNodeSymbol ? "node" : "path",
+							...[
+								...symbol.possibleOptions,
+								...symbol.possibleEnumOptions.flatMap((enumOption) => enumOption.options),
+							].map((option) => option.displayName ?? option.name),
+						]),
+					].join(" ")
 				)
 				addButton.ariaRoleDescription = "button"
 				addButton.title = preset?.name ?? (symbol.displayName || symbol.tikzName)
