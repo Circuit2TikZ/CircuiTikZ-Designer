@@ -27,6 +27,7 @@ import { currentDefaults, placePath, voltageDefaults, voltageSetting, type Volta
 import { symbolThickness, thicknessKey } from "../ctikz/classKeys"
 import { keptAsOption } from "../ctikz/keepLook"
 import { DEFAULT_LINE_WIDTH, documentOptions, drawNode } from "../ctikz/nodeDrawing"
+import { isPinText } from "../ctikz/pinLabels"
 import { isKnownDefault, OFF_KEYS, offValue, switchedOption, tikzOption } from "../ctikz/optionSwitches"
 import { splitOptions } from "../ctikz/optstore"
 import { OPTIONS } from "../../generated/ctikz/options"
@@ -2333,6 +2334,12 @@ function saveOtherOptions(save: any, entries: TikzOption[], consumed: Set<string
 	)
 	for (const e of entries) {
 		if (consumed.has(e.key)) continue
+		const pinText = e.key.trim().replace(/^(\/tikz\/)?circuitikz\//, "")
+		if (symbol?.hasPinLabels && isPinText(pinText) && e.value !== undefined) {
+			save.options = { ...save.options, [pinText]: e.value.trim() }
+			consumed.add(e.key)
+			continue
+		}
 		const parsed = parseKnownOption(e.key, e.value)
 		if (!parsed) continue
 		const [key, value] = parsed

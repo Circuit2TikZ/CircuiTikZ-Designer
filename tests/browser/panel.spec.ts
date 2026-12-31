@@ -182,3 +182,67 @@ test("numbers change a component and its pins, and come back from the exported c
 	expect(await app.hasReport()).toBe(false)
 	expect(await app.components()).toEqual(changed)
 })
+
+test("the pins of a flip-flop get labels", async ({ app, page }) => {
+	const text = (pin: string) => page.locator(`[aria-label="Text of ${pin}"]`)
+	const button = (name: string, pin: string) => page.locator(`button[aria-label="${name}, ${pin}"]`)
+	const key = (name: string) => `multipoles/flipflop/${name}`
+	await app.press("q")
+	await page.locator("#componentFilterInput").fill("generic flip")
+	await page.locator('.libComponent[title="Generic flip-flop"]').click()
+	await page.locator("#leftOffcanvas").waitFor({ state: "hidden" })
+	await app.click(5, 5)
+	await app.press("Escape")
+
+	await text("pin 1").fill("EN $x_1$")
+	await text("pin 2").fill("5 €")
+	await text("pin 6").fill("\\ctikztextnot{Q}")
+	await text("pin 4").fill("0.50")
+	await button("Clock input", "pin 3").click()
+	await button("Negated", "up").click()
+	const options = {
+		[key("t1")]: "EN $x_1$",
+		[key("t2")]: "5 €",
+		[key("t4")]: "0.50",
+		[key("t6")]: "\\ctikztextnot{Q}",
+		[key("c3")]: 1,
+		[key("nu")]: 1,
+	}
+	const [flipflop] = await app.components()
+	expect(flipflop.options).toEqual(options)
+
+	// the last valid text stays
+	await text("pin 1").fill("Q_1")
+	await expect(page.locator(".invalid-feedback:visible")).toContainText("needs $ around it")
+	await text("pin 2").focus()
+	await expect(text("pin 1")).toHaveValue("EN $x_1$")
+
+	// each change is one undo step
+	await text("pin 2").fill("a longer text")
+	await app.click(1, 1)
+	await app.press("Control+z")
+	expect(await app.components()).toEqual([flipflop])
+
+	const tikz = await app.exportTikz()
+	await app.clear()
+	await app.importText(tikz)
+	expect((await app.components())[0].options).toEqual(options)
+	expect(await app.exportTikz()).toBe(tikz)
+	expect((await app.exportSvg()).toLowerCase()).not.toContain("<text")
+})
+
+test("labels of several flip-flops at once, and back to those of the symbol", async ({ app, page }) => {
+	await app.importText("\\node[flipflop D] at (2, 5) {}; \\node[flipflop JK] at (6, 5) {};")
+	const start = await app.components()
+	await app.press("Control+a")
+	const first = page.locator('[aria-label="Text of pin 1"]')
+	await expect(first).toHaveValue("")
+	await expect(first).toHaveAttribute("placeholder", "different texts")
+	await expect(page.locator('[aria-label="Text of pin 6"]')).toHaveValue("Q")
+	await first.fill("D")
+	const [d, jk] = await app.components()
+	expect(d).toEqual(start[0])
+	expect(jk.options).toEqual({ "multipoles/flipflop/t1": "D" })
+	await first.fill("J")
+	expect((await app.components())[1]).toEqual(start[1])
+})

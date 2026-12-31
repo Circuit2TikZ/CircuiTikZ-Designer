@@ -214,6 +214,7 @@ export async function buildLibrary(): Promise<LibraryComponent[]> {
 			options,
 			choices,
 			...(numbers.length ? { numbers } : {}),
+			...(prepare([], 0)!.shape === "flipflop" ? { pinLabels: true as const } : {}),
 		}
 		const missing = pinsOf(component, []).filter((pin) => !hasPin([])(pin))
 		if (missing.length > 0) throw new Error(`${id} has no anchor ${missing.join(", ")}`)

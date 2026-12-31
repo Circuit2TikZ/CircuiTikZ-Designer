@@ -80,7 +80,7 @@ export function tikzOption(onKey: string, onValue: OptionValue, isNode: boolean)
 	}
 	// TeX can't read exponents (1e-7)
 	const text = typeof value === "number" && value !== 0 && Math.abs(value) < 1e-6 ? value.toFixed(6) : String(value)
-	return fullKey + "=" + (/[,=\[\]{}]/.test(text) ? `{${text}}` : text)
+	return fullKey + "=" + (text === "" || /[,=\[\]{}]/.test(text) ? `{${text}}` : text)
 }
 
 /** Numbers of a component as they are written in TikZ code: those of a `muxdemux` are together in one `muxdemux def={…}` */
