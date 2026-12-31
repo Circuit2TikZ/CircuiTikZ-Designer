@@ -101,14 +101,6 @@ test("the import knows each path name of CircuiTikZ, except for components that 
 	const unknown = Object.entries(OPTIONS.handlers)
 		.filter(([key, { path }]) => path && !componentOfName(key.replace("/tikz/", "")))
 		.map(([key]) => key.replace("/tikz/", ""))
-	assert.deepEqual(unknown.sort(), [
-		"crossing",
-		"open",
-		"pC",
-		"polar capacitor",
-		"short",
-		"three-pins jumper",
-		"xing",
-	])
+	assert.deepEqual(unknown.sort(), ["crossing", "open", "pC", "polar capacitor", "short", "xing"])
 	assert.deepEqual(["V", "cV>", "I_<", "csI", "R", "D"].map(annotationOfName), ["v", "v>", "i_<", "i", "l", "l"])
 })

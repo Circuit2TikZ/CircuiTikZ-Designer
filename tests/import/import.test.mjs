@@ -1020,11 +1020,11 @@ summary("Transformer: unknown symbols are reported")
 {
 	const { transformTikz } = await import(`${rootSrc}/import/tikzTransformer.ts`)
 	for (const [code, unknown] of [
-		["\\node[matube, num pins=12] at (0,0) {IC1};", "matube"],
-		["\\node[num pins=12, matube, anchor=west] at (0,0) {IC1};", "matube"],
-		["\\node[shape=matube] at (0,0) {IC1};", "matube"],
-		["\\draw (0,0) node[matube]{IC1} to[R] (2,0);", "matube"],
-		["\\node[matube] at (0,0) {};", "matube"],
+		["\\node[oscopeshape, num pins=12] at (0,0) {IC1};", "oscopeshape"],
+		["\\node[num pins=12, oscopeshape, anchor=west] at (0,0) {IC1};", "oscopeshape"],
+		["\\node[shape=oscopeshape] at (0,0) {IC1};", "oscopeshape"],
+		["\\draw (0,0) node[oscopeshape]{IC1} to[R] (2,0);", "oscopeshape"],
+		["\\node[oscopeshape] at (0,0) {};", "oscopeshape"],
 		// a text with placement and style only
 		["\\node at (0,0) {A};"],
 		["\\node[above left, xshift=2mm, red, thick, dashed, sloped, font=\\small] at (0,0) {A};"],

@@ -55,7 +55,7 @@ const sym = (name: string): Tok => ({ k: "sym", v: input(name) })
 const PARAM = "pgfk@/tikz/circuitikz/"
 /** Parameters that have to be whole numbers, most of them because the shapes draw something so many times, see ParamKind */
 const COUNTS =
-	/^(number|inner) inputs$|^multipoles\/(dipchip|qfpchip)\/num pins$|^multipoles\/muxdemux\/N[LRBT]$|^multipoles\/external pad fraction$|^blocks\/gridnode\/gridlines$|^multipoles\/rotary\/channels$|^tripoles\/bjt\/(emitters|collectors)$/
+	/^(number|inner) inputs$|^multipoles\/(dipchip|qfpchip)\/num pins$|^multipoles\/muxdemux\/N[LRBT]$|^multipoles\/external pad fraction$|^blocks\/gridnode\/gridlines$|^multipoles\/rotary\/channels$|^tripoles\/bjt\/(emitters|collectors)$|^tubes\/anodes$/
 /** scratch macros of pgfkeys, pgfmath and CircuiTikZ's own temporaries */
 const SCRATCH = /^(pgfkeys|pgfmath|pgf@temp|pgfutil|pgf@x|pgf@y|tikz@temp)|@@|^@|tmp/
 

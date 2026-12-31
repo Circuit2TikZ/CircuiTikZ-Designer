@@ -73,6 +73,7 @@ for (const [id, symbol] of symbols) {
 	const NO_OFF = [
 		">",
 		"add async SR",
+		"anodedot",
 		"box",
 		"boxed",
 		"circuitikz/>",
@@ -80,8 +81,10 @@ for (const [id, symbol] of symbols) {
 		"dot on notQ",
 		"en amp text A",
 		"filament",
+		"nixieanode",
 		"nobase",
 		"nogate",
+		"nogrid",
 		"photo",
 	]
 	const params = (options) => {
@@ -274,7 +277,7 @@ for (const [id, symbol] of symbols) {
 		)
 		check(!thicknessKey(type, id) || inDialog, `${id}: thickness as in the global defaults dialog`)
 	}
-	check(library.filter(({ type, id }) => !thicknessKey(type, id)).length === 43, "components without a thickness")
+	check(library.filter(({ type, id }) => !thicknessKey(type, id)).length === 45, "components without a thickness")
 	for (const [defaults, type, id, expected] of [
 		["", "path", "american resistor", 2],
 		["resistors/thickness=3.5", "path", "american resistor", 3.5],
