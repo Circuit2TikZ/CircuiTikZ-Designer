@@ -9,6 +9,8 @@ const BUTTONS: [id: string, command: Command][] = [
 	["loadButton", commands.open],
 	["undoButton", commands.undo],
 	["redoButton", commands.redo],
+	["fitViewButton", commands.fitView],
+	["resetViewButton", commands.resetView],
 ]
 
 /** The buttons for files, undo and tools, and the switch for the dark mode */

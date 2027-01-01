@@ -145,18 +145,16 @@ for (const seed of seeds) {
 				[8.9, 6.9],
 			])
 		const panelButton = async () => {
-			const buttons = page.locator("#propertiesEntries button:not(:disabled):visible")
+			const buttons = page.locator("#properties button:not(:disabled):visible")
 			const count = await buttons.count()
 			if (count > 0) await buttons.nth(Math.floor(random() * count)).click()
 		}
 		const panelField = async () => {
-			const fields = page.locator(
-				"#propertiesEntries :is(input[type=text], input[type=range]):not(:disabled):visible"
-			)
+			const fields = page.locator("#properties :is(input[type=text], [role=slider]):not(:disabled):visible")
 			const count = await fields.count()
 			if (count == 0) return
 			const field = fields.nth(Math.floor(random() * count))
-			if ((await field.getAttribute("type")) == "range") await field.press(pick(["Home", "End"]))
+			if ((await field.getAttribute("role")) == "slider") await field.press(pick(["Home", "End"]))
 			else await app.fill(field, pick(["", "A", "x_1"]))
 			await page.evaluate(() => (document.activeElement as HTMLElement)?.blur())
 		}
@@ -185,6 +183,8 @@ for (const seed of seeds) {
 					await page.locator("#globalDefaultsButton").click()
 					const select = page.locator("#globalDefaultsDocument select")
 					await select.nth(pick([0, 1, 2, 3])).selectOption({ index: pick([0, 1, 2]) })
+					// the tooltip of the button, which is over the dialog, stays until the mouse moves
+					await page.mouse.move(640, 700)
 					await page.locator("#globalDefaultsModal .btn-close").click()
 					await app.dialogClosed("#globalDefaultsModal")
 				},

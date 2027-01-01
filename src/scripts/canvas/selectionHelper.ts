@@ -1,8 +1,8 @@
 import * as SVG from "@svgdotjs/svg.js"
 
 export const selectedBoxWidth = 1
-export const selectionColor = "var(--bs-red)"
-export const referenceColor = "var(--bs-cyan)"
+export const selectionColor = "var(--canvas-selection)"
+export const referenceColor = "var(--canvas-handle)"
 export const hoverColor = "#FF00FF" // magenta
 
 export const selectionSize = 16
@@ -10,7 +10,7 @@ export const selectionSize = 16
 export function resizeHandle(svg: SVG.Svg): SVG.Element {
 	const handle = svg.group()
 	handle.rect(10, 10).fill("transparent").stroke("none")
-	handle.rect(5, 5).fill("var(--bs-cyan)").stroke("none").move(2.5, 2.5)
+	handle.rect(5, 5).fill("var(--canvas-handle)").stroke("none").move(2.5, 2.5)
 	return handle
 }
 

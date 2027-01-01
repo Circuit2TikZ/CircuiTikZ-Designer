@@ -20,25 +20,9 @@ export interface SharedRow {
 	readonly rows: readonly Row<any>[]
 }
 
-/** The order of the parts in the panel. The buttons are in buttons.ts. */
-const CATEGORIES: Category[] = [
-	"manipulation",
-	"ordering",
-	"options",
-	"fill",
-	"stroke",
-	"label",
-	"voltage",
-	"current",
-	"text",
-	"info",
-]
-
 /** All rows of one component, or the ones that all of several components have */
 export function shareRows(components: readonly (readonly Row<any>[])[]): SharedRow[] {
-	const [first, ...others] = components.map((rows) =>
-		CATEGORIES.flatMap((category) => rows.filter((row) => row.category === category))
-	)
+	const [first, ...others] = components
 	if (!first) return []
 	if (others.length === 0) return first.map((row) => ({ type: row.type, category: row.category, rows: [row] }))
 	const byKey = others.map((rows) => new Map(rows.map((row) => [keyOf(row), row])))

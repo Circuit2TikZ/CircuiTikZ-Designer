@@ -1,43 +1,31 @@
 <script lang="ts">
 	import { type Color, hexColor } from "../../../model/color"
-	import Field from "./Field.svelte"
 	import type { InputProps } from "./input"
+	import ColorPicker from "./ColorPicker.svelte"
+	import Row from "./Row.svelte"
 
+	// Picking a color sets it, the reset button returns to the default. No checkbox.
 	let { rows, change, finish }: InputProps<"color"> = $props()
 	const hexOf = (color: Color) => color && hexColor(color)
-	/** Null for the default color, or if the components have different ones */
-	const color = $derived(
-		rows.every(({ value }) => hexOf(value) === hexOf(rows[0].value)) ? hexOf(rows[0].value) : null
-	)
-	let input: HTMLInputElement
-
-	/** A color that is the same already stays as it was saved */
-	const setTo = (color: Color) => change((row) => (hexOf(row.value) === color ? {} : row.set(color)))
+	const isSame = $derived(rows.every(({ value }) => hexOf(value) === hexOf(rows[0].value)))
+	const label = $derived(rows[0].label || "Color")
 </script>
 
-<Field tooltip={rows[0].tooltip}>
-	<!-- svelte-ignore a11y_label_has_associated_control -->
-	<label class="input-group-text">{rows[0].label || "Choose color"}</label>
-	<div class="input-group-text">
-		<input
-			class="form-check-input mt-0"
-			type="checkbox"
-			checked={color !== null}
-			onchange={({ currentTarget: { checked } }) => {
-				setTo(checked ? input.value : null)
-				finish()
-			}} />
-	</div>
-	<input
-		bind:this={input}
-		class="form-control form-control-color"
-		type="color"
-		{@attach (input) => {
-			// without one, it keeps the last color for when the checkbox is checked again
-			if (color) input.value = color
-		}}
-		oninput={() => {
-			if (color !== null) setTo(input.value)
-		}}
-		onchange={finish} />
-</Field>
+<Row
+	{label}
+	tooltip={rows[0].tooltip}
+	isSet={rows.some(({ value }) => value !== null)}
+	reset={() => {
+		change((row) => row.set(null))
+		finish()
+	}}>
+	<ColorPicker
+		{label}
+		color={isSame ? hexOf(rows[0].value) : null}
+		text={!isSame ? "mixed"
+		: rows[0].category === "fill" ? "none"
+		: "default"}
+		fallback={!isSame || rows[0].category === "fill" ? undefined : "var(--foreground)"}
+		change={(color) => change((row) => (hexOf(row.value) === color ? {} : row.set(color)))}
+		{finish} />
+</Row>

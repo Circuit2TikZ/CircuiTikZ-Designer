@@ -13,13 +13,16 @@ export function group({ document, selection }: Editor, ids: readonly ComponentId
 	selection.set([group.id])
 }
 
-/** Takes the members out of a group and selects them */
-export function ungroup({ document, selection }: Editor, id: ComponentId) {
-	const members = (document.get(id).members ?? []).map((member) => member.id)
+/** Takes the members out of groups and selects them */
+export function ungroup({ document, selection }: Editor, groups: readonly ComponentId[]) {
+	const membersOf = (id: ComponentId) => (document.get(id).members ?? []).map((member) => member.id)
+	const all = groups.flatMap(membersOf)
 	document.batch(() => {
-		const { parent, index } = document.placeOf(id)
-		members.forEach((member, i) => document.move(member, { parent, index: index + 1 + i }))
-		document.remove(id)
+		for (const id of groups) {
+			const { parent, index } = document.placeOf(id)
+			membersOf(id).forEach((member, i) => document.move(member, { parent, index: index + 1 + i }))
+			document.remove(id)
+		}
 	})
-	selection.set(members)
+	selection.set(all)
 }

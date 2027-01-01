@@ -21,7 +21,7 @@ const circuit = saveFile(
 /** Clicks the component at a point, which selects it */
 const select = async (app: App, x: number, y: number) => {
 	await app.click(x, y)
-	await expect(app.panelTitle).not.toHaveText("General settings")
+	await expect(app.panelTitle).not.toHaveText("Nothing selected")
 }
 const hold = async (app: App, x: number, y: number) => {
 	await app.move(x, y)
@@ -105,13 +105,14 @@ const gestures: Record<string, (app: App) => Promise<void>> = {
 	},
 	"typing a label": async (app) => {
 		await select(app, 3, 7)
-		const inputs = app.page.locator("#propertiesEntries input")
-		const index = await inputs.evaluateAll((all: HTMLInputElement[]) => all.findIndex((i) => i.value == "R_1"))
-		await inputs.nth(index).fill("R_{2")
+		await app.tab("Annotations")
+		await expect(app.label).toHaveValue("R_1")
+		await app.label.fill("R_{2")
 	},
 	"dragging a slider": async (app) => {
 		await select(app, 6, 7)
-		await app.page.locator('#propertiesEntries input[type="range"]').first().hover()
+		await app.tab("Component")
+		await app.panel.getByRole("slider").first().hover()
 		await app.page.mouse.down()
 	},
 	"holding an arrow key": async (app) => {
@@ -192,7 +193,7 @@ for (const [gesture, begin] of Object.entries(gestures)) {
 				await app.place("g", [12, 2])
 				// nothing is selected
 				await app.click(1.2, 2)
-				await expect(app.panelTitle).toHaveText("General settings")
+				await expect(app.panelTitle).toHaveText("Nothing selected")
 				await begin(app)
 				await interrupt(app)
 				// the user goes on, without noticing

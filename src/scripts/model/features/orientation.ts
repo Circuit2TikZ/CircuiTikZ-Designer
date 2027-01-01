@@ -21,19 +21,19 @@ export const orientationTikz = ({ mirror, invert }: WithOrientation): string[] =
 ]
 
 export const orientationRows = ({ mirror, invert }: WithOrientation): Row<WithOrientation>[] => [
-	header("manipulation", "Symbol Orientation", "manipulation:header"),
+	header("orientation", "Orientation", "orientation:header"),
 	{
 		type: "switch",
-		id: "manipulation:mirror",
-		category: "manipulation",
+		id: "orientation:mirror",
+		category: "orientation",
 		label: "Mirror",
 		value: mirror,
 		set: (on) => ({ mirror: on === true }),
 	},
 	{
 		type: "switch",
-		id: "manipulation:invert",
-		category: "manipulation",
+		id: "orientation:invert",
+		category: "orientation",
 		label: "Invert",
 		value: invert,
 		set: (on) => ({ invert: on === true }),

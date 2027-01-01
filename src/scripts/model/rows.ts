@@ -4,9 +4,9 @@ import type { PinLabel, SetPinLabel } from "../ctikz/pinLabels.ts"
 import type { SavedOptions } from "../save/legacyOptions.ts"
 import type { Color } from "./color.ts"
 
-/** The parts of the panel. `ui/panel/rows.ts` has their order. */
+/** What a row is about. The panel decides where it shows each of them, see `ui/panel/tabs.ts`. */
 export type Category =
-	"manipulation" | "ordering" | "options" | "fill" | "stroke" | "label" | "voltage" | "current" | "text" | "info"
+	"place" | "orientation" | "options" | "fill" | "stroke" | "label" | "voltage" | "current" | "text" | "info"
 
 /** The values that can be typed. They can go beyond the slider, which only offers the usual ones. */
 export interface TypedLimits {

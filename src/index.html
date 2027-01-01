@@ -40,6 +40,7 @@
 		<meta charset="UTF-8" />
 
 		<link rel="stylesheet" href="./styles/styles.scss" />
+		<link rel="stylesheet" href="./styles/app.css" />
 	</head>
 
 	<body class="d-flex flex-column w-100 h-100">
@@ -217,7 +218,7 @@
 			<div class="row w-100 h-100 p-0 m-0" id="siteContent">
 				<div class="col-12 col-md position-relative" id="canvasContainer">
 					<div
-						class="z-1 position-absolute border rounded bg-body d-flex flex-row justify-content-center gap-3 align-items-center p-2"
+						class="z-1 position-absolute border rounded bg-body d-flex flex-row justify-content-center gap-1 gap-md-3 align-items-center p-2"
 						id="controlsContainer">
 						<a
 							id="addComponentButton"
@@ -276,6 +277,25 @@
 							data-bs-title="Redo (Ctrl/⌘+Y)"
 							>redo</a
 						>
+						<div class="vr"></div>
+						<a
+							role="button"
+							class="toolbarButton material-symbols-outlined"
+							id="fitViewButton"
+							data-bs-toggle="tooltip"
+							data-bs-placement="bottom"
+							data-bs-title="Show everything"
+							>fit_screen</a
+						>
+						<a
+							role="button"
+							class="toolbarButton material-symbols-outlined"
+							id="resetViewButton"
+							data-bs-toggle="tooltip"
+							data-bs-placement="bottom"
+							data-bs-title="Reset the view"
+							>home</a
+						>
 					</div>
 					<!-- The actual canvas -->
 					<svg
@@ -295,7 +315,7 @@
 								<path
 									d="M 9.44882 0 L 0 0 0 9.44882"
 									fill="none"
-									stroke="var(--bs-secondary-text-emphasis)"
+									stroke="var(--canvas-grid)"
 									stroke-width="0.1pt" />
 							</pattern>
 							<pattern
@@ -308,7 +328,7 @@
 								<path
 									d="M 37.79528 0 L 0 0 0 37.79528"
 									fill="none"
-									stroke="var(--bs-secondary-text-emphasis)"
+									stroke="var(--canvas-grid)"
 									stroke-width="0.2pt" />
 							</pattern>
 							<symbol id="snapCursor" viewBox="0 0 14 14">
@@ -353,7 +373,7 @@
 							x2="0"
 							y1="0"
 							y2="100%"
-							stroke="var(--bs-primary-text-emphasis)"
+							stroke="var(--canvas-axis)"
 							stroke-width="0.3pt" />
 						<line
 							id="xAxis"
@@ -361,7 +381,7 @@
 							x2="100%"
 							y1="0"
 							y2="0"
-							stroke="var(--bs-primary-text-emphasis)"
+							stroke="var(--canvas-axis)"
 							stroke-width="0.3pt" />
 					</svg>
 					<div class="d-block position-absolute top-50 start-50" id="loadingSpinner">
@@ -370,13 +390,11 @@
 						</div>
 					</div>
 				</div>
-				<div class="col-12 col-md-5 col-lg-4 col-xxl-3 m-0 p-0 overflow-y-auto" id="propertiesContainer">
-					<div
-						class="w-100 h-100 bg-body-tertiary border border-secondary rounded d-flex flex-column"
-						id="properties"></div>
-				</div>
+				<div class="new-ui" id="properties" role="complementary" aria-label="Properties"></div>
 			</div>
 		</div>
+		<!-- The popups of the new UI, e.g. tooltips and lists -->
+		<div class="new-ui" id="overlays"></div>
 		<!-- Left offcanvas (symbol DB) -->
 		<div id="leftOffcanvas" class="offcanvas offcanvas-start" tabindex="-1">
 			<div class="offcanvas-header flex-column gap-3">

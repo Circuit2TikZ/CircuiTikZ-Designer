@@ -10,6 +10,8 @@ export class PanelState {
 	/** What is selected. Only another list if other components are selected, not after a change of them. */
 	public selected = $state.raw<readonly AnyComponent[]>([])
 	public rows = $state.raw<readonly SharedRow[]>([])
+	/** The component if it is the only one, always as it is now, also while it is moved */
+	public single = $state.raw<AnyComponent | null>(null)
 	/** The components of the rows, with the data that the rows are from */
 	private components = new Map<ComponentId, { component: AnyComponent; rows: Row<any>[] }>()
 
@@ -45,6 +47,7 @@ export class PanelState {
 		this.components = new Map(
 			selected.map((component) => [component.id, { component, rows: rowsOf(editor, component) }])
 		)
+		this.single = selected.length === 1 ? selected[0] : null
 		this.share()
 	}
 
@@ -62,6 +65,7 @@ export class PanelState {
 				isChanged = true
 			}
 			shown.component = component
+			if (this.single) this.single = component
 		}
 		if (isChanged) this.share()
 	}

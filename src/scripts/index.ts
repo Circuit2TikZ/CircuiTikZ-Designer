@@ -21,7 +21,7 @@ import Panel from "./ui/panel/Panel.svelte"
 import { PanelState } from "./ui/panel/panelState.svelte"
 import { listenToShortcuts } from "./ui/shortcuts"
 import { Tabs } from "./ui/tabs"
-import { Tooltips } from "./ui/tooltips"
+import { initTooltips } from "./ui/tooltips"
 import { showWarning } from "./ui/warningToast"
 import { mount } from "svelte"
 import { version } from "../../package.json"
@@ -50,9 +50,10 @@ for (const element of document.getElementsByClassName("version")) {
 	element.textContent = `v${version}`
 }
 initHeader(app, settings)
+initTooltips()
 mount(Panel, {
 	target: document.getElementById("properties"),
-	props: { app, view, panel: new PanelState(app), tooltips: new Tooltips() },
+	props: { app, view, panel: new PanelState(app) },
 })
 new GlobalDefaultsDialog(app)
 const exportDialog = new ExportDialog(view)

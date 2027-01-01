@@ -19,8 +19,8 @@ export const pathScaleTikz = ({ scale }: WithScale): string[] =>
 /** What the rows of both scales have in common */
 const scaleRow = <Data>(value: number, set: (value: number) => Partial<Data>): Row<Data> => ({
 	type: "number",
-	id: "manipulation:scale",
-	category: "manipulation",
+	id: "place:scale",
+	category: "place",
 	label: "Scale",
 	value,
 	unit: "",

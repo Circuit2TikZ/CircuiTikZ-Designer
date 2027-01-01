@@ -12,7 +12,7 @@ test("a click on the empty canvas selects nothing, also with a component at the 
 	// Chromium's `bbox()` of the empty selection rectangle is at (0, 0)
 	await app.importText("\\node[circ] at (0, 0) {}; \\node[circ] at (4, 4) {};")
 	await app.click(2, 2)
-	await expect(app.panelTitle).toHaveText("General settings")
+	await expect(app.panelTitle).toHaveText("Nothing selected")
 })
 
 test("a component that isn't placed yet doesn't disturb the export", async ({ app, page }) => {
@@ -26,7 +26,7 @@ test("a component that isn't placed yet doesn't disturb the export", async ({ ap
 test("a label with € is shown", async ({ app, page }) => {
 	// MathJax 3 throws an error for characters that are missing in its table
 	await app.place("r", [2, 5], [4, 5])
-	await app.fill(app.label, "5 €")
+	await app.setLabel("5 €")
 	await expect(page.locator("#canvas > g.draggable :is(use, text)").first()).toBeAttached({ timeout: 500 })
 })
 
@@ -135,7 +135,7 @@ test("the snap points stay on a component with an upright text while it is dragg
 		page.evaluate(() => {
 			const box = (element: Element) => element.getBoundingClientRect()
 			const text = box(document.querySelector("#canvas .clickBackground"))
-			const points = document.querySelectorAll('#canvas > circle[stroke="var(--bs-cyan)"]')
+			const points = document.querySelectorAll('#canvas > circle[stroke="var(--canvas-handle)"]')
 			return Array.from(points, (point) => Math.round(box(point).x - text.x))
 		})
 	await app.move(1.25, -2.5)

@@ -23,8 +23,8 @@ const OUTPUT = path.join(root, "src/licenses/THIRD-PARTY-NOTICES.txt")
 // packages the desktop app contains that are not in the bundles in dist/, main.js requires them
 const DESKTOP_EXTRAS = ["electron-squirrel-startup"]
 const ICON_FONT_PACKAGE = "@fontsource/material-symbols-outlined"
-// MathJax is loaded as a file of its own, see mainController.ts
-const COPIED = [ICON_FONT_PACKAGE, "mathjax"]
+// MathJax is loaded as a file of its own, see canvas/mathJax.ts. Of the last two, only styles are in the build.
+const COPIED = [ICON_FONT_PACKAGE, "mathjax", "tailwindcss", "tw-animate-css"]
 
 // The license of these packages is wrong or missing in their metadata.
 const OVERRIDES = {
@@ -228,6 +228,8 @@ ${THIN}
   ${ICON_FONT_PACKAGE} further down.
 - Bootstrap Icons 1.11.3 (https://icons.getbootstrap.com/): the icons of src/icons/bootstrap-icons.svg are a
   shortened copy, MIT license, copyright The Bootstrap Authors, see the license text below.
+- shadcn-svelte (https://shadcn-svelte.com): src/scripts/ui/components/ has changed copies of its components, MIT
+  license, see the license text below.
 - Computer Modern fonts: the texts in the circuit symbols are drawn with outlines of these fonts, SIL Open Font
   License 1.1, copyright (c) 1997, 2009 American Mathematical Society (http://www.ams.org). Their license text is
   the same as the one of CMU Serif below, except for the copyright lines.
@@ -247,6 +249,10 @@ const FILES = [
 	{
 		title: "Bootstrap Icons 1.11.3 - MIT License",
 		file: "src/icons/LICENSE-bootstrap-icons.txt",
+	},
+	{
+		title: "shadcn-svelte - MIT License",
+		file: "src/licenses/LICENSE-shadcn-svelte.txt",
 	},
 	{
 		title: "CircuiTikZ and PGF/TikZ - LaTeX Project Public License 1.3c",

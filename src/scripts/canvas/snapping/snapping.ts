@@ -141,7 +141,7 @@ export class Snapping {
 		while (positions.length > this.whereSnap.length) {
 			this.whereSnap.push(
 				this.canvas.svg.circle(4).fill("none").stroke({
-					color: "var(--bs-yellow)",
+					color: "var(--canvas-snapping)",
 				})
 			)
 		}

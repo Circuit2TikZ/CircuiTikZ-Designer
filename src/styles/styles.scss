@@ -111,9 +111,6 @@ body {
 	padding: 0 0 0.5em 0;
 	// flex-shrink: 0;
 }
-#propertiesContainer {
-	flex: 1 1;
-}
 @include media-breakpoint-up(md) {
 	#siteContent {
 		flex-direction: row;
@@ -123,10 +120,6 @@ body {
 		flex: 1 0;
 		padding-bottom: 0;
 		padding-right: 0.5em;
-	}
-	#propertiesContainer {
-		height: 100% !important;
-		flex: none;
 	}
 }
 
@@ -148,7 +141,6 @@ body {
 @import "symbolDB.scss";
 @import "exportModal.scss";
 @import "saveModal.scss";
-@import "properties.scss";
 
 // The icon font of the toolbar and the menus (Material Symbols Outlined, weight 400), bundled with the app.
 // The icons are ligatures, e.g. <span class="material-symbols-outlined">save</span>.

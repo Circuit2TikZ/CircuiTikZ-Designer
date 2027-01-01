@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { svelte } from "@sveltejs/vite-plugin-svelte"
+import tailwindcss from "@tailwindcss/vite"
+import type { AtRule, Rule } from "postcss"
 import { defineConfig, type Plugin } from "vite"
 
 const src = path.join(import.meta.dirname, "src")
@@ -31,18 +33,37 @@ function webManifest(): Plugin {
 	}
 }
 
+/**
+ * Keeps the old styles (Bootstrap) away from the parts with the new look: both use the same class names. `:where` doesn't
+ * change which rule wins. Until Bootstrap is gone.
+ */
+const oldStylesOutsideOfNewUi = {
+	postcssPlugin: "old-styles",
+	Rule(rule: Rule) {
+		const { file } = rule.source?.input ?? {}
+		const isInKeyframes = rule.parent?.type === "atrule" && (rule.parent as AtRule).name.endsWith("keyframes")
+		const limit = ":where(:not(.new-ui, .new-ui *))"
+		if (!file?.endsWith("styles.scss") || isInKeyframes || rule.selector.includes(limit)) return
+		rule.selectors = rule.selectors.map((selector) =>
+			// before a pseudo element, e.g. ::before, or one in the old notation
+			selector.replace(/(::[\w-]+.*|:(before|after))?$/, `${limit}$1`)
+		)
+	},
+}
+
 export default defineConfig({
 	root: src,
 	// relative, because the desktop app loads the page from file:// and the website is in a subfolder
 	base: "./",
 	publicDir: false,
-	plugins: [svelte({ configFile: false }), webManifest()],
+	plugins: [tailwindcss(), svelte({ configFile: false }), webManifest()],
 	resolve: {
 		// text-to-svg needs it while it is loaded, for the path of a font that the app doesn't use
 		alias: [{ find: /^path$/, replacement: path.join(src, "scripts/pathStub.ts") }],
 	},
 	define: { __dirname: '""' },
 	css: {
+		postcss: { plugins: [oldStylesOutsideOfNewUi] },
 		// Bootstrap 5 uses them, and needs Sass 1
 		preprocessorOptions: {
 			scss: { silenceDeprecations: ["import", "global-builtin", "color-functions", "if-function"] },

@@ -4,9 +4,11 @@ test("style, color and options are changed, also of several components at once",
 	// the style of a component
 	{
 		await app.place("r", [2, 5], [4, 5])
-		await app.fill(app.property("Line width", "input[type=number]"), "1.5")
-		await app.fill(app.property("Scale", "input[type=number]"), "2")
-		await app.property("Mirror", "input").check()
+		await app.fill(app.number("Line width"), "1.5")
+		await app.tab("Arrange")
+		await app.fill(app.number("Scale"), "2")
+		await app.tab("Component")
+		await app.toggle("Mirror").click()
 		const [resistor] = await app.components()
 		expect(resistor.mirror).toBe(true)
 		const tikz = await app.exportTikz()
@@ -22,10 +24,10 @@ test("style, color and options are changed, also of several components at once",
 	// a color is changed
 	{
 		await app.place("r", [2, 5], [4, 5])
-		await app.property("Color", "input[type=checkbox]").check()
-		await app.property("Color", "input[type=color]").fill("#ff0000")
+		await app.tab("Component")
+		await app.pickColor("Color", "#ff0000")
 		expect(await app.exportTikz()).toMatch(/color=\{?rgb,255:red,255;green,0;blue,0/)
-		await app.property("Color", "input[type=checkbox]").uncheck()
+		await app.reset("Color")
 		expect(await app.exportTikz()).not.toContain("rgb")
 	}
 	await app.clear()
@@ -33,9 +35,9 @@ test("style, color and options are changed, also of several components at once",
 	// options of a symbol
 	{
 		await app.place("n", [4, 4])
-		await app.property("bodydiode", "input").check()
+		await app.toggle("bodydiode").click()
 		expect(await app.exportTikz()).toContain("bodydiode")
-		await app.property("bodydiode", "button").click()
+		await app.reset("bodydiode")
 		expect(await app.exportTikz()).toContain("\\node[nmos] at")
 	}
 	await app.clear()
@@ -45,8 +47,8 @@ test("style, color and options are changed, also of several components at once",
 		await app.place("r", [2, 5], [4, 5])
 		await app.place("c", [2, 3], [4, 3])
 		await app.press("Control+a")
-		await expect(app.panelTitle).toHaveText("Selection")
-		await app.fill(app.property("Line width", "input[type=number]"), "2")
+		await expect(app.panelTitle).toHaveText("2 components")
+		await app.fill(app.number("Line width"), "2")
 		expect((await app.exportTikz()).match(/line width=2pt/g)).toHaveLength(2)
 		await app.press("Control+z")
 		expect(await app.exportTikz()).not.toContain("line width")
@@ -63,7 +65,7 @@ test("names stay unique, and typing changes only the text", async ({ app, page }
 		const name = app.property("Name")
 		await expect(name).toHaveValue("B")
 		await name.fill("A")
-		await expect(name).toHaveClass(/is-invalid/)
+		await expect(name).toHaveAttribute("aria-invalid", "true")
 		await name.blur()
 		await expect(name).toHaveValue("B")
 		expect((await app.components()).map((component) => component.name)).toEqual(["A", "B"])
@@ -73,7 +75,7 @@ test("names stay unique, and typing changes only the text", async ({ app, page }
 	// the text of a box
 	{
 		await app.place("t", [2, 5], [6, 3])
-		await app.fill(page.locator("#propertiesEntries textarea"), "50% of $\\frac{a}{b}$ & more")
+		await app.fill(app.property("Text", "textarea"), "50% of $\\frac{a}{b}$ & more")
 		await expect(page.locator("#canvas tspan", { hasText: "50%" }).first()).toBeAttached()
 		expect(await app.exportTikz()).toContain("50\\% of $\\frac{a}{b}$ \\& more")
 	}
@@ -82,7 +84,14 @@ test("names stay unique, and typing changes only the text", async ({ app, page }
 	// keys in a text field
 	{
 		await app.place("r", [2, 5], [4, 5])
-		await app.label.click()
+		await app.setLabel("")
+		// without a text, there is no label
+		await expect(app.button("Label")).toHaveAttribute("aria-pressed", "false")
+		await expect(app.label).toHaveCount(0)
+		await app.button("Label").click()
+		await expect(app.label).toHaveValue("X")
+		// but the field stays while another text is typed
+		await app.label.clear()
 		await app.page.keyboard.type("rwxgn")
 		for (const key of ["Backspace", "Delete", "ArrowLeft", "Enter"]) await app.press(key)
 		await expect(app.label).toHaveValue("rwxg")
@@ -108,13 +117,13 @@ test("a label with a wrong or strange formula breaks nothing and can be correcte
 		"äΩ→😀",
 	]
 	for (const formula of formulas) {
-		await app.fill(app.label, formula)
+		await app.setLabel(formula)
 		expect((await app.components())[0].label, formula).toMatchObject({ value: formula })
 		await app.exportTikz()
 	}
 	await app.exportSvg()
 	await app.press("Control+a")
-	await app.fill(app.label, "R_1")
+	await app.setLabel("R_1")
 	expect(await app.exportTikz()).toContain("$R_1$")
 	await app.press("Control+z")
 	expect((await app.components())[0].label).toMatchObject({ value: formulas.at(-1) })
@@ -122,17 +131,17 @@ test("a label with a wrong or strange formula breaks nothing and can be correcte
 
 test("a tooltip is shown for a property", async ({ app, page }) => {
 	await app.place("n", [4, 4])
-	await app.button("Rotate 90° CW").hover()
-	await expect(page.locator(".tooltip")).toContainText("clockwise")
+	await app.panel.getByRole("button", { name: "Delete" }).hover()
+	await expect(page.locator("[data-slot=tooltip-content]")).toContainText("Del")
 	await app.move(2, 2)
-	await expect(page.locator(".tooltip")).toHaveCount(0)
+	await expect(page.locator("[data-slot=tooltip-content]")).toHaveCount(0)
 })
 
 test("changed labels leave no glyphs behind", async ({ app, page }) => {
 	const glyphs = () => page.locator("#canvas").evaluate((canvas) => canvas.querySelectorAll("defs path").length)
 	await app.place("r", [2, 5], [4, 5])
 	const before = await glyphs()
-	await app.fill(app.label, "R_{12}")
+	await app.setLabel("R_{12}")
 	const once = await glyphs()
 	expect(once).toBeGreaterThan(before)
 	for (let i = 0; i < 5; i++) {
@@ -151,10 +160,10 @@ test("numbers change a component and its pins, and come back from the exported c
 	const contacts = () => app.page.locator("#canvas > g.draggable use, #canvas > g.draggable path").count()
 	const before = await contacts()
 	const start = await app.components()
-	const positions = app.property("Positions", 'input[type="number"]')
+	const positions = app.number("Positions")
 	await expect(positions).toHaveValue("4")
 	await app.fill(positions, "9")
-	await app.fill(app.property("Wiper angle", 'input[type="number"]'), "-45")
+	await app.fill(app.number("Wiper angle"), "-45")
 	expect(await contacts()).toBeGreaterThan(before)
 	const changed = await app.components()
 	expect(changed[0].options).toEqual({
@@ -213,7 +222,7 @@ test("the pins of a flip-flop get labels", async ({ app, page }) => {
 
 	// the last valid text stays
 	await text("pin 1").fill("Q_1")
-	await expect(page.locator(".invalid-feedback:visible")).toContainText("needs $ around it")
+	await expect(app.panel).toContainText("needs $ around it")
 	await text("pin 2").focus()
 	await expect(text("pin 1")).toHaveValue("EN $x_1$")
 
@@ -237,7 +246,7 @@ test("labels of several flip-flops at once, and back to those of the symbol", as
 	await app.press("Control+a")
 	const first = page.locator('[aria-label="Text of pin 1"]')
 	await expect(first).toHaveValue("")
-	await expect(first).toHaveAttribute("placeholder", "different texts")
+	await expect(first).toHaveAttribute("placeholder", "mixed")
 	await expect(page.locator('[aria-label="Text of pin 6"]')).toHaveValue("Q")
 	await first.fill("D")
 	const [d, jk] = await app.components()
@@ -274,12 +283,12 @@ test("the pins of a multiplexer get labels, also when their number changes", asy
 	expect(mux.options).toEqual(labels)
 
 	// a label waits for its pin
-	await page.locator("#propertiesEntries .row", { hasText: "Left pins" }).locator('input[type="number"]').fill("2")
+	await app.number("Left pins").fill("2")
 	await app.click(1, 1)
 	await app.press("Control+a")
 	await expect(rows).toHaveCount(6)
 	await expect(text("left 8")).toHaveCount(0)
-	await page.locator("#propertiesEntries .row", { hasText: "Right pins" }).locator('input[type="number"]').fill("3")
+	await app.number("Right pins").fill("3")
 	await expect(rows).toHaveCount(8)
 	await expect(text("right 3")).toHaveValue("r")
 	await app.click(1, 1)
@@ -316,7 +325,7 @@ test("labels of several multiplexers: the pins that all of them have", async ({ 
 		expect(component.options["multipoles/muxdemux/label/L2"]).toBe("x")
 	}
 	// the rows follow the number of pins
-	await page.locator("#propertiesEntries .row", { hasText: "Left pins" }).locator('input[type="number"]').fill("5")
+	await app.number("Left pins").fill("5")
 	await expect(rows).toHaveCount(6)
 	await expect(page.locator('[aria-label="Text of left 2"]')).toHaveValue("x")
 })
@@ -335,7 +344,7 @@ test("the texts of blocks are typed in the panel", async ({ app, page }) => {
 	await field("Text").fill("\\small $x_1$")
 	// the last valid text stays
 	await field("Text").fill("x_1")
-	await expect(page.locator(".invalid-feedback:visible")).toContainText("needs $ around it")
+	await expect(app.panel).toContainText("needs $ around it")
 	await app.click(5.5, 5)
 	await expect(field("Input text")).toHaveValue("A")
 	await field("Output text").fill("50 \\%")
@@ -359,7 +368,7 @@ test("the texts of blocks are typed in the panel", async ({ app, page }) => {
 	await app.clear()
 	await app.importText("\\draw (0, 5) to[amp, t=G] (3, 5) (4, 5) to[register] (7, 5);")
 	await app.press("Control+a")
-	await expect(field("Text")).toHaveAttribute("placeholder", "different texts")
+	await expect(field("Text")).toHaveAttribute("placeholder", "mixed")
 	await field("Text").fill("R")
 	expect((await app.components()).map((c) => c.options)).toEqual([{ t: "R" }, { t: "R" }])
 })
@@ -377,8 +386,8 @@ test("transistors with several emitters, flip-flops with labels, multiplexers an
 	await pick("NPN with two emitters")
 	await app.click(4, 5)
 	await app.press("Escape")
-	await app.property("Collectors").fill("3")
-	await app.property("Collectors").press("Enter")
+	await app.number("Collectors").fill("3")
+	await app.number("Collectors").press("Enter")
 	expect(await app.exportTikz()).toContain("\\node[bjtnpn, collectors=3, emitters=2]")
 	await app.clear()
 
@@ -404,9 +413,9 @@ test("transistors with several emitters, flip-flops with labels, multiplexers an
 	await pick("Seven segment display")
 	await app.click(4, 5)
 	await app.press("Escape")
-	await app.property("Digit").selectOption({ label: "0" })
-	await app.property("Dot").selectOption({ label: "off" })
-	await app.property("Box").selectOption({ label: "on" })
+	await app.choose("Digit", "0")
+	await app.choose("Dot", "off")
+	await app.choose("Box", "on")
 	const [display] = await app.components()
 	expect(display.options).toEqual({ "seven seg/value": 0, "seven seg/dot": "off", "seven seg/box": "on" })
 	const tikz = await app.exportTikz()
@@ -419,13 +428,14 @@ test("transistors with several emitters, flip-flops with labels, multiplexers an
 test("the sizes and colors of a seven segment display", async ({ app }) => {
 	await app.importText("\\node[seven segment val=5 dot on box on] at (2,-2) {}; \\node[bare7seg] at (4,-2) {};")
 	await app.press("Control+a")
-	const colorOn = app.property("Color on")
-	await expect(colorOn).toHaveValue("#ff0000")
-	await expect(app.property("Color off")).toHaveValue("#e6e6e6")
+	/** The color of a default is only shown, not named */
+	const shown = (label: string) => app.color(label).locator("span").first()
+	await expect(shown("Color on")).toHaveCSS("background-color", "rgb(255, 0, 0)")
+	await expect(shown("Color off")).toHaveCSS("background-color", "rgb(230, 230, 230)")
 
 	// of both displays
-	await colorOn.fill("#008000")
-	await app.fill(app.property("Segment thickness", "input[type=number]"), "2")
+	await app.pickColor("Color on", "#008000")
+	await app.fill(app.number("Segment thickness"), "2")
 	const set = { "seven seg/color on": "rgb,255:red,0;green,128;blue,0", "seven seg/thickness": 2 }
 	for (const { options } of await app.components()) expect(options).toMatchObject(set)
 	await expect(app.page.locator('[stroke="rgb(0,128,0)"]').first()).toBeAttached()
@@ -439,8 +449,8 @@ test("the sizes and colors of a seven segment display", async ({ app }) => {
 	expect((await app.components()).map(({ options }) => options)).toEqual(saved)
 
 	await app.press("Control+a")
-	await app.property("Color on", "button").click()
-	await expect(colorOn).toHaveValue("#ff0000")
+	await app.reset("Color on")
+	await expect(app.color("Color on")).toHaveText(/default/)
 	for (const { options } of await app.components()) expect(options).not.toHaveProperty("seven seg/color on")
 	await app.clear()
 
@@ -454,7 +464,8 @@ test("the sizes and colors of a seven segment display", async ({ app }) => {
 
 test("larger numbers than the ones of the slider can be typed, up to the limits of the component", async ({ app }) => {
 	const type = async (label: string, value: string, shown = value) => {
-		const input = app.property(label, "input[type=number]")
+		await app.tab(label == "Scale" ? "Arrange" : "Component")
+		const input = app.number(label)
 		await app.fill(input, value)
 		await expect(input).toHaveValue(shown)
 	}
@@ -499,7 +510,7 @@ test("larger numbers than the ones of the slider can be typed, up to the limits 
 	// CircuiTikZ draws at most 16 inputs of the american gates. Several gates get the number that each one can have.
 	await app.importText("\\node[american and port] at (4,4) {};\\node[ieeestd and port] at (8,4) {};")
 	await app.press("Control+a")
-	await app.fill(app.property("Inputs", "input[type=number]"), "40")
+	await app.fill(app.number("Inputs"), "40")
 	expect((await app.components()).map((gate) => gate.options)).toEqual([
 		{ "number inputs": 16 },
 		{ "number inputs": 40 },
@@ -515,12 +526,79 @@ test("the label and the stroke of a rectangle and an ellipse are changed togethe
 		)
 	)
 	await app.press("Control+a")
-	const choice = (label: string) =>
-		app.page.locator("#propertiesEntries .input-group").filter({ hasText: label }).locator("select")
-	await choice("Position").selectOption("northeast")
-	await choice("Style").selectOption("dashed")
+	await app.choose("Style", "dashed")
+	await app.tab("Annotations")
+	await app.choose("Position", "north east")
 	const components = await app.components()
 	expect(components.map(({ label }) => (label as { position: string }).position)).toEqual(["northeast", "northeast"])
 	expect(components.map(({ stroke }) => stroke)).toEqual([{ style: "dashed" }, { style: "dashed" }])
 	expect(await app.exportTikz()).toContain("dash pattern")
+})
+
+test("annotations are switched on and off, and come back with their texts", async ({ app }) => {
+	const annotations = async () =>
+		(await app.components()).map(({ label, voltage, current }) => [label, voltage, current])
+	await app.importText(
+		"\\draw (0, 5) to[american resistor, l=$R_1$, v=$U$] (3, 5) (4, 5) to[capacitor, l=$C_1$] (7, 5);"
+	)
+	const start = await app.save()
+	const before = await annotations()
+	await app.tab("Annotations")
+	await expect(app.label).toHaveAttribute("placeholder", "mixed")
+	await app.button("Label").click()
+	await app.button("Current").click()
+	const [[label, voltage, current], [other]] = await annotations()
+	expect([label, other]).toEqual([undefined, undefined])
+	expect(voltage).toEqual(before[0][1])
+	expect(current).toMatchObject({ label: "i" })
+
+	// each one has its own text again
+	await app.button("Current").click()
+	await app.button("Label").click()
+	expect(await annotations()).toEqual(before)
+	for (let i = 0; i < 4; i++) await app.press("Control+z")
+	expect(await app.save()).toBe(start)
+})
+
+test("places and angles are typed, and follow what is done on the canvas", async ({ app }) => {
+	await app.place("n", [4, 4])
+	await app.place("r", [2, 2], [4, 2])
+	await app.tab("Arrange")
+	await app.fill(app.number("End x"), "5.5")
+	await app.fill(app.number("Start y"), "1")
+	expect(await app.exportTikz()).toContain("(2, 1) to[american resistor] (5.5, 2)")
+	// without a length, it has no direction
+	await app.fill(app.number("End x"), "2")
+	await app.fill(app.number("End y"), "1")
+	await expect(app.number("End y")).toHaveValue("2")
+	expect(await app.exportTikz()).toContain("(2, 1) to[american resistor] (2, 2)")
+
+	await app.click(3.9, 4)
+	await app.fill(app.number("Position x"), "6.1")
+	await app.fill(app.number("Rotation"), "30")
+	expect(await app.exportTikz()).toMatch(/nmos, rotate=30\] at \(6.1, 4\)/)
+	await app.press("Control+z")
+	await expect(app.number("Rotation")).toHaveValue("0")
+	await app.drag([6, 4], [8, 5])
+	await expect(app.number("Position x")).toHaveValue("8")
+	await expect(app.number("Position y")).toHaveValue("5")
+})
+
+test("keys in a list or a popup don't change the circuit", async ({ app, page }) => {
+	await app.place("r", [2, 5], [4, 5])
+	const before = await app.save()
+	await app.property("Start", "button").click()
+	// "o" goes to the first entry that starts with it, as in every list
+	for (const key of ["ArrowDown", "r", "Delete", "o"]) await app.press(key)
+	expect(await app.components()).toEqual(JSON.parse(before).components)
+	await app.property("Start", "button").click()
+	await app.press("Escape")
+	await expect(page.getByRole("listbox")).toHaveCount(0)
+	await app.color("Color").click()
+	await app.press("Delete")
+	await app.press("Escape")
+	await expect(page.getByRole("dialog")).toHaveCount(0)
+	// only the popups were closed
+	await expect(app.panelTitle).toHaveText("Resistor (american)")
+	expect(await app.save()).toBe(before)
 })

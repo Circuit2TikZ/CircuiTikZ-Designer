@@ -20,10 +20,14 @@ function byShortcut(): Map<string, Command[]> {
 }
 
 export function listenToShortcuts(app: App) {
-	// Behind an open dialog only undo and redo work: "Del" on one of its buttons would delete the selection
+	// Behind an open dialog only undo and redo work: "Del" on one of its buttons would delete the selection. In a popup,
+	// Escape only closes it, and letters search in a list.
 	const acceptsShortcuts = hotkeys.filter
 	hotkeys.filter = (event) =>
 		acceptsShortcuts(event) &&
+		!(event.target as Element).closest?.(
+			"#overlays, [aria-haspopup=listbox], [aria-haspopup][aria-expanded=true]"
+		) &&
 		(!document.querySelector(".modal.show") ||
 			((event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase())))
 

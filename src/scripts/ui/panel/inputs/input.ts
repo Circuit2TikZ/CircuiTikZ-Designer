@@ -23,9 +23,9 @@ export function shared<Value, Other>(rows: readonly { value: Value }[], otherwis
 export const effective = <Value>({ value, inherited }: { value: Value | null; inherited: Value }): Value =>
 	value ?? inherited
 
-/** For Bootstrap's tooltips, see tooltips.ts */
-export const tooltipOf = (text: string | undefined) =>
-	text ? { "data-bs-title": text, "data-bs-toggle": "tooltip" } : {}
+/** The look of everything that can be typed in */
+export const fieldClass =
+	"border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive h-7 w-full min-w-0 rounded-md border px-2 outline-none focus-visible:ring-3"
 
 /** Shows a text in a field, but not while the user types there: "0." would become "0" on the way to "0.5" */
 export const showUnlessTyping =

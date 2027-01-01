@@ -37,8 +37,8 @@ test("a saved file is loaded again without changes", async ({ app, page }, testI
 })
 
 test("the circuit and the grid switch are still there after a reload", async ({ app, page }) => {
-	// the switch is in the general settings, which are shown without a selection
-	await page.locator("#gridVisible").uncheck()
+	// the switch is there if nothing is selected
+	await app.toggle("Grid").click()
 	await expect(page.locator("#grid")).toBeHidden()
 	await app.place("r", [2, 5], [4, 5])
 	const saved = await app.save()
@@ -46,7 +46,7 @@ test("the circuit and the grid switch are still there after a reload", async ({ 
 	await app.open()
 	await expect.poll(() => app.save()).toBe(saved)
 	await expect(page.locator("#grid")).toBeHidden()
-	await expect(page.locator("#gridVisible")).not.toBeChecked()
+	await expect(app.toggle("Grid")).not.toBeChecked()
 })
 
 test("the import report names what can't be imported", async ({ app, page }) => {
@@ -95,7 +95,7 @@ test("texts from a file never run code", async ({ app, page }) => {
 		await app.importText(saveFile(component))
 		if (component.id == attack) {
 			await page.locator("#importReportModal .btn-close").click()
-			await expect(app.panelTitle).not.toHaveText("General settings")
+			await expect(app.panelTitle).not.toHaveText("Nothing selected")
 		}
 		expect(await app.components()).toHaveLength(index + 1)
 	}

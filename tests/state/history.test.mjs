@@ -113,7 +113,7 @@ test("groups are where their first member was, and their members come back in or
 	editor.history.commit()
 	const grouped = save(editor)
 
-	ungroup(editor, created.id)
+	ungroup(editor, [created.id])
 	assert.equal(names(editor), "abdc")
 	assert.deepEqual(editor.selection.ids, [ids.b, ids.d])
 	editor.history.commit()

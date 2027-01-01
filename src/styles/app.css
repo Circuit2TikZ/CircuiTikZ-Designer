@@ -1,0 +1,177 @@
+/*
+ * The new look, with Tailwind. styles.scss has the old one with Bootstrap, for everything outside of `.new-ui`. Both use
+ * the same class names, so neither may reach the elements of the other.
+ */
+@layer theme, base, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tw-animate-css";
+
+@custom-variant dark (&:is([data-bs-theme="dark"] *));
+/* the states as bits-ui writes them */
+@custom-variant data-open (&:where([data-state="open"], [data-state="delayed-open"]));
+@custom-variant data-closed (&:where([data-state="closed"]));
+@custom-variant data-checked (&:where([data-state="checked"]));
+@custom-variant data-unchecked (&:where([data-state="unchecked"]));
+@custom-variant data-active (&:where([data-state="active"]));
+@custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
+@custom-variant data-vertical (&:where([data-orientation="vertical"]));
+
+/* The greys have a little of the primary color */
+:root {
+	--radius: 0.5rem;
+	--background: #ffffff;
+	--foreground: #17232b;
+	--panel: #f5f8f9;
+	--popover: #ffffff;
+	--popover-foreground: #17232b;
+	--primary: #2f586e;
+	--primary-foreground: #ffffff;
+	--secondary: #e6edf1;
+	--secondary-foreground: #17232b;
+	--muted: #e9eff2;
+	--muted-foreground: #56666f;
+	--accent: #dbe6ec;
+	--accent-foreground: #17232b;
+	--destructive: #c50f3c;
+	--border: #d5dee3;
+	--input: #c0ccd3;
+	--ring: #5b8ba4;
+
+	/* on the canvas, for what isn't a part of the drawing */
+	--canvas-selection: var(--destructive);
+	--canvas-problem: var(--destructive);
+	--canvas-handle: #0a9fc2;
+	--canvas-snapping: #d99a00;
+	--canvas-grid: #5c6a72;
+	--canvas-axis: #2f586e;
+}
+[data-bs-theme="dark"] {
+	--background: #12191e;
+	--foreground: #e6edf1;
+	--panel: #192228;
+	--popover: #1f2a31;
+	--popover-foreground: #e6edf1;
+	--primary: #7fb4cf;
+	--primary-foreground: #0d1a21;
+	--secondary: #27343c;
+	--secondary-foreground: #e6edf1;
+	--muted: #263239;
+	--muted-foreground: #9aabb5;
+	--accent: #30414b;
+	--accent-foreground: #e6edf1;
+	--destructive: #f0647f;
+	--border: #2c3a43;
+	--input: #3c4d57;
+	--ring: #7fb4cf;
+
+	--canvas-grid: #9aabb5;
+	--canvas-axis: #7fb4cf;
+}
+@theme inline {
+	--radius-sm: calc(var(--radius) * 0.6);
+	--radius-md: calc(var(--radius) * 0.8);
+	--radius-lg: var(--radius);
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-panel: var(--panel);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+}
+
+/* Instead of Tailwind's preflight, which would also change the old parts */
+@layer base {
+	@scope (.new-ui) {
+		:scope {
+			font-size: 13px;
+			line-height: 1.5;
+			color: var(--foreground);
+		}
+		*,
+		*::before,
+		*::after {
+			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
+			border: 0 solid var(--border);
+			outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+		}
+		h2,
+		h3 {
+			font-size: inherit;
+			font-weight: inherit;
+		}
+		button,
+		input,
+		textarea {
+			font: inherit;
+			color: inherit;
+			letter-spacing: inherit;
+			background-color: transparent;
+		}
+		button:not(:disabled) {
+			cursor: pointer;
+		}
+		textarea {
+			resize: vertical;
+		}
+		table {
+			border-collapse: collapse;
+		}
+		::placeholder {
+			color: var(--muted-foreground);
+			opacity: 1;
+		}
+	}
+}
+
+@layer utilities {
+	@scope (.new-ui) {
+		@tailwind utilities source(none);
+	}
+}
+@source "../scripts/ui/{panel,components}/**/*.{svelte,ts}";
+
+@layer base {
+	@media (prefers-reduced-motion: reduce) {
+		.new-ui * {
+			animation-duration: 0s !important;
+			transition-duration: 0s !important;
+		}
+	}
+}
+
+/* Below the canvas on a small screen, otherwise beside it */
+#properties {
+	flex: 1 1 0;
+	min-height: 0;
+}
+@media (min-width: 768px) {
+	#properties {
+		flex: none;
+		width: 21.5rem;
+	}
+}
+
+/* The names of the icons are ligatures of the font */
+.icon {
+	font-family: "Material Symbols Outlined";
+	font-weight: normal;
+	line-height: 1;
+	letter-spacing: normal;
+	text-transform: none;
+	white-space: nowrap;
+	font-feature-settings: "liga";
+	user-select: none;
+}

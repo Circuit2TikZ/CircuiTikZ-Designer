@@ -34,7 +34,7 @@ test("components are dragged: to the grid, to other components, and freely with 
 		// not on the grid
 		await load(app, node("ground", 3.1, 3.1), node("tlground", 6, 5))
 		await app.click(8, 2)
-		await expect(app.panelTitle).toHaveText("General settings")
+		await expect(app.panelTitle).toHaveText("Nothing selected")
 		await app.drag([6, 4.9], [3.12, 2.97])
 		const [first, second] = await positions(app)
 		expect(first).toEqual([3.1, 3.1])
@@ -50,13 +50,13 @@ test("a selection is made with a box and moved with the mouse and the arrow keys
 	{
 		await load(app, node("circ", 2, 2), node("ocirc", 4, 2), node("diamondpole", 6, 2))
 		await app.click(8, 6)
-		await expect(app.panelTitle).toHaveText("General settings")
+		await expect(app.panelTitle).toHaveText("Nothing selected")
 		await app.drag([1.5, 3], [2.5, 1])
 		await expect(app.panelTitle).toHaveText("Connected terminal")
 		await page.keyboard.down("Shift")
 		await app.drag([3.5, 3], [6.5, 1])
 		await page.keyboard.up("Shift")
-		await expect(app.panelTitle).toHaveText("Selection")
+		await expect(app.panelTitle).toHaveText("3 components")
 		await page.keyboard.down("Control")
 		await app.drag([1.5, 3], [4.5, 1])
 		await page.keyboard.up("Control")
@@ -106,8 +106,8 @@ test("components are aligned and distributed", async ({ app, page }) => {
 	// components are aligned, also
 	{
 		await load(app, node("circ", 2, 2), node("ocirc", 4, 3), node("diamondpole", 6, 5))
-		const align = (icon: string) => page.locator("#propertiesEntries button", { hasText: icon })
-		await align("align_vertical_center").click()
+		await app.tab("Arrange")
+		await app.button("Align centers vertically").click()
 		const heights = (await positions(app)).map(([, y]) => y)
 		expect(new Set(heights).size).toBe(1)
 		expect(heights[0]).toBeCloseTo(3.5, 1)
@@ -116,7 +116,7 @@ test("components are aligned and distributed", async ({ app, page }) => {
 		// a click on one of the selected components makes it the reference
 		await app.press("Control+a")
 		await app.click(6, 5)
-		await align("align_vertical_center").click()
+		await app.button("Align centers vertically").click()
 		expect((await positions(app)).map(([, y]) => y)).toEqual([5, 5, 5])
 	}
 	await app.clear()
@@ -124,7 +124,7 @@ test("components are aligned and distributed", async ({ app, page }) => {
 	// components are distributed
 	{
 		await load(app, node("circ", 2, 2), node("circ", 3, 2), node("circ", 8, 2))
-		await page.locator("#propertiesEntries button", { hasText: "horizontal_distribute" }).click()
+		await app.button("Same distance of the centers, horizontally").click()
 		expect(await positions(app)).toEqual([
 			[2, 2],
 			[5, 2],
@@ -139,13 +139,14 @@ test("the drawing order of one and of several components is changed", async ({ a
 		await load(app, node("circ", 2, 2), node("ocirc", 4, 2), node("diamondpole", 6, 2))
 		await app.click(8, 6)
 		await app.click(2, 2)
-		await app.button("Forward").click()
+		await app.tab("Arrange")
+		await app.button("One step forward").click()
 		expect(await ids(app)).toEqual(["ocirc", "circ", "diamondpole"])
-		await app.button("Foreground").click()
+		await app.button("To the front").click()
 		expect(await ids(app)).toEqual(["ocirc", "diamondpole", "circ"])
-		await app.button("Backward").click()
+		await app.button("One step backward").click()
 		expect(await ids(app)).toEqual(["ocirc", "circ", "diamondpole"])
-		await app.button("Background").click()
+		await app.button("To the back").click()
 		expect(await ids(app)).toEqual(["circ", "ocirc", "diamondpole"])
 	}
 	await app.clear()
@@ -155,17 +156,17 @@ test("the drawing order of one and of several components is changed", async ({ a
 		await load(app, node("circ", 2, 2), node("ocirc", 4, 2), node("diamondpole", 6, 2), node("odiamondpole", 8, 2))
 		await app.click(9, 6)
 		await app.drag([5, 3], [9, 1])
-		await app.button("Backward").click()
+		await app.button("One step backward").click()
 		expect(await ids(app)).toEqual(["circ", "diamondpole", "odiamondpole", "ocirc"])
-		await app.button("Background").click()
+		await app.button("To the back").click()
 		expect(await ids(app)).toEqual(["diamondpole", "odiamondpole", "circ", "ocirc"])
-		await app.button("Forward").click()
+		await app.button("One step forward").click()
 		expect(await ids(app)).toEqual(["circ", "diamondpole", "odiamondpole", "ocirc"])
-		await app.button("Foreground").click()
+		await app.button("To the front").click()
 		expect(await ids(app)).toEqual(["circ", "ocirc", "diamondpole", "odiamondpole"])
 		// three of four
 		await app.drag([1, 3], [7, 1])
-		await app.button("Foreground").click()
+		await app.button("To the front").click()
 		expect(await ids(app)).toEqual(["odiamondpole", "circ", "ocirc", "diamondpole"])
 		// drawn in the same order
 		const x = await app.page
@@ -179,6 +180,7 @@ test("groups are moved, rotated, nested, exported and taken apart", async ({ app
 	// a group is moved
 	{
 		await load(app, node("circ", 2, 2), node("ocirc", 4, 2))
+		await app.tab("Arrange")
 		await app.button("Group").click()
 		await expect(app.panelTitle).toHaveText("Group")
 		let [group, ...others] = await app.components()
@@ -214,6 +216,20 @@ test("groups are moved, rotated, nested, exported and taken apart", async ({ app
 		await app.press("Control+a")
 		await app.button("Ungroup").click()
 		expect((await app.components()).map(({ type }) => type)).toEqual(["group", "node"])
+
+		// several at once
+		await app.press("Escape")
+		await app.resetView()
+		await app.place("g", [8, 2])
+		await app.press("Control+a")
+		await app.button("Group").click()
+		await app.place("g", [9, 2])
+		await app.place("g", [11, 2])
+		await app.drag([8.5, 3], [11.5, 1])
+		await app.button("Group").click()
+		await app.press("Control+a")
+		await app.button("Ungroup").click()
+		expect((await app.components()).map(({ type }) => type)).toEqual(["group", "node", "node", "node", "node"])
 	}
 	await app.clear()
 
@@ -291,14 +307,15 @@ test("components are rotated and flipped, also while they are placed", async ({ 
 		// components are rotated by 45
 		{
 			await app.place("n", [4, 4])
-			await app.button("Rotate 45° CCW").click()
+			await app.tab("Arrange")
+			await app.button("Rotate 45° counterclockwise").click()
 			expect((await app.components())[0].rotation).toBe(45)
-			await app.button("Rotate 45° CW").click()
+			await app.button("Rotate 45° clockwise").click()
 			expect((await app.components())[0].rotation).toBeUndefined()
-			await app.button("Flip horizontally").click()
+			await app.panel.getByRole("button", { name: "Flip horizontally" }).click()
 			const flipped = await app.exportTikz()
 			expect(flipped).toMatch(/xscale=-1|yscale=-1/)
-			await app.button("Flip horizontally").click()
+			await app.panel.getByRole("button", { name: "Flip horizontally" }).click()
 			expect(await app.exportTikz()).not.toMatch(/scale=-1/)
 		}
 		await app.clear()

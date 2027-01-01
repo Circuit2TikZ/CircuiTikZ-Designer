@@ -140,32 +140,75 @@ export class App {
 		await this.press("Escape")
 	}
 
-	/** Shows the default part of the canvas. The button is hidden while something is selected. */
+	/** Shows the default part of the canvas */
 	async resetView() {
-		await this.page.locator("#resetViewButton").evaluate((button: HTMLElement) => button.click())
+		await this.page.locator("#resetViewButton").click()
 	}
 
-	/** The input of a property by the text beside it. The first one, if there are several, e.g. of the stroke color. */
-	property(label: string, input = "input, select") {
-		const row = this.page.locator("#propertiesEntries .input-group", {
-			// options of symbols have "(default)" behind their name
-			has: this.page.locator(".input-group-text", {
-				hasText: new RegExp(`^\\s*${label.replace(/\W/g, "\\$&")}\\s*(\\(default\\))?\\s*$`),
-			}),
-		})
-		return row.first().locator(input).last()
+	/** Opens a tab of the panel. It stays open as long as the selected components have it. */
+	async tab(name: "Component" | "Annotations" | "Arrange") {
+		await this.panel.getByRole("tab", { name }).click()
 	}
 
-	/** The formula of the label */
+	get panel() {
+		return this.page.locator("#properties")
+	}
+
+	/** The input of a property in the open tab. The first one, if there are several. */
+	property(label: string, element = "input") {
+		return this.panel.locator(`${element}[aria-label="${label}"]`).first()
+	}
+
+	number = (label: string) => this.property(label, "input[type=number]")
+	toggle = (label: string) => this.property(label, "button[role=switch]")
+
+	/** Chooses an entry, which is in a list or one of a few buttons */
+	async choose(label: string, entry: string) {
+		const control = this.panel.locator(
+			`[aria-haspopup=listbox][aria-label="${label}"], [role=radiogroup][aria-label="${label}"]`
+		)
+		if ((await control.first().getAttribute("role")) == "radiogroup") {
+			await control.first().getByRole("radio", { name: entry, exact: true }).click()
+		} else {
+			await control.first().click()
+			await this.page.getByRole("option", { name: entry, exact: true }).click()
+		}
+	}
+
+	/** The button that shows a color and opens the popup */
+	color(label: string) {
+		return this.panel.locator(`button[aria-label^="${label}: "][aria-haspopup=dialog]`).first()
+	}
+
+	async pickColor(label: string, color: string) {
+		await this.color(label).click()
+		const popup = this.page.getByRole("dialog")
+		await popup.locator("input[type=color]").fill(color)
+		await this.press("Escape")
+		await popup.waitFor({ state: "detached" })
+	}
+
+	/** Returns to the default of a property */
+	async reset(label: string) {
+		await this.button(`${label}: use the default`).click()
+	}
+
+	/** The formula of the label, in the tab for the annotations if it is switched on */
 	get label() {
-		return this.property("$", "input")
+		return this.property("Label")
 	}
 
-	/** A button of the properties panel */
+	/** Shows a label with this formula */
+	async setLabel(formula: string) {
+		await this.tab("Annotations")
+		const button = this.button("Label")
+		if ((await button.getAttribute("aria-pressed")) == "false") await button.click()
+		await this.fill(this.label, formula)
+	}
+
+	/** A button in the open tab */
 	button(name: string) {
-		return this.page
-			.locator("#propertiesEntries button")
-			.filter({ has: this.page.getByText(name, { exact: true }) })
+		return this.panel.getByRole("tabpanel").getByRole("button", { name, exact: true })
 	}
 
 	/** Changes a text or number in the panel, like someone who then goes on somewhere else */
@@ -174,7 +217,7 @@ export class App {
 		await input.blur()
 	}
 
-	/** The heading of the properties panel: the name of the selected component, or "General settings" */
+	/** The heading of the properties panel: the name of the selected component, or what is selected */
 	get panelTitle() {
 		return this.page.locator("#propertiesTitle")
 	}

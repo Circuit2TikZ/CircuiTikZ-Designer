@@ -1,28 +1,37 @@
 <script lang="ts">
-	import Field from "./Field.svelte"
+	import * as Select from "../../components/select"
 	import { type InputProps, shared } from "./input"
+	import Row from "./Row.svelte"
+	import Segments from "./Segments.svelte"
 
-	/** @prop code is shown beside the label */
-	let { rows, change, finish, code }: InputProps<"choice"> & { code?: string } = $props()
-	/** Null if the components have different values */
+	let { rows, change, finish }: InputProps<"choice"> = $props()
+	const { label, tooltip, entries } = $derived(rows[0])
 	const value = $derived(shared(rows, null))
+	/** A few short ones are all visible */
+	const areVisible = $derived(entries.length <= 3 && entries.map(({ name }) => name).join("").length <= 18)
+
+	function choose(key: string) {
+		change((row) => row.set(key))
+		finish()
+	}
 </script>
 
-<Field tooltip={rows[0].tooltip}>
-	<!-- svelte-ignore a11y_label_has_associated_control -->
-	<label class={["input-group-text", code && "gap-3"]}>
-		{rows[0].label}{#if code}<code class="ms-auto small">{code}</code>{/if}
-	</label>
-	<select
-		class="form-select"
-		name="anchor"
-		value={value ?? ""}
-		onchange={({ currentTarget }) => {
-			const key = currentTarget.value
-			change((row) => row.set(key))
-			finish()
-		}}>
-		{#if value === null}<option value="">choose one</option>{/if}
-		{#each rows[0].entries as { key, name } (key)}<option value={key}>{name}</option>{/each}
-	</select>
-</Field>
+<Row {label} {tooltip}>
+	{#if areVisible}
+		<Segments {label} {value} {entries} {choose} />
+	{:else}
+		<Select.Root type="single" value={value ?? undefined} onValueChange={choose}>
+			<Select.Trigger size="sm" class="bg-background w-full rounded-md text-[13px]" aria-label={label}>
+				<span class="truncate">
+					{value === null ? "mixed" : entries.find(({ key }) => key === value)?.name}
+				</span>
+			</Select.Trigger>
+			<Select.Content>
+				{#each entries as { key, name } (key)}<Select.Item
+						class="text-[13px]"
+						value={key}
+						label={name} />{/each}
+			</Select.Content>
+		</Select.Root>
+	{/if}
+</Row>

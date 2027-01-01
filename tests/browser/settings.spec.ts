@@ -3,15 +3,15 @@ import { expect, test } from "./app"
 test("the theme and the grid are kept after a reload", async ({ app, page }) => {
 	// components snap to the grid that
 	{
-		await page.locator("#majorSliderInput").fill("2")
-		await page.locator("#minorSliderInput").fill("1")
-		await expect(page.locator("#gridInfo")).toHaveText("2 cm")
+		await app.panel.getByRole("slider", { name: "Cell size" }).press("ArrowRight")
+		await app.panel.getByRole("slider", { name: "Subdivisions" }).press("Home")
+		await expect(app.panel).toContainText("1 × 2 cm")
 		await app.place("r", [2.4, 4.3], [6.4, 3.8])
 		expect(await app.exportTikz()).toContain("(2, 4) to[american resistor] (6, 4)")
 		await app.open()
 		await expect.poll(() => app.exportTikz()).toContain("(6, 4)")
 		await app.press("Escape")
-		await expect(page.locator("#gridInfo")).toHaveText("2 cm")
+		await expect(app.panel).toContainText("1 × 2 cm")
 	}
 	await app.clear()
 
@@ -70,7 +70,7 @@ test("exported code is copied, and saved with the design name, which is also the
 	context,
 }) => {
 	await context.grantPermissions(["clipboard-read", "clipboard-write"])
-	const name = page.locator("#view-properties input[type=text]").first()
+	const name = app.property("Design name")
 	await app.fill(name, "My filter 2")
 	await expect(page).toHaveTitle("My filter 2 - CircuiTikZ Designer")
 	await page.locator("#exportCircuiTikZButton").click()

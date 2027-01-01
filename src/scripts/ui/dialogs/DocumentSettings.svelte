@@ -67,8 +67,8 @@
 	import { createSubscriber } from "svelte/reactivity"
 	import { setDefault } from "../../commands/settings"
 	import type { Editor } from "../../editor/editor"
-	import Choice from "../panel/inputs/Choice.svelte"
-	import Header from "../panel/inputs/Header.svelte"
+	import Choice from "./Choice.svelte"
+	import Header from "./Header.svelte"
 	import type { RowOf } from "../panel/inputs/input"
 
 	/** The choices for the whole document in the global defaults dialog */

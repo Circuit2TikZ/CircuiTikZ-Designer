@@ -40,16 +40,18 @@ for (const seed of seeds) {
 		/** Uses anything in the properties panel */
 		const panel = async () => {
 			const controls = page.locator(
-				"#propertiesEntries :is(button, input:not(.btn-check), select, textarea, label.btn):not(:disabled):not([type=color]):visible"
+				":is(#properties, #overlays) :is(button, input, textarea, [role=slider], [role=option]):not(:disabled):not([type=color]):visible"
 			)
 			const count = await controls.count()
 			if (count == 0) return
 			const control = controls.nth(Math.floor(random() * count))
-			const kind = await control.evaluate((element) => element.getAttribute("type") ?? element.tagName)
+			const kind = await control.evaluate(
+				(element) => element.getAttribute("role") ?? element.getAttribute("type") ?? element.tagName
+			)
 			if (kind == "text" || kind == "TEXTAREA")
 				await control.fill(pick(["", "A", "x_1", "\\frac{1}{2}", "\\", "{", "R$", "ä%&"]))
 			else if (kind == "number") await control.fill(pick(["", "0", "1", "2.5", "-3", "1000"]))
-			else if (kind == "range") await control.press(pick(["Home", "End", "ArrowRight"]))
+			else if (kind == "slider") await control.press(pick(["Home", "End", "ArrowRight"]))
 			else await control.click()
 		}
 		const actions: (readonly [string, () => Promise<unknown>])[] = [
@@ -97,7 +99,7 @@ for (const seed of seeds) {
 				"group",
 				() =>
 					page
-						.locator("#propertiesEntries button", { hasText: /^\s*(Group|Ungroup)$/ })
+						.locator("#properties button", { hasText: /^\S+\s*(Group|Ungroup)$/ })
 						.click({ timeout: 100 })
 						.catch(() => {}),
 			],

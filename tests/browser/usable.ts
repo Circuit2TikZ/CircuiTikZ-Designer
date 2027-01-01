@@ -43,7 +43,7 @@ export async function expectNothingStuck(app: App, empty: number) {
 	await expect(page.locator("#selectionRectangle"), "no selection box is open").toHaveAttribute("width", "0")
 	expect(before, "no broken numbers are saved").not.toMatch(/null|NaN/)
 	await expect(page.locator("#canvas .dragging"), "nothing is still dragged").toHaveCount(0)
-	await expect(page.locator('#canvas > circle[stroke="var(--bs-yellow)"]'), "no snapping marks").toHaveCount(0)
+	await expect(page.locator('#canvas > circle[stroke="var(--canvas-snapping)"]'), "no snapping marks").toHaveCount(0)
 
 	// every change is in the undo history: otherwise undo skips a step and redo doesn't come back to this
 	await app.press("Control+z")

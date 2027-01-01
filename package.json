@@ -44,12 +44,16 @@
 		"@prettier/plugin-xml": "^3.4.2",
 		"@svgdotjs/svg.js": "^3.2.10",
 		"@svgdotjs/svg.panzoom.js": "^2.1.2",
+		"bits-ui": "^2.24.5",
 		"bootstrap": "^5.3.7",
+		"clsx": "^2.1.1",
 		"electron-squirrel-startup": "^1.0.1",
 		"file-saver": "^2.0.5",
 		"hotkeys-js": "^3.13.15",
 		"mathjax": "^3.2.2",
 		"prettier": "^3.10.3",
+		"tailwind-merge": "^3.7.3",
+		"tailwind-variants": "^3.3.1",
 		"text-to-svg": "^3.1.5"
 	},
 	"devDependencies": {
@@ -61,8 +65,10 @@
 		"@electron-forge/plugin-auto-unpack-natives": "^8.1.2",
 		"@electron-forge/plugin-fuses": "^8.1.2",
 		"@electron/fuses": "^2.1.3",
+		"@internationalized/date": "^3.12.4",
 		"@playwright/test": "^1.66.1",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
+		"@tailwindcss/vite": "^4.3.5",
 		"@types/bootstrap": "^5.2.10",
 		"@types/file-saver": "^2.0.7",
 		"@types/text-to-svg": "^3.1.4",
@@ -72,6 +78,8 @@
 		"svelte": "^5.64.0",
 		"svelte-check": "^4.8.2",
 		"svgo": "4.0.1",
+		"tailwindcss": "^4.3.5",
+		"tw-animate-css": "^1.5.0",
 		"typescript": "^5.9.2",
 		"vite": "^8.4.6"
 	}
