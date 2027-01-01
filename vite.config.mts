@@ -39,7 +39,7 @@ export default defineConfig({
 	plugins: [svelte({ configFile: false }), webManifest()],
 	resolve: {
 		// text-to-svg needs it while it is loaded, for the path of a font that the app doesn't use
-		alias: [{ find: /^path$/, replacement: path.join(src, "scripts/utils/pathStub.ts") }],
+		alias: [{ find: /^path$/, replacement: path.join(src, "scripts/pathStub.ts") }],
 	},
 	define: { __dirname: '""' },
 	css: {

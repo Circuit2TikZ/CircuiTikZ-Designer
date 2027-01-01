@@ -1,6 +1,7 @@
 import type { App } from "./app.ts"
 import { keepLook } from "../ctikz/keepLook.ts"
 import type { Editor } from "../editor/editor.ts"
+import type { Layouts } from "../editor/layouts.ts"
 import type { DiagnosticsCollector, ImportResult } from "../import/diagnostics.ts"
 import type { ComponentId } from "../model/component.ts"
 import type { SavedFields } from "../model/feature.ts"
@@ -11,15 +12,16 @@ import { nodeSymbolKind } from "../model/kinds/nodeSymbol.ts"
 import { pathSymbolKind } from "../model/kinds/pathSymbol.ts"
 import { unknownKind } from "../model/kinds/unknown.ts"
 import { namesOf } from "../model/names.ts"
-import type { Surroundings } from "../model/surroundings.ts"
 import { convertSaveFile } from "../save/convertSaveFile.ts"
 import type { SavedComponent, SaveFile } from "../save/saveFile.ts"
 import { makeNamesUnique } from "../save/uniqueNames.ts"
 import type { CircuitDocument } from "../state/circuitDocument.ts"
 
 /** Adds saved components in front of the others. Never fails: what can't be read or drawn becomes an unknown component. */
-export function addSaved({ document, surroundings }: Editor, saved: readonly SavedComponent[]): AnyComponent[] {
-	const components = saved.map((each) => drawable(readComponent(each as unknown as SavedFields), surroundings))
+export function addSaved({ document, layouts }: Editor, saved: readonly SavedComponent[]): AnyComponent[] {
+	const components = saved.map((each) =>
+		drawable(readComponent(each as unknown as SavedFields), (component) => layouts.of(component))
+	)
 	document.batch(() => components.forEach((component) => document.add(component)))
 	return components
 }
@@ -105,9 +107,7 @@ export function applyImportResult(
 	}
 
 	const components = addSaved(editor, unique.components)
-	components.forEach((component, i) =>
-		report(component, i + 1, result.format === "json", editor.surroundings, collector)
-	)
+	components.forEach((component, i) => report(component, i + 1, result.format === "json", editor.layouts, collector))
 	const ids = components.map(({ id }) => id)
 	selection.set(ids)
 	editor.history.commit()
@@ -125,11 +125,11 @@ function report(
 	component: AnyComponent,
 	index: number,
 	fromFile: boolean,
-	surroundings: Surroundings,
+	layouts: Layouts,
 	collector: DiagnosticsCollector
 ) {
 	if (component.kind === "group") {
-		component.members.forEach((member) => report(member, index, fromFile, surroundings, collector))
+		component.members.forEach((member) => report(member, index, fromFile, layouts, collector))
 		return
 	}
 	if (component.kind === "unknown") {
@@ -166,7 +166,7 @@ function report(
 			}
 		)
 	}
-	const other = otherOptions(component, surroundings)
+	const other = otherOptions(component, layouts)
 	if (other) {
 		collector.warning(`Component #${index} ("${name}") has options that the panel doesn't offer: ${other.names}.`, {
 			code: "component-other-options",
@@ -178,16 +178,16 @@ function report(
 }
 
 /** The options of a symbol that the panel doesn't offer, null if there are none */
-function otherOptions(component: AnyComponent, surroundings: Surroundings) {
+function otherOptions(component: AnyComponent, layouts: Layouts) {
 	if (component.kind === "node") {
 		const kind = nodeSymbolKind(symbolOf(component))
 		const names = kind.describeOtherOptions(component)
-		return names ? { names, areDrawn: kind.layout(component).otherDrawn } : null
+		return names ? { names, areDrawn: layouts.of(component).otherDrawn } : null
 	}
 	if (component.kind === "path" && !isLine(component)) {
 		const kind = pathSymbolKind(symbolOf(component))
 		const names = kind.describeOtherOptions(component)
-		return names ? { names, areDrawn: kind.layout(component, surroundings).otherDrawn } : null
+		return names ? { names, areDrawn: layouts.of(component).otherDrawn } : null
 	}
 	return null
 }

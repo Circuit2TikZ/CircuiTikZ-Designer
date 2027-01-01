@@ -1,5 +1,7 @@
 import type { Editor } from "../editor/editor.ts"
 import type { Tool, Toolbox } from "../editor/toolbox.ts"
+import type { SvgPart } from "../export/svg.ts"
+import type { Component } from "../model/component.ts"
 import type { AnyComponent } from "../model/kinds/components.ts"
 import type { Clipboard } from "./clipboard.ts"
 
@@ -9,8 +11,36 @@ export interface Page {
 	openImport(tab: "upload" | "paste"): void
 	showSaveFile(json: string): void
 	showTikz(code: string): void
-	showSvg(): void
+	showSvg(parts: readonly SvgPart[]): void
 	warn(message: string): void
+}
+
+/** Which part of the canvas is visible */
+export interface CanvasPosition {
+	readonly viewBox: { x: number; y: number; width: number; height: number }
+	readonly viewZoom: number
+}
+
+/** What the page needs from the canvas */
+export interface CanvasAccess {
+	position: CanvasPosition
+	/** All components, for the exported SVG */
+	readonly parts: readonly SvgPart[]
+	/** Shows all components, or the origin if there are none */
+	fitView(): void
+	resetView(): void
+}
+
+export interface PlacingTool extends Tool {
+	/** What is being placed */
+	readonly component: Component | null
+	/**
+	 * Places new components with the mouse, one after the other
+	 *
+	 * @param create creates the next one
+	 * @param onlyStraight for a wire: whether all its segments are straight
+	 */
+	place(create: () => AnyComponent, onlyStraight?: boolean): void
 }
 
 /** Everything that a command can work with. The page creates it, a test its own. */
@@ -19,8 +49,8 @@ export interface App {
 	readonly toolbox: Toolbox
 	readonly selectTool: Tool
 	readonly eraseTool: Tool
-	/** Places new components with the mouse, one after the other. The function creates the next one. */
-	place(create: () => AnyComponent): void
+	readonly placeTool: PlacingTool
 	readonly clipboard: Clipboard
+	readonly canvas: CanvasAccess
 	readonly page: Page
 }

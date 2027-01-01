@@ -3,12 +3,11 @@
 import { LIBRARY } from "../../../generated/ctikz/library.ts"
 import type { LibraryComponent } from "../../ctikz/library.ts"
 import type { SavedFields } from "../feature.ts"
-import type { Surroundings } from "../surroundings.ts"
 import { type Ellipse, ellipseKind } from "./ellipse.ts"
 import { type Group, groupKind } from "./group.ts"
-import { type NodeSymbol, nodeSymbolKind, type NodeSymbolLayout } from "./nodeSymbol.ts"
+import { type NodeSymbol, nodeSymbolKind } from "./nodeSymbol.ts"
 import { isPathLine, type PathLine, pathLineKinds } from "./pathLine.ts"
-import { type PathSymbol, pathSymbolKind, type PathSymbolLayout } from "./pathSymbol.ts"
+import { type PathSymbol, pathSymbolKind } from "./pathSymbol.ts"
 import { type Polygon, polygonKind } from "./polygon.ts"
 import { type Rectangle, rectangleKind } from "./rectangle.ts"
 import { type Unknown, unknownKind } from "./unknown.ts"
@@ -93,35 +92,47 @@ export const flipSymbol = (component: PathSymbol | NodeSymbol, horizontal: boole
 		nodeSymbolKind(symbolOf(component)).flip(component, horizontal)
 	:	pathSymbolKind(symbolOf(component)).flip(component, horizontal)
 
-/** What `drawable` already drew, until the canvas takes it */
-const drawn = new WeakMap<NodeSymbol | PathSymbol, NodeSymbolLayout | PathSymbolLayout>()
-
-/** The layout from the check of a loaded component, for its first time on the canvas: drawing takes most of the time */
-export function takeDrawn(component: NodeSymbol): NodeSymbolLayout | undefined
-export function takeDrawn(component: PathSymbol): PathSymbolLayout | undefined
-export function takeDrawn(component: NodeSymbol | PathSymbol) {
-	const layout = drawn.get(component)
-	drawn.delete(component)
-	return layout
+/** The name that the user sees */
+export function titleOf(component: AnyComponent): string {
+	switch (component.kind) {
+		case "path":
+			if (isLine(component)) return component.symbol === "short" ? "Short" : "Open"
+			return symbolOf(component).name
+		case "node":
+			return symbolOf(component).name
+		case "wire":
+			return "Wire"
+		case "rect":
+			return "Rectangle"
+		case "ellipse":
+			return "Ellipse"
+		case "polygon":
+			return "Polygon"
+		case "group":
+			return "Group"
+		case "unknown":
+			return component.error ? "Component with an error" : "Unknown component"
+	}
 }
 
 /**
  * The component, or an unknown one if it can't be drawn: that one is saved as it was, and the others can still be used.
  * The same for the members of a group.
+ *
+ * @param draw throws an error if it can't be drawn
  */
-export function drawable(component: AnyComponent, surroundings: Surroundings): AnyComponent {
+export function drawable(
+	component: AnyComponent,
+	draw: (component: NodeSymbol | PathSymbol | PathLine) => unknown
+): AnyComponent {
 	if (component.kind === "group") {
-		return { ...component, members: component.members.map((member) => drawable(member, surroundings)) }
+		return { ...component, members: component.members.map((member) => drawable(member, draw)) }
 	}
 	try {
-		if (component.kind === "node") {
-			drawn.set(component, nodeSymbolKind(symbolOf(component)).layout(component))
-		} else if (component.kind === "path" && isLine(component)) {
-			pathLineKinds[component.symbol].layout(component, surroundings)
-		} else if (component.kind === "path") {
-			drawn.set(component, pathSymbolKind(symbolOf(component)).layout(component, surroundings))
-		}
 		// the others are only shapes, which can always be drawn
+		if (component.kind === "node" || component.kind === "path") {
+			draw(component)
+		}
 		return component
 	} catch (error) {
 		console.error(error)

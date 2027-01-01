@@ -152,10 +152,10 @@ const general = {
 		name: "Export SVG",
 		icon: "image",
 		shortcuts: ["mod+shift+e"],
-		run({ editor, selectTool, page }) {
+		run({ editor, selectTool, canvas, page }) {
 			selectTool.cancel?.()
 			editor.selection.clear()
-			page.showSvg()
+			page.showSvg(canvas.parts)
 		},
 	},
 
@@ -184,15 +184,25 @@ const general = {
 		shortcuts: ["q"],
 		run: ({ page }) => page.openLibrary(),
 	},
+	fitView: {
+		name: "Show everything",
+		icon: "fit_screen",
+		run: ({ canvas }) => canvas.fitView(),
+	},
+	resetView: {
+		name: "Reset the view",
+		icon: "home",
+		run: ({ canvas }) => canvas.resetView(),
+	},
 	placeWire: {
 		name: "Wire",
 		shortcuts: ["w"],
-		run: ({ place }) => place(() => wireKind.create("none")),
+		run: ({ placeTool }) => placeTool.place(() => wireKind.create("none")),
 	},
 	placeText: {
 		name: "Text",
 		shortcuts: ["t"],
-		run: ({ place }) => place(() => rectangleKind.create(true)),
+		run: ({ placeTool }) => placeTool.place(() => rectangleKind.create(true)),
 	},
 } satisfies Record<string, Command>
 
@@ -219,7 +229,11 @@ const COMPONENT_SHORTCUTS: [shortcut: string, type: LibraryComponent["type"], id
 
 const placing = COMPONENT_SHORTCUTS.map(([shortcut, type, id]): Command => {
 	const symbol = librarySymbol(type, id)
-	return { name: symbol.name, shortcuts: [shortcut], run: ({ place }) => place(() => createSymbol(symbol)) }
+	return {
+		name: symbol.name,
+		shortcuts: [shortcut],
+		run: ({ placeTool }) => placeTool.place(() => createSymbol(symbol)),
+	}
 })
 
 export const commands: Record<keyof typeof general, Command> = general

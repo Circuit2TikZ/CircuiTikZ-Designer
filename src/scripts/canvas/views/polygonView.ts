@@ -1,0 +1,120 @@
+import * as SVG from "@svgdotjs/svg.js"
+import type { Canvas } from "../canvas"
+import { defaultStroke } from "../../model/color"
+import { type SnappingInfo, SnapPoint } from "../snapping/snapPoint"
+import { DIRECTIONS } from "../../model/directions"
+import { drawnStroke, strokeWidthOf } from "../../model/features/stroke"
+import * as corners from "../../model/geometry/corners"
+import { type Polygon, polygonKind, type PolygonLayout } from "../../model/kinds/polygon"
+import type { Vector } from "../../model/values"
+import { lineRectIntersection, selectedBoxWidth } from "../selectionHelper"
+import { isSquare, onDiagonal, plain } from "./boxView"
+import { MultiPointView } from "./multiPointView"
+import { NodeLabelElement } from "./nodeLabelElement"
+
+/** A polygon from `model/kinds/polygon.ts` on the canvas */
+export class PolygonView extends MultiPointView<Polygon> {
+	declare public componentVisualization: SVG.Path
+	declare protected dragElement: SVG.Path
+	private layout: PolygonLayout
+	private readonly label = new NodeLabelElement(this.visualization)
+
+	constructor(canvas: Canvas, data: Polygon) {
+		super(canvas, data)
+
+		const { svg } = canvas
+		svg.add(this.visualization)
+		this.componentVisualization = svg.path()
+		this.dragElement = svg.path()
+		this.dragElement.attr({ fill: "transparent", stroke: "none" })
+		this.visualization.add(this.componentVisualization)
+		this.visualization.add(this.dragElement)
+	}
+
+	protected redraw(): void {
+		const { stroke, fill } = this.data
+		this.layout = polygonKind.layout(this.data)
+		const { pathData, box, label } = this.layout
+		this.dragElement.plot(pathData)
+		this.componentVisualization.plot(pathData)
+		this.componentVisualization.stroke({ color: stroke.color ?? defaultStroke, ...drawnStroke(this.data) })
+		this.componentVisualization.fill({ color: fill.color ?? "none", opacity: fill.opacity })
+		this.updatePoints(box)
+		this.label.show(this.data, label)
+	}
+
+	/** The anchors of its box, its corners and the middles of its lines */
+	public recalculateSnappingPoints(): void {
+		const half = new SVG.Point(this.bbox.w, this.bbox.h).div(2)
+		const points = this.data.points.map((point) => new SVG.Point(point))
+		const positions = [
+			...DIRECTIONS.map(({ name, direction }) => ({
+				name,
+				at: this.position.add(half.mul(new SVG.Point(direction))),
+			})),
+			...points.flatMap((point, i) => [
+				{ name: "", at: point },
+				{ name: "", at: point.add(points[(i + 1) % points.length]).div(2) },
+			]),
+		]
+		if (this.snappingPoints.length === positions.length) {
+			positions.forEach(({ at }, i) => this.snappingPoints[i].updateRelPosition(at))
+			super.recalculateSnappingPoints()
+		} else {
+			this.snappingPoints.forEach((point) => point.show(false))
+			this.snappingPoints = positions.map(({ name, at }) => new SnapPoint(this, name, at))
+		}
+	}
+
+	public getSnappingInfo(): SnappingInfo {
+		return { trackedSnappingPoints: this.snappingPoints, additionalSnappingPoints: [] }
+	}
+
+	protected recalculateSelectionVisuals(): void {
+		const added = selectedBoxWidth + strokeWidthOf(this.data) + 2
+		this.selectionElement?.size(this.bbox.w + added, this.bbox.h + added).center(this.position.x, this.position.y)
+	}
+
+	// Its geometry
+
+	protected get points() {
+		return this.data.points
+	}
+	protected startAt(point: Vector) {
+		this.change({ points: [point] })
+	}
+	protected addPoint(point: Vector) {
+		this.change({ points: [...this.data.points, point] })
+	}
+	protected removeLastPoint() {
+		this.data = { ...this.data, points: this.data.points.slice(0, -1) }
+	}
+	protected movePointTo(index: number, to: Vector) {
+		this.change(corners.movePoint(this.data, index, to))
+	}
+
+	/** With Control, the new line is diagonal */
+	public placeMove(pos: SVG.Point, ev?: Event): void {
+		const previous = this.data.points.at(-2)
+		if (this.isStarted && previous && isSquare(ev)) {
+			this.movePointTo(this.data.points.length - 1, plain(onDiagonal(pos, new SVG.Point(previous))))
+		} else {
+			super.placeMove(pos, ev)
+		}
+	}
+
+	/** Whether the selection touches one of the lines */
+	public isInsideSelectionRectangle(selectionRectangle: SVG.Box): boolean {
+		const { points } = this.data
+		return points.some(({ x, y }, i) => {
+			const next = points[(i + 1) % points.length]
+			return lineRectIntersection(
+				[
+					[x, y],
+					[next.x, next.y],
+				],
+				selectionRectangle
+			)
+		})
+	}
+}

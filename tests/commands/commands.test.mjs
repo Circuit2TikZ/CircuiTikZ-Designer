@@ -21,7 +21,7 @@ function createApp() {
 		toolbox: new Toolbox(selectTool),
 		selectTool,
 		eraseTool: { name: "erase" },
-		place: show("placing"),
+		placeTool: { place: show("placing") },
 		clipboard: new Clipboard(show("sent")),
 		page: { showSaveFile: show("file"), showTikz: show("code"), warn: show("warning") },
 	}

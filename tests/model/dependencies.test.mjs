@@ -1,6 +1,5 @@
 /**
- * Which folder may use which: each one only the ones after it. The older code isn't in the list yet, and the new code
- * must not use it.
+ * Which folder may use which: each one only the ones after it. Only index.ts may use all of them, it creates everything.
  */
 import assert from "node:assert/strict"
 import { globSync, readFileSync } from "node:fs"
@@ -17,8 +16,6 @@ const LAYERS = [
 	["model"],
 	["ctikz"],
 ]
-/** The folders which follow the rule completely */
-const CHECKED = LAYERS.flat()
 /** save/legacyOptions.ts has the type of saved options, which all folders need */
 const EVERYWHERE = ["save/legacyOptions.ts"]
 
@@ -29,7 +26,7 @@ const layerOf = (folder) => LAYERS.findIndex((folders) => folders.includes(folde
 
 test("the folders only use the ones below them", () => {
 	const problems = []
-	for (const folder of CHECKED) {
+	for (const folder of LAYERS.flat()) {
 		for (const file of globSync(`${folder}/**/*.{ts,svelte}`, { cwd: scripts })) {
 			const code = readFileSync(join(scripts, file), "utf8")
 			for (const [, specifier] of code.matchAll(/(?:from|import)\s*\(?\s*"(\.[^"]*)"/g)) {
@@ -37,12 +34,12 @@ test("the folders only use the ones below them", () => {
 					.split(sep)
 					.join("/")
 				const [targetFolder] = target.split("/")
-				const isGenerated = target.startsWith("../generated/")
+				const isOutside = target.startsWith("../generated/") || target.startsWith("../fonts/")
 				const isAllowed =
 					targetFolder === folder ||
 					(FILES.includes(folder) && FILES.includes(targetFolder)) ||
 					(layerOf(targetFolder) > layerOf(folder) && layerOf(targetFolder) >= 0)
-				if (!isAllowed && !isGenerated && !EVERYWHERE.includes(target)) {
+				if (!isAllowed && !isOutside && !EVERYWHERE.includes(target)) {
 					problems.push(`${file} uses ${target}`)
 				}
 			}

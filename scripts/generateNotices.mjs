@@ -212,7 +212,7 @@ ${CIRCUITIKZ.copyright.map((line) => `  Copyright ${line}`).join("\n")}
   Copyright 2006, 2018, 2019 by Till Tantau
   Original: https://github.com/pgf-tikz/pgf, https://ctan.org/pkg/pgf
   Used in: parts of src/scripts/ctikz/runtime.ts (arcs, rounded corners, arrow tips) and
-  src/scripts/utils/roundedPath.ts
+  src/scripts/model/geometry/roundedPath.ts
 
 Both may be distributed and/or modified under the LaTeX Project Public License (LPPL) and/or the GNU General Public
 License. The translated code is distributed under the GNU General Public License v3.0 as a part of
