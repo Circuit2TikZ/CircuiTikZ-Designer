@@ -5,6 +5,7 @@ import { rectangleKind } from "../model/kinds/rectangle.ts"
 import { wireKind } from "../model/kinds/wire.ts"
 import { writeCircuit } from "../save/writeCircuit.ts"
 import type { App } from "./app.ts"
+import { removeComponents } from "./group.ts"
 import { createSymbol, librarySymbol } from "./place.ts"
 
 /** Something that a button or a shortcut does */
@@ -28,9 +29,7 @@ const hasSelection = ({ editor }: App) => editor.selection.size > 0
 /** Together one undo step */
 const step = (action: (app: App) => void) => (app: App) => app.editor.step(() => action(app))
 
-function removeSelected({ document, selection }: Editor) {
-	document.batch(() => selection.ids.forEach((id) => document.remove(id)))
-}
+const removeSelected = (editor: Editor) => removeComponents(editor, editor.selection.ids)
 
 const general = {
 	rotateRight: {

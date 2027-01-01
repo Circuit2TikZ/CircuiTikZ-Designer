@@ -1,6 +1,7 @@
 import * as SVG from "@svgdotjs/svg.js"
 import type { Canvas } from "../canvas"
 import type { ComponentView } from "../views/componentView"
+import { GroupView } from "../views/groupView"
 import { nearestSnap } from "./nearestSnap"
 import type { SnapPoint } from "./snapPoint"
 
@@ -27,7 +28,17 @@ export class Snapping {
 		this.movingSnapPoints = []
 		this.additionalSnapPoints = []
 
-		const { all } = this.canvas.views
+		// Of a group in which something is moved on its own, the members: it would snap to its own points otherwise
+		const moved = [currentComponent, ...this.canvas.views.selected]
+		const opened = new Set<ComponentView>()
+		for (const component of moved) {
+			for (let group = component.parentGroup; group; group = group.parentGroup) opened.add(group)
+		}
+		const open = (component: ComponentView): ComponentView[] =>
+			component instanceof GroupView && opened.has(component) ?
+				component.groupedComponents.flatMap(open)
+			:	[component]
+		const all = this.canvas.views.all.flatMap(open)
 		// also one that is being placed
 		const components = all.includes(currentComponent) ? all : [...all, currentComponent]
 		if (currentComponent.isSelected && !adjustOnly) {

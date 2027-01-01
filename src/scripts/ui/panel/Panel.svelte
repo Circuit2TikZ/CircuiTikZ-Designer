@@ -9,11 +9,13 @@
 	import * as Tabs from "../components/tabs"
 	import Annotations, { type Annotation } from "./Annotations.svelte"
 	import Document from "./Document.svelte"
+	import Layers from "./Layers.svelte"
+	import { LayersState } from "./layersState.svelte"
 	import Order from "./Order.svelte"
 	import type { PanelState } from "./panelState.svelte"
 	import Place from "./Place.svelte"
 	import Rows from "./Rows.svelte"
-	import { CATEGORIES, TABS, type Topic } from "./tabs"
+	import { CATEGORIES, type Tab, TABS, type Topic } from "./tabs"
 
 	/** Shows the properties of what is selected, or the settings of the document if nothing is */
 	let { app, view, panel }: { app: App; view: ViewSettings; panel: PanelState } = $props()
@@ -23,9 +25,13 @@
 		CATEGORIES[topic].flatMap((category) => panel.rows.filter((row) => row.category === category))
 	const hasContent = (topic: Topic) =>
 		CATEGORIES[topic].length === 0 || rowsOf(topic).some(({ type }) => type !== "header")
-	const tabs = $derived(
+	const tabs = $derived<readonly Tab[]>(
 		isNothing ?
-			[{ id: "document", name: "Document", topics: [] }]
+			[
+				{ id: "document", name: "Document", topics: [] },
+				// the same as with a selection: the list stays open
+				{ id: "arrange", name: "Layers", topics: ["layers"] },
+			]
 		:	TABS.map((tab) => ({ ...tab, topics: tab.topics.filter(hasContent) })).filter(
 				({ topics }) => topics.length > 0
 			)
@@ -33,6 +39,9 @@
 	/** The last one that was clicked. It comes back if the next selection has it again. */
 	let wanted = $state("")
 	const active = $derived(tabs.find(({ id }) => id === wanted) ?? tabs[0])
+
+	// not of the list itself: the groups stay open while another tab is shown
+	const layers = $derived(new LayersState(app, () => (wanted = "arrange")))
 
 	/** The texts of the annotations that were switched off, until something else is selected */
 	const hidden = $derived.by(() => {
@@ -105,13 +114,20 @@
 						one
 					-->
 					{#key panel.selected}
-						{#if isNothing}
+						{#if active.id === "document"}
 							<Document {app} {view} />
 						{/if}
-						{#each active.topics as topic (topic)}
+						{#each active.topics.filter((topic) => topic !== "layers") as topic (topic)}
 							<div class="border-b py-3 first:pt-0 last:border-0 last:pb-0">{@render content(topic)}</div>
 						{/each}
 					{/key}
+					<!-- not new for each selection, which is often made here -->
+					{#if active.topics.includes("layers")}
+						<section aria-label="Layers">
+							{#if !isNothing}<h3 class="pt-3 pb-1 font-semibold">Layers</h3>{/if}
+							<Layers {app} {layers} />
+						</section>
+					{/if}
 				</Tabs.Content>
 			</Tabs.Root>
 		</div>

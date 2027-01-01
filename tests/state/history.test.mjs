@@ -3,8 +3,8 @@
  */
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { group, ungroup } from "../../src/scripts/commands/group.ts"
-import { bringToFront, moveOneStep, sendToBack } from "../../src/scripts/commands/order.ts"
+import { canGroup, group, removeComponents, ungroup } from "../../src/scripts/commands/group.ts"
+import { bringToFront, moveBeside, moveOneStep, sendToBack } from "../../src/scripts/commands/order.ts"
 import { ellipseKind } from "../../src/scripts/model/kinds/ellipse.ts"
 import { writeCircuit } from "../../src/scripts/save/writeCircuit.ts"
 import { createEditor } from "../helpers/editor.mjs"
@@ -139,4 +139,36 @@ test("only what is there is selected, and the reference is one of it", () => {
 	document.remove(ids.c)
 	assert.equal(selection.size, 0)
 	assert.equal(selection.reference, null)
+})
+
+test("components in a group can be selected, moved in the order, grouped and deleted", () => {
+	const { editor, ids } = editorWith("abcd")
+	const { document, selection } = editor
+	group(editor, [ids.b, ids.c, ids.d])
+	const outer = selection.ids[0]
+	const members = () => document.get(outer).members.map(({ name }) => name ?? "group")
+
+	selection.set([ids.c])
+	assert.deepEqual(selection.ids, [ids.c])
+	selection.add([outer])
+	assert.deepEqual(selection.ids, [outer], "a group is selected with everything in it")
+	selection.add([ids.b])
+	assert.deepEqual(selection.ids, [ids.b], "instead of the group")
+
+	bringToFront(document, [ids.b])
+	assert.deepEqual(members(), ["c", "d", "b"], "it stays in its group")
+	moveBeside(document, ids.c, ids.b, 1)
+	assert.deepEqual(members(), ["d", "b", "c"])
+	moveBeside(document, ids.c, ids.b, -1)
+	assert.deepEqual(members(), ["d", "c", "b"])
+	moveBeside(document, ids.a, ids.b, 1)
+	assert.equal(document.parentOf(ids.a), null, "not into the group")
+
+	assert.equal(canGroup(editor, [ids.a, ids.b]), false, "they aren't in the same group")
+	group(editor, [ids.b, ids.c])
+	const inner = selection.ids[0]
+	assert.deepEqual(members(), ["d", "group"])
+	removeComponents(editor, [ids.b, ids.c])
+	assert.equal(document.has(inner), false, "nothing is left in it")
+	assert.deepEqual(members(), ["d"])
 })

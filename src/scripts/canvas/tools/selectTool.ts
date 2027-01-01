@@ -31,6 +31,14 @@ function outermost(component: ComponentView): ComponentView {
 	return component
 }
 
+/** What a drag moves: the component or the group around it that is selected, otherwise the outermost group */
+function movedWith(component: ComponentView): ComponentView {
+	for (let each = component; each; each = each.parentGroup) {
+		if (each.isSelected) return each
+	}
+	return outermost(component)
+}
+
 function modeOf(event: MouseEvent | TouchEvent): SelectionMode {
 	if (event.shiftKey) return "add"
 	return isControl(event) ? "remove" : "replace"
@@ -143,7 +151,7 @@ export class SelectTool implements Tool {
 		// what is dragged stays marked, and nothing else is
 		if (this.drag) return
 		const component = this.canvas.targets.at(element)?.component
-		this.setHovered(component ? outermost(component) : null)
+		this.setHovered(component ? movedWith(component) : null)
 	}
 
 	private setHovered(component: ComponentView | null) {
@@ -165,7 +173,7 @@ export class SelectTool implements Tool {
 			handle.dragStart(last)
 			return
 		}
-		this.canvas.snapping.updateSnapPoints(outermost(component), Boolean(handle))
+		this.canvas.snapping.updateSnapPoints(movedWith(component), Boolean(handle))
 		if (handle) {
 			const { cx, cy } = element.bbox()
 			const middle = new SVG.Point(cx, cy)
@@ -200,7 +208,7 @@ export class SelectTool implements Tool {
 			handle.dragMove(position, event)
 		} else {
 			const delta = position.sub(component.position)
-			const moved = outermost(component)
+			const moved = movedWith(component)
 			if (moved.isSelected) {
 				moveBy(this.canvas.editor, this.canvas.editor.selection.ids, plain(delta))
 			} else {
@@ -216,7 +224,7 @@ export class SelectTool implements Tool {
 	private endDrag(event: MouseEvent | TouchEvent | null, isStep = true) {
 		const { target, hasMoved } = this.drag
 		const { element, handle } = target
-		const component = outermost(target.component)
+		const component = movedWith(target.component)
 		// first, a click can remove the handle
 		this.drag = null
 
@@ -244,7 +252,8 @@ export class SelectTool implements Tool {
 			// a click on the reference again removes it
 			selection.setReference(selection.reference === component.data.id ? null : component.data.id)
 		} else {
-			this.select([component], mode)
+			// Another click on a component of a group that is selected on its own selects the whole group
+			this.select([mode === "replace" ? outermost(component) : component], mode)
 		}
 	}
 
@@ -274,7 +283,8 @@ export class SelectTool implements Tool {
 			.attr({ width: Math.abs(x - start.x), height: Math.abs(y - start.y) })
 
 		const inside = new Set(this.componentsInBox())
-		for (const component of this.canvas.views.all) {
+		const { all, selected } = this.canvas.views
+		for (const component of new Set([...all, ...selected])) {
 			component.viewSelected(
 				mode === "replace" ? inside.has(component)
 				: mode === "add" ? component.isSelected || inside.has(component)

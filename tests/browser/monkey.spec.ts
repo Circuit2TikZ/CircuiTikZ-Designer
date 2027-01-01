@@ -101,6 +101,19 @@ for (const seed of seeds) {
 					await app.press("Escape")
 				},
 			],
+			[
+				"layer",
+				async () => {
+					// an open list of choices can be in front of the tab
+					if (await page.locator("#overlays > *").count()) await app.press("Escape")
+					await page.getByRole("tab", { name: /Arrange|Layers/ }).click()
+					const closed = page.locator("section[aria-label=Layers] [aria-expanded=false]")
+					if (await closed.count()) await closed.first().click()
+					const layers = page.locator("section[aria-label=Layers] button[aria-pressed]")
+					const count = await layers.count()
+					if (count > 0) await layers.nth(Math.floor(random() * count)).click()
+				},
+			],
 			["panel", panel],
 			["panel", panel],
 			["panel", panel],

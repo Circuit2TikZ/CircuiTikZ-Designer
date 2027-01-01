@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { App } from "../../commands/app"
 	import { align, distribute } from "../../commands/arrange"
-	import { group, ungroup } from "../../commands/group"
+	import { canGroup, group, ungroup } from "../../commands/group"
 	import { bringToFront, moveOneStep, sendToBack } from "../../commands/order"
 	import { Button } from "../components/button"
 	import Icon from "../components/Icon.svelte"
@@ -44,7 +44,7 @@
 		spacing("Same space between, vertically", "align_space_even", "spaces", "y"),
 	]
 	const grouping = $derived([
-		...(ids.length > 1 ? [button("Group", "group_work", () => group(editor, ids))] : []),
+		...(canGroup(editor, ids) ? [button("Group", "group_work", () => group(editor, ids))] : []),
 		...(areGroups ? [button("Ungroup", "ungroup", () => ungroup(editor, ids))] : []),
 	])
 </script>

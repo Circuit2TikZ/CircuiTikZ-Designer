@@ -437,3 +437,55 @@ test("erased components come back with undo if Escape was pressed while erasing"
 	await app.press("Control+z")
 	expect(await app.save()).toBe(before)
 })
+
+test("the layers select, order and open groups", async ({ app, page }) => {
+	const layers = page.getByRole("region", { name: "Layers" })
+	const layer = (name: string) => layers.locator("li > div", { hasText: name })
+	const typesInFile = async () =>
+		(await app.components()).map(({ type, components }) =>
+			[type, ...(components ?? []).map(({ id }) => id)].join(" ")
+		)
+	await app.importText(
+		saveFile(
+			{ type: "rect", position: { x: 2 * cm, y: -2 * cm }, size: { x: cm, y: cm }, stroke: { width: "0.4pt" } },
+			{
+				type: "group",
+				components: [
+					{ type: "node", id: "npn", position: { x: 5 * cm, y: -5 * cm } },
+					{ type: "node", id: "ground", position: { x: 8 * cm, y: -5 * cm } },
+				],
+			},
+			{ type: "ellipse", position: { x: 2 * cm, y: -5 * cm }, size: { x: cm, y: cm }, stroke: { width: "0.4pt" } }
+		)
+	)
+	await app.resetView()
+	await expect(layers.locator("button[aria-pressed]")).toHaveCount(3)
+
+	// dragged to the back, and back with one step
+	await layer("Ellipse").dragTo(layer("Rectangle"), { targetPosition: { x: 60, y: 30 } })
+	expect(await typesInFile()).toEqual(["ellipse", "rect", "group npn ground"])
+	await app.press("Control+z")
+	expect(await typesInFile()).toEqual(["rect", "group npn ground", "ellipse"])
+
+	// a member is selected on its own, the list stays open
+	await layers.getByRole("button", { name: "Members of the group" }).click()
+	await layer("NPN").locator("button[aria-pressed]").click()
+	await expect(app.panelTitle).toHaveText("NPN")
+	await expect(layers).toBeVisible()
+	await layer("NPN").getByRole("button", { name: "Move forward" }).click()
+	expect(await typesInFile()).toEqual(["rect", "group ground npn", "ellipse"])
+
+	// on the canvas, a drag moves only the selected member, and a click selects the whole group again
+	await app.drag([4.7, 5], [4.7, 7])
+	const [, { components }] = await app.components()
+	expect(components.map(({ position }) => Math.round(-position.y / cm))).toEqual([5, 7])
+	await app.click(4.7, 7)
+	await expect(app.panelTitle).toHaveText("Group")
+
+	// a group doesn't stay without members
+	for (const name of ["NPN", "Ground"]) {
+		await layer(name).locator("button[aria-pressed]").first().click()
+		await app.press("Delete")
+	}
+	expect(await typesInFile()).toEqual(["rect", "ellipse"])
+})

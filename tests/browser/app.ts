@@ -221,9 +221,10 @@ export class App {
 		await this.fill(this.label, formula)
 	}
 
-	/** A button in the open tab */
+	/** A button in the open tab, but not one in the list of layers, which are named like their components */
 	button(name: string) {
-		return this.panel.getByRole("tabpanel").getByRole("button", { name, exact: true })
+		const outside = this.page.locator(":not(section[aria-label=Layers] *)")
+		return this.panel.getByRole("tabpanel").getByRole("button", { name, exact: true }).and(outside)
 	}
 
 	/** Changes a text or number in the panel, like someone who then goes on somewhere else */
