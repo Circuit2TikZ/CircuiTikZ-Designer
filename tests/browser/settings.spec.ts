@@ -17,7 +17,7 @@ test("the theme and the grid are kept after a reload", async ({ app, page }) => 
 
 	// the theme is kept
 	{
-		const theme = () => page.locator("html").getAttribute("data-bs-theme")
+		const theme = () => page.locator("html").getAttribute("data-theme")
 		const before = await theme()
 		await page.locator("#themeButton").click()
 		expect(await theme()).not.toBe(before)

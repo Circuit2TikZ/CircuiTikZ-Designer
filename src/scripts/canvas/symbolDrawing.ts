@@ -86,7 +86,7 @@ export function movePole(pole: SVG.Element, { x, y }: { x: number; y: number }) 
 }
 
 /**
- * Sets a color variable of an element, or removes it for null, so the default from styles.scss applies.
+ * Sets a color variable of an element, or removes it for null, so the default from canvas.css applies.
  */
 export function setColorVariable(element: SVG.Element, variable: string, color: string | null) {
 	if (color === null) {

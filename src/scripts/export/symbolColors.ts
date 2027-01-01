@@ -2,7 +2,7 @@ import type * as SVG from "@svgdotjs/svg.js"
 import { defaultFill, defaultStroke } from "../model/color.ts"
 
 /**
- * The color variables of the symbols and their defaults, as in :root in styles.scss. The theme defaults stay
+ * The color variables of the symbols and their defaults, as in :root in canvas.css. The theme defaults stay
  * variables, the export replaces them with the colors of the export mode (see `withColors` in svg.ts).
  */
 const symbolColorDefaults: Record<string, string> = {

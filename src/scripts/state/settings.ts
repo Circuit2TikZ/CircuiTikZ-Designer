@@ -1,6 +1,7 @@
 const THEME_KEY = "circuitikz-designer-theme"
 const LIBRARY_KEY = "circuitikz-designer-library"
 const RECENT_KEY = "circuitikz-designer-recent"
+const PHONE_MESSAGE_KEY = "circuitikz-designer-phone-message"
 const MAX_RECENT = 6
 
 /** The settings of the app, the same for all circuits. Saved in the browser. */
@@ -29,6 +30,14 @@ export class Settings {
 	}
 	public set libraryOpen(isOpen: boolean) {
 		localStorage.setItem(LIBRARY_KEY, isOpen ? "open" : "closed")
+	}
+
+	/** Whether the user has closed the message that the app isn't made for phones */
+	public get phoneMessageSeen(): boolean {
+		return localStorage.getItem(PHONE_MESSAGE_KEY) === "seen"
+	}
+	public set phoneMessageSeen(isSeen: boolean) {
+		localStorage.setItem(PHONE_MESSAGE_KEY, isSeen ? "seen" : "")
 	}
 
 	/** The keys of the entries of the library that were used last, the newest first */

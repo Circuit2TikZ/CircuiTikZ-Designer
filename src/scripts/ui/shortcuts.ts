@@ -26,7 +26,7 @@ export function listenToShortcuts(app: App) {
 	const popups = "#overlays, [aria-haspopup=listbox], [aria-haspopup][aria-expanded=true]"
 	hotkeys.filter = (event) => {
 		if (!acceptsShortcuts(event)) return false
-		if (document.querySelector(".modal.show, [data-dialog-content]")) {
+		if (document.querySelector("[data-dialog-content]")) {
 			return (event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase())
 		}
 		return !(event.target as Element).closest?.(popups)

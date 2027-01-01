@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-US" data-bs-theme="dark">
+<html lang="en-US" data-theme="dark">
 	<head>
 		<!-- Google tag (gtag.js), only on the website: the desktop apps are loaded from file:// and send nothing -->
 		<script>
@@ -39,444 +39,90 @@
 			content="A GUI for easily drawing circuits with CircuiTikZ components. Draw your circuit, export it to circuitikz or SVG code and include it in your project." />
 		<meta charset="UTF-8" />
 
-		<link rel="stylesheet" href="./styles/styles.scss" />
+		<link rel="stylesheet" href="./styles/canvas.css" />
 		<link rel="stylesheet" href="./styles/app.css" />
 	</head>
 
-	<body class="d-flex flex-column w-100 h-100">
-		<header class="new-ui" id="header"></header>
-		<!-- Site content -->
-		<div class="container-fluid flex-grow-1 w-100 position-relative overflow-hidden p-2">
-			<div class="row w-100 h-100 p-0 m-0" id="siteContent">
-				<div class="new-ui closed" id="library" role="complementary" aria-label="Library"></div>
-				<div class="col-12 col-md position-relative" id="canvasContainer">
-					<div class="new-ui" id="toolbar"></div>
-					<!-- The actual canvas -->
-					<svg
-						id="canvas"
-						class="mainCanvas"
-						version="1.2"
-						xmlns="http://www.w3.org/2000/svg"
-						xmlns:xlink="http://www.w3.org/1999/xlink"
-						style="font-size: 10pt">
-						<defs id="backgroundDefs">
-							<pattern
-								id="smallGridPattern"
-								width=".25cm"
-								height=".25cm"
-								patternUnits="userSpaceOnUse"
-								style="translate: 0.025pt 0.025pt">
-								<path
-									d="M 9.44882 0 L 0 0 0 9.44882"
-									fill="none"
-									stroke="var(--canvas-grid)"
-									stroke-width="0.1pt" />
-							</pattern>
-							<pattern
-								id="gridPattern"
-								width="1cm"
-								height="1cm"
-								patternUnits="userSpaceOnUse"
-								style="translate: -0.05pt -0.05pt">
-								<rect width="1cm" height="1cm" fill="url(#smallGridPattern)" />
-								<path
-									d="M 37.79528 0 L 0 0 0 37.79528"
-									fill="none"
-									stroke="var(--canvas-grid)"
-									stroke-width="0.2pt" />
-							</pattern>
-							<symbol id="snapCursor" viewBox="0 0 14 14">
-								<circle
-									cx="7"
-									cy="7"
-									fill="none"
-									stroke="var(--default-stroke-color)"
-									stroke-width="1.5"
-									r="6" />
-							</symbol>
-							<symbol id="latex">
-								<path
-									stroke="none"
-									d="M 0 0.125 C 0.375 0.375 1 0.5 1 0.5 C 1 0.5 0.375 0.625 0 0.875 z" />
-							</symbol>
-							<symbol id="latexR">
-								<path
-									stroke="none"
-									d="M 1 0.125 C 0.625 0.375 0 0.5 0 0.5 C 0 0.5 0.625 0.625 1 0.875 z" />
-							</symbol>
-							<symbol id="to">
-								<path fill="none" d="M.5.1C.5.3.9.6 1 .6M.5 1.1C.5.9.9.6 1 .6" stroke-linecap="round" />
-							</symbol>
-							<symbol id="toR">
-								<path fill="none" d="M1 .1C1 .3.6.6.5.6M1 1.1C1 .9.6.6.5.6" stroke-linecap="round" />
-							</symbol>
-							<symbol id="stealth">
-								<path stroke="none" d="M0 0 1 .5 0 1 .3.5" stroke-linecap="round" />
-							</symbol>
-							<symbol id="stealthR">
-								<path stroke="none" d="M1 0 0 .5 1 1 .7.5" stroke-linecap="round" />
-							</symbol>
-							<symbol id="line">
-								<path fill="none" d="M .5 0 L .5 1" />
-							</symbol>
-						</defs>
-						<rect id="grid" x="0" y="0" width="100%" height="100%" fill="url(#gridPattern)" />
-						<line
-							id="yAxis"
-							x1="0"
-							x2="0"
-							y1="0"
-							y2="100%"
-							stroke="var(--canvas-axis)"
-							stroke-width="0.3pt" />
-						<line
-							id="xAxis"
-							x1="0"
-							x2="100%"
-							y1="0"
-							y2="0"
-							stroke="var(--canvas-axis)"
-							stroke-width="0.3pt" />
-					</svg>
-					<div class="d-block position-absolute top-50 start-50" id="loadingSpinner">
-						<div class="spinner-border" role="status">
-							<span class="visually-hidden">Loading...</span>
-						</div>
-					</div>
-				</div>
-				<div class="new-ui" id="properties" role="complementary" aria-label="Properties"></div>
+	<body>
+		<header id="header"></header>
+		<main id="content">
+			<div class="closed" id="library" role="complementary" aria-label="Library"></div>
+			<div id="canvasContainer">
+				<div id="toolbar"></div>
+				<!-- The actual canvas -->
+				<svg
+					id="canvas"
+					version="1.2"
+					xmlns="http://www.w3.org/2000/svg"
+					xmlns:xlink="http://www.w3.org/1999/xlink"
+					style="font-size: 10pt">
+					<defs id="backgroundDefs">
+						<pattern
+							id="smallGridPattern"
+							width=".25cm"
+							height=".25cm"
+							patternUnits="userSpaceOnUse"
+							style="translate: 0.025pt 0.025pt">
+							<path
+								d="M 9.44882 0 L 0 0 0 9.44882"
+								fill="none"
+								stroke="var(--canvas-grid)"
+								stroke-width="0.1pt" />
+						</pattern>
+						<pattern
+							id="gridPattern"
+							width="1cm"
+							height="1cm"
+							patternUnits="userSpaceOnUse"
+							style="translate: -0.05pt -0.05pt">
+							<rect width="1cm" height="1cm" fill="url(#smallGridPattern)" />
+							<path
+								d="M 37.79528 0 L 0 0 0 37.79528"
+								fill="none"
+								stroke="var(--canvas-grid)"
+								stroke-width="0.2pt" />
+						</pattern>
+						<symbol id="snapCursor" viewBox="0 0 14 14">
+							<circle
+								cx="7"
+								cy="7"
+								fill="none"
+								stroke="var(--default-stroke-color)"
+								stroke-width="1.5"
+								r="6" />
+						</symbol>
+						<symbol id="latex">
+							<path stroke="none" d="M 0 0.125 C 0.375 0.375 1 0.5 1 0.5 C 1 0.5 0.375 0.625 0 0.875 z" />
+						</symbol>
+						<symbol id="latexR">
+							<path stroke="none" d="M 1 0.125 C 0.625 0.375 0 0.5 0 0.5 C 0 0.5 0.625 0.625 1 0.875 z" />
+						</symbol>
+						<symbol id="to">
+							<path fill="none" d="M.5.1C.5.3.9.6 1 .6M.5 1.1C.5.9.9.6 1 .6" stroke-linecap="round" />
+						</symbol>
+						<symbol id="toR">
+							<path fill="none" d="M1 .1C1 .3.6.6.5.6M1 1.1C1 .9.6.6.5.6" stroke-linecap="round" />
+						</symbol>
+						<symbol id="stealth">
+							<path stroke="none" d="M0 0 1 .5 0 1 .3.5" stroke-linecap="round" />
+						</symbol>
+						<symbol id="stealthR">
+							<path stroke="none" d="M1 0 0 .5 1 1 .7.5" stroke-linecap="round" />
+						</symbol>
+						<symbol id="line">
+							<path fill="none" d="M .5 0 L .5 1" />
+						</symbol>
+					</defs>
+					<rect id="grid" x="0" y="0" width="100%" height="100%" fill="url(#gridPattern)" />
+					<line id="yAxis" x1="0" x2="0" y1="0" y2="100%" stroke="var(--canvas-axis)" stroke-width="0.3pt" />
+					<line id="xAxis" x1="0" x2="100%" y1="0" y2="0" stroke="var(--canvas-axis)" stroke-width="0.3pt" />
+				</svg>
+				<div id="loading" role="status">Loading…</div>
 			</div>
-		</div>
-		<!-- The popups of the new UI, e.g. tooltips and lists -->
-		<div class="new-ui" id="overlays"></div>
-		<!-- Modal help -->
-		<div
-			class="modal fade"
-			id="helpModal"
-			tabindex="-1"
-			aria-labelledby="helpModalLabel"
-			aria-hidden="true"
-			role="dialog">
-			<div class="modal-dialog modal-dialog-scrollable modal-lg">
-				<div class="modal-content">
-					<div class="modal-header">
-						<h1 class="modal-title fs-3" id="helpModalLabel">Help</h1>
-						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-					</div>
-					<div class="modal-body">
-						<h1 class="fs-4">General</h1>
-						<ul>
-							<li>
-								Saving your circuit regularly as a json file is recommended. This project is still in
-								alpha!
-							</li>
-							<li>
-								Every new browser tab is a new canvas ready for drawing. You can manage the browser tabs
-								in the settings menu.
-							</li>
-							<li>
-								Closing/Reloading the tab <u>will not</u> erase the drawn circuit. Reopening the tab
-								will reload the circuit.
-							</li>
-							<li>
-								Closing/Reloading the tab <u>will</u> erase the editing history (Undo and redo will be
-								lost).
-							</li>
-							<li>Reloading the tab can sometimes be useful if you encounter bugs.</li>
-						</ul>
-						<table class="table table-bordered border-secondary">
-							<thead>
-								<tr class="table-active">
-									<th scope="col">Action</th>
-									<th scope="col">Keyboard & Mouse</th>
-									<th scope="col">Touch</th>
-								</tr>
-							</thead>
-							<tbody class="table-group-divider">
-								<tr>
-									<td class="table-active">Move <b>canvas</b></td>
-									<td>Hold right click and drag, or arrow keys with nothing selected</td>
-									<td>Move with two touches</td>
-								</tr>
-								<tr>
-									<td class="table-active">Zoom <b>canvas</b></td>
-									<td>Scroll</td>
-									<td>Zoom with two touches</td>
-								</tr>
-							</tbody>
-							<tbody class="table-group-divider">
-								<tr>
-									<td class="table-active">Deactivate <b>snapping</b></td>
-									<td>Hold Shift</td>
-									<td>-</td>
-								</tr>
-							</tbody>
-							<tbody class="table-group-divider">
-								<tr>
-									<td class="table-active">Start <b>selection</b></td>
-									<td>Hold left click and drag</td>
-									<td>Drag with one touch on canvas</td>
-								</tr>
-								<tr>
-									<td class="table-active">Add to <b>selection</b></td>
-									<td>Hold Shift before starting a selection</td>
-									<td>-</td>
-								</tr>
-								<tr>
-									<td class="table-active">Remove from <b>selection</b></td>
-									<td>Hold Ctrl/⌘ before starting a selection</td>
-									<td>-</td>
-								</tr>
-								<tr>
-									<td class="table-active">Delete <b>selection</b></td>
-									<td>Press Del/Backspace while components are selected</td>
-									<td>-</td>
-								</tr>
-							</tbody>
-							<tbody class="table-group-divider">
-								<tr>
-									<td class="table-active">Preview <b>wire</b> segment</td>
-									<td>Drag with left click</td>
-									<td>Drag with one touch</td>
-								</tr>
-								<tr>
-									<td class="table-active">Place <b>wire</b> point</td>
-									<td>Release left click</td>
-									<td>Release touch</td>
-								</tr>
-								<tr>
-									<td rowspan="2" class="align-middle table-active">Finish <b>wire/polygon</b></td>
-									<td colspan="2" class="text-center">Click same point twice</td>
-								</tr>
-								<tr>
-									<td>Press Enter</td>
-									<td>-</td>
-								</tr>
-								<tr>
-									<td class="table-active">Straight <b>wire</b></td>
-									<td>Hold Ctrl/⌘</td>
-									<td>-</td>
-								</tr>
-								<tr>
-									<td class="table-active">Cancel <b>wire/polygon</b></td>
-									<td>Press Esc</td>
-									<td>Click move tool</td>
-								</tr>
-								<tr>
-									<td class="table-active">Diagonal <b>polygon</b> segment</td>
-									<td>Hold Ctrl</td>
-									<td>-</td>
-								</tr>
-								<tr>
-									<td class="table-active">Square <b>rectangle</b>/circular <b>ellipse</b></td>
-									<td>Hold Ctrl while drawing or resizing</td>
-									<td>-</td>
-								</tr>
-							</tbody>
-							<tbody class="table-group-divider">
-								<tr>
-									<td rowspan="2" class="align-middle table-active">Add <b>component</b></td>
-									<td colspan="2" class="text-center">Component drawer ("+")</td>
-								</tr>
-								<tr>
-									<td>Keyboard shortcuts (see below)</td>
-									<td></td>
-								</tr>
-								<tr>
-									<td class="table-active">Move <b>component</b></td>
-									<td>Hold left click and drag component, or arrow keys for the selection</td>
-									<td>Drag component with one touch</td>
-								</tr>
-								<tr>
-									<td class="table-active">Adjust <b>component</b></td>
-									<td colspan="2" class="text-center">
-										While one component selected:<br />Drag adjustment points
-									</td>
-								</tr>
-							</tbody>
-							<tbody class="table-group-divider">
-								<tr>
-									<td class="table-active"><b>Align/Distribute</b> components</td>
-									<td colspan="2" class="text-center">
-										Select multiple components, then use align/distribute buttons
-									</td>
-								</tr>
-								<tr>
-									<td class="table-active">Set <b>Align/Distribute</b> reference</td>
-									<td colspan="2" class="text-center">
-										Click an already selected component while more than one component is selected
-									</td>
-								</tr>
-							</tbody>
-						</table>
-						<h1 class="fs-4 mt-5">Keyboard Shortcuts</h1>
-						<table class="table table-striped">
-							<thead>
-								<tr>
-									<th scope="col">Category</th>
-									<th scope="col">Shortcut</th>
-									<th scope="col">Description</th>
-								</tr>
-							</thead>
-							<tbody class="table-group-divider">
-								<tr>
-									<td>Modes</td>
-									<td>Q</td>
-									<td>Open component drawer</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>W</td>
-									<td>Start wire drawing tool</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>Del/Backspace</td>
-									<td>Erase components and wires</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>Esc</td>
-									<td>Return to move tool/ cancel component placement</td>
-								</tr>
-							</tbody>
-							<tbody class="table-group-divider">
-								<tr>
-									<td>IO</td>
-									<td>Ctrl/⌘ + S</td>
-									<td>Save to JSON</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>Ctrl/⌘ + O</td>
-									<td>Load a JSON save file or CircuiTi<i>k</i>Z code</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>Ctrl/⌘ + Shift + O</td>
-									<td>Paste CircuiTi<i>k</i>Z code</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>Ctrl/⌘ + E</td>
-									<td>Export CircuiTi<i>k</i>Z code</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>Ctrl/⌘ + Shift + E</td>
-									<td>Export SVG code</td>
-								</tr>
-							</tbody>
-							<tbody class="table-group-divider">
-								<tr>
-									<td>Components</td>
-									<td>(Alt/⌥ +) G</td>
-									<td>Place (tailless) ground</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>(Alt/⌥ +) R</td>
-									<td>Place american (or european) resistor</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>(Alt/⌥ +) L</td>
-									<td>Place (cute) inductor</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>(Alt/⌥ +) C</td>
-									<td>Place (polarized) capacitor</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>D</td>
-									<td>Place diode</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>(Alt/⌥ +) B</td>
-									<td>Place npn (or pnp) BJT</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>(Alt/⌥ +) N</td>
-									<td>Place nmos (or pmos) transistor</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>(Alt/⌥ +) X</td>
-									<td>Place (jump) crossing</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>(Alt/⌥ +) .</td>
-									<td>Place (un-)connected terminal</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>T</td>
-									<td>Place text</td>
-								</tr>
-							</tbody>
-							<tbody class="table-group-divider">
-								<tr>
-									<td>Edit</td>
-									<td>Ctrl/⌘ + C</td>
-									<td>Copy selection</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>Ctrl/⌘ + V</td>
-									<td>Paste selection</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>Ctrl/⌘ + X</td>
-									<td>Cut selection</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>Ctrl/⌘ + Z</td>
-									<td>Undo</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>Ctrl/⌘ + Y</td>
-									<td>Redo</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>Ctrl/⌘ + A</td>
-									<td>Select all</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>Ctrl/⌘ (+ Shift) + R</td>
-									<td>Rotate (counter-)clockwise</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>Shift + X</td>
-									<td>Flip at x-axis</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>Shift + Y</td>
-									<td>Flip at y-axis</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>Arrow keys</td>
-									<td>Move selection (canvas if nothing is selected)</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-				</div>
-			</div>
-		</div>
-
+			<div id="properties" role="complementary" aria-label="Properties"></div>
+		</main>
+		<!-- Dialogs and other popups, e.g. tooltips and lists -->
+		<div id="overlays"></div>
 		<script type="module" src="./scripts/index.ts"></script>
 	</body>
 </html>

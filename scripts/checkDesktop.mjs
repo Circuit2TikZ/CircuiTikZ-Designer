@@ -112,7 +112,7 @@ async function checkStart(executable, profile) {
 				const { loading, entries } = await evaluate(
 					page.webSocketDebuggerUrl,
 					`({
-						loading: !document.getElementById("loadingSpinner")?.classList.contains("d-none"),
+						loading: !document.getElementById("loading")?.hidden,
 						entries: document.querySelectorAll('#library [data-entry^="path:"]').length,
 					})`
 				)

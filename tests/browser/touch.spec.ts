@@ -1,7 +1,7 @@
 import { type CDPSession, devices, type Page } from "@playwright/test"
 import { type App, expect, test } from "./app"
 
-const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices["Pixel 7"]
+const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices["Galaxy Tab S4"]
 test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch })
 
 /** The position of a point of the drawing on the screen, in cm */
@@ -114,4 +114,22 @@ test("a tap erases only the component in front", async ({ app, page }) => {
 	await page.locator("#modeEraser").evaluate((button: HTMLElement) => button.click())
 	await tap(app, 2, 2)
 	expect((await components(app)).map(({ id }) => id)).toEqual(["nmos"])
+})
+
+test.describe("on a phone", () => {
+	const { viewport, userAgent, deviceScaleFactor } = devices["Pixel 7"]
+	test.use({ viewport, screen: viewport, userAgent, deviceScaleFactor })
+
+	test("a message says once that the app is made for larger screens", async ({ app, page }) => {
+		const message = page.getByRole("dialog", { name: "Made for larger screens" })
+		await message.getByRole("button", { name: "Continue anyway" }).tap()
+		await expect(message).toBeHidden()
+		// the app can be used
+		await app.pick("NMOS")
+		await tap(app, 2, 2)
+		expect(await components(app)).toMatchObject([{ id: "nmos" }])
+		await app.open()
+		await expect(page.locator("#canvas .draggable")).toHaveCount(1)
+		await expect(message).toBeHidden()
+	})
 })

@@ -226,8 +226,6 @@ ${THIN}
   copyright Andrey V. Panov and the authors of the original fonts, see the license text below.
 - Material Symbols Outlined: the icon font, Apache License 2.0, copyright Google LLC. It is the npm package
   ${ICON_FONT_PACKAGE} further down.
-- Bootstrap Icons 1.11.3 (https://icons.getbootstrap.com/): the icons of src/icons/bootstrap-icons.svg are a
-  shortened copy, MIT license, copyright The Bootstrap Authors, see the license text below.
 - shadcn-svelte (https://shadcn-svelte.com): src/scripts/ui/components/ has changed copies of its components, MIT
   license, see the license text below.
 - Computer Modern fonts: the texts in the circuit symbols are drawn with outlines of these fonts, SIL Open Font
@@ -245,10 +243,6 @@ const FILES = [
 	{
 		title: "CMU Serif Roman (Computer Modern Unicode) - SIL Open Font License 1.1",
 		file: "src/fonts/LICENSE-cmu-serif.txt",
-	},
-	{
-		title: "Bootstrap Icons 1.11.3 - MIT License",
-		file: "src/icons/LICENSE-bootstrap-icons.txt",
 	},
 	{
 		title: "shadcn-svelte - MIT License",

@@ -235,7 +235,7 @@ export class Canvas implements CanvasAccess {
 	}
 
 	private showGrid({ gridVisible, majorGridSizecm, majorGridSubdivisions }: ViewValues) {
-		this.paper.node.classList.toggle("d-none", !gridVisible)
+		this.paper.node.toggleAttribute("hidden", !gridVisible)
 
 		const inUnits = (distance: number) => {
 			const length = new SVG.Number(distance, "cm")

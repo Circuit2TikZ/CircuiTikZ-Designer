@@ -3,6 +3,7 @@
 	import { Button } from "./button"
 	import * as Tooltip from "./tooltip"
 	import Icon from "./Icon.svelte"
+	import { shortcutText } from "./shortcutText"
 
 	interface Props {
 		id?: string
@@ -34,12 +35,6 @@
 		onclick,
 		children,
 	}: Props = $props()
-	const keys = $derived(
-		shortcut
-			?.split("+")
-			.map((key) => (key === "mod" ? "Ctrl/⌘" : key[0].toUpperCase() + key.slice(1)))
-			.join("+")
-	)
 </script>
 
 <Tooltip.Root>
@@ -65,6 +60,6 @@
 		{/snippet}
 	</Tooltip.Trigger>
 	<Tooltip.Content {side} sideOffset={4} collisionPadding={8}>
-		{label}{#if keys}<span class="opacity-60">{keys}</span>{/if}
+		{label}{#if shortcut}<span class="opacity-60">{shortcutText(shortcut)}</span>{/if}
 	</Tooltip.Content>
 </Tooltip.Root>

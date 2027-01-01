@@ -16,8 +16,9 @@ import ExportDialog from "./ui/dialogs/ExportDialog.svelte"
 import GlobalDefaultsDialog from "./ui/dialogs/GlobalDefaultsDialog.svelte"
 import ImportDialog from "./ui/dialogs/ImportDialog.svelte"
 import ImportReport from "./ui/dialogs/ImportReport.svelte"
-import { Modal } from "bootstrap"
+import HelpDialog from "./ui/dialogs/HelpDialog.svelte"
 import AboutDialog from "./ui/dialogs/AboutDialog.svelte"
+import PhoneMessage from "./ui/dialogs/PhoneMessage.svelte"
 import Header from "./ui/header/Header.svelte"
 import Toolbar from "./ui/header/Toolbar.svelte"
 import Library from "./ui/library/Library.svelte"
@@ -52,7 +53,7 @@ const app: App = {
 
 const library = new LibraryState(app, settings)
 settings.subscribe(() => {
-	document.documentElement.setAttribute("data-bs-theme", settings.darkMode ? "dark" : "light")
+	document.documentElement.setAttribute("data-theme", settings.darkMode ? "dark" : "light")
 })
 document.getElementById("canvas").addEventListener("pointerdown", () => library.closeIfNarrow())
 mount(Header, {
@@ -64,7 +65,7 @@ mount(Header, {
 			if (dialog === "defaults") globalDefaults.open()
 			else if (dialog === "about") aboutDialog.open()
 			else if (dialog === "tabs") void tabsDialog.open()
-			else Modal.getOrCreateInstance("#helpModal").show()
+			else helpDialog.open()
 		},
 	},
 })
@@ -76,6 +77,8 @@ mount(Panel, {
 /** Where the dialogs and other popups are */
 const overlays = document.getElementById("overlays")
 const warning = mount(Warning, { target: overlays })
+const phoneMessage = mount(PhoneMessage, { target: overlays, props: { settings } })
+const helpDialog = mount(HelpDialog, { target: overlays })
 const aboutDialog = mount(AboutDialog, { target: overlays })
 const globalDefaults = mount(GlobalDefaultsDialog, { target: overlays, props: { app } })
 const exportDialog = mount(ExportDialog, { target: overlays, props: { view } })
@@ -92,8 +95,9 @@ const tabsDialog = mount(TabsDialog, { target: overlays, props: { tabs } })
 
 // The circuit can only be drawn with the fonts and MathJax
 await Promise.all([loadMathJax(), document.fonts.load("1em Computer Modern Serif"), loadTextConverter()])
-document.getElementById("loadingSpinner")?.classList.add("d-none")
+document.getElementById("loading").hidden = true
 mount(Library, { target: document.getElementById("library"), props: { library } })
 listenToShortcuts(app)
 listenToArrowKeys(canvas)
 tabs.open()
+phoneMessage.showOnPhone()

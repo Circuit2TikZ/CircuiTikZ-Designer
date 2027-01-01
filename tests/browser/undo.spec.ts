@@ -230,7 +230,7 @@ for (const seed of seeds) {
 			done.push(name)
 			await act()
 			// "Delete" without a selection is the eraser
-			await expect(page.locator(".modal.show, [data-dialog-content]")).toHaveCount(0)
+			await expect(page.locator("[data-dialog-content]")).toHaveCount(0)
 			if ((await page.locator("#modeEraser[aria-pressed=true]").count()) > 0) await app.press("Escape")
 			const state = await app.state()
 			if (state != states.at(-1)) {

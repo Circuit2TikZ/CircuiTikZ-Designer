@@ -220,7 +220,8 @@ const PLACING_SHORTCUTS: [shortcut: string, entry: string][] = [
 	["t", "shape:Text"],
 ]
 
-const placing = PLACING_SHORTCUTS.map(([shortcut, key]): Command => {
+/** Each one places a component */
+export const placing: readonly Command[] = PLACING_SHORTCUTS.map(([shortcut, key]): Command => {
 	const entry = libraryEntry(key)
 	return { name: entry.name, shortcuts: [shortcut], run: (app) => placeEntry(app, entry) }
 })

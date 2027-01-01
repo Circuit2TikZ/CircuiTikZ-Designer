@@ -18,7 +18,7 @@ export class App {
 
 	async open(url = "/") {
 		await this.page.goto(url)
-		await this.page.locator("#loadingSpinner").waitFor({ state: "hidden" })
+		await this.page.locator("#loading").waitFor({ state: "hidden" })
 	}
 
 	/** Moves the mouse to a point of the drawing, in cm like in TikZ (y upwards) */
@@ -112,7 +112,7 @@ export class App {
 	/** A dialog can only be opened again when the last one is completely gone, with its backdrop */
 	async dialogClosed(dialog: string) {
 		await this.page.locator(dialog).waitFor({ state: "hidden" })
-		await this.page.locator(".modal-backdrop, [data-dialog-overlay]").waitFor({ state: "detached" })
+		await this.page.locator("[data-dialog-overlay]").waitFor({ state: "detached" })
 	}
 
 	save = () => this.exported("#saveButton")
@@ -163,10 +163,8 @@ export class App {
 	async hasReport() {
 		await this.page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 200)))
 		if (
-			(await this.page
-				.locator("#importReportModal, .modal-backdrop, [data-dialog-overlay]")
-				.filter({ visible: true })
-				.count()) == 0
+			(await this.page.locator("#importReportModal, [data-dialog-overlay]").filter({ visible: true }).count()) ==
+			0
 		) {
 			return false
 		}

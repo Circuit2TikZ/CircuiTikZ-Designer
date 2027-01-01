@@ -30,11 +30,7 @@ export function listenToArrowKeys(canvas: Canvas) {
 	document.addEventListener("keydown", ({ key, target, defaultPrevented }) => {
 		// a button keeps the focus after a click, but doesn't use the arrow keys itself, except in menus and open
 		// dialogs (also for a moment the close button of a closed one). Lists and tabs prevent the default if they do.
-		const isOnButton =
-			target instanceof HTMLButtonElement &&
-			!target.matches(
-				"[data-bs-toggle=dropdown], .modal.show *, .offcanvas.show *, .dropdown-menu *, #overlays *"
-			)
+		const isOnButton = target instanceof HTMLButtonElement && !target.matches("#overlays *")
 		if (!(key in DIRECTIONS) || defaultPrevented || (target !== document.body && !isOnButton)) return
 
 		const { x, y } = DIRECTIONS[key]
