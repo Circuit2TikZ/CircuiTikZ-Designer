@@ -154,7 +154,7 @@ export function SymbolColorable<TBase extends AbstractConstructor<CircuitCompone
 /**
  * Sets a color variable of an element, or removes it for null, so the default from styles.scss applies.
  */
-function setColorVariable(element: SVG.Element, variable: string, color: string | null) {
+export function setColorVariable(element: SVG.Element, variable: string, color: string | null) {
 	if (color === null) {
 		element.node.style.removeProperty(variable)
 	} else {

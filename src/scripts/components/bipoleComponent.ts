@@ -17,21 +17,12 @@ import {
 	SnappingInfo,
 	TikzPathCommand,
 } from "../internal"
+import { poleChoices, type PoleEntry } from "../model/features/poles"
 import { createPathPlacer, type PlacedPath } from "../ctikz/annotations"
 import { documentOptions, type PathPlacement } from "../ctikz/nodeDrawing"
 import { createPole, movePole, toTikzVector } from "../utils/symbolDrawing"
 
-//TODO: add "line join" to poles, i.e. dot (.): this is essentially just a square with side length = line width (chapter 6.4 in documentation)
-export type PoleEntry = { key: string; name: string; shortcut: string }
-export const poleChoices: PoleEntry[] = [
-	{ key: "none", name: "none", shortcut: "" },
-	{ key: "circ", name: "circ", shortcut: "*" },
-	{ key: "ocirc", name: "ocirc", shortcut: "o" },
-	{ key: "diamondpole", name: "diamond", shortcut: "d" },
-	{ key: "odiamondpole", name: "odiamond", shortcut: null },
-	{ key: "squarepole", name: "square", shortcut: null },
-	{ key: "osquarepole", name: "osquare", shortcut: null },
-]
+export { poleChoices, type PoleEntry }
 
 export type Pole = {
 	start?: string

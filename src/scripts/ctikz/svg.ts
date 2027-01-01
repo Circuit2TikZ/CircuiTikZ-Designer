@@ -156,7 +156,7 @@ export function measure(ops: PathOp[]): { bounds: Bounds; maxStroke: number } {
 			}
 			if (o.mode.includes("clip")) {
 				clips.set(i, path)
-				polygons.set(i, outline?.length > 2 ? [...around, outline] : around)
+				polygons.set(i, outline && outline.length > 2 ? [...around, outline] : around)
 			}
 			if (o.mode !== "clip" && path.x1 <= path.x2 && path.y1 <= path.y2) {
 				extend(all, [path.x1, path.x2], [path.y1, path.y2])

@@ -1,22 +1,8 @@
 import * as SVG from "@svgdotjs/svg.js"
 import { CanvasController, EditableProperty, Undo } from "../internal"
+import { MAX_FACTOR, MAX_LENGTH, type TypedLimits } from "../model/rows"
 
-/** The values that can be typed. They can go beyond the slider, which only offers the usual ones. */
-export interface TypedLimits {
-	min: number
-	max: number
-	/** whether it is rounded to the steps of the slider, e.g. for the pins of a chip with two sides */
-	steps?: boolean
-}
-
-/**
- * The largest factor of a size, e.g. of the scale, without a limit of its own. Most are multiples of 1.4 cm: LaTeX stops
- * with "Dimension too large" from about 200 to 400.
- */
-export const MAX_FACTOR = 100
-
-/** The largest length in pt without a limit of its own. LaTeX has lengths up to 16383 pt. */
-export const MAX_LENGTH = 1000
+export { MAX_FACTOR, MAX_LENGTH, type TypedLimits }
 
 export class SliderProperty extends EditableProperty<SVG.Number> {
 	public eq(first: SVG.Number, second: SVG.Number): boolean {

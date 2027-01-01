@@ -5,7 +5,7 @@
  */
 
 import * as SVG from "@svgdotjs/svg.js"
-import { roundTikz } from "./selectionHelper"
+import { roundTikz, UNIT_FACTORS as unitConvertMap, UNIT_PRIORITY as unitPriority } from "../model/values"
 
 declare module "@svgdotjs/svg.js" {
 	interface Number {
@@ -171,79 +171,6 @@ declare module "@svgdotjs/svg.js" {
 	}
 }
 
-type ToUnit = {
-	px: number
-	in: number
-	cm: number
-	mm: number
-	pt: number
-	pc: number
-}
-
-/**
- * Conversion constants from/to any svg unit.
- *
- * @readonly
- * @enum {ToUnit}
- */
-const unitConvertMap = {
-	px: {
-		px: 1,
-		in: 1 / 96,
-		cm: 127 / 4800,
-		mm: 127 / 480,
-		pt: 3 / 4,
-		pc: 1 / 16,
-	},
-	in: {
-		px: 96,
-		in: 1,
-		cm: 2.54,
-		mm: 25.4,
-		pt: 72,
-		pc: 6,
-	},
-	cm: {
-		px: 4800 / 127,
-		in: 50 / 127,
-		cm: 1,
-		mm: 10,
-		pt: 3600 / 127,
-		pc: 300 / 127,
-	},
-	mm: {
-		px: 480 / 127,
-		in: 5 / 127,
-		cm: 0.1,
-		mm: 1,
-		pt: 360 / 127,
-		pc: 30 / 127,
-	},
-	pt: {
-		px: 4 / 3,
-		in: 1 / 72,
-		cm: 127 / 3600,
-		mm: 127 / 360,
-		pt: 1,
-		pc: 1 / 12,
-	},
-	pc: {
-		px: 16,
-		in: 1 / 6,
-		cm: 127 / 300,
-		mm: 127 / 30,
-		pt: 12,
-		pc: 1,
-	},
-}
-
-/**
- * List of unit names. The unit with the lowest index is the most preferred one.
- *
- * @type {string[]}
- */
-const unitPriority: string[] = ["px", "in", "pt", "pc", "cm", "mm"]
-
 /**
  * Convert two values to the same unit. The priority for unit is determined using {@link unitPriority}.
  * If the second number is not a instance of {@link SVG.Number}, it is assumed, that both numbers have the same unit.
@@ -289,8 +216,7 @@ SVG.extend(SVG.Number, {
 	 * @returns {SVG.Number}
 	 */
 	convertToUnit(unit: "px" | "in" | "cm" | "mm" | "pt" | "pc"): SVG.Number {
-		/** @type {ToUnit} */
-		const factors: ToUnit = unitConvertMap[this.unit || "px"] || null
+		const factors = unitConvertMap[this.unit || "px"] || null
 		const factor = factors?.[unit] ?? null
 		if (factor !== null) return new SVG.Number(this.value * factor, unit)
 		else throw new Error("Invalid unit")

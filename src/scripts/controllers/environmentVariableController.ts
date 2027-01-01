@@ -1,13 +1,13 @@
 import {
 	ChoiceEntry,
 	ChoiceProperty,
-	DocumentBaseFontSize,
 	getBaseFontSize,
 	GlobalDefaults,
 	GlobalDefaultsDialog,
 	MainController,
 	setBaseFontSize,
 } from "../internal"
+import type { DocumentFontSize } from "../model/fontSizes"
 
 export type GlobalTikzSettings = Record<OptionsChoice, string>
 
@@ -64,7 +64,7 @@ const labelOrientationOption: GlobalOption = {
 // used to preview \tiny .. \Huge text on the canvas (see setBaseFontSize), so that they match once the
 // exported code (which keeps using the relative \tiny .. \Huge commands) is embedded in a document with the
 // same base font size.
-type BaseFontSizeChoice = ChoiceEntry & { pt: DocumentBaseFontSize }
+type BaseFontSizeChoice = ChoiceEntry & { pt: DocumentFontSize }
 const baseFontSizeChoices: BaseFontSizeChoice[] = [
 	{ key: "10", name: "10pt (default)", pt: 10 },
 	{ key: "11", name: "11pt", pt: 11 },

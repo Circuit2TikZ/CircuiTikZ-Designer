@@ -6,7 +6,6 @@ import {
 	ChoiceEntry,
 	ChoiceProperty,
 	CircuitComponent,
-	defaultFontSize,
 	CircuitikzTo,
 	ColorProperty,
 	ComponentSaveObject,
@@ -29,6 +28,7 @@ import type { TextMetrics } from "../ctikz/runtime"
 import { PX } from "../ctikz/svg"
 import { roundTikz } from "../utils/selectionHelper"
 import { labelFont, moveLabel } from "../utils/symbolDrawing"
+import { fontSizeInPt } from "../utils/textHelper"
 
 /**
  * A type encompassing all information needed for the label
@@ -408,16 +408,20 @@ export function labelMetrics(labelRendering: SVG.Element): TextMetrics {
 
 export function generateLabelRender(labelRendering: SVG.Element, mathJaxLabel: MathJaxProperty): SVG.Element {
 	labelRendering?.remove()
+	return renderLabel(mathJaxLabel.value)
+}
+
+/** A formula with its baseline at y = 0, see labelMetrics for its size */
+export function renderLabel(tex: string): SVG.G {
 	// CircuiTikZ sets labels in the font size of the document, i.e. \normalsize
-	const transformGroup = renderMathJax(mathJaxLabel.value, defaultFontSize.size)
-	// remove the current label and substitute with a new group element
-	labelRendering = new SVG.G()
-	labelRendering.addClass("pointerNone")
-	labelRendering.add(transformGroup.element)
-	metricsOfLabels.set(labelRendering, {
-		w: transformGroup.width / PX,
-		h: (transformGroup.height * (1 + transformGroup.baselineAlignmentRatio)) / PX,
-		d: (-transformGroup.height * transformGroup.baselineAlignmentRatio) / PX,
+	const { element, width, height, baselineAlignmentRatio } = renderMathJax(tex, fontSizeInPt())
+	const label = new SVG.G()
+	label.addClass("pointerNone")
+	label.add(element)
+	metricsOfLabels.set(label, {
+		w: width / PX,
+		h: (height * (1 + baselineAlignmentRatio)) / PX,
+		d: (-height * baselineAlignmentRatio) / PX,
 	})
-	return labelRendering
+	return label
 }

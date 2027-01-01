@@ -24,6 +24,14 @@ export class ChoiceProperty<T extends ChoiceEntry> extends EditableProperty<T> {
 	public eq(first: T, second: T): boolean {
 		return first.key == second.key
 	}
+	/**
+	 * With several selected components, the value can be the entry of another component: takes its own one with the same
+	 * key, which has everything that the component needs.
+	 */
+	public updateValue(newVal: T, updateHTML = false, notifyEventListeners = true) {
+		const own = this.choiceOptions.find((entry) => entry.key == newVal.key)
+		super.updateValue(own ?? newVal, updateHTML, notifyEventListeners)
+	}
 	public buildHTML(): HTMLElement {
 		let row = this.getRow()
 

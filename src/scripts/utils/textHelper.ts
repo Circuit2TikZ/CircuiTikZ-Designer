@@ -1,6 +1,8 @@
 import * as SVG from "@svgdotjs/svg.js"
 import TextToSVG from "text-to-svg"
-import { fontSizes, Text, TextAlign } from "../internal"
+import type { Text } from "../model/features/text"
+import { DEFAULT_FONT_SIZE, type DocumentFontSize, fontSizeOf } from "../model/fontSizes"
+import { splitMath } from "../model/mathInText"
 // the URL of the font (see src/fonts/README.md)
 import fontUrl from "../../fonts/cmunrm.woff?url"
 
@@ -27,6 +29,20 @@ type ElementInfo = {
 	descent: number
 }
 
+let baseFontSize: DocumentFontSize = 10
+
+/** The font size of the LaTeX document: the sizes of all texts depend on it */
+export const getBaseFontSize = (): DocumentFontSize => baseFontSize
+export function setBaseFontSize(size: DocumentFontSize) {
+	baseFontSize = size
+}
+
+/** @param key a size command of LaTeX without the backslash */
+export const fontSizeInPt = (key = DEFAULT_FONT_SIZE): number => fontSizeOf(key, baseFontSize)
+
+/** What is needed of a text to draw it. The color is one for SVG. */
+export type DrawnText = Pick<Text, "text" | "align" | "justify" | "fontSize" | "color">
+
 const syllableRegex = /([^aeiouy]*[aeiouy]+(?:[^aeiouy]*$|[^aeiouy](?=[^aeiouy]))?)|[^aeiouy]+$/gi
 
 export let textToSVG: TextToSVG
@@ -42,18 +58,15 @@ export function loadTextConverter() {
 
 // this function converts text into an SVG group containing the text tags and mathjax renderings
 // it uses the Mathjax parser to parse the text and then renders the mathjax elements
-export function convertTextToNativeSVGText(text: Text, textBox: SVG.Box, useHyphenation = false) {
-	const fontSizept = fontSizes.find((fs) => fs.key == text.fontSize).size
+export function convertTextToNativeSVGText(text: DrawnText, textBox: SVG.Box, useHyphenation = false) {
+	const fontSizept = fontSizeInPt(text.fontSize)
 	const fontSize = fontSizept.toString() + "pt"
-
-	// used to parse the text into text and mathjax elements
-	const mathjaxParser = new MathjaxParser()
 
 	const explicitLines = text.text.split("\n").map((line) => line.trim())
 
 	const lines: LineInfo[] = []
 	for (const line of explicitLines) {
-		const textSections = mathjaxParser.parse(line)
+		const textSections = splitMath(line)
 		const renderedSections: (string | MathJaxRenderInfo)[] = []
 		for (const section of textSections) {
 			if (section.type == "inline") {
@@ -74,8 +87,8 @@ export function convertTextToNativeSVGText(text: Text, textBox: SVG.Box, useHyph
 	return layoutText(lines, text, textBox)
 }
 
-function layoutText(lines: LineInfo[], text: Text, textBox: SVG.Box): SVG.G {
-	const fontSizept = fontSizes.find((fs) => fs.key == text.fontSize).size
+function layoutText(lines: LineInfo[], text: DrawnText, textBox: SVG.Box): SVG.G {
+	const fontSizept = fontSizeInPt(text.fontSize)
 	const fontSizepx = (fontSizept * 4) / 3
 	const fontSize = fontSizept.toString() + "pt"
 	const spaceWidth = getTextMetrics(" ", fontSize).width
@@ -83,7 +96,7 @@ function layoutText(lines: LineInfo[], text: Text, textBox: SVG.Box): SVG.G {
 
 	const group = new SVG.G()
 	const renderedElements = new SVG.G()
-	renderedElements.fill(text.color == "default" ? "black" : text.color)
+	renderedElements.fill(text.color)
 	const svgText = new SVG.Text()
 
 	const defaultTextMetrics = getTextMetrics("pH", fontSize)
@@ -102,12 +115,12 @@ function layoutText(lines: LineInfo[], text: Text, textBox: SVG.Box): SVG.G {
 		const remainingLineSpace = textBox.w - line.totalWidth
 
 		const xoffset =
-			text.align == TextAlign.RIGHT ? remainingLineSpace
-			: text.align == TextAlign.CENTER ? remainingLineSpace / 2
+			text.align == "right" ? remainingLineSpace
+			: text.align == "center" ? remainingLineSpace / 2
 			: 0
 
 		const currentSpaceWidth =
-			text.align == TextAlign.JUSTIFY ? remainingLineSpace / (line.elements.length - 1) + spaceWidth : spaceWidth
+			text.align == "justify" ? remainingLineSpace / (line.elements.length - 1) + spaceWidth : spaceWidth
 
 		let currentXPos = 0
 		for (let elementIndex = 0; elementIndex < line.elements.length; elementIndex++) {
@@ -139,11 +152,11 @@ function layoutText(lines: LineInfo[], text: Text, textBox: SVG.Box): SVG.G {
 		currentBaselineYPos += line.descent + (index < lines.length - 1 ? fontSizepx * lineSpacing : 0)
 	}
 
-	const ypos = textBox.y + ((text.justify + 1) / 2) * (textBox.h - currentBaselineYPos)
+	const ypos = textBox.y + { start: 0, center: 0.5, end: 1 }[text.justify] * (textBox.h - currentBaselineYPos)
 
 	const textPos = new SVG.Point(textBox.x, ypos)
 	svgText.transform({ translateX: textPos.x, translateY: textPos.y })
-	svgText.fill(text.color == "default" ? "black" : text.color)
+	svgText.fill(text.color)
 	svgText.attr("font-family", "Computer Modern Serif")
 	svgText.stroke("none")
 	svgText.attr("font-size", fontSize)
@@ -456,197 +469,3 @@ export function renderMathJax(text: string, fontSize = 10): MathJaxRenderInfo {
 
 	return renderInfo
 }
-
-export class MathjaxParser {
-	// adjusted from https://github.com/bersling/mathjax-parser
-
-	private config: MathjaxParserConfig
-
-	public parse(inputText: string, config?: MathjaxParserConfig): TextSection[] {
-		//set a default config
-		this.config = config || {
-			inlineMath: [
-				["$", "$"],
-				["\\(", "\\)"],
-			],
-		}
-
-		const delimiterArray = this.buildDelimiterArray(this.config)
-
-		const state = this.findDelimiterPairs(delimiterArray, inputText)
-
-		let result: TextSection[] = []
-		let startIdx = 0
-		for (let index = 0; index < state.matchedDelimiterSets.length; index++) {
-			const delimiterSet = state.matchedDelimiterSets[index]
-
-			if (delimiterSet.start.index > startIdx) {
-				// after finding the delimiter pairs, we need to replace the escaped dollar signs with a single dollar sign in order to show only the dollar sign in the ui
-				const adjustedText = inputText.slice(startIdx, delimiterSet.start.index).replace(/\\\$/g, "$")
-				result.push({ text: adjustedText.trim(), type: "text" })
-			}
-			let innerStart = delimiterSet.start.index + delimiterSet.start.delimiterGroup.group[0].length
-			let outerEnd = delimiterSet.end.index + delimiterSet.end.delimiterGroup.group[1].length
-
-			result.push({
-				text: inputText.slice(innerStart, delimiterSet.end.index),
-				type: delimiterSet.start.delimiterGroup.type,
-			})
-
-			startIdx = outerEnd
-		}
-
-		if (startIdx < inputText.length) {
-			// after finding the delimiter pairs, we need to replace the escaped dollar signs with a single dollar sign in order to show only the dollar sign in the ui
-			const adjustedText = inputText.slice(startIdx).replace(/\\\$/g, "$")
-			result.push({ text: adjustedText.trim(), type: "text" })
-		}
-
-		return result
-	}
-
-	private buildDelimiterArray(config: MathjaxParserConfig): DelimiterGroup[] {
-		let delimiterArray: DelimiterGroup[] = []
-		let insertAtIndex = (idx: number, delimiterArray, grp: string[], type: string) => {
-			delimiterArray.splice(idx, 0, {
-				group: grp,
-				type: type,
-			})
-		}
-		let findIndex = (delimiterArray: DelimiterGroup[], startDelimiter: string): number => {
-			let index = 0
-			for (let i = 0; i < delimiterArray.length; i++) {
-				if (startDelimiter.indexOf(delimiterArray[i].group[0]) > -1) {
-					break
-				}
-				++index
-			}
-			return index
-		}
-
-		config.inlineMath.forEach((grp) => {
-			let idx = findIndex(delimiterArray, grp[0])
-			insertAtIndex(idx, delimiterArray, grp, "inline")
-		})
-		return delimiterArray
-	}
-
-	private findDelimiterPairs(delimiterArray: DelimiterGroup[], textContent: string): CurrentState {
-		//Iterate through all delimiters, trying to find matching delimiters
-		let state: CurrentState = {
-			matchedDelimiterSets: [],
-		}
-
-		let idx = 0
-		while (idx < textContent.length) {
-			//if all occurrences of delimiters so far are closed (i.e. have 'end'), we're looking for a new opening delimiter
-			if (
-				state.matchedDelimiterSets.length === 0 ||
-				state.matchedDelimiterSets[state.matchedDelimiterSets.length - 1].end
-			) {
-				let isMatch: boolean = false
-				delimiterArray.some((delimiterGroup) => {
-					if (this.isMatchingIndex(textContent, idx, delimiterGroup.group[0])) {
-						state.lastMatchedGroup = delimiterGroup
-						MathjaxParser.pushStart(state.matchedDelimiterSets, idx, delimiterGroup)
-						isMatch = true
-						return true
-					}
-				})
-				if (isMatch) {
-					idx += state.lastMatchedGroup.group[0].length
-				} else {
-					++idx
-				}
-			}
-
-			//if start matched, but end not matched yet
-			else {
-				if (this.isMatchingIndex(textContent, idx, state.lastMatchedGroup.group[1])) {
-					MathjaxParser.pushEnd(state.matchedDelimiterSets, idx, state.lastMatchedGroup)
-					idx += state.lastMatchedGroup.group[1].length
-				} else {
-					++idx
-				}
-			}
-		}
-
-		this.cleanOccurrences(state.matchedDelimiterSets)
-
-		return state
-	}
-
-	private cleanOccurrences = (occurrences: MyRange<DelimiterMatch>[]) => {
-		if (occurrences.length > 0) {
-			if (!occurrences[occurrences.length - 1].end) {
-				occurrences.pop()
-			}
-		}
-	}
-
-	private static pushStart(
-		matchedDelimiterSets: MyRange<DelimiterMatch>[],
-		idx: number,
-		delimiterGroup: DelimiterGroup
-	) {
-		matchedDelimiterSets.push({
-			start: {
-				index: idx,
-				delimiterGroup: delimiterGroup,
-				isStart: true,
-			},
-			end: undefined,
-		})
-	}
-
-	private static pushEnd(
-		matchedDelimiterSets: MyRange<DelimiterMatch>[],
-		idx: number,
-		delimiterGroup: DelimiterGroup
-	) {
-		matchedDelimiterSets[matchedDelimiterSets.length - 1].end = {
-			index: idx,
-			delimiterGroup: delimiterGroup,
-			isStart: false,
-		}
-	}
-
-	private isMatchingIndex(text: string, idx: number, delimiter: string): boolean {
-		//check number of consecutive escape characters "\" before the delimiter. If uneven, the current delimiter is escaped and not actually matching
-		if (idx > 0 && text.slice(0, idx).match(/\\*$/gi)[0].length % 2 == 1) {
-			return false
-		}
-		return text.slice(idx, idx + delimiter.length) === delimiter
-	}
-}
-
-interface TextSection {
-	text: string
-	type: MathType
-}
-
-interface MyRange<T> {
-	start: T
-	end: T
-}
-interface DelimiterMatch {
-	index: number
-	isStart: boolean
-	delimiterGroup: DelimiterGroup
-}
-
-interface MathjaxParserConfig {
-	inlineMath: string[][] //e.g. [['$','$'],['\\(','\\)']]
-}
-
-interface DelimiterGroup {
-	group: string[]
-	type: MathType
-}
-
-interface CurrentState {
-	matchedDelimiterSets: MyRange<DelimiterMatch>[]
-	lastMatchedGroup?: DelimiterGroup
-}
-
-type MathType = "text" | "inline"

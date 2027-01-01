@@ -41,7 +41,7 @@ export class ComponentSymbol {
 
 	isNodeSymbol: boolean
 
-	constructor(private component: LibraryComponent) {
+	constructor(public readonly component: LibraryComponent) {
 		this.isNodeSymbol = component.type == "node"
 		this.tikzName = component.id
 		this.displayName = component.name

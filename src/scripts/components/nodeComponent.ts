@@ -11,19 +11,12 @@ import {
 	buildTikzStringFromNodeCommand,
 	TikzNodeCommand,
 } from "../internal"
+import { DEFAULT_DIRECTION, DIRECTIONS } from "../model/directions"
 import { CircuitComponent } from "./circuitComponent"
 
 export const basicDirections: DirectionInfo[] = [
-	{ key: "default", name: "default", direction: new SVG.Point(NaN, NaN) },
-	{ key: "center", name: "center", direction: new SVG.Point() },
-	{ key: "north", name: "north", direction: new SVG.Point(0, -1), pointer: "ns-resize" },
-	{ key: "south", name: "south", direction: new SVG.Point(0, 1), pointer: "ns-resize" },
-	{ key: "east", name: "east", direction: new SVG.Point(1, 0), pointer: "ew-resize" },
-	{ key: "west", name: "west", direction: new SVG.Point(-1, 0), pointer: "ew-resize" },
-	{ key: "northeast", name: "north east", direction: new SVG.Point(1, -1), pointer: "nesw-resize" },
-	{ key: "northwest", name: "north west", direction: new SVG.Point(-1, -1), pointer: "nwse-resize" },
-	{ key: "southeast", name: "south east", direction: new SVG.Point(1, 1), pointer: "nwse-resize" },
-	{ key: "southwest", name: "south west", direction: new SVG.Point(-1, 1), pointer: "nesw-resize" },
+	{ key: DEFAULT_DIRECTION, name: DEFAULT_DIRECTION, direction: new SVG.Point(NaN, NaN) },
+	...DIRECTIONS.map(({ direction, ...rest }) => ({ ...rest, direction: new SVG.Point(direction) })),
 ]
 export const defaultBasicDirection = basicDirections[0]
 

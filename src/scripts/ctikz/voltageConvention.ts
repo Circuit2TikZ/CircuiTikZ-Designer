@@ -33,7 +33,8 @@ export function countChangedByConvention(components: unknown[], from: string, to
 		if (component.type === "group") {
 			count += countChangedByConvention(component.components ?? [], from, to, style)
 		} else if (component.type === "path" && component.id && (component.voltage || component.current)) {
-			if (drawAnnotations(component, from, style) !== drawAnnotations(component, to, style)) {
+			const { id } = component
+			if (drawAnnotations(id, component, from, style) !== drawAnnotations(id, component, to, style)) {
 				count++
 			}
 		}
@@ -41,8 +42,8 @@ export function countChangedByConvention(components: unknown[], from: string, to
 	return count
 }
 
-function drawAnnotations(component: Saved, voltageConvention: string, style: string): string {
-	const { id, mirror = false, invert = false, options, voltage, current } = component
+function drawAnnotations(id: string, component: Saved, voltageConvention: string, style: string): string {
+	const { mirror = false, invert = false, options, voltage, current } = component
 	const names = Object.entries(options ?? {})
 		.filter(([key, value]) => isKnownDefault(key, value))
 		.map(([key, value]) => tikzOption(key, value as OptionValue, false))

@@ -1,0 +1,10 @@
+// The folders with strict types, see "Type check" in the CI. All others follow when their code moves into them.
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"strict": true,
+		"strictNullChecks": true,
+		"noImplicitOverride": true
+	},
+	"include": ["src/scripts/ctikz/**/*", "src/scripts/model/**/*", "src/scripts/state/**/*", "src/vite-env.d.ts"]
+}

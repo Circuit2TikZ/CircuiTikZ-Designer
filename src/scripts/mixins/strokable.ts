@@ -1,7 +1,6 @@
 import * as SVG from "@svgdotjs/svg.js"
 import {
 	AbstractConstructor,
-	ChoiceEntry,
 	ChoiceProperty,
 	CircuitComponent,
 	ColorProperty,
@@ -12,6 +11,7 @@ import {
 	MAX_LENGTH,
 	SliderProperty,
 } from "../internal"
+import { type StrokeStyle, strokeStyles as strokeStyleChoices } from "../model/features/stroke"
 
 export type StrokeInfo = {
 	width?: SVG.Number
@@ -19,25 +19,7 @@ export type StrokeInfo = {
 	opacity?: number
 	style?: string
 }
-export type StrokeStyle = ChoiceEntry & {
-	dasharray: number[]
-}
-
-export const strokeStyleChoices: StrokeStyle[] = [
-	{ key: "solid", name: "solid", dasharray: [1, 0] },
-	{ key: "dotted", name: "dotted", dasharray: [1, 4] },
-	{ key: "denselydotted", name: "densely dotted", dasharray: [1, 2] },
-	{ key: "looselydotted", name: "loosely dotted", dasharray: [1, 8] },
-	{ key: "dashed", name: "dashed", dasharray: [4, 4] },
-	{ key: "denselydashed", name: "densely dashed", dasharray: [4, 2] },
-	{ key: "looselydashed", name: "loosely dashed", dasharray: [4, 8] },
-	{ key: "dashdot", name: "dash dot", dasharray: [4, 2, 1, 2] },
-	{ key: "denselydashdot", name: "densely dash dot", dasharray: [4, 1, 1, 1] },
-	{ key: "looselydashdot", name: "loosely dash dot", dasharray: [4, 4, 1, 4] },
-	{ key: "dashdotdot", name: "dash dot dot", dasharray: [4, 2, 1, 2, 1, 2] },
-	{ key: "denselydashdotdot", name: "densely dash dot dot", dasharray: [4, 1, 1, 1, 1, 1] },
-	{ key: "looselydashdotdot", name: "loosely dash dot dot", dasharray: [4, 4, 1, 4, 1, 4] },
-]
+export { strokeStyleChoices, type StrokeStyle }
 export const defaultStrokeStyleChoice = strokeStyleChoices[0]
 
 export function Strokable<TBase extends AbstractConstructor<CircuitComponent>>(Base: TBase) {
