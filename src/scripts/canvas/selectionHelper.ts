@@ -9,7 +9,8 @@ export const selectionSize = 16
 /** The square at a point that can be dragged, in front of everything */
 export function resizeHandle(svg: SVG.Svg): SVG.Element {
 	const handle = svg.group()
-	handle.rect(10, 10).fill("transparent").stroke("none")
+	// larger for fingers, see canvas.css
+	handle.rect(10, 10).fill("transparent").stroke("none").addClass("handleArea")
 	handle.rect(5, 5).fill("var(--canvas-handle)").stroke("none").move(2.5, 2.5)
 	return handle
 }

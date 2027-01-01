@@ -11,7 +11,8 @@
 </script>
 
 <Row {label}>
-	<div class="grid w-full auto-cols-fr grid-flow-col gap-1">
+	<!-- for fingers, they also use the column of the reset button, which these rows don't have -->
+	<div class="grid w-full pointer-coarse:w-[calc(100%+var(--spacing)*8)] shrink-0 auto-cols-fr grid-flow-col gap-1">
 		{#each buttons as { label, icon, text, run } (label)}
 			<IconButton
 				{label}

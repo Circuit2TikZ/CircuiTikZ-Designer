@@ -66,3 +66,12 @@
 			0 24,
 		auto;
 }
+
+/* Handles can also be caught beside them with a finger: 10 px more on each side, whatever the zoom is */
+@media (pointer: coarse) {
+	.handleArea {
+		stroke: transparent;
+		stroke-width: 20px;
+		vector-effect: non-scaling-stroke;
+	}
+}

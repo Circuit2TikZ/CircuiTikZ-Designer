@@ -90,6 +90,13 @@
 	--color-ring: var(--ring);
 }
 
+/* All sizes and gaps are multiples of --spacing: larger for fingers, so a normal button has 40 px instead of 32 */
+@media (pointer: coarse) {
+	:root {
+		--spacing: 0.3125rem;
+	}
+}
+
 /* Instead of Tailwind's preflight, which would also change the drawing, e.g. the position of its texts */
 @layer base {
 	body {

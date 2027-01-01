@@ -133,3 +133,25 @@ test.describe("on a phone", () => {
 		await expect(message).toBeHidden()
 	})
 })
+
+test("a handle is caught with a finger beside it", async ({ app, page }) => {
+	await app.pick("NMOS")
+	await tap(app, 3, 3)
+	await tap(app, 3, 3)
+	const handle = page.locator('#canvas > [data-handle="turn"]')
+	const { x, y, width, height } = await handle.boundingBox()
+	const [[left, top], [right]] = [await toScreen(app, 0, 0), await toScreen(app, 1, 0)]
+	const toDrawing = (x: number, y: number): [number, number] => [
+		(x - left) / (right - left),
+		(top - y) / (right - left),
+	]
+	// 20 px from its middle
+	const beside = toDrawing(x + width / 2 + 20, y + height / 2)
+	await touch(app, "touchStart", beside)
+	await touch(app, "touchMove", [4, 4])
+	await touch(app, "touchMove", [5, 3])
+	await touch(app, "touchEnd")
+	const [{ rotation, position }] = await components(app)
+	expect(rotation).toBeTruthy()
+	expect(position).toMatchObject({ x: expect.closeTo((3 * 96) / 2.54, 0) })
+})

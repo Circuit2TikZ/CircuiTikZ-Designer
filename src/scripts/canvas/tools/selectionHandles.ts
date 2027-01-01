@@ -8,8 +8,8 @@ import { resizeHandle } from "../selectionHelper"
 import type { ComponentView } from "../views/componentView"
 import type { Handle } from "./dragTargets"
 
-/** From the component to the handle that turns it */
-const TURN_DISTANCE = 12
+/** From the component to the handle that turns it. For fingers, its larger area must not cover the handles of a box. */
+const TURN_DISTANCE = window.matchMedia("(pointer: coarse)").matches ? 22 : 12
 
 /** Counterclockwise, in degrees */
 const angleTo = (from: Vector, to: Vector) => (Math.atan2(from.y - to.y, to.x - from.x) * 180) / Math.PI
@@ -179,7 +179,7 @@ function placeOfTurnHandle({ bbox, visualization, data }: ComponentView, { middl
 /** Round, the ones that set a point are squares */
 function createTurnHandle(svg: SVG.Svg): SVG.Element {
 	const handle = svg.group()
-	handle.circle(14).fill("transparent").stroke("none")
+	handle.circle(14).fill("transparent").stroke("none").addClass("handleArea")
 	handle.circle(6).fill("var(--canvas-handle)").stroke("none").move(4, 4)
 	handle.node.style.cursor = "grab"
 	return handle
