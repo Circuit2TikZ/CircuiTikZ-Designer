@@ -3,7 +3,6 @@ import "@svgdotjs/svg.panzoom.js"
 import {
 	SnapController,
 	Undo,
-	CircuitComponent,
 	MainController,
 	SelectionController,
 	CanvasSettings,
@@ -287,101 +286,6 @@ export class CanvasController {
 			this.onResizeCanvas()
 		} else {
 			this.resetView()
-		}
-	}
-
-	public moveComponentsForward(components: CircuitComponent[]) {
-		if (MainController.instance.circuitComponents.length < 2 || components.length == 0) {
-			return
-		}
-		let idxComps = components.map((c) => {
-			return { idx: MainController.instance.circuitComponents.findIndex((cc) => cc === c), component: c }
-		})
-		idxComps.sort((a, b) => a.idx - b.idx).reverse()
-		let lastSelectedIndex = MainController.instance.circuitComponents.length
-		let switched = false
-		for (const idxComp of idxComps) {
-			if (idxComp.idx !== lastSelectedIndex - 1) {
-				//switch the components
-				let switchComponent = MainController.instance.circuitComponents[idxComp.idx + 1]
-				idxComp.component.visualization.insertAfter(switchComponent.visualization)
-				MainController.instance.circuitComponents[idxComp.idx] = switchComponent
-				MainController.instance.circuitComponents[idxComp.idx + 1] = idxComp.component
-				lastSelectedIndex = idxComp.idx + 1
-				switched = true
-			} else {
-				lastSelectedIndex = idxComp.idx
-			}
-		}
-		if (switched) {
-			Undo.addState()
-		}
-	}
-
-	public moveComponentsBackward(components: CircuitComponent[]) {
-		if (MainController.instance.circuitComponents.length < 2 || components.length == 0) {
-			return
-		}
-		let idxComps = components.map((c) => {
-			return { idx: MainController.instance.circuitComponents.findIndex((cc) => cc === c), component: c }
-		})
-		idxComps.sort((a, b) => a.idx - b.idx)
-		let lastSelectedIndex = -1
-		let switched = false
-		for (const idxComp of idxComps) {
-			if (idxComp.idx !== lastSelectedIndex + 1) {
-				//switch the components
-				let switchComponent = MainController.instance.circuitComponents[idxComp.idx - 1]
-				idxComp.component.visualization.insertBefore(switchComponent.visualization)
-				MainController.instance.circuitComponents[idxComp.idx] = switchComponent
-				MainController.instance.circuitComponents[idxComp.idx - 1] = idxComp.component
-				lastSelectedIndex = idxComp.idx - 1
-				switched = true
-			} else {
-				lastSelectedIndex = idxComp.idx
-			}
-		}
-		if (switched) {
-			Undo.addState()
-		}
-	}
-
-	public componentsToForeground(components: CircuitComponent[]) {
-		const all = MainController.instance.circuitComponents
-		// in their current order
-		const selected = all.filter((component) => components.includes(component))
-		if (selected.every((component, index) => component === all.at(index - selected.length))) {
-			// already in front
-			return
-		}
-		for (const component of selected) {
-			const front = all.at(-1)
-			if (component !== front) {
-				component.visualization.insertAfter(front.visualization)
-				all.push(...all.splice(all.indexOf(component), 1))
-			}
-		}
-		Undo.addState()
-	}
-
-	public componentsToBackground(components: CircuitComponent[]) {
-		if (MainController.instance.circuitComponents.length < 2 || components.length == 0) {
-			return
-		}
-		let idxComps = components.map((c) => {
-			return { idx: MainController.instance.circuitComponents.findIndex((cc) => cc === c), component: c }
-		})
-		idxComps.sort((a, b) => a.idx - b.idx).reverse()
-		if (components.length <= idxComps[0].idx) {
-			let offset = 0
-			for (const idxComp of idxComps) {
-				idxComp.component.visualization.insertBefore(MainController.instance.circuitComponents[0].visualization)
-				MainController.instance.circuitComponents = MainController.instance.circuitComponents
-					.splice(idxComp.idx + offset, 1)
-					.concat(MainController.instance.circuitComponents)
-				offset++
-			}
-			Undo.addState()
 		}
 	}
 

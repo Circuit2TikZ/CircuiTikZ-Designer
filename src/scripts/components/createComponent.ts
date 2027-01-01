@@ -1,6 +1,8 @@
 import {
 	type CircuitComponent,
 	type ComponentSaveObject,
+	componentViews,
+	currentEditor,
 	EllipseComponent,
 	GroupComponent,
 	MainController,
@@ -16,30 +18,46 @@ import type { SavedFields } from "../model/feature"
 import { type AnyComponent, isLine, readComponent, writeComponent } from "../model/kinds/components"
 import { unknownKind } from "../model/kinds/unknown"
 
-/** Puts a component of a save file on the canvas. One that this version doesn't know is an {@link UnknownComponent}. */
-export const createComponent = (saved: ComponentSaveObject): CircuitComponent =>
-	show(readComponent(saved as unknown as SavedFields))
+/** Adds a component of a save file to the circuit. One that this version doesn't know is an {@link UnknownComponent}. */
+export function createComponent(saved: ComponentSaveObject): CircuitComponent {
+	const view = showComponent(readComponent(saved as unknown as SavedFields))
+	currentEditor.document.add(view.data)
+	return view
+}
 
-function show(data: AnyComponent): CircuitComponent {
-	let component: CircuitComponent
+/** Like {@link createComponent} for several ones */
+export function createComponents(saved: ComponentSaveObject[]): CircuitComponent[] {
+	let views: CircuitComponent[]
+	currentEditor.document.batch(() => {
+		views = saved.map(createComponent)
+	})
+	return views
+}
+
+/** Creates the view of a component, and the ones of its members that don't have one */
+export function showComponent(data: AnyComponent): CircuitComponent {
+	let view: CircuitComponent
 	try {
-		component = createFor(data)
-		component.load(data)
-		return component
+		view = createFor(data)
+		view.load(data.kind === "group" ? { ...data, members: data.members.map(showMember) } : data)
 	} catch (error) {
 		// It can be read, but not drawn. It is kept, like an unknown one.
 		console.error(error)
-		if (component) {
-			try {
-				MainController.instance.removeComponent(component)
-			} catch {
-				// it is only half built
-			}
+		componentViews.discard(data)
+		try {
+			view?.remove()
+		} catch {
+			// it is only half built
 		}
 		const message = error instanceof Error ? error.message : String(error)
-		return show(unknownKind.create(writeComponent(data), message))
+		return showComponent({ ...unknownKind.create(writeComponent(data), message), id: data.id })
 	}
+	componentViews.register(view)
+	return view
 }
+
+const showMember = (member: AnyComponent) =>
+	(componentViews.get(member.id) ?? showComponent(member)).data as AnyComponent
 
 function createFor(data: AnyComponent): CircuitComponent {
 	const symbolOf = (type: string, id: string) =>
@@ -60,7 +78,7 @@ function createFor(data: AnyComponent): CircuitComponent {
 		case "polygon":
 			return new PolygonComponent()
 		case "group":
-			return new GroupComponent(data.members.map(show))
+			return new GroupComponent()
 		case "unknown":
 			return new UnknownComponent(data)
 	}

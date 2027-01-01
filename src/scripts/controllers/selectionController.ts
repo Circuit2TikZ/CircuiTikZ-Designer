@@ -1,5 +1,7 @@
 import * as SVG from "@svgdotjs/svg.js"
 import {
+	componentViews,
+	currentEditor,
 	MainController,
 	PropertyController,
 	CanvasController,
@@ -36,9 +38,15 @@ export class SelectionController {
 	private selectionStartPosition: SVG.Point
 	private selectionRectangle: SVG.Rect
 	private currentlyDragging: boolean
-	public currentlySelectedComponents: CircuitComponent[] = []
 	private selectionEnabled: boolean
-	public referenceComponent: CircuitComponent
+
+	/** In drawing order */
+	public get currentlySelectedComponents(): CircuitComponent[] {
+		return componentViews.getAll(currentEditor.selection.ids)
+	}
+	public get referenceComponent(): CircuitComponent | null {
+		return componentViews.get(currentEditor.selection.reference)
+	}
 
 	private constructor() {
 		this.selectionStartPosition = new SVG.Point()
@@ -226,14 +234,12 @@ export class SelectionController {
 		this.selectionRectangle.attr("width", 0)
 		this.selectionRectangle.attr("height", 0)
 		this.selectionMode = SelectionMode.RESET
+		currentEditor.selection.set([])
 		for (const component of MainController.instance.circuitComponents) {
-			component.isSelected = false
 			component.isHovered = false
 			component.viewSelected(false)
 			component.draggable(false)
 		}
-		// otherwise e.g. Delete still removes them
-		this.currentlySelectedComponents = []
 		PropertyController.instance.update()
 	}
 
@@ -244,56 +250,39 @@ export class SelectionController {
 	}
 
 	public selectComponents(components: CircuitComponent[], mode: SelectionMode) {
+		const { selection } = currentEditor
+		const ids = components.map(({ data }) => data.id)
 		if (mode == SelectionMode.RESET) {
-			for (const component of MainController.instance.circuitComponents) {
-				component.isSelected = false
-			}
-			for (const component of components) {
-				component.isSelected = true
-			}
+			selection.set(ids)
 		} else if (mode == SelectionMode.ADD) {
-			for (const component of components) {
-				component.isSelected = true
-			}
-		} else if (mode == SelectionMode.SUB) {
-			for (const component of components) {
-				component.isSelected = false
-			}
+			selection.set([...selection.ids, ...ids], true)
+		} else {
+			selection.set(
+				selection.ids.filter((id) => !ids.includes(id)),
+				true
+			)
 		}
-
-		this.currentlySelectedComponents.splice(0)
-		this.currentlySelectedComponents.push(
-			...MainController.instance.circuitComponents.filter((comp) => comp.isSelected)
-		)
-		this.viewSelection()
-
-		PropertyController.instance.update()
+		this.showSelection()
 	}
 
 	public selectAll() {
-		this.currentlySelectedComponents.splice(0)
-		this.currentlySelectedComponents.push(...MainController.instance.placedComponents)
+		const { selection, document } = currentEditor
+		selection.set(
+			document.components.map(({ id }) => id),
+			true
+		)
+		this.showSelection()
+	}
 
-		for (const component of this.currentlySelectedComponents) {
-			component.isSelected = true
-		}
-
+	/** On the canvas and in the panel, after the selection changed */
+	public showSelection() {
 		this.viewSelection()
 		PropertyController.instance.update()
 	}
 
 	public getOverallBoundingBox(): SVG.Box {
-		let bbox: SVG.Box = null
-		for (const component of this.currentlySelectedComponents) {
-			if (component.isSelected) {
-				if (bbox == null) {
-					bbox = component.bbox
-				} else {
-					bbox = bbox.merge(component.bbox)
-				}
-			}
-		}
-		return bbox
+		const boxes = this.currentlySelectedComponents.map(({ bbox }) => bbox)
+		return boxes.length > 0 ? boxes.reduce((box, other) => box.merge(other)) : null
 	}
 
 	/**
@@ -369,11 +358,8 @@ export class SelectionController {
 	}
 
 	public removeSelection() {
-		for (const component of this.currentlySelectedComponents) {
-			MainController.instance.removeComponent(component)
-		}
-
-		this.currentlySelectedComponents = []
+		const { document, selection } = currentEditor
+		document.batch(() => selection.ids.forEach((id) => document.remove(id)))
 		PropertyController.instance.update()
 	}
 
@@ -381,18 +367,15 @@ export class SelectionController {
 	 * checks if anything is selected
 	 */
 	public hasSelection() {
-		return this.currentlySelectedComponents.length > 0
+		return currentEditor.selection.size > 0
 	}
 
+	/** The others are aligned with the reference. A click on it again removes it. */
 	public setReference(component: CircuitComponent) {
-		if (component == this.referenceComponent) {
-			component.isSelected = false
-			component.isSelected = true
-			component.viewSelected(true)
-		} else {
-			component.setAsSelectionReference()
-			this.referenceComponent = component
-		}
+		const previous = this.referenceComponent
+		currentEditor.selection.setReference(component === previous ? null : component.data.id)
+		previous?.viewSelected(previous.isSelected)
+		component.viewSelected(true)
 	}
 
 	public alignSelection(mode: AlignmentMode, horizontal: boolean) {

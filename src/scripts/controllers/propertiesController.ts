@@ -3,14 +3,19 @@ import {
 	ButtonGridProperty,
 	CanvasController,
 	CircuitComponent,
+	currentEditor,
 	DistributionMode,
 	EditableProperty,
-	GroupComponent,
 	MainController,
 	SectionHeaderProperty,
 	SelectionController,
 	Undo,
 } from "../internal"
+import { group } from "../commands/group"
+import { bringToFront, moveOneStep, sendToBack } from "../commands/order"
+
+const changeOrder = (command: typeof bringToFront) =>
+	Undo.step(() => command(currentEditor.document, currentEditor.selection.ids))
 
 export type FormEntry = {
 	originalObject: object
@@ -129,30 +134,12 @@ export class PropertyController {
 				["Flip horizontally", "flip"],
 			],
 			[
-				(ev) => {
-					SelectionController.instance.rotateSelection(-90)
-					Undo.addState()
-				},
-				(ev) => {
-					SelectionController.instance.rotateSelection(90)
-					Undo.addState()
-				},
-				(ev) => {
-					SelectionController.instance.rotateSelection(-45)
-					Undo.addState()
-				},
-				(ev) => {
-					SelectionController.instance.rotateSelection(45)
-					Undo.addState()
-				},
-				(ev) => {
-					SelectionController.instance.flipSelection(true)
-					Undo.addState()
-				},
-				(ev) => {
-					SelectionController.instance.flipSelection(false)
-					Undo.addState()
-				},
+				(ev) => Undo.step(() => SelectionController.instance.rotateSelection(-90)),
+				(ev) => Undo.step(() => SelectionController.instance.rotateSelection(90)),
+				(ev) => Undo.step(() => SelectionController.instance.rotateSelection(-45)),
+				(ev) => Undo.step(() => SelectionController.instance.rotateSelection(45)),
+				(ev) => Undo.step(() => SelectionController.instance.flipSelection(true)),
+				(ev) => Undo.step(() => SelectionController.instance.flipSelection(false)),
 			],
 			false,
 			[
@@ -176,22 +163,10 @@ export class PropertyController {
 				["Backward", ""],
 			],
 			[
-				(ev) =>
-					CanvasController.instance.componentsToForeground(
-						SelectionController.instance.currentlySelectedComponents
-					),
-				(ev) =>
-					CanvasController.instance.componentsToBackground(
-						SelectionController.instance.currentlySelectedComponents
-					),
-				(ev) =>
-					CanvasController.instance.moveComponentsForward(
-						SelectionController.instance.currentlySelectedComponents
-					),
-				(ev) =>
-					CanvasController.instance.moveComponentsBackward(
-						SelectionController.instance.currentlySelectedComponents
-					),
+				(ev) => changeOrder(bringToFront),
+				(ev) => changeOrder(sendToBack),
+				(ev) => changeOrder((document, ids) => moveOneStep(document, ids, 1)),
+				(ev) => changeOrder((document, ids) => moveOneStep(document, ids, -1)),
 			],
 			false,
 			[
@@ -207,7 +182,13 @@ export class PropertyController {
 		let grouping = new ButtonGridProperty(
 			1,
 			[["Group", ""]],
-			[(ev) => GroupComponent.group(SelectionController.instance.currentlySelectedComponents)]
+			[
+				(ev) =>
+					Undo.step(() => {
+						group(currentEditor, currentEditor.selection.ids)
+						SelectionController.instance.showSelection()
+					}),
+			]
 		)
 		rows.push(grouping.buildHTML())
 

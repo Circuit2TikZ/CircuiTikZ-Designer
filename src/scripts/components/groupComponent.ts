@@ -3,14 +3,16 @@ import {
 	ButtonGridProperty,
 	CircuitComponent,
 	ComponentSaveObject,
-	MainController,
+	componentViews,
+	currentEditor,
 	PropertyCategories,
 	SectionHeaderProperty,
 	SelectionController,
-	SelectionMode,
 	SnappingInfo,
 	Undo,
 } from "../internal"
+import { ungroup } from "../commands/group"
+import type { Component } from "../model/component"
 import { type Group, groupKind } from "../model/kinds/group"
 import { rectRectIntersection } from "../utils/selectionHelper"
 
@@ -19,65 +21,33 @@ export type GroupSaveObject = ComponentSaveObject & {
 }
 
 export class GroupComponent extends CircuitComponent {
-	private data: Pick<Group, "unknown"> = { unknown: {} }
+	public data: Group
 
-	public groupedComponents: CircuitComponent[] = []
+	public get groupedComponents(): CircuitComponent[] {
+		return componentViews.getAll(this.data.members.map(({ id }) => id))
+	}
 
-	constructor(components: CircuitComponent[]) {
+	constructor() {
 		super()
-		MainController.instance.circuitComponents.pop() // add later at specific index instead
 		this.displayName = "Group"
 		this.snappingPoints = []
-		this.groupedComponents.push(...components)
-		const idx = this.visualization.parent().index(components[0].visualization)
-		this.visualization.parent().add(this.visualization, idx)
-		let firstIndex = -1
-		for (const component of components) {
-			const idx = MainController.instance.circuitComponents.indexOf(component)
-			firstIndex = firstIndex < 0 ? idx : firstIndex
-			MainController.instance.circuitComponents.splice(idx, 1)
-			component.parentGroup = this
-			component.viewSelected(false)
-			this.visualization.add(component.visualization)
-		}
-
-		MainController.instance.circuitComponents.splice(firstIndex, 0, this) // added here
 
 		this.properties.add(PropertyCategories.ordering, new SectionHeaderProperty("Grouping"))
 		let grouping = new ButtonGridProperty(
 			1,
 			[["Ungroup", ""]],
-			[(ev) => this.ungroup()],
+			[
+				(ev) =>
+					Undo.step(() => {
+						ungroup(currentEditor, this.data.id)
+						SelectionController.instance.showSelection()
+					}),
+			],
 			undefined,
 			undefined,
 			"ordering:ungroup"
 		)
 		this.properties.add(PropertyCategories.ordering, grouping)
-
-		this.update()
-		SelectionController.instance.selectComponents([this], SelectionMode.RESET)
-		this.snappingPoints = this.groupedComponents.map((component) => component.snappingPoints).flat()
-	}
-
-	public static group(circuitComponents: CircuitComponent[]) {
-		new GroupComponent(circuitComponents)
-		Undo.addState()
-	}
-
-	public ungroup() {
-		const idx = MainController.instance.circuitComponents.indexOf(this)
-		MainController.instance.circuitComponents.splice(idx, 1, ...this.groupedComponents)
-		const parent = this.visualization.parent()
-		const currentIdx = parent.index(this.visualization)
-		for (let index = 0; index < this.groupedComponents.length; index++) {
-			const component = this.groupedComponents[index]
-			component.parentGroup = null
-			parent.add(component.visualization, currentIdx + index)
-		}
-		SelectionController.instance.selectComponents(this.groupedComponents, SelectionMode.RESET)
-		this.groupedComponents = []
-		this.remove()
-		Undo.addState()
 	}
 
 	public isInsideSelectionRectangle(selectionRectangle: SVG.Box): boolean {
@@ -98,48 +68,46 @@ export class GroupComponent extends CircuitComponent {
 	protected recalculateResizePoints(): void {
 		//No resizing for now
 	}
+	/** Changes the members. The group updates itself only once, at the end. */
+	private changeMembers(change: (member: CircuitComponent) => void) {
+		componentViews.withoutGroups(() => this.groupedComponents.forEach(change))
+		this.show(currentEditor.document.get(this.data.id) as Group)
+	}
 	public moveTo(position: SVG.Point): void {
-		const rel = position.sub(this.position)
-		for (const component of this.groupedComponents) {
-			component.moveRel(rel)
-		}
-		this.update()
+		this.moveRel(position.sub(this.position))
+	}
+	public moveRel(delta: SVG.Point): void {
+		this.changeMembers((member) => member.moveRel(delta))
 	}
 	public rotate(angleDeg: number): void {
-		for (const element of this.groupedComponents) {
-			element.moveTo(element.position.rotate(angleDeg, this.position))
-			element.rotate(angleDeg)
-		}
-		this.update()
+		this.changeMembers((member) => {
+			member.moveTo(member.position.rotate(angleDeg, this.position))
+			member.rotate(angleDeg)
+		})
 	}
 	public flip(horizontal: boolean): void {
-		for (const element of this.groupedComponents) {
-			const moveRel = element.position
+		this.changeMembers((member) => {
+			const toOtherSide = member.position
 				.sub(this.position)
 				.mul(new SVG.Point(horizontal ? 0 : -2, horizontal ? -2 : 0))
-			element.moveRel(moveRel)
-			element.flip(horizontal)
-		}
-		this.update()
+			member.moveRel(toOtherSide)
+			member.flip(horizontal)
+		})
 	}
-	public redrawText(): void {
-		// update() of a group doesn't update its components
-		for (const component of this.groupedComponents) {
-			component.redrawText()
-		}
+	/** Its members show their own data */
+	public show(data: Group): void {
+		this.data = data
 		this.update()
 	}
 	public update(): void {
-		this._bbox = undefined
-		for (const component of this.groupedComponents) {
-			if (this._bbox) {
-				this._bbox = this._bbox.merge(component.bbox)
-			} else {
-				this._bbox = component.bbox
-			}
+		const members = this.groupedComponents
+		if (members.length === 0) {
+			// while it is created or taken apart
+			return
 		}
+		this._bbox = members.map(({ bbox }) => bbox).reduce((box, other) => box.merge(other))
 		this.position = new SVG.Point(this._bbox.cx, this._bbox.cy)
-
+		this.snappingPoints = members.flatMap((member) => member.snappingPoints)
 		this.recalculateSelectionVisuals()
 	}
 	protected recalculateSelectionVisuals(): void {
@@ -157,6 +125,7 @@ export class GroupComponent extends CircuitComponent {
 	public load(data: Group): void {
 		this.data = data
 		this.finishLoading()
+		this.update()
 	}
 	public toJson(): GroupSaveObject {
 		return {
@@ -182,12 +151,10 @@ export class GroupComponent extends CircuitComponent {
 		//not needed
 		return
 	}
+	/** Its members are removed on their own, see componentViews.ts */
 	public remove(): void {
 		this.viewSelected(false)
 		this.selectionElement?.remove()
-		for (const component of this.groupedComponents) {
-			component.remove()
-		}
 		this.visualization.remove()
 	}
 	public placeMove(pos: SVG.Point, ev?: Event): void {
@@ -203,13 +170,6 @@ export class GroupComponent extends CircuitComponent {
 		return
 	}
 
-	public moveRel(delta: SVG.Point): void {
-		for (const component of this.groupedComponents) {
-			component.moveRel(delta)
-		}
-		this.update()
-	}
-
 	public updateTheme() {
 		// not needed
 	}
@@ -222,18 +182,14 @@ export class GroupComponent extends CircuitComponent {
  */
 export function namesInUse(except?: CircuitComponent): Set<string> {
 	const names = new Set<string>()
-	const collect = (components: CircuitComponent[]) => {
+	const collect = (components: readonly Component[]) => {
 		for (const component of components) {
-			if (component instanceof GroupComponent) {
-				collect(component.groupedComponents)
-			} else if (component != except && "name" in component) {
-				const name = (component.name as { value: string }).value
-				if (name) {
-					names.add(name)
-				}
+			if ("name" in component && component.name && component.id !== except?.data.id) {
+				names.add(component.name as string)
 			}
+			collect(component.members ?? [])
 		}
 	}
-	collect(MainController.instance.circuitComponents)
+	collect(currentEditor.document.components)
 	return names
 }

@@ -1,18 +1,6 @@
-import type { OptionValue } from "../save/legacyOptions.ts"
 import type { Component, ComponentId } from "../model/component.ts"
+import { type Circuit, type CircuitSettings, DEFAULT_SETTINGS } from "../save/writeCircuit.ts"
 import { type Change, ChangeRecorder, type Place } from "./changes.ts"
-
-/** What belongs to the circuit, but not to one of its components */
-export interface CircuitSettings {
-	/** The global defaults: CircuiTikZ keys and their values */
-	readonly defaults: Readonly<Record<string, OptionValue>>
-	/** The font size of the LaTeX document in pt */
-	readonly baseFontSize: 10 | 11 | 12
-	/** Settings of the save file that this version doesn't use. They are saved again. */
-	readonly unknown: Readonly<Record<string, unknown>>
-}
-
-const DEFAULT_SETTINGS: CircuitSettings = { defaults: {}, baseFontSize: 10, unknown: {} }
 
 type Listener = (changes: readonly Change[]) => void
 
@@ -26,7 +14,7 @@ type Changeable<C extends Component> = Partial<Omit<C, "id" | "kind" | "members"
  * The data itself is never changed: a method replaces the component and the groups around it, all others stay the same
  * objects.
  */
-export class CircuitDocument {
+export class CircuitDocument implements Circuit {
 	private content: readonly Component[] = []
 	private circuitSettings: CircuitSettings = DEFAULT_SETTINGS
 	/** All components, also the ones in groups */
@@ -59,9 +47,14 @@ export class CircuitDocument {
 		return component
 	}
 
+	/** The group that it is in, null if it isn't in one */
+	public parentOf(id: ComponentId): ComponentId | null {
+		return this.parents.get(id) ?? null
+	}
+
 	public placeOf(id: ComponentId): Place {
 		const component = this.get(id)
-		const parent = this.parents.get(id) ?? null
+		const parent = this.parentOf(id)
 		return { parent, index: this.childrenOf(parent).indexOf(component) }
 	}
 

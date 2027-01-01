@@ -4,7 +4,17 @@
 	"compilerOptions": {
 		"strict": true,
 		"strictNullChecks": true,
-		"noImplicitOverride": true
+		"noImplicitOverride": true,
+		// the node tests run these files without a compiler
+		"erasableSyntaxOnly": true
 	},
-	"include": ["src/scripts/ctikz/**/*", "src/scripts/model/**/*", "src/scripts/state/**/*", "src/vite-env.d.ts"]
+	"include": [
+		"src/scripts/ctikz/**/*",
+		"src/scripts/model/**/*",
+		"src/scripts/state/**/*",
+		"src/scripts/save/**/*",
+		"src/scripts/editor/**/*",
+		"src/scripts/commands/**/*",
+		"src/vite-env.d.ts"
+	]
 }

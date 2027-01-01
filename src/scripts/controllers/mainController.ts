@@ -8,6 +8,7 @@ import { type LibraryPreset, presetOptions } from "../ctikz/library"
 import { setTypesetter } from "../ctikz/texts"
 import { typesetText } from "../utils/typeset"
 import { createThumbnail } from "../utils/symbolDrawing"
+import { writeCircuit } from "../save/writeCircuit"
 import { version } from "../../../package.json"
 // MathJax is bundled with the app. This is the variant with all TeX extensions included: the synchronous
 // tex2svg() used for the labels can't wait for the lazily loaded extensions of the plain tex-svg.js.
@@ -25,6 +26,8 @@ import {
 	CopyPaste,
 	PropertyController,
 	CircuitComponent,
+	componentViews,
+	currentEditor,
 	ComponentPlacer,
 	NodeSymbolComponent,
 	PathSymbolComponent,
@@ -114,14 +117,15 @@ export class MainController {
 	isInitDone: boolean = false
 
 	/** Contains also the component that is being placed. Usually, {@link placedComponents} is what you need. */
-	circuitComponents: CircuitComponent[] = []
+	public get circuitComponents(): CircuitComponent[] {
+		const placing = ComponentPlacer.instance.component
+		return placing ? [...componentViews.all, placing] : componentViews.all
+	}
 
 	/** Everything that belongs to the circuit, without the component that is being placed: it could have no points yet */
 	public get placedComponents(): CircuitComponent[] {
-		return this.circuitComponents.filter((component) => component !== ComponentPlacer.instance.component)
+		return componentViews.all
 	}
-	// instances: ComponentInstance[] = [];
-	// lines: Line[] = [];
 
 	static appVersion = "0.0.0"
 
@@ -259,32 +263,29 @@ export class MainController {
 		})
 	}
 
-	private allTooltips: Tooltip[] = []
+	private tooltips = new Map<Element, Tooltip>()
+	private tooltipsAreManual: boolean
+	/** Creates the tooltips of new elements and removes the ones of elements that are gone */
 	public updateTooltips() {
-		var isMobile = window.matchMedia("only screen and (max-width: 760px)").matches
-		//enable tooltips globally
-		const tooltipTriggerList = document.querySelectorAll(
-			'[data-bs-toggle="tooltip"],[data-bs-toggle-second="tooltip"]'
-		)
-		for (const tooltip of this.allTooltips) {
-			tooltip.dispose()
+		const isMobile = window.matchMedia("only screen and (max-width: 760px)").matches
+		for (const [element, tooltip] of this.tooltips) {
+			// Not the others: Bootstrap throws an error if a tooltip is disposed while it fades out
+			if (!element.isConnected || isMobile !== this.tooltipsAreManual) {
+				tooltip.dispose()
+				this.tooltips.delete(element)
+			}
 		}
-		if (isMobile) {
-			this.allTooltips = [...tooltipTriggerList].map(
-				(tooltipTriggerEl) =>
-					new Tooltip(tooltipTriggerEl, {
-						fallbackPlacements: [], //always show them exactly where defined
-						trigger: "manual",
-					})
-			)
-		} else {
-			this.allTooltips = [...tooltipTriggerList].map(
-				(tooltipTriggerEl) =>
-					new Tooltip(tooltipTriggerEl, {
-						fallbackPlacements: [], //always show them exactly where defined
-						delay: { show: 1000, hide: 0 },
-					})
-			)
+		this.tooltipsAreManual = isMobile
+		for (const element of document.querySelectorAll(
+			'[data-bs-toggle="tooltip"],[data-bs-toggle-second="tooltip"]'
+		)) {
+			if (!this.tooltips.has(element)) {
+				const tooltip = new Tooltip(element, {
+					fallbackPlacements: [], //always show them exactly where defined
+					...(isMobile ? { trigger: "manual" } : { delay: { show: 1000, hide: 0 } }),
+				})
+				this.tooltips.set(element, tooltip)
+			}
 		}
 	}
 
@@ -713,11 +714,12 @@ export class MainController {
 	private writeTab() {
 		window.clearTimeout(this.tabSaveTimer)
 		this.tabSaveTimer = undefined
-		const data = Undo.getCurrentState()
-		if (!this.db || this.tabID < 0 || !data) {
+		const { circuit } = currentEditor.history
+		if (!this.db || this.tabID < 0 || !circuit) {
 			// not loaded yet
 			return
 		}
+		const data = writeCircuit(circuit) as SaveFileFormat
 
 		const transaction = this.db.transaction("tabs", "readwrite")
 		transaction.oncomplete = () => this.sendBroadcastMessage("update")
@@ -1549,21 +1551,13 @@ export class MainController {
 		this.darkModeLast = this.darkMode
 	}
 
-	/**
-	 * Adds a new instance to {@link circuitComponents} and adds its snapping points.
-	 */
-	public addComponent(circuitComponent: CircuitComponent) {
-		this.circuitComponents.push(circuitComponent)
-	}
-
-	/**
-	 * Removes an instance from {@link instances} and also removes its snapping points.
-	 */
-	public removeComponent(circuitComponent: CircuitComponent) {
-		const idx = this.circuitComponents.indexOf(circuitComponent)
-		if (idx > -1) {
-			this.circuitComponents.splice(idx, 1)
-			circuitComponent.remove()
+	/** Removes a component from the circuit, or one that is not placed yet from the canvas */
+	public removeComponent(component: CircuitComponent) {
+		const { document } = currentEditor
+		if (document.has(component.data.id)) {
+			document.remove(component.data.id)
+		} else if (component.visualization.node.isConnected) {
+			component.remove()
 		}
 	}
 }

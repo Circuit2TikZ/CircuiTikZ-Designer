@@ -2,6 +2,7 @@ import * as SVG from "@svgdotjs/svg.js"
 import {
 	CanvasController,
 	CircuitComponent,
+	componentViews,
 	MainController,
 	Modes,
 	PropertyController,
@@ -106,8 +107,11 @@ export class ComponentPlacer {
 		if (finished) {
 			finished.placeFinish()
 			this.cleanUp()
-			// the undo state doesn't contain the component that is being placed
 			this._component = null
+			// not e.g. a wire with one point
+			if (finished.isPlaced) {
+				componentViews.add(finished)
+			}
 			Undo.addState()
 
 			// restart component placement for just finished component

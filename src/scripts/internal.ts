@@ -3,6 +3,9 @@ export * from "./save/legacyOptions"
 export * from "./save/saveVersion"
 export * from "./save/convertSaveFile"
 
+// first, the others use it while they are loaded
+export * from "./controllers/currentEditor"
+
 // controllers
 export * from "./controllers/mainController"
 export * from "./controllers/canvasController"
@@ -57,6 +60,7 @@ export * from "./components/polygonComponent"
 export * from "./components/groupComponent"
 export * from "./components/unknownComponent"
 export * from "./components/createComponent"
+export * from "./components/componentViews"
 // snapDrag
 export * from "./snapDrag/dragHandlers"
 export * from "./snapDrag/snapController"

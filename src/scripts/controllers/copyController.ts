@@ -12,7 +12,7 @@ import {
 	SelectionController,
 	SelectionMode,
 	Undo,
-	createComponent,
+	createComponents,
 } from "../internal"
 import { keepLook } from "../ctikz/keepLook"
 import { countChangedByConvention } from "../ctikz/voltageConvention"
@@ -75,16 +75,12 @@ export class CopyPaste {
 		SelectionController.instance.deactivateSelection()
 		SelectionController.instance.activateSelection()
 
-		let allComponents = []
-
 		// from another tab with other global defaults: the components keep their look. What they can't keep
 		// (`voltage dir`) is the target's.
 		const source = CopyPaste.clipboard.defaults ?? {}
 		const target = GlobalDefaults.instance.toJson()
 		const { components, notKept } = keepLook(CopyPaste.clipboard.components, source, target)
-		for (const component of components) {
-			allComponents.push(createComponent(component))
-		}
+		const allComponents = createComponents(components)
 
 		if (allComponents.length > 0) {
 			SelectionController.instance.selectComponents(allComponents, SelectionMode.RESET)

@@ -152,10 +152,7 @@ export class GlobalDefaultsDialog {
 		}
 	}
 
-	/** Draws the components with the new defaults and adds an undo step */
 	private changed() {
-		MainController.instance.circuitComponents.forEach((component) => component.update())
-		EnvironmentVariableController.instance.showDefaults()
 		Undo.addState()
 	}
 

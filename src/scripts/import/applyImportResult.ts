@@ -55,7 +55,6 @@ export function applyImportResult(result: ImportResult, opts: ApplyOptions): Cir
 	if (result.format == "json" && MainController.instance.placedComponents.length == 0) {
 		EnvironmentVariableController.instance.setBaseFontSizeFromJson(result.baseFontSize)
 		GlobalDefaults.instance.fromJson(result.defaults)
-		EnvironmentVariableController.instance.showDefaults()
 	} else {
 		const source = isObject(result.defaults) ? result.defaults : {}
 		const kept = keepLook(components, source, GlobalDefaults.instance.toJson())

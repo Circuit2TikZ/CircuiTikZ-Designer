@@ -2,6 +2,7 @@ import * as SVG from "@svgdotjs/svg.js"
 import {
 	CanvasController,
 	CircuitComponent,
+	currentEditor,
 	MainController,
 	SelectionController,
 	SelectionMode,
@@ -47,7 +48,7 @@ function getHighestParentGroup(component: CircuitComponent) {
  * the component itself is removed, e.g. by undo.
  */
 function isInCircuit(component: CircuitComponent) {
-	return MainController.instance.circuitComponents.includes(getHighestParentGroup(component))
+	return currentEditor.document.has(getHighestParentGroup(component).data.id)
 }
 
 /** `draggable(false)` doesn't stop a drag that is going on, it would continue with the next handler of the element */
@@ -57,10 +58,17 @@ function stopDragOfLibrary() {
 	}
 }
 
-let currentlyDragging: CircuitComponent = null
+/** It doesn't listen for the next drag until the one that is going on has ended, which we don't let it see */
+function restartDragOfLibrary(element: SVG.Element) {
+	element.draggable(false)
+	element.draggable(true)
+}
 
-/** If a component or one of its handles is being dragged */
-export const isDragging = () => currentlyDragging !== null
+let currentlyDragging: CircuitComponent = null
+let currentHandler: { interrupt(): void } = null
+
+/** Ends a drag of a component or of one of its handles: what was moved until now stays and becomes an undo step */
+export const interruptDrag = () => currentHandler?.interrupt()
 
 export class SnapDragHandler {
 	private componentReference: CircuitComponent
@@ -103,6 +111,11 @@ export class SnapDragHandler {
 		return snapDragHandler
 	}
 
+	interrupt() {
+		this.dragEnd(null)
+		restartDragOfLibrary(this.element)
+	}
+
 	removeHandler() {
 		this.element.off("dragstart", this.dragStart)
 		this.element.off("dragmove.namespace", this.dragMove)
@@ -118,6 +131,7 @@ export class SnapDragHandler {
 	private dragStart(ev: DragEvent) {
 		this.startedDragging = true
 		currentlyDragging = this.componentReference
+		currentHandler = this
 		this.element.node.classList.add("dragging")
 		this.element.parent().node.classList.add("dragging")
 		this.dragOffset = this.componentReference.position.sub(CanvasController.eventToPoint(ev.detail.event, false))
@@ -155,6 +169,7 @@ export class SnapDragHandler {
 			return
 		}
 		currentlyDragging = null
+		currentHandler = null
 		if (!ev) {
 			stopDragOfLibrary()
 		}
@@ -186,6 +201,8 @@ export class SnapDragHandler {
 		// reset drag states
 		this.didDrag = false
 		this.startedDragging = false
+		// while it was dragged, it stayed marked when the mouse left it
+		parent.isHovered = this.element.node.matches(":hover")
 		this.element.node.classList.remove("dragging")
 		this.element.parent().node.classList.remove("dragging")
 		SnapController.instance.showSnapPoints(false)
@@ -258,6 +275,11 @@ export class AdjustDragHandler {
 		return adjustDragHandler
 	}
 
+	interrupt() {
+		this.dragEnd(null)
+		restartDragOfLibrary(this.element)
+	}
+
 	/**
 	 * Remove the handler and deactivate `draggable` feature.
 	 */
@@ -281,6 +303,7 @@ export class AdjustDragHandler {
 	dragStart(event: DragEvent) {
 		this.startedDragging = true
 		currentlyDragging = this.componentReference
+		currentHandler = this
 		this.element.node.classList.add("dragging")
 		this.element.parent().node.classList.add("dragging")
 		SnapController.instance.updateSnapPoints(this.componentReference, true)
@@ -334,6 +357,7 @@ export class AdjustDragHandler {
 			return
 		}
 		currentlyDragging = null
+		currentHandler = null
 		if (!event) {
 			stopDragOfLibrary()
 		}
@@ -363,6 +387,8 @@ export class AdjustDragHandler {
 
 		this.didDrag = false
 		this.startedDragging = false
+		// while it was dragged, it stayed marked when the mouse left it
+		this.componentReference.isHovered = this.element.node.matches(":hover")
 		this.element.node.classList.remove("dragging")
 		this.element.parent().node.classList.remove("dragging")
 

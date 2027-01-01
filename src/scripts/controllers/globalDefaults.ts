@@ -1,6 +1,6 @@
 import { documentOptions } from "../ctikz/nodeDrawing"
 import { isKnownDefault, tikzOption } from "../ctikz/optionSwitches"
-import { OptionValue } from "../internal"
+import { currentEditor, OptionValue } from "../internal"
 
 /**
  * The global defaults in a save file: `\ctikzset` keys without "circuitikz/" and their values, e.g.
@@ -10,7 +10,7 @@ import { OptionValue } from "../internal"
 export type SavedDefaults = Record<string, unknown>
 
 /**
- * The global defaults of the document. They are exported as one `\ctikzset` at the beginning of the picture and drawn
+ * The global defaults, which are part of the document. They are exported as one `\ctikzset` at the beginning of the picture and drawn
  * through `documentOptions.defaults`. A component's own options win over them.
  */
 export class GlobalDefaults {
@@ -22,8 +22,12 @@ export class GlobalDefaults {
 		return GlobalDefaults._instance
 	}
 
-	/** Also keys that this version doesn't know, e.g. from a newer version: they are saved again, not exported */
-	private values: SavedDefaults = {}
+	private get values(): SavedDefaults {
+		return currentEditor.document.settings.defaults
+	}
+	private set values(defaults: SavedDefaults) {
+		currentEditor.document.updateSettings({ defaults })
+	}
 
 	private constructor() {}
 
@@ -35,12 +39,8 @@ export class GlobalDefaults {
 
 	/** @param value undefined for CircuiTikZ's default */
 	public set(key: string, value: OptionValue | undefined) {
-		if (value === undefined) {
-			delete this.values[key]
-		} else {
-			this.values[key] = value
-		}
-		this.updateDrawing()
+		const { [key]: _, ...others } = this.values
+		this.values = value === undefined ? others : { ...this.values, [key]: value }
 	}
 
 	/**
@@ -56,7 +56,6 @@ export class GlobalDefaults {
 		this.values = Object.fromEntries(
 			Object.entries(this.values).filter(([key, value]) => !GlobalDefaults.isKnown(key, value))
 		)
-		this.updateDrawing()
 	}
 
 	/** The known defaults as `\ctikzset` options, e.g. "voltage=american" */
@@ -76,10 +75,10 @@ export class GlobalDefaults {
 			typeof saved === "object" && saved !== null && !Array.isArray(saved) ?
 				structuredClone(saved as SavedDefaults)
 			:	{}
-		this.updateDrawing()
 	}
 
-	private updateDrawing() {
+	/** Called before the components are drawn again, when the defaults changed */
+	public updateDrawing() {
 		documentOptions.defaults = this.ctikzset().join(", ")
 	}
 }

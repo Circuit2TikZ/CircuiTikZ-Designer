@@ -1,11 +1,10 @@
 import {
 	ChoiceEntry,
 	ChoiceProperty,
+	currentEditor,
 	getBaseFontSize,
 	GlobalDefaults,
 	GlobalDefaultsDialog,
-	MainController,
-	setBaseFontSize,
 } from "../internal"
 import type { DocumentFontSize } from "../model/fontSizes"
 
@@ -81,9 +80,6 @@ const CIRCUITIKZ_VALUES: GlobalTikzSettings = {
 export class EnvironmentVariableController {
 	private static _instance: EnvironmentVariableController
 
-	/** Settings of the file that this version doesn't know, e.g. from a newer version. They are saved again. */
-	private unknownSettings: Record<string, unknown> = {}
-
 	private propertyMap: Map<OptionsChoice, ChoiceProperty<ChoiceEntry>> = new Map()
 	private optionsMap: Map<OptionsChoice, GlobalOption> = new Map()
 
@@ -111,7 +107,6 @@ export class EnvironmentVariableController {
 
 			choiceProperty.addChangeListener((ev) => {
 				this.setDefault(option, ev.value.key)
-				this.updateComponents()
 			})
 
 			this.optionsMap.set(option.key, option)
@@ -127,8 +122,7 @@ export class EnvironmentVariableController {
 			"baseFontSize"
 		)
 		this.baseFontSizeProperty.addChangeListener((ev) => {
-			setBaseFontSize(ev.value.pt)
-			MainController.instance.circuitComponents.forEach((component) => component.redrawText())
+			currentEditor.document.updateSettings({ baseFontSize: ev.value.pt })
 		})
 	}
 
@@ -146,12 +140,6 @@ export class EnvironmentVariableController {
 	/** Sets a global default, CircuiTikZ's default isn't stored */
 	private setDefault(option: GlobalOption, value: string) {
 		GlobalDefaults.instance.set(option.ctikzKey, value === CIRCUITIKZ_VALUES[option.key] ? undefined : value)
-	}
-
-	private updateComponents() {
-		MainController.instance.circuitComponents.forEach((component) => {
-			component.update()
-		})
 	}
 
 	/** The choices of voltage style, voltage direction and label orientation, shown in the global defaults dialog */
@@ -172,7 +160,7 @@ export class EnvironmentVariableController {
 		this.baseFontSizeProperty.updateValue(baseFontSizeChoices[0], true)
 	}
 
-	/** Shows the current global defaults in the dialog, e.g. after loading a file or an undo */
+	/** Shows the current settings in the dialog, e.g. after loading a file or an undo */
 	public showDefaults() {
 		GlobalDefaultsDialog.instance.refresh()
 		const settings = this.getGlobalSettings()
@@ -183,15 +171,9 @@ export class EnvironmentVariableController {
 				false
 			)
 		}
-	}
-
-	public toJson(): SavedSettings {
-		let saveSettings: SavedSettings = structuredClone(this.unknownSettings)
-		const baseFontSize = this.baseFontSizeProperty.value.pt
-		if (baseFontSize != baseFontSizeChoices[0].pt) {
-			saveSettings.baseFontSize = baseFontSize
-		}
-		return saveSettings
+		const { baseFontSize } = currentEditor.document.settings
+		const size = baseFontSizeChoices.find(({ pt }) => pt === baseFontSize)
+		this.baseFontSizeProperty.updateValue(size, true, false)
 	}
 
 	/**
@@ -200,13 +182,12 @@ export class EnvironmentVariableController {
 	 */
 	public fromJson(saveSettings: SavedSettings = {}) {
 		const { baseFontSize, ...unknown } = saveSettings
-		this.unknownSettings = structuredClone(unknown)
+		currentEditor.document.updateSettings({ unknown: structuredClone(unknown) })
 	}
 
 	/** @param size in pt, the default if it is missing */
 	public setBaseFontSizeFromJson(size: unknown) {
-		const choice = baseFontSizeChoices.find((entry) => entry.pt === size) ?? baseFontSizeChoices[0]
-		this.baseFontSizeProperty.updateValue(choice, true, false)
-		setBaseFontSize(choice.pt)
+		const { pt } = baseFontSizeChoices.find((entry) => entry.pt === size) ?? baseFontSizeChoices[0]
+		currentEditor.document.updateSettings({ baseFontSize: pt })
 	}
 }

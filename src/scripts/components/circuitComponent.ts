@@ -7,15 +7,16 @@ import {
 	SnappingInfo,
 	ButtonGridProperty,
 	CanvasController,
-	SelectionController,
 	SectionHeaderProperty,
-	GroupComponent,
+	componentViews,
+	currentEditor,
 	Undo,
 	SnapDragHandler,
 	SnapCursorController,
 	PropertiesCollection,
 	PropertyCategories,
 } from "../internal"
+import { bringToFront, moveOneStep, sendToBack } from "../commands/order"
 import type { Component } from "../model/component"
 import {
 	hoverColor,
@@ -37,6 +38,9 @@ export type ComponentSaveObject = {
  * Every component in the circuit should be deriving from this class.
  */
 export abstract class CircuitComponent {
+	/** What is shown. It belongs to the document, or to the component placer until the component is placed. */
+	public abstract readonly data: Component
+
 	/**
 	 * the position of the component reference point in world coordinates
 	 */
@@ -55,26 +59,14 @@ export abstract class CircuitComponent {
 	 */
 	public displayName: string
 
-	/**
-	 * For keeping track of the parent group of this component if one exists.
-	 */
-	public parentGroup: GroupComponent = null
-
-	/**
-	 * If the component is currently selected by the selection controller
-	 */
-	private _isSelected: boolean = false
-	public get isSelected(): boolean {
-		return this._isSelected
+	/** The group that it is in, if there is one */
+	public get parentGroup(): CircuitComponent | null {
+		const { document } = currentEditor
+		return document.has(this.data.id) ? componentViews.get(document.parentOf(this.data.id)) : null
 	}
-	public set isSelected(value: boolean) {
-		if (!value) {
-			if (this.isSelectionReference) {
-				SelectionController.instance.referenceComponent = null
-			}
-			this.isSelectionReference = false
-		}
-		this._isSelected = value
+
+	public get isSelected(): boolean {
+		return currentEditor.selection.has(this.data.id)
 	}
 
 	/**
@@ -130,8 +122,6 @@ export abstract class CircuitComponent {
 	public constructor() {
 		this.position = new SVG.Point()
 		this.finishedPlacing = false
-		//every time a component is initialized, it should be added to the component list for housekeeping
-		MainController.instance.addComponent(this)
 		this.selectionElement = CanvasController.instance.canvas.rect(0, 0).hide()
 		this.selectionElement.node.classList.add("selectionElement")
 
@@ -158,10 +148,10 @@ export abstract class CircuitComponent {
 				["Backward", ""],
 			],
 			[
-				(ev) => CanvasController.instance.componentsToForeground([this]),
-				(ev) => CanvasController.instance.componentsToBackground([this]),
-				(ev) => CanvasController.instance.moveComponentsForward([this]),
-				(ev) => CanvasController.instance.moveComponentsBackward([this]),
+				(ev) => Undo.step(() => bringToFront(currentEditor.document, [this.data.id])),
+				(ev) => Undo.step(() => sendToBack(currentEditor.document, [this.data.id])),
+				(ev) => Undo.step(() => moveOneStep(currentEditor.document, [this.data.id], 1)),
+				(ev) => Undo.step(() => moveOneStep(currentEditor.document, [this.data.id], -1)),
 			],
 			false,
 			[
@@ -190,30 +180,12 @@ export abstract class CircuitComponent {
 				["Flip horizontally", "flip"],
 			],
 			[
-				(ev) => {
-					this.rotate(-90)
-					Undo.addState()
-				},
-				(ev) => {
-					this.rotate(90)
-					Undo.addState()
-				},
-				(ev) => {
-					this.rotate(-45)
-					Undo.addState()
-				},
-				(ev) => {
-					this.rotate(45)
-					Undo.addState()
-				},
-				(ev) => {
-					this.flip(true)
-					Undo.addState()
-				},
-				(ev) => {
-					this.flip(false)
-					Undo.addState()
-				},
+				(ev) => Undo.step(() => this.rotate(-90)),
+				(ev) => Undo.step(() => this.rotate(90)),
+				(ev) => Undo.step(() => this.rotate(-45)),
+				(ev) => Undo.step(() => this.rotate(45)),
+				(ev) => Undo.step(() => this.flip(true)),
+				(ev) => Undo.step(() => this.flip(false)),
 			],
 			false,
 			[
@@ -286,6 +258,10 @@ export abstract class CircuitComponent {
 		}
 	}
 
+	private get isSelectionReference(): boolean {
+		return currentEditor.selection.reference === this.data.id
+	}
+
 	private viewAsSelected = false
 	/**
 	 * Show or hide the selection visualization of the component. This has to be distinct from the actual selection state due to how the selection controller works
@@ -321,18 +297,6 @@ export abstract class CircuitComponent {
 		}
 	}
 
-	protected isSelectionReference = false
-	public setAsSelectionReference(): void {
-		if (SelectionController.instance.referenceComponent) {
-			SelectionController.instance.referenceComponent.isSelectionReference = false
-			SelectionController.instance.referenceComponent.viewSelected(
-				SelectionController.instance.referenceComponent.isSelected
-			)
-		}
-		this.isSelectionReference = true
-		this.viewSelected(true)
-	}
-
 	/**
 	 * Checks if the component is inside the selection visualization. The default implementation is a rect-rect intersection check between the selection rectangle and the component bounding box. Override this for a more sophisticated check
 	 * @param selectionRectangle where the current selection is requested
@@ -340,13 +304,6 @@ export abstract class CircuitComponent {
 	 */
 	public isInsideSelectionRectangle(selectionRectangle: SVG.Box): boolean {
 		return rectRectIntersection(this.bbox, selectionRectangle)
-	}
-
-	/**
-	 * Redraws all text of this component, needed after the font sizes changed
-	 */
-	public redrawText(): void {
-		this.update()
 	}
 
 	/**
@@ -386,8 +343,11 @@ export abstract class CircuitComponent {
 		copiedSVG.find("defs.glyphs").forEach((glyphs) => glyphs.remove())
 		return copiedSVG
 	}
-	/** Shows the data of a save file, see createComponent.ts. It is already placed. */
+	/** Shows the first data of a new view, see createComponent.ts. The component is already placed. */
 	public abstract load(data: Component): void
+
+	/** Shows the new data of the component, after the document changed */
+	public abstract show(data: Component): void
 
 	protected finishLoading(): void {
 		SnapCursorController.instance.visible = false
@@ -438,6 +398,9 @@ export abstract class CircuitComponent {
 	 * if the component is finished placing down/creating
 	 */
 	protected finishedPlacing = false
+	public get isPlaced(): boolean {
+		return this.finishedPlacing
+	}
 
 	/**
 	 * Override this if the component can be rotated while placing down. @see CircuitComponent.rotate for details

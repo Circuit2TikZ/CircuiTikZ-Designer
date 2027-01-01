@@ -2,6 +2,7 @@ import * as SVG from "@svgdotjs/svg.js"
 import {
 	CircuitComponent,
 	type ComponentSaveObject,
+	currentEditor,
 	EnvironmentVariableController,
 	namesInUse,
 	type PropertiesCollection,
@@ -72,7 +73,7 @@ export class FormulaElement {
  */
 export abstract class ModelComponent<C extends Component> extends CircuitComponent {
 	/** Is replaced, never changed in place */
-	protected data: C
+	public data: C
 	/** Only for components that were selected once: the properties are slow to build */
 	private rows: ModelRows<C> | null = null
 
@@ -82,13 +83,32 @@ export abstract class ModelComponent<C extends Component> extends CircuitCompone
 
 	/** A move: nothing in the panel depends on it */
 	protected move(values: Partial<C>) {
-		this.data = { ...this.data, ...values }
-		this.redraw()
+		this.isMoving = true
+		try {
+			this.change(values)
+		} finally {
+			this.isMoving = false
+		}
+	}
+	private isMoving = false
+
+	/** Changes the document, which then calls `show`. Until the component is placed, it is only changed here. */
+	protected change(values: Partial<C>) {
+		const { document } = currentEditor
+		if (document.has(this.data.id)) {
+			document.update(this.data.id, values)
+		} else {
+			this.show({ ...this.data, ...values })
+		}
 	}
 
-	protected change(values: Partial<C>) {
-		this.data = { ...this.data, ...values }
-		this.update()
+	public show(data: C): void {
+		this.data = data
+		if (this.isMoving) {
+			this.redraw()
+		} else {
+			this.update()
+		}
 	}
 
 	public update(): void {

@@ -11,7 +11,7 @@ export interface Group<Member extends Component = Component> extends Component {
 export const groupKind = {
 	read<Member extends Component>(saved: SavedFields, readMember: (saved: SavedFields) => Member): Group<Member> {
 		const { type, selected, components, ...unknown } = saved
-		if (!Array.isArray(components)) {
+		if (!Array.isArray(components) || components.length === 0) {
 			throw new Error("It has no components")
 		}
 		return { id: createId(), kind: "group", unknown: structuredClone(unknown), members: components.map(readMember) }

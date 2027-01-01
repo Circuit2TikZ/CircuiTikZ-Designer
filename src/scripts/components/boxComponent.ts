@@ -116,13 +116,13 @@ export abstract class BoxComponent<C extends Shape, Layout extends ShapeLayout> 
 	}
 
 	/** Shows the component after it got its first size */
-	private show(): void {
+	private reveal(): void {
 		this.componentVisualization.show()
 	}
 
 	public load(data: C): void {
 		super.load(data)
-		this.show()
+		this.reveal()
 	}
 
 	/** Colors are CSS variables, which change with the theme */
@@ -276,7 +276,7 @@ export abstract class BoxComponent<C extends Shape, Layout extends ShapeLayout> 
 		if (!this.placePoint) {
 			this.placePoint = pos
 			this.moveBox({ position: plain(pos), size: { x: 0, y: 0 } })
-			this.show()
+			this.reveal()
 			return false
 		}
 		this.placeMove(pos, ev)
@@ -294,7 +294,7 @@ export abstract class BoxComponent<C extends Shape, Layout extends ShapeLayout> 
 		}
 		this.finishedPlacing = true
 		this.update()
-		this.show()
+		this.reveal()
 	}
 
 	public remove(): void {

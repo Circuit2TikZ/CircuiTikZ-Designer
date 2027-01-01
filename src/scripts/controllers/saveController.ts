@@ -4,7 +4,6 @@ import {
 	ExportController,
 	ImportController,
 	ComponentSaveObject,
-	CircuitComponent,
 	SelectionMode,
 	MainController,
 	SavedSettings,
@@ -13,8 +12,10 @@ import {
 	GlobalDefaults,
 	currentSaveVersion,
 	convertSaveFile,
-	createComponent,
+	createComponents,
+	currentEditor,
 } from "../internal"
+import { writeCircuit } from "../save/writeCircuit"
 import { keepLook } from "../ctikz/keepLook"
 
 export type SaveFileFormat = {
@@ -23,12 +24,6 @@ export type SaveFileFormat = {
 	/** left out if there are none */
 	defaults?: SavedDefaults
 	components: ComponentSaveObject[]
-}
-
-/** The global defaults for a save file: left out if there are none */
-export function savedDefaults(): Pick<SaveFileFormat, "defaults"> {
-	const defaults = GlobalDefaults.instance.toJson()
-	return Object.keys(defaults).length > 0 ? { defaults } : {}
 }
 
 export let emtpySaveState: SaveFileFormat = {
@@ -55,19 +50,7 @@ export class SaveController {
 	}
 
 	save() {
-		let componentArray = []
-		for (const component of MainController.instance.placedComponents) {
-			componentArray.push(component.toJson())
-		}
-		let settingsData = EnvironmentVariableController.instance.toJson()
-		let data: SaveFileFormat = {
-			version: currentSaveVersion,
-			settings: settingsData,
-			...savedDefaults(),
-			components: componentArray,
-		}
-
-		ExportController.instance.exportJSON(JSON.stringify(data, null, 4))
+		ExportController.instance.exportJSON(JSON.stringify(writeCircuit(currentEditor.document), null, 4))
 	}
 
 	/**
@@ -96,7 +79,6 @@ export class SaveController {
 		if (MainController.instance.placedComponents.length == 0) {
 			EnvironmentVariableController.instance.setBaseFontSizeFromJson(saveFile.settings?.baseFontSize)
 			GlobalDefaults.instance.fromJson(saveFile.defaults)
-			EnvironmentVariableController.instance.showDefaults()
 		} else {
 			saved = keepLook(saved, saveFile.defaults, GlobalDefaults.instance.toJson()).components
 		}
@@ -105,13 +87,7 @@ export class SaveController {
 			EnvironmentVariableController.instance.fromJson(saveFile.settings)
 		}
 
-		let components = []
-		for (const component of saved) {
-			let c = createComponent(component)
-			if (c) {
-				components.push(c)
-			}
-		}
+		const components = createComponents(saved)
 
 		if (selectComponents) {
 			SelectionController.instance.deactivateSelection()
