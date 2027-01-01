@@ -8,6 +8,7 @@ import {
 	GlobalDefaults,
 	getBaseFontSize,
 	resolveSymbolColors,
+	selectTool,
 } from "../internal"
 import FileSaver from "file-saver"
 import parserXML from "@prettier/plugin-xml"
@@ -224,8 +225,8 @@ export class ExportController {
 		this.showSVGOptions(true)
 		this.exportedContent.parentElement.style.display = this.defaultDisplay
 		// prepare selection and bounding box
-		SelectionController.instance.selectAll()
-		SelectionController.instance.deactivateSelection()
+		selectTool.cancel()
+		SelectionController.instance.clear()
 
 		let colorTheme = MainController.instance.darkMode
 		MainController.instance.darkMode = false
@@ -297,10 +298,7 @@ export class ExportController {
 		MainController.instance.darkMode = colorTheme
 		MainController.instance.updateTheme()
 
-		this.renderSVG().then(() => {
-			this.export([".svg", ".txt"])
-			SelectionController.instance.activateSelection()
-		})
+		this.renderSVG().then(() => this.export([".svg", ".txt"]))
 	}
 
 	private get svgMode(): SVGExportMode {

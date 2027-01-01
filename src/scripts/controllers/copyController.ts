@@ -7,12 +7,11 @@ import {
 	isNewerSaveVersion,
 	SavedDefaults,
 	MainController,
-	MessageData,
-	SaveController,
 	SelectionController,
 	SelectionMode,
 	Undo,
 	createComponents,
+	selectTool,
 } from "../internal"
 import { keepLook } from "../ctikz/keepLook"
 import { countChangedByConvention } from "../ctikz/voltageConvention"
@@ -72,8 +71,8 @@ export class CopyPaste {
 			return
 		}
 
-		SelectionController.instance.deactivateSelection()
-		SelectionController.instance.activateSelection()
+		selectTool.cancel()
+		SelectionController.instance.clear()
 
 		// from another tab with other global defaults: the components keep their look. What they can't keep
 		// (`voltage dir`) is the target's.

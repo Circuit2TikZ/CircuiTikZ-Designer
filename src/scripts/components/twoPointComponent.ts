@@ -1,15 +1,9 @@
 import * as SVG from "@svgdotjs/svg.js"
-import {
-	AdjustDragHandler,
-	MainController,
-	SelectionController,
-	SnapCursorController,
-	SnapPoint,
-	type SnappingInfo,
-} from "../internal"
+import { MainController, SelectionController, SnapCursorController, SnapPoint, type SnappingInfo } from "../internal"
 import type { Component } from "../model/component"
 import * as twoPoints from "../model/geometry/twoPoints"
 import type { Vector } from "../model/values"
+import { dragTargets } from "../tools/dragTargets"
 import { resizeSVG } from "../utils/selectionHelper"
 import { ModelComponent } from "./modelComponent"
 
@@ -59,14 +53,19 @@ export abstract class TwoPointComponent<C extends Component & twoPoints.TwoPoint
 				const handle = resizeSVG()
 				handle.node.style.cursor = "move"
 				let before: Vector
-				AdjustDragHandler.snapDrag(this, handle, true, {
-					dragStart: () => {
-						before = this.data.points[index]
-					},
-					dragMove: (pos) => this.movePoints(twoPoints.movePoint(this.data, index, { x: pos.x, y: pos.y })),
-					dragEnd: () => {
-						this.update()
-						return !new SVG.Point(before).eq(new SVG.Point(this.data.points[index]))
+				dragTargets.add({
+					element: handle,
+					component: this,
+					handle: {
+						dragStart: () => {
+							before = this.data.points[index]
+						},
+						dragMove: (pos) =>
+							this.movePoints(twoPoints.movePoint(this.data, index, { x: pos.x, y: pos.y })),
+						dragEnd: () => {
+							this.update()
+							return !new SVG.Point(before).eq(new SVG.Point(this.data.points[index]))
+						},
 					},
 				})
 				return handle
@@ -74,7 +73,7 @@ export abstract class TwoPointComponent<C extends Component & twoPoints.TwoPoint
 			this.recalculateResizePoints()
 		} else {
 			for (const handle of this.handles) {
-				AdjustDragHandler.snapDrag(this, handle, false)
+				dragTargets.remove(handle)
 				handle.remove()
 			}
 			this.handles = []

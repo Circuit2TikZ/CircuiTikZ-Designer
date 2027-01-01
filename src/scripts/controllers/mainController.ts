@@ -8,6 +8,7 @@ import { type LibraryPreset, presetOptions } from "../ctikz/library"
 import { setTypesetter } from "../ctikz/texts"
 import { typesetText } from "../utils/typeset"
 import { createThumbnail } from "../utils/symbolDrawing"
+import { listenToPointer } from "../tools/pointerInput"
 import { writeCircuit } from "../save/writeCircuit"
 import { version } from "../../../package.json"
 // MathJax is bundled with the app. This is the variant with all TeX extensions included: the synchronous
@@ -28,13 +29,11 @@ import {
 	CircuitComponent,
 	componentViews,
 	currentEditor,
-	ComponentPlacer,
 	NodeSymbolComponent,
 	PathSymbolComponent,
 	WireComponent,
 	ComponentSymbol,
 	ComponentSaveObject,
-	EraseController,
 	RectangleComponent,
 	EllipseComponent,
 	defaultStroke,
@@ -43,12 +42,15 @@ import {
 	memorySizeOf,
 	SaveFileFormat,
 	emtpySaveState,
-	currentSaveVersion,
 	isNewerSaveVersion,
 	loadTextConverter,
 	TextProperty,
 	PathLineComponent,
 	completeMathJaxRanges,
+	eraseTool,
+	placeTool,
+	selectTool,
+	tools,
 } from "../internal"
 
 type TabState = {
@@ -71,12 +73,6 @@ export type CanvasSettings = {
 	majorGridSubdivisions?: number
 	viewBox?: SVG.Box
 	viewZoom?: number
-}
-
-export enum Modes {
-	DRAG_PAN,
-	COMPONENT,
-	ERASE,
 }
 
 // TODO Test
@@ -105,20 +101,12 @@ export class MainController {
 	private isTabOpen = true
 	private tabSaveTimer: number
 
-	mode = Modes.DRAG_PAN
-
-	private modeSwitchButtons = {
-		modeDragPan: null,
-		modeDrawLine: null,
-		modeEraser: null,
-	}
-
 	initPromise: Promise<any>
 	isInitDone: boolean = false
 
 	/** Contains also the component that is being placed. Usually, {@link placedComponents} is what you need. */
 	public get circuitComponents(): CircuitComponent[] {
-		const placing = ComponentPlacer.instance.component
+		const placing = placeTool.component
 		return placing ? [...componentViews.all, placing] : componentViews.all
 	}
 
@@ -224,10 +212,8 @@ export class MainController {
 		ImportReportController.instance
 
 		canvasPromise.then(() => {
-			EraseController.instance
 			SelectionController.instance
 			PropertyController.instance
-			ComponentPlacer.instance
 		})
 		this.initPromise = Promise.all([canvasPromise, mathJaxPromise, fontPromise]).then(() => {
 			document.getElementById("loadingSpinner")?.classList.add("d-none")
@@ -763,49 +749,21 @@ export class MainController {
 
 		// rotate selection
 		hotkeys("ctrl+r,command+r", () => {
-			if (this.mode == Modes.COMPONENT) {
-				ComponentPlacer.instance.placeRotate(-90)
-			} else {
-				if (SelectionController.instance.hasSelection()) {
-					SelectionController.instance.rotateSelection(-90)
-					Undo.addState()
-				}
-			}
+			tools.active.rotate?.(-90)
 			return false
 		})
 		hotkeys("ctrl+shift+r,command+shift+r", () => {
-			if (this.mode == Modes.COMPONENT) {
-				ComponentPlacer.instance.placeRotate(90)
-			} else {
-				if (SelectionController.instance.hasSelection()) {
-					SelectionController.instance.rotateSelection(90)
-					Undo.addState()
-				}
-			}
+			tools.active.rotate?.(90)
 			return false
 		})
 
 		//flip selection
 		hotkeys("shift+x", () => {
-			if (this.mode == Modes.COMPONENT) {
-				ComponentPlacer.instance.placeFlip(true)
-			} else {
-				if (SelectionController.instance.hasSelection()) {
-					SelectionController.instance.flipSelection(true)
-					Undo.addState()
-				}
-			}
+			tools.active.flip?.(true)
 			return false
 		})
 		hotkeys("shift+y", () => {
-			if (this.mode == Modes.COMPONENT) {
-				ComponentPlacer.instance.placeFlip(false)
-			} else {
-				if (SelectionController.instance.hasSelection()) {
-					SelectionController.instance.flipSelection(false)
-					Undo.addState()
-				}
-			}
+			tools.active.flip?.(false)
 			return false
 		})
 
@@ -868,17 +826,19 @@ export class MainController {
 			document.getElementById("addComponentButton").dispatchEvent(new MouseEvent("click"))
 			return false
 		})
+		// what has the focus gets it, too
+		hotkeys("enter", () => tools.active.finish?.())
 		hotkeys("esc", () => {
-			this.switchMode(Modes.DRAG_PAN)
+			tools.switchTo(selectTool)
 			return false
 		})
 		hotkeys("w", () => {
-			this.startPlacing(() => new WireComponent())
+			placeTool.place(() => new WireComponent())
 			return false
 		})
 		hotkeys("del, backspace", () => {
 			if (!SelectionController.instance.hasSelection()) {
-				this.switchMode(Modes.ERASE)
+				tools.switchTo(eraseTool)
 			} else {
 				SelectionController.instance.removeSelection()
 				Undo.addState()
@@ -886,7 +846,7 @@ export class MainController {
 			return false
 		})
 		hotkeys("t", () => {
-			this.startPlacing(() => new RectangleComponent(true))
+			placeTool.place(() => new RectangleComponent(true))
 			return false
 		})
 
@@ -914,7 +874,7 @@ export class MainController {
 		// when a valid shortcut button is pressed, simulate a click on the corresponding button for the component
 		for (const { shortcut, component } of shortcutDict) {
 			hotkeys(shortcut, () => {
-				this.switchMode(Modes.DRAG_PAN) //switch to standard mode to avoid weird states
+				tools.switchTo(selectTool) // avoids weird states
 				var componentButton = document.querySelector('[title="' + component + '"]')
 				var clickEvent = new MouseEvent("mouseup", { view: window, bubbles: true, cancelable: true })
 				componentButton?.dispatchEvent(clickEvent)
@@ -927,31 +887,32 @@ export class MainController {
 	 */
 	private async initCanvas() {
 		let canvasElement: SVGSVGElement = await waitForElementLoaded("canvas")
-		if (canvasElement) this.canvasController = new CanvasController(new SVG.Svg(canvasElement))
+		if (canvasElement) {
+			this.canvasController = new CanvasController(new SVG.Svg(canvasElement))
+			selectTool.addTo(this.canvasController.canvas)
+			listenToPointer(canvasElement, tools)
+			tools.subscribe((active) => {
+				canvasElement.classList.toggle("placing", active === placeTool)
+				this.canvasController.setPanning(active !== eraseTool)
+			})
+		}
 	}
 
 	/**
 	 * Init the mode change buttons.
 	 */
 	private initModeButtons() {
-		this.modeSwitchButtons.modeDragPan = document.getElementById("modeDragPan")
-		this.modeSwitchButtons.modeDrawLine = document.getElementById("modeDrawLine")
-		this.modeSwitchButtons.modeEraser = document.getElementById("modeEraser")
-
-		this.modeSwitchButtons.modeDragPan.addEventListener("click", () => this.switchMode(Modes.DRAG_PAN), {
-			passive: false,
-		})
-		this.modeSwitchButtons.modeDrawLine.addEventListener(
-			"click",
-			() => {
-				this.switchMode(Modes.DRAG_PAN)
-				this.modeSwitchButtons.modeDrawLine.classList.add("selected")
-				ComponentPlacer.instance.placeComponent(new WireComponent())
-			},
-			{ passive: false }
+		const [select, wire, erase] = ["modeDragPan", "modeDrawLine", "modeEraser"].map((id) =>
+			document.getElementById(id)
 		)
-		this.modeSwitchButtons.modeEraser.addEventListener("click", () => this.switchMode(Modes.ERASE), {
-			passive: false,
+		select.addEventListener("click", () => tools.switchTo(selectTool))
+		wire.addEventListener("click", () => placeTool.place(() => new WireComponent()))
+		erase.addEventListener("click", () => tools.switchTo(eraseTool))
+		tools.subscribe((active) => {
+			const placesWire = active === placeTool && placeTool.component instanceof WireComponent
+			wire.classList.toggle("selected", placesWire)
+			erase.classList.toggle("selected", active === eraseTool)
+			select.classList.toggle("selected", active !== eraseTool && !placesWire)
 		})
 	}
 
@@ -994,9 +955,7 @@ export class MainController {
 			const listener = (ev: MouseEvent) => {
 				ev.preventDefault()
 
-				this.switchMode(Modes.DRAG_PAN)
-				let newComponent = new PathLineComponent("short")
-				ComponentPlacer.instance.placeComponent(newComponent)
+				placeTool.place(() => new PathLineComponent("short"))
 
 				leftOffcanvasOC.hide()
 			}
@@ -1020,9 +979,7 @@ export class MainController {
 			const listener = (ev: MouseEvent) => {
 				ev.preventDefault()
 
-				this.switchMode(Modes.DRAG_PAN)
-				let newComponent = new PathLineComponent("open")
-				ComponentPlacer.instance.placeComponent(newComponent)
+				placeTool.place(() => new PathLineComponent("open"))
 
 				leftOffcanvasOC.hide()
 			}
@@ -1047,9 +1004,7 @@ export class MainController {
 			const listener = (ev: MouseEvent) => {
 				ev.preventDefault()
 
-				this.switchMode(Modes.DRAG_PAN)
-				let newComponent = new RectangleComponent(true)
-				ComponentPlacer.instance.placeComponent(newComponent)
+				placeTool.place(() => new RectangleComponent(true))
 
 				leftOffcanvasOC.hide()
 			}
@@ -1075,9 +1030,7 @@ export class MainController {
 			const listener = (ev: MouseEvent) => {
 				ev.preventDefault()
 
-				this.switchMode(Modes.DRAG_PAN)
-				let newComponent = new RectangleComponent(false)
-				ComponentPlacer.instance.placeComponent(newComponent)
+				placeTool.place(() => new RectangleComponent(false))
 
 				leftOffcanvasOC.hide()
 			}
@@ -1102,14 +1055,7 @@ export class MainController {
 
 			const listener = (ev: MouseEvent) => {
 				ev.preventDefault()
-				this.switchMode(Modes.COMPONENT)
-
-				if (ComponentPlacer.instance.component) {
-					ComponentPlacer.instance.placeCancel()
-				}
-
-				let newComponent = new EllipseComponent()
-				ComponentPlacer.instance.placeComponent(newComponent)
+				placeTool.place(() => new EllipseComponent())
 
 				leftOffcanvasOC.hide()
 			}
@@ -1135,14 +1081,7 @@ export class MainController {
 
 			const listener = (ev: MouseEvent) => {
 				ev.preventDefault()
-				this.switchMode(Modes.COMPONENT)
-
-				if (ComponentPlacer.instance.component) {
-					ComponentPlacer.instance.placeCancel()
-				}
-
-				let newComponent = new PolygonComponent()
-				ComponentPlacer.instance.placeComponent(newComponent)
+				placeTool.place(() => new PolygonComponent())
 
 				leftOffcanvasOC.hide()
 			}
@@ -1178,9 +1117,7 @@ export class MainController {
 			const listener = (ev: MouseEvent) => {
 				ev.preventDefault()
 
-				this.switchMode(Modes.DRAG_PAN)
-				let newComponent = new WireComponent(true)
-				ComponentPlacer.instance.placeComponent(newComponent)
+				placeTool.place(() => new WireComponent(true))
 
 				leftOffcanvasOC.hide()
 			}
@@ -1204,9 +1141,7 @@ export class MainController {
 			const listener = (ev: MouseEvent) => {
 				ev.preventDefault()
 
-				this.switchMode(Modes.DRAG_PAN)
-				let newComponent = new WireComponent(true, true)
-				ComponentPlacer.instance.placeComponent(newComponent)
+				placeTool.place(() => new WireComponent(true, true))
 
 				leftOffcanvasOC.hide()
 			}
@@ -1241,9 +1176,7 @@ export class MainController {
 			const listener = (ev: MouseEvent) => {
 				ev.preventDefault()
 
-				this.switchMode(Modes.DRAG_PAN)
-				let newComponent = new WireComponent(false, true)
-				ComponentPlacer.instance.placeComponent(newComponent)
+				placeTool.place(() => new WireComponent(false, true))
 
 				leftOffcanvasOC.hide()
 			}
@@ -1297,7 +1230,7 @@ export class MainController {
 		addComponentButton.addEventListener(
 			"click",
 			((ev: PointerEvent) => {
-				this.switchMode(Modes.DRAG_PAN)
+				tools.switchTo(selectTool)
 				leftOffcanvasOC.toggle()
 				if (leftOffcanvas.classList.contains("showing") && ev.pointerType !== "touch") {
 					searchBar.focus()
@@ -1380,19 +1313,11 @@ export class MainController {
 
 				const listener = (ev: MouseEvent) => {
 					ev.preventDefault()
-					this.switchMode(Modes.COMPONENT)
-
-					if (ComponentPlacer.instance.component) {
-						ComponentPlacer.instance.placeCancel()
-					}
-
-					let newComponent: CircuitComponent
-					if (symbol.isNodeSymbol) {
-						newComponent = new NodeSymbolComponent(symbol, preset?.options)
-					} else {
-						newComponent = new PathSymbolComponent(symbol)
-					}
-					ComponentPlacer.instance.placeComponent(newComponent)
+					placeTool.place(() =>
+						symbol.isNodeSymbol ?
+							new NodeSymbolComponent(symbol, preset?.options)
+						:	new PathSymbolComponent(symbol)
+					)
 
 					leftOffcanvasOC.hide()
 				}
@@ -1480,63 +1405,6 @@ export class MainController {
 				accordionItem.children[1]?.classList.add("show")
 			}
 		})
-	}
-
-	/**
-	 * Places a new component. What is going on ends before it is created: a new component is in the circuit at once, and
-	 * would be in the undo state of an interrupted drag.
-	 */
-	private startPlacing(create: () => CircuitComponent) {
-		this.switchMode(Modes.DRAG_PAN)
-		this.switchMode(Modes.COMPONENT)
-		ComponentPlacer.instance.placeComponent(create())
-	}
-
-	/**
-	 * Switches the mode. This deactivates the old controller and activates the new one.
-	 */
-	public switchMode(newMode: Modes) {
-		if (newMode == this.mode) return
-		let oldMode = this.mode
-		this.mode = newMode
-
-		switch (oldMode) {
-			case Modes.DRAG_PAN:
-				this.modeSwitchButtons.modeDragPan.classList.remove("selected")
-				CanvasController.instance.deactivatePanning()
-				SelectionController.instance.deactivateSelection()
-				break
-			case Modes.ERASE:
-				this.modeSwitchButtons.modeEraser.classList.remove("selected")
-				EraseController.instance.deactivate()
-				break
-			case Modes.COMPONENT:
-				this.modeSwitchButtons.modeDragPan.classList.remove("selected")
-				this.modeSwitchButtons.modeDrawLine.classList.remove("selected")
-				ComponentPlacer.instance.placeCancel()
-				CanvasController.instance.deactivatePanning()
-				break
-			default:
-				break
-		}
-
-		switch (newMode) {
-			case Modes.DRAG_PAN:
-				this.modeSwitchButtons.modeDragPan.classList.add("selected")
-				CanvasController.instance.activatePanning()
-				SelectionController.instance.activateSelection()
-				break
-			case Modes.ERASE:
-				this.modeSwitchButtons.modeEraser.classList.add("selected")
-				EraseController.instance.activate()
-				break
-			case Modes.COMPONENT:
-				this.modeSwitchButtons.modeDragPan.classList.add("selected")
-				CanvasController.instance.activatePanning()
-				break
-			default:
-				break
-		}
 	}
 
 	public updateTheme() {

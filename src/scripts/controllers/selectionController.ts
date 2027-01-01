@@ -1,14 +1,5 @@
 import * as SVG from "@svgdotjs/svg.js"
-import {
-	componentViews,
-	currentEditor,
-	MainController,
-	PropertyController,
-	CanvasController,
-	CircuitComponent,
-	Undo,
-	defaultStroke,
-} from "../internal"
+import { componentViews, currentEditor, MainController, PropertyController, CircuitComponent, Undo } from "../internal"
 
 export enum SelectionMode {
 	RESET,
@@ -34,152 +25,12 @@ export enum DistributionMode {
 export class SelectionController {
 	private static _instance: SelectionController
 
-	private selectionMode: number
-	private selectionStartPosition: SVG.Point
-	private selectionRectangle: SVG.Rect
-	private currentlyDragging: boolean
-	private selectionEnabled: boolean
-
 	/** In drawing order */
 	public get currentlySelectedComponents(): CircuitComponent[] {
 		return componentViews.getAll(currentEditor.selection.ids)
 	}
 	public get referenceComponent(): CircuitComponent | null {
 		return componentViews.get(currentEditor.selection.reference)
-	}
-
-	private constructor() {
-		this.selectionStartPosition = new SVG.Point()
-		this.selectionRectangle = CanvasController.instance.canvas.rect(0, 0).move(0, 0)
-		this.selectionRectangle
-			.stroke({
-				width: 0.5,
-				color: defaultStroke,
-			})
-			.fill("none")
-			.id("selectionRectangle")
-		this.selectionRectangle.addClass("pointerNone")
-		this.selectionEnabled = true
-		this.currentlyDragging = false
-		this.selectionMode = SelectionMode.RESET
-
-		this.selectionStart = this.selectionStart.bind(this)
-		this.selectionMove = this.selectionMove.bind(this)
-		this.selectionEnd = this.selectionEnd.bind(this)
-
-		CanvasController.instance.canvas.on("mousedown", this.selectionStart)
-		CanvasController.instance.canvas.on("touchstart", this.selectionStart)
-
-		CanvasController.instance.canvas.on("mousemove", this.selectionMove)
-		CanvasController.instance.canvas.on("touchmove", this.selectionMove)
-
-		CanvasController.instance.canvas.on("mouseup", this.selectionEnd)
-		CanvasController.instance.canvas.on("touchend", this.selectionEnd)
-
-		// released outside of the canvas, e.g. over the properties. On the canvas, the box has already ended here.
-		SVG.on(window, "mouseup touchend touchcancel", (evt: Event) => {
-			if (this.currentlyDragging) {
-				this.selectionEnd(evt as MouseEvent | TouchEvent)
-			}
-		})
-	}
-
-	private selectionStart(evt: MouseEvent | TouchEvent) {
-		if (!this.selectionEnabled || this.currentlyDragging) {
-			return
-		}
-
-		if (evt instanceof MouseEvent && evt.button !== 0) {
-			return
-		}
-
-		evt.preventDefault()
-
-		let shift = evt.shiftKey //||evt.detail.shiftKey
-		let ctrl =
-			evt.ctrlKey ||
-			(MainController.instance.isMac && evt.metaKey) ||
-			(MainController.instance.isMac && evt.metaKey)
-		if (shift) {
-			if (ctrl) {
-				this.selectionMode = SelectionMode.RESET
-			} else {
-				this.selectionMode = SelectionMode.ADD
-			}
-		} else {
-			if (ctrl) {
-				this.selectionMode = SelectionMode.SUB
-			} else {
-				this.selectionMode = SelectionMode.RESET
-			}
-		}
-
-		this.currentlyDragging = true
-		this.selectionStartPosition = CanvasController.eventToPoint(evt, false)
-
-		CanvasController.instance.canvas.put(this.selectionRectangle) // bring to front
-		this.selectionRectangle.move(this.selectionStartPosition.x, this.selectionStartPosition.y)
-	}
-
-	private selectionMove(evt: MouseEvent | TouchEvent) {
-		if (!this.selectionEnabled || !this.currentlyDragging) {
-			return
-		}
-
-		if (evt instanceof MouseEvent && evt.button !== 0) {
-			return
-		}
-
-		if (window.TouchEvent && evt instanceof TouchEvent && evt.touches.length > 1) {
-			this.currentlyDragging = false
-			this.selectionRectangle.size(0, 0).move(0, 0)
-			this.viewSelection(true)
-			return
-		}
-		let pt = CanvasController.eventToPoint(evt, false)
-		let dx = pt.x - this.selectionStartPosition.x
-		let dy = pt.y - this.selectionStartPosition.y
-		let moveX = this.selectionStartPosition.x
-		let moveY = this.selectionStartPosition.y
-		if (dx < 0) {
-			moveX += dx
-			dx = -dx
-		}
-		if (dy < 0) {
-			moveY += dy
-			dy = -dy
-		}
-		this.selectionRectangle.move(moveX, moveY)
-		this.selectionRectangle.attr("width", dx)
-		this.selectionRectangle.attr("height", dy)
-
-		this.previewSelection()
-	}
-
-	private selectionEnd(evt: MouseEvent | TouchEvent) {
-		if (CanvasController.instance.draggingFromInput) {
-			evt.preventDefault()
-			CanvasController.instance.draggingFromInput.focus()
-			return
-		}
-
-		if (!this.selectionEnabled) {
-			return
-		}
-
-		if (evt instanceof MouseEvent && evt.button !== 0) {
-			return
-		}
-
-		if (window.TouchEvent && evt instanceof TouchEvent && evt.touches.length > 0) {
-			return
-		}
-		if (this.currentlyDragging) {
-			this.updateSelectionWithRectangle()
-			this.currentlyDragging = false
-			this.selectionRectangle.size(0, 0)
-		}
-		PropertyController.instance.update()
 	}
 
 	public static get instance(): SelectionController {
@@ -189,58 +40,10 @@ export class SelectionController {
 		return SelectionController._instance
 	}
 
-	private updateSelectionWithRectangle() {
-		this.selectComponents(this.componentsInRectangle(), this.selectionMode)
-	}
-
-	/** Nothing after a click without moving. Doesn't use `bbox()`: for an empty rectangle, Chromium's is at (0, 0). */
-	private componentsInRectangle(): CircuitComponent[] {
-		const [x, y, width, height] = ["x", "y", "width", "height"].map((name) => +this.selectionRectangle.attr(name))
-		const box = new SVG.Box(x, y, width, height)
-		if (box.w == 0 && box.h == 0) {
-			return []
-		}
-		return MainController.instance.placedComponents.filter((comp) => comp.isInsideSelectionRectangle(box))
-	}
-
-	private previewSelection() {
-		const inside = new Set(this.componentsInRectangle())
-		if (this.selectionMode == SelectionMode.RESET) {
-			for (const component of MainController.instance.circuitComponents) {
-				component.viewSelected(inside.has(component))
-			}
-		} else if (this.selectionMode == SelectionMode.ADD) {
-			for (const component of MainController.instance.circuitComponents) {
-				component.viewSelected(component.isSelected || inside.has(component))
-			}
-		} else if (this.selectionMode == SelectionMode.SUB) {
-			for (const component of MainController.instance.circuitComponents) {
-				component.viewSelected(component.isSelected && !inside.has(component))
-			}
-		}
-	}
-
-	public activateSelection() {
-		this.selectionEnabled = true
-		for (const component of MainController.instance.circuitComponents) {
-			component.draggable(true)
-		}
-	}
-
-	public deactivateSelection() {
-		this.selectionEnabled = false
-		// otherwise an open selection box goes on when the selection is activated again
-		this.currentlyDragging = false
-		this.selectionRectangle.attr("width", 0)
-		this.selectionRectangle.attr("height", 0)
-		this.selectionMode = SelectionMode.RESET
+	/** Selects nothing */
+	public clear() {
 		currentEditor.selection.set([])
-		for (const component of MainController.instance.circuitComponents) {
-			component.isHovered = false
-			component.viewSelected(false)
-			component.draggable(false)
-		}
-		PropertyController.instance.update()
+		this.showSelection()
 	}
 
 	public viewSelection(show = true) {

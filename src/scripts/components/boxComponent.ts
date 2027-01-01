@@ -1,11 +1,9 @@
 import * as SVG from "@svgdotjs/svg.js"
 import {
-	AdjustDragHandler,
 	CanvasController,
 	defaultStroke,
 	MainController,
 	SelectionController,
-	SnapDragHandler,
 	SnapPoint,
 	type SnappingInfo,
 } from "../internal"
@@ -17,6 +15,7 @@ import { drawnStroke, type WithStroke } from "../model/features/stroke"
 import { type NodePlace, rotateBy } from "../model/geometry/nodePlace"
 import type { WithSize } from "../model/geometry/size"
 import type { Matrix, Vector } from "../model/values"
+import { dragTargets, type Handle } from "../tools/dragTargets"
 import { resizeSVG, selectedBoxWidth } from "../utils/selectionHelper"
 import { ModelComponent } from "./modelComponent"
 import { NodeLabelElement } from "./nodeLabelElement"
@@ -214,7 +213,7 @@ export abstract class BoxComponent<C extends Shape, Layout extends ShapeLayout> 
 			this.recalculateResizePoints()
 		} else {
 			for (const handle of this.handles.values()) {
-				AdjustDragHandler.snapDrag(this, handle, false)
+				dragTargets.remove(handle)
 				handle.remove()
 			}
 			this.handles.clear()
@@ -229,7 +228,7 @@ export abstract class BoxComponent<C extends Shape, Layout extends ShapeLayout> 
 		let toLocal: SVG.Matrix
 		let start: SVG.Point
 		let opposite: SVG.Point
-		AdjustDragHandler.snapDrag(this, handle, true, {
+		const dragHandle: Handle = {
 			dragStart: () => {
 				before = this.data
 				toLocal = this.getTransformMatrix().inverse()
@@ -253,7 +252,8 @@ export abstract class BoxComponent<C extends Shape, Layout extends ShapeLayout> 
 				})
 			},
 			dragEnd: () => true,
-		})
+		}
+		dragTargets.add({ element: handle, component: this, handle: dragHandle })
 		return handle
 	}
 
@@ -298,9 +298,8 @@ export abstract class BoxComponent<C extends Shape, Layout extends ShapeLayout> 
 	}
 
 	public remove(): void {
-		SnapDragHandler.snapDrag(this, false, this.dragElement)
+		dragTargets.remove(this.dragElement)
 		this.visualization.remove()
-		this.draggable(false)
 		this.viewSelected(false)
 		this.resizable(false)
 		this.selectionElement?.remove()

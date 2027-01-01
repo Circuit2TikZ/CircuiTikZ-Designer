@@ -1,8 +1,5 @@
 import * as SVG from "@svgdotjs/svg.js"
-import "@svgdotjs/svg.draggable.js"
 import {
-	MainController,
-	Modes,
 	SnapPoint,
 	SnappingInfo,
 	ButtonGridProperty,
@@ -11,11 +8,11 @@ import {
 	componentViews,
 	currentEditor,
 	Undo,
-	SnapDragHandler,
 	SnapCursorController,
 	PropertiesCollection,
 	PropertyCategories,
 } from "../internal"
+import { dragTargets } from "../tools/dragTargets"
 import { bringToFront, moveOneStep, sendToBack } from "../commands/order"
 import type { Component } from "../model/component"
 import {
@@ -205,17 +202,10 @@ export abstract class CircuitComponent {
 	 */
 	public abstract getSnappingInfo(): SnappingInfo
 
-	/**
-	 * Set this component draggable or not
-	 * @param drag if dragging should be enabled
-	 */
-	public draggable(drag: boolean): void {
-		if (drag) {
-			this.visualization.node.classList.add("draggable")
-		} else {
-			this.visualization.node.classList.remove("draggable")
-		}
-		SnapDragHandler.snapDrag(this, drag, this.dragElement)
+	/** The select tool can move it from now on */
+	public makeDraggable(): void {
+		this.visualization.node.classList.add("draggable")
+		dragTargets.add({ element: this.dragElement, component: this })
 	}
 
 	protected abstract recalculateResizePoints(): void
@@ -352,8 +342,7 @@ export abstract class CircuitComponent {
 	protected finishLoading(): void {
 		SnapCursorController.instance.visible = false
 		this.finishedPlacing = true
-		// not e.g. after undo with the eraser, a click would select it. The move tool makes all components draggable.
-		this.draggable(MainController.instance.mode === Modes.DRAG_PAN)
+		this.makeDraggable()
 	}
 
 	/**
@@ -387,7 +376,7 @@ export abstract class CircuitComponent {
 	 * remove the component from the canvas
 	 */
 	public remove(): void {
-		SnapDragHandler.snapDrag(this, false, this.dragElement)
+		dragTargets.remove(this.dragElement)
 		this.visualization.remove()
 		this.viewSelected(false)
 		this.selectionElement?.remove()
@@ -428,7 +417,7 @@ export abstract class CircuitComponent {
 	 */
 	public abstract placeStep(pos: SVG.Point, ev?: Event): boolean
 	/**
-	 * Called by ComponentPlacer after {@link placeStep}==true to clean up the component placement. Also instantly finishes the placement when called
+	 * Called by the place tool after {@link placeStep}==true to clean up the component placement. Also instantly finishes the placement when called
 	 */
 	public abstract placeFinish(): void // call this to force the placement to finish
 

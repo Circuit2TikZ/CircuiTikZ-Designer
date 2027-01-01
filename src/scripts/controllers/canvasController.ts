@@ -181,7 +181,7 @@ export class CanvasController {
 		new ResizeObserver(this.onResizeCanvas.bind(this)).observe(this.canvas.node)
 
 		// init pan & zoom
-		this.activatePanning()
+		this.setPanning(true)
 
 		// Drag picture with mouse
 		canvas.on("panning", this.movePaper, this, { passive: false })
@@ -289,47 +289,18 @@ export class CanvasController {
 		}
 	}
 
-	/**
-	 * Deactivate the mouse and touch panning feature temporary.
-	 *
-	 * Removes listeners from the canvas.
-	 */
-	public deactivatePanning() {
+	private canPan: boolean
+	/** Whether the right mouse button moves the canvas. Two fingers and the mouse wheel always do. */
+	public setPanning(enabled: boolean) {
+		if (enabled === this.canPan) return
+		this.canPan = enabled
 		// this listener must be inserted after the normal panZoom listeners --> unregister first
 		this.canvas.off("wheel.panZoom", this.movePaper)
-		// re-init pan & zoom
 		this.canvas.panZoom({
-			panning: false, // still enabled for two finger & wheel zoom panning
+			panning: enabled,
 			pinchZoom: true,
 			wheelZoom: true,
-			panButton: 99, // deactivates panning using any mouse button
-			oneFingerPan: false,
-			zoomFactor: this.zoomFactor,
-			zoomMin: this.zoomMin,
-			zoomMax: this.zoomMax, // dbg; default 5
-		})
-
-		// Listens for same event as svg.panzoom.js, but is added thereafter. Thus this gets called after panzoom is
-		// done moving the picture.
-		// @param {WheelEvent} evt
-		this.canvas.on("wheel.panZoom", this.movePaper, this, { passive: true })
-	}
-
-	/**
-	 * Activate the mouse and touch panning  feature. The initial state is active. Call this function only, if you
-	 * previously called {@link deactivatePanning}.
-	 *
-	 * Adds listeners to the canvas.
-	 */
-	public activatePanning() {
-		// this listener must be inserted after the normal panZoom listeners --> unregister first
-		this.canvas.off("wheel.panZoom", this.movePaper)
-		// init pan & zoom
-		this.canvas.panZoom({
-			panning: true,
-			pinchZoom: true,
-			wheelZoom: true,
-			panButton: 2,
+			panButton: enabled ? 2 : 99,
 			oneFingerPan: false,
 			zoomFactor: this.zoomFactor,
 			zoomMin: this.zoomMin,

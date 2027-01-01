@@ -57,11 +57,8 @@ export class GroupComponent extends CircuitComponent {
 	public getSnappingInfo(): SnappingInfo {
 		return { additionalSnappingPoints: [], trackedSnappingPoints: this.snappingPoints }
 	}
-	public draggable(drag: boolean): void {
-		for (const element of this.groupedComponents) {
-			element.draggable(drag)
-		}
-	}
+	/** Its members are draggable, and move the whole group */
+	public makeDraggable(): void {}
 	public resizable(resize: boolean): void {
 		// Not all components are resizable, so this is not implemented here
 	}

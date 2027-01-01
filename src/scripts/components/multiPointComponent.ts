@@ -1,8 +1,9 @@
 import * as SVG from "@svgdotjs/svg.js"
-import { AdjustDragHandler, MainController, SelectionController, SnapCursorController } from "../internal"
+import { MainController, SelectionController, SnapCursorController } from "../internal"
 import type { Component } from "../model/component"
 import type { Box } from "../model/measure"
 import { isSamePoint, type Vector } from "../model/values"
+import { dragTargets } from "../tools/dragTargets"
 import { resizeSVG } from "../utils/selectionHelper"
 import { plain } from "./boxComponent"
 import { ModelComponent } from "./modelComponent"
@@ -61,14 +62,18 @@ export abstract class MultiPointComponent<C extends Component> extends ModelComp
 				const handle = resizeSVG()
 				handle.node.style.cursor = "move"
 				let before: Vector
-				AdjustDragHandler.snapDrag(this, handle, true, {
-					dragStart: () => {
-						before = this.points[index]
-					},
-					dragMove: (pos, ev) => this.movePointTo(index, plain(pos), ev),
-					dragEnd: () => {
-						this.update()
-						return !isSamePoint(before, this.points[index])
+				dragTargets.add({
+					element: handle,
+					component: this,
+					handle: {
+						dragStart: () => {
+							before = this.points[index]
+						},
+						dragMove: (pos, ev) => this.movePointTo(index, plain(pos), ev),
+						dragEnd: () => {
+							this.update()
+							return !isSamePoint(before, this.points[index])
+						},
 					},
 				})
 				return handle
@@ -76,7 +81,7 @@ export abstract class MultiPointComponent<C extends Component> extends ModelComp
 			this.recalculateResizePoints()
 		} else {
 			for (const handle of this.handles) {
-				AdjustDragHandler.snapDrag(this, handle, false)
+				dragTargets.remove(handle)
 				handle.remove()
 			}
 			this.handles = []

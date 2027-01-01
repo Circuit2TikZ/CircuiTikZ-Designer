@@ -14,6 +14,7 @@ import {
 	convertSaveFile,
 	createComponents,
 	currentEditor,
+	selectTool,
 } from "../internal"
 import { writeCircuit } from "../save/writeCircuit"
 import { keepLook } from "../ctikz/keepLook"
@@ -90,8 +91,8 @@ export class SaveController {
 		const components = createComponents(saved)
 
 		if (selectComponents) {
-			SelectionController.instance.deactivateSelection()
-			SelectionController.instance.activateSelection()
+			selectTool.cancel()
+			SelectionController.instance.clear()
 			SelectionController.instance.selectComponents(components, SelectionMode.RESET)
 		}
 		Undo.addState()

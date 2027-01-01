@@ -67,6 +67,22 @@ test("a component is placed with a tap and dragged with a finger", async ({ app 
 	expect(after.position.y).toBeLessThan(before.position.y - 50)
 })
 
+test("resistors and wires are placed with taps", async ({ app, page }) => {
+	await fromLibrary(app, "Resistor (american)")
+	await tap(app, 1, 2)
+	await tap(app, 3, 2)
+	await page.locator("#modeDrawLine").evaluate((button: HTMLElement) => button.click())
+	await tap(app, 1, 4)
+	await tap(app, 3, 5)
+	// the last point again ends it
+	await tap(app, 3, 5)
+	const [resistor, wire, ...others] = await components(app)
+	expect(resistor).toMatchObject({ id: "american resistor", points: [{}, {}] })
+	expect(wire.type).toBe("wire")
+	expect(wire.points).toHaveLength(2)
+	expect(others).toEqual([])
+})
+
 test("two fingers move the canvas, also during a drag", async ({ app }) => {
 	await fromLibrary(app, "NMOS")
 	await tap(app, 2, 2)

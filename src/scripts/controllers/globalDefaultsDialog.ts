@@ -10,12 +10,12 @@ import { offValue, valueName } from "../ctikz/optionSwitches"
 import {
 	EnvironmentVariableController,
 	GlobalDefaults,
-	MainController,
-	Modes,
 	OptionValue,
 	parseOption,
 	SectionHeaderProperty,
 	Undo,
+	selectTool,
+	tools,
 } from "../internal"
 
 /** Keys of the whole document with a number, and what they do */
@@ -136,7 +136,7 @@ export class GlobalDefaultsDialog {
 
 	public open() {
 		// as for every change of a property: a component that is being placed isn't part of the circuit yet
-		MainController.instance.switchMode(Modes.DRAG_PAN)
+		tools.switchTo(selectTool)
 		if (!this.built) {
 			this.build()
 			this.built = true

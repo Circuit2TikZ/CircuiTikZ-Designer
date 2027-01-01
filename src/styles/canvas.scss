@@ -12,6 +12,9 @@ svg.mainCanvas {
 .draggable {
 	cursor: grab;
 }
+.placing .draggable {
+	cursor: inherit;
+}
 // .draggable:hover{
 // 	box-shadow: 5;
 // }

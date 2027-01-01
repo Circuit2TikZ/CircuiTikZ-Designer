@@ -14,6 +14,7 @@ import {
 	UnknownComponent,
 	Undo,
 	createComponent,
+	selectTool,
 } from "../internal"
 import { keepLook } from "../ctikz/keepLook"
 import { makeNamesUnique } from "../utils/uniqueNames"
@@ -106,8 +107,8 @@ export function applyImportResult(result: ImportResult, opts: ApplyOptions): Cir
 
 	// --------------------- Post-apply bookkeeping -------------------------- //
 	if (opts.selectImported && hydrated.length > 0) {
-		SelectionController.instance.deactivateSelection()
-		SelectionController.instance.activateSelection()
+		selectTool.cancel()
+		SelectionController.instance.clear()
 		SelectionController.instance.selectComponents(hydrated, SelectionMode.RESET)
 	}
 

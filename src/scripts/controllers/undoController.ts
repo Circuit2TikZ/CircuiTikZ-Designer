@@ -1,12 +1,4 @@
-import {
-	ComponentPlacer,
-	currentEditor,
-	EraseController,
-	interruptDrag,
-	MainController,
-	SelectionController,
-	SnapController,
-} from "../internal"
+import { currentEditor, MainController, SelectionController, SnapController, placeTool, tools } from "../internal"
 
 /** Undo steps, see `state/history.ts`. Here is what else has to happen on the page. */
 export class Undo {
@@ -24,32 +16,24 @@ export class Undo {
 	}
 
 	public static undo() {
-		Undo.finishHeldMouse()
+		tools.active.closeStep?.()
 		if (currentEditor.history.undo()) {
 			Undo.showState()
 		}
 	}
 
 	public static redo() {
-		Undo.finishHeldMouse()
+		tools.active.closeStep?.()
 		if (currentEditor.history.redo()) {
 			Undo.showState()
 		}
 	}
 
-	/** What a held mouse button changed until now has no step yet. It is the one to undo. */
-	private static finishHeldMouse() {
-		interruptDrag()
-		if (EraseController.instance.isErasing) {
-			Undo.addState()
-		}
-	}
-
 	private static showState() {
 		SelectionController.instance.showSelection()
-		if (ComponentPlacer.instance.component) {
+		if (placeTool.component) {
 			// it snaps to the components that are there now
-			SnapController.instance.updateSnapPoints(ComponentPlacer.instance.component, false)
+			SnapController.instance.updateSnapPoints(placeTool.component, false)
 		}
 		MainController.instance.scheduleTabSave()
 	}

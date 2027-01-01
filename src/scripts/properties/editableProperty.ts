@@ -1,4 +1,4 @@
-import { MainController, Modes } from "../internal"
+import { selectTool, tools } from "../internal"
 
 type ChangeEvent<T> = {
 	previousValue: T
@@ -40,7 +40,7 @@ export abstract class EditableProperty<T> {
 		// make sure to be in drag_pan mode when changing any value
 		this.changeListeners = [
 			(ev) => {
-				MainController.instance.switchMode(Modes.DRAG_PAN)
+				tools.switchTo(selectTool)
 			},
 		]
 		if (initialValue !== undefined) {
