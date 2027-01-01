@@ -40,7 +40,7 @@ async function touch(
 const components = async (app: App) => {
 	await app.page.locator("#saveButton").evaluate((button: HTMLElement) => button.click())
 	const saved = JSON.parse(await app.page.locator("#exportedContent").inputValue())
-	await app.page.locator("#exportModal .btn-close").tap()
+	await app.page.locator("#exportModal [aria-label=Close]").tap()
 	await expect(app.page.locator("#exportModal")).toBeHidden()
 	return saved.components
 }

@@ -192,6 +192,7 @@ const general = {
 	},
 	placeWire: {
 		name: "Wire",
+		icon: "polyline",
 		shortcuts: ["w"],
 		run: (app) => placeEntry(app, libraryEntry("shape:Wire")),
 	},

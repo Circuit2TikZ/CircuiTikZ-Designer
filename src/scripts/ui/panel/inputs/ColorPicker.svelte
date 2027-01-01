@@ -48,7 +48,7 @@
 		<span class={["flex-1 truncate text-left", color === null && "text-muted-foreground"]}>{color ?? text}</span>
 		<Icon name="expand_more" size={16} />
 	</Popover.Trigger>
-	<!-- Not modal. Holding the focus would also fight with the dialogs of Bootstrap, which do the same. -->
+	<!-- Not modal -->
 	<Popover.Content class="w-56 gap-3 p-3" align="start" trapFocus={false}>
 		<div class="grid grid-cols-8 gap-1">
 			{#each COLORS as each (each)}
@@ -78,9 +78,12 @@
 				placeholder="#2f586e"
 				value={color ?? ""}
 				onchange={({ currentTarget }) => {
-					const code = "#" + currentTarget.value.trim().replace(/^#/, "").toLowerCase()
-					if (/^#[0-9a-f]{6}$/.test(code)) change(code)
-					else currentTarget.value = color ?? ""
+					const digits = currentTarget.value.trim().replace(/^#/, "").toLowerCase()
+					// "123" is short for "112233"
+					if (/^([0-9a-f]{3}){1,2}$/.test(digits)) {
+						change("#" + (digits.length === 3 ? digits.replace(/./g, "$&$&") : digits))
+					}
+					currentTarget.value = color ?? ""
 				}} />
 		</div>
 	</Popover.Content>

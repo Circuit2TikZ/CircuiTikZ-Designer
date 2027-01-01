@@ -23,13 +23,14 @@ export function listenToShortcuts(app: App) {
 	// Behind an open dialog only undo and redo work: "Del" on one of its buttons would delete the selection. In a popup,
 	// Escape only closes it, and letters search in a list.
 	const acceptsShortcuts = hotkeys.filter
-	hotkeys.filter = (event) =>
-		acceptsShortcuts(event) &&
-		!(event.target as Element).closest?.(
-			"#overlays, [aria-haspopup=listbox], [aria-haspopup][aria-expanded=true]"
-		) &&
-		(!document.querySelector(".modal.show") ||
-			((event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase())))
+	const popups = "#overlays, [aria-haspopup=listbox], [aria-haspopup][aria-expanded=true]"
+	hotkeys.filter = (event) => {
+		if (!acceptsShortcuts(event)) return false
+		if (document.querySelector(".modal.show, [data-dialog-content]")) {
+			return (event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase())
+		}
+		return !(event.target as Element).closest?.(popups)
+	}
 
 	for (const [shortcut, candidates] of byShortcut()) {
 		hotkeys(keysOf(shortcut), () => {

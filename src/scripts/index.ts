@@ -11,21 +11,23 @@ import { Clipboard } from "./commands/clipboard"
 import { Editor } from "./editor/editor"
 import { Settings } from "./state/settings"
 import { ViewSettings } from "./state/viewSettings"
-import { ExportDialog } from "./ui/dialogs/exportDialog"
-import { GlobalDefaultsDialog } from "./ui/dialogs/globalDefaultsDialog"
-import { ImportDialog } from "./ui/dialogs/importDialog"
-import { ImportReport } from "./ui/dialogs/importReport"
-import { initHeader } from "./ui/header"
+import TabsDialog from "./ui/dialogs/TabsDialog.svelte"
+import ExportDialog from "./ui/dialogs/ExportDialog.svelte"
+import GlobalDefaultsDialog from "./ui/dialogs/GlobalDefaultsDialog.svelte"
+import ImportDialog from "./ui/dialogs/ImportDialog.svelte"
+import ImportReport from "./ui/dialogs/ImportReport.svelte"
+import { Modal } from "bootstrap"
+import AboutDialog from "./ui/dialogs/AboutDialog.svelte"
+import Header from "./ui/header/Header.svelte"
+import Toolbar from "./ui/header/Toolbar.svelte"
 import Library from "./ui/library/Library.svelte"
 import { LibraryState } from "./ui/library/libraryState.svelte"
 import Panel from "./ui/panel/Panel.svelte"
 import { PanelState } from "./ui/panel/panelState.svelte"
 import { listenToShortcuts } from "./ui/shortcuts"
 import { Tabs } from "./ui/tabs"
-import { initTooltips } from "./ui/tooltips"
-import { showWarning } from "./ui/warningToast"
+import Warning from "./ui/dialogs/Warning.svelte"
 import { mount } from "svelte"
-import { version } from "../../package.json"
 
 const settings = new Settings(window.matchMedia("(prefers-color-scheme: dark)").matches)
 const view = new ViewSettings()
@@ -41,27 +43,52 @@ const app: App = {
 		openLibrary: () => library.open(),
 		showUsed: (entry) => library.addRecent(entry),
 		openImport: (tab) => importDialog.open(tab),
-		showSaveFile: (json) => exportDialog.exportJSON(json),
-		showTikz: (code) => exportDialog.exportCircuiTikZ(code),
-		showSvg: (parts) => exportDialog.exportSVG(parts),
-		warn: showWarning,
+		showSaveFile: (json) => exportDialog.showJson(json),
+		showTikz: (code) => exportDialog.showTikz(code),
+		showSvg: (parts) => exportDialog.showSvg(parts),
+		warn: (message) => warning.show(message),
 	},
 }
 
-for (const element of document.getElementsByClassName("version")) {
-	element.textContent = `v${version}`
-}
 const library = new LibraryState(app, settings)
-initHeader(app, settings, library)
-initTooltips()
+settings.subscribe(() => {
+	document.documentElement.setAttribute("data-bs-theme", settings.darkMode ? "dark" : "light")
+})
+document.getElementById("canvas").addEventListener("pointerdown", () => library.closeIfNarrow())
+mount(Header, {
+	target: document.getElementById("header"),
+	props: {
+		app,
+		settings,
+		open(dialog) {
+			if (dialog === "defaults") globalDefaults.open()
+			else if (dialog === "about") aboutDialog.open()
+			else if (dialog === "tabs") void tabsDialog.open()
+			else Modal.getOrCreateInstance("#helpModal").show()
+		},
+	},
+})
+mount(Toolbar, { target: document.getElementById("toolbar"), props: { app, library } })
 mount(Panel, {
 	target: document.getElementById("properties"),
 	props: { app, view, panel: new PanelState(app) },
 })
-new GlobalDefaultsDialog(app)
-const exportDialog = new ExportDialog(view)
-const importDialog = new ImportDialog(app, new ImportReport())
+/** Where the dialogs and other popups are */
+const overlays = document.getElementById("overlays")
+const warning = mount(Warning, { target: overlays })
+const aboutDialog = mount(AboutDialog, { target: overlays })
+const globalDefaults = mount(GlobalDefaultsDialog, { target: overlays, props: { app } })
+const exportDialog = mount(ExportDialog, { target: overlays, props: { view } })
+const importReport = mount(ImportReport, {
+	target: overlays,
+	props: { retry: (text, format) => importDialog.retry(text, format) },
+})
+const importDialog = mount(ImportDialog, {
+	target: overlays,
+	props: { app, report: (result) => importReport.show(result) },
+})
 const tabs = new Tabs(app, view)
+const tabsDialog = mount(TabsDialog, { target: overlays, props: { tabs } })
 
 // The circuit can only be drawn with the fonts and MathJax
 await Promise.all([loadMathJax(), document.fonts.load("1em Computer Modern Serif"), loadTextConverter()])

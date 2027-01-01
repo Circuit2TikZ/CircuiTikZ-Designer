@@ -85,17 +85,23 @@ test("what is one undo step, and what is none", async ({ app, page }) => {
 	expect(await app.state()).toBe(both)
 
 	// behind the dialog of the global defaults
-	await page.locator("#globalDefaultsButton").click()
-	const choice = page.locator("#globalDefaultsDocument select")
-	await choice.nth(1).selectOption("american")
-	await choice.nth(0).selectOption("12")
+	const dialog = await app.openDefaults()
+	await app.choose("Voltage style", "American", dialog)
+	await app.choose("Document font size", "12pt", dialog)
+	const voltages = app.list("Voltage style", dialog)
 	await undo(app)
-	await expect(choice.nth(0)).toHaveValue("10")
-	await expect(choice.nth(1)).toHaveValue("american")
+	await expect(dialog.getByRole("radio", { name: "10pt" })).toBeChecked()
+	await expect(voltages).toContainText("American")
 	await undo(app)
-	await expect(choice.nth(1)).toHaveValue("european")
+	await expect(voltages).toContainText("European (default)")
 	await redo(app)
-	await expect(choice.nth(1)).toHaveValue("american")
+	await expect(voltages).toContainText("American")
+	// a number is one step, no matter how many keys it needs
+	const thickness = dialog.getByRole("spinbutton", { name: "Bipole line thickness" })
+	const before = await thickness.inputValue()
+	await app.fill(thickness, "3.25")
+	await undo(app)
+	await expect(thickness).toHaveValue(before)
 })
 
 /** Mulberry32, as in monkey.spec.ts */
@@ -180,12 +186,26 @@ for (const seed of seeds) {
 			[
 				"defaults",
 				async () => {
-					await page.locator("#globalDefaultsButton").click()
-					const select = page.locator("#globalDefaultsDocument select")
-					await select.nth(pick([0, 1, 2, 3])).selectOption({ index: pick([0, 1, 2]) })
-					// the tooltip of the button, which is over the dialog, stays until the mouse moves
-					await page.mouse.move(640, 700)
-					await page.locator("#globalDefaultsModal .btn-close").click()
+					const dialog = await app.openDefaults()
+					const choice = pick([
+						"Document font size",
+						"Voltage style",
+						"Voltage direction convention",
+						"Label orientation",
+					])
+					if (choice === "Document font size") {
+						await dialog
+							.getByRole("radio")
+							.nth(pick([0, 1, 2]))
+							.click()
+					} else {
+						await app.list(choice, dialog).click()
+						await page
+							.getByRole("option")
+							.nth(pick([0, 1, 2]))
+							.click()
+					}
+					await page.locator("#globalDefaultsModal [aria-label=Close]").click()
 					await app.dialogClosed("#globalDefaultsModal")
 				},
 			],
@@ -196,7 +216,7 @@ for (const seed of seeds) {
 
 		await app.importText(circuit)
 		await app.hasReport()
-		const report = page.locator("#importReportModal .btn-close")
+		const report = page.locator("#importReportModal [aria-label=Close]")
 		if (await report.isVisible()) await report.click()
 		await app.dialogClosed("#importReportModal")
 		await app.click(4, 2)
@@ -210,8 +230,8 @@ for (const seed of seeds) {
 			done.push(name)
 			await act()
 			// "Delete" without a selection is the eraser
-			await expect(page.locator(".modal.show")).toHaveCount(0)
-			if ((await page.locator("#modeEraser.selected").count()) > 0) await app.press("Escape")
+			await expect(page.locator(".modal.show, [data-dialog-content]")).toHaveCount(0)
+			if ((await page.locator("#modeEraser[aria-pressed=true]").count()) > 0) await app.press("Escape")
 			const state = await app.state()
 			if (state != states.at(-1)) {
 				states.push(state)

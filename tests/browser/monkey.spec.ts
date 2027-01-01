@@ -125,7 +125,7 @@ for (const seed of seeds) {
 			],
 			// beside the canvas, so some of the next clicks are in it
 			["library", () => page.locator("#addComponentButton").click()],
-			["dark mode", () => page.locator("#darkModeSwitch").click()],
+			["dark mode", () => page.locator("#themeButton").click()],
 			["zoom", () => page.mouse.wheel(0, pick([-100, 100]))],
 			...keys("Control+z", "Control+z", "Control+y", "Control+a", "Control+c", "Control+v", "Control+x"),
 			...keys("Control+r", "Control+Shift+R", "Shift+X", "Shift+Y", "Delete", "Escape", "ArrowUp", "ArrowRight"),

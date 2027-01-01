@@ -43,23 +43,21 @@ const broken: Record<string, string> = {
 
 test("broken imports are reported and break nothing", async ({ app, page, errors }) => {
 	test.setTimeout(90_000)
-	let messages = 0
-	page.on("dialog", (dialog) => {
-		messages++
-		return dialog.accept()
-	})
+	const message = page.locator("#loadModal [role=alert]")
 	await app.place("c", [2, 5], [4, 5])
 	for (const [name, text] of Object.entries(broken)) {
 		try {
-			messages = 0
 			const before = (await app.components()).length
 			await app.press("Control+Shift+O")
 			await page.locator("#pasteTextArea").fill(text)
 			await page.locator("#loadJSONButton").click()
 			// either the dialog stays open after a message, or it closes and there can be a report
-			await expect.poll(async () => messages > 0 || !(await page.locator("#loadModal").isVisible())).toBe(true)
-			const dialog = messages > 0 ? "#loadModal" : "#importReportModal"
-			if (messages > 0 || (await app.hasReport())) await page.locator(`${dialog} .btn-close`).click()
+			await expect
+				.poll(async () => (await message.isVisible()) || !(await page.locator("#loadModal").isVisible()))
+				.toBe(true)
+			const isRefused = await message.isVisible()
+			const dialog = isRefused ? "#loadModal" : "#importReportModal"
+			if (isRefused || (await app.hasReport())) await page.locator(`${dialog} [aria-label=Close]`).click()
 			await app.dialogClosed(dialog)
 
 			// what was there is still there, and the app can be used with whatever was imported
@@ -95,7 +93,7 @@ test("an unknown component stays in the file", async ({ app, page }) => {
 	}
 	await app.importText(saveFile(unknown))
 	await expect(page.locator("#importReportDiagnostics")).toContainText("from the future")
-	await page.locator("#importReportModal .btn-close").click()
+	await page.locator("#importReportModal [aria-label=Close]").click()
 	await app.dialogClosed("#importReportModal")
 	await app.press("Control+a")
 	await app.press("ArrowRight")
@@ -121,7 +119,7 @@ test("importing replaces the circuit only if that is chosen", async ({ app, page
 	expect((await app.components()).map(({ id }) => id)).toEqual(["capacitor", "nmos"])
 	await page.locator("#loadButton").click()
 	await page.locator("#loadCheckRemove").check()
-	await page.locator("#loadModal .btn-close").click()
+	await page.locator("#loadModal [aria-label=Close]").click()
 	await app.dialogClosed("#loadModal")
 	await app.importText("\\node[pmos] at (3, 3) {};")
 	expect((await app.components()).map(({ id }) => id)).toEqual(["pmos"])

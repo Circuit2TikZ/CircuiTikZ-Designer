@@ -30,7 +30,7 @@ test("a circuit is drawn with the mouse", async ({ app, page }) => {
 	await app.click(8, 5)
 	await app.press("Escape")
 	expect(await app.components()).toHaveLength(4)
-	await expect(page.locator("#modeDragPan")).toHaveClass(/selected/)
+	await expect(page.locator("#modeDragPan")).toHaveAttribute("aria-pressed", "true")
 })
 
 test("undo and redo work after placing and deleting, and update the selection", async ({ app, page }) => {
@@ -181,4 +181,22 @@ test("shortcuts do nothing to a component that isn't selected any more", async (
 	const before = await app.save()
 	for (const key of ["Delete", "Control+r", "Shift+X", "Control+x"]) await app.press(key)
 	expect(await app.save()).toBe(before)
+})
+
+test("a warning about what was pasted stays until it is closed", async ({ app, page }) => {
+	await app.importText("\\draw (2, 5) to[european resistor, v=$u$] (4, 5);")
+	await app.press("Control+a")
+	await app.press("Control+c")
+	// what was copied can't keep its convention, it applies to the whole picture
+	const dialog = await app.openDefaults()
+	await app.choose("Voltage direction convention", "RP", dialog)
+	await dialog.locator("[aria-label=Close]").click()
+	await app.dialogClosed("#globalDefaultsModal")
+	await app.press("Control+v")
+	const warning = page.locator("#overlays > [role=alert]")
+	await expect(warning).toContainText("convention")
+	await app.click(5, 2)
+	await expect(warning).toBeVisible()
+	await warning.getByRole("button", { name: "Close" }).click()
+	await expect(warning).toBeHidden()
 })

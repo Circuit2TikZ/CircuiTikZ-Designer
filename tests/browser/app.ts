@@ -104,7 +104,7 @@ export class App {
 		// the SVG is formatted before the dialog opens
 		await content.waitFor()
 		const text = await content.inputValue()
-		await this.page.locator("#exportModal .btn-close").click()
+		await this.page.locator("#exportModal [aria-label=Close]").click()
 		await this.dialogClosed("#exportModal")
 		return text
 	}
@@ -112,7 +112,7 @@ export class App {
 	/** A dialog can only be opened again when the last one is completely gone, with its backdrop */
 	async dialogClosed(dialog: string) {
 		await this.page.locator(dialog).waitFor({ state: "hidden" })
-		await this.page.locator(".modal-backdrop").waitFor({ state: "detached" })
+		await this.page.locator(".modal-backdrop, [data-dialog-overlay]").waitFor({ state: "detached" })
 	}
 
 	save = () => this.exported("#saveButton")
@@ -125,19 +125,20 @@ export class App {
 	 */
 	state(button: "saveButton" | "exportCircuiTikZButton" | "exportSVGButton" = "saveButton") {
 		return this.page.evaluate(async (button) => {
-			const modal = document.getElementById("exportModal")
-			const next = (event: string) =>
-				new Promise((resolve, reject) => {
-					modal.addEventListener(event, resolve, { once: true })
-					setTimeout(() => reject(new Error(`The export dialog has no "${event}"`)), 5000)
-				})
-			const shown = next("shown.bs.modal")
+			const content = () => document.getElementById("exportedContent") as HTMLTextAreaElement
+			const until = async (isOpen: boolean) => {
+				const end = performance.now() + 5000
+				while (Boolean(content()) !== isOpen) {
+					if (performance.now() > end)
+						throw new Error(`The export dialog doesn't ${isOpen ? "open" : "close"}`)
+					await new Promise((resolve) => setTimeout(resolve))
+				}
+			}
 			document.getElementById(button).click()
-			await shown
-			const text = (document.getElementById("exportedContent") as HTMLTextAreaElement).value
-			const hidden = next("hidden.bs.modal")
-			modal.querySelector<HTMLElement>(".btn-close").click()
-			await hidden
+			await until(true)
+			const text = content().value
+			document.querySelector<HTMLElement>("#exportModal [aria-label=Close]").click()
+			await until(false)
 			return text
 		}, button)
 	}
@@ -161,7 +162,12 @@ export class App {
 	 */
 	async hasReport() {
 		await this.page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 200)))
-		if ((await this.page.locator("#importReportModal, .modal-backdrop").filter({ visible: true }).count()) == 0) {
+		if (
+			(await this.page
+				.locator("#importReportModal, .modal-backdrop, [data-dialog-overlay]")
+				.filter({ visible: true })
+				.count()) == 0
+		) {
 			return false
 		}
 		await this.page.locator("#importReportModal").waitFor()
@@ -198,8 +204,8 @@ export class App {
 	toggle = (label: string) => this.property(label, "button[role=switch]")
 
 	/** Chooses an entry, which is in a list or one of a few buttons */
-	async choose(label: string, entry: string) {
-		const control = this.panel.locator(
+	async choose(label: string, entry: string, parent = this.panel) {
+		const control = parent.locator(
 			`[aria-haspopup=listbox][aria-label="${label}"], [role=radiogroup][aria-label="${label}"]`
 		)
 		if ((await control.first().getAttribute("role")) == "radiogroup") {
@@ -208,6 +214,15 @@ export class App {
 			await control.first().click()
 			await this.page.getByRole("option", { name: entry, exact: true }).click()
 		}
+	}
+
+	/** The button that shows the chosen entry and opens the list */
+	list = (label: string, parent = this.panel) => parent.locator(`[aria-haspopup=listbox][aria-label="${label}"]`)
+
+	/** Opens the dialog of the global defaults */
+	async openDefaults() {
+		await this.page.locator("#globalDefaultsButton").click()
+		return this.page.locator("#globalDefaultsModal")
 	}
 
 	/** The button that shows a color and opens the popup */

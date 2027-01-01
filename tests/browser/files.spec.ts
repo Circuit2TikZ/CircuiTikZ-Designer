@@ -21,7 +21,7 @@ test("a saved file is loaded again without changes", async ({ app, page }, testI
 	const file = testInfo.outputPath("Circuit.json")
 	await download.saveAs(file)
 	expect(await readFile(file, "utf8")).toBe(saved)
-	await page.locator("#exportModal .btn-close").click()
+	await page.locator("#exportModal [aria-label=Close]").click()
 	await app.dialogClosed("#exportModal")
 
 	await app.press("Control+a")
@@ -30,6 +30,8 @@ test("a saved file is loaded again without changes", async ({ app, page }, testI
 
 	await page.locator("#loadButton").click()
 	await page.locator("#file-input").setInputFiles(file)
+	// only the open tab is there
+	await expect(page.locator("#pasteTextArea")).toBeHidden()
 	await page.locator("#loadJSONButton").click()
 	await app.dialogClosed("#loadModal")
 	expect(await app.save()).toBe(saved)
@@ -53,7 +55,7 @@ test("the import report names what can't be imported", async ({ app, page }) => 
 	await app.importText("\\draw (0, 0) to[american resistor] (2, 0);\n\\node[notasymbol] at (3, 3) {};")
 	await expect(page.locator("#importReportModal")).toBeVisible()
 	await expect(page.locator("#importReportDiagnostics")).toContainText("notasymbol")
-	await page.locator("#importReportModal .btn-close").click()
+	await page.locator("#importReportModal [aria-label=Close]").click()
 	expect((await app.components())[0]).toMatchObject({ id: "american resistor" })
 })
 
@@ -94,7 +96,7 @@ test("texts from a file never run code", async ({ app, page }) => {
 		// the imported component is selected, so the panel shows its texts, too
 		await app.importText(saveFile(component))
 		if (component.id == attack) {
-			await page.locator("#importReportModal .btn-close").click()
+			await page.locator("#importReportModal [aria-label=Close]").click()
 			await expect(app.panelTitle).not.toHaveText("Nothing selected")
 		}
 		expect(await app.components()).toHaveLength(index + 1)

@@ -67,11 +67,6 @@ svg text {
 	user-select: none;
 }
 
-#darkModeLabel,
-#darkModeSwitch {
-	cursor: pointer;
-}
-
 // .vertical-line{
 // 	width: 1px; /* Line width */
 // 	min-width: 1px;
@@ -137,9 +132,6 @@ body {
 
 // styles for other parts of the web app:
 @import "canvas.scss";
-@import "toolbarButtons.scss";
-@import "exportModal.scss";
-@import "saveModal.scss";
 
 // The icon font of the toolbar and the menus (Material Symbols Outlined, weight 400), bundled with the app.
 // The icons are ligatures, e.g. <span class="material-symbols-outlined">save</span>.

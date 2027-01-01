@@ -41,9 +41,14 @@ export class Settings {
 		localStorage.setItem(RECENT_KEY, keys.slice(0, MAX_RECENT).join("\n"))
 	}
 
-	/** Calls the listener now and after each change */
-	public subscribe(listener: () => void) {
+	/**
+	 * Calls the listener now and after each change
+	 *
+	 * @returns a function that ends it
+	 */
+	public subscribe(listener: () => void): () => void {
 		this.listeners.add(listener)
 		listener()
+		return () => this.listeners.delete(listener)
 	}
 }

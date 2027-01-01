@@ -34,7 +34,8 @@ test("the folders only use the ones below them", () => {
 					.split(sep)
 					.join("/")
 				const [targetFolder] = target.split("/")
-				const isOutside = target.startsWith("../generated/") || target.startsWith("../fonts/")
+				// e.g. the generated code, icons and the version
+				const isOutside = target.startsWith("../")
 				const isAllowed =
 					targetFolder === folder ||
 					(FILES.includes(folder) && FILES.includes(targetFolder)) ||

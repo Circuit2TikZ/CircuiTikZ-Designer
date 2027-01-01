@@ -120,6 +120,10 @@
 			letter-spacing: inherit;
 			background-color: transparent;
 		}
+		a {
+			color: inherit;
+			text-decoration: none;
+		}
 		button:not(:disabled) {
 			cursor: pointer;
 		}
@@ -141,7 +145,7 @@
 		@tailwind utilities source(none);
 	}
 }
-@source "../scripts/ui/{panel,components,library}/**/*.{svelte,ts}";
+@source "../scripts/ui/{panel,components,library,header,dialogs}/**/*.{svelte,ts}";
 
 @layer base {
 	@media (prefers-reduced-motion: reduce) {
@@ -150,6 +154,19 @@
 			transition-duration: 0s !important;
 		}
 	}
+}
+
+/* Its height is there before its content: the first view of the canvas depends on it */
+#header {
+	flex: none;
+	height: 2.75rem;
+}
+/* Over the canvas. Between its buttons, the mouse reaches the canvas. */
+#toolbar {
+	position: absolute;
+	inset: 0 0 auto 0;
+	z-index: 10;
+	pointer-events: none;
 }
 
 /* Over the canvas, or beside it if there is room, see NARROW in libraryState.svelte.ts */

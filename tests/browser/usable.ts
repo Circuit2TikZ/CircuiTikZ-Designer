@@ -25,7 +25,7 @@ export async function expectNothingStuck(app: App, empty: number) {
 	for (const button of ["left", "right"] as const) await page.mouse.up({ button })
 	for (const key of ["Shift", "Control", "Alt", "ArrowRight"]) await page.keyboard.up(key)
 	for (const dialog of ["#exportModal", "#loadModal", "#importReportModal"]) {
-		const close = page.locator(`${dialog}.show .btn-close`)
+		const close = page.locator(`${dialog} [aria-label=Close]`)
 		if (await close.isVisible()) await close.click()
 		await expect(page.locator(dialog), `${dialog} can be closed`).toBeHidden()
 	}
@@ -33,7 +33,7 @@ export async function expectNothingStuck(app: App, empty: number) {
 	if (await closeLibrary.isVisible()) await closeLibrary.click()
 	await page.evaluate(() => (document.activeElement as HTMLElement)?.blur?.())
 	await app.press("Escape")
-	await expect(page.locator("#modeDragPan"), "the move tool is active").toHaveClass(/selected/)
+	await expect(page.locator("#modeDragPan"), "the move tool is active").toHaveAttribute("aria-pressed", "true")
 
 	// nothing is still attached to the mouse
 	const before = await app.state()

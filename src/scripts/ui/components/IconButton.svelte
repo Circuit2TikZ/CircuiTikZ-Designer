@@ -5,6 +5,7 @@
 	import Icon from "./Icon.svelte"
 
 	interface Props {
+		id?: string
 		label: string
 		icon?: string
 		/** By 90° */
@@ -16,10 +17,11 @@
 		side?: "top" | "bottom" | "left" | "right"
 		size?: "icon" | "icon-sm" | "icon-xs" | "sm"
 		class?: string
-		onclick: () => void
+		onclick: (event: MouseEvent) => void
 		children?: Snippet
 	}
 	let {
+		id,
 		label,
 		icon,
 		isTurned,
@@ -41,7 +43,7 @@
 </script>
 
 <Tooltip.Root>
-	<Tooltip.Trigger>
+	<Tooltip.Trigger {id}>
 		{#snippet child({ props })}
 			<Button
 				{...props}

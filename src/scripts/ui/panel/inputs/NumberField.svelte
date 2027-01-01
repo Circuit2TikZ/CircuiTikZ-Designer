@@ -10,12 +10,26 @@
 		max: number
 		step: number
 		isDefault?: boolean
+		/** Instead of a value that is null */
+		placeholder?: string
 		/** Takes the room that there is, instead of the width of the column */
 		grows?: boolean
 		change: (value: number) => void
 		finish: () => void
 	}
-	let { label, value, unit, min, max, step, isDefault = false, grows = false, change, finish }: Props = $props()
+	let {
+		label,
+		value,
+		unit,
+		min,
+		max,
+		step,
+		isDefault = false,
+		placeholder = "mixed",
+		grows = false,
+		change,
+		finish,
+	}: Props = $props()
 	const text = $derived(value === null ? "" : String(Number(value.toFixed(4))))
 </script>
 
@@ -29,7 +43,7 @@
 		]}
 		type="number"
 		aria-label={label}
-		placeholder={value === null ? "mixed" : ""}
+		placeholder={value === null ? placeholder : ""}
 		{min}
 		{max}
 		{step}
