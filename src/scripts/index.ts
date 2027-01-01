@@ -17,12 +17,13 @@ import { ImportDialog } from "./ui/dialogs/importDialog"
 import { ImportReport } from "./ui/dialogs/importReport"
 import { initHeader } from "./ui/header"
 import { initLibrary } from "./ui/library"
-import { Panel } from "./ui/panel/panel"
-import { initViewPanel } from "./ui/panel/viewPanel"
+import Panel from "./ui/panel/Panel.svelte"
+import { PanelState } from "./ui/panel/panelState.svelte"
 import { listenToShortcuts } from "./ui/shortcuts"
 import { Tabs } from "./ui/tabs"
 import { Tooltips } from "./ui/tooltips"
 import { showWarning } from "./ui/warningToast"
+import { mount } from "svelte"
 import { version } from "../../package.json"
 
 const settings = new Settings(window.matchMedia("(prefers-color-scheme: dark)").matches)
@@ -49,8 +50,10 @@ for (const element of document.getElementsByClassName("version")) {
 	element.textContent = `v${version}`
 }
 initHeader(app, settings)
-initViewPanel(app, view)
-new Panel(app, new Tooltips())
+mount(Panel, {
+	target: document.getElementById("properties"),
+	props: { app, view, panel: new PanelState(app), tooltips: new Tooltips() },
+})
 new GlobalDefaultsDialog(app)
 const exportDialog = new ExportDialog(view)
 const importDialog = new ImportDialog(app, new ImportReport())

@@ -4,7 +4,7 @@ import type { PinLabel, SetPinLabel } from "../ctikz/pinLabels.ts"
 import type { SavedOptions } from "../save/legacyOptions.ts"
 import type { Color } from "./color.ts"
 
-/** The parts of the panel, as `PropertyCategories` names them */
+/** The parts of the panel. `ui/panel/rows.ts` has their order. */
 export type Category =
 	"manipulation" | "ordering" | "options" | "fill" | "stroke" | "label" | "voltage" | "current" | "text" | "info"
 

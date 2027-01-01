@@ -26,9 +26,14 @@ export class ViewSettings {
 		this.listeners.forEach((listener) => listener(this.current))
 	}
 
-	/** Calls the listener now and after each change */
-	public subscribe(listener: (values: ViewValues) => void) {
+	/**
+	 * Calls the listener now and after each change. So it is also a store for Svelte.
+	 *
+	 * @returns a function that ends it
+	 */
+	public subscribe(listener: (values: ViewValues) => void): () => void {
 		this.listeners.add(listener)
 		listener(this.current)
+		return () => this.listeners.delete(listener)
 	}
 }

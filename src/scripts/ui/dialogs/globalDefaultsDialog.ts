@@ -10,8 +10,8 @@ import { choiceTargets, choiceValues, circuitikzChoiceValue, STYLE_CHOICES } fro
 import { isKnownDefault, offValue, valueName } from "../../ctikz/optionSwitches"
 import { defaultOf, resetDefaults, setDefault } from "../../commands/settings"
 import type { App } from "../../commands/app"
-import { SectionHeaderProperty } from "../panel/inputs/sectionHeaderProperty"
-import { DocumentSettings } from "./documentSettings"
+import { mount } from "svelte"
+import DocumentSettings from "./DocumentSettings.svelte"
 
 /** Keys of the whole document with a number, and what they do */
 const DOCUMENT_NUMBERS: { key: string; label: string; hint: string }[] = [
@@ -96,11 +96,8 @@ export class GlobalDefaultsDialog {
 	private refreshers: (() => void)[] = []
 	private built = false
 
-	private readonly documentSettings: DocumentSettings
-
 	constructor(private readonly app: App) {
 		const { editor } = app
-		this.documentSettings = new DocumentSettings(editor)
 		// also e.g. after an undo while it is open
 		editor.document.subscribe((changes) => {
 			if (changes.some(({ type }) => type === "setting")) this.refresh()
@@ -143,7 +140,6 @@ export class GlobalDefaultsDialog {
 
 	/** Shows the current global defaults */
 	private refresh() {
-		this.documentSettings.refresh()
 		for (const refresh of this.refreshers) {
 			refresh()
 		}
@@ -165,32 +161,12 @@ export class GlobalDefaultsDialog {
 	}
 
 	private buildDocument(pane: HTMLElement) {
-		const addChoice = (element: HTMLElement, code: string) => {
-			const label = element.querySelector("label")
-			if (label && !label.querySelector("code")) {
-				label.classList.add("gap-3")
-				label.appendChild(keyCode(code))
-			}
-			pane.appendChild(element)
-		}
-		pane.appendChild(new SectionHeaderProperty("Document font size").getHTMLElement())
-		const fontNote = document.createElement("p")
-		fontNote.classList.add("small", "text-body-secondary", "mb-1")
-		fontNote.textContent =
-			"Choose the font size of the LaTeX document that will contain the circuit, so that texts have the right " +
-			"size here. It isn't exported."
-		pane.appendChild(fontNote)
-		addChoice(this.documentSettings.baseFontSizeElement, "\\documentclass[…pt]")
-
-		pane.appendChild(new SectionHeaderProperty("Voltages and labels").getHTMLElement())
-		for (const { property, key } of this.documentSettings.globalOptionProperties) {
-			addChoice(property.getHTMLElement(), key)
-		}
-		pane.appendChild(new SectionHeaderProperty("Sizes").getHTMLElement())
+		mount(DocumentSettings, { target: pane, props: { editor: this.app.editor } })
+		pane.appendChild(heading("Sizes"))
 		for (const { key, label, hint } of DOCUMENT_NUMBERS) {
 			pane.appendChild(this.row(label, key, this.numberField(key), `${rangeText(key)}, ${hint}`))
 		}
-		pane.appendChild(new SectionHeaderProperty("Placement of voltages and currents").getHTMLElement())
+		pane.appendChild(heading("Placement of voltages and currents"))
 		const note = document.createElement("p")
 		note.classList.add("small", "text-body-secondary", "mb-1")
 		note.textContent =
@@ -200,7 +176,7 @@ export class GlobalDefaultsDialog {
 		for (const { key, label, hint } of ANNOTATION_NUMBERS) {
 			pane.appendChild(this.row(label, key, this.numberField(key), `${rangeText(key)}, ${hint}`))
 		}
-		pane.appendChild(new SectionHeaderProperty("Colors").getHTMLElement())
+		pane.appendChild(heading("Colors"))
 		for (const { key, label } of DOCUMENT_COLORS) {
 			pane.appendChild(this.row(label, key, this.colorField(key), ""))
 		}
@@ -352,7 +328,7 @@ export class GlobalDefaultsDialog {
 		const order = [...new Set(LIBRARY.map((component) => component.group))]
 		const sorted = [...groups].sort(([a], [b]) => order.indexOf(a) - order.indexOf(b))
 		for (const [group, entries] of sorted) {
-			pane.appendChild(new SectionHeaderProperty(group).getHTMLElement())
+			pane.appendChild(heading(group))
 			for (const entry of entries) {
 				const tooltip = `for ${entry.components.join(", ")}`
 				const field = "values" in entry ? this.choiceField(entry) : this.switchField(entry.key, entry.onValue)
@@ -534,6 +510,16 @@ function listComponents({ always, withOption }: Affected): string {
 }
 
 /** A `\ctikzset` key, shown next to its field */
+function heading(text: string): HTMLElement {
+	const row = document.createElement("div")
+	row.classList.add("row", "g-2", "my-2")
+	const span = document.createElement("span")
+	span.classList.add("col-12", "form-label", "mb-0", "fw-bold")
+	span.textContent = text
+	row.append(span)
+	return row
+}
+
 function keyCode(key: string): HTMLElement {
 	const code = document.createElement("code")
 	code.classList.add("ms-auto", "small")
