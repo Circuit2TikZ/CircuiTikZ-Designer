@@ -58,7 +58,7 @@ export class PathLineView extends TwoPointView<PathLine> {
 		this.texts.show(this.data, this.layout)
 		setColorVariable(this.componentVisualization, "--stroke-color", this.data.drawColor)
 
-		this._bbox = this.visualization.bbox()
+		this._bbox = null
 		this.recalculateSnappingPoints()
 	}
 

@@ -8,12 +8,16 @@ import { drawSafely } from "../model/drawing"
 
 let count = 0
 
-/** The drawing of a new component in the default colors, for the library */
-export function createThumbnail(symbol: LibraryComponent, preset?: LibraryPreset): SVG.Svg {
+/**
+ * The drawing of a new component in the default colors, for the library
+ *
+ * @param option is switched on
+ */
+export function createThumbnail(symbol: LibraryComponent, preset?: LibraryPreset, option?: string): SVG.Svg {
 	const placement = { direction: 0, mirror: false, invert: false, scale: 1, voltageConvention: "noold" }
 	// the first one of each choice that can't be empty
 	const defaults = symbol.choices.filter((choice) => !choice.selectNone).map((choice) => choice.options[0].name)
-	const names = preset ? presetOptions(symbol, preset.options) : defaults
+	const names = preset ? presetOptions(symbol, preset.options) : [...defaults, ...(option ? [option] : [])]
 	const drawing = drawSafely(symbol.id, names, defaults, { x: 1, y: 1 }, (options) =>
 		symbol.type === "node" ?
 			drawNode(symbol.id, options, null)

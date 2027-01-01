@@ -27,11 +27,6 @@ const hold = async (app: App, x: number, y: number) => {
 	await app.move(x, y)
 	await app.page.mouse.down()
 }
-const fromLibrary = async (app: App, title: string) => {
-	await app.page.locator("#addComponentButton").click()
-	await app.page.locator(`.libComponent[title="${title}"]`).click()
-	await expect(app.page.locator("#leftOffcanvas")).toBeHidden()
-}
 
 /** What the user is doing when the interruption comes */
 const gestures: Record<string, (app: App) => Promise<void>> = {
@@ -54,12 +49,12 @@ const gestures: Record<string, (app: App) => Promise<void>> = {
 		await hold(app, 5, 3)
 	},
 	"drawing an ellipse, mouse held": async (app) => {
-		await fromLibrary(app, "Ellipse")
+		await app.pick("Ellipse")
 		await app.click(3, 2)
 		await hold(app, 5, 3)
 	},
 	"drawing a polygon": async (app) => {
-		await fromLibrary(app, "Polygon")
+		await app.pick("Polygon")
 		await app.click(3, 2)
 		await app.click(5, 2)
 		await app.move(4, 3)

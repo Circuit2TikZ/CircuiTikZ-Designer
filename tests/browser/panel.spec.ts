@@ -226,10 +226,7 @@ test("the pins of a flip-flop get labels", async ({ app, page }) => {
 	const text = (pin: string) => page.locator(`[aria-label="Text of ${pin}"]`)
 	const button = (name: string, pin: string) => page.locator(`button[aria-label="${name}, ${pin}"]`)
 	const key = (name: string) => `multipoles/flipflop/${name}`
-	await app.press("q")
-	await page.locator("#componentFilterInput").fill("generic flip")
-	await page.locator('.libComponent[title="Generic flip-flop"]').click()
-	await page.locator("#leftOffcanvas").waitFor({ state: "hidden" })
+	await app.pick("Generic flip-flop")
 	await app.click(5, 5)
 	await app.press("Escape")
 
@@ -407,13 +404,7 @@ test("transistors with several emitters, flip-flops with labels, multiplexers an
 	app,
 	page,
 }) => {
-	const pick = async (title: string) => {
-		await app.press("q")
-		await page.locator("#componentFilterInput").fill(title)
-		await page.locator(`.libComponent[title="${title}"]`).click()
-		await page.locator("#leftOffcanvas").waitFor({ state: "hidden" })
-	}
-	await pick("NPN with two emitters")
+	await app.pick("NPN with two emitters")
 	await app.click(4, 5)
 	await app.press("Escape")
 	await app.number("Collectors").fill("3")
@@ -422,7 +413,7 @@ test("transistors with several emitters, flip-flops with labels, multiplexers an
 	await app.clear()
 
 	// the next one that is placed has the labels, too
-	await pick("Flip-flop JK with the clock at the bottom")
+	await app.pick("Flip-flop JK with the clock at the bottom")
 	await app.click(2, 5)
 	await app.click(6, 5)
 	await app.press("Escape")
@@ -434,13 +425,13 @@ test("transistors with several emitters, flip-flops with labels, multiplexers an
 	}
 	await app.clear()
 
-	await pick("Arithmetic logic unit (ALU)")
+	await app.pick("Arithmetic logic unit (ALU)")
 	await app.click(4, 5)
 	await app.press("Escape")
 	expect(await app.exportTikz()).toContain("\\node[ALU]")
 	await app.clear()
 
-	await pick("Seven segment display")
+	await app.pick("Seven segment display")
 	await app.click(4, 5)
 	await app.press("Escape")
 	await app.choose("Digit", "0")

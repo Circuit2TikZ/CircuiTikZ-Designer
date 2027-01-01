@@ -1,6 +1,7 @@
 import type { App } from "../commands/app"
 import { type Command, commands, runCommand } from "../commands/commands"
 import type { Settings } from "../state/settings"
+import type { LibraryState } from "./library/libraryState.svelte"
 
 const BUTTONS: [id: string, command: Command][] = [
 	["exportCircuiTikZButton", commands.exportTikz],
@@ -14,11 +15,16 @@ const BUTTONS: [id: string, command: Command][] = [
 ]
 
 /** The buttons for files, undo and tools, and the switch for the dark mode */
-export function initHeader(app: App, settings: Settings) {
+export function initHeader(app: App, settings: Settings, library: LibraryState) {
 	for (const [id, command] of BUTTONS) {
 		document.getElementById(id).addEventListener("click", () => runCommand(app, command), { passive: true })
 	}
 	initToolButtons(app)
+	document.getElementById("addComponentButton").addEventListener("click", ({ pointerType }: PointerEvent) => {
+		if (library.isOpen) library.close()
+		else library.open(pointerType !== "touch")
+	})
+	document.getElementById("canvas").addEventListener("pointerdown", () => library.closeIfNarrow())
 
 	const darkMode = document.getElementById("darkModeSwitch") as HTMLInputElement
 	darkMode.addEventListener("change", () => (settings.darkMode = darkMode.checked))

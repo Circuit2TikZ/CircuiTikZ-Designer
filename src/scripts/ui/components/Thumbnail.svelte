@@ -5,10 +5,12 @@
 	interface Props {
 		symbol: LibraryComponent
 		preset?: LibraryPreset
+		/** Is switched on */
+		option?: string
 		/** Keeps the lines visible if the symbol is shown much smaller */
 		isSmall?: boolean
 	}
-	let { symbol, preset, isSmall = false }: Props = $props()
+	let { symbol, preset, option, isSmall = false }: Props = $props()
 </script>
 
 <span
@@ -17,7 +19,7 @@
 		isSmall && "[&_*]:[stroke-width:1px] [&_*]:[vector-effect:non-scaling-stroke]",
 	]}
 	{@attach (element) => {
-		const { node } = createThumbnail(symbol, preset)
+		const { node } = createThumbnail(symbol, preset, option)
 		element.append(node)
 		return () => node.remove()
 	}}></span>

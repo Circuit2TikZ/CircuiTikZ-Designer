@@ -88,7 +88,7 @@ export class PathSymbolView extends TwoPointView<PathSymbol> {
 		setColorVariable(this.componentVisualization, "--stroke-color", this.data.drawColor)
 		setColorVariable(this.componentVisualization, "--fill-color", this.data.fillColor)
 
-		this._bbox = this.visualization.bbox()
+		this._bbox = null
 		this.recalculateSelectionVisuals()
 		this.recalculateSnappingPoints()
 	}

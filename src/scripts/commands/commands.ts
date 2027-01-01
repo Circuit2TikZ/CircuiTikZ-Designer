@@ -1,12 +1,9 @@
-import type { LibraryComponent } from "../ctikz/library.ts"
 import type { Editor } from "../editor/editor.ts"
 import { exportTikz } from "../export/tikz.ts"
-import { rectangleKind } from "../model/kinds/rectangle.ts"
-import { wireKind } from "../model/kinds/wire.ts"
 import { writeCircuit } from "../save/writeCircuit.ts"
 import type { App } from "./app.ts"
 import { removeComponents } from "./group.ts"
-import { createSymbol, librarySymbol } from "./place.ts"
+import { libraryEntry, placeEntry } from "./libraryEntries.ts"
 
 /** Something that a button or a shortcut does */
 export interface Command {
@@ -196,43 +193,35 @@ const general = {
 	placeWire: {
 		name: "Wire",
 		shortcuts: ["w"],
-		run: ({ placeTool }) => placeTool.place(() => wireKind.create("none")),
-	},
-	placeText: {
-		name: "Text",
-		shortcuts: ["t"],
-		run: ({ placeTool }) => placeTool.place(() => rectangleKind.create(true)),
+		run: (app) => placeEntry(app, libraryEntry("shape:Wire")),
 	},
 } satisfies Record<string, Command>
 
-/** The components with a shortcut */
-const COMPONENT_SHORTCUTS: [shortcut: string, type: LibraryComponent["type"], id: string][] = [
-	["g", "node", "ground"],
-	["alt+g", "node", "tlground"],
-	["r", "path", "american resistor"],
-	["alt+r", "path", "european resistor"],
-	["c", "path", "capacitor"],
-	["alt+c", "path", "curved capacitor"],
-	["l", "path", "american inductor"],
-	["alt+l", "path", "cute inductor"],
-	["d", "path", "empty diode"],
-	["b", "node", "npn"],
-	["alt+b", "node", "pnp"],
-	["n", "node", "nmos"],
-	["alt+n", "node", "pmos"],
-	["x", "node", "plain crossing"],
-	["alt+x", "node", "jump crossing"],
-	[".", "node", "circ"],
-	["alt+.", "node", "ocirc"],
+/** The entries of the library with a shortcut */
+const PLACING_SHORTCUTS: [shortcut: string, entry: string][] = [
+	["g", "node:ground"],
+	["alt+g", "node:tlground"],
+	["r", "path:american resistor"],
+	["alt+r", "path:european resistor"],
+	["c", "path:capacitor"],
+	["alt+c", "path:curved capacitor"],
+	["l", "path:american inductor"],
+	["alt+l", "path:cute inductor"],
+	["d", "path:empty diode"],
+	["b", "node:npn"],
+	["alt+b", "node:pnp"],
+	["n", "node:nmos"],
+	["alt+n", "node:pmos"],
+	["x", "node:plain crossing"],
+	["alt+x", "node:jump crossing"],
+	[".", "node:circ"],
+	["alt+.", "node:ocirc"],
+	["t", "shape:Text"],
 ]
 
-const placing = COMPONENT_SHORTCUTS.map(([shortcut, type, id]): Command => {
-	const symbol = librarySymbol(type, id)
-	return {
-		name: symbol.name,
-		shortcuts: [shortcut],
-		run: ({ placeTool }) => placeTool.place(() => createSymbol(symbol)),
-	}
+const placing = PLACING_SHORTCUTS.map(([shortcut, key]): Command => {
+	const entry = libraryEntry(key)
+	return { name: entry.name, shortcuts: [shortcut], run: (app) => placeEntry(app, entry) }
 })
 
 export const commands: Record<keyof typeof general, Command> = general

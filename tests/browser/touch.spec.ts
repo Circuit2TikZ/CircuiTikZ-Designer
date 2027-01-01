@@ -36,12 +36,6 @@ async function touch(
 	}
 	await session.send("Input.dispatchTouchEvent", { type, touchPoints })
 }
-const fromLibrary = async (app: App, title: string) => {
-	await app.page.locator("#addComponentButton").tap()
-	await app.page.locator("#componentFilterInput").fill(title)
-	await app.page.locator(`.libComponent[title="${title}"]`).tap()
-	await expect(app.page.locator("#leftOffcanvas")).toBeHidden()
-}
 /** Reads the saved circuit, the menu is folded on small screens */
 const components = async (app: App) => {
 	await app.page.locator("#saveButton").evaluate((button: HTMLElement) => button.click())
@@ -52,7 +46,7 @@ const components = async (app: App) => {
 }
 
 test("a component is placed with a tap and dragged with a finger", async ({ app }) => {
-	await fromLibrary(app, "NMOS")
+	await app.pick("NMOS")
 	await tap(app, 2, 2)
 	expect(await components(app)).toMatchObject([{ id: "nmos" }])
 	// unlike with the mouse, placing doesn't go on
@@ -68,7 +62,7 @@ test("a component is placed with a tap and dragged with a finger", async ({ app 
 })
 
 test("resistors and wires are placed with taps", async ({ app, page }) => {
-	await fromLibrary(app, "Resistor (american)")
+	await app.pick("Resistor (american)")
 	await tap(app, 1, 2)
 	await tap(app, 3, 2)
 	await page.locator("#modeDrawLine").evaluate((button: HTMLElement) => button.click())
@@ -84,7 +78,7 @@ test("resistors and wires are placed with taps", async ({ app, page }) => {
 })
 
 test("two fingers move the canvas, also during a drag", async ({ app }) => {
-	await fromLibrary(app, "NMOS")
+	await app.pick("NMOS")
 	await tap(app, 2, 2)
 	await touch(app, "touchStart", [2, 2])
 	await touch(app, "touchMove", [2, 3])
@@ -92,20 +86,20 @@ test("two fingers move the canvas, also during a drag", async ({ app }) => {
 	await touch(app, "touchMove", [2, 4], [3, 4])
 	await touch(app, "touchEnd")
 	// still usable
-	await fromLibrary(app, "PMOS")
+	await app.pick("PMOS")
 	await tap(app, 1, 1)
 	expect(await components(app)).toHaveLength(2)
 	await expect(app.page.locator("#canvas .dragging")).toHaveCount(0)
 })
 
 test("a canceled touch leaves the app usable", async ({ app }) => {
-	await fromLibrary(app, "NMOS")
+	await app.pick("NMOS")
 	await tap(app, 2, 2)
 	await touch(app, "touchStart", [2, 2])
 	await touch(app, "touchMove", [2, 3])
 	// e.g. a call comes in
 	await touch(app, "touchCancel")
-	await fromLibrary(app, "PMOS")
+	await app.pick("PMOS")
 	await tap(app, 1, 1)
 	expect(await components(app)).toHaveLength(2)
 	await expect(app.page.locator("#canvas .dragging")).toHaveCount(0)
@@ -113,7 +107,7 @@ test("a canceled touch leaves the app usable", async ({ app }) => {
 
 test("a tap erases only the component in front", async ({ app, page }) => {
 	for (const title of ["NMOS", "PMOS"]) {
-		await fromLibrary(app, title)
+		await app.pick(title)
 		await tap(app, 2, 2)
 	}
 	expect(await components(app)).toHaveLength(2)

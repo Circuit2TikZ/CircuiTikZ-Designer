@@ -1,4 +1,7 @@
 const THEME_KEY = "circuitikz-designer-theme"
+const LIBRARY_KEY = "circuitikz-designer-library"
+const RECENT_KEY = "circuitikz-designer-recent"
+const MAX_RECENT = 6
 
 /** The settings of the app, the same for all circuits. Saved in the browser. */
 export class Settings {
@@ -18,6 +21,24 @@ export class Settings {
 		this.isDark = darkMode
 		localStorage.setItem(THEME_KEY, darkMode ? "dark" : "light")
 		this.listeners.forEach((listener) => listener())
+	}
+
+	/** Whether the library stays open beside the canvas */
+	public get libraryOpen(): boolean {
+		return localStorage.getItem(LIBRARY_KEY) !== "closed"
+	}
+	public set libraryOpen(isOpen: boolean) {
+		localStorage.setItem(LIBRARY_KEY, isOpen ? "open" : "closed")
+	}
+
+	/** The keys of the entries of the library that were used last, the newest first */
+	public get recent(): readonly string[] {
+		// one per line
+		return localStorage.getItem(RECENT_KEY)?.split("\n") ?? []
+	}
+	public addRecent(key: string) {
+		const keys = [key, ...this.recent.filter((each) => each !== key)]
+		localStorage.setItem(RECENT_KEY, keys.slice(0, MAX_RECENT).join("\n"))
 	}
 
 	/** Calls the listener now and after each change */

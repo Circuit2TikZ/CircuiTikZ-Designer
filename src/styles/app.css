@@ -141,7 +141,7 @@
 		@tailwind utilities source(none);
 	}
 }
-@source "../scripts/ui/{panel,components}/**/*.{svelte,ts}";
+@source "../scripts/ui/{panel,components,library}/**/*.{svelte,ts}";
 
 @layer base {
 	@media (prefers-reduced-motion: reduce) {
@@ -149,6 +149,26 @@
 			animation-duration: 0s !important;
 			transition-duration: 0s !important;
 		}
+	}
+}
+
+/* Over the canvas, or beside it if there is room, see NARROW in libraryState.svelte.ts */
+#library {
+	position: absolute;
+	inset: 0.5rem auto 0.5rem 0.5rem;
+	z-index: 20;
+	width: min(20rem, 100% - 1rem);
+}
+#library.closed {
+	display: none;
+}
+@media (min-width: 1100px) {
+	#library {
+		position: static;
+		flex: none;
+		width: 18rem;
+		height: 100%;
+		margin-right: 0.5rem;
 	}
 }
 

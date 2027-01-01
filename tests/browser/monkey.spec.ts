@@ -31,9 +31,7 @@ for (const seed of seeds) {
 		const keys = (...names: string[]) => names.map((name) => [name, () => app.press(name)] as const)
 
 		const shape = async (title: string, points: number) => {
-			await page.locator("#addComponentButton").click()
-			await page.locator(`.libComponent[title="${title}"]`).click()
-			await expect(page.locator("#leftOffcanvas")).toBeHidden()
+			await app.pick(title)
 			for (let i = 0; i < points; i++) await app.click(...point())
 			await app.press("Escape")
 		}
@@ -70,7 +68,7 @@ for (const seed of seeds) {
 				},
 			],
 			["text", () => app.place("t", point(), point())],
-			["rectangle", () => shape("Rectangle/Text", 2)],
+			["rectangle", () => shape("Rectangle", 2)],
 			["ellipse", () => shape("Ellipse", 2)],
 			["polygon", () => shape("Polygon", 4)],
 			["click", () => app.click(...point())],
@@ -125,6 +123,8 @@ for (const seed of seeds) {
 						.click({ timeout: 100 })
 						.catch(() => {}),
 			],
+			// beside the canvas, so some of the next clicks are in it
+			["library", () => page.locator("#addComponentButton").click()],
 			["dark mode", () => page.locator("#darkModeSwitch").click()],
 			["zoom", () => page.mouse.wheel(0, pick([-100, 100]))],
 			...keys("Control+z", "Control+z", "Control+y", "Control+a", "Control+c", "Control+v", "Control+x"),

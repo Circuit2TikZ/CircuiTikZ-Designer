@@ -24,11 +24,13 @@ export async function expectNothingStuck(app: App, empty: number) {
 	// not the middle one: on Linux it pastes the last selected text, into the search if the library is open
 	for (const button of ["left", "right"] as const) await page.mouse.up({ button })
 	for (const key of ["Shift", "Control", "Alt", "ArrowRight"]) await page.keyboard.up(key)
-	for (const dialog of ["#exportModal", "#loadModal", "#importReportModal", "#leftOffcanvas"]) {
+	for (const dialog of ["#exportModal", "#loadModal", "#importReportModal"]) {
 		const close = page.locator(`${dialog}.show .btn-close`)
 		if (await close.isVisible()) await close.click()
 		await expect(page.locator(dialog), `${dialog} can be closed`).toBeHidden()
 	}
+	const closeLibrary = app.library.getByRole("button", { name: "Close the library" })
+	if (await closeLibrary.isVisible()) await closeLibrary.click()
 	await page.evaluate(() => (document.activeElement as HTMLElement)?.blur?.())
 	await app.press("Escape")
 	await expect(page.locator("#modeDragPan"), "the move tool is active").toHaveClass(/selected/)

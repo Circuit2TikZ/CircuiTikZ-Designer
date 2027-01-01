@@ -77,6 +77,26 @@ export class App {
 		await this.press("Escape")
 	}
 
+	get library() {
+		return this.page.getByRole("complementary", { name: "Library" })
+	}
+
+	/** The field of the library. Without a text in it, all components are there. */
+	get search() {
+		return this.page.getByRole("combobox", { name: "Search components" })
+	}
+
+	/** Starts to place something of the library. Only closed again, the canvas has the width that the tests expect. */
+	async pick(title: string) {
+		// the button closes it if it is open
+		if (!(await this.library.isVisible())) await this.page.locator("#addComponentButton").click()
+		await this.search.fill(title)
+		await this.library.locator(`[data-entry][title="${title}"]`).first().click()
+		const close = this.library.getByRole("button", { name: "Close the library" })
+		if (await close.isVisible()) await close.click()
+		await expect(this.library).toBeHidden()
+	}
+
 	/** The content of the export dialog after a click on one of the buttons that open it */
 	private async exported(button: string) {
 		await this.page.locator(button).click()
@@ -258,6 +278,11 @@ export const test = base.extend<{ errors: string[]; app: App }>({
 		async ({ context }, use) => {
 			const errors: string[] = []
 			await watch(context, errors)
+			// most tests need the whole width for the canvas
+			await context.addInitScript(() => {
+				// not on the empty page before it, which has no storage
+				if (location.protocol !== "about:") localStorage.setItem("circuitikz-designer-library", "closed")
+			})
 			await use(errors)
 			expect(errors, "errors in the console").toEqual([])
 		},

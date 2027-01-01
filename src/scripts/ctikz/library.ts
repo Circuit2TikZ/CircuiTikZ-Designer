@@ -54,6 +54,8 @@ export interface LibraryComponent {
 	/** CircuiTikZ's name, e.g. "nmos" or "american resistor" */
 	id: string
 	name: string
+	/** other words for it that the search finds */
+	aliases?: string[]
 	group: string
 	fillable: boolean
 	/**

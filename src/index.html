@@ -216,6 +216,7 @@
 		<!-- Site content -->
 		<div class="container-fluid flex-grow-1 w-100 position-relative overflow-hidden p-2">
 			<div class="row w-100 h-100 p-0 m-0" id="siteContent">
+				<div class="new-ui closed" id="library" role="complementary" aria-label="Library"></div>
 				<div class="col-12 col-md position-relative" id="canvasContainer">
 					<div
 						class="z-1 position-absolute border rounded bg-body d-flex flex-row justify-content-center gap-1 gap-md-3 align-items-center p-2"
@@ -226,8 +227,8 @@
 							role="button"
 							data-bs-toggle="tooltip"
 							data-bs-placement="bottom"
-							data-bs-title="Open component drawer (Q)"
-							aria-controls="leftOffcanvas"
+							data-bs-title="Component library (Q)"
+							aria-controls="library"
 							>add</a
 						>
 						<div class="vr"></div>
@@ -395,41 +396,6 @@
 		</div>
 		<!-- The popups of the new UI, e.g. tooltips and lists -->
 		<div class="new-ui" id="overlays"></div>
-		<!-- Left offcanvas (symbol DB) -->
-		<div id="leftOffcanvas" class="offcanvas offcanvas-start" tabindex="-1">
-			<div class="offcanvas-header flex-column gap-3">
-				<div class="d-flex justify-content-between align-items-center w-100">
-					<h5 class="offcanvas-title" id="offcanvasLabel">Symbols</h5>
-					<button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-				</div>
-				<div class="d-flex offcanvas-search align-items-center w-100">
-					<span class="material-symbols-outlined">search</span>
-					<input
-						type="search"
-						class="form-control"
-						id="componentFilterInput"
-						placeholder="Search"
-						aria-label="Search" />
-					<button
-						class="material-symbols-outlined btn px-1 ms-1"
-						id="filterRegexButton"
-						type="button"
-						data-bs-toggle="button"
-						data-bs-toggle-second="tooltip"
-						aria-pressed="false"
-						data-bs-title="Use regular expression">
-						regular_expression
-					</button>
-				</div>
-				<div id="invalid-feedback-text" class="invalid-feedback d-block d-none">
-					Please enter a valid (regex) search string!
-				</div>
-			</div>
-			<div class="offcanvas-body pt-0">
-				<div class="accordion" id="leftOffcanvasAccordion"></div>
-			</div>
-		</div>
-
 		<!-- Modal (import: JSON or CircuiTikZ) -->
 		<div
 			class="modal fade"

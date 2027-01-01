@@ -1162,6 +1162,40 @@
 		{ "type": "node", "id": "bjtpnp", "after": "pnp", "fillable": false },
 	],
 
+	// What the search of the library also finds. On the left are names, separated by commas: a component gets the words on
+	// the right if all words of one of these names are the start of a word in its own name. Words that are in its name,
+	// its ID or its group are found anyway. A whole word on the right puts the component to the top.
+	"aliases": {
+		"ground": "gnd earth",
+		"VCC, VEE": "supply rail",
+		"capacitor": "cap condenser",
+		"resistor": "res",
+		"inductor": "coil",
+		"choke": "coil",
+		"transformer": "trafo",
+		"NMOS, PMOS, NFET, PFET, NIGFET, PIGFET": "mosfet fet",
+		"HEMT": "fet",
+		"NPN, PNP": "bjt bipolar",
+		"NIGBT, PIGBT, LNIGBT, LPIGBT": "igbt",
+		"operational amplifier": "opamp",
+		"instrumentation amplifier": "inamp",
+		"potentiometer": "poti trimmer",
+		"light dependent resistor, photoresistor": "ldr",
+		"varistor": "vdr",
+		"piezoelectric": "crystal quartz",
+		"LED": "light emitting",
+		"varcap": "varactor",
+		"flip-flop, latch": "ff",
+		"multiplexer": "mux",
+		"demultiplexer": "demux",
+		"NOT gate": "inverter",
+		"SPDT": "changeover",
+		"relais": "relay",
+		"loudspeaker": "speaker",
+		"voltage source": "vsource",
+		"current source": "isource",
+	},
+
 	// Buttons of the library for a component with options, which aren't styles of CircuiTikZ: examples of the manual
 	"presets": [
 		{ "id": "bjtnpn", "name": "NPN with two emitters", "options": { "tripoles/bjt/emitters": 2 } },

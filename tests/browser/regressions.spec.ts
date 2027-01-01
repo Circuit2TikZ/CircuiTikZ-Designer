@@ -93,40 +93,6 @@ test("undo while the mouse is held takes back only what it did", async ({ app, p
 	expect(await app.components(), "dragging").toEqual(both)
 })
 
-test("a shortcut right after the library closes isn't lost in its search", async ({ app, page }) => {
-	const search = page.locator("#componentFilterInput")
-	await app.press("q")
-	await expect(search).toBeFocused()
-	// Everything in one task: the library has started to close, but isn't gone yet
-	const pick = () =>
-		page.evaluate(() => {
-			document.querySelector('.libComponent[title="NMOS"]').dispatchEvent(new MouseEvent("mouseup"))
-			return document.activeElement.id
-		})
-	expect(await pick()).not.toBe("componentFilterInput")
-	await page.locator("#leftOffcanvas").waitFor({ state: "hidden" })
-	await app.press("Escape")
-
-	// picked while the library still opens: it mustn't take the focus afterwards
-	const focused = await page.evaluate(async () => {
-		const library = document.getElementById("leftOffcanvas")
-		const search = document.getElementById("componentFilterInput")
-		let focusedAgain = false
-		document.getElementById("addComponentButton").click()
-		document.querySelector('.libComponent[title="NMOS"]').dispatchEvent(new MouseEvent("mouseup"))
-		search.addEventListener("focus", () => (focusedAgain = true))
-		await new Promise((resolve) => library.addEventListener("hidden.bs.offcanvas", resolve, { once: true }))
-		// the end of opening has a timer of its own
-		await new Promise((resolve) => setTimeout(resolve, 100))
-		return focusedAgain
-	})
-	expect(focused).toBe(false)
-	await app.press("g")
-	await app.click(3, 3)
-	await app.press("Escape")
-	expect((await app.components()).map(({ id }) => id)).toEqual(["ground"])
-})
-
 test("the snap points stay on a component with an upright text while it is dragged", async ({ app, page }) => {
 	// rounding errors of the direction drew these again, with new snap points
 	await app.importText("\\draw (0, -3) to[american voltage source] (2.5, -2);")

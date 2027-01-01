@@ -16,7 +16,8 @@ import { GlobalDefaultsDialog } from "./ui/dialogs/globalDefaultsDialog"
 import { ImportDialog } from "./ui/dialogs/importDialog"
 import { ImportReport } from "./ui/dialogs/importReport"
 import { initHeader } from "./ui/header"
-import { initLibrary } from "./ui/library"
+import Library from "./ui/library/Library.svelte"
+import { LibraryState } from "./ui/library/libraryState.svelte"
 import Panel from "./ui/panel/Panel.svelte"
 import { PanelState } from "./ui/panel/panelState.svelte"
 import { listenToShortcuts } from "./ui/shortcuts"
@@ -37,7 +38,8 @@ const app: App = {
 	...createTools(canvas),
 	clipboard: new Clipboard((content) => tabs.send("clipboard", content)),
 	page: {
-		openLibrary: () => document.getElementById("addComponentButton").click(),
+		openLibrary: () => library.open(),
+		showUsed: (entry) => library.addRecent(entry),
 		openImport: (tab) => importDialog.open(tab),
 		showSaveFile: (json) => exportDialog.exportJSON(json),
 		showTikz: (code) => exportDialog.exportCircuiTikZ(code),
@@ -49,7 +51,8 @@ const app: App = {
 for (const element of document.getElementsByClassName("version")) {
 	element.textContent = `v${version}`
 }
-initHeader(app, settings)
+const library = new LibraryState(app, settings)
+initHeader(app, settings, library)
 initTooltips()
 mount(Panel, {
 	target: document.getElementById("properties"),
@@ -63,7 +66,7 @@ const tabs = new Tabs(app, view)
 // The circuit can only be drawn with the fonts and MathJax
 await Promise.all([loadMathJax(), document.fonts.load("1em Computer Modern Serif"), loadTextConverter()])
 document.getElementById("loadingSpinner")?.classList.add("d-none")
-initLibrary(app)
+mount(Library, { target: document.getElementById("library"), props: { library } })
 listenToShortcuts(app)
 listenToArrowKeys(canvas)
 tabs.open()

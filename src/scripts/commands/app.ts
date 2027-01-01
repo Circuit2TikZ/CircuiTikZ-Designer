@@ -8,6 +8,8 @@ import type { Clipboard } from "./clipboard.ts"
 /** What the commands need from the page */
 export interface Page {
 	openLibrary(): void
+	/** For the list of what was used last. @param entry its key in the library */
+	showUsed(entry: string): void
 	openImport(tab: "upload" | "paste"): void
 	showSaveFile(json: string): void
 	showTikz(code: string): void
