@@ -5,6 +5,9 @@ import { type Change, reverseAll } from "./changes.ts"
 import type { CircuitDocument } from "./circuitDocument.ts"
 import type { Selection } from "./selection.ts"
 
+/** What just happened: a new step, or one was undone or redone */
+export type HistoryEvent = "step" | "undo" | "redo"
+
 interface Step {
 	readonly changes: readonly Change[]
 	/** What was selected after it */
@@ -36,6 +39,7 @@ export class History {
 	/** The circuit after the last step, null until the first circuit is there */
 	private last: Circuit | null = null
 	private firstSelection: readonly ComponentId[] = []
+	private readonly listeners = new Set<(event: HistoryEvent) => void>()
 
 	private readonly document: CircuitDocument
 	private readonly selection: Selection
@@ -59,6 +63,14 @@ export class History {
 	 * @returns whether there is a new step or the first circuit
 	 */
 	public commit(): boolean {
+		const isNew = this.takeStep()
+		if (isNew) {
+			this.notify("step")
+		}
+		return isNew
+	}
+
+	private takeStep(): boolean {
 		const { components, settings } = this.document
 		const circuit = { components, settings }
 		if (!this.last) {
@@ -85,6 +97,7 @@ export class History {
 		}
 		this.position--
 		this.go(reverseAll(this.steps[this.position].changes))
+		this.notify("undo")
 		return true
 	}
 
@@ -95,7 +108,18 @@ export class History {
 		}
 		this.position++
 		this.go(this.steps[this.position - 1].changes)
+		this.notify("redo")
 		return true
+	}
+
+	/** @returns a function that ends it */
+	public subscribe(listener: (event: HistoryEvent) => void): () => void {
+		this.listeners.add(listener)
+		return () => this.listeners.delete(listener)
+	}
+
+	private notify(event: HistoryEvent) {
+		this.listeners.forEach((listener) => listener(event))
 	}
 
 	private go(changes: readonly Change[]) {

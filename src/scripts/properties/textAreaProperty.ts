@@ -1,4 +1,4 @@
-import { CanvasController, EditableProperty, Undo } from "../internal"
+import { CanvasController, currentEditor, EditableProperty } from "../internal"
 
 export class TextAreaProperty extends EditableProperty<string> {
 	private input: HTMLTextAreaElement
@@ -31,7 +31,7 @@ export class TextAreaProperty extends EditableProperty<string> {
 
 		this.input.addEventListener("focusout", (ev) => {
 			if (previousState !== this.value) {
-				Undo.addState()
+				currentEditor.history.commit()
 			}
 		})
 		this.input.addEventListener("mousedown", (ev) => {

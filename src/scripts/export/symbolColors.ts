@@ -1,9 +1,9 @@
 import type * as SVG from "@svgdotjs/svg.js"
-import { defaultFill, defaultStroke } from "../internal"
+import { defaultFill, defaultStroke } from "../model/color.ts"
 
 /**
  * The color variables of the symbols and their defaults, as in :root in styles.scss. The theme defaults stay
- * variables, the export replaces them with the colors of the export mode (see ExportController.renderSVG).
+ * variables, the export replaces them with the colors of the export mode (see `withColors` in svg.ts).
  */
 const symbolColorDefaults: Record<string, string> = {
 	"--stroke-color": defaultStroke,
@@ -51,7 +51,7 @@ export function resolveSymbolColors(elements: SVG.Element[]) {
  * The value of a color variable at a path: set on itself or inherited from an exported ancestor, else the default.
  */
 function resolveVariable(path: SVGElement, variable: string): string {
-	for (let element: Element = path; element; element = element.parentElement) {
+	for (let element: Element | null = path; element; element = element.parentElement) {
 		if (element instanceof SVGElement) {
 			const value = element.style.getPropertyValue(variable).trim()
 			if (value) {

@@ -1,6 +1,6 @@
-import { SUSPICIOUS_NUMBER_HINT, type DiagnosticsCollector } from "./diagnostics"
-import { tokenizeTikz } from "./tikzLexer"
-import type { TikzToken, TikzTokenType } from "./tikzLexer"
+import { SUSPICIOUS_NUMBER_HINT, type DiagnosticsCollector } from "./diagnostics.ts"
+import { tokenizeTikz } from "./tikzLexer.ts"
+import type { TikzToken, TikzTokenType } from "./tikzLexer.ts"
 
 // ===================================================================================== //
 // AST node types

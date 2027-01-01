@@ -3,11 +3,12 @@ import {
 	type CircuitComponent,
 	currentEditor,
 	EnvironmentVariableController,
-	GlobalDefaults,
 	setBaseFontSize,
 	showComponent,
 } from "../internal"
+import { documentOptions } from "../ctikz/nodeDrawing"
 import type { Component, ComponentId } from "../model/component"
+import { ctikzsetOf } from "../model/globalDefaults"
 import type { AnyComponent } from "../model/kinds/components"
 import type { Change } from "../state/changes"
 
@@ -17,7 +18,6 @@ import type { Change } from "../state/changes"
  */
 class ComponentViews {
 	private readonly views = new Map<ComponentId, CircuitComponent>()
-	private groupsWait = false
 
 	constructor() {
 		currentEditor.document.subscribe((changes) => this.follow(changes))
@@ -30,6 +30,18 @@ class ComponentViews {
 
 	public get(id: ComponentId | null): CircuitComponent | null {
 		return this.views.get(id) ?? null
+	}
+
+	/** In drawing order */
+	public get selected(): CircuitComponent[] {
+		return this.getAll(currentEditor.selection.ids)
+	}
+
+	/** Marks what is selected. It can change before the document tells about a new component, which has no view then. */
+	public showSelection() {
+		for (const view of this.all) {
+			view?.viewSelected(view.isSelected)
+		}
 	}
 
 	public getAll(ids: readonly ComponentId[]): CircuitComponent[] {
@@ -52,17 +64,6 @@ class ComponentViews {
 		members?.forEach((member) => this.discard(member))
 		this.views.get(id)?.remove()
 		this.views.delete(id)
-	}
-
-	/** While a group changes its members one by one, it updates itself only once, at the end */
-	public withoutGroups(action: () => void) {
-		const before = this.groupsWait
-		this.groupsWait = true
-		try {
-			action()
-		} finally {
-			this.groupsWait = before
-		}
 	}
 
 	private follow(changes: readonly Change[]) {
@@ -97,7 +98,7 @@ class ComponentViews {
 		if (hasNewSettings) {
 			// first, new components are drawn with them
 			setBaseFontSize(document.settings.baseFontSize)
-			GlobalDefaults.instance.updateDrawing()
+			documentOptions.defaults = ctikzsetOf(document.settings.defaults).join(", ")
 			EnvironmentVariableController.instance.showDefaults()
 			for (const id of this.views.keys()) {
 				updated.add(id)
@@ -124,12 +125,10 @@ class ComponentViews {
 				}
 			}
 		}
-		if (!this.groupsWait) {
-			// the inner ones first, the size of the others depends on them
-			const depth = (id: ComponentId | null): number => (id === null ? 0 : 1 + depth(document.parentOf(id)))
-			for (const id of [...groups].sort((a, b) => depth(b) - depth(a))) {
-				this.views.get(id).show(document.get(id))
-			}
+		// the inner ones first, the size of the others depends on them
+		const depth = (id: ComponentId | null): number => (id === null ? 0 : 1 + depth(document.parentOf(id)))
+		for (const id of [...groups].sort((a, b) => depth(b) - depth(a))) {
+			this.views.get(id).show(document.get(id))
 		}
 	}
 

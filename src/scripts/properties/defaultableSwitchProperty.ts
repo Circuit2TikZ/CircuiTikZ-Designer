@@ -1,4 +1,4 @@
-import { EditableProperty, Undo } from "../internal"
+import { currentEditor, EditableProperty } from "../internal"
 
 /**
  * An on/off option which can follow a global default: the value is true or false if it is set on the component, null
@@ -56,7 +56,7 @@ export class DefaultableSwitchProperty extends EditableProperty<boolean | null> 
 		this.checkBox.setAttribute("role", "switch")
 		this.checkBox.addEventListener("change", () => {
 			this.switchTo(this.checkBox.checked)
-			Undo.addState()
+			currentEditor.history.commit()
 		})
 		checkBoxContainer.appendChild(this.checkBox)
 		col.appendChild(checkBoxContainer)
@@ -69,7 +69,7 @@ export class DefaultableSwitchProperty extends EditableProperty<boolean | null> 
 		this.resetButton.setAttribute("aria-label", "Use the global default")
 		this.resetButton.addEventListener("click", () => {
 			this.reset()
-			Undo.addState()
+			currentEditor.history.commit()
 		})
 		col.appendChild(this.resetButton)
 

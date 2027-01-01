@@ -1,4 +1,4 @@
-// usage: [PART=i/n] [ONLY=regex] [KEYS=regex] [OPTS=1] [TOP=n] [OUT_DIR=dir] node --experimental-transform-types --import ../../tests/import/register.mjs dev/dialogcheck.ts
+// usage: [PART=i/n] [ONLY=regex] [KEYS=regex] [OPTS=1] [TOP=n] [OUT_DIR=dir] node dev/dialogcheck.ts
 // Parts that run side by side (PART=0/20 …) need a folder of their own for LaTeX: OUT_DIR.
 // Every value of every key of the Global defaults dialog (dialogsettings.json, read
 // from the real dialog once: add new ones by hand; numbers up to the dialog's limits) on every component of the library, without sampling, against LaTeX.

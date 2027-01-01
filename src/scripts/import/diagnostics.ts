@@ -1,4 +1,4 @@
-import type { ComponentSaveObject, ImportFormat } from "../internal"
+import type { SavedComponent } from "../save/saveFile.ts"
 
 /**
  * Severity buckets for user-facing diagnostics. Matches the colours used by the Import Report
@@ -41,19 +41,18 @@ export const SUSPICIOUS_NUMBER_HINT =
 	"Check it for a typo. If it is a calculation, write its result: the importer doesn't calculate."
 
 /**
- * Final envelope returned by every importer. `components` is the list that will be fed into the
- * `createComponent`; `diagnostics` is what the Import Report
- * modal renders.
+ * Final envelope returned by every importer. `components` is what `applyImportResult` adds to the
+ * circuit; `diagnostics` is what the Import Report modal renders.
  */
 export interface ImportResult {
-	format: ImportFormat
+	format: "json" | "tikz"
 	/**
 	 * True iff we produced at least one component and encountered no hard errors that would have
 	 * invalidated the result. A result can be "successful" and still carry warnings - the user is
 	 * told about them either way.
 	 */
 	success: boolean
-	components: ComponentSaveObject[]
+	components: SavedComponent[]
 	diagnostics: ImportDiagnostic[]
 	/**
 	 * Source text that produced this result, retained so the Import Report modal can display it

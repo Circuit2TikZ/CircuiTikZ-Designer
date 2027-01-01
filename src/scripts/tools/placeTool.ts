@@ -2,21 +2,27 @@ import type * as SVG from "@svgdotjs/svg.js"
 import {
 	CanvasController,
 	type CircuitComponent,
+	WireComponent,
 	componentViews,
+	createView,
+	currentEditor,
 	MainController,
 	PropertyController,
-	SelectionController,
-	SelectionMode,
 	SnapController,
 	SnapCursorController,
-	Undo,
 } from "../internal"
 import type { Tool, Toolbox } from "../editor/toolbox"
+import type { Component } from "../model/component"
+import type { AnyComponent } from "../model/kinds/components"
+import type { NodeSymbol } from "../model/kinds/nodeSymbol"
 
 /** Places a new component. It belongs to the tool until it is finished, so it isn't saved or exported. */
 export class PlaceTool implements Tool {
 	public readonly name = "place"
 	private _component: CircuitComponent | null = null
+	/** Creates the next one */
+	private create: () => AnyComponent
+	private onlyStraight = false
 	/** Will be selected at the end */
 	private lastPlaced: CircuitComponent | null = null
 
@@ -30,17 +36,22 @@ export class PlaceTool implements Tool {
 	}
 
 	/** Ends what is going on, also a drag, before the component is created */
-	public place(create: () => CircuitComponent) {
+	/** @param onlyStraight for a wire: whether all its segments are straight */
+	public place(create: () => AnyComponent, onlyStraight = false) {
 		if (this.tools().active === this) {
 			this.stop(this)
 		} else {
 			this.tools().switchTo(this)
 		}
+		this.create = create
+		this.onlyStraight = onlyStraight
 		this.begin(create())
 		this.tools().notify()
 	}
 
-	private begin(component: CircuitComponent) {
+	private begin(data: AnyComponent) {
+		const component = createView(data)
+		if (component instanceof WireComponent) component.onlyStraight = this.onlyStraight
 		this._component = component
 		SnapController.instance.updateSnapPoints(component, false)
 		SnapController.instance.showSnapPoints()
@@ -61,7 +72,7 @@ export class PlaceTool implements Tool {
 			this._component = null
 		}
 		if (this.lastPlaced && next === this.afterwards) {
-			SelectionController.instance.selectComponents([this.lastPlaced], SelectionMode.RESET)
+			currentEditor.selection.set([this.lastPlaced.data.id])
 		}
 		this.lastPlaced = null
 		SnapController.instance.showSnapPoints(false)
@@ -113,14 +124,22 @@ export class PlaceTool implements Tool {
 			component.makeDraggable()
 			componentViews.add(component)
 		}
-		Undo.addState()
+		currentEditor.history.commit()
 
 		if (goesOn) {
 			this.lastPlaced = component
-			this.begin(component.copyForPlacement())
+			this.begin(this.next(component.data))
 		} else {
 			this.tools().switchTo(this.afterwards)
 		}
+	}
+
+	/** A symbol is turned and mirrored like the last one */
+	private next(last: Component): AnyComponent {
+		const component = this.create()
+		if (component.kind !== "node") return component
+		const { rotation, scale } = last as NodeSymbol
+		return { ...component, rotation, scale }
 	}
 
 	private pointOf(event: MouseEvent | TouchEvent): SVG.Point {

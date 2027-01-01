@@ -1,4 +1,4 @@
-import type { DiagnosticsCollector } from "./diagnostics"
+import type { DiagnosticsCollector } from "./diagnostics.ts"
 
 /**
  * The tokens recognised by the CircuiTikZ lexer. Chosen to stay close to the surface syntax of

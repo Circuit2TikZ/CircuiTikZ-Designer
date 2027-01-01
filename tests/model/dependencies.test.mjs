@@ -18,9 +18,12 @@ const LAYERS = [
 	["ctikz"],
 ]
 /** The folders which follow the rule completely */
-const CHECKED = ["model", "state", "editor", "commands", "canvas", "ui"]
+const CHECKED = LAYERS.flat()
 /** save/legacyOptions.ts has the type of saved options, which all folders need */
 const EVERYWHERE = ["save/legacyOptions.ts"]
+
+/** They may use each other, e.g. the import of a save file */
+const FILES = ["import", "export", "save"]
 
 const layerOf = (folder) => LAYERS.findIndex((folders) => folders.includes(folder))
 
@@ -36,7 +39,9 @@ test("the folders only use the ones below them", () => {
 				const [targetFolder] = target.split("/")
 				const isGenerated = target.startsWith("../generated/")
 				const isAllowed =
-					targetFolder === folder || (layerOf(targetFolder) > layerOf(folder) && layerOf(targetFolder) >= 0)
+					targetFolder === folder ||
+					(FILES.includes(folder) && FILES.includes(targetFolder)) ||
+					(layerOf(targetFolder) > layerOf(folder) && layerOf(targetFolder) >= 0)
 				if (!isAllowed && !isGenerated && !EVERYWHERE.includes(target)) {
 					problems.push(`${file} uses ${target}`)
 				}

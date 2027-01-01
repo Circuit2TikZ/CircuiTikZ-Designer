@@ -1,13 +1,12 @@
 import * as SVG from "@svgdotjs/svg.js"
-import type { ComponentSymbol, SymbolOption } from "../components/componentSymbol"
 import { CanvasController, defaultFill, defaultStroke } from "../internal"
-import type { Annotation, LabelFont, TextPlacement } from "../ctikz/annotations"
+import type { Annotation, TextPlacement } from "../ctikz/annotations"
+import { type LibraryComponent, type LibraryPreset, presetOptions } from "../ctikz/library"
 import { drawNode, drawPathSymbol, drawPole, type NodeDrawing } from "../ctikz/nodeDrawing"
 import { outlineTexts } from "../ctikz/texts"
 import { drawSafely } from "../model/drawing"
 import { TEXTS } from "../../generated/ctikz/texts"
 import { measure, type Palette, PX, type SvgElement, toSvg } from "../ctikz/svg"
-import { fontSizeInPt, getBaseFontSize } from "./textHelper"
 
 /**
  * The colors of a generated drawing on a path. The color of a component in `to[…]` applies to everything which has no
@@ -30,8 +29,6 @@ export function createDrawingIdPrefix(): string {
 	return `node-drawing-${drawingCount++}-`
 }
 
-const optionNames = (options: SymbolOption[]) => options.map((option) => option.name)
-
 /**
  * Replaces the content of a group by a generated drawing.
  *
@@ -52,17 +49,15 @@ export function renderDrawing(
 }
 
 /** The drawing of a new component in the default colors, for the library */
-export function createThumbnail(symbol: ComponentSymbol, tikzOptions = optionNames(symbol.defaultOptions)): SVG.Svg {
+export function createThumbnail(symbol: LibraryComponent, preset?: LibraryPreset): SVG.Svg {
 	const placement = { direction: 0, mirror: false, invert: false, scale: 1, voltageConvention: "noold" }
-	const drawing = drawSafely(
-		symbol.tikzName,
-		tikzOptions,
-		optionNames(symbol.defaultOptions),
-		{ x: 1, y: 1 },
-		(options) =>
-			symbol.isNodeSymbol ?
-				drawNode(symbol.tikzName, options, null)
-			:	drawPathSymbol(symbol.tikzName, options, null, placement)
+	// the first one of each choice that can't be empty
+	const defaults = symbol.choices.filter((choice) => !choice.selectNone).map((choice) => choice.options[0].name)
+	const names = preset ? presetOptions(symbol, preset.options) : defaults
+	const drawing = drawSafely(symbol.id, names, defaults, { x: 1, y: 1 }, (options) =>
+		symbol.type === "node" ?
+			drawNode(symbol.id, options, null)
+		:	drawPathSymbol(symbol.id, options, null, placement)
 	)
 	const svg = new SVG.Svg()
 	const palette = {
@@ -108,11 +103,6 @@ export function moveLabel(label: SVG.Element, placement: TextPlacement, start: {
 			translate: [start.x + placement.x * PX, start.y - placement.y * PX],
 		})
 	)
-}
-
-/** The font of labels: \normalsize of the document class */
-export function labelFont(): LabelFont {
-	return { size: fontSizeInPt(), baselineskip: { 10: 12, 11: 13.6, 12: 14.5 }[getBaseFontSize()] }
 }
 
 /** @param drawing null if the pole can't be drawn */

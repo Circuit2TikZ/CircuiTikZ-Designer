@@ -1,36 +1,4 @@
-import * as SVG from "@svgdotjs/svg.js"
-
-// utility values
-
-// the theme colors, see :root in styles.scss. The SVG export replaces these strings with the colors of the export mode
-export const defaultStroke = "var(--default-stroke-color)"
-export const defaultFill = "var(--default-background-color)"
-
-// Utility functions for components
-
-/**
- * Simplifies the rotation and scale of a component for better consistency and human readability.
- */
-export function simpifyRotationAndScale(rotation: number, scale: SVG.Point): [number, SVG.Point] {
-	let s = new SVG.Point(scale)
-	rotation = rotation == -180 ? 180 : rotation
-	if (s.y < 0) {
-		if (rotation == 180) {
-			rotation = 0
-			s.y *= -1
-			s.x *= -1
-		} else if (s.x < 0) {
-			s.x *= -1
-			s.y *= -1
-			rotation = rotation + 180
-		}
-	} else if (rotation == 180) {
-		rotation = 0
-		s.x *= -1
-		s.y *= -1
-	}
-	return [rotation, s]
-}
+export { defaultFill, defaultStroke } from "../model/color"
 
 /**
  * Clamps a value between a minimum and maximum value.

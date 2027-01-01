@@ -1,5 +1,5 @@
 import { type PinLabel, pinTextProblem, type SetPinLabel } from "../ctikz/pinLabels"
-import { CanvasController, EditableProperty, Undo } from "../internal"
+import { CanvasController, currentEditor, EditableProperty } from "../internal"
 
 /** A text inside of a symbol in one row, for a pin with buttons for the clock wedge and the negation circle */
 export class PinLabelProperty extends EditableProperty<SetPinLabel> {
@@ -78,7 +78,7 @@ export class PinLabelProperty extends EditableProperty<SetPinLabel> {
 			// shows the last valid text
 			this.showProblem("")
 			this.updateHTML()
-			Undo.addState()
+			currentEditor.history.commit()
 		})
 		col.appendChild(this.input)
 
@@ -95,7 +95,7 @@ export class PinLabelProperty extends EditableProperty<SetPinLabel> {
 					member.set(part, on)
 				}
 				this.updateHTML()
-				Undo.addState()
+				currentEditor.history.commit()
 			})
 			col.appendChild(button)
 			return button

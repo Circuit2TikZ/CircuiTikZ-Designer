@@ -5,6 +5,7 @@ import type { CircuitDocument } from "./circuitDocument.ts"
 export class Selection {
 	private selected: ReadonlySet<ComponentId> = new Set()
 	private referenceId: ComponentId | null = null
+	private readonly listeners = new Set<() => void>()
 	private readonly document: CircuitDocument
 
 	constructor(document: CircuitDocument) {
@@ -44,10 +45,43 @@ export class Selection {
 		if (!keepsReference || this.referenceId === null || !this.selected.has(this.referenceId)) {
 			this.referenceId = null
 		}
+		this.notify()
+	}
+
+	public add(ids: Iterable<ComponentId>) {
+		this.set([...this.selected, ...ids], true)
+	}
+
+	public remove(ids: Iterable<ComponentId>) {
+		const removed = new Set(ids)
+		this.set(
+			[...this.selected].filter((id) => !removed.has(id)),
+			true
+		)
+	}
+
+	public clear() {
+		this.set([])
 	}
 
 	public setReference(id: ComponentId | null) {
 		this.referenceId = id !== null && this.selected.has(id) ? id : null
+		this.notify()
+	}
+
+	/**
+	 * Calls the listener each time something is selected, also if it was selected before. If a selected component is
+	 * removed, this is before the listeners of the document know about it.
+	 *
+	 * @returns a function that ends it
+	 */
+	public subscribe(listener: () => void): () => void {
+		this.listeners.add(listener)
+		return () => this.listeners.delete(listener)
+	}
+
+	private notify() {
+		this.listeners.forEach((listener) => listener())
 	}
 
 	private isOnTop(id: ComponentId): boolean {

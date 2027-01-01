@@ -1,27 +1,9 @@
 import { Modal, Tooltip } from "bootstrap"
-import {
-	SelectionController,
-	MainController,
-	namesInUse,
-	defaultStroke,
-	defaultFill,
-	GlobalDefaults,
-	getBaseFontSize,
-	resolveSymbolColors,
-	selectTool,
-} from "../internal"
+import { componentViews, MainController } from "../internal"
+import { createSvgTemplate, svgColors, type SvgMode, type SvgTemplate, withColors } from "../export/svg"
 import FileSaver from "file-saver"
 import parserXML from "@prettier/plugin-xml"
 import * as prettier from "prettier"
-import * as SVG from "@svgdotjs/svg.js"
-
-type SVGExportMode = "light" | "dark"
-
-/** colors which replace the theme dependent CSS variables in the exported SVG */
-const svgExportColors: Record<SVGExportMode, { stroke: string; fill: string }> = {
-	light: { stroke: "#000", fill: "#ffffff" },
-	dark: { stroke: "#fff", fill: "#000000" },
-}
 
 /**
  * Parses a hex color code ("#rgb" or "#rrggbb", the "#" is optional)
@@ -69,32 +51,16 @@ export class ExportController {
 	private svgBackgroundColor: HTMLInputElement
 	private svgBackgroundHex: HTMLInputElement
 	/** the background color is remembered per mode, so switching modes never carries a light color into dark mode */
-	private svgBackgroundColors: Record<SVGExportMode, string> = {
-		light: svgExportColors.light.fill,
-		dark: svgExportColors.dark.fill,
+	private svgBackgroundColors: Record<SvgMode, string> = {
+		light: svgColors.light.fill,
+		dark: svgColors.dark.fill,
 	}
-	/** the SVG markup of the current export, still containing the theme dependent CSS variables */
-	private svgTemplate = ""
-	private svgViewBox: SVG.Box
+	/** of the current export, so that changing the colors doesn't need a new one */
+	private svgTemplate: SvgTemplate
 	/** formatting is asynchronous, this is used to discard outdated results */
 	private svgRenderID = 0
 
 	private defaultDisplay: string
-
-	private usedIDs: Map<string, number>
-	public createExportID(prefix = "N"): string {
-		let currentID: number
-		if (this.usedIDs.has(prefix)) {
-			currentID = this.usedIDs.get(prefix)
-			currentID++
-		} else {
-			currentID = 1
-		}
-		const names = namesInUse()
-		while (names.has(prefix + currentID)) currentID++
-		this.usedIDs.set(prefix, currentID)
-		return prefix + currentID
-	}
 
 	/**
 	 * Init the ExportController
@@ -150,8 +116,6 @@ export class ExportController {
 		this.copyButton.setAttribute("data-bs-toggle", "tooltip")
 		this.copyButton.setAttribute("data-bs-title", copyButtonDefaultTooltipText)
 		this.copyTooltip = new Tooltip(this.copyButton)
-
-		this.usedIDs = new Map<string, number>()
 	}
 
 	exportJSON(text: string) {
@@ -168,141 +132,38 @@ export class ExportController {
 	}
 
 	/**
-	 * Shows the exportModal with the CitcuiTikZ code.
+	 * Shows the exportModal with the CircuiTikZ code.
 	 */
-	exportCircuiTikZ() {
+	exportCircuiTikZ(code: string) {
 		this.heading.innerHTML = "Export CircuiTi<i>k</i>Z code"
 		this.showSVGOptions(false)
 		this.exportedContent.parentElement.style.display = this.defaultDisplay
-		// create extension select list
-		const extensions = [".tikz", ".tex", ".pgf"]
-
-		// actually export/create the string
-		{
-			let circuitElements = []
-			let requiredTikzLibraries: Set<string> = new Set<string>()
-			for (const circuitElement of MainController.instance.placedComponents) {
-				circuitElement.requiredTikzLibraries().forEach((item) => requiredTikzLibraries.add(item))
-				circuitElements.push("\t" + circuitElement.toTikzString().replaceAll("\n", "\n\t"))
-			}
-			let libraryStr =
-				requiredTikzLibraries.size > 0 ?
-					"\\usetikzlibrary{" + requiredTikzLibraries.values().toArray().join(", ") + "}"
-				:	""
-
-			const defaults = GlobalDefaults.instance.ctikzset()
-			let arr = [
-				"\\begin{tikzpicture}[transform shape]",
-				...(defaults.length > 0 ? ["\t\\ctikzset{" + defaults.join(", ") + "}"] : []),
-				"\t% Paths, nodes and wires:",
-				...circuitElements,
-				"\\end{tikzpicture}",
-			]
-			if (libraryStr) {
-				arr = [libraryStr].concat(arr)
-			}
-			// \tiny .. \Huge below resolve against the including document's base font size, so if this diagram
-			// wasn't designed for the LaTeX default (10pt), note which base size it actually needs
-			const baseFontSize = getBaseFontSize()
-			if (baseFontSize !== 10) {
-				arr = [
-					`% This diagram was designed for a ${baseFontSize}pt base document font size.`,
-					`% Text sizes (including \\tiny .. \\Huge below) will only match the design if this code is included in a document using \\documentclass[${baseFontSize}pt]{...} (or an equivalent \\normalsize).`,
-				].concat(arr)
-			}
-			this.exportedContent.value = arr.join("\n")
-			this.exportedContent.rows = this.exportedContent.value.split("\n").length
-		}
-		this.usedIDs.clear()
-		this.export(extensions)
+		this.exportedContent.value = code
+		this.exportedContent.rows = code.split("\n").length
+		this.export([".tikz", ".tex", ".pgf"])
 	}
 
 	/**
-	 * Shows the exportModal with the SVG code.
+	 * Shows the exportModal with the SVG code. Nothing may be selected.
 	 */
 	exportSVG() {
 		this.heading.textContent = "Export SVG"
 		this.showSVGOptions(true)
 		this.exportedContent.parentElement.style.display = this.defaultDisplay
-		// prepare selection and bounding box
-		selectTool.cancel()
-		SelectionController.instance.clear()
 
-		let colorTheme = MainController.instance.darkMode
-		MainController.instance.darkMode = false
-		MainController.instance.updateTheme()
-
-		//Get the canvas
-		let svgObj = new SVG.Svg()
-		svgObj.node.style.fontSize = "10pt"
-		svgObj.node.style.overflow = "visible"
-		// the labels (MathJax) inherit "currentColor", which has to follow the export mode instead of defaulting to black
-		svgObj.node.style.color = defaultStroke
-
-		// the referenced elements, e.g. the glyphs of labels
-		let defsMap: Map<string, SVG.Element> = new Map<string, SVG.Element>()
-		let components: SVG.Element[] = []
-		for (const instance of MainController.instance.placedComponents) {
-			components.push(instance.toSVG(defsMap))
-		}
-		resolveSymbolColors(components)
-
-		// add to defs
-		if (defsMap.size > 0) {
-			const defs = new SVG.Defs()
-			for (const element of defsMap) {
-				defs.add(element[1])
-			}
-			svgObj.add(defs)
-		}
-
-		for (const component of components) {
-			svgObj.add(component)
-		}
-
-		//basic cleanup of invisible components (fill and stroke both need to be invisible)
-		for (const removeElement of svgObj.find(
-			':is([fill-opacity="0"],[fill="none"],[fill="transparent"]):is([stroke-opacity="0"],[stroke="none"],[stroke-width="0"],[stroke="transparent"])'
-		)) {
-			removeElement.remove()
-		}
-		//basic draggable class
-		for (const removeClass of svgObj.find(".draggable")) {
-			removeClass.removeClass("draggable")
-		}
-
-		// bounding box to include all elements. Measured in the document: svg.js measures a detached element as a clone
-		// with new ids, in which the references to them (e.g. clipping paths) wouldn't work
-		const measureContainer = document.createElement("div")
-		measureContainer.style.cssText = "position: absolute; left: -100%; top: -100%; opacity: 0; overflow: hidden"
-		measureContainer.appendChild(svgObj.node)
-		document.body.appendChild(measureContainer)
-		let bbox = svgObj.bbox()
-		measureContainer.remove()
-		if (bbox) {
-			//make bbox 2px larger in every direction to not cut of tiny bits of some objects
-			bbox.x -= 2
-			bbox.y -= 2
-			bbox.width += 4
-			bbox.height += 4
-			svgObj.viewbox(bbox)
-		}
-
-		this.svgViewBox = bbox
-
-		// the colors are only filled in by renderSVG, so changing the export options doesn't require a rebuild
-		let tempDiv = document.createElement("div")
-		tempDiv.appendChild(svgObj.node)
-		this.svgTemplate = tempDiv.innerHTML.replaceAll("<br>", "<br/>")
-
-		MainController.instance.darkMode = colorTheme
-		MainController.instance.updateTheme()
+		const { instance } = MainController
+		const { darkMode } = instance
+		instance.darkMode = false
+		instance.updateTheme()
+		this.svgTemplate = createSvgTemplate(componentViews.all)
+		instance.darkMode = darkMode
+		instance.updateTheme()
 
 		this.renderSVG().then(() => this.export([".svg", ".txt"]))
 	}
 
-	private get svgMode(): SVGExportMode {
-		return this.svgModeInputs.find((input) => input.checked).value as SVGExportMode
+	private get svgMode(): SvgMode {
+		return this.svgModeInputs.find((input) => input.checked).value as SvgMode
 	}
 
 	/**
@@ -329,24 +190,8 @@ export class ExportController {
 	 */
 	private async renderSVG() {
 		const renderID = ++this.svgRenderID
-		// defaultFill marks areas which look like the background (e.g. the center of ocirc). It is also applied
-		// without a solid background, to match whatever the transparent SVG is going to be placed on
-		const fill = this.svgBackgroundColors[this.svgMode]
-
-		let markup = this.svgTemplate
-			.replaceAll(defaultStroke, svgExportColors[this.svgMode].stroke)
-			.replaceAll(defaultFill, fill)
-		// many programs don't support CSS variables, see resolveSymbolColors
-		if (markup.includes("var(")) {
-			console.warn("The SVG export still contains CSS variables")
-		}
-		if (this.svgBackgroundSwitch.checked) {
-			const { x, y, width, height } = this.svgViewBox
-			const background = `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}"></rect>`
-			// insert as the first child of the root element, so it is drawn behind everything else
-			markup = markup.replace(/^<svg[^>]*>/, (rootTag) => rootTag + background)
-		}
-
+		const color = this.svgBackgroundColors[this.svgMode]
+		const markup = withColors(this.svgTemplate, this.svgMode, color, this.svgBackgroundSwitch.checked)
 		const textContent = await prettier.format(markup, {
 			parser: "xml",
 			plugins: [parserXML],

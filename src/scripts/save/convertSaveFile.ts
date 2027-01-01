@@ -1,5 +1,5 @@
-import { legacyOption, type OptionKey, type OptionValue } from "./legacyOptions"
-import { currentSaveVersion } from "./saveVersion"
+import { legacyOption, type OptionKey, type OptionValue } from "./legacyOptions.ts"
+import { currentSaveVersion } from "./saveVersion.ts"
 
 type Json = Record<string, any>
 

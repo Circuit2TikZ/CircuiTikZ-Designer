@@ -36,7 +36,7 @@
 		"electron": "npm run build && electron .",
 		"package": "npm run build && electron-forge package",
 		"make": "npm run build && electron-forge make",
-		"test": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/import/register.mjs --test \"tests/**/*.test.{mjs,ts}\"",
+		"test": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/**/*.test.{mjs,ts}\"",
 		"test:browser": "npm run build && playwright test"
 	},
 	"dependencies": {

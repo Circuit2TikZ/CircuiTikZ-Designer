@@ -1,4 +1,4 @@
-import { EditableProperty, Undo } from "../internal"
+import { currentEditor, EditableProperty } from "../internal"
 
 export type ChoiceEntry = {
 	key: string
@@ -59,7 +59,7 @@ export class ChoiceProperty<T extends ChoiceEntry> extends EditableProperty<T> {
 
 			this.selectElement.addEventListener("change", (ev) => {
 				this.updateValue(this.choiceOptions.find((el) => el.key == this.selectElement.value))
-				Undo.addState()
+				currentEditor.history.commit()
 			})
 			col.appendChild(this.selectElement)
 		}

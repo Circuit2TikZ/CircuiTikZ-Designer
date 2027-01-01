@@ -1,9 +1,9 @@
 import * as SVG from "@svgdotjs/svg.js"
 import {
 	CanvasController,
+	currentEditor,
 	defaultStroke,
 	MainController,
-	SelectionController,
 	SnapPoint,
 	type SnappingInfo,
 } from "../internal"
@@ -131,24 +131,8 @@ export abstract class BoxComponent<C extends Shape, Layout extends ShapeLayout> 
 		this.move(values as Partial<C>)
 	}
 
-	public moveTo(position: SVG.Point): void {
-		this.moveBox({ position: plain(position) })
-	}
-
-	public moveRel(delta: SVG.Point): void {
-		this.moveTo(this.position.add(delta))
-	}
-
-	public rotate(angleDeg: number): void {
-		this.moveBox(rotateBy(this.data, angleDeg))
-	}
-
 	public placeRotate(angleDeg: number): void {
-		this.rotate(angleDeg)
-	}
-
-	public placeFlip(horizontal: boolean): void {
-		this.flip(horizontal)
+		this.moveBox(rotateBy(this.data, angleDeg))
 	}
 
 	/** The parts that depend on the position and the size */
@@ -199,7 +183,7 @@ export abstract class BoxComponent<C extends Shape, Layout extends ShapeLayout> 
 
 	public viewSelected(show: boolean): void {
 		super.viewSelected(show)
-		this.resizable(this.isSelected && show && SelectionController.instance.currentlySelectedComponents.length == 1)
+		this.resizable(this.isSelected && show && currentEditor.selection.size === 1)
 	}
 
 	private resizable(enable: boolean) {

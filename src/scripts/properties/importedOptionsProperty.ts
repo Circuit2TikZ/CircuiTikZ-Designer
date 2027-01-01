@@ -1,4 +1,5 @@
-import { EditableProperty, SavedOptions, Undo } from "../internal"
+import { currentEditor, EditableProperty } from "../internal"
+import type { SavedOptions } from "../save/legacyOptions"
 
 /** Options which a component has but the panel doesn't offer. They can only be removed, hidden if there are none. */
 export class ImportedOptionsProperty extends EditableProperty<SavedOptions> {
@@ -70,7 +71,7 @@ export class ImportedOptionsProperty extends EditableProperty<SavedOptions> {
 				button.disabled = !!this.disabled
 				button.addEventListener("click", () => {
 					this.removeOption(key)
-					Undo.addState()
+					currentEditor.history.commit()
 				})
 				row.append(name, button)
 				return row

@@ -1,6 +1,7 @@
 import { Modal } from "bootstrap"
 import FileSaver from "file-saver"
-import { ImportController, ImportDiagnostic, ImportResult, formatImportLog } from "../internal"
+import { formatImportLog, type ImportDiagnostic, type ImportResult } from "../import/diagnostics"
+import { ImportController } from "../internal"
 
 /**
  * Owns the Import Report modal. Rendered after every import that produces diagnostics (and also

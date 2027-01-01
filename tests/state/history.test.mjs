@@ -5,9 +5,9 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { group, ungroup } from "../../src/scripts/commands/group.ts"
 import { bringToFront, moveOneStep, sendToBack } from "../../src/scripts/commands/order.ts"
-import { Editor } from "../../src/scripts/editor/editor.ts"
 import { ellipseKind } from "../../src/scripts/model/kinds/ellipse.ts"
 import { writeCircuit } from "../../src/scripts/save/writeCircuit.ts"
+import { createEditor } from "../helpers/editor.mjs"
 
 const ellipse = (name) => ellipseKind.read({ type: "ellipse", name, position: { x: 0, y: 0 }, size: { x: 10, y: 10 } })
 const save = (editor) => JSON.stringify(writeCircuit(editor.document))
@@ -15,7 +15,7 @@ const names = ({ document }) => document.components.map(({ name }) => name).join
 
 /** An editor with the ellipses a, b, c, … as its first circuit */
 function editorWith(text) {
-	const editor = new Editor()
+	const editor = createEditor()
 	const ids = Object.fromEntries(
 		[...text].map((name) => {
 			const component = ellipse(name)

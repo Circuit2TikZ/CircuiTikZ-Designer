@@ -7,12 +7,12 @@ import {
 	SectionHeaderProperty,
 	componentViews,
 	currentEditor,
-	Undo,
 	SnapCursorController,
 	PropertiesCollection,
 	PropertyCategories,
 } from "../internal"
 import { dragTargets } from "../tools/dragTargets"
+import { flipInPlace, rotateInPlace } from "../commands/arrange"
 import { bringToFront, moveOneStep, sendToBack } from "../commands/order"
 import type { Component } from "../model/component"
 import {
@@ -22,14 +22,6 @@ import {
 	selectedBoxWidth,
 	selectionColor,
 } from "../utils/selectionHelper"
-
-/**
- * the root object for saving components as json. Extend this for custom components
- */
-export type ComponentSaveObject = {
-	type: string
-	selected?: boolean
-}
 
 /**
  * Every component in the circuit should be deriving from this class.
@@ -145,10 +137,10 @@ export abstract class CircuitComponent {
 				["Backward", ""],
 			],
 			[
-				(ev) => Undo.step(() => bringToFront(currentEditor.document, [this.data.id])),
-				(ev) => Undo.step(() => sendToBack(currentEditor.document, [this.data.id])),
-				(ev) => Undo.step(() => moveOneStep(currentEditor.document, [this.data.id], 1)),
-				(ev) => Undo.step(() => moveOneStep(currentEditor.document, [this.data.id], -1)),
+				(ev) => currentEditor.step(() => bringToFront(currentEditor.document, [this.data.id])),
+				(ev) => currentEditor.step(() => sendToBack(currentEditor.document, [this.data.id])),
+				(ev) => currentEditor.step(() => moveOneStep(currentEditor.document, [this.data.id], 1)),
+				(ev) => currentEditor.step(() => moveOneStep(currentEditor.document, [this.data.id], -1)),
 			],
 			false,
 			[
@@ -177,12 +169,12 @@ export abstract class CircuitComponent {
 				["Flip horizontally", "flip"],
 			],
 			[
-				(ev) => Undo.step(() => this.rotate(-90)),
-				(ev) => Undo.step(() => this.rotate(90)),
-				(ev) => Undo.step(() => this.rotate(-45)),
-				(ev) => Undo.step(() => this.rotate(45)),
-				(ev) => Undo.step(() => this.flip(true)),
-				(ev) => Undo.step(() => this.flip(false)),
+				(ev) => currentEditor.step(() => rotateInPlace(currentEditor, [this.data.id], -90)),
+				(ev) => currentEditor.step(() => rotateInPlace(currentEditor, [this.data.id], 90)),
+				(ev) => currentEditor.step(() => rotateInPlace(currentEditor, [this.data.id], -45)),
+				(ev) => currentEditor.step(() => rotateInPlace(currentEditor, [this.data.id], 45)),
+				(ev) => currentEditor.step(() => flipInPlace(currentEditor, [this.data.id], true)),
+				(ev) => currentEditor.step(() => flipInPlace(currentEditor, [this.data.id], false)),
 			],
 			false,
 			[
@@ -209,27 +201,6 @@ export abstract class CircuitComponent {
 	}
 
 	protected abstract recalculateResizePoints(): void
-
-	/**
-	 * Move the component to the specified position
-	 * @param position where the circuitComponent.position should now be
-	 */
-	public abstract moveTo(position: SVG.Point): void
-	/**
-	 * Move the component by the specified delta, i.e. the new position = old position + delta
-	 * @param delta by how much the component should be moved
-	 */
-	public abstract moveRel(delta: SVG.Point): void
-	/**
-	 * Rotate the component by the specified angle. (This should not set the rotation of the component, but rotate the component further along by the specified angle)
-	 * @param angleDeg angle in degrees
-	 */
-	public abstract rotate(angleDeg: number): void
-	/**
-	 * Flip the component along the horizontal or vertical axis
-	 * @param horizontalAxis if the component should be flipped around the horizontal or vertical axis
-	 */
-	public abstract flip(horizontalAxis: boolean): void
 
 	/**
 	 * Update the component, it's visualization, snapping points, selection visuals and transform matrix/position
@@ -301,17 +272,6 @@ export abstract class CircuitComponent {
 	 */
 	public abstract updateTheme()
 
-	/** What is saved of this component. The undo states keep the returned object, so it must not share anything that changes. */
-	public abstract toJson(): ComponentSaveObject
-
-	/** Fields of the save object that this version doesn't use, e.g. from a newer version. They are saved again. */
-	public abstract get unknownFields(): Readonly<Record<string, unknown>>
-
-	/**
-	 * convert this component into a draw command for CircuiTikz
-	 */
-	public abstract toTikzString(): string
-
 	/**
 	 * convert this component to be used with the svg export, i.e. clones the visualization and handles all use elements. override this to add custom functionality like removing additional elements.
 	 * @param defs which definitions this component uses should be added to the map<id, element>. defs should be checked before adding to avoid duplicates
@@ -368,11 +328,6 @@ export abstract class CircuitComponent {
 	}
 
 	/**
-	 * create a copy from the provided CircuitComponent but ready for component placement
-	 */
-	public abstract copyForPlacement(): CircuitComponent
-
-	/**
 	 * remove the component from the canvas
 	 */
 	public remove(): void {
@@ -392,13 +347,13 @@ export abstract class CircuitComponent {
 	}
 
 	/**
-	 * Override this if the component can be rotated while placing down. @see CircuitComponent.rotate for details
+	 * Override this if the component can be rotated while placing down.
 	 * @param angleDeg how far to rotate
 	 */
 	public placeRotate(angleDeg: number): void {}
 
 	/**
-	 * Override this if the component can be flipped while placing down. @see CircuitComponent.flip for details
+	 * Override this if the component can be flipped while placing down.
 	 * @param horizontal on which axis to rotate
 	 */
 	public placeFlip(horizontal: boolean): void {}
@@ -420,14 +375,4 @@ export abstract class CircuitComponent {
 	 * Called by the place tool after {@link placeStep}==true to clean up the component placement. Also instantly finishes the placement when called
 	 */
 	public abstract placeFinish(): void // call this to force the placement to finish
-
-	/**
-	 * Returns the list of TikZ libraries which are required for this component to work. This is used to automatically include the libraries in the generated code.
-	 *
-	 * Override this to add libraries
-	 * @returns a list of tikz library names (strings)
-	 */
-	public requiredTikzLibraries(): string[] {
-		return []
-	}
 }

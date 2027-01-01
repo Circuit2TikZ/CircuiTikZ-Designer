@@ -17,10 +17,10 @@ export class PolygonComponent extends MultiPointComponent<Polygon> {
 	private layout: PolygonLayout
 	private readonly label = new NodeLabelElement(this.visualization)
 
-	public constructor() {
+	constructor(data: Polygon) {
 		super()
 		this.displayName = "Polygon"
-		this.data = polygonKind.create()
+		this.data = data
 
 		const { canvas } = CanvasController.instance
 		canvas.add(this.visualization)
@@ -107,18 +107,6 @@ export class PolygonComponent extends MultiPointComponent<Polygon> {
 		}
 	}
 
-	public moveRel(delta: SVG.Point): void {
-		this.move(corners.moveBy(this.data, delta))
-	}
-
-	public rotate(angleDeg: number): void {
-		this.change(corners.rotateBy(this.data, angleDeg))
-	}
-
-	public flip(horizontal: boolean): void {
-		this.change(corners.flip(this.data, horizontal))
-	}
-
 	/** Whether the selection touches one of the lines */
 	public isInsideSelectionRectangle(selectionRectangle: SVG.Box): boolean {
 		const { points } = this.data
@@ -132,13 +120,5 @@ export class PolygonComponent extends MultiPointComponent<Polygon> {
 				selectionRectangle
 			)
 		})
-	}
-
-	public copyForPlacement(): PolygonComponent {
-		return new PolygonComponent()
-	}
-
-	public toTikzString(): string {
-		return polygonKind.tikz(this.data, this.layout)
 	}
 }

@@ -1,4 +1,4 @@
-import { CanvasController, EditableProperty, Undo } from "../internal"
+import { CanvasController, currentEditor, EditableProperty } from "../internal"
 
 export class MathJaxProperty extends EditableProperty<string> {
 	private input: HTMLInputElement
@@ -42,7 +42,7 @@ export class MathJaxProperty extends EditableProperty<string> {
 
 			this.input.addEventListener("focusout", (ev) => {
 				if (previousState !== this.value) {
-					Undo.addState()
+					currentEditor.history.commit()
 				}
 			})
 			this.input.addEventListener("mousedown", (ev) => {

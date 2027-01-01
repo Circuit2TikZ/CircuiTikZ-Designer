@@ -1,5 +1,5 @@
 import * as SVG from "@svgdotjs/svg.js"
-import { CanvasController, type CircuitComponent, type SnappingInfo } from "../internal"
+import { CanvasController, type SnappingInfo } from "../internal"
 import { type Unknown, unknownKind } from "../model/kinds/unknown"
 import { ModelComponent } from "./modelComponent"
 
@@ -32,15 +32,6 @@ export class UnknownComponent extends ModelComponent<Unknown> {
 		this.visualization.add(this.componentVisualization)
 		this.redraw()
 	}
-
-	public get unknownName(): string {
-		return unknownKind.nameOf(this.data)
-	}
-	/** Why it couldn't be loaded, if its type is known */
-	public get error(): string | null {
-		return this.data.error
-	}
-
 	protected createRows() {
 		return unknownKind.rows(this.data)
 	}
@@ -61,17 +52,6 @@ export class UnknownComponent extends ModelComponent<Unknown> {
 		return new SVG.Matrix({ translate: [this.position.x, this.position.y] })
 	}
 
-	public moveTo(position: SVG.Point): void {
-		this.moveRel(position.sub(this.position))
-	}
-
-	public moveRel(delta: SVG.Point): void {
-		this.move(unknownKind.moveBy(this.data, { x: delta.x, y: delta.y }))
-	}
-
-	// It isn't known what these would change
-	public rotate(angleDeg: number): void {}
-	public flip(horizontalAxis: boolean): void {}
 	protected recalculateResizePoints(): void {}
 	public updateTheme(): void {}
 
@@ -79,18 +59,9 @@ export class UnknownComponent extends ModelComponent<Unknown> {
 		return { trackedSnappingPoints: [], additionalSnappingPoints: [] }
 	}
 
-	public toTikzString(): string {
-		return unknownKind.tikz(this.data)
-	}
-
 	/** The box is only for the canvas */
 	public toSVG(): SVG.Element {
 		return new SVG.G()
-	}
-
-	// It can't be placed
-	public copyForPlacement(): CircuitComponent {
-		return null
 	}
 	public placeMove(pos: SVG.Point, ev?: Event): void {}
 	public placeStep(pos: SVG.Point, ev?: Event): boolean {

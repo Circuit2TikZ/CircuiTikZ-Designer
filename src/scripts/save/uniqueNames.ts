@@ -4,7 +4,7 @@
 type Saved = { name?: string; components?: Saved[] }
 
 /** Calls the function for the components and the ones in groups */
-function forEachComponent(components: Saved[], callback: (component: Saved) => void) {
+function forEachComponent(components: Saved[], callback: (component: Saved) => unknown) {
 	for (const component of components) {
 		callback(component)
 		if (Array.isArray(component.components)) {
@@ -28,7 +28,7 @@ export function makeNamesUnique<T>(
 	const used = new Set(taken)
 	// a new name must not be the one of a component that comes later
 	const own = new Set<string>()
-	forEachComponent(copies as Saved[], ({ name }) => own.add(name))
+	forEachComponent(copies as Saved[], ({ name }) => name && own.add(name))
 
 	const renamed: { from: string; to: string }[] = []
 	forEachComponent(copies as Saved[], (component) => {
@@ -42,7 +42,7 @@ export function makeNamesUnique<T>(
 			component.name = `${from}_${number}`
 			renamed.push({ from, to: component.name })
 		}
-		used.add(component.name)
+		used.add(component.name!)
 	})
 	return { components: copies, renamed }
 }

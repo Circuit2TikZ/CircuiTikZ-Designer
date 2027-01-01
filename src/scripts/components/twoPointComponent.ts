@@ -1,8 +1,8 @@
 import * as SVG from "@svgdotjs/svg.js"
-import { MainController, SelectionController, SnapCursorController, SnapPoint, type SnappingInfo } from "../internal"
+import { currentEditor, MainController, SnapCursorController, SnapPoint, type SnappingInfo } from "../internal"
 import type { Component } from "../model/component"
 import * as twoPoints from "../model/geometry/twoPoints"
-import type { Vector } from "../model/values"
+import { isSamePoint, sub, type Vector } from "../model/values"
 import { dragTargets } from "../tools/dragTargets"
 import { resizeSVG } from "../utils/selectionHelper"
 import { ModelComponent } from "./modelComponent"
@@ -22,22 +22,15 @@ export abstract class TwoPointComponent<C extends Component & twoPoints.TwoPoint
 		SnapCursorController.instance.visible = true
 	}
 
+	/** The panel can depend on the direction, e.g. the default position of a voltage */
+	protected isOnlyMoved(data: C): boolean {
+		const vector = ({ points: [start, end] }: C) => sub(end, start)
+		return super.isOnlyMoved(data) && isSamePoint(vector(data), vector(this.data))
+	}
+
 	/** The points are the only fields that a move changes */
 	private movePoints(points: twoPoints.TwoPoints) {
 		this.move(points as Partial<C>)
-	}
-
-	public moveRel(delta: SVG.Point): void {
-		this.movePoints(twoPoints.moveBy(this.data, delta))
-	}
-
-	public moveTo(position: SVG.Point): void {
-		this.moveRel(position.sub(this.position))
-	}
-
-	public rotate(angleDeg: number): void {
-		// the panel can depend on the direction, e.g. the default position of a voltage
-		this.change(twoPoints.rotateBy(this.data, angleDeg) as Partial<C>)
 	}
 
 	protected recalculateResizePoints(): void {
@@ -82,7 +75,7 @@ export abstract class TwoPointComponent<C extends Component & twoPoints.TwoPoint
 
 	public viewSelected(show: boolean): void {
 		super.viewSelected(show)
-		this.resizable(this.isSelected && show && SelectionController.instance.currentlySelectedComponents.length == 1)
+		this.resizable(this.isSelected && show && currentEditor.selection.size === 1)
 	}
 
 	/** The first two are always the two ends */

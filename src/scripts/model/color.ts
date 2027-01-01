@@ -4,6 +4,10 @@ import { readNumber } from "./feature.ts"
 
 export type Color = string | null
 
+// The theme colors, see :root in styles.scss. The SVG export replaces these strings with the colors of the export mode.
+export const defaultStroke = "var(--default-stroke-color)"
+export const defaultFill = "var(--default-background-color)"
+
 const HEX = /^#([a-f0-9]{3}|[a-f0-9]{6})$/i
 const PART = String.raw`(\d+(?:\.\d+)?%?|\.\d+%?)`
 const RGB = new RegExp(String.raw`^rgb\(\s*${PART}[\s,]+${PART}[\s,]+${PART}\s*\)$`)

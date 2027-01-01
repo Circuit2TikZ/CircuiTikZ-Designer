@@ -1,4 +1,4 @@
-import { CanvasController, EditableProperty, type TypedLimits, Undo } from "../internal"
+import { CanvasController, currentEditor, EditableProperty, type TypedLimits } from "../internal"
 
 /**
  * A number which can follow a global default, e.g. the voltage shift of a component: the value is null while it follows
@@ -56,7 +56,7 @@ export class DefaultableSliderProperty extends EditableProperty<number | null> {
 		this.sliderInput.max = String(this.max)
 		this.sliderInput.step = String(this.step)
 		this.sliderInput.addEventListener("input", () => this.setTo(Number.parseFloat(this.sliderInput.value)))
-		this.sliderInput.addEventListener("change", () => Undo.addState())
+		this.sliderInput.addEventListener("change", () => currentEditor.history.commit())
 		col.appendChild(this.sliderInput)
 
 		this.numberInput = document.createElement("input")
@@ -76,7 +76,7 @@ export class DefaultableSliderProperty extends EditableProperty<number | null> {
 		})
 		this.numberInput.addEventListener("focusout", () => {
 			this.updateHTML()
-			Undo.addState()
+			currentEditor.history.commit()
 		})
 		this.numberInput.addEventListener("mousedown", () => {
 			CanvasController.instance.draggingFromInput = this.numberInput
@@ -91,7 +91,7 @@ export class DefaultableSliderProperty extends EditableProperty<number | null> {
 		this.resetButton.setAttribute("aria-label", "Use the global default")
 		this.resetButton.addEventListener("click", () => {
 			this.reset()
-			Undo.addState()
+			currentEditor.history.commit()
 		})
 		col.appendChild(this.resetButton)
 

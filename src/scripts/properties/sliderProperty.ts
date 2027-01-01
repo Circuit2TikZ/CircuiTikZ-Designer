@@ -1,5 +1,5 @@
 import * as SVG from "@svgdotjs/svg.js"
-import { CanvasController, EditableProperty, Undo } from "../internal"
+import { CanvasController, currentEditor, EditableProperty } from "../internal"
 import { MAX_FACTOR, MAX_LENGTH, type TypedLimits } from "../model/rows"
 
 export { MAX_FACTOR, MAX_LENGTH, type TypedLimits }
@@ -111,7 +111,7 @@ export class SliderProperty extends EditableProperty<SVG.Number> {
 		this.numberInput.addEventListener("input", numberChanged)
 		this.numberInput.addEventListener("focusout", () => {
 			this.updateNumberInput()
-			Undo.addState()
+			currentEditor.history.commit()
 		})
 		this.numberInput.addEventListener("mousedown", (ev) => {
 			CanvasController.instance.draggingFromInput = this.numberInput
@@ -119,7 +119,7 @@ export class SliderProperty extends EditableProperty<SVG.Number> {
 
 		this.sliderInput.addEventListener("input", sliderChanged)
 		this.sliderInput.addEventListener("change", () => {
-			Undo.addState()
+			currentEditor.history.commit()
 		})
 
 		if (this.value.unit) {

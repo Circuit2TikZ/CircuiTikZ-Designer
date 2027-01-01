@@ -1,5 +1,5 @@
 import * as SVG from "@svgdotjs/svg.js"
-import { MainController, SelectionController, SnapCursorController } from "../internal"
+import { currentEditor, MainController, SnapCursorController } from "../internal"
 import type { Component } from "../model/component"
 import type { Box } from "../model/measure"
 import { isSamePoint, type Vector } from "../model/values"
@@ -36,17 +36,13 @@ export abstract class MultiPointComponent<C extends Component> extends ModelComp
 		this.recalculateResizePoints()
 	}
 
-	public moveTo(position: SVG.Point): void {
-		this.moveRel(position.sub(this.position))
-	}
-
 	protected recalculateResizePoints(): void {
 		this.handles.forEach((handle, i) => handle.center(this.points[i].x, this.points[i].y))
 	}
 
 	public viewSelected(show: boolean): void {
 		super.viewSelected(show)
-		this.resizable(this.isSelected && show && SelectionController.instance.currentlySelectedComponents.length == 1)
+		this.resizable(this.isSelected && show && currentEditor.selection.size === 1)
 	}
 
 	/** Called before the handles are shown */

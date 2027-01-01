@@ -15,6 +15,7 @@
 		"src/scripts/save/**/*",
 		"src/scripts/editor/**/*",
 		"src/scripts/commands/**/*",
+		"src/scripts/export/**/*",
 		"src/vite-env.d.ts"
 	]
 }

@@ -1,5 +1,5 @@
 import * as SVG from "@svgdotjs/svg.js"
-import { CanvasController, MainController, Undo } from "../internal"
+import { CanvasController, currentEditor, MainController } from "../internal"
 import type { Tool } from "../editor/toolbox"
 
 /** Erases what is under the mouse while the button is held: one undo step */
@@ -35,7 +35,7 @@ export class EraseTool implements Tool {
 	}
 
 	public closeStep() {
-		if (this.isErasing) Undo.addState()
+		if (this.isErasing) currentEditor.history.commit()
 	}
 
 	private erase(event: MouseEvent | TouchEvent) {

@@ -1,11 +1,8 @@
 import {
 	type CircuitComponent,
-	type ComponentSaveObject,
 	componentViews,
-	currentEditor,
 	EllipseComponent,
 	GroupComponent,
-	MainController,
 	NodeSymbolComponent,
 	PathLineComponent,
 	PathSymbolComponent,
@@ -14,34 +11,17 @@ import {
 	UnknownComponent,
 	WireComponent,
 } from "../internal"
-import type { SavedFields } from "../model/feature"
-import { type AnyComponent, isLine, readComponent, writeComponent } from "../model/kinds/components"
+import { type AnyComponent, isLine, symbolOf, writeComponent } from "../model/kinds/components"
 import { unknownKind } from "../model/kinds/unknown"
-
-/** Adds a component of a save file to the circuit. One that this version doesn't know is an {@link UnknownComponent}. */
-export function createComponent(saved: ComponentSaveObject): CircuitComponent {
-	const view = showComponent(readComponent(saved as unknown as SavedFields))
-	currentEditor.document.add(view.data)
-	return view
-}
-
-/** Like {@link createComponent} for several ones */
-export function createComponents(saved: ComponentSaveObject[]): CircuitComponent[] {
-	let views: CircuitComponent[]
-	currentEditor.document.batch(() => {
-		views = saved.map(createComponent)
-	})
-	return views
-}
 
 /** Creates the view of a component, and the ones of its members that don't have one */
 export function showComponent(data: AnyComponent): CircuitComponent {
 	let view: CircuitComponent
 	try {
-		view = createFor(data)
+		view = createView(data)
 		view.load(data.kind === "group" ? { ...data, members: data.members.map(showMember) } : data)
 	} catch (error) {
-		// It can be read, but not drawn. It is kept, like an unknown one.
+		// Shown as an unknown one. Usually, `drawable` already finds the ones that can't be drawn.
 		console.error(error)
 		componentViews.discard(data)
 		try {
@@ -59,24 +39,21 @@ export function showComponent(data: AnyComponent): CircuitComponent {
 const showMember = (member: AnyComponent) =>
 	(componentViews.get(member.id) ?? showComponent(member)).data as AnyComponent
 
-function createFor(data: AnyComponent): CircuitComponent {
-	const symbolOf = (type: string, id: string) =>
-		MainController.instance.symbols.find(({ component }) => component.type === type && component.id === id)
+/** The view of a component that is not placed yet, or to be loaded */
+export function createView(data: AnyComponent): CircuitComponent {
 	switch (data.kind) {
 		case "path":
-			return isLine(data) ?
-					new PathLineComponent(data.symbol)
-				:	new PathSymbolComponent(symbolOf("path", data.symbol))
+			return isLine(data) ? new PathLineComponent(data) : new PathSymbolComponent(symbolOf(data), data)
 		case "node":
-			return new NodeSymbolComponent(symbolOf("node", data.symbol))
+			return new NodeSymbolComponent(symbolOf(data), data)
 		case "wire":
-			return new WireComponent()
+			return new WireComponent(data)
 		case "rect":
-			return new RectangleComponent()
+			return new RectangleComponent(data)
 		case "ellipse":
-			return new EllipseComponent()
+			return new EllipseComponent(data)
 		case "polygon":
-			return new PolygonComponent()
+			return new PolygonComponent(data)
 		case "group":
 			return new GroupComponent()
 		case "unknown":

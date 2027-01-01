@@ -1,5 +1,4 @@
 import * as SVG from "@svgdotjs/svg.js"
-import { ExportController } from "../internal"
 import { type Ellipse, ellipseKind, type EllipseLayout } from "../model/kinds/ellipse"
 import { DIRECTIONS } from "../model/directions"
 import { pointInsideRect } from "../utils/selectionHelper"
@@ -16,8 +15,8 @@ function pointsOfEllipse(): BoxPoint[] {
 
 /** An ellipse from `model/kinds/ellipse.ts` on the canvas */
 export class EllipseComponent extends BoxComponent<Ellipse, EllipseLayout> {
-	public constructor() {
-		super(ellipseKind.create(), (canvas) => canvas.ellipse(0, 0), pointsOfEllipse())
+	constructor(data: Ellipse) {
+		super(data, (canvas) => canvas.ellipse(0, 0), pointsOfEllipse())
 		this.displayName = "Ellipse"
 	}
 
@@ -28,22 +27,8 @@ export class EllipseComponent extends BoxComponent<Ellipse, EllipseLayout> {
 		return ellipseKind.rows(this.data, isTaken)
 	}
 
-	public flip(horizontal: boolean): void {
+	public placeFlip(horizontal: boolean): void {
 		this.move(ellipseKind.flip(this.data, horizontal))
-	}
-
-	public copyForPlacement(): EllipseComponent {
-		return new EllipseComponent()
-	}
-
-	public toTikzString(): string {
-		return ellipseKind.tikz(this.data, this.layout, {
-			createName: (prefix) => ExportController.instance.createExportID(prefix),
-		})
-	}
-
-	public requiredTikzLibraries(): string[] {
-		return ellipseKind.tikzLibraries(this.data)
 	}
 
 	public isInsideSelectionRectangle(selectionRectangle: SVG.Box): boolean {

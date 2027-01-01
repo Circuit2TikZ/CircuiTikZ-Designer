@@ -1,12 +1,13 @@
 import * as SVG from "@svgdotjs/svg.js"
-import { CanvasController, ComponentSymbol, defaultStroke, SnapPoint } from "../internal"
+import { CanvasController, currentEditor, defaultStroke, SnapPoint } from "../internal"
+import type { LibraryComponent } from "../ctikz/library"
 import { PX } from "../ctikz/svg"
 import { lineWidthOf } from "../model/features/lineWidth"
 import { middleOf } from "../model/geometry/twoPoints"
+import { takeDrawn } from "../model/kinds/components"
 import { type PathSymbol, pathSymbolKind, type PathSymbolKind, type PathSymbolLayout } from "../model/kinds/pathSymbol"
 import { lineRectIntersection, pointInsideRect, selectedBoxWidth, selectionSize } from "../utils/selectionHelper"
 import { createDrawingIdPrefix, pathPalette, renderDrawing, setColorVariable } from "../utils/symbolDrawing"
-import { currentSurroundings } from "./modelComponent"
 import { PathTextsElements } from "./pathTextsElements"
 import { TwoPointComponent } from "./twoPointComponent"
 
@@ -24,12 +25,11 @@ export class PathSymbolComponent extends TwoPointComponent<PathSymbol> {
 	private readonly selectionRect: SVG.Rect
 	private readonly texts = new PathTextsElements(this.visualization)
 
-	constructor(public readonly referenceSymbol: ComponentSymbol) {
+	constructor(symbol: LibraryComponent, data: PathSymbol) {
 		super()
-		this.kind = pathSymbolKind(referenceSymbol.component)
-		this.displayName = referenceSymbol.displayName
-		const origin = { x: 0, y: 0 }
-		this.data = this.kind.create([origin, origin])
+		this.kind = pathSymbolKind(symbol)
+		this.displayName = symbol.name
+		this.data = data
 
 		const { canvas } = CanvasController.instance
 		const createLines = (stroke: SVG.StrokeData) => [0, 1].map(() => canvas.line().fill("none").stroke(stroke))
@@ -56,15 +56,6 @@ export class PathSymbolComponent extends TwoPointComponent<PathSymbol> {
 	protected createRows(isTaken: (name: string) => boolean) {
 		return this.kind.rows(this.data, this.layout, isTaken)
 	}
-
-	/** Options of the file that this version doesn't offer, as text, or "" */
-	public get otherOptions(): string {
-		return this.kind.describeOtherOptions(this.data)
-	}
-	public get otherOptionsDrawn(): boolean {
-		return this.layout.otherDrawn
-	}
-
 	/** From the coordinates of the drawing to world coordinates */
 	public getTransformMatrix(): SVG.Matrix {
 		return this.matrix
@@ -72,7 +63,7 @@ export class PathSymbolComponent extends TwoPointComponent<PathSymbol> {
 
 	protected redraw(): void {
 		const previous = this.layout
-		const layout = this.kind.layout(this.data, currentSurroundings(), previous)
+		const layout = this.kind.layout(this.data, currentEditor.surroundings, previous ?? takeDrawn(this.data))
 		this.layout = layout
 		this.matrix = new SVG.Matrix(layout.matrix)
 		this.position = new SVG.Point(middleOf(this.data))
@@ -134,17 +125,9 @@ export class PathSymbolComponent extends TwoPointComponent<PathSymbol> {
 			.transform(this.matrix)
 	}
 
-	public flip(horizontal: boolean): void {
-		this.change(this.kind.flip(this.data, horizontal))
-	}
-
-	public copyForPlacement(): PathSymbolComponent {
-		return new PathSymbolComponent(this.referenceSymbol)
-	}
-
 	/** Colors are CSS variables, which change with the theme. It is drawn again if the global defaults changed. */
 	public updateTheme(): void {
-		if (this.kind.layout(this.data, currentSurroundings(), this.layout).key !== this.layout.key) {
+		if (this.kind.layout(this.data, currentEditor.surroundings, this.layout).key !== this.layout.key) {
 			this.update()
 		}
 	}
@@ -152,10 +135,6 @@ export class PathSymbolComponent extends TwoPointComponent<PathSymbol> {
 	public load(data: PathSymbol): void {
 		super.load(data)
 		this.visualization.show()
-	}
-
-	public toTikzString(): string {
-		return this.kind.tikz(this.data, this.layout)
 	}
 
 	/** Whether the selection touches a lead or the box of the symbol, or is inside of the box */

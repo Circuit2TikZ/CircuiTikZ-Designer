@@ -1,5 +1,5 @@
 import * as SVG from "@svgdotjs/svg.js"
-import { convertTextToNativeSVGText, defaultStroke, ExportController, textToSVG } from "../internal"
+import { convertTextToNativeSVGText, defaultStroke, textToSVG } from "../internal"
 import { DIRECTIONS } from "../model/directions"
 import { shownText } from "../model/features/text"
 import { type Rectangle, rectangleKind, type RectangleLayout } from "../model/kinds/rectangle"
@@ -12,9 +12,8 @@ export { fontSizeEntries as fontSizes } from "../model/fontSizes"
 export class RectangleComponent extends BoxComponent<Rectangle, RectangleLayout> {
 	private textElement: SVG.G | null = null
 
-	/** @param createAsText whether it is for a text: its outline is only visible until it is placed */
-	public constructor(private readonly createAsText = false) {
-		super(rectangleKind.create(createAsText), (canvas) => canvas.rect(0, 0), DIRECTIONS)
+	constructor(data: Rectangle) {
+		super(data, (canvas) => canvas.rect(0, 0), DIRECTIONS)
 		this.displayName = "Rectangle"
 	}
 
@@ -47,7 +46,7 @@ export class RectangleComponent extends BoxComponent<Rectangle, RectangleLayout>
 		this.visualization.add(this.textElement)
 	}
 
-	public flip(horizontal: boolean): void {
+	public placeFlip(horizontal: boolean): void {
 		this.move(rectangleKind.flip(this.data, horizontal))
 	}
 
@@ -58,20 +57,10 @@ export class RectangleComponent extends BoxComponent<Rectangle, RectangleLayout>
 		super.placeFinish()
 	}
 
-	public copyForPlacement(): RectangleComponent {
-		return new RectangleComponent(this.createAsText)
-	}
-
 	public isInsideSelectionRectangle(selectionRectangle: SVG.Box): boolean {
 		const { position, size, rotation } = this.data
 		const box = new SVG.Box(position.x - size.x / 2, position.y - size.y / 2, size.x, size.y)
 		return rectRectIntersection(box, selectionRectangle, rotation)
-	}
-
-	public toTikzString(): string {
-		return rectangleKind.tikz(this.data, this.layout, {
-			createName: (prefix) => ExportController.instance.createExportID(prefix),
-		})
 	}
 
 	/** The text as paths: the font isn't available elsewhere */

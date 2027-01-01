@@ -1,7 +1,9 @@
+import type { LabelFont } from "../ctikz/annotations.ts"
 import type { ChoiceEntry } from "./rows.ts"
 
 /** The font size of the LaTeX document, `\documentclass[10pt]` */
-export type DocumentFontSize = 10 | 11 | 12
+export const DOCUMENT_FONT_SIZES = [10, 11, 12] as const
+export type DocumentFontSize = (typeof DOCUMENT_FONT_SIZES)[number]
 
 export const DEFAULT_FONT_SIZE = "normalsize"
 
@@ -22,3 +24,9 @@ export const fontSizeEntries: ChoiceEntry[] = KEYS.map((key) => ({ key, name: ke
 
 /** In pt */
 export const fontSizeOf = (key: string, document: DocumentFontSize): number => SIZES[document][KEYS.indexOf(key)]
+
+/** The font of labels: \normalsize of the document */
+export const labelFontOf = (document: DocumentFontSize): LabelFont => ({
+	size: fontSizeOf(DEFAULT_FONT_SIZE, document),
+	baselineskip: { 10: 12, 11: 13.6, 12: 14.5 }[document],
+})

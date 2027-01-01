@@ -1,4 +1,5 @@
 import { Modal } from "bootstrap"
+import { type OptionValue, parseOption } from "../save/legacyOptions"
 import { DEFAULTS } from "../../generated/ctikz/components"
 import { ANNOTATION_SETTINGS } from "../../generated/ctikz/options"
 import { LIBRARY } from "../../generated/ctikz/library"
@@ -6,17 +7,9 @@ import { toRgb } from "../ctikz/color"
 import { type Affected, classKeyComponents } from "../ctikz/classKeys"
 import { circuitikzValue, keysRead } from "../ctikz/nodeDrawing"
 import { choiceTargets, choiceValues, circuitikzChoiceValue, STYLE_CHOICES } from "../ctikz/styleChoices"
-import { offValue, valueName } from "../ctikz/optionSwitches"
-import {
-	EnvironmentVariableController,
-	GlobalDefaults,
-	OptionValue,
-	parseOption,
-	SectionHeaderProperty,
-	Undo,
-	selectTool,
-	tools,
-} from "../internal"
+import { isKnownDefault, offValue, valueName } from "../ctikz/optionSwitches"
+import { defaultOf, resetDefaults, setDefault } from "../commands/settings"
+import { currentEditor, EnvironmentVariableController, SectionHeaderProperty, selectTool, tools } from "../internal"
 
 /** Keys of the whole document with a number, and what they do */
 const DOCUMENT_NUMBERS: { key: string; label: string; hint: string }[] = [
@@ -129,8 +122,7 @@ export class GlobalDefaultsDialog {
 	}
 
 	private resetAll() {
-		GlobalDefaults.instance.clearKnown()
-		EnvironmentVariableController.instance.resetBaseFontSize()
+		resetDefaults(currentEditor.document)
 		this.changed()
 	}
 
@@ -153,11 +145,11 @@ export class GlobalDefaultsDialog {
 	}
 
 	private changed() {
-		Undo.addState()
+		currentEditor.history.commit()
 	}
 
 	private set(key: string, value: OptionValue | undefined) {
-		GlobalDefaults.instance.set(key, value)
+		setDefault(currentEditor.document, key, value)
 		this.changed()
 	}
 
@@ -288,7 +280,7 @@ export class GlobalDefaultsDialog {
 		for (const component of LIBRARY) {
 			for (const option of component.options) {
 				const [key, onValue] = parseOption(option.name)
-				if (offValue(option.name) === undefined || !GlobalDefaults.isKnown(key, onValue)) {
+				if (offValue(option.name) === undefined || !isKnownDefault(key, onValue)) {
 					continue
 				}
 				const known = byKey.get(key)
@@ -407,7 +399,7 @@ export class GlobalDefaultsDialog {
 		const reset = this.resetButton(key)
 		group.append(input, reset)
 		this.refreshers.push(() => {
-			const value = GlobalDefaults.instance.get(key)
+			const value = defaultOf(currentEditor.document, key)
 			input.value = typeof value === "number" ? String(value) : ""
 			reset.disabled = value === undefined
 		})
@@ -444,7 +436,7 @@ export class GlobalDefaultsDialog {
 		})
 		group.append(enablerContainer, input)
 		this.refreshers.push(() => {
-			const value = GlobalDefaults.instance.get(key)
+			const value = defaultOf(currentEditor.document, key)
 			enabler.checked = value !== undefined
 			let rgb = [0, 0, 0]
 			try {
@@ -479,7 +471,7 @@ export class GlobalDefaultsDialog {
 		container.appendChild(input)
 		group.appendChild(container)
 		this.refreshers.push(() => {
-			input.checked = GlobalDefaults.instance.get(key) === onValue
+			input.checked = defaultOf(currentEditor.document, key) === onValue
 		})
 		return group
 	}
@@ -507,7 +499,7 @@ export class GlobalDefaultsDialog {
 		select.addEventListener("change", () => this.set(entry.key, options[Number(select.value)][0]))
 		group.appendChild(select)
 		this.refreshers.push(() => {
-			const value = GlobalDefaults.instance.get(entry.key)
+			const value = defaultOf(currentEditor.document, entry.key)
 			const index = options.findIndex(([option]) => option === value)
 			select.value = String(Math.max(index, 0))
 		})

@@ -1,21 +1,27 @@
 import {
-	AlignmentMode,
 	ButtonGridProperty,
 	CanvasController,
 	CircuitComponent,
+	componentViews,
 	currentEditor,
-	DistributionMode,
 	EditableProperty,
 	MainController,
 	SectionHeaderProperty,
-	SelectionController,
-	Undo,
 } from "../internal"
+import { align, distribute, flip, rotate, type Side } from "../commands/arrange"
 import { group } from "../commands/group"
 import { bringToFront, moveOneStep, sendToBack } from "../commands/order"
 
 const changeOrder = (command: typeof bringToFront) =>
-	Undo.step(() => command(currentEditor.document, currentEditor.selection.ids))
+	currentEditor.step(() => command(currentEditor.document, currentEditor.selection.ids))
+const rotateSelection = (degrees: number) =>
+	currentEditor.step(() => rotate(currentEditor, currentEditor.selection.ids, degrees))
+const flipSelection = (horizontal: boolean) =>
+	currentEditor.step(() => flip(currentEditor, currentEditor.selection.ids, horizontal))
+const alignSelection = (side: Side, axis: "x" | "y") =>
+	currentEditor.step(() => align(currentEditor, currentEditor.selection.ids, side, axis))
+const distributeSelection = (what: "middles" | "spaces", axis: "x" | "y") =>
+	currentEditor.step(() => distribute(currentEditor, currentEditor.selection.ids, what, axis))
 
 export type FormEntry = {
 	originalObject: object
@@ -104,7 +110,7 @@ export class PropertyController {
 	}
 
 	update() {
-		let components = SelectionController.instance.currentlySelectedComponents
+		let components = componentViews.selected
 		this.clearForm()
 
 		if (components.length > 1) {
@@ -134,12 +140,12 @@ export class PropertyController {
 				["Flip horizontally", "flip"],
 			],
 			[
-				(ev) => Undo.step(() => SelectionController.instance.rotateSelection(-90)),
-				(ev) => Undo.step(() => SelectionController.instance.rotateSelection(90)),
-				(ev) => Undo.step(() => SelectionController.instance.rotateSelection(-45)),
-				(ev) => Undo.step(() => SelectionController.instance.rotateSelection(45)),
-				(ev) => Undo.step(() => SelectionController.instance.flipSelection(true)),
-				(ev) => Undo.step(() => SelectionController.instance.flipSelection(false)),
+				(ev) => rotateSelection(-90),
+				(ev) => rotateSelection(90),
+				(ev) => rotateSelection(-45),
+				(ev) => rotateSelection(45),
+				(ev) => flipSelection(true),
+				(ev) => flipSelection(false),
 			],
 			false,
 			[
@@ -182,13 +188,7 @@ export class PropertyController {
 		let grouping = new ButtonGridProperty(
 			1,
 			[["Group", ""]],
-			[
-				(ev) =>
-					Undo.step(() => {
-						group(currentEditor, currentEditor.selection.ids)
-						SelectionController.instance.showSelection()
-					}),
-			]
+			[(ev) => currentEditor.step(() => group(currentEditor, currentEditor.selection.ids))]
 		)
 		rows.push(grouping.buildHTML())
 
@@ -204,12 +204,12 @@ export class PropertyController {
 				["", "align_vertical_bottom"],
 			],
 			[
-				(ev) => SelectionController.instance.alignSelection(AlignmentMode.START, true),
-				(ev) => SelectionController.instance.alignSelection(AlignmentMode.CENTER, true),
-				(ev) => SelectionController.instance.alignSelection(AlignmentMode.END, true),
-				(ev) => SelectionController.instance.alignSelection(AlignmentMode.START, false),
-				(ev) => SelectionController.instance.alignSelection(AlignmentMode.CENTER, false),
-				(ev) => SelectionController.instance.alignSelection(AlignmentMode.END, false),
+				(ev) => alignSelection("start", "x"),
+				(ev) => alignSelection("middle", "x"),
+				(ev) => alignSelection("end", "x"),
+				(ev) => alignSelection("start", "y"),
+				(ev) => alignSelection("middle", "y"),
+				(ev) => alignSelection("end", "y"),
 			]
 		)
 		rows.push(alignment.buildHTML())
@@ -224,10 +224,10 @@ export class PropertyController {
 				["Spacing", "align_space_even"],
 			],
 			[
-				(ev) => SelectionController.instance.distributeSelection(DistributionMode.CENTER, true),
-				(ev) => SelectionController.instance.distributeSelection(DistributionMode.SPACE, true),
-				(ev) => SelectionController.instance.distributeSelection(DistributionMode.CENTER, false),
-				(ev) => SelectionController.instance.distributeSelection(DistributionMode.SPACE, false),
+				(ev) => distributeSelection("middles", "x"),
+				(ev) => distributeSelection("spaces", "x"),
+				(ev) => distributeSelection("middles", "y"),
+				(ev) => distributeSelection("spaces", "y"),
 			]
 		)
 		rows.push(distribute.buildHTML())

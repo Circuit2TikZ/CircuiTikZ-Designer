@@ -1,13 +1,12 @@
 import * as SVG from "@svgdotjs/svg.js"
-import { CanvasController } from "../internal"
+import { CanvasController, currentEditor } from "../internal"
 import { PX } from "../ctikz/svg"
 import { lineWidthOf } from "../model/features/lineWidth"
-import { directionOf, flip, middleOf } from "../model/geometry/twoPoints"
+import { directionOf, middleOf } from "../model/geometry/twoPoints"
 import { type PathLine, pathLineKinds } from "../model/kinds/pathLine"
 import type { PathTexts } from "../model/kinds/pathTexts"
 import { lineRectIntersection, selectionSize } from "../utils/selectionHelper"
 import { setColorVariable } from "../utils/symbolDrawing"
-import { currentSurroundings } from "./modelComponent"
 import { PathTextsElements } from "./pathTextsElements"
 import { TwoPointComponent } from "./twoPointComponent"
 
@@ -26,13 +25,12 @@ export class PathLineComponent extends TwoPointComponent<PathLine> {
 	private readonly dragLine: SVG.Line
 	private readonly texts = new PathTextsElements(this.visualization)
 
-	constructor(private readonly style: PathLine["symbol"]) {
+	constructor(data: PathLine) {
 		super()
-		this.kind = pathLineKinds[style]
-		const { name, color } = lines[style]
+		this.kind = pathLineKinds[data.symbol]
+		const { name, color } = lines[data.symbol]
 		this.displayName = name
-		const origin = { x: 0, y: 0 }
-		this.data = this.kind.create([origin, origin])
+		this.data = data
 
 		const { canvas } = CanvasController.instance
 		this.componentVisualization = canvas.line().fill("none").stroke({ color })
@@ -60,7 +58,7 @@ export class PathLineComponent extends TwoPointComponent<PathLine> {
 	}
 
 	protected redraw(): void {
-		this.layout = this.kind.layout(this.data, currentSurroundings(), this.layout)
+		this.layout = this.kind.layout(this.data, currentEditor.surroundings, this.layout)
 		this.position = new SVG.Point(middleOf(this.data))
 
 		const [start, end] = this.data.points
@@ -79,14 +77,6 @@ export class PathLineComponent extends TwoPointComponent<PathLine> {
 	/** They are the line, which is always up to date */
 	protected recalculateSelectionVisuals(): void {}
 
-	public flip(horizontal: boolean): void {
-		this.change(flip(this.data, horizontal))
-	}
-
-	public copyForPlacement(): PathLineComponent {
-		return new PathLineComponent(this.style)
-	}
-
 	/** Colors are CSS variables, which change with the theme. The global defaults change the poles. */
 	public updateTheme(): void {
 		this.update()
@@ -95,10 +85,6 @@ export class PathLineComponent extends TwoPointComponent<PathLine> {
 	public load(data: PathLine): void {
 		super.load(data)
 		this.visualization.show()
-	}
-
-	public toTikzString(): string {
-		return this.kind.tikz(this.data, this.layout)
 	}
 
 	public isInsideSelectionRectangle(selectionRectangle: SVG.Box): boolean {

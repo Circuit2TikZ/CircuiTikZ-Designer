@@ -1,4 +1,4 @@
-import { CanvasController, EditableProperty, Undo } from "../internal"
+import { CanvasController, currentEditor, EditableProperty } from "../internal"
 
 export class TextProperty extends EditableProperty<string> {
 	private input: HTMLInputElement
@@ -69,7 +69,7 @@ export class TextProperty extends EditableProperty<string> {
 			this.updateHTML()
 			this.changeInvalidStatus("")
 			if (previousState !== this.value) {
-				Undo.addState()
+				currentEditor.history.commit()
 			}
 		})
 		return row

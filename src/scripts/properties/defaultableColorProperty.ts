@@ -1,4 +1,4 @@
-import { EditableProperty, Undo } from "../internal"
+import { currentEditor, EditableProperty } from "../internal"
 import { toHex, toXcolor } from "../ctikz/color"
 
 /**
@@ -47,7 +47,7 @@ export class DefaultableColorProperty extends EditableProperty<string | null> {
 			this.setTo(toXcolor(this.colorInput.value))
 			this.updateHTML()
 		})
-		this.colorInput.addEventListener("change", () => Undo.addState())
+		this.colorInput.addEventListener("change", () => currentEditor.history.commit())
 		col.appendChild(this.colorInput)
 
 		this.resetButton = document.createElement("button")
@@ -59,7 +59,7 @@ export class DefaultableColorProperty extends EditableProperty<string | null> {
 		this.resetButton.addEventListener("click", () => {
 			this.setTo(null)
 			this.updateHTML()
-			Undo.addState()
+			currentEditor.history.commit()
 		})
 		col.appendChild(this.resetButton)
 

@@ -1,6 +1,6 @@
 import * as SVG from "@svgdotjs/svg.js"
 import { EditableProperty } from "./editableProperty"
-import { Undo } from "../internal"
+import { currentEditor } from "../internal"
 
 export class ColorProperty extends EditableProperty<SVG.Color | null> {
 	private label: string
@@ -47,7 +47,7 @@ export class ColorProperty extends EditableProperty<SVG.Color | null> {
 
 				this.enabler.addEventListener("change", (ev) => {
 					this.updateValue(this.enabler.checked ? new SVG.Color(this.input.value, "rgb") : null)
-					Undo.addState()
+					currentEditor.history.commit()
 				})
 				enablerDiv.appendChild(this.enabler)
 				col.appendChild(enablerDiv)
@@ -66,7 +66,7 @@ export class ColorProperty extends EditableProperty<SVG.Color | null> {
 				}
 			})
 			this.input.addEventListener("change", (ev) => {
-				Undo.addState()
+				currentEditor.history.commit()
 			})
 
 			col.appendChild(this.input)
@@ -81,7 +81,7 @@ export class ColorProperty extends EditableProperty<SVG.Color | null> {
 	}
 
 	public updateHTML(): void {
-		if (this.value) {
+		if (this.value && this.input) {
 			this.input.value = this.value.toString()
 		}
 		if (this.enabler) {

@@ -3,11 +3,12 @@
 import { LIBRARY } from "../../../generated/ctikz/library.ts"
 import type { LibraryComponent } from "../../ctikz/library.ts"
 import type { SavedFields } from "../feature.ts"
+import type { Surroundings } from "../surroundings.ts"
 import { type Ellipse, ellipseKind } from "./ellipse.ts"
 import { type Group, groupKind } from "./group.ts"
-import { type NodeSymbol, nodeSymbolKind } from "./nodeSymbol.ts"
+import { type NodeSymbol, nodeSymbolKind, type NodeSymbolLayout } from "./nodeSymbol.ts"
 import { isPathLine, type PathLine, pathLineKinds } from "./pathLine.ts"
-import { type PathSymbol, pathSymbolKind } from "./pathSymbol.ts"
+import { type PathSymbol, pathSymbolKind, type PathSymbolLayout } from "./pathSymbol.ts"
 import { type Polygon, polygonKind } from "./polygon.ts"
 import { type Rectangle, rectangleKind } from "./rectangle.ts"
 import { type Unknown, unknownKind } from "./unknown.ts"
@@ -83,4 +84,47 @@ export function writeComponent(component: AnyComponent): Record<string, unknown>
 /** Short and open are paths, too */
 export const isLine = (component: PathSymbol | PathLine): component is PathLine => isPathLine(component.symbol)
 
-const symbolOf = ({ kind, symbol }: PathSymbol | NodeSymbol) => symbols.get(keyOf(kind, symbol))!
+/** The entry of the library for a component with a symbol */
+export const symbolOf = ({ kind, symbol }: PathSymbol | NodeSymbol) => symbols.get(keyOf(kind, symbol))!
+
+/** See `flipped` in moving.ts */
+export const flipSymbol = (component: PathSymbol | NodeSymbol, horizontal: boolean) =>
+	component.kind === "node" ?
+		nodeSymbolKind(symbolOf(component)).flip(component, horizontal)
+	:	pathSymbolKind(symbolOf(component)).flip(component, horizontal)
+
+/** What `drawable` already drew, until the canvas takes it */
+const drawn = new WeakMap<NodeSymbol | PathSymbol, NodeSymbolLayout | PathSymbolLayout>()
+
+/** The layout from the check of a loaded component, for its first time on the canvas: drawing takes most of the time */
+export function takeDrawn(component: NodeSymbol): NodeSymbolLayout | undefined
+export function takeDrawn(component: PathSymbol): PathSymbolLayout | undefined
+export function takeDrawn(component: NodeSymbol | PathSymbol) {
+	const layout = drawn.get(component)
+	drawn.delete(component)
+	return layout
+}
+
+/**
+ * The component, or an unknown one if it can't be drawn: that one is saved as it was, and the others can still be used.
+ * The same for the members of a group.
+ */
+export function drawable(component: AnyComponent, surroundings: Surroundings): AnyComponent {
+	if (component.kind === "group") {
+		return { ...component, members: component.members.map((member) => drawable(member, surroundings)) }
+	}
+	try {
+		if (component.kind === "node") {
+			drawn.set(component, nodeSymbolKind(symbolOf(component)).layout(component))
+		} else if (component.kind === "path" && isLine(component)) {
+			pathLineKinds[component.symbol].layout(component, surroundings)
+		} else if (component.kind === "path") {
+			drawn.set(component, pathSymbolKind(symbolOf(component)).layout(component, surroundings))
+		}
+		// the others are only shapes, which can always be drawn
+		return component
+	} catch (error) {
+		console.error(error)
+		return unknownKind.create(writeComponent(component), error instanceof Error ? error.message : String(error))
+	}
+}

@@ -2,61 +2,56 @@ import * as SVG from "@svgdotjs/svg.js"
 import { Button as _bootstrapButton, Collapse as _bootstrapCollapse, Offcanvas, Tooltip, Modal } from "bootstrap"
 import "../utils/impSVGNumber"
 import { waitForElementLoaded } from "../utils/domWatcher"
-import hotkeys from "hotkeys-js"
 import { LIBRARY, PRESETS } from "../../generated/ctikz/library"
-import { type LibraryPreset, presetOptions } from "../ctikz/library"
+import type { LibraryComponent, LibraryPreset } from "../ctikz/library"
+import { commands, type Command, runCommand } from "../commands/commands"
+import { loadCircuit } from "../commands/load"
+import { createSymbol } from "../commands/place"
+import { ellipseKind } from "../model/kinds/ellipse"
+import { pathLineKinds } from "../model/kinds/pathLine"
+import { polygonKind } from "../model/kinds/polygon"
+import { rectangleKind } from "../model/kinds/rectangle"
+import { wireKind } from "../model/kinds/wire"
 import { setTypesetter } from "../ctikz/texts"
 import { typesetText } from "../utils/typeset"
 import { createThumbnail } from "../utils/symbolDrawing"
 import { listenToPointer } from "../tools/pointerInput"
-import { writeCircuit } from "../save/writeCircuit"
+import type { SavedComponent, SaveFile } from "../save/saveFile"
+import { isNewerSaveVersion } from "../save/saveVersion"
+import { DEFAULT_SETTINGS, writeCircuit } from "../save/writeCircuit"
+import { listenToShortcuts } from "../ui/shortcuts"
 import { version } from "../../../package.json"
 // MathJax is bundled with the app. This is the variant with all TeX extensions included: the synchronous
 // tex2svg() used for the labels can't wait for the lazily loaded extensions of the plain tex-svg.js.
 import mathJaxUrl from "mathjax/es5/tex-svg-full.js?url"
 
 import {
+	app,
 	CanvasController,
 	ExportController,
 	GlobalDefaultsDialog,
-	SelectionController,
-	SaveController,
 	ImportController,
 	ImportReportController,
-	Undo,
-	CopyPaste,
 	PropertyController,
 	CircuitComponent,
 	componentViews,
 	currentEditor,
-	NodeSymbolComponent,
-	PathSymbolComponent,
-	WireComponent,
-	ComponentSymbol,
-	ComponentSaveObject,
-	RectangleComponent,
-	EllipseComponent,
 	defaultStroke,
-	PolygonComponent,
-	GroupSaveObject,
 	memorySizeOf,
-	SaveFileFormat,
-	emtpySaveState,
-	isNewerSaveVersion,
 	loadTextConverter,
 	TextProperty,
-	PathLineComponent,
 	completeMathJaxRanges,
 	eraseTool,
 	placeTool,
 	selectTool,
+	SnapController,
 	tools,
 } from "../internal"
 
 type TabState = {
 	id: number
 	open: string
-	data: SaveFileFormat
+	data: SaveFile
 	settings: CanvasSettings
 	designName?: string
 }
@@ -78,6 +73,9 @@ export type CanvasSettings = {
 // TODO Test
 // TODO redo comments
 
+/** Where the points of a new component are until it is placed */
+const origin = { x: 0, y: 0 }
+
 export class MainController {
 	private static _instance: MainController
 	public static get instance(): MainController {
@@ -89,8 +87,6 @@ export class MainController {
 
 	// controllers
 	canvasController: CanvasController
-
-	symbols: ComponentSymbol[]
 
 	public darkMode = true
 	private darkModeLast = true
@@ -118,7 +114,6 @@ export class MainController {
 	static appVersion = "0.0.0"
 
 	isMac = false
-	selectionController: SelectionController
 
 	broadcastChannel: BroadcastChannel
 
@@ -146,7 +141,6 @@ export class MainController {
 
 		let mathJaxPromise = this.loadMathJax()
 		let canvasPromise = this.initCanvas()
-		this.symbols = LIBRARY.map((component) => new ComponentSymbol(component))
 		let fontPromise = Promise.all([document.fonts.load("1em Computer Modern Serif"), loadTextConverter()])
 
 		MainController.appVersion = version
@@ -178,33 +172,16 @@ export class MainController {
 
 		// init exporting
 		ExportController.instance
-		const exportCircuiTikZButton: HTMLButtonElement = document.getElementById(
-			"exportCircuiTikZButton"
-		) as HTMLButtonElement
-		exportCircuiTikZButton.addEventListener(
-			"click",
-			ExportController.instance.exportCircuiTikZ.bind(ExportController.instance),
-			{
-				passive: true,
-			}
-		)
-
-		const exportSVGButton: HTMLButtonElement = document.getElementById("exportSVGButton") as HTMLButtonElement
-		exportSVGButton.addEventListener("click", ExportController.instance.exportSVG.bind(ExportController.instance), {
-			passive: true,
-		})
-
-		// init save and load
-		SaveController.instance
-		const saveButton: HTMLButtonElement = document.getElementById("saveButton") as HTMLButtonElement
-		saveButton.addEventListener("click", SaveController.instance.save.bind(SaveController.instance), {
-			passive: true,
-		})
-
-		const loadButton: HTMLButtonElement = document.getElementById("loadButton") as HTMLButtonElement
-		loadButton.addEventListener("click", SaveController.instance.load.bind(SaveController.instance), {
-			passive: true,
-		})
+		for (const [id, command] of [
+			["exportCircuiTikZButton", commands.exportTikz],
+			["exportSVGButton", commands.exportSvg],
+			["saveButton", commands.save],
+			["loadButton", commands.open],
+			["undoButton", commands.undo],
+			["redoButton", commands.redo],
+		] as [string, Command][]) {
+			document.getElementById(id).addEventListener("click", () => runCommand(app, command), { passive: true })
+		}
 
 		// Construct the import controllers now so the Load modal and the report are wired before
 		// the first import.
@@ -212,13 +189,13 @@ export class MainController {
 		ImportReportController.instance
 
 		canvasPromise.then(() => {
-			SelectionController.instance
 			PropertyController.instance
+			this.followEditor()
 		})
 		this.initPromise = Promise.all([canvasPromise, mathJaxPromise, fontPromise]).then(() => {
 			document.getElementById("loadingSpinner")?.classList.add("d-none")
 			this.initAddComponentOffcanvas()
-			this.initShortcuts()
+			listenToShortcuts(app)
 
 			// Prevent "normal" browser menu
 			document
@@ -386,7 +363,7 @@ export class MainController {
 					MainController.instance.tabID = requestedTab.id
 					MainController.instance.designName.updateValue(requestedTab.designName ?? "", true, true)
 					CanvasController.instance.setSettings(requestedTab.settings)
-					SaveController.instance.loadFromJSON(requestedTab.data)
+					loadCircuit(currentEditor, requestedTab.data)
 					tabsObjectStore.put(requestedTab).onsuccess = (event) => {
 						MainController.instance.sendBroadcastMessage("update")
 					}
@@ -395,12 +372,12 @@ export class MainController {
 					const newEntry: TabState = {
 						id: requestedID,
 						open: "true",
-						data: emtpySaveState,
+						data: writeCircuit({ components: [], settings: DEFAULT_SETTINGS }),
 						settings: defaultSettings,
 					}
 					MainController.instance.tabID = requestedID
 					// the empty canvas, so that the first change can be undone
-					Undo.addState()
+					currentEditor.history.commit()
 					tabsObjectStore.add(newEntry).onsuccess = (event) => {
 						// as soon as the tab is created and saved in the db, we can notify the other tabs
 						MainController.instance.sendBroadcastMessage("update")
@@ -612,7 +589,7 @@ export class MainController {
 					settingsModalEl.dispatchEvent(new Event("show.bs.modal"))
 				}
 			} else if (msg.type == "clipboard") {
-				CopyPaste.setClipboard(msg.payload)
+				app.clipboard.receive(msg.payload)
 			} else if (msg.type == "probe") {
 				// also respond with the orginal sender as the payload
 				this.sendBroadcastMessage("probe-response", msg.from)
@@ -652,11 +629,13 @@ export class MainController {
 			}
 		}
 
-		function countComponents(data: ComponentSaveObject[]) {
+		function countComponents(data: SavedComponent[]) {
 			let count = 0
 			for (const component of data) {
 				if (component.type == "group") {
-					count += countComponents((component as GroupSaveObject).components)
+					count += countComponents(
+						(component as SavedComponent & { components: SavedComponent[] }).components
+					)
 				}
 				count++
 			}
@@ -686,7 +665,7 @@ export class MainController {
 	}
 
 	private saveCurrentState(closeTab = true) {
-		Undo.addState()
+		currentEditor.history.commit()
 		if (closeTab) {
 			this.isTabOpen = false
 		}
@@ -705,7 +684,7 @@ export class MainController {
 			// not loaded yet
 			return
 		}
-		const data = writeCircuit(circuit) as SaveFileFormat
+		const data = writeCircuit(circuit)
 
 		const transaction = this.db.transaction("tabs", "readwrite")
 		transaction.oncomplete = () => this.sendBroadcastMessage("update")
@@ -733,153 +712,24 @@ export class MainController {
 		transaction.commit()
 	}
 
-	/**
-	 * initialises keyboard shortcuts
-	 */
-	private initShortcuts() {
-		// Behind an open dialog only undo and redo work: "Del" on one of its buttons would delete the selection
-		const acceptsShortcuts = hotkeys.filter
-		hotkeys.filter = (event) =>
-			acceptsShortcuts(event) &&
-			(!document.querySelector(".modal.show") ||
-				((event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase())))
-
-		// stop reload behaviour
-		hotkeys("ctrl+r,command+r", () => false)
-
-		// rotate selection
-		hotkeys("ctrl+r,command+r", () => {
-			tools.active.rotate?.(-90)
-			return false
-		})
-		hotkeys("ctrl+shift+r,command+shift+r", () => {
-			tools.active.rotate?.(90)
-			return false
-		})
-
-		//flip selection
-		hotkeys("shift+x", () => {
-			tools.active.flip?.(true)
-			return false
-		})
-		hotkeys("shift+y", () => {
-			tools.active.flip?.(false)
-			return false
-		})
-
-		// select everything
-		hotkeys("ctrl+a,command+a", () => {
-			SelectionController.instance.selectAll()
-			return false
-		})
-
-		//undo/redo
-		hotkeys("ctrl+z,command+z", () => {
-			Undo.undo()
-			return false
-		})
-		hotkeys("ctrl+y,command+y", () => {
-			Undo.redo()
-			return false
-		})
-		document.getElementById("undoButton").addEventListener("click", () => Undo.undo())
-		document.getElementById("redoButton").addEventListener("click", () => Undo.redo())
-
-		//copy/paste
-		hotkeys("ctrl+c,command+c", () => {
-			CopyPaste.copy()
-			return false
-		})
-		hotkeys("ctrl+v,command+v", () => {
-			CopyPaste.paste()
-			return false
-		})
-		hotkeys("ctrl+x,command+x", () => {
-			CopyPaste.cut()
-			return false
-		})
-
-		//save/load
-		hotkeys("ctrl+s,command+s", () => {
-			SaveController.instance.save()
-			return false
-		})
-		hotkeys("ctrl+o,command+o", () => {
-			SaveController.instance.load()
-			return false
-		})
-		hotkeys("ctrl+shift+o,command+shift+o", () => {
-			ImportController.instance.open("paste")
-			return false
-		})
-		hotkeys("ctrl+e,command+e", () => {
-			ExportController.instance.exportCircuiTikZ()
-			return false
-		})
-		hotkeys("ctrl+shift+e,command+shift+e", () => {
-			ExportController.instance.exportSVG()
-			return false
-		})
-
-		// mode change
-		hotkeys("q", () => {
-			document.getElementById("addComponentButton").dispatchEvent(new MouseEvent("click"))
-			return false
-		})
-		// what has the focus gets it, too
-		hotkeys("enter", () => tools.active.finish?.())
-		hotkeys("esc", () => {
-			tools.switchTo(selectTool)
-			return false
-		})
-		hotkeys("w", () => {
-			placeTool.place(() => new WireComponent())
-			return false
-		})
-		hotkeys("del, backspace", () => {
-			if (!SelectionController.instance.hasSelection()) {
-				tools.switchTo(eraseTool)
-			} else {
-				SelectionController.instance.removeSelection()
-				Undo.addState()
-			}
-			return false
-		})
-		hotkeys("t", () => {
-			placeTool.place(() => new RectangleComponent(true))
-			return false
-		})
-
-		// handle shortcuts for adding components
-		// shortcutDict maps the Shortcut key to the title attribute of the html element where the callback can be found
-		var shortcutDict: { shortcut: string; component: string }[] = [
-			{ shortcut: "g", component: "Ground" },
-			{ shortcut: "alt+g,option+g", component: "Ground (tailless)" },
-			{ shortcut: "r", component: "Resistor (american)" },
-			{ shortcut: "alt+r,option+r", component: "Resistor (european)" },
-			{ shortcut: "c", component: "Capacitor" },
-			{ shortcut: "alt+c,option+c", component: "Curved (polarized) capacitor" },
-			{ shortcut: "l", component: "Inductor (american)" },
-			{ shortcut: "alt+l,option+l", component: "Inductor (cute)" },
-			{ shortcut: "d", component: "Empty diode" },
-			{ shortcut: "b", component: "NPN" },
-			{ shortcut: "alt+b,option+b", component: "PNP" },
-			{ shortcut: "n", component: "NMOS" },
-			{ shortcut: "alt+n,option+n", component: "PMOS" },
-			{ shortcut: "x", component: "Plain style crossing node" },
-			{ shortcut: "alt+x,option+x", component: "Jumper-style crossing node" },
-			{ shortcut: ".", component: "Connected terminal" },
-			{ shortcut: "alt+.,option+.", component: "Unconnected terminal" },
-		]
-		// when a valid shortcut button is pressed, simulate a click on the corresponding button for the component
-		for (const { shortcut, component } of shortcutDict) {
-			hotkeys(shortcut, () => {
-				tools.switchTo(selectTool) // avoids weird states
-				var componentButton = document.querySelector('[title="' + component + '"]')
-				var clickEvent = new MouseEvent("mouseup", { view: window, bubbles: true, cancelable: true })
-				componentButton?.dispatchEvent(clickEvent)
-			})
+	/** What the page does when something is selected, changed or undone. The views follow the document on their own. */
+	private followEditor() {
+		const { selection, history } = currentEditor
+		const showSelection = () => {
+			componentViews.showSelection()
+			PropertyController.instance.update()
 		}
+		selection.subscribe(showSelection)
+		history.subscribe((event) => {
+			if (event !== "step") {
+				showSelection()
+				if (placeTool.component) {
+					// it snaps to the components that are there now
+					SnapController.instance.updateSnapPoints(placeTool.component, false)
+				}
+			}
+			this.scheduleTabSave()
+		})
 	}
 
 	/**
@@ -906,17 +756,17 @@ export class MainController {
 			document.getElementById(id)
 		)
 		select.addEventListener("click", () => tools.switchTo(selectTool))
-		wire.addEventListener("click", () => placeTool.place(() => new WireComponent()))
+		wire.addEventListener("click", () => runCommand(app, commands.placeWire))
 		erase.addEventListener("click", () => tools.switchTo(eraseTool))
 		tools.subscribe((active) => {
-			const placesWire = active === placeTool && placeTool.component instanceof WireComponent
+			const placesWire = active === placeTool && placeTool.component?.data.kind === "wire"
 			wire.classList.toggle("selected", placesWire)
 			erase.classList.toggle("selected", active === eraseTool)
 			select.classList.toggle("selected", active !== eraseTool && !placesWire)
 		})
 	}
 
-	private addShapeComponentsToOffcanvas(leftOffcanvasAccordion: HTMLDivElement, leftOffcanvasOC: Offcanvas) {
+	private addShapeComponentsToOffcanvas(leftOffcanvasAccordion: HTMLDivElement) {
 		// Add shapes accordion area
 		let groupName = "Basic"
 		const collapseGroupID = "collapseGroup-" + groupName.replace(/[^\d\w\-\_]+/gi, "-")
@@ -955,9 +805,7 @@ export class MainController {
 			const listener = (ev: MouseEvent) => {
 				ev.preventDefault()
 
-				placeTool.place(() => new PathLineComponent("short"))
-
-				leftOffcanvasOC.hide()
+				placeTool.place(() => pathLineKinds.short.create([origin, origin]))
 			}
 
 			addButton.addEventListener("mouseup", listener)
@@ -979,9 +827,7 @@ export class MainController {
 			const listener = (ev: MouseEvent) => {
 				ev.preventDefault()
 
-				placeTool.place(() => new PathLineComponent("open"))
-
-				leftOffcanvasOC.hide()
+				placeTool.place(() => pathLineKinds.open.create([origin, origin]))
 			}
 
 			addButton.addEventListener("mouseup", listener)
@@ -1004,9 +850,7 @@ export class MainController {
 			const listener = (ev: MouseEvent) => {
 				ev.preventDefault()
 
-				placeTool.place(() => new RectangleComponent(true))
-
-				leftOffcanvasOC.hide()
+				placeTool.place(() => rectangleKind.create(true))
 			}
 
 			addButton.addEventListener("mouseup", listener)
@@ -1030,9 +874,7 @@ export class MainController {
 			const listener = (ev: MouseEvent) => {
 				ev.preventDefault()
 
-				placeTool.place(() => new RectangleComponent(false))
-
-				leftOffcanvasOC.hide()
+				placeTool.place(() => rectangleKind.create(false))
 			}
 
 			addButton.addEventListener("mouseup", listener)
@@ -1055,9 +897,7 @@ export class MainController {
 
 			const listener = (ev: MouseEvent) => {
 				ev.preventDefault()
-				placeTool.place(() => new EllipseComponent())
-
-				leftOffcanvasOC.hide()
+				placeTool.place(ellipseKind.create)
 			}
 
 			addButton.addEventListener("mouseup", listener)
@@ -1081,9 +921,7 @@ export class MainController {
 
 			const listener = (ev: MouseEvent) => {
 				ev.preventDefault()
-				placeTool.place(() => new PolygonComponent())
-
-				leftOffcanvasOC.hide()
+				placeTool.place(polygonKind.create)
 			}
 
 			addButton.addEventListener("mouseup", listener)
@@ -1117,9 +955,7 @@ export class MainController {
 			const listener = (ev: MouseEvent) => {
 				ev.preventDefault()
 
-				placeTool.place(() => new WireComponent(true))
-
-				leftOffcanvasOC.hide()
+				placeTool.place(() => wireKind.create("none"), true)
 			}
 
 			addButton.addEventListener("mouseup", listener)
@@ -1141,9 +977,7 @@ export class MainController {
 			const listener = (ev: MouseEvent) => {
 				ev.preventDefault()
 
-				placeTool.place(() => new WireComponent(true, true))
-
-				leftOffcanvasOC.hide()
+				placeTool.place(() => wireKind.create("latex"), true)
 			}
 
 			addButton.addEventListener("mouseup", listener)
@@ -1176,9 +1010,7 @@ export class MainController {
 			const listener = (ev: MouseEvent) => {
 				ev.preventDefault()
 
-				placeTool.place(() => new WireComponent(false, true))
-
-				leftOffcanvasOC.hide()
+				placeTool.place(() => wireKind.create("latex"))
 			}
 
 			addButton.addEventListener("mouseup", listener)
@@ -1243,21 +1075,13 @@ export class MainController {
 			"leftOffcanvasAccordion"
 		) as HTMLDivElement
 
-		const groupedSymbols: Map<string, ComponentSymbol[]> = this.symbols.reduce(
-			(
-				groupedSymbols: Map<string, ComponentSymbol[]>,
-				symbol: ComponentSymbol
-			): Map<string, ComponentSymbol[]> => {
-				const key = symbol.groupName || "Unsorted components"
-				let group = groupedSymbols.get(key)
-				if (group) group.push(symbol)
-				else groupedSymbols.set(key, [symbol])
-				return groupedSymbols
-			},
-			new Map()
-		)
+		tools.subscribe((active) => {
+			if (active === placeTool) leftOffcanvasOC.hide()
+		})
 
-		this.addShapeComponentsToOffcanvas(leftOffcanvasAccordion, leftOffcanvasOC)
+		const groupedSymbols = Map.groupBy(LIBRARY as LibraryComponent[], ({ group }) => group || "Unsorted components")
+
+		this.addShapeComponentsToOffcanvas(leftOffcanvasAccordion)
 
 		for (const [groupName, symbols] of groupedSymbols.entries()) {
 			const collapseGroupID = "collapseGroup-" + groupName.replace(/[^\d\w\-\_]+/gi, "-")
@@ -1285,11 +1109,12 @@ export class MainController {
 			const accordionItemBody = accordionItemCollapse.appendChild(document.createElement("div"))
 			accordionItemBody.classList.add("accordion-body", "iconLibAccordionBody")
 
-			const buttons = symbols.flatMap((symbol): [ComponentSymbol, LibraryPreset?][] => [
+			const buttons = symbols.flatMap((symbol): [LibraryComponent, LibraryPreset?][] => [
 				[symbol],
-				...PRESETS.filter(({ id }) => id === symbol.tikzName).map(
-					(preset): [ComponentSymbol, LibraryPreset] => [symbol, preset]
-				),
+				...PRESETS.filter(({ id }) => id === symbol.id).map((preset): [LibraryComponent, LibraryPreset] => [
+					symbol,
+					preset,
+				]),
 			])
 			for (const [symbol, preset] of buttons) {
 				const addButton: HTMLDivElement = accordionItemBody.appendChild(document.createElement("div"))
@@ -1299,43 +1124,26 @@ export class MainController {
 					// each label once: the search finds letters that are far apart
 					[
 						...new Set([
-							symbol.tikzName,
-							symbol.isNodeSymbol ? "node" : "path",
-							...[
-								...symbol.possibleOptions,
-								...symbol.possibleEnumOptions.flatMap((enumOption) => enumOption.options),
-							].map((option) => option.displayName ?? option.name),
+							symbol.id,
+							symbol.type,
+							...[...symbol.options, ...symbol.choices.flatMap((choice) => choice.options)].map(
+								(option) => option.displayName ?? option.name
+							),
 						]),
 					].join(" ")
 				)
 				addButton.ariaRoleDescription = "button"
-				addButton.title = preset?.name ?? (symbol.displayName || symbol.tikzName)
+				addButton.title = preset?.name ?? (symbol.name || symbol.id)
 
 				const listener = (ev: MouseEvent) => {
 					ev.preventDefault()
-					placeTool.place(() =>
-						symbol.isNodeSymbol ?
-							new NodeSymbolComponent(symbol, preset?.options)
-						:	new PathSymbolComponent(symbol)
-					)
-
-					leftOffcanvasOC.hide()
+					placeTool.place(() => createSymbol(symbol, preset))
 				}
 
 				addButton.addEventListener("mouseup", listener)
 				addButton.addEventListener("touchstart", listener, { passive: false })
 
-				const thumbnail =
-					preset ?
-						createThumbnail(
-							symbol,
-							presetOptions(
-								{ pinLabels: symbol.pinLabels, numbers: symbol.possibleNumbers },
-								preset.options
-							)
-						)
-					:	createThumbnail(symbol)
-				thumbnail.addTo(addButton)
+				createThumbnail(symbol, preset).addTo(addButton)
 			}
 		}
 	}

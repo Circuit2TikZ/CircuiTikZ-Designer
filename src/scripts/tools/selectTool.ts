@@ -2,16 +2,16 @@ import * as SVG from "@svgdotjs/svg.js"
 import {
 	CanvasController,
 	type CircuitComponent,
+	componentViews,
 	currentEditor,
 	defaultStroke,
 	MainController,
 	PropertyController,
-	SelectionController,
-	SelectionMode,
 	SnapController,
-	Undo,
 } from "../internal"
+import { flip, moveBy, moveTo, rotate } from "../commands/arrange"
 import type { Tool } from "../editor/toolbox"
+import { plain } from "../components/boxComponent"
 import { type DragTarget, dragTargets } from "./dragTargets"
 
 interface Drag {
@@ -22,6 +22,9 @@ interface Drag {
 	last: SVG.Point
 	hasMoved: boolean
 }
+
+/** What a click or a box does with the selection */
+type SelectionMode = "replace" | "add" | "remove"
 
 interface SelectionBox {
 	readonly start: SVG.Point
@@ -36,8 +39,16 @@ function outermost(component: CircuitComponent): CircuitComponent {
 
 function modeOf(event: MouseEvent | TouchEvent): SelectionMode {
 	const ctrl = event.ctrlKey || (MainController.instance.isMac && event.metaKey)
-	if (event.shiftKey) return SelectionMode.ADD
-	return ctrl ? SelectionMode.SUB : SelectionMode.RESET
+	if (event.shiftKey) return "add"
+	return ctrl ? "remove" : "replace"
+}
+
+function select(components: CircuitComponent[], mode: SelectionMode) {
+	const { selection } = currentEditor
+	const ids = components.map(({ data }) => data.id)
+	if (mode === "replace") selection.set(ids)
+	else if (mode === "add") selection.add(ids)
+	else selection.remove(ids)
 }
 
 /** Selects with a click or a box, moves components, and drags their handles */
@@ -64,7 +75,7 @@ export class SelectTool implements Tool {
 	public stop() {
 		this.cancel()
 		this.setHovered(null)
-		SelectionController.instance.clear()
+		currentEditor.selection.clear()
 	}
 
 	public down(event: MouseEvent | TouchEvent) {
@@ -96,7 +107,7 @@ export class SelectTool implements Tool {
 			return
 		}
 		if (this.box) {
-			SelectionController.instance.selectComponents(this.componentsInBox(), this.box.mode)
+			select(this.componentsInBox(), this.box.mode)
 			this.endBox()
 		} else if (!onCanvas) {
 			return
@@ -108,7 +119,7 @@ export class SelectTool implements Tool {
 		this.closeStep()
 		if (this.box) {
 			this.endBox()
-			SelectionController.instance.viewSelection()
+			componentViews.showSelection()
 		}
 	}
 
@@ -117,14 +128,16 @@ export class SelectTool implements Tool {
 	}
 
 	public rotate(degrees: number) {
-		if (SelectionController.instance.hasSelection()) {
-			Undo.step(() => SelectionController.instance.rotateSelection(degrees))
+		const { selection } = currentEditor
+		if (selection.size > 0) {
+			currentEditor.step(() => rotate(currentEditor, selection.ids, degrees))
 		}
 	}
 
 	public flip(horizontal: boolean) {
-		if (SelectionController.instance.hasSelection()) {
-			Undo.step(() => SelectionController.instance.flipSelection(horizontal))
+		const { selection } = currentEditor
+		if (selection.size > 0) {
+			currentEditor.step(() => flip(currentEditor, selection.ids, horizontal))
 		}
 	}
 
@@ -184,10 +197,11 @@ export class SelectTool implements Tool {
 			const delta = position.sub(component.position)
 			const moved = outermost(component)
 			if (moved.isSelected) {
-				SelectionController.instance.moveSelectionRel(delta)
+				moveBy(currentEditor, currentEditor.selection.ids, plain(delta))
 			} else {
 				// not by the delta: this way, it is exactly on the grid
-				moved.moveTo(moved === component ? position : moved.position.add(delta))
+				const place = moved === component ? position : moved.position.add(delta)
+				moveTo(currentEditor, moved.data.id, plain(place))
 			}
 		}
 		SnapController.instance.recalculateAdditionalSnapPoints()
@@ -215,19 +229,20 @@ export class SelectTool implements Tool {
 
 		const isChanged = handle ? handle.dragEnd() : true
 		// only now: while it is moved, its own points are part of the snapping
-		const moved = component.isSelected ? SelectionController.instance.currentlySelectedComponents : [component]
+		const moved = component.isSelected ? componentViews.selected : [component]
 		moved.forEach((each) => each.recalculateSnappingPoints())
 		if (isStep && hasMoved && isChanged) {
-			Undo.addState()
+			currentEditor.history.commit()
 		}
 	}
 
 	private click(component: CircuitComponent, mode: SelectionMode) {
 		const { selection } = currentEditor
-		if (mode === SelectionMode.RESET && component.isSelected && selection.size > 1) {
-			SelectionController.instance.setReference(component)
+		if (mode === "replace" && component.isSelected && selection.size > 1) {
+			// a click on the reference again removes it
+			selection.setReference(selection.reference === component.data.id ? null : component.data.id)
 		} else {
-			SelectionController.instance.selectComponents([component], mode)
+			select([component], mode)
 		}
 	}
 
@@ -252,7 +267,7 @@ export class SelectTool implements Tool {
 		const start = CanvasController.eventToPoint(event, false)
 		// with both keys, it is a new selection
 		const ctrl = event.ctrlKey || (MainController.instance.isMac && event.metaKey)
-		this.box = { start, mode: event.shiftKey && ctrl ? SelectionMode.RESET : modeOf(event) }
+		this.box = { start, mode: event.shiftKey && ctrl ? "replace" : modeOf(event) }
 		CanvasController.instance.canvas.put(this.rectangle) // in front
 		this.rectangle.move(start.x, start.y)
 	}
@@ -267,8 +282,8 @@ export class SelectTool implements Tool {
 		const inside = new Set(this.componentsInBox())
 		for (const component of MainController.instance.placedComponents) {
 			component.viewSelected(
-				mode === SelectionMode.RESET ? inside.has(component)
-				: mode === SelectionMode.ADD ? component.isSelected || inside.has(component)
+				mode === "replace" ? inside.has(component)
+				: mode === "add" ? component.isSelected || inside.has(component)
 				: component.isSelected && !inside.has(component)
 			)
 		}

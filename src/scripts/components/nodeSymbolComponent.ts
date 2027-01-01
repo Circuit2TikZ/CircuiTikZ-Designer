@@ -1,14 +1,8 @@
 import * as SVG from "@svgdotjs/svg.js"
-import {
-	CanvasController,
-	ComponentSymbol,
-	defaultStroke,
-	ExportController,
-	type SavedOptions,
-	SnapPoint,
-	type SnappingInfo,
-} from "../internal"
+import { CanvasController, defaultStroke, SnapPoint, type SnappingInfo } from "../internal"
+import type { LibraryComponent } from "../ctikz/library"
 import { rotateBy } from "../model/geometry/nodePlace"
+import { takeDrawn } from "../model/kinds/components"
 import { type NodeSymbol, nodeSymbolKind, type NodeSymbolKind, type NodeSymbolLayout } from "../model/kinds/nodeSymbol"
 import { selectedBoxWidth } from "../utils/selectionHelper"
 import { createDrawingIdPrefix, renderDrawing, setColorVariable } from "../utils/symbolDrawing"
@@ -23,15 +17,11 @@ export class NodeSymbolComponent extends ModelComponent<NodeSymbol> {
 	private readonly label = new NodeLabelElement(this.visualization)
 	private readonly idPrefix = createDrawingIdPrefix()
 
-	/** @param preset the options of a new component, see LibraryPreset */
-	constructor(
-		public readonly referenceSymbol: ComponentSymbol,
-		private readonly preset?: SavedOptions
-	) {
+	constructor(symbol: LibraryComponent, data: NodeSymbol) {
 		super()
-		this.kind = nodeSymbolKind(referenceSymbol.component)
-		this.displayName = referenceSymbol.displayName
-		this.data = this.kind.create(preset)
+		this.kind = nodeSymbolKind(symbol)
+		this.displayName = symbol.name
+		this.data = data
 		this.componentVisualization = CanvasController.instance.canvas.group()
 		this.visualization.add(this.componentVisualization)
 		this.dragElement = this.componentVisualization
@@ -41,15 +31,6 @@ export class NodeSymbolComponent extends ModelComponent<NodeSymbol> {
 	protected createRows(isTaken: (name: string) => boolean) {
 		return this.kind.rows(this.data, this.layout, isTaken)
 	}
-
-	/** Options of the file that this version doesn't offer, as text, or "" */
-	public get otherOptions(): string {
-		return this.kind.describeOtherOptions(this.data)
-	}
-	public get otherOptionsDrawn(): boolean {
-		return this.layout.otherDrawn
-	}
-
 	/** From the coordinates of the drawing to world coordinates */
 	public getTransformMatrix(): SVG.Matrix {
 		return this.matrix
@@ -57,7 +38,7 @@ export class NodeSymbolComponent extends ModelComponent<NodeSymbol> {
 
 	protected redraw(): void {
 		const previous = this.layout
-		const layout = this.kind.layout(this.data, previous)
+		const layout = this.kind.layout(this.data, previous ?? takeDrawn(this.data))
 		this.layout = layout
 		this.matrix = new SVG.Matrix(layout.matrix)
 		this.position = new SVG.Point(this.data.position)
@@ -118,33 +99,17 @@ export class NodeSymbolComponent extends ModelComponent<NodeSymbol> {
 
 	protected recalculateResizePoints(): void {}
 
-	public moveTo(position: SVG.Point): void {
-		this.move({ position: { x: position.x, y: position.y } })
-	}
-
-	public moveRel(delta: SVG.Point): void {
-		this.moveTo(this.position.add(delta))
-	}
-
-	public rotate(angleDeg: number): void {
-		this.change(rotateBy(this.data, angleDeg))
-	}
-
-	public flip(horizontal: boolean): void {
-		this.change(this.kind.flip(this.data, horizontal))
-	}
-
 	public placeMove(pos: SVG.Point): void {
-		this.moveTo(pos)
+		this.move({ position: { x: pos.x, y: pos.y } })
 	}
 	public placeRotate(angleDeg: number): void {
-		this.rotate(angleDeg)
+		this.change(rotateBy(this.data, angleDeg))
 	}
 	public placeFlip(horizontal: boolean): void {
-		this.flip(horizontal)
+		this.change(this.kind.flip(this.data, horizontal))
 	}
 	public placeStep(pos: SVG.Point): boolean {
-		this.moveTo(pos)
+		this.placeMove(pos)
 		return true
 	}
 	public placeFinish(): void {
@@ -152,24 +117,10 @@ export class NodeSymbolComponent extends ModelComponent<NodeSymbol> {
 		this.update()
 	}
 
-	/** With the same orientation, to place several ones */
-	public copyForPlacement(): NodeSymbolComponent {
-		const copy = new NodeSymbolComponent(this.referenceSymbol, this.preset)
-		const { rotation, scale } = this.data
-		copy.move({ rotation, scale })
-		return copy
-	}
-
 	/** Colors are CSS variables, which change with the theme. It is drawn again if the global defaults changed. */
 	public updateTheme(): void {
 		if (this.kind.layout(this.data, this.layout).key !== this.layout.key) {
 			this.update()
 		}
-	}
-
-	public toTikzString(): string {
-		return this.kind.tikz(this.data, this.layout, {
-			createName: (prefix) => ExportController.instance.createExportID(prefix),
-		})
 	}
 }

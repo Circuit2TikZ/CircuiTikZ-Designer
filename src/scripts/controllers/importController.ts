@@ -1,12 +1,9 @@
 import { Modal, Tab } from "bootstrap"
-import {
-	DiagnosticsCollector,
-	ImportReportController,
-	ImportResult,
-	applyImportResult,
-	importFromJSON,
-	transformTikz,
-} from "../internal"
+import { applyImportResult } from "../commands/load"
+import { DiagnosticsCollector, type ImportResult } from "../import/diagnostics"
+import { importFromJSON } from "../import/jsonImporter"
+import { transformTikz } from "../import/tikzTransformer"
+import { app, CanvasController, ImportReportController } from "../internal"
 
 /**
  * What the user wants to import.
@@ -24,9 +21,7 @@ export type ImportTab = "upload" | "paste"
 /**
  * Owner of the unified Import modal (JSON + CircuiTikZ paste + file upload).
  *
- * SaveController delegates its legacy {@link SaveController.load} entry point here, so that every
- * import path in the application goes through a single validated pipeline (paving the way for the
- * diagnostic infrastructure in Stage 2).
+ * Every import path in the application goes through it.
  */
 export class ImportController {
 	private static _instance: ImportController
@@ -311,11 +306,16 @@ export class ImportController {
 			// Re-seed with the parser's diagnostics so the hydration diagnostics join the same list.
 			for (const d of result.diagnostics) collector.add(d)
 
-			applyImportResult(result, {
-				removeExisting: this.loadCheckRemove.checked,
-				selectImported: true,
-				collector,
-			})
+			applyImportResult(app, result, { removeExisting: this.loadCheckRemove.checked, collector })
+			// The coordinates often are far from the origin. If it fails, the circuit is there anyway.
+			try {
+				CanvasController.instance.fitView()
+			} catch (error) {
+				collector.info("Couldn't auto-fit the view - the import itself succeeded.", {
+					code: "fit-view-skipped",
+					suggestion: "Raw error: " + (error instanceof Error ? error.message : String(error)),
+				})
+			}
 
 			// Rebuild the final result with the augmented diagnostics list.
 			result = { ...result, diagnostics: collector.all() }

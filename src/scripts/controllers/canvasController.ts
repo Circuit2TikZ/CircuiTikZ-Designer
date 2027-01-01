@@ -1,13 +1,7 @@
 import * as SVG from "@svgdotjs/svg.js"
 import "@svgdotjs/svg.panzoom.js"
-import {
-	SnapController,
-	Undo,
-	MainController,
-	SelectionController,
-	CanvasSettings,
-	PropertyController,
-} from "../internal"
+import { SnapController, MainController, currentEditor, CanvasSettings, PropertyController } from "../internal"
+import { moveBy } from "../commands/arrange"
 
 type PanningEventDetail = {
 	box: SVG.Box
@@ -126,7 +120,7 @@ export class CanvasController {
 		const addArrowMoveState = () => {
 			if (movedByArrowKey) {
 				movedByArrowKey = false
-				Undo.addState()
+				currentEditor.history.commit()
 			}
 		}
 		document.addEventListener("keyup", (ev) => {
@@ -158,8 +152,9 @@ export class CanvasController {
 					: ev.key == "ArrowDown" ? 1
 					: 0
 
-				if (SelectionController.instance.hasSelection()) {
-					SelectionController.instance.moveSelectionRel(direction.mul(1 / this.zoomCurrent))
+				if (currentEditor.selection.size > 0) {
+					const { x, y } = direction.div(this.zoomCurrent)
+					moveBy(currentEditor, currentEditor.selection.ids, { x, y })
 					movedByArrowKey = true
 				} else {
 					//move canvas

@@ -8,7 +8,7 @@ import type { WithVoltage } from "../model/features/voltage"
 import type { TwoPoints } from "../model/geometry/twoPoints"
 import type { PathTexts } from "../model/kinds/pathTexts"
 import { moveLabel, movePole, renderAnnotation, renderPole, setColorVariable } from "../utils/symbolDrawing"
-import { FormulaElement } from "./modelComponent"
+import { FormulaElement } from "./formulas"
 
 /** A voltage or a current on the canvas: its label and then its lines */
 class AnnotationElement {

@@ -1,7 +1,7 @@
 import type * as SVG from "@svgdotjs/svg.js"
 import { defaultStroke } from "../internal"
 import { type LabelPlace, offsetOfLabel, type WithNodeLabel } from "../model/features/nodeLabel"
-import { FormulaElement } from "./modelComponent"
+import { FormulaElement } from "./formulas"
 
 /** The label beside a node or a polygon on the canvas */
 export class NodeLabelElement {

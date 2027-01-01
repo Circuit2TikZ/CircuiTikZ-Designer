@@ -70,17 +70,13 @@ export class WireComponent extends MultiPointComponent<Wire> {
 	/** The same for the segment that is placed at the moment */
 	private placingDirection: StartDirection = { x: 1, y: 0 }
 
-	/**
-	 * @param onlyStraight whether all segments are straight when it is placed
-	 * @param hasArrow whether it gets an arrow tip at its end
-	 */
-	constructor(
-		private readonly onlyStraight = false,
-		private readonly hasArrow = false
-	) {
+	/** Whether all segments are straight when it is placed, as with Ctrl */
+	public onlyStraight = false
+
+	constructor(data: Wire) {
 		super()
 		this.displayName = "Wire"
-		this.data = wireKind.create(hasArrow ? "latex" : "none")
+		this.data = data
 
 		const { canvas } = CanvasController.instance
 		this.wire = canvas.path()
@@ -204,26 +200,20 @@ export class WireComponent extends MultiPointComponent<Wire> {
 		this.move(path.withTypes(path.movePoint(this.data, index, to), types))
 	}
 
+	/** The directions follow the mouse while a handle is dragged, everything else changes the wire itself */
+	public show(data: Wire): void {
+		super.show(data)
+		if (!this.isMoving) {
+			this.prepareHandles()
+		}
+	}
+
 	protected prepareHandles() {
 		const points = this.points
 		this.startDirections = this.data.segments.map(({ type }, i) => {
 			const { x, y } = sub(points[i + 1], points[i])
 			return type === "|-" ? { x: 0, y: Math.sign(y) } : { x: Math.sign(x), y: 0 }
 		})
-	}
-
-	public moveRel(delta: SVG.Point): void {
-		this.move(path.moveBy(this.data, delta))
-	}
-
-	public rotate(angleDeg: number): void {
-		this.change(path.rotateBy(this.data, angleDeg))
-		this.prepareHandles()
-	}
-
-	public flip(horizontal: boolean): void {
-		this.change(path.flip(this.data, horizontal))
-		this.prepareHandles()
 	}
 
 	/** Whether the selection touches one of the lines */
@@ -240,13 +230,5 @@ export class WireComponent extends MultiPointComponent<Wire> {
 					selectionRectangle
 				)
 		)
-	}
-
-	public copyForPlacement(): WireComponent {
-		return new WireComponent(this.onlyStraight, this.hasArrow)
-	}
-
-	public toTikzString(): string {
-		return wireKind.tikz(this.data)
 	}
 }

@@ -1,6 +1,7 @@
 import type { AnyComponent } from "../model/kinds/components.ts"
 import { writeComponent } from "../model/kinds/components.ts"
 import type { Component } from "../model/component.ts"
+import type { SavedComponent, SaveFile } from "./saveFile.ts"
 import { currentSaveVersion } from "./saveVersion.ts"
 
 /** What belongs to the circuit, but not to one of its components */
@@ -36,8 +37,10 @@ export function writeSettings({ settings: { baseFontSize, unknown, defaults } }:
 }
 
 /** The save file of a circuit, as an object */
-export const writeCircuit = (circuit: Circuit) => ({
+export const writeCircuit = (circuit: Circuit): SaveFile => ({
 	version: currentSaveVersion,
 	...writeSettings(circuit),
-	components: circuit.components.map((component) => writeComponent(component as AnyComponent)),
+	components: circuit.components.map(
+		(component) => writeComponent(component as AnyComponent) as unknown as SavedComponent
+	),
 })

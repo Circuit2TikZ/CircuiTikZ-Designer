@@ -1,8 +1,3 @@
-// first, saveController.ts needs the version while it is loaded
-export * from "./save/legacyOptions"
-export * from "./save/saveVersion"
-export * from "./save/convertSaveFile"
-
 // first, the others use it while they are loaded
 export * from "./controllers/currentEditor"
 
@@ -10,20 +5,9 @@ export * from "./controllers/currentEditor"
 export * from "./controllers/mainController"
 export * from "./controllers/canvasController"
 export * from "./controllers/exportController"
-export * from "./controllers/saveController"
 export * from "./controllers/importController"
 export * from "./controllers/importReportController"
-export * from "./import/diagnostics"
-export * from "./import/jsonImporter"
-export * from "./import/applyImportResult"
-export * from "./import/tikzLexer"
-export * from "./import/tikzParser"
-export * from "./import/tikzTransformer"
-export * from "./controllers/selectionController"
-export * from "./controllers/undoController"
-export * from "./controllers/copyController"
 export * from "./controllers/propertiesController"
-export * from "./controllers/globalDefaults"
 export * from "./controllers/environmentVariableController"
 export * from "./controllers/globalDefaultsDialog"
 // properties
@@ -47,7 +31,6 @@ export * from "./properties/colorProperty"
 export * from "./properties/radioButtonProperty"
 // components
 export * from "./components/circuitComponent"
-export * from "./components/componentSymbol"
 export * from "./components/nodeSymbolComponent"
 export * from "./components/pathLineComponent"
 export * from "./components/pathSymbolComponent"
@@ -68,4 +51,5 @@ export * from "./snapDrag/snapPoint"
 // other
 export * from "./utils/textHelper"
 export * from "./utils/utils"
-export * from "./utils/symbolColorExport"
+// last, it needs the tools while it is loaded
+export * from "./controllers/app"
