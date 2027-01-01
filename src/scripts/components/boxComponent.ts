@@ -1,11 +1,8 @@
 import * as SVG from "@svgdotjs/svg.js"
 import {
 	AdjustDragHandler,
-	basicDirections,
 	CanvasController,
-	closestBasicDirection,
-	defaultBasicDirection,
-	type DirectionInfo,
+	defaultStroke,
 	MainController,
 	SelectionController,
 	SnapDragHandler,
@@ -13,39 +10,123 @@ import {
 	type SnappingInfo,
 } from "../internal"
 import type { Component } from "../model/component"
+import { CENTER, closestDirection, type Direction, DIRECTIONS } from "../model/directions"
+import type { WithFill } from "../model/features/fill"
+import type { LabelPlace, WithNodeLabel } from "../model/features/nodeLabel"
+import { drawnStroke, type WithStroke } from "../model/features/stroke"
 import { type NodePlace, rotateBy } from "../model/geometry/nodePlace"
 import type { WithSize } from "../model/geometry/size"
+import type { Matrix, Vector } from "../model/values"
 import { resizeSVG, selectedBoxWidth } from "../utils/selectionHelper"
 import { ModelComponent } from "./modelComponent"
+import { NodeLabelElement } from "./nodeLabelElement"
 
 /** The directions which have a point at the edge */
-const edges = basicDirections.filter(({ key }) => key !== defaultBasicDirection.key && key !== "center")
+const edges = DIRECTIONS.filter((direction) => direction !== CENTER)
 
 /** The point on one of the two diagonals through `start` that is closest to a point: the box becomes a square */
-function onDiagonal(pos: SVG.Point, start: SVG.Point): SVG.Point {
+export function onDiagonal(pos: SVG.Point, start: SVG.Point): SVG.Point {
 	const { x, y } = pos.sub(start)
 	return x * y < 0 ?
 			new SVG.Point(pos.x - pos.y, pos.y - pos.x).add(start.x + start.y).div(2)
 		:	new SVG.Point(start.x - start.y, start.y - start.x).add(pos.x + pos.y).div(2)
 }
 
-const isSquare = (ev?: Event) => Boolean(ev && (ev as MouseEvent | TouchEvent).ctrlKey)
-const plain = ({ x, y }: SVG.Point) => ({ x, y })
+export const isSquare = (ev?: Event) => Boolean(ev && (ev as MouseEvent | TouchEvent).ctrlKey)
+export const plain = ({ x, y }: SVG.Point) => ({ x, y })
 
-/** What the shapes have in common: how they are placed, moved, turned and resized */
-export abstract class BoxComponent<C extends Component & NodePlace & WithSize> extends ModelComponent<C> {
+type Shape = Component & NodePlace & WithSize & WithFill & WithStroke & WithNodeLabel
+
+interface ShapeLayout {
+	matrix: Matrix
+	/** The radius is the one of the rounded corners */
+	body: { size: Vector; radius?: number }
+	label: LabelPlace | null
+}
+
+/** A point of the box that other components snap to, in the directions of the anchors */
+export type BoxPoint = Pick<Direction, "name" | "direction">
+
+/** What the shapes have in common: how they are drawn, placed, moved, turned and resized */
+export abstract class BoxComponent<C extends Shape, Layout extends ShapeLayout> extends ModelComponent<C> {
+	declare public componentVisualization: SVG.Rect | SVG.Ellipse
+	declare protected dragElement: SVG.Rect | SVG.Ellipse
+	protected layout: Layout
+	private readonly label: NodeLabelElement
 	/** The first corner while it is placed */
 	private placePoint: SVG.Point | null = null
-	private handles = new Map<DirectionInfo, SVG.Element>()
+	private handles = new Map<Direction, SVG.Element>()
 
-	constructor() {
+	/**
+	 * @param data a new component
+	 * @param createShape creates an element with its shape
+	 * @param points what others snap to
+	 */
+	constructor(
+		data: C,
+		createShape: (canvas: SVG.Container) => SVG.Rect | SVG.Ellipse,
+		private readonly points: BoxPoint[]
+	) {
 		super()
+		this.data = data
+		this.layout = this.createLayout()
+		this.label = new NodeLabelElement(this.visualization)
 		this.snappingPoints = []
-		CanvasController.instance.canvas.add(this.visualization)
+		const { canvas } = CanvasController.instance
+		canvas.add(this.visualization)
+		this.componentVisualization = createShape(canvas)
+		this.componentVisualization.hide()
+		this.dragElement = createShape(canvas)
+		this.dragElement.attr({ fill: "transparent", stroke: "none" })
+		this.visualization.add(this.componentVisualization)
+		this.visualization.add(this.dragElement)
+	}
+
+	protected abstract createLayout(): Layout
+
+	/** Draws what only this shape has */
+	protected drawMore(): void {}
+
+	protected redraw(): void {
+		const { size, fill, stroke } = this.data
+		this.layout = this.createLayout()
+		const matrix = this.getTransformMatrix()
+		const { body, label } = this.layout
+
+		this.dragElement
+			.size(size.x, size.y)
+			.center(size.x / 2, size.y / 2)
+			.transform(matrix)
+		this.componentVisualization
+			.size(body.size.x, body.size.y)
+			.center(size.x / 2, size.y / 2)
+			.transform(matrix)
+		if (body.radius !== undefined) {
+			this.componentVisualization.attr({ rx: body.radius || null, ry: body.radius || null })
+		}
+		this.componentVisualization.stroke({ color: stroke.color ?? defaultStroke, ...drawnStroke(this.data) })
+		this.componentVisualization.fill({ color: fill.color ?? "none", opacity: fill.opacity })
+		this.label.show(this.data, label)
+		this.drawMore()
+		this.updateBox()
+	}
+
+	public getTransformMatrix(): SVG.Matrix {
+		return new SVG.Matrix(this.layout.matrix)
 	}
 
 	/** Shows the component after it got its first size */
-	protected abstract show(): void
+	private show(): void {
+		this.componentVisualization.show()
+	}
+
+	public load(data: C): void {
+		super.load(data)
+		this.show()
+	}
+
+	/** Colors are CSS variables, which change with the theme */
+	public updateTheme(): void {}
 
 	private moveBox(values: Partial<NodePlace & WithSize>) {
 		this.move(values as Partial<C>)
@@ -71,8 +152,8 @@ export abstract class BoxComponent<C extends Component & NodePlace & WithSize> e
 		this.flip(horizontal)
 	}
 
-	/** The parts that depend on the position and the size. To be called at the end of `redraw`. */
-	protected updateBox() {
+	/** The parts that depend on the position and the size */
+	private updateBox() {
 		const { size } = this.data
 		this.position = new SVG.Point(this.data.position)
 		const matrix = this.getTransformMatrix()
@@ -93,13 +174,10 @@ export abstract class BoxComponent<C extends Component & NodePlace & WithSize> e
 	public recalculateSnappingPoints(matrix = this.getTransformMatrix()): void {
 		const half = new SVG.Point(this.data.size).div(2)
 		if (this.snappingPoints.length === 0) {
-			this.snappingPoints = basicDirections
-				.filter(({ key }) => key !== defaultBasicDirection.key)
-				.map(({ name }) => new SnapPoint(this, name, half))
+			this.snappingPoints = this.points.map(({ name }) => new SnapPoint(this, name, half))
 		}
 		this.snappingPoints.forEach((point, i) => {
-			// without the "default" direction, which is the first one
-			point.updateRelPosition(half.mul(basicDirections[i + 1].direction).add(half))
+			point.updateRelPosition(half.mul(new SVG.Point(this.points[i].direction)).add(half))
 			point.recalculate(matrix)
 		})
 	}
@@ -114,9 +192,9 @@ export abstract class BoxComponent<C extends Component & NodePlace & WithSize> e
 		const { rotation, scale } = this.data
 		const turn = new SVG.Matrix({ rotate: -rotation, scaleX: scale.x, scaleY: scale.y })
 		for (const [{ direction }, handle] of this.handles) {
-			const point = half.add(half.mul(direction)).transform(matrix)
+			const point = half.add(half.mul(new SVG.Point(direction))).transform(matrix)
 			handle.center(point.x, point.y)
-			handle.node.style.cursor = closestBasicDirection(direction.transform(turn)).pointer
+			handle.node.style.cursor = closestDirection(new SVG.Point(direction).transform(turn)).pointer
 		}
 	}
 
@@ -143,7 +221,8 @@ export abstract class BoxComponent<C extends Component & NodePlace & WithSize> e
 		}
 	}
 
-	private createHandle({ direction }: DirectionInfo): SVG.Element {
+	private createHandle(edge: Direction): SVG.Element {
+		const direction = new SVG.Point(edge.direction)
 		const handle = resizeSVG()
 		// Calculated in the coordinates of the box at the start of the drag: there, it isn't turned
 		let before: NodePlace & WithSize

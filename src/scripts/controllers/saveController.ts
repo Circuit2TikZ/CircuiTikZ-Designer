@@ -13,6 +13,7 @@ import {
 	GlobalDefaults,
 	currentSaveVersion,
 	convertSaveFile,
+	createComponent,
 } from "../internal"
 import { keepLook } from "../ctikz/keepLook"
 
@@ -106,7 +107,7 @@ export class SaveController {
 
 		let components = []
 		for (const component of saved) {
-			let c = SaveController.fromJson(component)
+			let c = createComponent(component)
 			if (c) {
 				components.push(c)
 			}
@@ -118,9 +119,5 @@ export class SaveController {
 			SelectionController.instance.selectComponents(components, SelectionMode.RESET)
 		}
 		Undo.addState()
-	}
-
-	static fromJson(saveJson: ComponentSaveObject): CircuitComponent {
-		return CircuitComponent.fromJson(saveJson)
 	}
 }

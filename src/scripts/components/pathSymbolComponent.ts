@@ -1,73 +1,17 @@
 import * as SVG from "@svgdotjs/svg.js"
-import {
-	CanvasController,
-	CircuitComponent,
-	type ComponentSaveObject,
-	ComponentSymbol,
-	defaultStroke,
-	LineBipoleComponent,
-	MainController,
-	setColorVariable,
-	SnapPoint,
-} from "../internal"
-import type { Annotation } from "../ctikz/annotations"
+import { CanvasController, ComponentSymbol, defaultStroke, SnapPoint } from "../internal"
 import { PX } from "../ctikz/svg"
-import type { SavedFields } from "../model/feature"
 import { lineWidthOf } from "../model/features/lineWidth"
 import { middleOf } from "../model/geometry/twoPoints"
 import { type PathSymbol, pathSymbolKind, type PathSymbolKind, type PathSymbolLayout } from "../model/kinds/pathSymbol"
 import { lineRectIntersection, pointInsideRect, selectedBoxWidth, selectionSize } from "../utils/selectionHelper"
-import {
-	createDrawingIdPrefix,
-	moveLabel,
-	movePole,
-	pathPalette,
-	renderAnnotation,
-	renderDrawing,
-	renderPole,
-} from "../utils/symbolDrawing"
-import { currentSurroundings, FormulaElement } from "./modelComponent"
+import { createDrawingIdPrefix, pathPalette, renderDrawing, setColorVariable } from "../utils/symbolDrawing"
+import { currentSurroundings } from "./modelComponent"
+import { PathTextsElements } from "./pathTextsElements"
 import { TwoPointComponent } from "./twoPointComponent"
-
-/** A voltage or a current on the canvas: its label and then its lines */
-class AnnotationElement {
-	private readonly label = new FormulaElement()
-	private lines: SVG.G | null = null
-	public group: SVG.G | null = null
-
-	/** @returns whether there is another group now */
-	public show(tex: string): boolean {
-		if (!this.label.show(tex)) {
-			return false
-		}
-		this.group?.remove()
-		this.group = null
-		this.lines = null
-		if (this.label.element) {
-			this.label.element.fill(defaultStroke)
-			this.group = new SVG.G()
-			this.group.add(this.label.element)
-		}
-		return true
-	}
-
-	public place(annotation: Annotation | null, start: PathSymbol["points"][0]) {
-		this.lines?.remove()
-		this.lines = null
-		if (annotation && this.group) {
-			this.lines = renderAnnotation(annotation, start)
-			this.group.add(this.lines)
-			moveLabel(this.label.element, annotation.label, start)
-		}
-	}
-}
 
 /** A path symbol from `model/kinds/pathSymbol.ts` on the canvas */
 export class PathSymbolComponent extends TwoPointComponent<PathSymbol> {
-	static {
-		// also for short and open
-		CircuitComponent.jsonSaveMap.set("path", PathSymbolComponent)
-	}
 	private readonly kind: PathSymbolKind
 	private layout: PathSymbolLayout
 	private matrix: SVG.Matrix
@@ -78,11 +22,7 @@ export class PathSymbolComponent extends TwoPointComponent<PathSymbol> {
 	private readonly dragLeads: SVG.Line[]
 	private readonly selectionLeads: SVG.Line[]
 	private readonly selectionRect: SVG.Rect
-	private readonly label = new FormulaElement()
-	private readonly voltage = new AnnotationElement()
-	private readonly current = new AnnotationElement()
-	/** By the keys of the poles in the layout */
-	private poles = new Map<string, SVG.Element>()
+	private readonly texts = new PathTextsElements(this.visualization)
 
 	constructor(public readonly referenceSymbol: ComponentSymbol) {
 		super()
@@ -113,12 +53,6 @@ export class PathSymbolComponent extends TwoPointComponent<PathSymbol> {
 		this.redraw()
 	}
 
-	protected read(saved: SavedFields) {
-		return this.kind.read(saved)
-	}
-	protected write() {
-		return this.kind.write(this.data)
-	}
 	protected createRows(isTaken: (name: string) => boolean) {
 		return this.kind.rows(this.data, this.layout, isTaken)
 	}
@@ -165,66 +99,14 @@ export class PathSymbolComponent extends TwoPointComponent<PathSymbol> {
 			}
 		})
 		this.recalculateResizePoints()
-		this.drawTexts()
-		this.drawColors()
+		this.texts.show(this.data, layout)
+		// see WithSymbolColors
+		setColorVariable(this.componentVisualization, "--stroke-color", this.data.drawColor)
+		setColorVariable(this.componentVisualization, "--fill-color", this.data.fillColor)
 
 		this._bbox = this.visualization.bbox()
 		this.recalculateSelectionVisuals()
 		this.recalculateSnappingPoints()
-	}
-
-	/** The label, the voltage, the current and the poles */
-	private drawTexts() {
-		const { label, voltage, current } = this.data
-		const { layout } = this
-		const [start] = this.data.points
-
-		const newPoles = new Map(
-			layout.poles.map(({ key, name, drawing }) => [key, this.poles.get(key) ?? renderPole(name, drawing)])
-		)
-		const arePolesNew = [...newPoles.keys()].join() !== [...this.poles.keys()].join()
-		for (const [key, pole] of this.poles) {
-			if (!newPoles.has(key)) {
-				pole.remove()
-			}
-		}
-		this.poles = newPoles
-		layout.poles.forEach(({ key, at }) => movePole(this.poles.get(key), at))
-
-		const areNew = [
-			this.label.show(label.value),
-			this.voltage.show(voltage.label),
-			this.current.show(current.label),
-			arePolesNew,
-		]
-		if (areNew.includes(true)) {
-			// always in the same order
-			const elements = [this.label.element, this.voltage.group, this.current.group, ...this.poles.values()]
-			elements.forEach((element) => element && this.visualization.add(element))
-		}
-		if (this.label.element) {
-			if (layout.label) {
-				moveLabel(this.label.element, layout.label, start)
-			}
-			this.label.element.fill(label.color ?? defaultStroke)
-		}
-		this.voltage.place(layout.voltage, start)
-		this.current.place(layout.current, start)
-	}
-
-	/** See WithSymbolColors */
-	private drawColors() {
-		const { drawColor, fillColor } = this.data
-		setColorVariable(this.componentVisualization, "--stroke-color", drawColor)
-		setColorVariable(this.componentVisualization, "--fill-color", fillColor)
-		// CircuiTikZ draws the poles of a path with the path's color, and fills open poles with its fill color instead of
-		// the background. The arrow tips have the color of the component, too.
-		for (const element of [...this.poles.values(), this.voltage.group, this.current.group]) {
-			if (element) {
-				setColorVariable(element, "--stroke-color", drawColor)
-				setColorVariable(element, "--background-color", fillColor)
-			}
-		}
 	}
 
 	/** First the two ends, then the pins */
@@ -237,18 +119,10 @@ export class PathSymbolComponent extends TwoPointComponent<PathSymbol> {
 			positions.forEach((position, i) => pinPoints[i].updateRelPosition(position))
 		} else {
 			this.snappingPoints = [
-				...[0, 1].map(() => new SnapPoint(this, null, new SVG.Point(0, 0))),
+				...this.createEndSnapPoints(),
 				...pins.map(({ name }, i) => new SnapPoint(this, name, positions[i])),
 			]
 		}
-	}
-
-	public recalculateSnappingPoints(): void {
-		const toLocal = this.matrix.inverse()
-		this.data.points.forEach((point, i) =>
-			this.snappingPoints[i].updateRelPosition(new SVG.Point(point).transform(toLocal))
-		)
-		super.recalculateSnappingPoints(this.matrix)
 	}
 
 	protected recalculateSelectionVisuals(): void {
@@ -275,18 +149,9 @@ export class PathSymbolComponent extends TwoPointComponent<PathSymbol> {
 		}
 	}
 
-	protected applyJson(saved: ComponentSaveObject): void {
-		super.applyJson(saved)
+	public load(data: PathSymbol): void {
+		super.load(data)
 		this.visualization.show()
-	}
-
-	public static fromJson(saved: ComponentSaveObject & { id: string }): CircuitComponent {
-		const LineComponent = LineBipoleComponent.byId.get(saved.id)
-		if (LineComponent) {
-			return new LineComponent()
-		}
-		const symbol = MainController.instance.symbols.find((symbol) => symbol.tikzName == saved.id)
-		return symbol ? new PathSymbolComponent(symbol) : null
 	}
 
 	public toTikzString(): string {

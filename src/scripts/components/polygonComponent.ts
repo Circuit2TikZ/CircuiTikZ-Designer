@@ -1,345 +1,144 @@
 import * as SVG from "@svgdotjs/svg.js"
-import {
-	basicDirections,
-	CanvasController,
-	CircuitComponent,
-	defaultBasicDirection,
-	defaultStroke,
-	Fillable,
-	FillInfo,
-	MainController,
-	PathComponent,
-	PathSaveObject,
-	PositionedLabel,
-	SnappingInfo,
-	SnapPoint,
-	Strokable,
-	StrokeInfo,
-	Roundable,
-	RoundableSaveObject,
-	PositionLabelable,
-	bboxFromPoints,
-	closestBasicDirection,
-	SelectionController,
-	TikzPathCommand,
-} from "../internal"
+import { CanvasController, defaultStroke, type SnappingInfo, SnapPoint } from "../internal"
+import { DIRECTIONS } from "../model/directions"
+import { drawnStroke, strokeWidthOf } from "../model/features/stroke"
+import * as corners from "../model/geometry/corners"
+import { type Polygon, polygonKind, type PolygonLayout } from "../model/kinds/polygon"
+import type { Vector } from "../model/values"
 import { lineRectIntersection, selectedBoxWidth } from "../utils/selectionHelper"
-import { roundedPath } from "../utils/roundedPath"
+import { isSquare, onDiagonal, plain } from "./boxComponent"
+import { MultiPointComponent } from "./multiPointComponent"
+import { NodeLabelElement } from "./nodeLabelElement"
 
-export type PolygonSaveObject = PathSaveObject &
-	RoundableSaveObject & {
-		fill?: FillInfo
-		stroke?: StrokeInfo
-		name?: string
-		label?: PositionedLabel
-	}
-
-export class PolygonComponent extends PositionLabelable(Roundable(Strokable(Fillable(PathComponent)))) {
-	private static jsonID = "polygon"
-	static {
-		CircuitComponent.jsonSaveMap.set(PolygonComponent.jsonID, PolygonComponent)
-	}
-
+/** A polygon from `model/kinds/polygon.ts` on the canvas */
+export class PolygonComponent extends MultiPointComponent<Polygon> {
 	declare public componentVisualization: SVG.Path
 	declare protected dragElement: SVG.Path
+	private layout: PolygonLayout
+	private readonly label = new NodeLabelElement(this.visualization)
 
 	public constructor() {
 		super()
-
-		this.snappingPoints = []
-		CanvasController.instance.canvas.add(this.visualization)
 		this.displayName = "Polygon"
-		this.position = new SVG.Point()
+		this.data = polygonKind.create()
 
-		this.componentVisualization = CanvasController.instance.canvas.path()
-
-		this.dragElement = CanvasController.instance.canvas.path()
-		this.dragElement.attr({
-			fill: "transparent",
-			stroke: "none",
-		})
-
+		const { canvas } = CanvasController.instance
+		canvas.add(this.visualization)
+		this.componentVisualization = canvas.path()
+		this.dragElement = canvas.path()
+		this.dragElement.attr({ fill: "transparent", stroke: "none" })
 		this.visualization.add(this.componentVisualization)
 		this.visualization.add(this.dragElement)
 	}
 
-	public getSnappingInfo(): SnappingInfo {
-		return {
-			trackedSnappingPoints: this.snappingPoints,
-			additionalSnappingPoints: [],
-		}
+	protected createRows() {
+		return polygonKind.rows(this.data)
 	}
 
-	public recalculateSnappingPoints(matrix?: SVG.Matrix): void {
-		let positions: { anchorname: string; relPos: SVG.Point }[] = []
-
-		let halfSize = this.size.div(2)
-		for (const anchor of basicDirections) {
-			// basic dirs
-			if (anchor.key == defaultBasicDirection.key) {
-				continue
-			}
-			positions.push({ relPos: this.position.add(halfSize.mul(anchor.direction)), anchorname: anchor.name })
-		}
-
-		for (let index = 0; index < this.referencePoints.length; index++) {
-			//the corner points as well as the center between 2 connected points
-			const p1 = this.referencePoints[index]
-			const p2 = this.referencePoints[(index + 1) % this.referencePoints.length]
-
-			positions.push({ relPos: p1, anchorname: "" })
-			positions.push({ relPos: p1.add(p2).div(2), anchorname: "" })
-		}
-
-		if (!this.snappingPoints || this.snappingPoints.length != positions.length) {
-			this.snappingPoints.forEach((snapPoint) => snapPoint.show(false))
-			this.snappingPoints = []
-			for (const position of positions) {
-				this.snappingPoints.push(new SnapPoint(this, position.anchorname, position.relPos))
-			}
-		} else {
-			const recalcMatrix = new SVG.Matrix()
-			for (let index = 0; index < positions.length; index++) {
-				const relPos = positions[index].relPos
-				const snappingPoint = this.snappingPoints[index]
-				snappingPoint.updateRelPosition(relPos)
-				snappingPoint.recalculate(recalcMatrix)
-			}
-		}
-	}
-
-	public viewSelected(show: boolean): void {
-		super.viewSelected(show)
-		this.resizable(this.isSelected && show && SelectionController.instance.currentlySelectedComponents.length == 1)
-	}
-
-	public toJson(): PolygonSaveObject {
-		let data = super.toJson() as PolygonSaveObject
-		data.type = PolygonComponent.jsonID
-
-		return data
-	}
-
-	public applyJson(saveObject: PolygonSaveObject): void {
-		super.applyJson(saveObject)
-
-		this.update()
-		this.updateTheme()
-	}
-
-	static fromJson(saveObject: PolygonSaveObject): PolygonComponent {
-		return new PolygonComponent()
-	}
-
-	public updateTheme(): void {
-		let strokeColor = this.strokeInfo.color
-		if (strokeColor == "default") {
-			strokeColor = defaultStroke
-		}
-
-		this.componentVisualization?.stroke({
-			color: strokeColor,
-			opacity: this.strokeInfo.opacity,
-			width: this.strokeInfo.opacity == 0 ? 0 : this.strokeInfo.width.convertToUnit("px").value,
-			dasharray: this.strokeStyleProperty.value.dasharray
-				.map((factor) => this.strokeInfo.width.times(factor).toString())
-				.join(" "),
-		})
-
-		let fillColor = this.fillInfo.color
-		if (fillColor == "default") {
-			fillColor = "none"
-		}
-		this.componentVisualization?.fill({
-			color: fillColor,
-			opacity: this.fillInfo.opacity,
-		})
-
-		let labelColor = defaultStroke
-		if (this.labelColor.value) {
-			labelColor = this.labelColor.value.toString()
-		}
-
-		this.labelRendering?.fill(labelColor)
-	}
-
-	protected buildTikzCommand(command: TikzPathCommand): void {
-		super.buildTikzCommand(command)
-		if (this.mathJaxLabel.value !== "" && this.textPos) {
-			command.additionalNodes.push(this.buildTikzNodeLabel(this.textPos))
-		}
-		this.referencePoints.forEach(() => command.connectors.push("--"))
-		command.coordinates.push("cycle")
-	}
-
-	public requiredTikzLibraries(): string[] {
-		return []
-	}
-
-	public isInsideSelectionRectangle(selectionRectangle: SVG.Box): boolean {
-		let points = this.referencePoints
-		for (let idx = 0; idx < points.length; idx++) {
-			const p1 = points[idx]
-			const p2 = points[(idx + 1) % points.length]
-			if (lineRectIntersection(new SVG.Line().plot(p1.x, p1.y, p2.x, p2.y), selectionRectangle)) {
-				return true
-			}
-		}
-
-		// TODO selection rectangle inside polygon?
-
-		return false
-	}
-
-	private size: SVG.Point
-	public update(): void {
-		const bbox = bboxFromPoints(this.referencePoints)
-		this._bbox = bbox
-
-		this.size = new SVG.Point(bbox.w, bbox.h)
-		this.position = new SVG.Point(bbox.cx, bbox.cy)
-
-		const pathData = roundedPath(this.referencePoints, this.roundedCornersPx, true).toPathData()
+	protected redraw(): void {
+		const { stroke, fill } = this.data
+		this.layout = polygonKind.layout(this.data)
+		const { pathData, box, label } = this.layout
 		this.dragElement.plot(pathData)
 		this.componentVisualization.plot(pathData)
+		this.componentVisualization.stroke({ color: stroke.color ?? defaultStroke, ...drawnStroke(this.data) })
+		this.componentVisualization.fill({ color: fill.color ?? "none", opacity: fill.opacity })
+		this.updatePoints(box)
+		this.label.show(this.data, label)
+	}
 
-		this.recalculateSelectionVisuals()
-		this.recalculateSnappingPoints()
-		this.recalculateResizePoints()
-		this.updatePositionedLabel()
+	/** The anchors of its box, its corners and the middles of its lines */
+	public recalculateSnappingPoints(): void {
+		const half = new SVG.Point(this.bbox.w, this.bbox.h).div(2)
+		const points = this.data.points.map((point) => new SVG.Point(point))
+		const positions = [
+			...DIRECTIONS.map(({ name, direction }) => ({
+				name,
+				at: this.position.add(half.mul(new SVG.Point(direction))),
+			})),
+			...points.flatMap((point, i) => [
+				{ name: "", at: point },
+				{ name: "", at: point.add(points[(i + 1) % points.length]).div(2) },
+			]),
+		]
+		if (this.snappingPoints.length === positions.length) {
+			positions.forEach(({ at }, i) => this.snappingPoints[i].updateRelPosition(at))
+			super.recalculateSnappingPoints()
+		} else {
+			this.snappingPoints.forEach((point) => point.show(false))
+			this.snappingPoints = positions.map(({ name, at }) => new SnapPoint(this, name, at))
+		}
+	}
+
+	public getSnappingInfo(): SnappingInfo {
+		return { trackedSnappingPoints: this.snappingPoints, additionalSnappingPoints: [] }
 	}
 
 	protected recalculateSelectionVisuals(): void {
-		if (this.selectionElement) {
-			let strokeWidth = this.strokeInfo.width.convertToUnit("px").value
-			let additionalWidth = selectedBoxWidth + strokeWidth + 2
-
-			this.selectionElement
-				.size(this.size.x + additionalWidth, this.size.y + additionalWidth)
-				.center(this.position.x, this.position.y)
-		}
+		const added = selectedBoxWidth + strokeWidthOf(this.data) + 2
+		this.selectionElement?.size(this.bbox.w + added, this.bbox.h + added).center(this.position.x, this.position.y)
 	}
 
+	// Its geometry
+
+	protected get points() {
+		return this.data.points
+	}
+	protected startAt(point: Vector) {
+		this.move({ points: [point] })
+	}
+	protected addPoint(point: Vector) {
+		this.move({ points: [...this.data.points, point] })
+	}
+	protected removeLastPoint() {
+		this.data = { ...this.data, points: this.data.points.slice(0, -1) }
+	}
+	protected movePointTo(index: number, to: Vector) {
+		this.move(corners.movePoint(this.data, index, to))
+	}
+
+	/** With Control, the new line is diagonal */
 	public placeMove(pos: SVG.Point, ev?: Event): void {
-		if (this.referencePoints.length < 1) {
-			// not started placing
+		const previous = this.data.points.at(-2)
+		if (this.isStarted && previous && isSquare(ev)) {
+			this.movePointTo(this.data.points.length - 1, plain(onDiagonal(pos, new SVG.Point(previous))))
 		} else {
-			let placePoint = this.referencePoints.at(-2)
-			let secondPoint: SVG.Point
-			if (ev && (ev as MouseEvent | TouchEvent).ctrlKey) {
-				// get point on one of the two diagonals
-				let diff = pos.sub(placePoint)
-				if (diff.x * diff.y < 0) {
-					secondPoint = new SVG.Point(pos.x - pos.y, pos.y - pos.x).add(placePoint.x + placePoint.y).div(2)
-				} else {
-					secondPoint = new SVG.Point(placePoint.x - placePoint.y, placePoint.y - placePoint.x)
-						.add(pos.x + pos.y)
-						.div(2)
-				}
-			} else {
-				secondPoint = pos
-			}
-			this.referencePoints[this.referencePoints.length - 1] = secondPoint
-
-			this.update()
+			super.placeMove(pos, ev)
 		}
 	}
 
-	public placeStep(pos: SVG.Point, ev?: Event): boolean {
-		if (this.finishedPlacing) {
-			return true
-		}
-
-		if (this.referencePoints.length == 0) {
-			this.referencePoints.push(pos.clone())
-			this.componentVisualization.show()
-			this.updateTheme()
-		} else {
-			if (this.referencePoints.at(-2).eq(pos)) {
-				return true
-			}
-		}
-
-		this.referencePoints.push(pos)
-
-		this.placeMove(pos, ev)
-		return false
+	public moveRel(delta: SVG.Point): void {
+		this.move(corners.moveBy(this.data, delta))
 	}
 
-	public placeFinish(): void {
-		if (this.finishedPlacing) {
-			return
-		}
-		if (this.referencePoints.length == 0) {
-			this.placeStep(new SVG.Point())
-		}
-		this.referencePoints.pop()
-		if (this.referencePoints.length >= 2 && this.referencePoints.at(-1).eq(this.referencePoints.at(-2))) {
-			this.referencePoints.pop()
-		}
-		if (this.referencePoints.length < 2) {
-			// if not even 2 corner points -> no polygon, delete
-			MainController.instance.removeComponent(this)
-			return
-		}
-
-		this.finishedPlacing = true
-		this.componentVisualization.show()
-		this.updateTheme()
-		this.update()
+	public rotate(angleDeg: number): void {
+		this.change(corners.rotateBy(this.data, angleDeg))
 	}
 
-	public copyForPlacement(): CircuitComponent {
+	public flip(horizontal: boolean): void {
+		this.change(corners.flip(this.data, horizontal))
+	}
+
+	/** Whether the selection touches one of the lines */
+	public isInsideSelectionRectangle(selectionRectangle: SVG.Box): boolean {
+		const { points } = this.data
+		return points.some(({ x, y }, i) => {
+			const next = points[(i + 1) % points.length]
+			return lineRectIntersection(
+				[
+					[x, y],
+					[next.x, next.y],
+				],
+				selectionRectangle
+			)
+		})
+	}
+
+	public copyForPlacement(): PolygonComponent {
 		return new PolygonComponent()
 	}
 
-	// private labelPos: DirectionInfo
-	private textPos: SVG.Point
-	public updatePositionedLabel(): void {
-		if (!this.mathJaxLabel.value || !this.labelRendering) {
-			return
-		}
-
-		let labelSVG = this.labelRendering
-		let bbox = this.bbox
-		let halfSize = this.size.div(2)
-
-		let textDir: SVG.Point // normalized direction to size (length not normalized) in local coords
-		let textPosNoTrans = new SVG.Point()
-		this.labelPos = this.positionChoice.value
-		if (this.positionChoice.value.key != defaultBasicDirection.key) {
-			textDir = this.positionChoice.value.direction
-			textPosNoTrans = halfSize.mul(this.positionChoice.value.direction)
-			this.textPos = this.position.add(textPosNoTrans)
-		} else {
-			textDir = new SVG.Point()
-			textPosNoTrans = new SVG.Point()
-			this.textPos = this.position
-		}
-		let labelBBox = labelSVG.bbox()
-
-		// calculate where on the label the anchor point should be
-		let labelDist = this.labelDistance.value.convertToUnit("px").value ?? 0
-		if (this.anchorChoice.value.key == defaultBasicDirection.key) {
-			//transform anchor direction back to global coordinates
-			let labelRefDir = textDir.mul(-1)
-
-			// check which direction should be used to get the final correct direction
-			this.anchorPos = closestBasicDirection(labelRefDir)
-		} else {
-			// an explicit anchor was selected
-			this.anchorPos = this.anchorChoice.value
-		}
-		let labelRef = this.anchorPos.direction
-
-		let ref = labelRef
-			.add(1)
-			.div(2)
-			.mul(new SVG.Point(labelBBox.w, labelBBox.h))
-			.add(new SVG.Point(labelBBox.x, labelBBox.y))
-			.add(labelRef.mul(labelDist))
-
-		// acutally move the label
-		labelSVG.transform({ translate: this.textPos.sub(ref) })
+	public toTikzString(): string {
+		return polygonKind.tikz(this.data, this.layout)
 	}
 }

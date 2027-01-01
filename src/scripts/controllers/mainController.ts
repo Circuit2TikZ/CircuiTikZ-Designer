@@ -44,8 +44,7 @@ import {
 	isNewerSaveVersion,
 	loadTextConverter,
 	TextProperty,
-	ShortComponent,
-	OpenComponent,
+	PathLineComponent,
 	completeMathJaxRanges,
 } from "../internal"
 
@@ -994,7 +993,7 @@ export class MainController {
 				ev.preventDefault()
 
 				this.switchMode(Modes.DRAG_PAN)
-				let newComponent = new ShortComponent()
+				let newComponent = new PathLineComponent("short")
 				ComponentPlacer.instance.placeComponent(newComponent)
 
 				leftOffcanvasOC.hide()
@@ -1020,7 +1019,7 @@ export class MainController {
 				ev.preventDefault()
 
 				this.switchMode(Modes.DRAG_PAN)
-				let newComponent = new OpenComponent()
+				let newComponent = new PathLineComponent("open")
 				ComponentPlacer.instance.placeComponent(newComponent)
 
 				leftOffcanvasOC.hide()

@@ -11,6 +11,7 @@ import {
 	SnappingInfo,
 	Undo,
 } from "../internal"
+import { type Group, groupKind } from "../model/kinds/group"
 import { rectRectIntersection } from "../utils/selectionHelper"
 
 export type GroupSaveObject = ComponentSaveObject & {
@@ -18,10 +19,7 @@ export type GroupSaveObject = ComponentSaveObject & {
 }
 
 export class GroupComponent extends CircuitComponent {
-	private static jsonID = "group"
-	static {
-		CircuitComponent.jsonSaveMap.set(GroupComponent.jsonID, GroupComponent)
-	}
+	private data: Pick<Group, "unknown"> = { unknown: {} }
 
 	public groupedComponents: CircuitComponent[] = []
 
@@ -152,29 +150,23 @@ export class GroupComponent extends CircuitComponent {
 			this.selectionElement.center(this.position.x, this.position.y)
 		}
 	}
-	public toJson(): GroupSaveObject {
-		let componentSaveObjects: ComponentSaveObject[] = []
-		for (const component of this.groupedComponents) {
-			componentSaveObjects.push(component.toJson())
-		}
-		let saveObject: GroupSaveObject = {
-			...structuredClone(this.unknownFields),
-			type: GroupComponent.jsonID,
-			components: componentSaveObjects,
-		}
-
-		return saveObject
+	public get unknownFields(): Readonly<Record<string, unknown>> {
+		return this.data.unknown
 	}
-	public static fromJson(saveObject: GroupSaveObject): GroupComponent {
-		let components: CircuitComponent[] = []
-		for (const saveObj of saveObject.components) {
-			components.push(CircuitComponent.fromJson(saveObj))
+	/** Its members are already created, see createComponent.ts */
+	public load(data: Group): void {
+		this.data = data
+		this.finishLoading()
+	}
+	public toJson(): GroupSaveObject {
+		return {
+			...structuredClone(this.unknownFields),
+			type: "group",
+			components: this.groupedComponents.map((component) => component.toJson()),
 		}
-		return new GroupComponent(components)
 	}
 	public toTikzString(): string {
-		const body = this.groupedComponents.map((component) => "\t" + component.toTikzString().replaceAll("\n", "\n\t"))
-		return ["\\begin{scope}", ...body, "\\end{scope}"].join("\n")
+		return groupKind.tikz(this.groupedComponents.map((component) => component.toTikzString()))
 	}
 	public requiredTikzLibraries(): string[] {
 		return this.groupedComponents.flatMap((component) => component.requiredTikzLibraries())
@@ -221,4 +213,27 @@ export class GroupComponent extends CircuitComponent {
 	public updateTheme() {
 		// not needed
 	}
+}
+
+/**
+ * The names of the components on the canvas, also of the ones in groups
+ *
+ * @param except leave out the name of this component
+ */
+export function namesInUse(except?: CircuitComponent): Set<string> {
+	const names = new Set<string>()
+	const collect = (components: CircuitComponent[]) => {
+		for (const component of components) {
+			if (component instanceof GroupComponent) {
+				collect(component.groupedComponents)
+			} else if (component != except && "name" in component) {
+				const name = (component.name as { value: string }).value
+				if (name) {
+					names.add(name)
+				}
+			}
+		}
+	}
+	collect(MainController.instance.circuitComponents)
+	return names
 }

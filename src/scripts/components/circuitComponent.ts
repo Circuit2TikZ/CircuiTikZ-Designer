@@ -15,8 +15,8 @@ import {
 	SnapCursorController,
 	PropertiesCollection,
 	PropertyCategories,
-	UnknownComponent,
 } from "../internal"
+import type { Component } from "../model/component"
 import {
 	hoverColor,
 	rectRectIntersection,
@@ -24,8 +24,6 @@ import {
 	selectedBoxWidth,
 	selectionColor,
 } from "../utils/selectionHelper"
-
-type Constructor<T = {}> = new (...args: any[]) => T
 
 /**
  * the root object for saving components as json. Extend this for custom components
@@ -345,8 +343,7 @@ export abstract class CircuitComponent {
 	}
 
 	/**
-	 * Redraws all text of this component, needed after the font sizes changed. update() only moves labels, so
-	 * components with labels override this to render them again (remember to call super.redrawText()).
+	 * Redraws all text of this component, needed after the font sizes changed
 	 */
 	public redrawText(): void {
 		this.update()
@@ -357,47 +354,16 @@ export abstract class CircuitComponent {
 	 */
 	public abstract updateTheme()
 
-	/**
-	 * Converts the Component into a ComponentSaveObject or a derived type therof. This should encompass all information necessary to reproduce this component via {@link fromJson}
-	 * Override this in your subclass and call the super() method to ensure that the base class properties are also included.
-	 *
-	 * The undo states keep the returned object. So copy everything that the component changes in place, e.g. points and arrays.
-	 */
-	public toJson(): ComponentSaveObject {
-		let saveObject: ComponentSaveObject = {
-			...structuredClone(this.unknownFields),
-			type: "component",
-		}
-		return saveObject
-	}
+	/** What is saved of this component. The undo states keep the returned object, so it must not share anything that changes. */
+	public abstract toJson(): ComponentSaveObject
 
 	/** Fields of the save object that this version doesn't use, e.g. from a newer version. They are saved again. */
-	public unknownFields: Record<string, unknown> = {}
+	public abstract get unknownFields(): Readonly<Record<string, unknown>>
 
-	/**
-	 * Keeps the fields of the save object that this version doesn't use
-	 *
-	 * @param read the fields that the component read while it was loaded
-	 */
-	private keepUnknownFields(saveObject: ComponentSaveObject, read: Set<string>) {
-		const written = this.toJson()
-		for (const [key, value] of Object.entries(saveObject)) {
-			if (!read.has(key) && !(key in written) && key != "selected" && value !== undefined) {
-				this.unknownFields[key] = structuredClone(value)
-			}
-		}
-	}
 	/**
 	 * convert this component into a draw command for CircuiTikz
 	 */
 	public abstract toTikzString(): string
-
-	/**
-	 * Override this in subclasses if it should provide a way of building (parts of) a tikz node or path command (remember to always call the superclass via super.buildTikzCommand)
-	 * @param command an object representing the components of a tikz command
-	 * @param contextData the context needed to build (parts of) the command
-	 */
-	protected buildTikzCommand(command: {}): void {}
 
 	/**
 	 * convert this component to be used with the svg export, i.e. clones the visualization and handles all use elements. override this to add custom functionality like removing additional elements.
@@ -420,78 +386,14 @@ export abstract class CircuitComponent {
 		copiedSVG.find("defs.glyphs").forEach((glyphs) => glyphs.remove())
 		return copiedSVG
 	}
-	/**
-	 * Convert a ComponentSaveObject to a component. This requires 2 steps:
-	 * 1) Define a public static fromJson method which returns an instance of the component. This should only handle proper initialization and no parameter setting. See NodeSymbolComponent
-	 * 2) Override the applyJson method which should contain a super.applyJson call. This method should only handle parameters not already handled by the respective super class(es)
-	 */
-	protected applyJson(saveObject: ComponentSaveObject): void {
-		// highest level doesn't do anything (essentially only the type but this is not used here)
+	/** Shows the data of a save file, see createComponent.ts. It is already placed. */
+	public abstract load(data: Component): void
+
+	protected finishLoading(): void {
 		SnapCursorController.instance.visible = false
 		this.finishedPlacing = true
 		// not e.g. after undo with the eraser, a click would select it. The move tool makes all components draggable.
 		this.draggable(MainController.instance.mode === Modes.DRAG_PAN)
-	}
-
-	protected static jsonSaveMap: Map<string, Constructor<CircuitComponent>> = new Map()
-	/**
-	 * Creates the component of a save object. The result is an {@link UnknownComponent} if the type or the symbol is not
-	 * known.
-	 *
-	 * Every non-abstract class deriving from CircuitComponent (or one of its subclasses) should have a static block, which
-	 * registers it by setting the type as the key and the class itself as the value of the jsonSaveMap static variable
-	 * (see NodeSymbolComponent as a reference)
-	 */
-	public static fromJson(saveObject: ComponentSaveObject): CircuitComponent {
-		const ComponentConstructor = CircuitComponent.jsonSaveMap.get(saveObject.type)
-		if (ComponentConstructor == undefined) {
-			return CircuitComponent.createUnknown(saveObject)
-		}
-		if (!Object.hasOwn(ComponentConstructor, "fromJson")) {
-			throw new Error(
-				ComponentConstructor.name +
-					" does not implement a fromJson method! See CircuitComponent.applyJson for more info."
-			)
-		}
-		let component: CircuitComponent
-		// the fields that the component reads, the others are kept unchanged
-		const read = new Set<string>()
-		const tracked = new Proxy(saveObject, {
-			get(target, key, receiver) {
-				if (typeof key == "string") read.add(key)
-				return Reflect.get(target, key, receiver)
-			},
-		})
-		try {
-			// @ts-ignore
-			component = ComponentConstructor.fromJson(tracked)
-			if (!component) {
-				return CircuitComponent.createUnknown(saveObject)
-			}
-			component.applyJson(tracked)
-		} catch (error) {
-			// e.g. a value that this version doesn't know. The component is kept, like an unknown one.
-			console.error(error)
-			if (component) {
-				try {
-					MainController.instance.removeComponent(component)
-				} catch {
-					// it is only half built
-				}
-			}
-			return CircuitComponent.createUnknown(saveObject, error instanceof Error ? error.message : String(error))
-		}
-		component.keepUnknownFields(saveObject, read)
-		return component
-	}
-
-	/**
-	 * @param error why a component of a known type couldn't be loaded
-	 */
-	private static createUnknown(saveObject: ComponentSaveObject, error?: string): CircuitComponent {
-		const component = new UnknownComponent(saveObject, error)
-		component.applyJson(saveObject)
-		return component
 	}
 
 	/**

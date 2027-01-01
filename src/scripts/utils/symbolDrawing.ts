@@ -4,7 +4,7 @@ import { CanvasController, defaultFill, defaultStroke } from "../internal"
 import type { Annotation, LabelFont, TextPlacement } from "../ctikz/annotations"
 import { drawNode, drawPathSymbol, drawPole, type NodeDrawing } from "../ctikz/nodeDrawing"
 import { outlineTexts } from "../ctikz/texts"
-import { type Anchor, drawSafely, geometryOf } from "../model/drawing"
+import { drawSafely } from "../model/drawing"
 import { TEXTS } from "../../generated/ctikz/texts"
 import { measure, type Palette, PX, type SvgElement, toSvg } from "../ctikz/svg"
 import { fontSizeInPt, getBaseFontSize } from "./textHelper"
@@ -30,64 +30,7 @@ export function createDrawingIdPrefix(): string {
 	return `node-drawing-${drawingCount++}-`
 }
 
-/** A pin or the text position, relative to the origin of the drawing */
-export type SymbolAnchor = {
-	name: string
-	point: SVG.Point
-}
-
-/** The geometry of a component */
-export type SymbolGeometry = {
-	/** the origin of the drawing */
-	mid: SVG.Point
-	viewBox: SVG.Box
-	pins: SymbolAnchor[]
-	textPosition: SymbolAnchor
-	maxStroke: number
-	/**
-	 * The real CircuiTikZ anchor point for an arbitrary named anchor (e.g. "north", "south east"), relative to the
-	 * origin of the drawing like {@link pins} and {@link textPosition} (add {@link mid} to get viewBox-relative
-	 * coordinates). Null if this shape doesn't define that anchor.
-	 */
-	namedAnchor(name: string): SVG.Point | null
-}
-
-/** See drawSafely */
-export function drawComponent(
-	symbol: ComponentSymbol,
-	options: string[],
-	scale: { x: number; y: number },
-	draw: (options: string[]) => NodeDrawing | null
-): NodeDrawing {
-	return drawSafely(symbol.tikzName, options, optionNames(symbol.defaultOptions), scale, draw)
-}
-
 const optionNames = (options: SymbolOption[]) => options.map((option) => option.name)
-
-/**
- * The geometry of a generated drawing: the box starts at (0,0).
- *
- * @param pinNames the anchors which are offered as pins
- */
-export function geometryOfDrawing(drawing: NodeDrawing, pinNames: string[]): SymbolGeometry {
-	const { mid, size, maxStroke, pins } = geometryOf(drawing, pinNames)
-	const toPoint = ({ name, point }: Anchor): SymbolAnchor => ({ name, point: new SVG.Point(point) })
-	const textPosition = ["text", "center"].flatMap((name) => {
-		const point = drawing.anchor(name)
-		return point ? [{ name, point }] : []
-	})[0]
-	return {
-		mid: new SVG.Point(mid),
-		viewBox: new SVG.Box(0, 0, size.x, size.y),
-		pins: pins.map(toPoint),
-		textPosition: textPosition && toPoint(textPosition),
-		maxStroke,
-		namedAnchor: (name: string) => {
-			const point = drawing.anchor(name)
-			return point ? new SVG.Point(point.x, point.y) : null
-		},
-	}
-}
 
 /**
  * Replaces the content of a group by a generated drawing.
@@ -111,10 +54,15 @@ export function renderDrawing(
 /** The drawing of a new component in the default colors, for the library */
 export function createThumbnail(symbol: ComponentSymbol, tikzOptions = optionNames(symbol.defaultOptions)): SVG.Svg {
 	const placement = { direction: 0, mirror: false, invert: false, scale: 1, voltageConvention: "noold" }
-	const drawing = drawComponent(symbol, tikzOptions, { x: 1, y: 1 }, (options) =>
-		symbol.isNodeSymbol ?
-			drawNode(symbol.tikzName, options, null)
-		:	drawPathSymbol(symbol.tikzName, options, null, placement)
+	const drawing = drawSafely(
+		symbol.tikzName,
+		tikzOptions,
+		optionNames(symbol.defaultOptions),
+		{ x: 1, y: 1 },
+		(options) =>
+			symbol.isNodeSymbol ?
+				drawNode(symbol.tikzName, options, null)
+			:	drawPathSymbol(symbol.tikzName, options, null, placement)
 	)
 	const svg = new SVG.Svg()
 	const palette = {
@@ -162,29 +110,9 @@ export function moveLabel(label: SVG.Element, placement: TextPlacement, start: {
 	)
 }
 
-/** From the first to the second of two points on the canvas, in pt with y up */
-export function toTikzVector([from, to]: SVG.Point[]) {
-	// without the rounding errors of moving, see createPathPlacer
-	const round = (length: number) => Math.round(length * 1e6) / 1e6
-	return { x: round((to.x - from.x) / PX), y: round((from.y - to.y) / PX) }
-}
-
 /** The font of labels: \normalsize of the document class */
 export function labelFont(): LabelFont {
 	return { size: fontSizeInPt(), baselineskip: { 10: 12, 11: 13.6, 12: 14.5 }[getBaseFontSize()] }
-}
-
-/**
- * A pole of a path component, see movePole
- *
- * @param settings `\ctikzset` keys of the component, see preparePole
- * @param lineWidth `line width` of the path in pt
- */
-export function createPole(name: string, scale: number, settings = "", lineWidth?: number): SVG.Element {
-	return renderPole(
-		name,
-		drawPole(name, null, scale, settings, lineWidth) ?? drawPole(name, null, scale, "", lineWidth)
-	)
 }
 
 /** @param drawing null if the pole can't be drawn */
@@ -203,4 +131,15 @@ export function renderPole(name: string, drawing: NodeDrawing | null): SVG.Eleme
 
 export function movePole(pole: SVG.Element, { x, y }: { x: number; y: number }) {
 	pole.transform(new SVG.Matrix({ translate: [x, y] }))
+}
+
+/**
+ * Sets a color variable of an element, or removes it for null, so the default from styles.scss applies.
+ */
+export function setColorVariable(element: SVG.Element, variable: string, color: string | null) {
+	if (color === null) {
+		element.node.style.removeProperty(variable)
+	} else {
+		element.node.style.setProperty(variable, color)
+	}
 }

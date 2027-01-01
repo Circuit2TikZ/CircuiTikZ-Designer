@@ -70,7 +70,16 @@ function bind<Data>(first: Row<Data>, rowNow: () => Row<Data>, change: (values: 
 		case "info":
 			return { property: new InfoProperty(label, first.value, tooltip, id), show: () => {} }
 		case "switch":
-			return editable(new BooleanProperty(label, first.value, false, tooltip, id), same, same)
+			const property = new BooleanProperty(label, first.value, false, tooltip, id)
+			property.disabled = first.disabled ?? false
+			const binding = editable(property, same, same)
+			return {
+				property,
+				show(row) {
+					property.disabled = (row as RowOf<"switch">).disabled ?? false
+					binding.show(row)
+				},
+			}
 		case "defaultSwitch": {
 			const inherited = () => (rowNow() as RowOf<"defaultSwitch">).inherited
 			return editable(new DefaultableSwitchProperty(label, first.value, inherited, tooltip, id), same, same)

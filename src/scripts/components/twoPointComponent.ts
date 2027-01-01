@@ -19,6 +19,10 @@ export abstract class TwoPointComponent<C extends Component & twoPoints.TwoPoint
 	/** How many of the two points are placed */
 	private placedPoints = 0
 
+	protected createEndSnapPoints(): SnapPoint[] {
+		return [0, 1].map(() => new SnapPoint(this, null, new SVG.Point(0, 0)))
+	}
+
 	constructor() {
 		super()
 		SnapCursorController.instance.visible = true
@@ -80,6 +84,16 @@ export abstract class TwoPointComponent<C extends Component & twoPoints.TwoPoint
 	public viewSelected(show: boolean): void {
 		super.viewSelected(show)
 		this.resizable(this.isSelected && show && SelectionController.instance.currentlySelectedComponents.length == 1)
+	}
+
+	/** The first two are always the two ends */
+	public recalculateSnappingPoints(): void {
+		const matrix = this.getTransformMatrix()
+		const toLocal = matrix.inverse()
+		this.data.points.forEach((point, i) =>
+			this.snappingPoints[i].updateRelPosition(new SVG.Point(point).transform(toLocal))
+		)
+		super.recalculateSnappingPoints(matrix)
 	}
 
 	public getSnappingInfo(): SnappingInfo {

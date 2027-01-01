@@ -55,3 +55,14 @@ export function nodePlaceTikz(place: NodePlace): string[] {
 export const rotateBy = ({ rotation }: NodePlace, degrees: number) => ({
 	rotation: normalizedAngle(rotation + degrees),
 })
+
+/** @param horizontal whether it is mirrored at a horizontal line, otherwise at a vertical one */
+export const flip = ({ rotation, scale }: NodePlace, horizontal: boolean) => ({
+	rotation: normalizedAngle(horizontal ? -rotation : 180 - rotation),
+	scale: { x: scale.x, y: -scale.y },
+})
+
+/** For shapes that look the same when they are mirrored: it only turns them */
+export const flipSymmetric = ({ rotation }: NodePlace, horizontal: boolean) => ({
+	rotation: normalizedAngle((horizontal ? 0 : 180) - rotation),
+})

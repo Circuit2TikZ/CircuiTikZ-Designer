@@ -12,6 +12,7 @@ import {
 	SelectionController,
 	SelectionMode,
 	Undo,
+	createComponent,
 } from "../internal"
 import { keepLook } from "../ctikz/keepLook"
 import { countChangedByConvention } from "../ctikz/voltageConvention"
@@ -82,7 +83,7 @@ export class CopyPaste {
 		const target = GlobalDefaults.instance.toJson()
 		const { components, notKept } = keepLook(CopyPaste.clipboard.components, source, target)
 		for (const component of components) {
-			allComponents.push(SaveController.fromJson(component))
+			allComponents.push(createComponent(component))
 		}
 
 		if (allComponents.length > 0) {

@@ -1,25 +1,24 @@
-import { type Annotation, createPathPlacer, type PlacedPath, type TextPlacement } from "../../ctikz/annotations.ts"
 import { type LibraryComponent, pinsOf } from "../../ctikz/library.ts"
 import { documentOptions, drawPathSymbol, type NodeDrawing } from "../../ctikz/nodeDrawing.ts"
-import { PX } from "../../ctikz/svg.ts"
 import { type Component, createId } from "../component.ts"
 import { type DrawingGeometry, drawSafely, geometryOf } from "../drawing.ts"
 import { type DataOf, readFeatures, type SavedFields, writeFeatures } from "../feature.ts"
-import { current, currentRows, currentTikz, drawPathCurrent } from "../features/current.ts"
+import { current, currentRows, currentTikz } from "../features/current.ts"
 import { lineWidth, lineWidthOf, lineWidthRow, lineWidthTikz } from "../features/lineWidth.ts"
 import { nameRows, tikzName } from "../features/name.ts"
 import { orientation, orientationRows, orientationTikz } from "../features/orientation.ts"
-import { pathLabel, pathLabelRows, pathLabelTikz, placePathLabel } from "../features/pathLabel.ts"
-import { type DrawnPole, drawPoles, poles, polesRows, polesTikz } from "../features/poles.ts"
+import { pathLabel, pathLabelRows, pathLabelTikz } from "../features/pathLabel.ts"
+import { drawPoles, poles, polesRows, polesTikz } from "../features/poles.ts"
 import { pathScale, pathScaleRow, pathScaleTikz } from "../features/scale.ts"
 import { symbolColors, symbolColorsRows, symbolColorsTikz } from "../features/symbolColors.ts"
 import { symbolOptions, type WithSymbolOptions } from "../features/symbolOptions.ts"
 import * as twoPoints from "../geometry/twoPoints.ts"
-import { drawPathVoltage, voltage, voltageIsBackward, voltageRows, voltageTikz } from "../features/voltage.ts"
+import { voltage, voltageRows, voltageTikz } from "../features/voltage.ts"
 import { header, type Row } from "../rows.ts"
 import type { Surroundings } from "../surroundings.ts"
 import { buildTikzStringFromPathCommand } from "../tikz.ts"
-import { type Matrix, placementMatrix, transformed, type Vector } from "../values.ts"
+import { type Matrix, placementMatrix, rounded, transformed, type Vector } from "../values.ts"
+import { isBackward, type PathTexts, placePathTexts } from "./pathTexts.ts"
 
 /** The features that are the same for all symbols */
 type CommonData = DataOf<
@@ -45,7 +44,7 @@ export interface PathSymbol extends Component, CommonData, WithSymbolOptions {
 }
 
 /** What is drawn of a path symbol, and where */
-export interface PathSymbolLayout {
+export interface PathSymbolLayout extends PathTexts {
 	/** What the symbol was drawn from. The drawing, its geometry and the pins are the same objects as long as it is. */
 	key: string
 	drawing: NodeDrawing
@@ -59,26 +58,9 @@ export interface PathSymbolLayout {
 	matrix: Matrix
 	/** From the two points to the symbol */
 	leads: [Line, Line]
-	poles: DrawnPole[]
-	/** The path as CircuiTikZ sees it, null if it doesn't know the component */
-	path: PlacedPath | null
-	placePath: ReturnType<typeof createPathPlacer>
-	/** These three are relative to the first point, in pt */
-	label: TextPlacement | null
-	voltage: Annotation | null
-	current: Annotation | null
 }
 
 type Line = [from: Vector, to: Vector]
-
-/** Without the rounding errors of moving, which would draw it again */
-const rounded = (value: number) => Math.round(value * 1e6) / 1e6
-
-/** From the first to the second point in pt with y up, as in TikZ */
-const tikzVector = ([start, end]: readonly [Vector, Vector]): Vector => ({
-	x: rounded((end.x - start.x) / PX),
-	y: rounded((start.y - end.y) / PX),
-})
 
 /** The functions of the path symbols with one path style */
 function createPathSymbolKind(symbol: LibraryComponent) {
@@ -186,8 +168,6 @@ function createPathSymbolKind(symbol: LibraryComponent) {
 			const ends = leadEnds.map((end) => transformed(end, matrix))
 			const [first, second] = invert ? [ends[1], ends[0]] : ends
 
-			const placePath = previous?.placePath ?? createPathPlacer()
-			const path = placePath(style, otherDrawn ? all : offered, tikzVector(points), placement)
 			return {
 				key,
 				drawing,
@@ -200,11 +180,7 @@ function createPathSymbolKind(symbol: LibraryComponent) {
 					[points[1], second],
 				],
 				poles: drawPoles(component, placement.lineWidth, options.toSaved(component), previous?.poles),
-				path,
-				placePath,
-				label: path && placePathLabel(component, path, surroundings),
-				voltage: path && drawPathVoltage(component, style, path, surroundings),
-				current: path && drawPathCurrent(component, path, voltageIsBackward(component, path), surroundings),
+				...placePathTexts(component, style, otherDrawn ? all : offered, placement, surroundings, previous),
 			}
 		},
 
@@ -224,7 +200,7 @@ function createPathSymbolKind(symbol: LibraryComponent) {
 							...pathScaleTikz(component),
 							...pathLabelTikz(component),
 							...voltageTikz(component, style),
-							...currentTikz(component, path, path !== null && voltageIsBackward(component, path)),
+							...currentTikz(component, path, isBackward(component, path)),
 						],
 						name: component.name,
 					},

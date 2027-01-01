@@ -3,14 +3,14 @@ import { type DataOf, readFeatures, type SavedFields, writeFeatures } from "../f
 import { fill, fillRows, fillTikz } from "../features/fill.ts"
 import { nameRows, tikzName } from "../features/name.ts"
 import { type LabelPlace, nodeLabel, nodeLabelRows, nodeLabelTikz, placeNodeLabel } from "../features/nodeLabel.ts"
-import { matrixOf, nodePlace, nodePlaceTikz } from "../geometry/nodePlace.ts"
+import { flipSymmetric, matrixOf, nodePlace, nodePlaceTikz } from "../geometry/nodePlace.ts"
 import { roundedCorners, roundedCornersRow, roundedCornersTikz } from "../features/roundedCorners.ts"
-import { shapeSize } from "../geometry/size.ts"
+import { innerSize, shapeSize, sizeTikz } from "../geometry/size.ts"
 import { stroke, strokeRows, strokeTikz, strokeWidthOf } from "../features/stroke.ts"
 import { rectangleText, textRows, textTikz } from "../features/text.ts"
 import type { Row } from "../rows.ts"
 import { buildTikzStringFromNodeCommand, type TikzContext } from "../tikz.ts"
-import { inUnit, length, type Matrix, normalizedAngle, roundTikz, scaled, sub, type Vector } from "../values.ts"
+import { inUnit, type Matrix, scaled, sub, type Vector } from "../values.ts"
 
 // in the order of the save file
 const features = [tikzName, nodeLabel, nodePlace, fill, stroke, shapeSize, roundedCorners, rectangleText] as const
@@ -42,7 +42,7 @@ function bodyOf(component: Rectangle): RectangleLayout["body"] {
 	// With a larger radius, TikZ draws a distorted shape. The value stays as it is, for when it is larger again.
 	const largest = (Math.min(size.x, size.y) - outline) / 2
 	return {
-		size: { x: Math.max(0, size.x - outline), y: Math.max(0, size.y - outline) },
+		size: innerSize(component, outline),
 		radius: Math.max(0, Math.min(inUnit(roundedCorners, "px"), largest)),
 	}
 }
@@ -69,10 +69,7 @@ export const rectangleKind = {
 		...writeFeatures(features, component),
 	}),
 
-	/** It is symmetric, so a flip only turns it */
-	flip: ({ rotation }: Rectangle, horizontal: boolean): Partial<Rectangle> => ({
-		rotation: normalizedAngle((horizontal ? 0 : 180) - rotation),
-	}),
+	flip: (component: Rectangle, horizontal: boolean): Partial<Rectangle> => flipSymmetric(component, horizontal),
 
 	layout(component: Rectangle): RectangleLayout {
 		const { size, position, text } = component
@@ -97,8 +94,7 @@ export const rectangleKind = {
 
 	tikz(component: Rectangle, { label, body }: RectangleLayout, context: TikzContext): string {
 		const name = component.name || (label ? context.createName("N") : "")
-		const outline = strokeWidthOf(component)
-		const inCm = (size: number) => `${roundTikz(inUnit(length(size - outline, "px"), "cm"))}cm`
+		const { width, height } = sizeTikz(component, strokeWidthOf(component))
 		return buildTikzStringFromNodeCommand({
 			options: [
 				"shape=rectangle",
@@ -106,8 +102,8 @@ export const rectangleKind = {
 				...fillTikz(component),
 				...strokeTikz(component),
 				...roundedCornersTikz(body.radius),
-				`minimum width=${inCm(component.size.x)}`,
-				`minimum height=${inCm(component.size.y)}`,
+				width,
+				height,
 			],
 			name,
 			position: component.position,

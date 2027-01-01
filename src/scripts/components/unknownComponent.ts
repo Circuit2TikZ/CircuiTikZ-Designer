@@ -1,49 +1,17 @@
 import * as SVG from "@svgdotjs/svg.js"
-import {
-	CanvasController,
-	CircuitComponent,
-	ComponentSaveObject,
-	InfoProperty,
-	PropertyCategories,
-	SectionHeaderProperty,
-	SnappingInfo,
-} from "../internal"
-
-type Vector = { x: number; y: number }
-
-/** The fields with positions that the components have */
-type PositionedSaveObject = ComponentSaveObject & { id?: string; position?: Vector; points?: Vector[] }
+import { CanvasController, type CircuitComponent, type SnappingInfo } from "../internal"
+import { type Unknown, unknownKind } from "../model/kinds/unknown"
+import { ModelComponent } from "./modelComponent"
 
 const boxSize = 40
 
-/**
- * Stands for a component of a save file that this version of the app doesn't know. It is only a box on the canvas, but
- * it keeps the save object, so the component isn't lost when the circuit is saved again.
- */
-export class UnknownComponent extends CircuitComponent {
-	private readonly saveObject: PositionedSaveObject
-	public readonly unknownName: string
-
-	/**
-	 * @param error why the component couldn't be loaded, if its type is known
-	 */
-	constructor(
-		saveObject: ComponentSaveObject,
-		public readonly error?: string
-	) {
+/** A component of a save file that this version of the app can't show, from `model/kinds/unknown.ts`: only a box */
+export class UnknownComponent extends ModelComponent<Unknown> {
+	constructor(data: Unknown) {
 		super()
-		// a copy without the selection, which undo states have
-		const { selected, ...content } = saveObject
-		this.saveObject = JSON.parse(JSON.stringify(content))
-		this.unknownName = String(this.saveObject.id ?? this.saveObject.type)
-		this.displayName = error ? "Component with an error" : "Unknown component"
+		this.data = data
+		this.displayName = data.error ? "Component with an error" : "Unknown component"
 		this.snappingPoints = []
-
-		const points = this.saveObject.position ? [this.saveObject.position] : (this.saveObject.points ?? [])
-		if (points.length > 0) {
-			const sum = points.reduce((a, b) => ({ x: a.x + b.x, y: a.y + b.y }))
-			this.position = new SVG.Point(sum.x / points.length, sum.y / points.length)
-		}
 
 		const canvas = CanvasController.instance.canvas
 		this.componentVisualization = canvas.group()
@@ -62,16 +30,23 @@ export class UnknownComponent extends CircuitComponent {
 				.fill("var(--bs-danger)")
 		)
 		this.visualization.add(this.componentVisualization)
-
-		this.properties.add(PropertyCategories.info, new SectionHeaderProperty("Info"))
-		this.properties.add(PropertyCategories.info, new InfoProperty("ID", this.unknownName))
-		if (error) {
-			this.properties.add(PropertyCategories.info, new InfoProperty("Error", error))
-		}
-		this.update()
+		this.redraw()
 	}
 
-	public update(): void {
+	public get unknownName(): string {
+		return unknownKind.nameOf(this.data)
+	}
+	/** Why it couldn't be loaded, if its type is known */
+	public get error(): string | null {
+		return this.data.error
+	}
+
+	protected createRows() {
+		return unknownKind.rows(this.data)
+	}
+
+	protected redraw(): void {
+		this.position = new SVG.Point(unknownKind.positionOf(this.data))
 		const matrix = this.getTransformMatrix()
 		this.visualization.transform(matrix)
 		this._bbox = new SVG.Box(-boxSize / 2, -boxSize / 2, boxSize, boxSize).transform(matrix)
@@ -91,19 +66,12 @@ export class UnknownComponent extends CircuitComponent {
 	}
 
 	public moveRel(delta: SVG.Point): void {
-		this.position = this.position.add(delta)
-		const points = [this.saveObject.position, ...(this.saveObject.points ?? [])]
-		for (const point of points.filter((point) => point)) {
-			point.x += delta.x
-			point.y += delta.y
-		}
-		this.update()
+		this.move(unknownKind.moveBy(this.data, { x: delta.x, y: delta.y }))
 	}
 
 	// It isn't known what these would change
 	public rotate(angleDeg: number): void {}
 	public flip(horizontalAxis: boolean): void {}
-	public resizable(resize: boolean): void {}
 	protected recalculateResizePoints(): void {}
 	public updateTheme(): void {}
 
@@ -111,15 +79,8 @@ export class UnknownComponent extends CircuitComponent {
 		return { trackedSnappingPoints: [], additionalSnappingPoints: [] }
 	}
 
-	public toJson(): ComponentSaveObject {
-		return JSON.parse(JSON.stringify(this.saveObject))
-	}
-
 	public toTikzString(): string {
-		return (
-			(this.error ? "% component with an error: " : "% unknown component: ") +
-			this.unknownName.replace(/\s+/g, " ")
-		)
+		return unknownKind.tikz(this.data)
 	}
 
 	/** The box is only for the canvas */

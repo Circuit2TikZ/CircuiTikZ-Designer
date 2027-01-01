@@ -14,12 +14,8 @@ import {
 	TikzPathElement,
 	TikzPathEmbeddedNode,
 	TikzStatement,
-	arrowTips,
-	basicDirections,
-	fontSizes,
 	parseOption,
 	parseTikz,
-	strokeStyleChoices,
 } from "../internal"
 import type { ComponentSaveObject, SavedOptions, TikzPathUnknown } from "../internal"
 import type { SymbolOption } from "../components/componentSymbol"
@@ -32,6 +28,10 @@ import { hasClosedBraces, isPinText } from "../ctikz/pinLabels"
 import { isKnownDefault, OFF_KEYS, offValue, switchedOption, tikzOption } from "../ctikz/optionSwitches"
 import { splitOptions, toPt, UNIT_PT } from "../ctikz/optstore"
 import { PX } from "../ctikz/svg"
+import { DIRECTIONS } from "../model/directions"
+import { arrowTipChoices } from "../model/features/arrowTips"
+import { strokeStyles } from "../model/features/stroke"
+import { fontSizeEntries } from "../model/fontSizes"
 import { LIBRARY } from "../../generated/ctikz/library"
 import { OPTIONS } from "../../generated/ctikz/options"
 import type { OptionValue } from "../save/legacyOptions"
@@ -53,7 +53,7 @@ import {
 /**
  * Stage 6/7 - translate a parsed {@link TikzDocument} into Designer
  * {@link ComponentSaveObject}s. The output plugs straight into `applyImportResult`, which hands
- * each entry to `CircuitComponent.fromJson`.
+ * each entry to `createComponent`.
  *
  * The translation is deliberately best-effort:
  *  • Anything we can't map lands in diagnostics (warning for "skipped", info for "approximated").
@@ -1174,7 +1174,7 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext, transformKeys
 		const positionOf = (p: { x: number; y: number }) => {
 			const near = (a: number, b: number) => Math.abs(a - b) < 0.05
 			if (near(p.x, centre.x) && near(p.y, centre.y)) return "default"
-			return basicDirections.find(
+			return DIRECTIONS.find(
 				(d) =>
 					d.key !== "default" &&
 					near(centre.x + half.x * d.direction.x, p.x) &&
@@ -1895,7 +1895,7 @@ function stripMathDelimiters(s: string): string {
  * Recognises keys: `v`, `v^`, `v_`, `v>`, `v<`, and combined forms like `v^>`, `v_<`.
  * Also captures: `voltage/distance from node`, `voltage/bump b`, `voltage/shift`, `voltage` (style). Components with a
  * value of their own only use the key `bipoles/<kind>/voltage/bump b`: the other key is reported, not imported.
- * Returns the save-object fragment that `Voltageable.applyJson()` expects, or null.
+ * Returns the save-object fragment that model/features/voltage.ts reads, or null.
  */
 function extractVoltageFromOptions(
 	componentName: string,
@@ -1964,7 +1964,7 @@ function extractVoltageFromOptions(
  * Extract current information from a component's option list.
  * Recognises keys: `i`, `i^`, `i_`, `i>`, `i<`, and combined forms.
  * Also captures: `current/distance`.
- * Returns the save-object fragment that `Currentable.applyJson()` expects, or null.
+ * Returns the save-object fragment that model/features/current.ts reads, or null.
  */
 function extractCurrentFromOptions(
 	entries: TikzOption[],
@@ -2013,7 +2013,7 @@ function extractCurrentFromOptions(
 /**
  * Extract the component label from the option list.
  * Recognises keys: `l`, `l_`, `l^`, and `label distance`.
- * Returns the save-object fragment that `PathLabelable.applyJson()` expects, or null.
+ * Returns the save-object fragment that model/features/pathLabel.ts reads, or null.
  */
 function extractPathLabelFromOptions(
 	entries: TikzOption[],
@@ -2062,7 +2062,7 @@ function roundTo(n: number, digits: number): number {
  * Recognises: `color=`, `draw=`, `line width=`, `draw opacity=`,
  * and keyword shortcuts `thick`, `thin`, `very thick`, `ultra thick`, etc.
  * Also recognises dash patterns: `dashed`, `dotted`, `densely dashed`, etc.
- * Returns the save-object fragment that `Strokable.applyJson()` expects, or null.
+ * Returns the save-object fragment that model/features/stroke.ts reads, or null.
  */
 /** A colour option value as CSS `rgb(...)`; colours it can't read are noted in the report. */
 function colorOption(
@@ -2210,7 +2210,7 @@ function extractStrokeFromOptions(
 		const ratios = dashPatternRatios(dashPattern, widthPt)
 		const match =
 			ratios &&
-			strokeStyleChoices.find(
+			strokeStyles.find(
 				(c) =>
 					c.dasharray.length === ratios.length &&
 					c.dasharray.every((r, i) => Math.abs(r - ratios[i]) < 0.01 * Math.max(1, r))
@@ -2323,8 +2323,8 @@ function notOverridden(inherited: TikzOption[], own: TikzOption[]): TikzOption[]
 function arrowsFromOptions(entries: TikzOption[], consumed: Set<string>): { start?: string; end?: string } | undefined {
 	const tip = (name: string) => {
 		const n = name.trim()
-		if (n === ">" || n === "<") return arrowTips.find((t) => t.key === "to")
-		return arrowTips.find((t) => t.tikz !== "" && t.tikz === n)
+		if (n === ">" || n === "<") return arrowTipChoices.find((t) => t.key === "to")
+		return arrowTipChoices.find((t) => t.tikz !== "" && t.tikz === n)
 	}
 	for (const e of entries) {
 		if (e.value) continue
@@ -3064,7 +3064,7 @@ function buildShapeNodeSave(
 		if (color) text.color = cssToHex(color)
 		const font = entries.find((e) => e.key.trim() === "font")
 		const fontKey = font?.value?.trim().replace(/^\\/, "")
-		if (font && fontKey && fontSizes.some((f) => f.key === fontKey)) {
+		if (font && fontKey && fontSizeEntries.some((f) => f.key === fontKey)) {
 			text.fontSize = fontKey
 			consumed.add(font.key)
 		}
@@ -3101,7 +3101,7 @@ function refineTextBoxSize(
 	const at = el.at
 	if (!at || at.kind !== "xy" || at.shift || (at.xUnit ?? "cm") !== "cm" || (at.yUnit ?? "cm") !== "cm") return
 	const anchorName = el.options?.entries.find((e) => e.key.trim() === "anchor")?.value?.trim()
-	const dir = basicDirections.find((d) => d.key !== "default" && d.name === (anchorName ?? "center"))?.direction
+	const dir = DIRECTIONS.find((d) => d.name === (anchorName ?? "center"))?.direction
 	if (!dir) return
 	const r3 = (v: number) => Math.round(v * 1000) / 1000
 	const strokeCm = convertDimension({ value: strokeWidthPt, unit: "pt" }, "cm")
@@ -3153,7 +3153,7 @@ function labelFromNode(
 	const entries = el.options?.entries ?? []
 	if (entries.length !== 1 || entries[0].key.trim() !== "anchor" || !entries[0].value) return undefined
 	const anchorName = entries[0].value.trim().replace(/\s+/g, " ")
-	const anchor = basicDirections.find((d) => d.key !== "default" && d.name === anchorName)
+	const anchor = DIRECTIONS.find((d) => d.name === anchorName)
 	if (!anchor) return undefined
 	const { color, body } = splitTextColor(el.label)
 	const value = mathContent(body)
@@ -3164,7 +3164,7 @@ function labelFromNode(
 		if (!owner.name || el.at.name !== owner.name) return undefined
 		const a = el.at.anchor?.trim().replace(/\s+/g, " ")
 		if (a && a !== "text") {
-			const dir = basicDirections.find((d) => d.key !== "default" && d.name === a)
+			const dir = DIRECTIONS.find((d) => d.name === a)
 			if (!dir) return undefined
 			position = dir.key
 		}
@@ -3213,7 +3213,7 @@ function textFromNode(el: TikzPathEmbeddedNode, strokeWidthPt: number): any | un
 	if (entries.some((e) => !allowed.has(e.key.trim()))) return undefined
 	const align = get("align") ?? ""
 	if (!["left", "center", "right", "justify"].includes(align)) return undefined
-	const anchor = basicDirections.find((d) => d.key !== "default" && d.name === (get("anchor") ?? "center"))
+	const anchor = DIRECTIONS.find((d) => d.name === (get("anchor") ?? "center"))
 	const justify = (anchor?.direction.y ?? 0) + 0
 
 	const { color, body } = splitTextColor(el.label)
@@ -3221,7 +3221,7 @@ function textFromNode(el: TikzPathEmbeddedNode, strokeWidthPt: number): any | un
 	if (align !== "left") text.align = align
 	if (justify !== -1) text.justify = justify ? "end" : "center"
 	const font = get("font")?.replace(/^\\/, "")
-	if (font && fontSizes.some((f) => f.key === font)) text.fontSize = font
+	if (font && fontSizeEntries.some((f) => f.key === font)) text.fontSize = font
 	const sep = parseDimension(get("inner sep"))
 	if (sep) {
 		const v = roundTo(convertDimension(sep, "pt") - strokeWidthPt, 6)

@@ -25,6 +25,7 @@ import {
 	scaled,
 	stretched,
 	sub,
+	tikzCoordinate,
 	transformed,
 	type Vector,
 } from "../values.ts"
@@ -136,6 +137,22 @@ export function placeNodeLabel({ label, rotation, scale }: WithNodeLabel & NodeP
 }
 
 /**
+ * Places the label of something without anchors of its own at the box around it, which isn't turned
+ *
+ * @param middle of the box
+ */
+export function placeBoxLabel({ label }: WithNodeLabel, middle: Vector, size: Vector): LabelPlace {
+	const position = label.position === DEFAULT_DIRECTION ? null : directionOfKey(label.position)
+	const { direction } = position ?? CENTER
+	return {
+		anchor:
+			label.anchor === DEFAULT_DIRECTION ? closestDirection(scaled(direction, -1)) : directionOfKey(label.anchor),
+		position,
+		at: add(middle, stretched(scaled(size, 0.5), direction)),
+	}
+}
+
+/**
  * How far the label has to be moved
  *
  * @param bounds of the formula where it is now
@@ -146,12 +163,13 @@ export function offsetOfLabel({ label }: WithNodeLabel, { anchor, at }: LabelPla
 	return sub(at, add(point, scaled(direction, inUnit(label.distance, "px"))))
 }
 
-/** @param name of the component in the TikZ code */
+/** @param name of the component in the TikZ code. The label is at the point itself if it has none. */
 export function nodeLabelTikz(
 	{ label }: WithNodeLabel,
-	{ anchor, position }: LabelPlace,
-	name: string
+	{ anchor, position, at }: LabelPlace,
+	name: string | null
 ): TikzNodeCommand {
+	const reference = name === null ? tikzCoordinate(at) : `${name}.${position?.name ?? "text"}`
 	const distance = inUnit(label.distance, "cm") - inUnit(DEFAULT_DISTANCE, "cm")
 	const shift = scaled(anchor.direction, -distance)
 	const shifts = [
@@ -159,7 +177,7 @@ export function nodeLabelTikz(
 		...(shift.y !== 0 ? [`yshift=${roundTikz(-shift.y)}cm`] : []),
 	]
 	return {
-		position: `(${shifts.length > 0 ? `[${shifts.join(", ")}]` : ""}${name}.${position?.name ?? "text"})`,
+		position: `(${shifts.length > 0 ? `[${shifts.join(", ")}]` : ""}${reference})`,
 		options: [`anchor=${anchor.name}`],
 		content: coloredTikz(`$${label.value}$`, label.color),
 		additionalNodes: [],

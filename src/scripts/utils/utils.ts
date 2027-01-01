@@ -1,7 +1,4 @@
 import * as SVG from "@svgdotjs/svg.js"
-import { basicDirections, DirectionInfo } from "../internal"
-
-export type AbstractConstructor<T = {}> = abstract new (...args: any[]) => T
 
 // utility values
 
@@ -33,23 +30,6 @@ export function simpifyRotationAndScale(rotation: number, scale: SVG.Point): [nu
 		s.y *= -1
 	}
 	return [rotation, s]
-}
-
-export function closestBasicDirection(direction: SVG.Point): DirectionInfo {
-	return basicDirections
-		.map((val) => {
-			return { dirInfo: val, distsq: val.direction.distanceSquared(direction) }
-		})
-		.reduce(
-			(prev, current) => {
-				if (current.distsq < prev.distsq) {
-					return current
-				} else {
-					return prev
-				}
-			},
-			{ dirInfo: { key: "", name: "", direction: new SVG.Point() }, distsq: Number.MAX_VALUE }
-		).dirInfo
 }
 
 /**
@@ -91,18 +71,4 @@ export function memorySizeOf(obj) {
 		return bytes
 	}
 	return sizeOf(obj)
-}
-
-export function bboxFromPoints(points: SVG.Point[]): SVG.Box {
-	let minX = Number.MAX_VALUE
-	let maxX = -Number.MAX_VALUE
-	let minY = Number.MAX_VALUE
-	let maxY = -Number.MAX_VALUE
-	for (const point of points) {
-		if (point.x < minX) minX = point.x
-		if (point.y < minY) minY = point.y
-		if (point.x > maxX) maxX = point.x
-		if (point.y > maxY) maxY = point.y
-	}
-	return new SVG.Box(minX, minY, maxX - minX, maxY - minY)
 }

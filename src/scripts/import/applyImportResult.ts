@@ -13,6 +13,7 @@ import {
 	SelectionMode,
 	UnknownComponent,
 	Undo,
+	createComponent,
 } from "../internal"
 import { keepLook } from "../ctikz/keepLook"
 import { makeNamesUnique } from "../utils/uniqueNames"
@@ -92,7 +93,7 @@ export function applyImportResult(result: ImportResult, opts: ApplyOptions): Cir
 		const saveObj = components[i]
 		const declaredType = (saveObj as { type?: string })?.type ?? "unknown"
 		try {
-			const c = CircuitComponent.fromJson(saveObj)
+			const c = createComponent(saveObj)
 			hydrated.push(c)
 			reportComponent(c, i + 1, result.format == "json", opts.collector)
 		} catch (err) {

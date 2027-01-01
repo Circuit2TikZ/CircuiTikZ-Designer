@@ -67,7 +67,7 @@ interface NumberFields {
 export type Row<Data> =
 	| (RowBase & { type: "header" })
 	| (RowBase & { type: "info"; value: string })
-	| Editable<"switch", boolean | null, Data>
+	| (Editable<"switch", boolean | null, Data> & { disabled?: boolean })
 	| Defaultable<"defaultSwitch", boolean, Data>
 	| (Editable<"choice", string, Data> & { entries: ChoiceEntry[] })
 	/** A row of buttons with icons, `name` is the one of the icon */

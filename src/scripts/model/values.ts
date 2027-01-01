@@ -150,3 +150,6 @@ export function inverse(m: Matrix): Matrix {
 	const [c, d] = [-m.c / determinant, m.a / determinant]
 	return { a, b, c, d, e: -(a * m.e + c * m.f), f: -(b * m.e + d * m.f) }
 }
+
+/** Without the rounding errors of moving, which would draw a symbol again */
+export const rounded = (value: number): number => Math.round(value * 1e6) / 1e6

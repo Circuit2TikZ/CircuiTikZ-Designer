@@ -1,17 +1,10 @@
 import type { Feature } from "../feature.ts"
+import { readPoint } from "./points.ts"
 import { add, roundVector, rotated, scaled, type Vector } from "../values.ts"
 
 /** The geometry of everything that CircuiTikZ places between two points with `to[…]`. All changes are made to the points. */
 export interface TwoPoints {
 	readonly points: readonly [start: Vector, end: Vector]
-}
-
-function readPoint(value: unknown): Vector {
-	const { x, y } = (value ?? {}) as Record<string, unknown>
-	if (typeof x !== "number" || typeof y !== "number" || !Number.isFinite(x) || !Number.isFinite(y)) {
-		throw new Error("It has a point without coordinates")
-	}
-	return { x, y }
 }
 
 export const twoPoints: Feature<TwoPoints> = {

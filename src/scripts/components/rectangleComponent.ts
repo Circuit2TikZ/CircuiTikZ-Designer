@@ -1,113 +1,32 @@
 import * as SVG from "@svgdotjs/svg.js"
-import {
-	CanvasController,
-	CircuitComponent,
-	convertTextToNativeSVGText,
-	defaultStroke,
-	ExportController,
-	textToSVG,
-} from "../internal"
-import type { SavedFields } from "../model/feature"
-import { offsetOfLabel } from "../model/features/nodeLabel"
-import { drawnStroke } from "../model/features/stroke"
+import { convertTextToNativeSVGText, defaultStroke, ExportController, textToSVG } from "../internal"
+import { DIRECTIONS } from "../model/directions"
 import { shownText } from "../model/features/text"
 import { type Rectangle, rectangleKind, type RectangleLayout } from "../model/kinds/rectangle"
 import { rectRectIntersection } from "../utils/selectionHelper"
 import { BoxComponent } from "./boxComponent"
-import { FormulaElement } from "./modelComponent"
 
 export { fontSizeEntries as fontSizes } from "../model/fontSizes"
 
 /** A rectangle from `model/kinds/rectangle.ts` on the canvas */
-export class RectangleComponent extends BoxComponent<Rectangle> {
-	static {
-		CircuitComponent.jsonSaveMap.set("rect", RectangleComponent)
-	}
-
-	declare protected dragElement: SVG.Rect
-	declare public componentVisualization: SVG.Rect
-	private readonly label = new FormulaElement()
+export class RectangleComponent extends BoxComponent<Rectangle, RectangleLayout> {
 	private textElement: SVG.G | null = null
-	private layout: RectangleLayout
 
 	/** @param createAsText whether it is for a text: its outline is only visible until it is placed */
 	public constructor(private readonly createAsText = false) {
-		super()
+		super(rectangleKind.create(createAsText), (canvas) => canvas.rect(0, 0), DIRECTIONS)
 		this.displayName = "Rectangle"
-		this.data = rectangleKind.create(createAsText)
-		this.layout = rectangleKind.layout(this.data)
-
-		const { canvas } = CanvasController.instance
-		this.componentVisualization = canvas.rect(0, 0)
-		this.componentVisualization.hide()
-		this.dragElement = canvas.rect(0, 0)
-		this.dragElement.attr({ fill: "transparent", stroke: "none" })
-		this.visualization.add(this.componentVisualization)
-		this.visualization.add(this.dragElement)
 	}
 
-	protected read(saved: SavedFields) {
-		return rectangleKind.read(saved)
-	}
-	protected write() {
-		return rectangleKind.write(this.data)
+	protected createLayout() {
+		return rectangleKind.layout(this.data)
 	}
 	protected createRows(isTaken: (name: string) => boolean) {
 		return rectangleKind.rows(this.data, isTaken)
 	}
 
-	public getTransformMatrix(): SVG.Matrix {
-		return new SVG.Matrix(this.layout.matrix)
-	}
-
-	protected redraw(): void {
-		const { size, fill, label } = this.data
-		this.layout = rectangleKind.layout(this.data)
-		const matrix = this.getTransformMatrix()
-		const { body } = this.layout
-
-		this.dragElement.size(size.x, size.y).transform(matrix)
-		this.componentVisualization
-			.size(body.size.x, body.size.y)
-			.center(size.x / 2, size.y / 2)
-			.transform(matrix)
-			.attr({ rx: body.radius || null, ry: body.radius || null })
-		this.componentVisualization.stroke({
-			color: this.data.stroke.color ?? defaultStroke,
-			...drawnStroke(this.data),
-		})
-		this.componentVisualization.fill({ color: fill.color ?? "none", opacity: fill.opacity })
-
-		if (this.label.show(label.value) && this.label.element) {
-			this.visualization.add(this.label.element)
-		}
-		this.placeLabel()
-		this.label.element?.fill(label.color ?? defaultStroke)
-		this.drawText()
-		this.updateBox()
-	}
-
-	private placeLabel() {
-		const { element } = this.label
-		if (!element || !this.layout.label) {
-			return
-		}
-		const { x, y, x2, y2, w, h } = element.bbox()
-		if (w === 0 && h === 0) {
-			// Firefox can need a moment until it knows the size of a new formula, e.g. after undo or loading a file
-			requestAnimationFrame(() => {
-				if (element.node.isConnected && element === this.label.element) {
-					this.placeLabel()
-				}
-			})
-			return
-		}
-		const offset = offsetOfLabel(this.data, this.layout.label, { min: { x, y }, max: { x: x2, y: y2 } })
-		element.transform({ translate: [offset.x, offset.y] })
-	}
-
 	/** Is always the last element, above the label */
-	private drawText() {
+	protected drawMore(): void {
 		this.textElement?.remove()
 		this.textElement = null
 		const text = shownText(this.data)
@@ -128,19 +47,6 @@ export class RectangleComponent extends BoxComponent<Rectangle> {
 		this.visualization.add(this.textElement)
 	}
 
-	protected show(): void {
-		this.componentVisualization.show()
-	}
-
-	protected applyJson(saved: Parameters<BoxComponent<Rectangle>["applyJson"]>[0]): void {
-		super.applyJson(saved)
-		this.show()
-	}
-
-	public static fromJson(): RectangleComponent {
-		return new RectangleComponent()
-	}
-
 	public flip(horizontal: boolean): void {
 		this.move(rectangleKind.flip(this.data, horizontal))
 	}
@@ -155,9 +61,6 @@ export class RectangleComponent extends BoxComponent<Rectangle> {
 	public copyForPlacement(): RectangleComponent {
 		return new RectangleComponent(this.createAsText)
 	}
-
-	/** Colors are CSS variables, which change with the theme */
-	public updateTheme(): void {}
 
 	public isInsideSelectionRectangle(selectionRectangle: SVG.Box): boolean {
 		const { position, size, rotation } = this.data

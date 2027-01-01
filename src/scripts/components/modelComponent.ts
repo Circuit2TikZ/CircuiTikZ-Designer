@@ -3,26 +3,35 @@ import {
 	CircuitComponent,
 	type ComponentSaveObject,
 	EnvironmentVariableController,
-	labelMetrics,
 	namesInUse,
 	type PropertiesCollection,
-	renderLabel,
+	renderMathJax,
 } from "../internal"
 import type { TextMetrics } from "../ctikz/runtime"
+import { PX } from "../ctikz/svg"
 import type { Component } from "../model/component"
-import type { SavedFields } from "../model/feature"
+import { type AnyComponent, writeComponent } from "../model/kinds/components"
 import type { Row } from "../model/rows"
 import type { Surroundings } from "../model/surroundings"
 import { labelFont } from "../utils/symbolDrawing"
+import { fontSizeInPt } from "../utils/textHelper"
 import { ModelRows } from "./modelRows"
 
-/** The sizes of formulas, which don't change as long as the font size is the same */
+/** The boxes that LaTeX typesets for formulas in pt, see Measure. They don't change as long as the font size is the same */
 const sizes = new Map<string, TextMetrics>()
 const sizeKey = (tex: string) => `${labelFont().size} ${tex}`
 
-export function renderFormula(tex: string): SVG.G {
-	const label = renderLabel(tex)
-	sizes.set(sizeKey(tex), labelMetrics(label))
+/** A formula with its baseline at y = 0, in \normalsize: CircuiTikZ sets labels in the font size of the document */
+function renderFormula(tex: string): SVG.G {
+	const { element, width, height, baselineAlignmentRatio } = renderMathJax(tex, fontSizeInPt())
+	const label = new SVG.G()
+	label.addClass("pointerNone")
+	label.add(element)
+	sizes.set(sizeKey(tex), {
+		w: width / PX,
+		h: (height * (1 + baselineAlignmentRatio)) / PX,
+		d: (-height * baselineAlignmentRatio) / PX,
+	})
 	return label
 }
 
@@ -67,8 +76,6 @@ export abstract class ModelComponent<C extends Component> extends CircuitCompone
 	/** Only for components that were selected once: the properties are slow to build */
 	private rows: ModelRows<C> | null = null
 
-	protected abstract read(saved: SavedFields): C
-	protected abstract write(): object
 	protected abstract createRows(isTaken: (name: string) => boolean): Row<C>[]
 	/** Draws the data. Called for each step of a drag, so it keeps what is the same. */
 	protected abstract redraw(): void
@@ -104,13 +111,16 @@ export abstract class ModelComponent<C extends Component> extends CircuitCompone
 	}
 
 	public toJson(): ComponentSaveObject {
-		return this.write() as ComponentSaveObject
+		return writeComponent(this.data as Component as AnyComponent) as ComponentSaveObject
 	}
 
-	protected applyJson(saved: ComponentSaveObject): void {
-		super.applyJson(saved)
-		this.data = this.read(saved as unknown as SavedFields)
-		this.unknownFields = this.data.unknown
+	public get unknownFields(): Readonly<Record<string, unknown>> {
+		return this.data.unknown
+	}
+
+	public load(data: C): void {
+		this.data = data
+		this.finishLoading()
 		this.update()
 	}
 }

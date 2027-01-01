@@ -1,133 +1,54 @@
 import * as SVG from "@svgdotjs/svg.js"
-import {
-	basicDirections,
-	CanvasController,
-	CircuitComponent,
-	defaultBasicDirection,
-	ShapeComponent,
-	ShapeSaveObject,
-	SnapPoint,
-	TikzNodeCommand,
-} from "../internal"
-import { pointInsideRect, roundTikz } from "../utils/selectionHelper"
+import { ExportController } from "../internal"
+import { type Ellipse, ellipseKind, type EllipseLayout } from "../model/kinds/ellipse"
+import { DIRECTIONS } from "../model/directions"
+import { pointInsideRect } from "../utils/selectionHelper"
+import { BoxComponent, type BoxPoint } from "./boxComponent"
 
-export type EllipseSaveObject = ShapeSaveObject & {
-	position: SVG.Point
-	size: SVG.Point
+/** The anchors are on the ellipse, the corners of its box have no name */
+function pointsOfEllipse(): BoxPoint[] {
+	return DIRECTIONS.flatMap(({ name, direction }) => {
+		const length = Math.sqrt(direction.x ** 2 + direction.y ** 2) || 1
+		const onEllipse = { name, direction: { x: direction.x / length, y: direction.y / length } }
+		return length > 1 ? [onEllipse, { name: "", direction }] : [onEllipse]
+	})
 }
 
-export class EllipseComponent extends ShapeComponent {
-	private static jsonID = "ellipse"
-	static {
-		CircuitComponent.jsonSaveMap.set(EllipseComponent.jsonID, EllipseComponent)
-	}
-
-	declare protected dragElement: SVG.Ellipse
-
-	public get isCircle() {
-		return Math.abs(this.size.x - this.size.y) < 1e-5
-	}
-
+/** An ellipse from `model/kinds/ellipse.ts` on the canvas */
+export class EllipseComponent extends BoxComponent<Ellipse, EllipseLayout> {
 	public constructor() {
-		super()
+		super(ellipseKind.create(), (canvas) => canvas.ellipse(0, 0), pointsOfEllipse())
 		this.displayName = "Ellipse"
-
-		this.componentVisualization = CanvasController.instance.canvas.ellipse(0, 0)
-		this.componentVisualization.hide()
-
-		this.dragElement = CanvasController.instance.canvas.ellipse(0, 0)
-		this.dragElement.attr({
-			fill: "transparent",
-			stroke: "none",
-		})
-
-		this.visualization.add(this.componentVisualization)
-
-		this.visualization.add(this.dragElement)
 	}
 
-	public update(): void {
-		super.update()
-		this.componentVisualization.center(this.referencePosition.x, this.referencePosition.y)
-		this.dragElement.center(this.referencePosition.x, this.referencePosition.y)
+	protected createLayout() {
+		return ellipseKind.layout(this.data)
+	}
+	protected createRows(isTaken: (name: string) => boolean) {
+		return ellipseKind.rows(this.data, isTaken)
 	}
 
-	public recalculateSnappingPoints(matrix?: SVG.Matrix): void {
-		let relPositions: { anchorname: string; relPos: SVG.Point }[] = []
-		let halfSize = this.size.div(2)
-		for (const anchor of basicDirections) {
-			if (anchor.key == defaultBasicDirection.key) {
-				continue
-			}
-			let dirLength = anchor.direction.abs()
-			dirLength = dirLength == 0 ? 1 : dirLength
-			relPositions.push({ relPos: halfSize.mul(anchor.direction.div(dirLength)), anchorname: anchor.name })
-			if (dirLength > 1) {
-				relPositions.push({ relPos: halfSize.mul(anchor.direction), anchorname: "" })
-			}
-		}
-
-		if (!this.snappingPoints || this.snappingPoints.length == 0) {
-			for (const element of relPositions) {
-				this.snappingPoints.push(new SnapPoint(this, element.anchorname, element.relPos.add(halfSize)))
-			}
-		} else {
-			for (let index = 0; index < relPositions.length; index++) {
-				const relPos = relPositions[index].relPos
-				const snappingPoint = this.snappingPoints[index]
-				snappingPoint.updateRelPosition(relPos.add(halfSize))
-				snappingPoint.recalculate()
-			}
-		}
+	public flip(horizontal: boolean): void {
+		this.move(ellipseKind.flip(this.data, horizontal))
 	}
 
-	public toJson(): EllipseSaveObject {
-		const data = super.toJson() as EllipseSaveObject
-		data.type = EllipseComponent.jsonID
-		return data
-	}
-
-	public applyJson(saveObject: EllipseSaveObject) {
-		super.applyJson(saveObject)
-
-		this.update()
-		this.componentVisualization.show()
-		this.updateTheme()
-	}
-
-	public static fromJson(saveObject: EllipseSaveObject): EllipseComponent {
+	public copyForPlacement(): EllipseComponent {
 		return new EllipseComponent()
 	}
 
-	protected buildTikzCommand(command: TikzNodeCommand): void {
-		if (this.isCircle) {
-			command.options.push("shape=circle")
-		} else {
-			command.options.push("shape=ellipse")
-		}
-		super.buildTikzCommand(command)
-
-		let strokeWidth = this.strokeInfo.width.convertToUnit("px").value
-
-		command.options.push(
-			"minimum width=" +
-				roundTikz(new SVG.Number(this.size.x - strokeWidth, "px").convertToUnit("cm").value) +
-				"cm"
-		)
-		if (!this.isCircle) {
-			command.options.push(
-				"minimum height=" +
-					roundTikz(new SVG.Number(this.size.y - strokeWidth, "px").convertToUnit("cm").value) +
-					"cm"
-			)
-		}
+	public toTikzString(): string {
+		return ellipseKind.tikz(this.data, this.layout, {
+			createName: (prefix) => ExportController.instance.createExportID(prefix),
+		})
 	}
 
 	public requiredTikzLibraries(): string[] {
-		return this.isCircle ? [] : ["shapes.geometric"]
+		return ellipseKind.tikzLibraries(this.data)
 	}
 
 	public isInsideSelectionRectangle(selectionRectangle: SVG.Box): boolean {
+		const { rotation, size } = this.data
+		const radii = new SVG.Point(size).div(2)
 		if (pointInsideRect(this.position, selectionRectangle)) {
 			// if the center of the ellipse is inside the rectangle -> done
 			return true
@@ -142,7 +63,7 @@ export class EllipseComponent extends ShapeComponent {
 
 		// apply transformation, which transforms the ellipse into a unit circle at the origin, to the box points -> the box points now describe some rotated parallelogram instead of a rectangle. this essentially transforms the calculation to an easier problem
 		const points = boxPoints.map((point) =>
-			new SVG.Point(point[0], point[1]).sub(this.position).rotate(-this.rotationDeg).div(this.size.div(2))
+			new SVG.Point(point[0], point[1]).sub(this.position).rotate(-rotation).div(radii)
 		)
 
 		for (let index = 0; index < points.length - 1; index++) {
@@ -173,9 +94,5 @@ export class EllipseComponent extends ShapeComponent {
 		}
 
 		return false
-	}
-
-	public copyForPlacement(): CircuitComponent {
-		return new EllipseComponent()
 	}
 }

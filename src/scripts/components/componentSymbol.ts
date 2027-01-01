@@ -1,6 +1,6 @@
 import type { BlockText } from "../ctikz/blockTexts"
 import type { LibraryColor, LibraryComponent, LibraryNumber } from "../ctikz/library"
-import { numberOf, pinsOf } from "../ctikz/library"
+import { pinsOf } from "../ctikz/library"
 import type { LabeledShape } from "../ctikz/pinLabels"
 
 export type SymbolOption = {
@@ -64,11 +64,6 @@ export class ComponentSymbol {
 	/** The options of a new component: the first one of each choice that can't be empty */
 	public get defaultOptions(): SymbolOption[] {
 		return this.possibleEnumOptions.filter((choice) => !choice.selectNone).map((choice) => choice.options[0])
-	}
-
-	/** The value of a number that is drawn, `params`: the parameters of the drawing */
-	public numberOf(key: string, params: Record<string, unknown>): number {
-		return numberOf(this.component, key, params)
 	}
 
 	/**

@@ -42,7 +42,7 @@ export const SUSPICIOUS_NUMBER_HINT =
 
 /**
  * Final envelope returned by every importer. `components` is the list that will be fed into the
- * existing {@link CircuitComponent.fromJson} factory; `diagnostics` is what the Import Report
+ * `createComponent`; `diagnostics` is what the Import Report
  * modal renders.
  */
 export interface ImportResult {

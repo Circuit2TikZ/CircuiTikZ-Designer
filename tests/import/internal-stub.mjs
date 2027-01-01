@@ -26,16 +26,6 @@ export const TikzPathElement = undefined
 export const TikzPathEmbeddedNode = undefined
 export const TikzStatement = undefined
 
-// Only for styles of wires and texts, which the checks with this stub don't look at.
-// only what the importer reads, the app has more
-export const arrowTips = [
-	{ key: "latex", tikz: "latex" },
-	{ key: "to", tikz: "to" },
-]
-export const basicDirections = []
-export const fontSizes = []
-export const strokeStyleChoices = []
-
 /** The part of ComponentSymbol that the import uses */
 const createSymbol = (component) => ({
 	tikzName: component.id,

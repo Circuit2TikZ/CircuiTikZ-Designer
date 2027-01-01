@@ -523,5 +523,3 @@ export function symbolOptions(symbol: LibraryComponent) {
 		},
 	}
 }
-
-export type SymbolOptionsFeature = ReturnType<typeof symbolOptions>

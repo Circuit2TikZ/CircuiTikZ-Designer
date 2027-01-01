@@ -10,6 +10,7 @@ import {
 	GlobalDefaults,
 	savedDefaults,
 	isDragging,
+	createComponent,
 } from "../internal"
 
 /**
@@ -110,7 +111,7 @@ export class Undo {
 		let components = []
 
 		for (const component of state) {
-			let initalializedComponenent = SaveController.fromJson(component)
+			let initalializedComponenent = createComponent(component)
 			if (component.selected && initalializedComponenent) {
 				components.push(initalializedComponenent)
 			}
