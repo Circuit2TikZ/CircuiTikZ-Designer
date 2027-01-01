@@ -29,7 +29,8 @@ import { symbolThickness, thicknessKey } from "../ctikz/classKeys.ts"
 import { keptAsOption } from "../ctikz/keepLook.ts"
 import { DEFAULT_LINE_WIDTH, documentOptions, drawNode } from "../ctikz/nodeDrawing.ts"
 import { blockTextOfOption } from "../ctikz/blockTexts.ts"
-import { hasClosedBraces, isPinText } from "../ctikz/pinLabels.ts"
+import { hasClosedBraces } from "../ctikz/latexText.ts"
+import { isPinText } from "../ctikz/pinLabels.ts"
 import { isKnownDefault, OFF_KEYS, offValue, switchedOption, tikzOption } from "../ctikz/optionSwitches.ts"
 import { splitOptions, toPt, UNIT_PT } from "../ctikz/optstore.ts"
 import { PX } from "../ctikz/svg.ts"
@@ -47,7 +48,7 @@ import {
 	convertDimension,
 	cssToHex,
 	dashPatternRatios,
-	mathContent,
+	labelText,
 	parseDimension,
 	splitTextColor,
 	stripBraces,
@@ -1875,18 +1876,6 @@ function firstUnrecognisedComponentKey(entries: TikzOption[]): string | null {
 // ------------- Option extraction helpers ----------------------------------------------- //
 
 /**
- * Strip math-mode `$...$` and outer `{...}` delimiters from a TikZ value string.
- * CTD exports labels wrapped in `$...$` (e.g. `v=$V_R$`); internally we store
- * only the inner TeX (e.g. `V_R`) because MathJaxProperty re-wraps on render.
- */
-function stripMathDelimiters(s: string): string {
-	let t = s.trim()
-	if (t.startsWith("{") && t.endsWith("}")) t = t.slice(1, -1).trim()
-	if (t.startsWith("$") && t.endsWith("$")) t = t.slice(1, -1).trim()
-	return t
-}
-
-/**
  * Extract voltage information from a component's option list.
  * Recognises keys: `v`, `v^`, `v_`, `v>`, `v<`, and combined forms like `v^>`, `v_<`.
  * Also captures: `voltage/distance from node`, `voltage/bump b`, `voltage/shift`, `voltage` (style). Components with a
@@ -1914,7 +1903,7 @@ function extractVoltageFromOptions(
 		const setting = k.replace(/^(\/tikz\/)?circuitikz\//, "")
 		// Match voltage key patterns: v, v^, v_, v>, v<, v^>, v_<, v>^, v<_, etc.
 		if (/^v[_^]?[<>]?$/.test(k) || /^v[<>][_^]?$/.test(k)) {
-			if (e.value) voltageLabel = stripMathDelimiters(e.value)
+			if (e.value) voltageLabel = labelText(e.value)
 			// Parse position (^ or _) and direction (> or <) from the key
 			for (const ch of k.slice(1)) {
 				if (ch === "^" || ch === "_") pos = ch
@@ -1977,7 +1966,7 @@ function extractCurrentFromOptions(
 		const k = e.key
 		// Match current key patterns: i, i^, i_, i>, i<, i>^, i_<, i^>, i<_, etc.
 		if (/^i[_^]?[<>]?$/.test(k) || /^i[<>][_^]?$/.test(k)) {
-			if (e.value) currentLabel = stripMathDelimiters(e.value)
+			if (e.value) currentLabel = labelText(e.value)
 			const modifiers = k.slice(1)
 			for (const ch of modifiers) {
 				if (ch === "_") below = true
@@ -2027,7 +2016,7 @@ function extractPathLabelFromOptions(
 				// `l={\textcolor{...}{$R_1$}}` is how the Designer writes a coloured label.
 				const split = splitTextColor(stripBraces(e.value))
 				color = split.color ? cssToHex(split.color) : undefined
-				labelValue = stripMathDelimiters(split.body)
+				labelValue = labelText(split.body)
 			}
 			if (k === "l_") otherSide = true
 			consumed.add(k)
@@ -2518,7 +2507,7 @@ function buildPathSymbolSave(
 	let primaryLabel: string | undefined
 	for (const o of hit.options) {
 		if ((o.key === hit.matchedKey || o.key === hit.symbol.id) && o.value) {
-			primaryLabel = stripMathDelimiters(o.value)
+			primaryLabel = labelText(o.value)
 		}
 	}
 	// the path styles for nodes, e.g. `inline not=I1`
@@ -2846,7 +2835,7 @@ function buildMainNodeSave(
 		}
 		// `vcc=5V` is `vcc` with the text 5V
 		const supply = entries.find((e) => e.key === hit.matchedKey && /^v(cc|dd|ee|ss)$/.test(e.key))?.value
-		if (supply) save.label = { value: stripMathDelimiters(stripBraces(supply)) }
+		if (supply) save.label = { value: labelText(supply) }
 		const styled = ctx.withInheritedStyle(entries)
 		Object.assign(save, symbolColorsFromOptions(styled, consumed, ctx, where))
 		saveLineWidth(save, lineWidthFromOptions(styled, consumed))
@@ -2857,7 +2846,7 @@ function buildMainNodeSave(
 			ctx.rememberPoint(spec.name, at)
 			ctx.rememberAnchors(spec.name, at, anchors)
 		}
-		if (spec.label && spec.label.trim().length > 0) save.label = { value: stripMathDelimiters(spec.label) }
+		if (labelText(spec.label ?? "")) save.label = { value: labelText(spec.label) }
 		saveOtherOptions(save, entries, consumed, ctx, hit.symbol)
 		reportUnconsumedOptions(entries, consumed, ctx, spec.line, spec.column)
 		return { save, extra: [], textBox: false, strokeWidthPt: 0 }
@@ -3150,7 +3139,7 @@ function labelFromNode(
 	const anchor = DIRECTIONS.find((d) => d.name === anchorName)
 	if (!anchor) return undefined
 	const { color, body } = splitTextColor(el.label)
-	const value = mathContent(body)
+	const value = labelText(body)
 	if (!value) return undefined
 
 	let position: string | undefined

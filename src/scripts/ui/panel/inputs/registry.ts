@@ -7,9 +7,9 @@ import Color from "./Color.svelte"
 import DefaultColor from "./DefaultColor.svelte"
 import DefaultNumber from "./DefaultNumber.svelte"
 import DefaultSwitch from "./DefaultSwitch.svelte"
-import Formula from "./Formula.svelte"
 import ImportedOptions from "./ImportedOptions.svelte"
 import Info from "./Info.svelte"
+import LabelText from "./LabelText.svelte"
 import Name from "./Name.svelte"
 import Number from "./Number.svelte"
 import PinLabels from "./PinLabels.svelte"
@@ -28,7 +28,7 @@ export const INPUTS: { [Type in Exclude<Row<any>["type"], "header">]: Component<
 	defaultNumber: DefaultNumber,
 	color: Color,
 	defaultColor: DefaultColor,
-	formula: Formula,
+	labelText: LabelText,
 	name: Name,
 	textArea: TextArea,
 	symbolText: SymbolText,

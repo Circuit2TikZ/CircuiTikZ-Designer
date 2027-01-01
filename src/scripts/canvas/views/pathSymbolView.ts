@@ -119,8 +119,9 @@ export class PathSymbolView extends TwoPointView<PathSymbol> {
 	}
 
 	public load(data: PathSymbol): void {
-		super.load(data)
+		// first, what is hidden has no size
 		this.visualization.show()
+		super.load(data)
 	}
 
 	/** Whether the selection touches a lead or the box of the symbol, or is inside of the box */

@@ -241,6 +241,70 @@ test("groups are moved, rotated, nested, exported and taken apart", async ({ app
 	}
 })
 
+test("one component is turned with its handle, in steps or freely", async ({ app, page }) => {
+	const rotation = async () => (await app.components())[0].rotation ?? 0
+	await app.place("n", [4, 4])
+	await app.tab("Arrange")
+	// to the left of the component
+	await app.dragHandle("turn", -3, -1.1)
+	expect(await rotation()).toBe(90)
+	await expect(app.number("Rotation")).toHaveValue("90")
+	await page.keyboard.down("Shift")
+	await app.dragHandle("turn", 0.3, 0.4)
+	await page.keyboard.up("Shift")
+	expect(((await rotation()) as number) % 15).not.toBe(0)
+	// one step for each drag
+	await app.press("Control+z")
+	expect(await rotation()).toBe(90)
+	await app.press("Control+z")
+	expect(await rotation()).toBe(0)
+
+	// a path component turns around its middle, several components have no handle
+	await app.place("r", [2, 2], [4, 2])
+	await app.dragHandle("turn", 3, -0.7)
+	expect(await app.exportTikz()).toContain("(3, 3) to[american resistor] (3, 1)")
+	await app.press("Control+a")
+	await expect(app.handle("turn")).toHaveCount(0)
+	await app.button("Group").click()
+	await expect(app.handle("turn")).toHaveCount(1)
+})
+
+test("labels, voltages and currents are dragged while their tab is open", async ({ app }) => {
+	await app.importText("\\draw (2, 4) to[european resistor, l=$R$, v=$U$, i=$I$] (6, 4);")
+	await app.resetView()
+	await expect(app.handle("label")).toHaveCount(0)
+	await app.tab("Annotations")
+	const start = await app.save()
+
+	await app.dragHandle("label", 0, 0.5)
+	await app.dragHandle("voltage", 0, -0.4)
+	await app.dragHandle("voltage bump", 0, -0.4)
+	await app.dragHandle("voltage start", 0.5, 0)
+	await app.dragHandle("current", 0.3, 0)
+	const [{ label, voltage, current }] = (await app.components()) as any[]
+	expect(parseFloat(label.distance)).toBeCloseTo(0.62, 1)
+	expect(voltage.shift).toBeGreaterThan(0)
+	expect(voltage.bump).toBeGreaterThan(1)
+	expect(voltage.dist).toBeGreaterThan(0.5)
+	expect(current.dist).toBeGreaterThan(0.5)
+	// the fields show the same
+	await expect(app.number("Gap")).toHaveValue(String(parseFloat(label.distance)))
+	await expect(app.number("Bump")).toHaveValue(String(voltage.bump))
+
+	for (let i = 0; i < 5; i++) await app.press("Control+z")
+	expect(await app.save()).toBe(start)
+	await app.tab("Arrange")
+	await expect(app.handle("label")).toHaveCount(0)
+	await app.clear()
+
+	// beside a node, the label also changes its direction
+	await app.importText("\\node[npn] (Q) at (4, 4) {} node[anchor=south] at (Q.north) {$Q$};")
+	await app.resetView()
+	await app.tab("Annotations")
+	await app.dragHandle("label", 1.5, -1)
+	expect((await app.components())[0].label).not.toMatchObject({ position: "north" })
+})
+
 test("the shape is changed with the handles", async ({ app, page }) => {
 	// the end of a resistor
 	{

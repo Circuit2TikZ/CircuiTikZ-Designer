@@ -5,17 +5,10 @@ import assert from "node:assert/strict"
 const src = new URL("../../src/", import.meta.url).href
 const { transformTikz } = await import(`${src}scripts/import/tikzTransformer.ts`)
 const { drawNode, effectiveParams } = await import(`${src}scripts/ctikz/nodeDrawing.ts`)
-const {
-	labelList,
-	pinLabel,
-	pinLabelOptions,
-	pinTextAsFormula,
-	pinTextProblem,
-	pinTitle,
-	savedMuxPins,
-	savedPinLabels,
-	takePinLabel,
-} = await import(`${src}scripts/ctikz/pinLabels.ts`)
+const { labelList, pinLabel, pinLabelOptions, pinTitle, savedMuxPins, savedPinLabels, takePinLabel } = await import(
+	`${src}scripts/ctikz/pinLabels.ts`
+)
+const { textAsFormula, textProblem } = await import(`${src}scripts/ctikz/latexText.ts`)
 const { pinsOf } = await import(`${src}scripts/ctikz/library.ts`)
 const { findText, setTypesetter, transformPath } = await import(`${src}scripts/ctikz/texts.ts`)
 const { LIBRARY, PRESETS } = await import(`${src}generated/ctikz/library.ts`)
@@ -89,7 +82,7 @@ test("texts that would stop LaTeX are refused", () => {
 		"\\{a\\}",
 		"\\$5",
 	])
-		assert.equal(pinTextProblem(text), "", text)
+		assert.equal(textProblem(text), "", text)
 	for (const text of [
 		"$Q",
 		"{",
@@ -104,14 +97,14 @@ test("texts that would stop LaTeX are refused", () => {
 		"a\\",
 		"50 \\\\%",
 	])
-		assert.notEqual(pinTextProblem(text), "", text)
+		assert.notEqual(textProblem(text), "", text)
 })
 
 test("how a text is written for MathJax", () => {
-	assert.equal(pinTextAsFormula("CLK"), "\\text{CLK}")
-	assert.equal(pinTextAsFormula("A $x_1$"), "\\text{A }{x_1}")
-	assert.equal(pinTextAsFormula("\\ctikztextnot{EN}"), "\\overline{\\text{EN}}")
-	assert.equal(pinTextAsFormula("a\\_b"), "\\text{a}\\_ \\text{b}")
+	assert.equal(textAsFormula("CLK"), "\\text{CLK}")
+	assert.equal(textAsFormula("A $x_1$"), "\\text{A }{x_1}")
+	assert.equal(textAsFormula("\\ctikztextnot{EN}"), "\\overline{\\text{EN}}")
+	assert.equal(textAsFormula("a\\_b"), "\\text{a}\\_ \\text{b}")
 })
 
 test("the user's texts have the same space around them as CircuiTikZ's", () => {

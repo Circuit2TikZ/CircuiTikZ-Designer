@@ -10,7 +10,7 @@ import { formatLength, inUnit, isSameLength, type Length, length, roundTikz } fr
 
 /** The label of a component between two points, beside its symbol */
 export interface PathLabel {
-	/** A formula without the $ signs. The component has no label if it is empty. */
+	/** LaTeX code, with formulas in $ signs. The component has no label if it is empty. */
 	readonly value: string
 	readonly otherSide: boolean
 	/** From the symbol, with the default distance of CircuiTikZ */
@@ -69,7 +69,7 @@ export function placePathLabel(
 					below: label.otherSide,
 					distance: extraDistance(label) * UNIT_PT.cm,
 				},
-				measure.formula(label.value),
+				measure.label(label.value),
 				font
 			)
 }
@@ -79,7 +79,7 @@ export function pathLabelTikz({ label }: WithPathLabel): string[] {
 		return []
 	}
 	const distance = extraDistance(label)
-	const text = coloredTikz(`$${label.value}$`, label.color)
+	const text = coloredTikz(label.value, label.color)
 	return [
 		`l${label.otherSide ? "_" : ""}={${text}}`,
 		...(Math.abs(distance) > 0.0001 ? [`label distance=${roundTikz(distance)}cm`] : []),
@@ -91,7 +91,7 @@ export function pathLabelRows({ label }: WithPathLabel): Row<WithPathLabel>[] {
 	return [
 		header("label", "Label", "label:header"),
 		{
-			type: "formula",
+			type: "labelText",
 			id: "label:label",
 			category: "label",
 			label: "Label",

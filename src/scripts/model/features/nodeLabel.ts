@@ -33,7 +33,7 @@ import type { NodePlace } from "../geometry/nodePlace.ts"
 
 /** The label beside a node */
 export interface NodeLabel {
-	/** A formula without the $ signs. The component has no label if it is empty. */
+	/** LaTeX code, with formulas in $ signs. The component has no label if it is empty. */
 	readonly value: string
 	/** The point of the label that is at the component, or "default": the one towards the component */
 	readonly anchor: string
@@ -155,7 +155,7 @@ export function placeBoxLabel({ label }: WithNodeLabel, middle: Vector, size: Ve
 /**
  * How far the label has to be moved
  *
- * @param bounds of the formula where it is now
+ * @param bounds of the text where it is now
  */
 export function offsetOfLabel({ label }: WithNodeLabel, { anchor, at }: LabelPlace, { min, max }: Box): Vector {
 	const { direction } = anchor
@@ -179,7 +179,7 @@ export function nodeLabelTikz(
 	return {
 		position: `(${shifts.length > 0 ? `[${shifts.join(", ")}]` : ""}${reference})`,
 		options: [`anchor=${anchor.name}`],
-		content: coloredTikz(`$${label.value}$`, label.color),
+		content: coloredTikz(label.value, label.color),
 		additionalNodes: [],
 	}
 }
@@ -189,7 +189,7 @@ export function nodeLabelRows({ label }: WithNodeLabel): Row<WithNodeLabel>[] {
 	return [
 		header("label", "Label", "label:header"),
 		{
-			type: "formula",
+			type: "labelText",
 			id: "label:label",
 			category: "label",
 			label: "Label",

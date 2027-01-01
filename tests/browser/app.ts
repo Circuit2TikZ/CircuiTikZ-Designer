@@ -49,6 +49,21 @@ export class App {
 		await this.page.mouse.up()
 	}
 
+	/** A handle of the selected component, e.g. "turn" or "voltage bump" */
+	handle = (name: string) => this.page.locator(`#canvas > [data-handle="${name}"]`)
+
+	/** Drags a handle by a distance in cm (y upwards) */
+	async dragHandle(name: string, x: number, y: number) {
+		const box = await this.handle(name).boundingBox()
+		const scale = await this.page.locator("#canvas").evaluate((canvas: SVGSVGElement) => canvas.getScreenCTM().a)
+		const pxPerCm = (scale * 96) / 2.54
+		const [startX, startY] = [box.x + box.width / 2, box.y + box.height / 2]
+		await this.page.mouse.move(startX, startY)
+		await this.page.mouse.down()
+		await this.page.mouse.move(startX + x * pxPerCm, startY - y * pxPerCm, { steps: 4 })
+		await this.page.mouse.up()
+	}
+
 	async press(key: string) {
 		await this.page.keyboard.press(key)
 	}

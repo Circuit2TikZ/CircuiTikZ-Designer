@@ -13,8 +13,8 @@ export interface Box {
  * `model/` can be calculated without a browser.
  */
 export interface Measure {
-	/** The box that LaTeX sets for a formula in \normalsize, in pt. The origin is the start of its baseline. */
-	formula(tex: string): TextMetrics
+	/** The box that LaTeX sets for the text of a label in \normalsize, in pt. The origin is the start of its baseline. */
+	label(text: string): TextMetrics
 	/** Where a component is on the canvas, with its labels */
 	bounds(id: ComponentId): Box
 }

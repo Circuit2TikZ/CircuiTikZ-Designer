@@ -39,6 +39,13 @@ export interface Annotation {
 	label: TextPlacement
 }
 
+export interface VoltageAnnotation extends Annotation {
+	/** The middle of the arrow. The app has a handle there, and at the ends. */
+	middle: Point
+	/** Empty for a source, its voltage has no distance from the nodes */
+	ends: Point[]
+}
+
 export interface VoltageOptions {
 	style: "american" | "raised" | "european" | "straight"
 	/** the characters after the v of the key, or empty for the default */
@@ -307,7 +314,12 @@ export function voltageDefaults(path: PlacedPath, options: Pick<VoltageOptions, 
 }
 
 /** \pgf@circ@drawvoltage */
-export function drawVoltage(path: PlacedPath, options: VoltageOptions, size: TextMetrics, font: LabelFont): Annotation {
+export function drawVoltage(
+	path: PlacedPath,
+	options: VoltageOptions,
+	size: TextMetrics,
+	font: LabelFont
+): VoltageAnnotation {
 	const { below, backward } = voltageDefaults(path, options)
 	const isEuropean = options.style === "european" || options.style === "straight"
 	const isStraight = options.style === "straight"
@@ -354,6 +366,7 @@ export function drawVoltage(path: PlacedPath, options: VoltageOptions, size: Tex
 	let vLabel: Point
 	/** a point further along the path, seen from the label */
 	let ahead: Point
+	let curveMiddle: Point | null = null
 
 	if (path.isVoltage) {
 		// \pgf@circ@drawvoltagegenerator
@@ -416,6 +429,8 @@ export function drawVoltage(path: PlacedPath, options: VoltageOptions, size: Tex
 				vFrom = flatFrom
 				vTo = flatTo
 			}
+			// of the Bézier curve
+			curveMiddle = between(between(vFrom, 0.5, vTo), 0.75, between(control1, 0.5, control2))
 			const [start, c1, c2, end] = backward ? [vTo, control2, control1, vFrom] : [vFrom, control1, control2, vTo]
 			runtime.moveto(start.x, start.y)
 			runtime.curveto(c1.x, c1.y, c2.x, c2.y, end.x, end.y)
@@ -467,7 +482,12 @@ export function drawVoltage(path: PlacedPath, options: VoltageOptions, size: Tex
 	if (isOpen && !isEuropean) {
 		vLabel = between(vFrom, 0.5, vTo)
 	}
-	return { ops, label: { ...add(vLabel, textInNode(size, anchor, 2 + outerSep(path), font)), rotation: 0 } }
+	return {
+		ops,
+		label: { ...add(vLabel, textInNode(size, anchor, 2 + outerSep(path), font)), rotation: 0 },
+		middle: curveMiddle ?? between(vFrom, 0.5, vTo),
+		ends: path.isVoltage ? [] : [vFrom, vTo],
+	}
 }
 
 /** Whether the arrow of a current is backward, before the symbol, and its label below by default: the key `i` */

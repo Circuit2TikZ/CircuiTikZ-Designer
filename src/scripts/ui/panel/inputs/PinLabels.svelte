@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { pinTextProblem, pinTitle } from "../../../ctikz/pinLabels"
+	import { textProblem } from "../../../ctikz/latexText"
+	import { pinTitle } from "../../../ctikz/pinLabels"
 	import type { InputProps } from "./input"
 	import { labelOf, withPart } from "./pins"
 	import IconButton from "../../components/IconButton.svelte"
@@ -38,7 +39,7 @@
 						trims
 						label="Text of {pinTitle(pin).toLowerCase()}"
 						text={textOf(pin)}
-						problemOf={pinTextProblem}
+						problemOf={textProblem}
 						change={(text) => change((row) => row.set(withPart(row, pin, "text", text)))}
 						{finish} />
 				</td>

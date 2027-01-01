@@ -77,7 +77,8 @@ export type Row<Data> =
 	| Editable<"color", Color, Data>
 	/** An xcolor expression, e.g. `red!50` */
 	| Defaultable<"defaultColor", string, Data>
-	| Editable<"formula", string, Data>
+	/** What is wrong with the text is shown, but it is kept */
+	| Editable<"labelText", string, Data>
 	/** `problem` tells what is wrong with a text, or "". Two components can't have the same text. */
 	| (Editable<"name", string, Data> & { problem: (text: string) => string })
 	| Editable<"textArea", string, Data>

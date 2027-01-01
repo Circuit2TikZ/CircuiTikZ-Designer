@@ -105,9 +105,9 @@ function convertPathCommand(command: TikzPathCommand): string {
 	return outputString.join("")
 }
 
-/** A formula as the value of an option. A comma or bracket in it would end the option without braces. */
-export function tikzMath(formula: string): string {
-	return /[,[\]]/.test(formula) ? `{$${formula}$}` : `$${formula}$`
+/** A text as the value of an option. A comma or bracket in it would end the option without braces. */
+export function tikzValue(text: string): string {
+	return /[,[\]]/.test(text) ? `{${text}}` : text
 }
 
 function coordToString(coord: string | Vector) {
@@ -128,7 +128,7 @@ function buildCircuitikzTo(command: CircuitikzTo): string {
 	return "to[" + outputString.join(", ") + "]"
 }
 
-/** A formula with a color of its own, if it has one */
+/** A text with a color of its own, if it has one */
 export function coloredTikz(content: string, color: string | null): string {
 	return color === null ? content : `\\textcolor${tikzColor(color)}{${content}}`
 }

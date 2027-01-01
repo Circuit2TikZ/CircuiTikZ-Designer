@@ -150,3 +150,9 @@ test("the snap points stay on a component with an upright text while it is dragg
 	await page.mouse.up()
 	expect(await distances()).toEqual([])
 })
+
+test("an imported path component turns around its own middle", async ({ app }) => {
+	await app.importText("\\draw (3, 4) to[american resistor] (7, 4);")
+	await app.press("Control+r")
+	expect(await app.exportTikz()).toContain("(5, 6) to[american resistor] (5, 2)")
+})

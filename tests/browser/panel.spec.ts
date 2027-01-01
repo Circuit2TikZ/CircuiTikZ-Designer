@@ -98,7 +98,7 @@ test("names stay unique, and typing changes only the text", async ({ app, page }
 		await app.label.blur()
 		const components = await app.components()
 		expect(components).toHaveLength(1)
-		expect(components[0]).toMatchObject({ label: { value: "rwxg" } })
+		expect(components[0]).toMatchObject({ label: { value: "$rwxg$" } })
 	}
 })
 
@@ -118,7 +118,7 @@ test("a label with a wrong or strange formula breaks nothing and can be correcte
 	]
 	for (const formula of formulas) {
 		await app.setLabel(formula)
-		expect((await app.components())[0].label, formula).toMatchObject({ value: formula })
+		expect((await app.components())[0].label, formula).toMatchObject({ value: `$${formula}$` })
 		await app.exportTikz()
 	}
 	await app.exportSvg()
@@ -126,7 +126,37 @@ test("a label with a wrong or strange formula breaks nothing and can be correcte
 	await app.setLabel("R_1")
 	expect(await app.exportTikz()).toContain("$R_1$")
 	await app.press("Control+z")
-	expect((await app.components())[0].label).toMatchObject({ value: formulas.at(-1) })
+	expect((await app.components())[0].label).toMatchObject({ value: `$${formulas.at(-1)}$` })
+})
+
+test("a label is a formula, a text, or a text with formulas", async ({ app }) => {
+	const saved = async () => ((await app.components())[0].label as { value: string })?.value
+	await app.place("r", [2, 5], [4, 5])
+	await app.setLabel("R_1")
+	expect(await saved()).toBe("$R_1$")
+
+	// as a text, it would stop LaTeX: that is shown, but the text is kept
+	await app.button("A formula. Click for normal text.").click()
+	await expect(app.label).toHaveAttribute("aria-invalid", "true")
+	await expect(app.panel).toContainText("_ needs $ around it")
+	expect(await saved()).toBe("R_1")
+
+	// the second $ doesn't change the field while it is typed
+	await app.label.fill("")
+	await app.label.pressSequentially("$R_1$ load")
+	await expect(app.label).toHaveValue("$R_1$ load")
+	await app.label.blur()
+	await expect(app.label).not.toHaveAttribute("aria-invalid")
+	expect(await app.exportTikz()).toContain("l={$R_1$ load}")
+
+	// one step back for each change
+	await app.button("Normal text. Click for a formula.").click()
+	await expect(app.label).toHaveValue("{R_1}\\text{ load}")
+	for (const text of ["$R_1$ load", "R_1", "$R_1$"]) {
+		await app.press("Control+z")
+		expect(await saved()).toBe(text)
+	}
+	await expect(app.label).toHaveValue("R_1")
 })
 
 test("a tooltip is shown for a property", async ({ app, page }) => {
@@ -550,7 +580,7 @@ test("annotations are switched on and off, and come back with their texts", asyn
 	const [[label, voltage, current], [other]] = await annotations()
 	expect([label, other]).toEqual([undefined, undefined])
 	expect(voltage).toEqual(before[0][1])
-	expect(current).toMatchObject({ label: "i" })
+	expect(current).toMatchObject({ label: "$i$" })
 
 	// each one has its own text again
 	await app.button("Current").click()

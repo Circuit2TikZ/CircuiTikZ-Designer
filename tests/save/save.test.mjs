@@ -364,7 +364,16 @@ for (const [old, expected] of [
 	],
 	[
 		{ type: "open", points, voltage: { label: "u" } },
-		{ type: "path", points, voltage: { label: "u" }, id: "open" },
+		{ type: "path", points, voltage: { label: "$u$" }, id: "open" },
+	],
+	// labels were formulas without the $ signs, also those with a text in them
+	[
+		{ type: "group", components: [{ type: "ellipse", label: { value: "\\text{a $x$}", color: "#ff0000" } }] },
+		{ type: "group", components: [{ type: "ellipse", label: { value: "$\\text{a $x$}$", color: "#ff0000" } }] },
+	],
+	[
+		{ type: "path", id: "R", points, label: { value: "$R$" }, current: { label: "i", dist: 0.3 } },
+		{ type: "path", id: "R", points, label: { value: "$R$" }, current: { label: "$i$", dist: 0.3 } },
 	],
 	[
 		{ type: "group", components: [{ type: "group", components: [{ type: "short", points }] }] },

@@ -2,11 +2,11 @@ import { type Annotation, currentDefaults, drawCurrent, type PlacedPath } from "
 import { compact, type Feature, readNumber, readObject, readOptional, readText, type SavedFields } from "../feature.ts"
 import { header, type Row } from "../rows.ts"
 import type { Surroundings } from "../surroundings.ts"
-import { tikzMath } from "../tikz.ts"
+import { tikzValue } from "../tikz.ts"
 
 /** The current of a path component */
 export interface Current {
-	/** A formula without the $ signs. The component has no current if it is empty. */
+	/** LaTeX code, with formulas in $ signs. The component has no current if it is empty. */
 	readonly label: string
 	/** How far along the line its arrow is, from 0 to 1. null: it follows the global default */
 	readonly dist: number | null
@@ -75,7 +75,7 @@ export function drawPathCurrent(
 					distance: current.dist ?? undefined,
 				},
 				voltageIsBackward,
-				measure.formula(current.label),
+				measure.label(current.label),
 				font
 			)
 }
@@ -99,7 +99,7 @@ export function currentTikz({ current }: WithCurrent, path: PlacedPath | null, v
 		: current.below !== defaults.below ? side
 		: ""
 	return [
-		`i${placement}=${tikzMath(current.label)}`,
+		`i${placement}=${tikzValue(current.label)}`,
 		// written even if it is CircuiTikZ's: the global default may differ
 		...(current.dist === null ? [] : [`current/distance=${current.dist}`]),
 	]
@@ -111,7 +111,7 @@ export function currentRows({ current }: WithCurrent, path: PlacedPath | null): 
 	return [
 		header("current", "Current label", "current:header"),
 		{
-			type: "formula",
+			type: "labelText",
 			id: "current:label",
 			category: "current",
 			label: "Current",

@@ -10,6 +10,7 @@ import { isTouch } from "./keys"
 import { SnapCursor } from "./snapping/snapCursor"
 import { Snapping } from "./snapping/snapping"
 import { DragTargets } from "./tools/dragTargets"
+import { SelectionHandles } from "./tools/selectionHandles"
 import { ComponentViews } from "./views/componentViews"
 
 type PanningEventDetail = {
@@ -42,6 +43,7 @@ export class Canvas implements CanvasAccess {
 	public readonly targets = new DragTargets()
 	public readonly snapping: Snapping
 	public readonly cursor: SnapCursor
+	private readonly handles: SelectionHandles
 
 	/**
 	 * Needed for window size changes to reconstruct the old zoom level.
@@ -120,6 +122,11 @@ export class Canvas implements CanvasAccess {
 		history.subscribe((event) => {
 			if (event !== "step") this.views.showSelection()
 		})
+		this.handles = new SelectionHandles(this)
+	}
+
+	public showAnnotationHandles(show: boolean) {
+		this.handles.showAnnotations(show)
 	}
 
 	public get position(): CanvasPosition {

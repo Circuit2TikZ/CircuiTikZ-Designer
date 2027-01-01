@@ -1,3 +1,5 @@
+import { findMathEnd } from "../ctikz/latexText.ts"
+
 export interface TextSection {
 	text: string
 	type: "text" | "inline"
@@ -32,13 +34,17 @@ export function splitMath(line: string): TextSection[] {
 		const [first] = DELIMITERS.map(([open, close]) => ({ open, close, start: find(line, open, position) }))
 			.filter(({ start }) => start >= 0)
 			.sort((a, b) => a.start - b.start)
-		const end = first ? find(line, first.close, first.start + first.open.length) : -1
+		const from = first ? first.start + first.open.length : 0
+		const end =
+			!first ? -1
+			: first.close === "$" ? findMathEnd(line, from)
+			: find(line, first.close, from)
 		if (end < 0) {
 			addText(line.slice(position))
 			return sections
 		}
 		addText(line.slice(position, first.start))
-		sections.push({ text: line.slice(first.start + first.open.length, end), type: "inline" })
+		sections.push({ text: line.slice(from, end), type: "inline" })
 		position = end + first.close.length
 	}
 }

@@ -45,6 +45,7 @@
 		: `${panel.selected.length} components`
 	)
 	const { rotateLeft, rotateRight, flipHorizontally, flipVertically } = commands
+	$effect(() => app.canvas.showAnnotationHandles(active.topics.some((topic) => topic === "annotations")))
 	$effect(() => {
 		document.title = ($view.designName ? `${$view.designName} - ` : "") + "CircuiTikZ Designer"
 	})

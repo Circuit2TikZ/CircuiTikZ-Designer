@@ -89,6 +89,19 @@ const gestures: Record<string, (app: App) => Promise<void>> = {
 		await hold(app, 8, 5)
 		await app.move(8.5, 5.5, 3)
 	},
+	"turning a transistor": async (app) => {
+		await select(app, 5.7, 7)
+		await app.handle("turn").hover()
+		await app.page.mouse.down()
+		await app.move(8, 6, 3)
+	},
+	"dragging the label of a resistor": async (app) => {
+		await select(app, 3, 7)
+		await app.tab("Annotations")
+		await app.handle("label").hover()
+		await app.page.mouse.down()
+		await app.move(3, 8.5, 3)
+	},
 	"dragging a selection box": async (app) => {
 		await hold(app, 1.5, 8)
 		await app.move(8, 3, 3)

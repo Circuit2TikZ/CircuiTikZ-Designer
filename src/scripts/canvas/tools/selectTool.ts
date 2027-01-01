@@ -160,6 +160,11 @@ export class SelectTool implements Tool {
 		const last = this.canvas.pointOf(event)
 		element.node.classList.add("dragging")
 		this.canvas.svg.node.classList.add("dragging")
+		if (handle?.isFree) {
+			this.drag = { target, offset: new SVG.Point(0, 0), last, hasMoved: false }
+			handle.dragStart(last)
+			return
+		}
 		this.canvas.snapping.updateSnapPoints(outermost(component), Boolean(handle))
 		if (handle) {
 			const { cx, cy } = element.bbox()
@@ -169,7 +174,7 @@ export class SelectTool implements Tool {
 				// marks where it is snapped
 				this.canvas.snapping.snapPoint(middle, component)
 			}
-			handle.dragStart()
+			handle.dragStart(last)
 			this.canvas.snapping.recalculateAdditionalSnapPoints()
 		} else {
 			this.drag = { target, offset: component.position.sub(last), last, hasMoved: false }
@@ -183,6 +188,10 @@ export class SelectTool implements Tool {
 		if (mouse.x === drag.last.x && mouse.y === drag.last.y) return
 		drag.last = mouse
 		drag.hasMoved = true
+		if (handle?.isFree) {
+			handle.dragMove(mouse, event)
+			return
+		}
 
 		const point = mouse.add(drag.offset)
 		const position = event.shiftKey ? point : this.canvas.snapping.snapPoint(point, component)

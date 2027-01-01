@@ -2,9 +2,9 @@
 	export type Annotation = "label" | "voltage" | "current"
 
 	const ANNOTATIONS: readonly { kind: Annotation; name: string; first: string }[] = [
-		{ kind: "label", name: "Label", first: "X" },
-		{ kind: "voltage", name: "Voltage", first: "v" },
-		{ kind: "current", name: "Current", first: "i" },
+		{ kind: "label", name: "Label", first: "$X$" },
+		{ kind: "voltage", name: "Voltage", first: "$v$" },
+		{ kind: "current", name: "Current", first: "$i$" },
 	]
 </script>
 
@@ -23,7 +23,8 @@
 	let { panel, hidden }: Props = $props()
 
 	const textRow = (kind: Annotation) => panel.rows.find(({ rows }) => rows[0].id === `${kind}:label`)
-	const textsOf = (kind: Annotation) => ((textRow(kind)?.rows ?? []) as RowOf<"formula">[]).map(({ value }) => value)
+	const textsOf = (kind: Annotation) =>
+		((textRow(kind)?.rows ?? []) as RowOf<"labelText">[]).map(({ value }) => value)
 	/** The one whose inputs have the focus. It stays while its text is empty, to type another one. */
 	let typing = $state<Annotation | null>(null)
 	const isOn = (kind: Annotation) => typing === kind || textsOf(kind).some((text) => text !== "")
@@ -36,7 +37,7 @@
 		typing = null
 		const next = isOn(kind) ? texts.map(() => "") : texts.map((_, i) => before?.[i] || first)
 		if (isOn(kind)) hidden.set(kind, texts)
-		panel.change(row, (each) => (each as RowOf<"formula">).set(next[row.rows.indexOf(each)]))
+		panel.change(row, (each) => (each as RowOf<"labelText">).set(next[row.rows.indexOf(each)]))
 		panel.finish()
 	}
 </script>

@@ -85,6 +85,15 @@ for (const seed of seeds) {
 				},
 			],
 			[
+				"handle",
+				async () => {
+					const names = await page
+						.locator("#canvas > [data-handle]")
+						.evaluateAll((handles: SVGElement[]) => handles.map((handle) => handle.dataset.handle))
+					if (names.length > 0) await app.dragHandle(pick(names), random() * 4 - 2, random() * 4 - 2)
+				},
+			],
+			[
 				"erase",
 				async () => {
 					await page.locator("#modeEraser").click()

@@ -66,8 +66,9 @@ export class PathLineView extends TwoPointView<PathLine> {
 	protected recalculateSelectionVisuals(): void {}
 
 	public load(data: PathLine): void {
-		super.load(data)
+		// first, what is hidden has no size
 		this.visualization.show()
+		super.load(data)
 	}
 
 	public isInsideSelectionRectangle(selectionRectangle: SVG.Box): boolean {

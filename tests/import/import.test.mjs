@@ -748,9 +748,6 @@ summary("Styles: colours, text colour, math, escapes, dash patterns")
 	)
 	assert(style.splitTextColor("plain").body === "plain", "text without a colour is unchanged")
 
-	assert(style.mathContent("$V_{CC}$") === "V_{CC}", "a single math run")
-	assert(style.mathContent("$a$ and $b$") === undefined, "two math runs are not one label")
-
 	const text = style.unescapeTikzText(
 		"Line $x_0$\\\\second \\# \\% \\& \\_ \\{\\} \\textasciitilde \\textasciicircum \\textbackslash"
 	)
@@ -772,10 +769,10 @@ summary("Transformer: voltage settings of components with a value of their own")
 		\\draw (0,0) to[american resistor, v=$c$, voltage/bump b=3, voltage/distance from node=0.2] (3,0);
 		\\draw (0,0) to[open, v=$d$, bipoles/open/voltage/distance from node=0.5] (3,0);`)
 	const expected = [
-		["the keys of the component", { label: "a", dist: 0, bump: 1.5 }],
-		["CircuiTikZ ignores the general keys", { label: "b" }],
-		["the general keys of other components", { label: "c", dist: 0.2, bump: 3 }],
-		["open", { label: "d", dist: 0.5 }],
+		["the keys of the component", { label: "$a$", dist: 0, bump: 1.5 }],
+		["CircuiTikZ ignores the general keys", { label: "$b$" }],
+		["the general keys of other components", { label: "$c$", dist: 0.2, bump: 3 }],
+		["open", { label: "$d$", dist: 0.5 }],
 	]
 	expected.forEach(([label, voltage], i) => {
 		assert(eqDeep(components[i]?.voltage, voltage), label, `got ${JSON.stringify(components[i]?.voltage)}`)
@@ -932,8 +929,8 @@ summary("Transformer: line width and thickness of symbols")
 summary("Transformer: name and color of short and open")
 {
 	const { transformTikz } = await import(`${rootSrc}/import/tikzTransformer.ts`)
-	const u = { voltage: { label: "u" } }
-	const i = { current: { label: "i" } }
+	const u = { voltage: { label: "$u$" } }
+	const i = { current: { label: "$i$" } }
 	const red = "rgb(255,0,0)"
 	for (const [source, expected, reported = 0] of [
 		["\\draw (0,0) to[short, i=$i$, name=S] (2,0);", { id: "short", name: "S", ...i }],

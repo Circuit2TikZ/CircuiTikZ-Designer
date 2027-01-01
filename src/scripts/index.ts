@@ -5,7 +5,7 @@ import { listenToArrowKeys } from "./canvas/arrowKeys"
 import { loadMathJax } from "./canvas/mathJax"
 import { loadTextConverter } from "./canvas/textHelper"
 import { createTools } from "./canvas/tools/createTools"
-import { sizeOfFormula } from "./canvas/views/formulas"
+import { sizeOfLabel } from "./canvas/views/labelText"
 import type { App } from "./commands/app"
 import { Clipboard } from "./commands/clipboard"
 import { Editor } from "./editor/editor"
@@ -28,7 +28,7 @@ import { version } from "../../package.json"
 
 const settings = new Settings(window.matchMedia("(prefers-color-scheme: dark)").matches)
 const view = new ViewSettings()
-const editor: Editor = new Editor({ formula: sizeOfFormula, bounds: (id) => canvas.boundsOf(id) })
+const editor: Editor = new Editor({ label: sizeOfLabel, bounds: (id) => canvas.boundsOf(id) })
 const canvas = new Canvas(document.querySelector<SVGSVGElement>("#canvas"), editor, view)
 
 const app: App = {

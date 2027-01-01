@@ -71,14 +71,14 @@ test("the style of the source decides, also as a package option", () => {
 })
 
 test("the value of a source is its voltage or current, of the others the label", () => {
-	assert.deepEqual(path("V=$U_1$").voltage, { label: "U_1" })
+	assert.deepEqual(path("V=$U_1$").voltage, { label: "$U_1$" })
 	assert.equal(path("V=$U_1$").label, undefined)
-	assert.deepEqual(path("V<=$U_1$").voltage, { label: "U_1", dir: "<" })
-	assert.deepEqual(path("sV_>=$U_1$").voltage, { label: "U_1", pos: "_", dir: ">" })
-	assert.equal(path("I=$I_1$").current.label, "I_1")
+	assert.deepEqual(path("V<=$U_1$").voltage, { label: "$U_1$", dir: "<" })
+	assert.deepEqual(path("sV_>=$U_1$").voltage, { label: "$U_1$", pos: "_", dir: ">" })
+	assert.equal(path("I=$I_1$").current.label, "$I_1$")
 	assert.equal(path("american voltage source=5").voltage.label, "5")
-	assert.equal(path("V=5, l=$U$").label.value, "U")
-	assert.equal(path("R=$R_1$").label.value, "R_1")
+	assert.equal(path("V=5, l=$U$").label.value, "$U$")
+	assert.equal(path("R=$R_1$").label.value, "$R_1$")
 	assert.equal(first("\\draw[V=5] (0,0) to (2,0);").voltage?.label, "5")
 	assert.equal(first("\\node[vcc=5V] at (0,0) {};").label.value, "5V")
 	assert.deepEqual(
