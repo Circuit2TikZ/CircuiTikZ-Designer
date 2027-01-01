@@ -45,10 +45,10 @@
 	},
 	"browserslist": "> 0.5%, last 2 versions, not dead",
 	"dependencies": {
-		"@fontsource/material-symbols-outlined": "^5.3.13",
+		"@fontsource/material-symbols-outlined": "^6.0.0",
 		"@prettier/plugin-xml": "^3.4.2",
 		"@svgdotjs/svg.draggable.js": "^3.0.6",
-		"@svgdotjs/svg.js": "^3.2.10",
+		"@svgdotjs/svg.js": "^3.2.12",
 		"@svgdotjs/svg.panzoom.js": "^2.1.2",
 		"bootstrap": "^5.3.7",
 		"electron-squirrel-startup": "^1.0.1",
@@ -84,12 +84,12 @@
 		"@types/file-saver": "^2.0.7",
 		"@types/text-to-svg": "^3.1.4",
 		"buffer": "^6.0.3",
-		"electron": "^45.8.1",
+		"electron": "^45.8.2",
 		"parcel": "^2.15.4",
 		"path-browserify": "^1.0.1",
 		"posthtml-include": "^2.0.1",
 		"process": "^0.11.10",
-		"sass": "^2.1.0",
+		"sass": "^2.3.0",
 		"svgo": "4.0.1",
 		"typescript": "^5.9.2"
 	}
