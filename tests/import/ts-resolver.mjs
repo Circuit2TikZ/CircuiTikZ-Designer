@@ -1,6 +1,6 @@
 // Node 22 loader hook: add a ".ts" extension to extensionless relative imports so the
 // in-tree TypeScript files can be loaded directly. Used only by the import-pipeline test
-// harness - production code still goes through Parcel, which handles extensions on its own.
+// harness - production code still goes through Vite, which handles extensions on its own.
 import { stat } from "node:fs/promises"
 import { fileURLToPath, pathToFileURL } from "node:url"
 

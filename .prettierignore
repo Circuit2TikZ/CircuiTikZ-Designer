@@ -9,8 +9,13 @@
 # generated/vendored data and images
 /tools/symbol-convert/symbols.svg
 /src/generated/
-# local output of the transpiler and its checks
+# local files of the tools, Prettier doesn't read the .gitignore in their folders
+/tools/ctikz-transpile/.circuitikz/
 /tools/ctikz-transpile/out*/
+/tools/symbol-convert/.circuitikz/
+/tools/symbol-convert/.venv/
+/tools/symbol-convert/build/
+/tools/symbol-convert/**/*.config.js
 /marketing/
 
 # legal text, kept byte-identical to main

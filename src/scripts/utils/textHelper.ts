@@ -1,8 +1,8 @@
 import * as SVG from "@svgdotjs/svg.js"
 import TextToSVG from "text-to-svg"
 import { fontSizes, Text, TextAlign } from "../internal"
-// Parcel bundles the font and returns its URL (see src/fonts/README.md)
-import fontUrl from "url:../../fonts/cmunrm.woff"
+// the URL of the font (see src/fonts/README.md)
+import fontUrl from "../../fonts/cmunrm.woff?url"
 
 // the information of a single line
 // this contains the information of all elements in the line

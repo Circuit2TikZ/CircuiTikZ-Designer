@@ -8,8 +8,8 @@
 //
 // Which packages are included:
 //  - every npm package whose code is in the bundles of the build: read from the source maps in dist/
-//    (this also finds the Node polyfills and Parcel's runtime that are no regular dependencies)
-//  - the packages only the desktop app adds (DESKTOP_EXTRAS) and the icon font package
+//  - the packages whose files the build only copies (COPIED), so they are in no source map
+//  - the packages only the desktop app adds (DESKTOP_EXTRAS)
 // Fonts, icons, data and translated code that are no npm packages are described in the header of the file.
 // The file is shown from the About dialog and shipped with every build.
 
@@ -20,10 +20,11 @@ import { fileURLToPath } from "node:url"
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const OUTPUT = path.join(root, "src/licenses/THIRD-PARTY-NOTICES.txt")
 
-// packages the desktop app contains that are not in the bundles in dist/ (main.js requires the first one)
-// and the icon font package (its font file is copied into dist/, no code)
+// packages the desktop app contains that are not in the bundles in dist/, main.js requires them
 const DESKTOP_EXTRAS = ["electron-squirrel-startup"]
 const ICON_FONT_PACKAGE = "@fontsource/material-symbols-outlined"
+// MathJax is loaded as a file of its own, see mainController.ts
+const COPIED = [ICON_FONT_PACKAGE, "mathjax"]
 
 // The license of these packages is wrong or missing in their metadata.
 const OVERRIDES = {
@@ -34,10 +35,11 @@ const OVERRIDES = {
 	},
 }
 
-// Code that was compiled into another package and doesn't exist as a package of its own (found through the
-// source map of the package that contains it).
+// Code that was compiled into another package (`inside`) and doesn't exist as a package of its own. The source maps
+// of the build only name the package that contains it.
 const INLINED = {
 	"core-js-pure": {
+		inside: "@svgdotjs/svg.js",
 		version: "3.49.0",
 		license: "MIT",
 		homepage: "https://core-js.io",
@@ -94,7 +96,8 @@ function bundledPackageDirs() {
 			if (marker === -1) continue
 			const parts = source.slice(marker + "node_modules/".length).split("/")
 			const name = parts[0].startsWith("@") ? parts.slice(0, 2).join("/") : parts[0]
-			const dir = path.join(root, source.slice(0, marker), "node_modules", name)
+			// the sources are relative to the map
+			const dir = path.join(dist, source.slice(0, marker), "node_modules", name)
 			if (existsSync(path.join(dir, "package.json"))) dirs.set(dir, name)
 			else inlined.add(name)
 		}
@@ -104,11 +107,16 @@ function bundledPackageDirs() {
 
 function collectPackages() {
 	const { dirs, inlined } = bundledPackageDirs()
-	for (const extra of [...DESKTOP_EXTRAS, ICON_FONT_PACKAGE]) closure(extra, root, dirs)
+	for (const extra of DESKTOP_EXTRAS) closure(extra, root, dirs)
+	// without their dependencies, those aren't copied
+	for (const name of COPIED) dirs.set(findPackageDir(name, root), name)
 	const packages = []
 	for (const [dir, name] of dirs) {
 		const pkg = readJSON(path.join(dir, "package.json"))
 		packages.push({ name, version: pkg.version, dir, pkg })
+	}
+	for (const [name, { inside }] of Object.entries(INLINED)) {
+		if (packages.some((p) => p.name === inside)) inlined.add(name)
 	}
 	for (const name of [...inlined].filter((n) => !packages.some((p) => p.name === n))) {
 		const entry = INLINED[name]

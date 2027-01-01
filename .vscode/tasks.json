@@ -6,28 +6,44 @@
 			"script": "start",
 			"group": "build",
 			"label": "npm: start",
-			"detail": "parcel Build, watch & serve",
+			"detail": "Vite dev server",
 			"isBackground": true,
 			"promptOnClose": true,
 			"runOptions": { "instanceLimit": 1 },
-			"problemMatcher": {
-				"owner": "JavaScript",
-				"fileLocation": "absolute",
-				"pattern": [
-					{
-						"regexp": "Build failed.",
-						"message": 0
-					},
-					{
-						"regexp": "(^@[^:\\r\\n]+: ?[^\\r\\n]+)[\r\n \t]*^  ([a-zA-Z0-9\\-\\_\\./]+):([\\d+]):([\\d+])(([\\r\\n]+  [^\\r\\n])+)",
-						"message": 1,
-						"file": 2,
-						"line": 3,
-						"column": 4,
-						"code": 5
+			"problemMatcher": [
+				{
+					// e.g. "[PARSE_ERROR] Unexpected token" and in the next line "╭─[ src/scripts/index.ts:1:11 ]"
+					"owner": "vite",
+					"fileLocation": ["autoDetect", "${workspaceFolder}"],
+					"pattern": [
+						{ "regexp": "^\\[([A-Z_]+)\\] (.+)$", "code": 1, "message": 2 },
+						{
+							"regexp": "╭─\\[ (?!virtual-module)(.+):(\\d+):(\\d+) \\]",
+							"file": 1,
+							"line": 2,
+							"column": 3
+						}
+					],
+					// starting the debugger waits until the server is ready
+					"background": {
+						"activeOnStart": true,
+						"beginsPattern": "restarting server",
+						"endsPattern": "ready in|server restarted"
 					}
-				]
-			}
+				},
+				{
+					// e.g. "[vite] Internal server error: /path/Panel.svelte:3:0 Unexpected token"
+					"owner": "vite-svelte",
+					"fileLocation": "absolute",
+					"pattern": {
+						"regexp": "Internal server error: (.+\\.svelte):(\\d+):(\\d+) (.+)$",
+						"file": 1,
+						"line": 2,
+						"column": 3,
+						"message": 4
+					}
+				}
+			]
 		}
 	]
 }

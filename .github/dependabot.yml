@@ -9,13 +9,14 @@ updates:
           npm-dependencies:
               patterns: ["*"]
       ignore:
-          # TypeScript 7 has no JS API yet, which Parcel's TypeScript transformer needs.
-          # Bump manually once the setup is migrated.
+          # TypeScript 7 was held back for Parcel. Check svelte-check and the type errors, then bump it manually.
           - dependency-name: typescript
             update-types: ["version-update:semver-major"]
-          # hotkeys-js 4.x ships a "browser" field pointing to a script without exports, which
-          # Parcel 2 picks over the ESM entry, so the import is an empty object at runtime.
+          # hotkeys-js 4.x was held back because it didn't work with Parcel. Check all shortcuts, then bump it manually.
           - dependency-name: hotkeys-js
+            update-types: ["version-update:semver-major"]
+          # Bootstrap 5 doesn't compile with Sass 2, and Vite 8 only supports Sass 1.
+          - dependency-name: sass
             update-types: ["version-update:semver-major"]
           # The svgo version changes the generated tools/symbol-convert/symbols.svg. Update it manually together with
           # the symbols, see tools/symbol-convert/README.md.
