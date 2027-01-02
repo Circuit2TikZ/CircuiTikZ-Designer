@@ -6,6 +6,8 @@ export type SavedComponent = {
 	id?: string
 	points?: { x: number; y: number }[]
 	position?: { x: number; y: number }
+	/** The members of a group */
+	components?: SavedComponent[]
 	[field: string]: unknown
 }
 

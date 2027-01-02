@@ -14,5 +14,6 @@
 		}
 	],
 	"xml.format.maxLineWidth": 120,
-	"svg.preview.background": "transparent"
+	"svg.preview.background": "transparent",
+	"js/ts.tsdk.path": "node_modules/typescript/lib"
 }

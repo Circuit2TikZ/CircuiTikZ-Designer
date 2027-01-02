@@ -32,6 +32,10 @@ jobs:
               run: npx tsc --noEmit
             - name: Type check with strict rules
               run: npx tsc --noEmit -p tsconfig.strict.json
+            - name: Type check the browser tests
+              run: npx tsc --noEmit -p tests
+            - name: Type check the transpiler
+              run: npx tsc --noEmit -p tools/ctikz-transpile
             - name: Check the Svelte components
               run: npx svelte-check --tsconfig ./tsconfig.json
             - name: Check formatting
