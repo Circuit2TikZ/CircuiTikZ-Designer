@@ -132,6 +132,7 @@ export type TikzPathElement =
 	| TikzPathConnector
 	| TikzPathControlsSegment
 	| TikzPathToClause
+	| TikzPathEdge
 	| TikzPathEmbeddedNode
 	| TikzPathCycle
 	| TikzPathUnknown
@@ -165,6 +166,12 @@ export interface TikzPathConnector extends BaseNode {
 
 export interface TikzPathToClause extends BaseNode {
 	kind: "to"
+	options: TikzOptionList | undefined
+}
+
+/** `edge[->] (b)` - a path of its own from the current point, which stays where it is */
+export interface TikzPathEdge extends BaseNode {
+	kind: "edge"
 	options: TikzOptionList | undefined
 }
 
@@ -653,12 +660,12 @@ class TikzParser {
 			return this.parseControlsSegment(tok)
 		}
 
-		// `to [options]` - the TikZ "to" path-element with optional options.
-		if (tok.type === "IDENTIFIER" && tok.value === "to") {
+		// `to [options]` - the TikZ "to" path-element with optional options. `edge [options]` is written the same way.
+		if (tok.type === "IDENTIFIER" && (tok.value === "to" || tok.value === "edge")) {
 			this.advance()
 			let opts: TikzOptionList | undefined
 			if (this.check("LBRACKET")) opts = this.parseOptionList()
-			return { kind: "to", options: opts, line: tok.line, column: tok.column }
+			return { kind: tok.value, options: opts, line: tok.line, column: tok.column }
 		}
 
 		// Embedded node inside a path: `node [options] (name) {label}`.

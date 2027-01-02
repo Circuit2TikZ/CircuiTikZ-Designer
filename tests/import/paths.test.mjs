@@ -198,3 +198,76 @@ test("options of a scope that are lost are reported once", () => {
 	const code = "\\begin{scope}[red, xshift=1cm, double]\\draw (0,0) -- (1,0);\\draw (0,0) -- (1,0);\\end{scope}"
 	assert.deepEqual(codes(code), ["unsupported-option"])
 })
+
+/** The colours of the texts, null for the default one */
+const textColors = (code) =>
+	importAll(code)
+		.filter((c) => c.text)
+		.map((c) => c.text.color ?? null)
+
+test("a text has the colour that it has in LaTeX", () => {
+	const scope = (options, body) => `\\begin{scope}[${options}]${body}\\end{scope}`
+	const node = "\\node at (0,0) {a};"
+	for (const [code, ...expected] of [
+		[node, null],
+		["\\node[red] at (0,0) {a};", "#ff0000"],
+		["\\node[color=red] at (0,0) {a};", "#ff0000"],
+		["\\node[text=blue] at (0,0) {a};", "#0000ff"],
+		["\\node[red] at (0,0) {\\textcolor{blue}{a}};", "#0000ff"],
+		// the last one counts, and `draw` is only for the outline
+		["\\node[text=blue, red, draw] at (0,0) {a};", "#ff0000"],
+		["\\node[red, text=blue, draw] at (0,0) {a};", "#0000ff"],
+		["\\node[draw=red] at (0,0) {a};", null],
+		["\\node[circle, draw, red] at (0,0) {a};", "#ff0000"],
+		[scope("red", node), "#ff0000"],
+		[scope("text=blue", node), "#0000ff"],
+		[scope("text=blue", "\\node[red] at (0,0) {a};"), "#ff0000"],
+		[scope("red", node) + node, "#ff0000", null],
+		// nodes inherit from their path, but not the other way round
+		["\\draw[red] (0,0) -- (1,0) node {a};", "#ff0000"],
+		["\\draw[text=blue] (0,0) -- (1,0) node {a};", "#0000ff"],
+		["\\draw[draw=red] (0,0) -- (1,0) node {a};", null],
+		["\\draw (0,0) node[red] {a} -- (1,0) node {b};", "#ff0000", null],
+	]) {
+		assert.deepEqual(textColors(code), expected, code)
+		assert.deepEqual(codes(code), [], code)
+	}
+	assert.deepEqual(codes("\\node[text=foo] at (0,0) {a};"), ["transform-color"])
+
+	// symbols and shapes on a path, too
+	assert.equal(importAll("\\draw[red] (0,0) -- (1,0) node[npn] {};")[1].drawColor, red)
+	assert.equal(importAll("\\draw[red] (0,0) -- (1,0) node[draw] {a};")[1].stroke.color, red)
+})
+
+test("an edge is a line of its own", () => {
+	const wires = (code) =>
+		importAll(code)
+			.filter((c) => c.type === "wire")
+			.map((c) => [...points(c).flat(), c.stroke.color ?? null, c.endArrow ?? null])
+	for (const [code, ...expected] of [
+		// it is drawn even if the path isn't, and the next one starts at the same point
+		["\\path (0,0) edge (1,0) edge (0,1);", [0, 0, 1, 0, null, null], [0, 0, 0, 1, null, null]],
+		["\\path (1,1) edge ++(1,0) edge ++(0,1);", [1, 1, 2, 1, null, null], [1, 1, 1, 2, null, null]],
+		["\\draw (0,0) -- (1,0) edge (2,1) -- (3,0);", [0, 0, 1, 0, 3, 0, null, null], [1, 0, 2, 1, null, null]],
+		// with the style of the path
+		["\\path[->, red] (0,0) edge (1,0) edge[blue] (0,1);", [0, 0, 1, 0, red, "to"], [0, 0, 0, 1, blue, "to"]],
+		["\\begin{scope}[red]\\path (0,0) edge (1,0);\\end{scope}", [0, 0, 1, 0, red, null]],
+		["\\draw[shift={(1,0)}] (0,0) edge (1,0);", [1, 0, 2, 0, null, null]],
+		// the rest of the path knows its names
+		["\\draw (0,0) edge node (m) {x} (2,0) (m) -- (1,1);", [1, 0, 1, 1, null, null], [0, 0, 2, 0, null, null]],
+	]) {
+		assert.deepEqual(wires(code), expected, code)
+		assert.deepEqual(codes(code), [], code)
+	}
+	assert.deepEqual(styleOf("\\path (0,0) edge[draw=none] (1,0);"), [{ opacity: 0 }])
+	assert.deepEqual(codes("\\draw (0,0) edge[R] (2,0);"), [])
+	assert.deepEqual(codes("\\draw (0,0) edge[bend left] (1,0);"), ["unsupported-option"])
+
+	// a node on it is in the middle, one after it at the start
+	const [, on, after] = importAll("\\path (0,0) edge[red] node {x} (2,0) node {y};")
+	assert.deepEqual([cm(on.position.x), on.text.color], [1, "#ff0000"])
+	assert.deepEqual([cm(after.position.x), after.text.color], [0, undefined])
+
+	assert(codes("\\draw (0,0) edge[loop] (0,0);").includes("transform-edge"))
+	assert(codes("\\path (0,0) edge cycle;").includes("transform-edge"))
+})

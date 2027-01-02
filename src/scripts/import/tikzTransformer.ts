@@ -12,6 +12,7 @@ import {
 	type TikzDocument,
 	type TikzOption,
 	type TikzOptionList,
+	type TikzPathEdge,
 	type TikzPathElement,
 	type TikzPathEmbeddedNode,
 	type TikzPathUnknown,
@@ -1088,12 +1089,21 @@ function transformStatement(stmt: TikzStatement, ctx: TransformContext): SavedCo
  *  • one or more wire segments joined at corner points,
  *  • embedded node components for any inline `node[...]{...}` in the path.
  */
-function transformDraw(stmt: DrawStatement, ctx: TransformContext, transformKeys: Set<string>): SavedComponent[] {
+/** @param start the current point at the beginning, for an `edge` */
+function transformDraw(
+	stmt: DrawStatement,
+	ctx: TransformContext,
+	transformKeys: Set<string>,
+	start?: Point
+): SavedComponent[] {
 	const produced: SavedComponent[] = []
 
 	// 1. Resolve all coordinates in order and note which connector separates each pair.
-	const resolved = resolvePathElements(stmt.elements, ctx, stmt.line)
 	const pathEntries = stmt.options?.entries ?? []
+	// the nodes on the path inherit its colours
+	ctx.pushStyle(pathEntries.filter((e) => ["color", "draw", "text"].includes(styleGroup(e))))
+	const resolved = resolvePathElements(stmt.elements, pathEntries, ctx, stmt.line, start)
+	ctx.popStyle()
 	const filledByCommand = /^fill/.test(stmt.command)
 	const styleEntries = ctx.withInheritedStyle(
 		pathEntries,
@@ -1105,7 +1115,7 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext, transformKeys
 		if (lineWidthFromOptions(el.options?.entries ?? []) !== undefined) continue
 		for (const save of saves) if (save.type === "node") saveLineWidth(save, pathLineWidth)
 	}
-	if (resolved.parts.length === 0) {
+	if (resolved.parts.length === 0 && resolved.edges.length === 0) {
 		// Nothing drawable. If there's an embedded node, emit that; otherwise warn.
 		if (resolved.embeddedNodes.length > 0) {
 			for (const en of resolved.embeddedNodes) produced.push(en)
@@ -1123,6 +1133,9 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext, transformKeys
 	// `\path` only with a `draw` option; `\fill` / `\filldraw` fill.
 	const where = { line: stmt.line, column: stmt.column }
 	const styleKeys = new Set([...transformKeys, "-"])
+	if (resolved.embeddedNodes.length > 0 || resolved.edges.length > 0) {
+		for (const e of pathEntries) if (styleGroup(e) === "text") styleKeys.add(e.key)
+	}
 	const fillKeys = new Set<string>()
 	const drawn = /^(draw|filldraw)/.test(stmt.command) || drawsBorder(pathEntries)
 	const pathStroke = extractStrokeFromOptions(styleEntries, drawn, styleKeys, ctx, where)
@@ -1154,6 +1167,7 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext, transformKeys
 		if (!pathFill) fillKeys.forEach((key) => styleKeys.add(key))
 		reportPathOptions()
 	}
+	produced.push(...resolved.edges)
 	for (const en of resolved.embeddedNodes) produced.push(en)
 	return produced
 
@@ -1350,6 +1364,46 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext, transformKeys
 	}
 }
 
+/**
+ * An `edge` is a path of its own with the style of the path it is on, and always drawn: `every edge/.style={draw}`
+ *
+ * @param elements the nodes on it, and its end
+ */
+function transformEdge(
+	{ options, line, column }: TikzPathEdge,
+	from: Point,
+	elements: TikzPathElement[],
+	pathEntries: TikzOption[],
+	ctx: TransformContext
+): SavedComponent[] {
+	const isHidden = options?.entries.some((e) => e.key.trim() === "draw" && e.value?.trim() === "none")
+	const command = isHidden ? "path" : "draw"
+	const connector: TikzPathElement = { kind: "connector", operator: "--", line, column }
+	ctx.pushStyle(pathEntries)
+	const path: DrawStatement = {
+		kind: "draw",
+		command,
+		options,
+		elements: [connector, ...elements],
+		line,
+		column,
+	}
+	const saves = transformDraw(path, ctx, new Set(), from)
+	ctx.popStyle()
+	return saves.filter((save) => {
+		const [start, end] = save.type === "wire" ? ((save as { points?: Point[] }).points ?? []) : []
+		const isLoop = start && Math.hypot(end.x - start.x, end.y - start.y) < 1e-6
+		if (isLoop) {
+			ctx.collector.warning("Skipped an edge that ends where it starts - the Designer has no curves.", {
+				line,
+				column,
+				code: "transform-edge",
+			})
+		}
+		return !isLoop
+	})
+}
+
 // ------------- Resolve a path's elements into a coord / connector sequence --------------- //
 
 /** Lines and components from point to point, without a gap */
@@ -1376,6 +1430,8 @@ interface ResolvedPath {
 	embeddedNodes: SavedComponent[]
 	/** The embedded nodes as written, with their positions (same order as their save objects). */
 	embeddedSources: { el: TikzPathEmbeddedNode; pos: { x: number; y: number }; saves: SavedComponent[] }[]
+	/** What the edges draw */
+	edges: SavedComponent[]
 }
 
 interface ResolvedConnector {
@@ -1389,7 +1445,13 @@ interface ResolvedConnector {
 	column: number
 }
 
-function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext, stmtLine: number): ResolvedPath {
+function resolvePathElements(
+	elements: TikzPathElement[],
+	pathEntries: TikzOption[],
+	ctx: TransformContext,
+	stmtLine: number,
+	start?: Point
+): ResolvedPath {
 	const parts: PathPart[] = []
 	let lines: PathLines = { kind: "lines", points: [], connectors: [] }
 	/** TikZ's current point, and the one before it: nodes are placed between them */
@@ -1398,6 +1460,7 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 	let inPlot = false
 	const embeddedNodes: SavedComponent[] = []
 	const embeddedSources: ResolvedPath["embeddedSources"] = []
+	const edges: SavedComponent[] = []
 	// Nodes written between a connector and its end point (`-- node[midway]{a} (1,0)`) wait for that point.
 	let waitingNodes: TikzPathEmbeddedNode[] = []
 	const placeEmbedded = (el: TikzPathEmbeddedNode, pos: { x: number; y: number }) => {
@@ -1412,7 +1475,7 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 	}
 	const flushWaiting = () => {
 		for (const el of waitingNodes) {
-			const t = nodePathPosition(el, ctx) ?? 1
+			const t = nodePathPosition(el, ctx) ?? (start ? 0.5 : 1)
 			const a = prev ?? last
 			const b = last
 			placeEmbedded(el, { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
@@ -1489,6 +1552,7 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 		pendingConn = null
 	}
 
+	if (start) goTo(start)
 	for (let i = 0; i < elements.length; i++) {
 		const el = elements[i]
 		if (el.kind === "connector" || el.kind === "to" || el.kind === "controls") inPlot = false
@@ -1546,6 +1610,21 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 					toOptions: el.options,
 					line: el.line,
 					column: el.column,
+				}
+				break
+			}
+			case "edge": {
+				const end = elements.findIndex((each, j) => j > i && each.kind !== "embedded-node")
+				if (last && ["coord", "named-point"].includes(elements[end]?.kind)) {
+					// here, since the rest of the path can already use its names
+					edges.push(...transformEdge(el, last, elements.slice(i + 1, end + 1), pathEntries, ctx))
+					i = end
+				} else {
+					ctx.collector.warning("Skipped an edge without a start or an end.", {
+						line: el.line,
+						column: el.column,
+						code: "transform-edge",
+					})
 				}
 				break
 			}
@@ -1658,7 +1737,7 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 		for (const el of waitingNodes) placeEmbedded(el, last)
 	}
 	void stmtLine // reserved for future "path didn't start with a coordinate" diagnostics
-	return { parts, embeddedNodes, embeddedSources }
+	return { parts, embeddedNodes, embeddedSources, edges }
 }
 
 /**
@@ -2291,15 +2370,16 @@ function styleGroup(e: TikzOption): string | undefined {
 	// only the colours: `draw` and `fill` of a scope don't draw or fill its paths
 	if (k === "color" || k === "draw" || k === "fill") return v && v !== "none" ? k : undefined
 	if (k === "opacity" || k === "draw opacity" || k === "fill opacity") return v ? k : undefined
+	if (k === "text") return v && tikzColorToCss(v) ? k : undefined
 	if (v) return undefined
 	if (k === "-" || arrowsFromOptions([e], new Set())) return "arrows"
 	return tikzColorToCss(k) ? "color" : undefined
 }
 
-/** The inherited options that the own ones don't replace. As in TikZ, `red` also replaces `draw=…` and `fill=…`. */
+/** The inherited options that the own ones don't replace. As in TikZ, `red` also replaces `draw=…`, `fill=…` and `text=…`. */
 function notOverridden(inherited: TikzOption[], own: TikzOption[]): TikzOption[] {
 	const groups = new Set(own.map(styleGroup))
-	if (groups.has("color")) groups.add("draw").add("fill")
+	if (groups.has("color")) groups.add("draw").add("fill").add("text")
 	return inherited.filter((e) => !groups.has(styleGroup(e)))
 }
 
@@ -2717,6 +2797,26 @@ function transformNode(stmt: NodeStatement, ctx: TransformContext): SavedCompone
 	)
 }
 
+/** The colour of the text of a node as a hex colour. As in TikZ, the last one of `text=red`, `color=red` and `red` counts. */
+function textColorFromOptions(
+	entries: TikzOption[],
+	consumed: Set<string>,
+	ctx: TransformContext,
+	where: { line: number; column: number }
+): string | undefined {
+	let css: string | undefined
+	for (const e of ctx.withInheritedStyle(entries)) {
+		const k = e.key.trim()
+		if (k === "text" && e.value) {
+			css = colorOption(e.value, k, ctx, where) ?? css
+			consumed.add(e.key)
+		} else if (styleGroup(e) === "color") {
+			css = tikzColorToCss(e.value ?? k) ?? css
+		}
+	}
+	return css && cssToHex(css)
+}
+
 interface NodeSpec {
 	options: TikzOptionList | undefined
 	name: string | undefined
@@ -2765,6 +2865,8 @@ function buildNodeSaves(
 		if (main.textBox && !textTaken) {
 			const text = textFromNode(el, main.strokeWidthPt)
 			if (text) {
+				text.color ??= textColorFromOptions([], new Set(), ctx, el)
+				if (!text.color) delete text.color
 				main.save.text = text
 				textTaken = true
 				if (main.minCm) refineTextBoxSize(main.save, el, main.strokeWidthPt, main.minCm)
@@ -2898,7 +3000,10 @@ function buildMainNodeSave(
 	}
 	if (textContent.length > 0) {
 		// TikZ centres a node's text.
-		save.text = { text: textContent, align: "center", justify: "center" }
+		const { color, body } = splitTextColor(textContent)
+		save.text = { text: body, align: "center", justify: "center" }
+		const textColor = color ? cssToHex(color) : textColorFromOptions(entries, consumed, ctx, where)
+		if (textColor) save.text.color = textColor
 	}
 	// A TikZ node only gets a border with `draw`; a plain `\node {text}` is just text.
 	if (!drawsBorder(entries)) save.stroke = { opacity: 0 }
@@ -3043,7 +3148,8 @@ function buildShapeNodeSave(
 	if (content.length > 0) {
 		const { color, body } = splitTextColor(content)
 		const text: any = { text: unescapeTikzText(body), align: "center", justify: "center" }
-		if (color) text.color = cssToHex(color)
+		const textColor = textColorFromOptions(entries, consumed, ctx, where)
+		if (color ?? textColor) text.color = color ? cssToHex(color) : textColor
 		const font = entries.find((e) => e.key.trim() === "font")
 		const fontKey = font?.value?.trim().replace(/^\\/, "")
 		if (font && fontKey && fontSizeEntries.some((f) => f.key === fontKey)) {
