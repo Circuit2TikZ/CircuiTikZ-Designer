@@ -208,6 +208,7 @@ test("groups are moved, rotated, nested, exported and taken apart", async ({ app
 		const saved = await app.save()
 		await app.press("Control+c")
 		await app.press("Control+v")
+		await app.press("Enter")
 		expect(await app.components()).toHaveLength(2)
 		await app.press("Delete")
 		expect(await app.save()).toBe(saved)

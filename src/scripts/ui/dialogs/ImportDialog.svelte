@@ -65,7 +65,7 @@
 				"Code contains \\begin{tikzpicture}, or at least one line with \\draw or \\node."
 			return
 		}
-		const result = importText(app, text, actual, removeExisting)
+		const result = importText(app, text, actual, { removeExisting })
 		if (result.diagnostics.length > 0 || result.components.length === 0) toReport = result
 		isOpen = false
 	}

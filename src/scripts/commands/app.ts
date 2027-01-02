@@ -52,6 +52,16 @@ export interface PlacingTool extends Tool {
 	place(create: () => AnyComponent, onlyStraight?: boolean): void
 }
 
+export interface CarryingTool extends Tool {
+	/**
+	 * New components hang on the mouse until a click places them, or are placed in the middle of the view if there is no
+	 * mouse. Together one undo step.
+	 *
+	 * @param add adds them to the document, without an undo step of its own
+	 */
+	carry(add: () => readonly ComponentId[]): void
+}
+
 /** Everything that a command can work with. The page creates it, a test its own. */
 export interface App {
 	readonly editor: Editor
@@ -59,6 +69,7 @@ export interface App {
 	readonly selectTool: SelectingTool
 	readonly eraseTool: Tool
 	readonly placeTool: PlacingTool
+	readonly carryTool: CarryingTool
 	readonly clipboard: Clipboard
 	readonly canvas: CanvasAccess
 	readonly page: Page

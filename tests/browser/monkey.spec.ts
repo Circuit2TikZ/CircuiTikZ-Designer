@@ -134,12 +134,24 @@ for (const seed of seeds) {
 		]
 
 		const done: string[] = []
+		/** Around the canvas, nothing reacts while pasted components hang on the mouse */
+		const usesInterface = new Set(
+			"rectangle, ellipse, polygon, layer, panel, group, library, dark mode, export TikZ, export SVG".split(", ")
+		)
+		const endCarrying = async () => {
+			if (!(await page.locator("#header").evaluate((header: HTMLElement) => header.inert))) return
+			const key = pick(["Enter", "Escape"])
+			done.push(key)
+			await app.press(key)
+		}
 		try {
 			for (let i = 0; i < actionsPerRun; i++) {
 				const [name, act] = pick(actions)
+				if (usesInterface.has(name)) await endCarrying()
 				done.push(name)
 				await act()
 			}
+			await endCarrying()
 			await expectNothingStuck(app, empty)
 			await expectUsable(app)
 		} catch (error) {

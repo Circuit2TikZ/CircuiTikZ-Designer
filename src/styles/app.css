@@ -187,6 +187,10 @@ body {
 	flex: none;
 	height: 2.75rem;
 }
+/* While pasted components hang on the mouse */
+:is(#header, #library, #properties)[inert] {
+	opacity: 0.5;
+}
 /* Library, canvas and panel */
 #content {
 	position: relative;

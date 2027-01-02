@@ -61,13 +61,15 @@ export interface ImportOptions {
 	removeExisting: boolean
 	/** Gets what the user should know about the components */
 	collector: DiagnosticsCollector
+	/** Whether the caller makes the undo step, when the components are at their place */
+	isUnfinished?: boolean
 }
 
 /** Adds imported components and selects them: one undo step */
 export function applyImportResult(
 	app: App,
 	result: ImportResult,
-	{ removeExisting, collector }: ImportOptions
+	{ removeExisting, collector, isUnfinished }: ImportOptions
 ): readonly ComponentId[] {
 	const { editor } = app
 	const { document, selection } = editor
@@ -110,7 +112,7 @@ export function applyImportResult(
 	components.forEach((component, i) => report(component, i + 1, result.format === "json", editor.layouts, collector))
 	const ids = components.map(({ id }) => id)
 	selection.set(ids)
-	editor.history.commit()
+	if (!isUnfinished) editor.history.commit()
 	return ids
 }
 

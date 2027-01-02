@@ -19,6 +19,9 @@ function byShortcut(): Map<string, Command[]> {
 	return result
 }
 
+/** The browser has events of its own for them (systemClipboard.ts). They don't come if the key is taken here. */
+const CLIPBOARD_COMMANDS: readonly Command[] = [commands.copy, commands.cut, commands.paste]
+
 export function listenToShortcuts(app: App) {
 	// Behind an open dialog only undo and redo work: "Del" on one of its buttons would delete the selection. In a popup,
 	// Escape only closes it, and letters search in a list.
@@ -33,6 +36,7 @@ export function listenToShortcuts(app: App) {
 	}
 
 	for (const [shortcut, candidates] of byShortcut()) {
+		if (candidates.some((command) => CLIPBOARD_COMMANDS.includes(command))) continue
 		hotkeys(keysOf(shortcut), () => {
 			candidates.some((command) => runCommand(app, command))
 			// Nothing of the browser, e.g. reloading the page. Only Enter is also for what has the focus.

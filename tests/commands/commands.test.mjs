@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { Clipboard } from "../../src/scripts/commands/clipboard.ts"
 import { allCommands, commands, runCommand } from "../../src/scripts/commands/commands.ts"
+import { exportTikzSnippet } from "../../src/scripts/export/tikz.ts"
 import { libraryEntry } from "../../src/scripts/commands/libraryEntries.ts"
 import { applyImportResult, loadCircuit } from "../../src/scripts/commands/load.ts"
 import { Toolbox } from "../../src/scripts/editor/toolbox.ts"
@@ -23,9 +24,10 @@ function createApp() {
 		selectTool,
 		eraseTool: { name: "erase" },
 		placeTool: { place: show("placing") },
-		clipboard: new Clipboard(show("sent")),
+		clipboard: new Clipboard(),
 		page: { showUsed: show("used"), showSaveFile: show("file"), showTikz: show("code"), warn: show("warning") },
 	}
+	app.carryTool = { carry: (add) => app.editor.step(() => app.editor.selection.set(add())) }
 	return { app, shown }
 }
 
@@ -102,28 +104,50 @@ test("an import next to other components keeps their names, and what it can't re
 	assert.deepEqual(third, unknown)
 })
 
-test("copies have no names and are next to the originals, cutting and pasting are one step each", () => {
-	const { app, shown } = createApp()
+test("copies have no names, cutting and pasting are one step each", () => {
+	const { app } = createApp()
 	const { editor } = app
 	loadCircuit(editor, circuit(resistor, transistor))
 	assert.equal(runCommand(app, commands.copy), false, "nothing is selected")
 	runCommand(app, commands.selectAll)
 	runCommand(app, commands.cut)
 	assert.equal(saved(app).components.length, 0)
-	assert.equal(shown.sent.components.length, 2)
+	assert.equal(JSON.parse(app.clipboard.json).components.length, 2)
 
 	runCommand(app, commands.paste)
 	const [path, node] = saved(app).components
 	assert.deepEqual([path.name, node.name], [undefined, undefined])
-	assert.deepEqual(path.points[0], { x: 20, y: 20 })
-	assert.deepEqual(node.position, { x: 80, y: 80 })
+	assert.deepEqual(path.points[0], resistor.points[0])
+	assert.deepEqual(node.position, transistor.position)
 	assert.equal(editor.selection.size, 2)
 	runCommand(app, commands.undo)
 	runCommand(app, commands.undo)
 	assert.equal(saved(app).components[0].name, "R1")
 
 	const { app: otherTab } = createApp()
-	otherTab.clipboard.receive(shown.sent)
+	assert.equal(otherTab.clipboard.receive(app.clipboard.json), null)
 	runCommand(otherTab, commands.paste)
 	assert.equal(saved(otherTab).components.length, 2)
+
+	// any program can write to the clipboard
+	for (const json of ["", "null", "{}", '{"version": 99, "components": []}']) {
+		assert.ok(otherTab.clipboard.receive(json), json)
+	}
+})
+
+test("the code of copied components fits into a picture and doesn't change the rest of it", () => {
+	const { app } = createApp()
+	const { document, measure } = app.editor
+	loadCircuit(app.editor, circuit(resistor, transistor))
+	const code = exportTikzSnippet(document, measure)
+	assert.match(code, /^\\draw.*\n\\node.*;$/)
+
+	document.updateSettings({ defaults: { "resistors/scale": 1.5 } })
+	const scoped = exportTikzSnippet(document, measure)
+	assert.match(scoped, /^\\begin\{scope\}\n\t\\ctikzset\{resistors\/scale=1.5\}\n\t\\draw[^]*\n\\end\{scope\}$/)
+	// the import reads a scope as a group
+	assert.deepEqual(
+		transformTikz(scoped).components[0].components.map(({ id }) => id),
+		["american resistor", "nmos"]
+	)
 })

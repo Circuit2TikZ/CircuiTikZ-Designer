@@ -45,7 +45,8 @@
 	cursor: inherit;
 }
 .draggable.dragging,
-.dragging {
+.dragging,
+.dragging .draggable {
 	cursor: move;
 }
 /* after .draggable, to win over it */
