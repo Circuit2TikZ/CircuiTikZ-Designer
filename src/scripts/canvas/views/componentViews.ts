@@ -139,7 +139,7 @@ export class ComponentViews {
 	/** Puts the elements of a group, or of the whole circuit, into it and in their order. Creates what is missing. */
 	private arrange(parent: ComponentId | null, parents: Set<ComponentId | null>) {
 		const { document } = this.canvas.editor
-		const container = parent === null ? this.canvas.svg.node : this.views.get(parent).visualization.node
+		const container = parent === null ? this.canvas.components.node : this.views.get(parent).visualization.node
 		const nodes = (parent === null ? document.components : document.get(parent).members).map((component) => {
 			if (!this.views.has(component.id)) {
 				showComponent(this.canvas, component as AnyComponent)

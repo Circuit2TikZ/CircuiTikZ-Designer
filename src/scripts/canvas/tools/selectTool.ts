@@ -54,7 +54,7 @@ export class SelectTool implements Tool {
 	private hovered: ComponentView | null = null
 
 	constructor(private readonly canvas: Canvas) {
-		this.rectangle = canvas.svg
+		this.rectangle = canvas.marks
 			.rect(0, 0)
 			.stroke({ width: 0.5, color: defaultStroke })
 			.fill("none")
@@ -276,7 +276,7 @@ export class SelectTool implements Tool {
 		const start = this.canvas.pointOf(event)
 		// with both keys, it is a new selection
 		this.box = { start, mode: event.shiftKey && isControl(event) ? "replace" : modeOf(event) }
-		this.canvas.svg.put(this.rectangle) // in front
+		this.canvas.marks.put(this.rectangle) // in front
 		this.rectangle.move(start.x, start.y)
 	}
 

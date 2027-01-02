@@ -52,7 +52,7 @@ export class App {
 	}
 
 	/** A handle of the selected component, e.g. "turn" or "voltage bump" */
-	handle = (name: string) => this.page.locator(`#canvas > [data-handle="${name}"]`)
+	handle = (name: string) => this.page.locator(`#marks > [data-handle="${name}"]`)
 
 	/** Drags a handle by a distance in cm (y upwards) */
 	async dragHandle(name: string, x: number, y: number) {

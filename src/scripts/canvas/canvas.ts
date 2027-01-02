@@ -34,8 +34,12 @@ const ZOOM_MAX = 10
 
 /** The drawing area: shows the components of an editor, the grid and the axes, and knows which part is visible */
 export class Canvas implements CanvasAccess {
-	/** The root, all components are in it */
+	/** The root, with the grid and the two layers */
 	public readonly svg: SVG.Svg
+	/** The layer of the components, in drawing order */
+	public readonly components: SVG.G
+	/** The layer above it, for everything that isn't part of the circuit: handles, selection, snap points, cursor */
+	public readonly marks: SVG.G
 	private readonly paper = SVG.SVG("#grid") as SVG.Rect
 	private readonly xAxis = SVG.SVG("#xAxis") as SVG.Line
 	private readonly yAxis = SVG.SVG("#yAxis") as SVG.Line
@@ -69,9 +73,11 @@ export class Canvas implements CanvasAccess {
 	) {
 		localStorage.removeItem("circuitikz-designer-view")
 		this.svg = new SVG.Svg(element)
+		this.components = this.svg.group().id("components")
+		this.marks = this.svg.group().id("marks")
 		this.views = new ComponentViews(this)
 		this.snapping = new Snapping(this)
-		this.cursor = new SnapCursor(this.svg)
+		this.cursor = new SnapCursor(this.marks)
 
 		// The canvas handlers call preventDefault() on mousedown/touchstart, which also keeps the focus in a
 		// previously used input field, where all keyboard shortcuts are ignored, or a button. So release the focus manually.

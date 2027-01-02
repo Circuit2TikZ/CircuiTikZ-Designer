@@ -95,9 +95,9 @@ export abstract class ComponentView<C extends Component = Component> {
 	) {
 		this.data = data
 		this.position = new SVG.Point()
-		this.selectionElement = canvas.svg.rect(0, 0).hide()
+		this.selectionElement = canvas.marks.rect(0, 0).hide()
 		this.selectionElement.node.classList.add("selectionElement")
-		this.visualization = canvas.svg.group()
+		this.visualization = canvas.components.group()
 		this.dragElement = this.visualization
 	}
 
@@ -105,6 +105,11 @@ export abstract class ComponentView<C extends Component = Component> {
 	 * Used by the snap controller to figure out which of the snapping points should be taken into account for snapping and if their should be additional snapping points, which are not normally part of the component (for example the center point of a node component, which should be snappable when moving this component but not snappable when being snapped to this component)
 	 */
 	public abstract getSnappingInfo(): SnappingInfo
+
+	/** The layer for its snap points */
+	public get marks(): SVG.G {
+		return this.canvas.marks
+	}
 
 	/** The select tool can move it from now on */
 	public makeDraggable(): void {
@@ -145,7 +150,7 @@ export abstract class ComponentView<C extends Component = Component> {
 
 	private showSeletedOrHovered() {
 		if (this.viewAsSelected || this.isHovered) {
-			this.canvas.svg.put(this.selectionElement)
+			this.canvas.marks.put(this.selectionElement)
 			this.selectionElement.show()
 			// It is drawn above the handles and must not take their mouse events. Set here, since subclasses replace it.
 			this.selectionElement.node.style.pointerEvents = "none"

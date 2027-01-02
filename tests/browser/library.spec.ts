@@ -39,7 +39,7 @@ async function expectRoundTrip(app: App, circuit: string) {
 	expect(await app.hasReport()).toBe(false)
 	expect((await app.components()).map(({ id }) => id)).toEqual(LIBRARY.map(({ id }) => id))
 	const drawnNothing = await app.page
-		.locator("#canvas > g.draggable")
+		.locator("#components > g.draggable")
 		.evaluateAll((all) => all.flatMap((g, index) => ((g as SVGGElement).getBBox().width ? [] : [index])))
 	expect(drawnNothing.map((index) => LIBRARY[index].id)).toEqual([])
 	expect(await app.exportSvg()).not.toMatch(/NaN|undefined|var\(/)

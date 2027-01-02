@@ -185,7 +185,7 @@ test("changed labels leave no glyphs behind", async ({ app, page }) => {
 test("numbers change a component and its pins, and come back from the exported code", async ({ app }) => {
 	await app.importText("\\node[rotary switch <->=4 in 60 wiper 20] at (4,4) {};")
 	expect(await app.hasReport()).toBe(false)
-	const contacts = () => app.page.locator("#canvas > g.draggable use, #canvas > g.draggable path").count()
+	const contacts = () => app.page.locator("#components > g.draggable use, #components > g.draggable path").count()
 	const before = await contacts()
 	const start = await app.components()
 	const positions = app.number("Positions")

@@ -169,7 +169,7 @@ test("the drawing order of one and of several components is changed", async ({ a
 		expect(await ids(app)).toEqual(["odiamondpole", "circ", "ocirc", "diamondpole"])
 		// drawn in the same order
 		const x = await app.page
-			.locator("#canvas > g.draggable")
+			.locator("#components > g.draggable")
 			.evaluateAll((all) => all.map((g) => g.getBoundingClientRect().x))
 		expect(x.map((value) => x.filter((other) => other < value).length)).toEqual([3, 0, 1, 2])
 	}

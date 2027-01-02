@@ -29,7 +29,7 @@ export class PinHighlight {
 			const ends = view instanceof NodeSymbolView ? view.pinEnds(this.pin) : null
 			if (!ends) continue
 			const [from, to] = ends
-			const line = this.canvas.svg.line(from.x, from.y, to.x, to.y).addClass("pinHighlight pointerNone")
+			const line = this.canvas.marks.line(from.x, from.y, to.x, to.y).addClass("pinHighlight pointerNone")
 			this.lines.push(line)
 		}
 	}

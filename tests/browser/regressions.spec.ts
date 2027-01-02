@@ -27,7 +27,7 @@ test("a label with € is shown", async ({ app, page }) => {
 	// MathJax 3 throws an error for characters that are missing in its table
 	await app.place("r", [2, 5], [4, 5])
 	await app.setLabel("5 €")
-	await expect(page.locator("#canvas > g.draggable :is(use, text)").first()).toBeAttached({ timeout: 500 })
+	await expect(page.locator("#components > g.draggable :is(use, text)").first()).toBeAttached({ timeout: 500 })
 })
 
 test("a selection box ends when the mouse is released outside of the canvas", async ({ app, page }) => {
@@ -101,7 +101,7 @@ test("the snap points stay on a component with an upright text while it is dragg
 		page.evaluate(() => {
 			const box = (element: Element) => element.getBoundingClientRect()
 			const text = box(document.querySelector("#canvas .clickBackground"))
-			const points = document.querySelectorAll('#canvas > circle[stroke="var(--canvas-handle)"]')
+			const points = document.querySelectorAll('#marks > circle[stroke="var(--canvas-handle)"]')
 			return Array.from(points, (point) => box(point).x - text.x)
 		})
 	// the whole drag has to be inside the window: Firefox sends no events outside
@@ -127,4 +127,41 @@ test("an imported path component turns around its own middle", async ({ app }) =
 	await app.importText("\\draw (3, 4) to[american resistor] (7, 4);")
 	await app.press("Control+r")
 	expect(await app.exportTikz()).toContain("(5, 6) to[american resistor] (5, 2)")
+})
+
+test("the marks for snapping, the cursor and the handles are drawn above filled components", async ({ app, page }) => {
+	// each filled component covers what is drawn before it
+	const covered = () =>
+		page.evaluate(() => {
+			const marks = document.querySelectorAll(
+				"#canvas circle[stroke^='var(--canvas-']:not([data-handle] *), #snapCursorUse, #canvas [data-handle], #canvas .selectionElement"
+			)
+			const last = [...document.querySelectorAll("#canvas g.draggable")].at(-1)
+			const isBelow = (mark: Element) =>
+				Boolean(mark.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_FOLLOWING)
+			return { marks: marks.length, below: [...marks].filter(isBelow).length }
+		})
+	const isNothingCovered = async (atLeast: number) => {
+		const { marks, below } = await covered()
+		expect(marks).toBeGreaterThanOrEqual(atLeast)
+		expect(below).toBe(0)
+	}
+	await app.importText("\\draw[fill=red] (1, 1) rectangle (4, 3);\n\\draw[fill=blue] (5, 1) rectangle (8, 3);")
+	await app.press("Escape")
+
+	// a wire that is started: the 9 points of each rectangle, and the cursor
+	await app.press("w")
+	await app.move(2, 2)
+	await isNothingCovered(19)
+	await app.click(2, 2)
+	await app.move(3, 2.5)
+	await isNothingCovered(19)
+	await app.press("Escape")
+
+	// a component that is added while another one has handles
+	await app.click(1.5, 2.5)
+	await isNothingCovered(1)
+	await app.press("Control+c")
+	await app.press("Control+v")
+	await isNothingCovered(1)
 })
