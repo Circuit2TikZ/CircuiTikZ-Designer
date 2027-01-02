@@ -1,0 +1,405 @@
+{
+	"version": 3,
+	"settings": {},
+	"components": [
+		{
+			"type": "node",
+			"name": "M",
+			"position": {
+				"x": 113.386,
+				"y": -188.976
+			},
+			"id": "muxdemux",
+			"options": {
+				"multipoles/muxdemux/NL": 2,
+				"multipoles/muxdemux/NR": 1,
+				"multipoles/muxdemux/NB": 1,
+				"multipoles/muxdemux/Lh": 4,
+				"multipoles/muxdemux/Rh": 2,
+				"multipoles/muxdemux/w": 2,
+				"multipoles/muxdemux/label/L1": "0",
+				"multipoles/muxdemux/label/L2": "1"
+			}
+		},
+		{
+			"type": "node",
+			"name": "F1",
+			"position": {
+				"x": 245.669,
+				"y": -157.228
+			},
+			"fillColor": "rgb(255,236,217)",
+			"id": "flipflop",
+			"options": {
+				"multipoles/flipflop/t1": "D",
+				"multipoles/flipflop/c3": 1,
+				"multipoles/flipflop/t6": "Q",
+				"multipoles/flipflop/td": "\\texttt{R}",
+				"multipoles/flipflop/nd": 1
+			}
+		},
+		{
+			"type": "node",
+			"name": "F2",
+			"position": {
+				"x": 377.953,
+				"y": -157.228
+			},
+			"fillColor": "rgb(255,236,217)",
+			"id": "flipflop",
+			"options": {
+				"multipoles/flipflop/t1": "D",
+				"multipoles/flipflop/c3": 1,
+				"multipoles/flipflop/t4": "\\ctikztextnot{Q}",
+				"multipoles/flipflop/t6": "Q",
+				"multipoles/flipflop/td": "\\texttt{R}",
+				"multipoles/flipflop/nd": 1
+			}
+		},
+		{
+			"type": "node",
+			"name": "G",
+			"position": {
+				"x": 538.583,
+				"y": -151.181
+			},
+			"fillColor": "rgb(230,230,255)",
+			"id": "american and port"
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 145.134,
+					"y": -188.976
+				},
+				{
+					"x": 203.339,
+					"y": -188.976
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["--"]
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 288,
+					"y": -188.976
+				},
+				{
+					"x": 335.622,
+					"y": -188.976
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["--"]
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 311.811,
+					"y": -188.976
+				},
+				{
+					"x": 311.811,
+					"y": -245.669
+				},
+				{
+					"x": 56.693,
+					"y": -210.142
+				},
+				{
+					"x": 81.638,
+					"y": -210.142
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["--", "-|", "--"]
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 311.811,
+					"y": -245.669
+				},
+				{
+					"x": 462.992,
+					"y": -161.764
+				},
+				{
+					"x": 486.198,
+					"y": -161.764
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["-|", "--"]
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 420.283,
+					"y": -125.48
+				},
+				{
+					"x": 462.992,
+					"y": -125.48
+				},
+				{
+					"x": 486.198,
+					"y": -140.598
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["--", "|-"]
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 37.795,
+					"y": -167.811
+				},
+				{
+					"x": 81.638,
+					"y": -167.811
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["--"]
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 37.795,
+					"y": -113.386
+				},
+				{
+					"x": 113.386,
+					"y": -146.646
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["-|"]
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 37.795,
+					"y": -75.591
+				},
+				{
+					"x": 188.976,
+					"y": -75.591
+				},
+				{
+					"x": 203.339,
+					"y": -125.48
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["--", "|-"]
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 188.976,
+					"y": -75.591
+				},
+				{
+					"x": 321.26,
+					"y": -75.591
+				},
+				{
+					"x": 335.622,
+					"y": -125.48
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["--", "|-"]
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 37.795,
+					"y": -37.795
+				},
+				{
+					"x": 245.669,
+					"y": -99.024
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["-|"]
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 245.669,
+					"y": -37.795
+				},
+				{
+					"x": 377.953,
+					"y": -99.024
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["-|"]
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 544.403,
+					"y": -151.181
+				},
+				{
+					"x": 576.378,
+					"y": -151.181
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["--"]
+		},
+		{
+			"type": "node",
+			"position": {
+				"x": 311.811,
+				"y": -188.976
+			},
+			"id": "circ"
+		},
+		{
+			"type": "node",
+			"position": {
+				"x": 311.811,
+				"y": -245.669
+			},
+			"id": "circ"
+		},
+		{
+			"type": "node",
+			"position": {
+				"x": 188.976,
+				"y": -75.591
+			},
+			"id": "circ"
+		},
+		{
+			"type": "node",
+			"position": {
+				"x": 245.669,
+				"y": -37.795
+			},
+			"id": "circ"
+		},
+		{
+			"type": "node",
+			"name": "a",
+			"label": {
+				"value": "$x$",
+				"anchor": "east",
+				"position": "west",
+				"relativeToComponent": true
+			},
+			"position": {
+				"x": 37.795,
+				"y": -167.811
+			},
+			"id": "ocirc"
+		},
+		{
+			"type": "node",
+			"name": "b",
+			"label": {
+				"value": "$\\mathrm{en}$",
+				"anchor": "east",
+				"position": "west",
+				"relativeToComponent": true
+			},
+			"position": {
+				"x": 37.795,
+				"y": -113.386
+			},
+			"id": "ocirc"
+		},
+		{
+			"type": "node",
+			"name": "c",
+			"label": {
+				"value": "$\\mathrm{clk}$",
+				"anchor": "east",
+				"position": "west",
+				"relativeToComponent": true
+			},
+			"position": {
+				"x": 37.795,
+				"y": -75.591
+			},
+			"id": "ocirc"
+		},
+		{
+			"type": "node",
+			"name": "d",
+			"label": {
+				"value": "$\\overline{\\mathrm{rst}}$",
+				"anchor": "east",
+				"position": "west",
+				"relativeToComponent": true
+			},
+			"position": {
+				"x": 37.795,
+				"y": -37.795
+			},
+			"id": "ocirc"
+		},
+		{
+			"type": "node",
+			"name": "e",
+			"label": {
+				"value": "$y$",
+				"anchor": "west",
+				"position": "east",
+				"relativeToComponent": true
+			},
+			"position": {
+				"x": 576.378,
+				"y": -151.181
+			},
+			"id": "ocirc"
+		}
+	]
+}

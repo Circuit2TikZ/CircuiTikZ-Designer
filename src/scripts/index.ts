@@ -5,30 +5,36 @@ import { listenToArrowKeys } from "./canvas/arrowKeys"
 import { loadMathJax } from "./canvas/mathJax"
 import { loadTextConverter } from "./canvas/textHelper"
 import { createTools } from "./canvas/tools/createTools"
-import { sizeOfFormula } from "./canvas/views/formulas"
+import { sizeOfLabel } from "./canvas/views/labelText"
 import type { App } from "./commands/app"
 import { Clipboard } from "./commands/clipboard"
 import { Editor } from "./editor/editor"
 import { Settings } from "./state/settings"
 import { ViewSettings } from "./state/viewSettings"
-import { ExportDialog } from "./ui/dialogs/exportDialog"
-import { GlobalDefaultsDialog } from "./ui/dialogs/globalDefaultsDialog"
-import { ImportDialog } from "./ui/dialogs/importDialog"
-import { ImportReport } from "./ui/dialogs/importReport"
-import { initHeader } from "./ui/header"
-import { initLibrary } from "./ui/library"
+import TabsDialog from "./ui/dialogs/TabsDialog.svelte"
+import ExportDialog from "./ui/dialogs/ExportDialog.svelte"
+import GlobalDefaultsDialog from "./ui/dialogs/GlobalDefaultsDialog.svelte"
+import ImportDialog from "./ui/dialogs/ImportDialog.svelte"
+import ImportReport from "./ui/dialogs/ImportReport.svelte"
+import HelpDialog from "./ui/dialogs/HelpDialog.svelte"
+import AboutDialog from "./ui/dialogs/AboutDialog.svelte"
+import PhoneMessage from "./ui/dialogs/PhoneMessage.svelte"
+import Header from "./ui/header/Header.svelte"
+import Toolbar from "./ui/header/Toolbar.svelte"
+import Library from "./ui/library/Library.svelte"
+import { LibraryState } from "./ui/library/libraryState.svelte"
 import Panel from "./ui/panel/Panel.svelte"
 import { PanelState } from "./ui/panel/panelState.svelte"
 import { listenToShortcuts } from "./ui/shortcuts"
 import { Tabs } from "./ui/tabs"
-import { Tooltips } from "./ui/tooltips"
-import { showWarning } from "./ui/warningToast"
+import { recentColors } from "./ui/recentColors.svelte"
+import Warning from "./ui/dialogs/Warning.svelte"
 import { mount } from "svelte"
-import { version } from "../../package.json"
 
 const settings = new Settings(window.matchMedia("(prefers-color-scheme: dark)").matches)
+recentColors.connect(settings)
 const view = new ViewSettings()
-const editor: Editor = new Editor({ formula: sizeOfFormula, bounds: (id) => canvas.boundsOf(id) })
+const editor: Editor = new Editor({ label: sizeOfLabel, bounds: (id) => canvas.boundsOf(id) })
 const canvas = new Canvas(document.querySelector<SVGSVGElement>("#canvas"), editor, view)
 
 const app: App = {
@@ -37,32 +43,63 @@ const app: App = {
 	...createTools(canvas),
 	clipboard: new Clipboard((content) => tabs.send("clipboard", content)),
 	page: {
-		openLibrary: () => document.getElementById("addComponentButton").click(),
+		openLibrary: () => library.open(),
+		showUsed: (entry) => library.addRecent(entry),
 		openImport: (tab) => importDialog.open(tab),
-		showSaveFile: (json) => exportDialog.exportJSON(json),
-		showTikz: (code) => exportDialog.exportCircuiTikZ(code),
-		showSvg: (parts) => exportDialog.exportSVG(parts),
-		warn: showWarning,
+		showSaveFile: (json) => exportDialog.showJson(json),
+		showTikz: (code) => exportDialog.showTikz(code),
+		showSvg: (parts) => exportDialog.showSvg(parts),
+		warn: (message) => warning.show(message),
 	},
 }
 
-for (const element of document.getElementsByClassName("version")) {
-	element.textContent = `v${version}`
-}
-initHeader(app, settings)
+const library = new LibraryState(app, settings)
+settings.subscribe(() => {
+	document.documentElement.setAttribute("data-theme", settings.darkMode ? "dark" : "light")
+})
+document.getElementById("canvas").addEventListener("pointerdown", () => library.closeIfNarrow())
+mount(Header, {
+	target: document.getElementById("header"),
+	props: {
+		app,
+		settings,
+		open(dialog) {
+			if (dialog === "defaults") globalDefaults.open()
+			else if (dialog === "about") aboutDialog.open()
+			else if (dialog === "tabs") void tabsDialog.open()
+			else helpDialog.open()
+		},
+	},
+})
+mount(Toolbar, { target: document.getElementById("toolbar"), props: { app, library } })
 mount(Panel, {
 	target: document.getElementById("properties"),
-	props: { app, view, panel: new PanelState(app), tooltips: new Tooltips() },
+	props: { app, view, panel: new PanelState(app) },
 })
-new GlobalDefaultsDialog(app)
-const exportDialog = new ExportDialog(view)
-const importDialog = new ImportDialog(app, new ImportReport())
+/** Where the dialogs and other popups are */
+const overlays = document.getElementById("overlays")
+const warning = mount(Warning, { target: overlays })
+const phoneMessage = mount(PhoneMessage, { target: overlays, props: { settings } })
+const helpDialog = mount(HelpDialog, { target: overlays })
+const aboutDialog = mount(AboutDialog, { target: overlays })
+const globalDefaults = mount(GlobalDefaultsDialog, { target: overlays, props: { app } })
+const exportDialog = mount(ExportDialog, { target: overlays, props: { view } })
+const importReport = mount(ImportReport, {
+	target: overlays,
+	props: { retry: (text, format) => importDialog.retry(text, format) },
+})
+const importDialog = mount(ImportDialog, {
+	target: overlays,
+	props: { app, report: (result) => importReport.show(result) },
+})
 const tabs = new Tabs(app, view)
+const tabsDialog = mount(TabsDialog, { target: overlays, props: { tabs } })
 
 // The circuit can only be drawn with the fonts and MathJax
 await Promise.all([loadMathJax(), document.fonts.load("1em Computer Modern Serif"), loadTextConverter()])
-document.getElementById("loadingSpinner")?.classList.add("d-none")
-initLibrary(app)
+document.getElementById("loading").hidden = true
+mount(Library, { target: document.getElementById("library"), props: { library } })
 listenToShortcuts(app)
 listenToArrowKeys(canvas)
 tabs.open()
+phoneMessage.showOnPhone()

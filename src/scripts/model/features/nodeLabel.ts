@@ -27,13 +27,14 @@ import {
 	sub,
 	tikzCoordinate,
 	transformed,
+	valueLike,
 	type Vector,
 } from "../values.ts"
 import type { NodePlace } from "../geometry/nodePlace.ts"
 
 /** The label beside a node */
 export interface NodeLabel {
-	/** A formula without the $ signs. The component has no label if it is empty. */
+	/** LaTeX code, with formulas in $ signs. The component has no label if it is empty. */
 	readonly value: string
 	/** The point of the label that is at the component, or "default": the one towards the component */
 	readonly anchor: string
@@ -155,7 +156,7 @@ export function placeBoxLabel({ label }: WithNodeLabel, middle: Vector, size: Ve
 /**
  * How far the label has to be moved
  *
- * @param bounds of the formula where it is now
+ * @param bounds of the text where it is now
  */
 export function offsetOfLabel({ label }: WithNodeLabel, { anchor, at }: LabelPlace, { min, max }: Box): Vector {
 	const { direction } = anchor
@@ -179,7 +180,7 @@ export function nodeLabelTikz(
 	return {
 		position: `(${shifts.length > 0 ? `[${shifts.join(", ")}]` : ""}${reference})`,
 		options: [`anchor=${anchor.name}`],
-		content: coloredTikz(`$${label.value}$`, label.color),
+		content: coloredTikz(label.value, label.color),
 		additionalNodes: [],
 	}
 }
@@ -189,7 +190,7 @@ export function nodeLabelRows({ label }: WithNodeLabel): Row<WithNodeLabel>[] {
 	return [
 		header("label", "Label", "label:header"),
 		{
-			type: "formula",
+			type: "labelText",
 			id: "label:label",
 			category: "label",
 			label: "Label",
@@ -202,6 +203,7 @@ export function nodeLabelRows({ label }: WithNodeLabel): Row<WithNodeLabel>[] {
 			category: "label",
 			label: "Relative to",
 			value: label.relativeToComponent ? "component" : "canvas",
+			standard: "canvas",
 			entries: [
 				{ key: "canvas", name: "Canvas" },
 				{ key: "component", name: "Component" },
@@ -214,6 +216,7 @@ export function nodeLabelRows({ label }: WithNodeLabel): Row<WithNodeLabel>[] {
 			category: "label",
 			label: "Anchor",
 			value: label.anchor,
+			standard: DEFAULT_DIRECTION,
 			entries: directionEntries,
 			set: (anchor) => change({ anchor }),
 		},
@@ -223,6 +226,7 @@ export function nodeLabelRows({ label }: WithNodeLabel): Row<WithNodeLabel>[] {
 			category: "label",
 			label: "Position",
 			value: label.position,
+			standard: DEFAULT_DIRECTION,
 			entries: directionEntries,
 			set: (position) => change({ position }),
 		},
@@ -232,6 +236,7 @@ export function nodeLabelRows({ label }: WithNodeLabel): Row<WithNodeLabel>[] {
 			category: "label",
 			label: "Gap",
 			value: label.distance.value,
+			standard: valueLike(DEFAULT_DISTANCE, label.distance),
 			unit: label.distance.unit,
 			slider: { min: -0.5, max: 1, step: 0.01 },
 			typed: { min: -MAX_FACTOR, max: MAX_FACTOR },

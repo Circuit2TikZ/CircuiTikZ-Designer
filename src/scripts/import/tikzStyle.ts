@@ -1,9 +1,9 @@
 /**
  * Small, DOM-free readers for the style syntax the Designer writes into its CircuiTikZ export
  * (colours, `\textcolor`, escaped text, dimensions, dash patterns). The transformer uses them to
- * turn that export back into save objects; they have no other dependencies, so the Node test
- * harness can check them directly.
+ * turn that export back into save objects.
  */
+import { findMathEnd } from "../ctikz/latexText.ts"
 
 /** The xcolor base colours, as `rgb(r,g,b)`. */
 const XCOLOR_BASE: Record<string, [number, number, number]> = {
@@ -111,17 +111,10 @@ export function splitTextColor(content: string): { color?: string; body: string 
 	return { color: tikzColorToCss(color.body), body: body.body }
 }
 
-/** `$math$` (the whole string, once) without its dollars; undefined if it isn't a single math run. */
-export function mathContent(s: string): string | undefined {
-	const t = s.trim()
-	if (t.length < 2 || !t.startsWith("$") || !t.endsWith("$")) return undefined
-	const inner = t.slice(1, -1)
-	// `$a$ and $b$` is text with two math runs, not one formula.
-	for (let i = 0; i < inner.length; i++) {
-		if (inner[i] === "\\") i++
-		else if (inner[i] === "$") return undefined
-	}
-	return inner.trim()
+/** The text of a label as it is saved: without braces around it. An empty formula is no label. */
+export function labelText(value: string): string {
+	const text = stripBraces(value)
+	return /^\$\s*\$$/.test(text) ? "" : text
 }
 
 const UNESCAPES: [RegExp, string][] = [
@@ -145,8 +138,8 @@ export function unescapeTikzText(s: string): string {
 			while (i < line.length) {
 				// Copy math runs verbatim.
 				if (line[i] === "$" && line[i - 1] !== "\\") {
-					let j = i + 1
-					while (j < line.length && !(line[j] === "$" && line[j - 1] !== "\\")) j++
+					const end = findMathEnd(line, i + 1)
+					const j = end < 0 ? line.length : end
 					out += line.slice(i, j + 1)
 					i = j + 1
 					continue

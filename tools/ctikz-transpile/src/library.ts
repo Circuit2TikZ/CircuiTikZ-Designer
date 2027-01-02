@@ -10,7 +10,6 @@ import type {
 	LibraryComponent,
 	LibraryNumber,
 	LibraryOption,
-	LibraryPreset,
 } from "../../../src/scripts/ctikz/library.ts"
 import { header } from "./codegen.ts"
 import { ctikzVersion } from "./load.ts"
@@ -45,7 +44,8 @@ interface Settings {
 	numbers: NumberRule[]
 	colors: LibraryColor[]
 	add: { type: "node" | "path"; id: string; after: string; fillable: boolean }[]
-	presets: LibraryPreset[]
+	aliases: Record<string, string>
+	hidden: string[]
 	skip: string[]
 }
 
@@ -63,6 +63,8 @@ function readSettings(): Settings {
 	// comments (the file has no "//" inside strings) and trailing commas
 	return JSON.parse(text.replace(/\/\/.*$/gm, "").replace(/,(\s*[}\]])/g, "$1"))
 }
+
+const wordsOf = (text: string): string[] => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []
 
 /** The components, without what needs the generated drawing code */
 export function listComponents(settings = readSettings()): Listed[] {
@@ -95,7 +97,7 @@ export function listComponents(settings = readSettings()): Listed[] {
 			anchors: [],
 		})
 	}
-	for (const id of [...Object.keys(settings.names), ...Object.values(settings.pins).flat()])
+	for (const id of [...Object.keys(settings.names), ...Object.values(settings.pins).flat(), ...settings.hidden])
 		if (!listed.has(id)) throw new Error(`library.jsonc: the manual has no component ${id}`)
 
 	// the order of the groups, then nodes before paths, then the order of the manual
@@ -129,6 +131,16 @@ export async function buildLibrary(): Promise<LibraryComponent[]> {
 	)
 	// only for comparisons, so the size of the texts doesn't matter
 	const metrics = () => ({ w: 5, h: 5, d: 1 })
+
+	const aliases = Object.entries(settings.aliases).flatMap(([names, words]) =>
+		names.split(",").map((name) => ({ name, parts: wordsOf(name), words: wordsOf(words), isUsed: false }))
+	)
+	const aliasesOf = (name: string): string[] => {
+		const own = wordsOf(name)
+		const found = aliases.filter(({ parts }) => parts.every((part) => own.some((word) => word.startsWith(part))))
+		found.forEach((alias) => (alias.isUsed = true))
+		return [...new Set(found.flatMap(({ words }) => words))]
+	}
 
 	const library: LibraryComponent[] = []
 	for (const { type, id, name, group, fillable, anchors } of listComponents(settings)) {
@@ -215,11 +227,14 @@ export async function buildLibrary(): Promise<LibraryComponent[]> {
 		const read = keysRead(type, id, [])
 		const texts = blockTextsOf(read)
 		const colors = settings.colors.filter(({ key }) => read.includes(key))
+		const otherNames = aliasesOf(name)
 		const component: LibraryComponent = {
 			type,
 			id,
 			name,
+			...(otherNames.length ? { aliases: otherNames } : {}),
 			group,
+			...(settings.hidden.includes(id) ? { hidden: true } : {}),
 			fillable: fillable && changes([], "red"),
 			pins,
 			options,
@@ -233,31 +248,20 @@ export async function buildLibrary(): Promise<LibraryComponent[]> {
 		if (missing.length > 0) throw new Error(`${id} has no anchor ${missing.join(", ")}`)
 		library.push(component)
 	}
+	const unused = aliases.find(({ isUsed }) => !isUsed)
+	if (unused) throw new Error(`library.jsonc: no component has the name "${unused.name.trim()}" of the aliases`)
 	return library
 }
 
-/** The buttons of the library for a component with options */
-export function listPresets(): LibraryPreset[] {
-	return readSettings().presets
-}
-
 export function libraryCode(library: LibraryComponent[]): string {
-	const presets = listPresets()
-	for (const { id, name } of presets)
-		if (!library.some((component) => component.id === id)) throw new Error(`${name}: there is no component ${id}`)
 	return [
 		...header(ctikzVersion()),
-		'import type { LibraryComponent, LibraryPreset } from "../../scripts/ctikz/library.ts"',
+		'import type { LibraryComponent } from "../../scripts/ctikz/library.ts"',
 		"",
 		"/** The components of the app in the order of the library, see tools/ctikz-transpile/library.jsonc */",
 		"export const LIBRARY: LibraryComponent[] = [",
 		// one component per line, for readable diffs
 		...library.map((component) => `\t${JSON.stringify(component)},`),
-		"]",
-		"",
-		"/** More buttons of the library: components with options */",
-		"export const PRESETS: LibraryPreset[] = [",
-		...presets.map((preset) => `\t${JSON.stringify(preset)},`),
 		"]",
 		"",
 	].join("\n")

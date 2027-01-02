@@ -33,22 +33,22 @@ test("the tab management lists, opens and deletes circuits", async ({ app, conte
 	await other.page.close({ runBeforeUnload: true })
 	await expect.poll(() => other.page.isClosed()).toBe(true)
 
-	const rows = app.page.locator("#tabManagementTableBody tr")
-	const open = () => app.page.locator('[data-bs-target="#tabManagementModal"]').click()
+	const rows = app.page.locator("#tabManagementModal li")
+	const open = () => app.page.locator("#tabsButton").click()
 	await open()
 	await expect(rows.nth(0)).toContainText("This tab")
-	await expect(rows.nth(1).locator("td").nth(1)).toHaveText("2")
+	await expect(rows.nth(1)).toContainText("2 components")
 	const opening = context.waitForEvent("page")
 	await rows.nth(1).getByRole("button", { name: "Open", exact: true }).click()
 	const reopened = new App(await opening)
-	await expect(reopened.page.locator("#loadingSpinner")).toBeHidden()
+	await expect(reopened.page.locator("#canvas")).toBeVisible()
+	await expect(reopened.page.locator("#loading")).toBeHidden()
 	await expect.poll(async () => (await reopened.components()).length).toBe(2)
-	await expect(rows.nth(1)).toContainText("Highlight tab")
+	await expect(rows.nth(1)).toContainText("Highlight")
 
 	await reopened.page.close({ runBeforeUnload: true })
-	await rows.nth(1).getByRole("button", { name: "delete" }).click()
-	// the circuit of this tab and the button for a new one
-	await expect(rows).toHaveCount(2)
+	await rows.nth(1).getByRole("button", { name: "Delete" }).click()
+	await expect(rows).toHaveCount(1)
 })
 
 test("a circuit of a newer version is not touched", async ({ app, context, errors: _ }) => {
@@ -56,7 +56,8 @@ test("a circuit of a newer version is not touched", async ({ app, context, error
 	await app.page.goto("about:blank")
 	const other = await context.newPage()
 	// before the app starts
-	await other.goto("/manifest.webmanifest")
+	await other.route("/empty", (route) => route.fulfill({ contentType: "text/html", body: "" }))
+	await other.goto("/empty")
 	const change = (version?: number) =>
 		other.evaluate(
 			(version) =>

@@ -1,16 +1,25 @@
 import * as SVG from "@svgdotjs/svg.js"
 
 export const selectedBoxWidth = 1
-export const selectionColor = "var(--bs-red)"
-export const referenceColor = "var(--bs-cyan)"
+export const selectionColor = "var(--canvas-selection)"
+export const referenceColor = "var(--canvas-handle)"
 export const hoverColor = "#FF00FF" // magenta
 
 export const selectionSize = 16
-/** The square at a point that can be dragged, in front of everything */
+export const cornersOf = ({ x, y, x2, y2 }: SVG.Box, matrix = new SVG.Matrix()): SVG.Point[] =>
+	[
+		[x, y],
+		[x2, y],
+		[x2, y2],
+		[x, y2],
+	].map(([x, y]) => new SVG.Point(x, y).transform(matrix))
+
+/** The square at a point that can be dragged, in front of everything. Hollow, so that the point stays visible. */
 export function resizeHandle(svg: SVG.Svg): SVG.Element {
 	const handle = svg.group()
-	handle.rect(10, 10).fill("transparent").stroke("none")
-	handle.rect(5, 5).fill("var(--bs-cyan)").stroke("none").move(2.5, 2.5)
+	// larger for fingers, see canvas.css
+	handle.rect(10, 10).fill("transparent").stroke("none").addClass("handleArea")
+	handle.rect(5, 5).fill("none").stroke({ color: "var(--canvas-handle)", width: 1 }).move(2.5, 2.5)
 	return handle
 }
 

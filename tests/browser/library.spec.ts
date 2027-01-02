@@ -68,27 +68,54 @@ test("so is every component with all of its options", async ({ app }) => {
 	for (const option of ["bodydiode", "tr circle", "box only"]) expect(tikz).toContain(option)
 })
 
-test("the library has a button for every component, and its search finds them", async ({ app, page }) => {
-	const titles = await page
-		.locator(".libComponent")
-		.evaluateAll((all) => all.map((button: HTMLElement) => button.title))
-	expect(LIBRARY.filter(({ name }) => !titles.includes(name)).map(({ id }) => id)).toEqual([])
-
-	const visible = page.locator(".libComponent:visible")
-	const input = page.locator("#componentFilterInput")
+test("the library is searched, used and closed", async ({ app, page }) => {
+	const { library, search } = app
+	const hits = library.getByRole("option")
+	const ids = async () => (await app.components()).map(({ id, type }) => id ?? type)
 	await app.press("q")
-	await expect(input).toBeFocused()
-	await input.fill("zzzzzz")
-	await expect(visible).toHaveCount(0)
-	// special characters are no mistakes
-	for (const text of ["(", "[", "\\", "*", "+", "?"]) await input.fill(text)
-	await input.fill("op amp")
-	await expect(page.locator('.libComponent[title="NMOS"]')).toBeHidden()
-	await page.locator('.libComponent[title="Operational amplifier"]').click()
-	await page.locator("#leftOffcanvas").waitFor({ state: "hidden" })
-	await app.click(5, 4)
+	await expect(search).toBeFocused()
+
+	// without the mouse. It stays open beside the canvas, and the next keys are shortcuts again.
+	await search.fill("nmos body")
+	await search.press("ArrowDown")
+	await expect(hits.nth(1)).toHaveAttribute("aria-selected", "true")
+	await search.press("Enter")
+	await app.click(2, 3)
 	await app.press("Escape")
-	expect(await app.components()).toMatchObject([{ type: "node", id: "op amp" }])
+	expect(await app.components()).toMatchObject([{ id: "nmosd", options: { bodydiode: true } }])
+	await app.place("g", [4, 3])
+	expect(await ids()).toEqual(["nmosd", "ground"])
+	await expect(library).toBeVisible()
+
+	// the next search starts again, and has what was used at the top
+	await app.press("q")
+	await expect(search).toHaveValue("")
+	const recent = library.getByRole("region", { name: "Recently used" })
+	await expect(recent.getByRole("button")).toHaveText(["Ground", "NMOS (depletion)"])
+	await search.fill("zzzzzz")
+	await expect(hits).toHaveCount(0)
+	await expect(library).toContainText("Nothing is called")
+	await search.press("Escape")
+
+	// Enter finishes a wire, and doesn't press the button of the library again
+	await library.getByRole("button", { name: "Wire", exact: true }).click()
+	await app.click(1, 1)
+	await app.click(3, 1)
+	await app.press("Enter")
+	await app.press("Escape")
+	expect(await ids()).toEqual(["nmosd", "ground", "wire"])
+	await library.getByRole("button", { name: /^Tubes/ }).click()
+	await expect(library.getByRole("button", { name: "Triode" })).toBeVisible()
+
+	// over the canvas in a small window: it closes as soon as something is placed, or with a click beside it
+	await page.setViewportSize({ width: 900, height: 700 })
+	await expect(library).toBeHidden()
+	await app.pick("Triode")
+	await app.press("Escape")
+	await app.press("q")
+	await expect(library).toBeVisible()
+	await page.mouse.click(500, 600)
+	await expect(library).toBeHidden()
 })
 
 const shortcuts = {

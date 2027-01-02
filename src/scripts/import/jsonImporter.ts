@@ -92,7 +92,7 @@ export function importFromJSON(sourceText: string): ImportResult {
 		}
 	}
 	if (root.version === undefined) {
-		collector.warning("This save file has no 'version' field. It is read like a file of the current version.", {
+		collector.warning("This save file has no 'version' field. It is read like one of an older version.", {
 			code: "schema-version",
 		})
 	}

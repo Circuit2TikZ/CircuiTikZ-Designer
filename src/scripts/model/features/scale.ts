@@ -19,10 +19,11 @@ export const pathScaleTikz = ({ scale }: WithScale): string[] =>
 /** What the rows of both scales have in common */
 const scaleRow = <Data>(value: number, set: (value: number) => Partial<Data>): Row<Data> => ({
 	type: "number",
-	id: "manipulation:scale",
-	category: "manipulation",
+	id: "place:scale",
+	category: "place",
 	label: "Scale",
 	value,
+	standard: 1,
 	unit: "",
 	slider: { min: 0.1, max: 10, step: 0.01 },
 	typed: { min: 0.1, max: MAX_FACTOR },

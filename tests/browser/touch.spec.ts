@@ -1,7 +1,7 @@
 import { type CDPSession, devices, type Page } from "@playwright/test"
 import { type App, expect, test } from "./app"
 
-const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices["Pixel 7"]
+const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices["Galaxy Tab S4"]
 test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch })
 
 /** The position of a point of the drawing on the screen, in cm */
@@ -36,23 +36,17 @@ async function touch(
 	}
 	await session.send("Input.dispatchTouchEvent", { type, touchPoints })
 }
-const fromLibrary = async (app: App, title: string) => {
-	await app.page.locator("#addComponentButton").tap()
-	await app.page.locator("#componentFilterInput").fill(title)
-	await app.page.locator(`.libComponent[title="${title}"]`).tap()
-	await expect(app.page.locator("#leftOffcanvas")).toBeHidden()
-}
 /** Reads the saved circuit, the menu is folded on small screens */
 const components = async (app: App) => {
 	await app.page.locator("#saveButton").evaluate((button: HTMLElement) => button.click())
 	const saved = JSON.parse(await app.page.locator("#exportedContent").inputValue())
-	await app.page.locator("#exportModal .btn-close").tap()
+	await app.page.locator("#exportModal [aria-label=Close]").tap()
 	await expect(app.page.locator("#exportModal")).toBeHidden()
 	return saved.components
 }
 
 test("a component is placed with a tap and dragged with a finger", async ({ app }) => {
-	await fromLibrary(app, "NMOS")
+	await app.pick("NMOS")
 	await tap(app, 2, 2)
 	expect(await components(app)).toMatchObject([{ id: "nmos" }])
 	// unlike with the mouse, placing doesn't go on
@@ -68,7 +62,7 @@ test("a component is placed with a tap and dragged with a finger", async ({ app 
 })
 
 test("resistors and wires are placed with taps", async ({ app, page }) => {
-	await fromLibrary(app, "Resistor (american)")
+	await app.pick("Resistor (american)")
 	await tap(app, 1, 2)
 	await tap(app, 3, 2)
 	await page.locator("#modeDrawLine").evaluate((button: HTMLElement) => button.click())
@@ -84,7 +78,7 @@ test("resistors and wires are placed with taps", async ({ app, page }) => {
 })
 
 test("two fingers move the canvas, also during a drag", async ({ app }) => {
-	await fromLibrary(app, "NMOS")
+	await app.pick("NMOS")
 	await tap(app, 2, 2)
 	await touch(app, "touchStart", [2, 2])
 	await touch(app, "touchMove", [2, 3])
@@ -92,20 +86,20 @@ test("two fingers move the canvas, also during a drag", async ({ app }) => {
 	await touch(app, "touchMove", [2, 4], [3, 4])
 	await touch(app, "touchEnd")
 	// still usable
-	await fromLibrary(app, "PMOS")
+	await app.pick("PMOS")
 	await tap(app, 1, 1)
 	expect(await components(app)).toHaveLength(2)
 	await expect(app.page.locator("#canvas .dragging")).toHaveCount(0)
 })
 
 test("a canceled touch leaves the app usable", async ({ app }) => {
-	await fromLibrary(app, "NMOS")
+	await app.pick("NMOS")
 	await tap(app, 2, 2)
 	await touch(app, "touchStart", [2, 2])
 	await touch(app, "touchMove", [2, 3])
 	// e.g. a call comes in
 	await touch(app, "touchCancel")
-	await fromLibrary(app, "PMOS")
+	await app.pick("PMOS")
 	await tap(app, 1, 1)
 	expect(await components(app)).toHaveLength(2)
 	await expect(app.page.locator("#canvas .dragging")).toHaveCount(0)
@@ -113,11 +107,51 @@ test("a canceled touch leaves the app usable", async ({ app }) => {
 
 test("a tap erases only the component in front", async ({ app, page }) => {
 	for (const title of ["NMOS", "PMOS"]) {
-		await fromLibrary(app, title)
+		await app.pick(title)
 		await tap(app, 2, 2)
 	}
 	expect(await components(app)).toHaveLength(2)
 	await page.locator("#modeEraser").evaluate((button: HTMLElement) => button.click())
 	await tap(app, 2, 2)
 	expect((await components(app)).map(({ id }) => id)).toEqual(["nmos"])
+})
+
+test.describe("on a phone", () => {
+	const { viewport, userAgent, deviceScaleFactor } = devices["Pixel 7"]
+	test.use({ viewport, screen: viewport, userAgent, deviceScaleFactor })
+
+	test("a message says once that the app is made for larger screens", async ({ app, page }) => {
+		const message = page.getByRole("dialog", { name: "Made for larger screens" })
+		await message.getByRole("button", { name: "Continue anyway" }).tap()
+		await expect(message).toBeHidden()
+		// the app can be used
+		await app.pick("NMOS")
+		await tap(app, 2, 2)
+		expect(await components(app)).toMatchObject([{ id: "nmos" }])
+		await app.open()
+		await expect(page.locator("#canvas .draggable")).toHaveCount(1)
+		await expect(message).toBeHidden()
+	})
+})
+
+test("a handle is caught with a finger beside it", async ({ app, page }) => {
+	await app.pick("NMOS")
+	await tap(app, 3, 3)
+	await tap(app, 3, 3)
+	const handle = page.locator('#canvas > [data-handle="turn"]')
+	const { x, y, width, height } = await handle.boundingBox()
+	const [[left, top], [right]] = [await toScreen(app, 0, 0), await toScreen(app, 1, 0)]
+	const toDrawing = (x: number, y: number): [number, number] => [
+		(x - left) / (right - left),
+		(top - y) / (right - left),
+	]
+	// 20 px from its middle
+	const beside = toDrawing(x + width / 2 + 20, y + height / 2)
+	await touch(app, "touchStart", beside)
+	await touch(app, "touchMove", [4, 4])
+	await touch(app, "touchMove", [5, 3])
+	await touch(app, "touchEnd")
+	const [{ rotation, position }] = await components(app)
+	expect(rotation).toBeTruthy()
+	expect(position).toMatchObject({ x: expect.closeTo((3 * 96) / 2.54, 0) })
 })

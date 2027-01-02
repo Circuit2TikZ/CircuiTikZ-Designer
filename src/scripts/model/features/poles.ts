@@ -108,6 +108,7 @@ export function polesRows({ poles }: WithPoles): Row<WithPoles>[] {
 		category: "options",
 		label,
 		value: poles[side],
+		standard: "none",
 		entries: poleChoices,
 		set: (key) => ({ poles: { ...poles, [side]: key } }),
 	})

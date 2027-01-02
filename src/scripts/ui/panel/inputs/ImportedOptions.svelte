@@ -1,51 +1,30 @@
 <script lang="ts">
-	import { type InputProps, tooltipOf } from "./input"
+	import type { InputProps } from "./input"
+	import IconButton from "../../components/IconButton.svelte"
 
 	let { rows, change, finish }: InputProps<"importedOptions"> = $props()
-	const isDrawn = $derived(rows.every(({ drawn }) => drawn))
-
-	/** The options of all components, as they are shown */
-	const options = $derived.by(() => {
-		const values = new Map<string, Set<string>>()
-		for (const [key, value] of rows.flatMap((row) => Object.entries(row.value))) {
-			values.set(key, (values.get(key) ?? new Set()).add(String(value)))
-		}
-		return [...values].map(([key, [first, ...others]]) => ({
-			key,
-			text:
-				others.length > 0 ? `${key} (different values)`
-				: first === "true" ? key
-				: `${key}=${first}`,
-		}))
-	})
-
-	function remove(key: string) {
-		change((row) => {
-			const { [key]: _, ...rest } = row.value
-			return row.set(rest)
-		})
-		finish()
-	}
+	const options = $derived([...new Map(rows.flatMap((row) => Object.entries(row.value)))])
 </script>
 
-<div
-	class={[
-		"mx-0 my-2 p-2 border border-info-subtle bg-info-subtle rounded text-info-emphasis",
-		options.length === 0 && "d-none",
-	]}
-	{...tooltipOf(rows[0].tooltip)}>
-	<div>{rows[0].label}</div>
-	<div>
-		{#each options as { key, text } (key)}
-			<div class="d-flex align-items-center mt-1">
-				<span class="flex-grow-1 text-break">{text}{isDrawn ? "" : " (not drawn)"}</span>
-				<button
-					type="button"
-					class="btn-close ms-2 flex-shrink-0"
-					title="Remove this option"
-					aria-label="Remove {text}"
-					onclick={() => remove(key)}></button>
+{#if options.length > 0}
+	<div class="bg-muted my-1 rounded-md p-2" title={rows[0].tooltip}>
+		<p class="text-muted-foreground pb-1 text-xs">{rows[0].label}</p>
+		{#each options as [key, value] (key)}
+			<div class="flex items-center gap-2">
+				<code class="flex-1 text-xs break-words">{value === true ? key : `${key}=${value}`}</code>
+				<IconButton
+					label="Remove this option"
+					icon="close"
+					size="icon-xs"
+					side="left"
+					onclick={() => {
+						change((row) => {
+							const { [key]: _, ...rest } = row.value
+							return row.set(rest)
+						})
+						finish()
+					}} />
 			</div>
 		{/each}
 	</div>
-</div>
+{/if}

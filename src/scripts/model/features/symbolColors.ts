@@ -5,7 +5,7 @@ import { header, type Row } from "../rows.ts"
 /**
  * The colors of a symbol: of its lines, and a fill color if its shape can be filled. They are kept as they were saved.
  * Unlike the stroke and the fill of a rectangle, the drawing has parts with other colors. So the canvas sets them as CSS
- * variables (root defaults in styles.scss): `--stroke-color` for the drawing and `--fill-color` for the fillable parts.
+ * variables (root defaults in canvas.css): `--stroke-color` for the drawing and `--fill-color` for the fillable parts.
  */
 export interface WithSymbolColors {
 	readonly drawColor: Color

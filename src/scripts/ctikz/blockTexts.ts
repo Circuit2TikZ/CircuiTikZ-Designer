@@ -1,7 +1,7 @@
 // The texts inside of blocks, e.g. `twoport, t=ADC`. No browser imports, so the tests can load this file.
 import type { OptionValue } from "../save/legacyOptions.ts"
+import { hasClosedBraces } from "./latexText.ts"
 import { tikzOption } from "./optionSwitches.ts"
-import { hasClosedBraces, pinTextProblem } from "./pinLabels.ts"
 
 /** CircuiTikZ's key of a text. It is also the key in save files. */
 export type BlockText = "t" | "t1" | "t2"
@@ -57,9 +57,4 @@ export function takeBlockText(key: BlockText, options: Record<string, OptionValu
 	const text = String(options[saved])
 	delete options[saved]
 	return text
-}
-
-/** What is wrong with a text, or "". It can start with a size, like `\small ADC`. */
-export function blockTextProblem(text: string): string {
-	return pinTextProblem(text.replace(/^\\(?:tiny|scriptsize|footnotesize|small|normalsize|large)(?![a-zA-Z])/, ""))
 }

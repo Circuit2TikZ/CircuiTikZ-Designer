@@ -1,4 +1,10 @@
-import { type Annotation, createPathPlacer, type PlacedPath, type TextPlacement } from "../../ctikz/annotations.ts"
+import {
+	type Annotation,
+	createPathPlacer,
+	type PlacedPath,
+	type TextPlacement,
+	type VoltageAnnotation,
+} from "../../ctikz/annotations.ts"
 import type { PathPlacement } from "../../ctikz/nodeDrawing.ts"
 import { PX } from "../../ctikz/svg.ts"
 import { drawPathCurrent, type WithCurrent } from "../features/current.ts"
@@ -17,7 +23,7 @@ export interface PathTexts {
 	placePath: ReturnType<typeof createPathPlacer>
 	/** These three are relative to the first point, in pt */
 	label: TextPlacement | null
-	voltage: Annotation | null
+	voltage: VoltageAnnotation | null
 	current: Annotation | null
 }
 

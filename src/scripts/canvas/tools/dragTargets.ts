@@ -3,7 +3,10 @@ import type { ComponentView } from "../views/componentView"
 
 /** What dragging a handle does. Without one, the component is moved. */
 export interface Handle {
-	dragStart(): void
+	/** It sets no point, e.g. an angle: it isn't snapped to the grid and to others, and gets where the mouse is */
+	readonly isFree?: boolean
+	/** @param mouse where it was pressed */
+	dragStart(mouse: SVG.Point): void
 	dragMove(position: SVG.Point, event: MouseEvent | TouchEvent): void
 	/** Returns whether it is an undo step */
 	dragEnd(): boolean

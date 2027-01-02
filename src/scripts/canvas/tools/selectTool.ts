@@ -4,6 +4,8 @@ import { defaultStroke } from "../../model/color"
 import type { Canvas } from "../canvas"
 import { isControl } from "../keys"
 import type { ComponentView } from "../views/componentView"
+import type { ComponentId } from "../../model/component"
+import type { SelectionMode } from "../../state/selection"
 import type { Tool } from "../../editor/toolbox"
 import { plain } from "../views/boxView"
 import type { DragTarget } from "./dragTargets"
@@ -17,9 +19,6 @@ interface Drag {
 	hasMoved: boolean
 }
 
-/** What a click or a box does with the selection */
-type SelectionMode = "replace" | "add" | "remove"
-
 interface SelectionBox {
 	readonly start: SVG.Point
 	readonly mode: SelectionMode
@@ -29,6 +28,14 @@ interface SelectionBox {
 function outermost(component: ComponentView): ComponentView {
 	while (component.parentGroup) component = component.parentGroup
 	return component
+}
+
+/** What a drag moves: the component or the group around it that is selected, otherwise the outermost group */
+function movedWith(component: ComponentView): ComponentView {
+	for (let each = component; each; each = each.parentGroup) {
+		if (each.isSelected) return each
+	}
+	return outermost(component)
 }
 
 function modeOf(event: MouseEvent | TouchEvent): SelectionMode {
@@ -143,7 +150,12 @@ export class SelectTool implements Tool {
 		// what is dragged stays marked, and nothing else is
 		if (this.drag) return
 		const component = this.canvas.targets.at(element)?.component
-		this.setHovered(component ? outermost(component) : null)
+		this.setHovered(component ? movedWith(component) : null)
+	}
+
+	/** Marks a component as if the mouse was on it, also a single member of a group. Null for none. */
+	public hoverComponent(id: ComponentId | null) {
+		this.setHovered(this.canvas.views.get(id))
 	}
 
 	private setHovered(component: ComponentView | null) {
@@ -160,7 +172,12 @@ export class SelectTool implements Tool {
 		const last = this.canvas.pointOf(event)
 		element.node.classList.add("dragging")
 		this.canvas.svg.node.classList.add("dragging")
-		this.canvas.snapping.updateSnapPoints(outermost(component), Boolean(handle))
+		if (handle?.isFree) {
+			this.drag = { target, offset: new SVG.Point(0, 0), last, hasMoved: false }
+			handle.dragStart(last)
+			return
+		}
+		this.canvas.snapping.updateSnapPoints(movedWith(component), Boolean(handle))
 		if (handle) {
 			const { cx, cy } = element.bbox()
 			const middle = new SVG.Point(cx, cy)
@@ -169,7 +186,7 @@ export class SelectTool implements Tool {
 				// marks where it is snapped
 				this.canvas.snapping.snapPoint(middle, component)
 			}
-			handle.dragStart()
+			handle.dragStart(last)
 			this.canvas.snapping.recalculateAdditionalSnapPoints()
 		} else {
 			this.drag = { target, offset: component.position.sub(last), last, hasMoved: false }
@@ -183,6 +200,10 @@ export class SelectTool implements Tool {
 		if (mouse.x === drag.last.x && mouse.y === drag.last.y) return
 		drag.last = mouse
 		drag.hasMoved = true
+		if (handle?.isFree) {
+			handle.dragMove(mouse, event)
+			return
+		}
 
 		const point = mouse.add(drag.offset)
 		const position = event.shiftKey ? point : this.canvas.snapping.snapPoint(point, component)
@@ -191,7 +212,7 @@ export class SelectTool implements Tool {
 			handle.dragMove(position, event)
 		} else {
 			const delta = position.sub(component.position)
-			const moved = outermost(component)
+			const moved = movedWith(component)
 			if (moved.isSelected) {
 				moveBy(this.canvas.editor, this.canvas.editor.selection.ids, plain(delta))
 			} else {
@@ -207,11 +228,12 @@ export class SelectTool implements Tool {
 	private endDrag(event: MouseEvent | TouchEvent | null, isStep = true) {
 		const { target, hasMoved } = this.drag
 		const { element, handle } = target
-		const component = outermost(target.component)
+		const component = movedWith(target.component)
 		// first, a click can remove the handle
 		this.drag = null
 
-		if (!hasMoved && event) {
+		// the handle of several components belongs to none of them
+		if (!hasMoved && event && !(handle && this.canvas.editor.selection.size > 1)) {
 			this.click(component, modeOf(event))
 		}
 		element.node.classList.remove("dragging")
@@ -235,7 +257,8 @@ export class SelectTool implements Tool {
 			// a click on the reference again removes it
 			selection.setReference(selection.reference === component.data.id ? null : component.data.id)
 		} else {
-			this.select([component], mode)
+			// Another click on a component of a group that is selected on its own selects the whole group
+			this.select([mode === "replace" ? outermost(component) : component], mode)
 		}
 	}
 
@@ -264,19 +287,20 @@ export class SelectTool implements Tool {
 			.move(Math.min(x, start.x), Math.min(y, start.y))
 			.attr({ width: Math.abs(x - start.x), height: Math.abs(y - start.y) })
 
-		const inside = new Set(this.componentsInBox())
-		for (const component of this.canvas.views.all) {
-			component.viewSelected(
-				mode === "replace" ? inside.has(component)
-				: mode === "add" ? component.isSelected || inside.has(component)
-				: component.isSelected && !inside.has(component)
-			)
+		const { editor, views } = this.canvas
+		const planned = editor.selection.plan(
+			mode,
+			this.componentsInBox().map(({ data }) => data.id)
+		)
+		for (const component of new Set([...views.all, ...views.selected])) {
+			component.viewSelected(planned.has(component.data.id))
 		}
 	}
 
 	private endBox() {
 		this.box = null
 		this.rectangle.size(0, 0)
+		this.canvas.editor.selection.endPlan()
 	}
 
 	/** Nothing after a click without moving. Doesn't use `bbox()`: for an empty rectangle, Chromium's is at (0, 0). */

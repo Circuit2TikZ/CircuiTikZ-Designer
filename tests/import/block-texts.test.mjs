@@ -5,9 +5,8 @@ import assert from "node:assert/strict"
 const src = new URL("../../src/", import.meta.url).href
 const { transformTikz } = await import(`${src}scripts/import/tikzTransformer.ts`)
 const { effectiveParams } = await import(`${src}scripts/ctikz/nodeDrawing.ts`)
-const { blockText, blockTextOptions, blockTextProblem, takeBlockText } = await import(
-	`${src}scripts/ctikz/blockTexts.ts`
-)
+const { blockText, blockTextOptions, takeBlockText } = await import(`${src}scripts/ctikz/blockTexts.ts`)
+const { textProblem } = await import(`${src}scripts/ctikz/latexText.ts`)
 const { LIBRARY } = await import(`${src}generated/ctikz/library.ts`)
 
 const code = (type, options) =>
@@ -48,6 +47,6 @@ test("texts of save files, also with the keys of older versions", () => {
 })
 
 test("a text can start with its size", () => {
-	for (const text of ["\\small ADC", "\\tiny$x$", "A"]) assert.equal(blockTextProblem(text), "", text)
-	for (const text of ["\\smallcaps", "a_1", "A \\small B"]) assert.notEqual(blockTextProblem(text), "", text)
+	for (const text of ["\\small ADC", "\\tiny$x$", "A"]) assert.equal(textProblem(text), "", text)
+	for (const text of ["\\smallcaps", "a_1", "A \\small B"]) assert.notEqual(textProblem(text), "", text)
 })

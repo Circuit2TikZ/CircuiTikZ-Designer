@@ -9,7 +9,7 @@ import { pathScale, pathScaleRow, pathScaleTikz } from "../features/scale.ts"
 import { symbolColors, symbolColorsRows, symbolColorsTikz } from "../features/symbolColors.ts"
 import { voltage, voltageRows, voltageTikz, type WithVoltage } from "../features/voltage.ts"
 import * as twoPoints from "../geometry/twoPoints.ts"
-import { header, type Row } from "../rows.ts"
+import type { Row } from "../rows.ts"
 import type { Surroundings } from "../surroundings.ts"
 import { buildTikzStringFromPathCommand } from "../tikz.ts"
 import { isBackward, type PathTexts, placePathTexts } from "./pathTexts.ts"
@@ -122,8 +122,6 @@ function createPathLineKind(style: PathLine["symbol"]) {
 			...nameRows(component, isTaken),
 			...(component.voltage ? voltageRows({ voltage: component.voltage }, style, path) : []),
 			...(component.current ? currentRows({ current: component.current }, path) : []),
-			header("info", "Info"),
-			{ type: "info", id: "", category: "info", label: "ID", value: style },
 		],
 	}
 }

@@ -7,20 +7,18 @@ import Color from "./Color.svelte"
 import DefaultColor from "./DefaultColor.svelte"
 import DefaultNumber from "./DefaultNumber.svelte"
 import DefaultSwitch from "./DefaultSwitch.svelte"
-import Formula from "./Formula.svelte"
-import HeaderRow from "./HeaderRow.svelte"
 import ImportedOptions from "./ImportedOptions.svelte"
 import Info from "./Info.svelte"
+import LabelText from "./LabelText.svelte"
 import Name from "./Name.svelte"
 import Number from "./Number.svelte"
 import PinLabels from "./PinLabels.svelte"
 import Switch from "./Switch.svelte"
-import SymbolTextRow from "./SymbolTextRow.svelte"
+import SymbolText from "./SymbolText.svelte"
 import TextArea from "./TextArea.svelte"
 
-/** Which input belongs to which type of row. A new type only needs an entry here. */
-export const INPUTS: { [Type in Row<any>["type"]]: Component<InputProps<Type>> } = {
-	header: HeaderRow,
+/** Which input belongs to which type of row. A new type only needs an entry here. Rows.svelte shows the headers. */
+export const INPUTS: { [Type in Exclude<Row<any>["type"], "header">]: Component<InputProps<Type>> } = {
 	info: Info,
 	switch: Switch,
 	defaultSwitch: DefaultSwitch,
@@ -30,10 +28,10 @@ export const INPUTS: { [Type in Row<any>["type"]]: Component<InputProps<Type>> }
 	defaultNumber: DefaultNumber,
 	color: Color,
 	defaultColor: DefaultColor,
-	formula: Formula,
+	labelText: LabelText,
 	name: Name,
 	textArea: TextArea,
-	symbolText: SymbolTextRow,
+	symbolText: SymbolText,
 	pinLabels: PinLabels,
 	importedOptions: ImportedOptions,
 }

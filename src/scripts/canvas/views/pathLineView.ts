@@ -58,7 +58,7 @@ export class PathLineView extends TwoPointView<PathLine> {
 		this.texts.show(this.data, this.layout)
 		setColorVariable(this.componentVisualization, "--stroke-color", this.data.drawColor)
 
-		this._bbox = this.visualization.bbox()
+		this._bbox = null
 		this.recalculateSnappingPoints()
 	}
 
@@ -66,8 +66,13 @@ export class PathLineView extends TwoPointView<PathLine> {
 	protected recalculateSelectionVisuals(): void {}
 
 	public load(data: PathLine): void {
-		super.load(data)
+		// first, what is hidden has no size
 		this.visualization.show()
+		super.load(data)
+	}
+
+	public get corners() {
+		return [...this.data.points]
 	}
 
 	public isInsideSelectionRectangle(selectionRectangle: SVG.Box): boolean {

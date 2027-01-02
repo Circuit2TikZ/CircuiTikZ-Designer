@@ -12,5 +12,5 @@
 		"skipLibCheck": true
 	},
 	"exclude": [],
-	"include": ["src/**/*", "vite.config.mts"]
+	"include": ["src/**/*", "vite.config.mts", "playwright.config.ts"]
 }

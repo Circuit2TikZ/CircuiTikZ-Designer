@@ -4,9 +4,9 @@ import type { PinLabel, SetPinLabel } from "../ctikz/pinLabels.ts"
 import type { SavedOptions } from "../save/legacyOptions.ts"
 import type { Color } from "./color.ts"
 
-/** The parts of the panel. `ui/panel/rows.ts` has their order. */
+/** What a row is about. The panel decides where it shows each of them, see `ui/panel/tabs.ts`. */
 export type Category =
-	"manipulation" | "ordering" | "options" | "fill" | "stroke" | "label" | "voltage" | "current" | "text" | "info"
+	"place" | "orientation" | "options" | "fill" | "stroke" | "label" | "voltage" | "current" | "text" | "info"
 
 /** The values that can be typed. They can go beyond the slider, which only offers the usual ones. */
 export interface TypedLimits {
@@ -48,6 +48,8 @@ interface RowBase {
 interface Editable<Type extends string, Value, Data> extends RowBase {
 	type: Type
 	value: Value
+	/** What the reset button sets. Without one, there is no button. The value null of a `Defaultable` always has it. */
+	standard?: Value
 	set: (value: Value) => Partial<Data>
 }
 
@@ -77,7 +79,8 @@ export type Row<Data> =
 	| Editable<"color", Color, Data>
 	/** An xcolor expression, e.g. `red!50` */
 	| Defaultable<"defaultColor", string, Data>
-	| Editable<"formula", string, Data>
+	/** What is wrong with the text is shown, but it is kept */
+	| Editable<"labelText", string, Data>
 	/** `problem` tells what is wrong with a text, or "". Two components can't have the same text. */
 	| (Editable<"name", string, Data> & { problem: (text: string) => string })
 	| Editable<"textArea", string, Data>

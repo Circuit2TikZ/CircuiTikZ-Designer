@@ -1,6 +1,7 @@
 // The labels of the pins of flip-flops and multiplexers: a text, a clock wedge and a negation circle for each pin. No
 // browser imports, so the tests can load this file.
 import type { OptionValue } from "../save/legacyOptions.ts"
+import { hasClosedBraces } from "./latexText.ts"
 import { tikzOption } from "./optionSwitches.ts"
 import { OPEN_KEY } from "./optstore.ts"
 
@@ -146,59 +147,4 @@ export function takePinLabel(shape: LabeledShape, pin: string, options: Record<s
 		}
 	}
 	return label
-}
-
-export function hasClosedBraces(text: string): boolean {
-	let depth = 0
-	for (const [token] of text.matchAll(/\\.|[{}]/gs)) {
-		if (token === "{") depth++
-		if (token === "}" && --depth < 0) return false
-	}
-	return depth === 0
-}
-
-/** Commands which LaTeX allows in a text outside of `$…$`, of those that somebody could want in a label */
-const TEXT_COMMANDS = /^\\(?:ctikztextnot|text(?:bf|it|rm|sf|tt|sl|sc|up|md)?|mbox|hbox|[^a-zA-Z])$/
-
-/** Before a character without a backslash of its own: in `\\%`, the backslashes are a line break */
-const UNESCAPED = String.raw`(?<=(?:^|[^\\])(?:\\\\)*)`
-const DOLLAR = new RegExp(UNESCAPED + String.raw`\$`)
-
-/** What is wrong with a label, or "": it would stop LaTeX */
-export function pinTextProblem(text: string): string {
-	if (/(?:^|[^\\])(?:\\\\)*\\$/.test(text)) return "There is nothing after the last \\."
-	if (!hasClosedBraces(text)) return "Each { needs a }."
-	const special = new RegExp(`${UNESCAPED}[%#&]`).exec(text)
-	if (special) return `Write \\${special[0]} instead of ${special[0]}.`
-	const parts = text.split(DOLLAR)
-	if (parts.length % 2 === 0) return "Each $ needs a second one."
-	for (const outside of parts.filter((_, i) => i % 2 === 0)) {
-		const command = (outside.match(/\\(?:[a-zA-Z]+|.)/gs) ?? []).find((command) => !TEXT_COMMANDS.test(command))
-		if (command) return `${command} needs $ around it, e.g. $${command}$.`
-		const math = new RegExp(`${UNESCAPED}[_^]`).exec(outside)
-		if (math) return `${math[0]} needs $ around it, e.g. $Q${math[0]}1$.`
-	}
-	return ""
-}
-
-/** The label as a formula for MathJax, which only knows formulas */
-export function pinTextAsFormula(text: string): string {
-	return text
-		.split(DOLLAR)
-		.map((part, i) => (i % 2 === 1 ? `{${part}}` : textAsFormula(part)))
-		.join("")
-}
-
-function textAsFormula(text: string): string {
-	let out = ""
-	// a command with its argument (one level of braces inside), another command, or plain text
-	for (const [token, command, argument] of text.matchAll(
-		/\\([a-zA-Z]+)\s*\{((?:[^{}]|\{[^{}]*\})*)\}|\\(?:[a-zA-Z]+|.)|[^\\]+/gs
-	)) {
-		if (command === "ctikztextnot") out += `\\overline{${textAsFormula(argument)}}`
-		else if (command) out += command === "hbox" ? `\\text{${argument}}` : token
-		else if (token.startsWith("\\")) out += token + " "
-		else out += `\\text{${token.replace(/[{}]/g, "")}}`
-	}
-	return out
 }

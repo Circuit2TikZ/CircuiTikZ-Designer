@@ -1,0 +1,410 @@
+{
+	"version": 3,
+	"settings": {},
+	"components": [
+		{
+			"type": "rect",
+			"position": {
+				"x": 325.984,
+				"y": -118.11
+			},
+			"fill": {
+				"color": "rgb(240,240,255)"
+			},
+			"stroke": {
+				"width": "0.4pt",
+				"style": "dashed"
+			},
+			"size": {
+				"x": 255.651,
+				"y": 142.266
+			},
+			"text": {
+				"text": "Control",
+				"justify": "end",
+				"innerSep": "5.6pt"
+			}
+		},
+		{
+			"type": "path",
+			"points": [
+				{
+					"x": 75.591,
+					"y": -340.157
+				},
+				{
+					"x": 75.591,
+					"y": -264.567
+				}
+			],
+			"label": {
+				"value": "$V_\\mathrm{in}$",
+				"otherSide": true
+			},
+			"id": "battery1"
+		},
+		{
+			"type": "node",
+			"position": {
+				"x": 75.591,
+				"y": -264.567
+			},
+			"id": "ground"
+		},
+		{
+			"type": "node",
+			"name": "M1",
+			"position": {
+				"x": 170.079,
+				"y": -377.953
+			},
+			"rotation": 90,
+			"id": "nigfete",
+			"options": {
+				"bodydiode": true
+			}
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 75.591,
+					"y": -340.157
+				},
+				{
+					"x": 140.976,
+					"y": -377.953
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["|-"]
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 199.181,
+					"y": -377.953
+				},
+				{
+					"x": 226.772,
+					"y": -377.953
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["--"]
+		},
+		{
+			"type": "path",
+			"points": [
+				{
+					"x": 226.772,
+					"y": -264.567
+				},
+				{
+					"x": 226.772,
+					"y": -377.953
+				}
+			],
+			"label": {
+				"value": "$D$"
+			},
+			"id": "full diode"
+		},
+		{
+			"type": "node",
+			"position": {
+				"x": 226.772,
+				"y": -264.567
+			},
+			"id": "ground"
+		},
+		{
+			"type": "path",
+			"points": [
+				{
+					"x": 226.772,
+					"y": -377.953
+				},
+				{
+					"x": 340.157,
+					"y": -377.953
+				}
+			],
+			"label": {
+				"value": "$L$"
+			},
+			"id": "cute inductor",
+			"current": {
+				"label": "$i_L$",
+				"backwards": false,
+				"start": true
+			}
+		},
+		{
+			"type": "path",
+			"points": [
+				{
+					"x": 340.157,
+					"y": -377.953
+				},
+				{
+					"x": 340.157,
+					"y": -264.567
+				}
+			],
+			"label": {
+				"value": "$C$",
+				"otherSide": true
+			},
+			"id": "capacitor"
+		},
+		{
+			"type": "node",
+			"position": {
+				"x": 340.157,
+				"y": -264.567
+			},
+			"id": "ground"
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 340.157,
+					"y": -377.953
+				},
+				{
+					"x": 415.748,
+					"y": -377.953
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["--"]
+		},
+		{
+			"type": "path",
+			"points": [
+				{
+					"x": 415.748,
+					"y": -377.953
+				},
+				{
+					"x": 415.748,
+					"y": -264.567
+				}
+			],
+			"label": {
+				"value": "$R$",
+				"otherSide": true
+			},
+			"id": "european resistor",
+			"voltage": {
+				"label": "$v_\\mathrm{out}$",
+				"pos": "^"
+			}
+		},
+		{
+			"type": "node",
+			"position": {
+				"x": 415.748,
+				"y": -264.567
+			},
+			"id": "ground"
+		},
+		{
+			"type": "node",
+			"name": "A1",
+			"position": {
+				"x": 264.567,
+				"y": -132.283
+			},
+			"scale": {
+				"x": -1,
+				"y": 1
+			},
+			"id": "op amp",
+			"options": {
+				"noinv input up": true
+			}
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 180.265,
+					"y": -340.913
+				},
+				{
+					"x": 219.591,
+					"y": -132.283
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["|-"]
+		},
+		{
+			"type": "rect",
+			"position": {
+				"x": 396.85,
+				"y": -150.803
+			},
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"size": {
+				"x": 57.226,
+				"y": 38.329
+			},
+			"text": {
+				"text": "PI",
+				"align": "center",
+				"justify": "center"
+			}
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 368.504,
+					"y": -150.803
+				},
+				{
+					"x": 296.693,
+					"y": -150.803
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["--"],
+			"endArrow": "latex"
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 309.543,
+					"y": -113.764
+				},
+				{
+					"x": 330.709,
+					"y": -113.764
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["--"]
+		},
+		{
+			"type": "path",
+			"points": [
+				{
+					"x": 330.709,
+					"y": -113.764
+				},
+				{
+					"x": 330.709,
+					"y": -66.142
+				}
+			],
+			"id": "vsourcetri"
+		},
+		{
+			"type": "node",
+			"position": {
+				"x": 330.709,
+				"y": -66.142
+			},
+			"id": "tlground"
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 396.85,
+					"y": -85.039
+				},
+				{
+					"x": 396.85,
+					"y": -131.906
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["--"],
+			"endArrow": "latex"
+		},
+		{
+			"type": "node",
+			"name": "V",
+			"label": {
+				"value": "$V_\\mathrm{ref}$",
+				"anchor": "west",
+				"position": "east",
+				"relativeToComponent": true
+			},
+			"position": {
+				"x": 396.85,
+				"y": -85.039
+			},
+			"id": "ocirc"
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 415.748,
+					"y": -377.953
+				},
+				{
+					"x": 491.339,
+					"y": -377.953
+				},
+				{
+					"x": 425.197,
+					"y": -150.803
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["--", "|-"],
+			"endArrow": "latex"
+		},
+		{
+			"type": "node",
+			"position": {
+				"x": 226.772,
+				"y": -377.953
+			},
+			"id": "circ"
+		},
+		{
+			"type": "node",
+			"position": {
+				"x": 340.157,
+				"y": -377.953
+			},
+			"id": "circ"
+		},
+		{
+			"type": "node",
+			"position": {
+				"x": 415.748,
+				"y": -377.953
+			},
+			"id": "circ"
+		}
+	]
+}

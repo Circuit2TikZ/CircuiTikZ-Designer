@@ -18,7 +18,7 @@ export interface Surroundings {
 	settings: PathSettings
 	/** \normalsize of the document */
 	font: LabelFont
-	measure: Pick<Measure, "formula">
+	measure: Pick<Measure, "label">
 }
 
 /** @param circuit what is saved of its settings */

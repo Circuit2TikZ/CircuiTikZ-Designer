@@ -128,9 +128,20 @@ test("the arrow of a current has the arrow scale of the component", () => {
 
 test("labels with commas and brackets", () => {
 	const { component, messages } = importOne("\\draw (0,0) to[american resistor, v={$a=b, c[1]$}, i={$x, y$}] (2,0);")
-	assert.equal(component.voltage.label, "a=b, c[1]")
-	assert.equal(component.current.label, "x, y")
+	assert.equal(component.voltage.label, "$a=b, c[1]$")
+	assert.equal(component.current.label, "$x, y$")
 	assert.deepEqual(messages, [])
+})
+
+test("the text of a label stays as it is, with and without formulas", () => {
+	for (const text of ["Load", "Load $R_1$", "$a$ and $b$", "$\\text{a $x$}$", "R_1"]) {
+		const path = importOne(`\\draw (0,0) to[american resistor, l={${text}}, v=${text}, i=${text}] (2,0);`).component
+		assert.deepEqual([path.label.value, path.voltage.label, path.current.label], [text, text, text])
+		const label = `node[anchor=north] at (N1.south){\\textcolor{red}{${text}}}`
+		const { component } = importOne(`\\node[npn] (N1) at (0, 0){} ${label};`)
+		assert.deepEqual([component.label.value, component.label.color], [text, "#ff0000"])
+	}
+	assert.equal(importOne("\\draw (0,0) to[R, l=$$, v=$ $] (2,0);").component.label, undefined)
 })
 
 test("characters of texts and arrow tips are no mistakes, others are", () => {

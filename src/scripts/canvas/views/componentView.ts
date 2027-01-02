@@ -1,7 +1,15 @@
 import * as SVG from "@svgdotjs/svg.js"
 import type { Component } from "../../model/component"
 import type { Canvas } from "../canvas"
-import { hoverColor, rectRectIntersection, referenceColor, selectedBoxWidth, selectionColor } from "../selectionHelper"
+import type { Vector } from "../../model/values"
+import {
+	cornersOf,
+	hoverColor,
+	rectRectIntersection,
+	referenceColor,
+	selectedBoxWidth,
+	selectionColor,
+} from "../selectionHelper"
 import type { SnapPoint, SnappingInfo } from "../snapping/snapPoint"
 
 /**
@@ -30,15 +38,19 @@ export abstract class ComponentView<C extends Component = Component> {
 		return this.canvas.editor.selection.has(this.data.id)
 	}
 
+	/** Null if it has to be measured when it is needed next */
+	protected _bbox: SVG.Box | null = null
 	/**
-	 * the cached bounding box of the component in world coordinates. Useful for example for the selection controller
-	 */
-	protected _bbox: SVG.Box
-	/**
-	 * getter for the cached bounding box
+	 * The box around the component in world coordinates. Kinds that can't calculate it measure it here and not while they
+	 * are drawn: the browser would lay out the whole page again for each of many new components.
 	 */
 	public get bbox(): SVG.Box {
-		return this._bbox
+		return (this._bbox ??= this.visualization.bbox())
+	}
+
+	/** The corners of the component itself, turned like it: without labels and the leads of a path */
+	public get corners(): Vector[] {
+		return cornersOf(this.bbox)
 	}
 
 	/**

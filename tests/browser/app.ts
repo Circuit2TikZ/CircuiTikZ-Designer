@@ -6,6 +6,8 @@ export type SavedComponent = {
 	id?: string
 	points?: { x: number; y: number }[]
 	position?: { x: number; y: number }
+	/** The members of a group */
+	components?: SavedComponent[]
 	[field: string]: unknown
 }
 
@@ -18,7 +20,7 @@ export class App {
 
 	async open(url = "/") {
 		await this.page.goto(url)
-		await this.page.locator("#loadingSpinner").waitFor({ state: "hidden" })
+		await this.page.locator("#loading").waitFor({ state: "hidden" })
 	}
 
 	/** Moves the mouse to a point of the drawing, in cm like in TikZ (y upwards) */
@@ -49,6 +51,21 @@ export class App {
 		await this.page.mouse.up()
 	}
 
+	/** A handle of the selected component, e.g. "turn" or "voltage bump" */
+	handle = (name: string) => this.page.locator(`#canvas > [data-handle="${name}"]`)
+
+	/** Drags a handle by a distance in cm (y upwards) */
+	async dragHandle(name: string, x: number, y: number) {
+		const box = await this.handle(name).boundingBox()
+		const scale = await this.page.locator("#canvas").evaluate((canvas: SVGSVGElement) => canvas.getScreenCTM().a)
+		const pxPerCm = (scale * 96) / 2.54
+		const [startX, startY] = [box.x + box.width / 2, box.y + box.height / 2]
+		await this.page.mouse.move(startX, startY)
+		await this.page.mouse.down()
+		await this.page.mouse.move(startX + x * pxPerCm, startY - y * pxPerCm, { steps: 4 })
+		await this.page.mouse.up()
+	}
+
 	async press(key: string) {
 		await this.page.keyboard.press(key)
 	}
@@ -62,6 +79,26 @@ export class App {
 		await this.press("Escape")
 	}
 
+	get library() {
+		return this.page.getByRole("complementary", { name: "Library" })
+	}
+
+	/** The field of the library. Without a text in it, all components are there. */
+	get search() {
+		return this.page.getByRole("combobox", { name: "Search components" })
+	}
+
+	/** Starts to place something of the library. Only closed again, the canvas has the width that the tests expect. */
+	async pick(title: string) {
+		// the button closes it if it is open
+		if (!(await this.library.isVisible())) await this.page.locator("#addComponentButton").click()
+		await this.search.fill(title)
+		await this.library.locator(`[data-entry][title="${title}"]`).first().click()
+		const close = this.library.getByRole("button", { name: "Close the library" })
+		if (await close.isVisible()) await close.click()
+		await expect(this.library).toBeHidden()
+	}
+
 	/** The content of the export dialog after a click on one of the buttons that open it */
 	private async exported(button: string) {
 		await this.page.locator(button).click()
@@ -69,7 +106,7 @@ export class App {
 		// the SVG is formatted before the dialog opens
 		await content.waitFor()
 		const text = await content.inputValue()
-		await this.page.locator("#exportModal .btn-close").click()
+		await this.page.locator("#exportModal [aria-label=Close]").click()
 		await this.dialogClosed("#exportModal")
 		return text
 	}
@@ -77,7 +114,7 @@ export class App {
 	/** A dialog can only be opened again when the last one is completely gone, with its backdrop */
 	async dialogClosed(dialog: string) {
 		await this.page.locator(dialog).waitFor({ state: "hidden" })
-		await this.page.locator(".modal-backdrop").waitFor({ state: "detached" })
+		await this.page.locator("[data-dialog-overlay]").waitFor({ state: "detached" })
 	}
 
 	save = () => this.exported("#saveButton")
@@ -90,19 +127,20 @@ export class App {
 	 */
 	state(button: "saveButton" | "exportCircuiTikZButton" | "exportSVGButton" = "saveButton") {
 		return this.page.evaluate(async (button) => {
-			const modal = document.getElementById("exportModal")
-			const next = (event: string) =>
-				new Promise((resolve, reject) => {
-					modal.addEventListener(event, resolve, { once: true })
-					setTimeout(() => reject(new Error(`The export dialog has no "${event}"`)), 5000)
-				})
-			const shown = next("shown.bs.modal")
+			const content = () => document.getElementById("exportedContent") as HTMLTextAreaElement
+			const until = async (isOpen: boolean) => {
+				const end = performance.now() + 5000
+				while (Boolean(content()) !== isOpen) {
+					if (performance.now() > end)
+						throw new Error(`The export dialog doesn't ${isOpen ? "open" : "close"}`)
+					await new Promise((resolve) => setTimeout(resolve))
+				}
+			}
 			document.getElementById(button).click()
-			await shown
-			const text = (document.getElementById("exportedContent") as HTMLTextAreaElement).value
-			const hidden = next("hidden.bs.modal")
-			modal.querySelector<HTMLElement>(".btn-close").click()
-			await hidden
+			await until(true)
+			const text = content().value
+			document.querySelector<HTMLElement>("#exportModal [aria-label=Close]").click()
+			await until(false)
 			return text
 		}, button)
 	}
@@ -126,7 +164,10 @@ export class App {
 	 */
 	async hasReport() {
 		await this.page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 200)))
-		if ((await this.page.locator("#importReportModal, .modal-backdrop").filter({ visible: true }).count()) == 0) {
+		if (
+			(await this.page.locator("#importReportModal, [data-dialog-overlay]").filter({ visible: true }).count()) ==
+			0
+		) {
 			return false
 		}
 		await this.page.locator("#importReportModal").waitFor()
@@ -140,32 +181,88 @@ export class App {
 		await this.press("Escape")
 	}
 
-	/** Shows the default part of the canvas. The button is hidden while something is selected. */
+	/** Shows the default part of the canvas */
 	async resetView() {
-		await this.page.locator("#resetViewButton").evaluate((button: HTMLElement) => button.click())
+		await this.page.locator("#resetViewButton").click()
 	}
 
-	/** The input of a property by the text beside it. The first one, if there are several, e.g. of the stroke color. */
-	property(label: string, input = "input, select") {
-		const row = this.page.locator("#propertiesEntries .input-group", {
-			// options of symbols have "(default)" behind their name
-			has: this.page.locator(".input-group-text", {
-				hasText: new RegExp(`^\\s*${label.replace(/\W/g, "\\$&")}\\s*(\\(default\\))?\\s*$`),
-			}),
-		})
-		return row.first().locator(input).last()
+	/** Opens a tab of the panel. It stays open as long as the selected components have it. */
+	async tab(name: "Component" | "Annotations" | "Layers") {
+		await this.panel.getByRole("tab", { name }).click()
 	}
 
-	/** The formula of the label */
+	get panel() {
+		return this.page.locator("#properties")
+	}
+
+	/** The input of a property in the open tab. The first one, if there are several. */
+	property(label: string, element = "input") {
+		return this.panel.locator(`${element}[aria-label="${label}"]`).first()
+	}
+
+	number = (label: string) => this.property(label, "input[type=number]")
+	toggle = (label: string) => this.property(label, "button[role=switch]")
+
+	/** The toggle button for "Mirror" or "Invert" */
+	orientation = (name: string) => this.panel.getByRole("group", { name: "Orientation" }).getByText(name)
+
+	/** Chooses an entry, which is in a list or one of a few buttons */
+	async choose(label: string, entry: string, parent = this.panel) {
+		const control = parent.locator(
+			`[aria-haspopup=listbox][aria-label="${label}"], [role=radiogroup][aria-label="${label}"]`
+		)
+		if ((await control.first().getAttribute("role")) == "radiogroup") {
+			await control.first().getByRole("radio", { name: entry, exact: true }).click()
+		} else {
+			await control.first().click()
+			await this.page.getByRole("option", { name: entry, exact: true }).click()
+		}
+	}
+
+	/** The button that shows the chosen entry and opens the list */
+	list = (label: string, parent = this.panel) => parent.locator(`[aria-haspopup=listbox][aria-label="${label}"]`)
+
+	/** Opens the dialog of the global defaults */
+	async openDefaults() {
+		await this.page.locator("#globalDefaultsButton").click()
+		return this.page.locator("#globalDefaultsModal")
+	}
+
+	/** The button that shows a color and opens the popup */
+	color(label: string) {
+		return this.panel.locator(`button[aria-label^="${label}: "][aria-haspopup=dialog]`).first()
+	}
+
+	async pickColor(label: string, color: string) {
+		await this.color(label).click()
+		const popup = this.page.getByRole("dialog")
+		await popup.locator("input[type=color]").fill(color)
+		await this.press("Escape")
+		await popup.waitFor({ state: "detached" })
+	}
+
+	/** Returns to the default of a property */
+	async reset(label: string) {
+		await this.button(`${label}: use the default`).click()
+	}
+
+	/** The formula of the label, in the tab for the annotations if it is switched on */
 	get label() {
-		return this.property("$", "input")
+		return this.property("Label")
 	}
 
-	/** A button of the properties panel */
+	/** Shows a label with this formula */
+	async setLabel(formula: string) {
+		await this.tab("Annotations")
+		const button = this.button("Label")
+		if ((await button.getAttribute("aria-pressed")) == "false") await button.click()
+		await this.fill(this.label, formula)
+	}
+
+	/** A button in the open tab, but not one in the list of layers, which are named like their components */
 	button(name: string) {
-		return this.page
-			.locator("#propertiesEntries button")
-			.filter({ has: this.page.getByText(name, { exact: true }) })
+		const outside = this.page.locator(":not(section[aria-label=Layers] li *)")
+		return this.panel.getByRole("tabpanel").getByRole("button", { name, exact: true }).and(outside)
 	}
 
 	/** Changes a text or number in the panel, like someone who then goes on somewhere else */
@@ -174,7 +271,12 @@ export class App {
 		await input.blur()
 	}
 
-	/** The heading of the properties panel: the name of the selected component, or "General settings" */
+	/** The heading of the properties panel: the name of the selected component, or what is selected */
+	/** The buttons over the canvas that turn, flip and delete */
+	get selectionBar() {
+		return this.page.getByRole("toolbar", { name: "Selection" })
+	}
+
 	get panelTitle() {
 		return this.page.locator("#propertiesTitle")
 	}
@@ -199,6 +301,11 @@ export const test = base.extend<{ errors: string[]; app: App }>({
 		async ({ context }, use) => {
 			const errors: string[] = []
 			await watch(context, errors)
+			// most tests need the whole width for the canvas
+			await context.addInitScript(() => {
+				// not on the empty page before it, which has no storage
+				if (location.protocol !== "about:") localStorage.setItem("circuitikz-designer-library", "closed")
+			})
 			await use(errors)
 			expect(errors, "errors in the console").toEqual([])
 		},

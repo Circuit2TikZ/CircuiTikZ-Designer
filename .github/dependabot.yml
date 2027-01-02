@@ -15,9 +15,6 @@ updates:
           # hotkeys-js 4.x was held back because it didn't work with Parcel. Check all shortcuts, then bump it manually.
           - dependency-name: hotkeys-js
             update-types: ["version-update:semver-major"]
-          # Bootstrap 5 doesn't compile with Sass 2, and Vite 8 only supports Sass 1.
-          - dependency-name: sass
-            update-types: ["version-update:semver-major"]
           # The svgo version changes the generated tools/symbol-convert/symbols.svg. Update it manually together with
           # the symbols, see tools/symbol-convert/README.md.
           - dependency-name: svgo

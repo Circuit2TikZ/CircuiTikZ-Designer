@@ -18,7 +18,7 @@ import type { Circuit } from "../save/writeCircuit.ts"
 const indented = (code: string) => "\t" + code.replaceAll("\n", "\n\t")
 
 /** The CircuiTikZ code of a circuit */
-export function exportTikz({ components, settings }: Circuit, measure: Pick<Measure, "formula">): string {
+export function exportTikz({ components, settings }: Circuit, measure: Pick<Measure, "label">): string {
 	const surroundings = surroundingsOf(settings, measure)
 	const context: TikzContext = { createName: nameCreator(components) }
 	const all = components as readonly AnyComponent[]

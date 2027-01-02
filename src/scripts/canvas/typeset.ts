@@ -1,4 +1,4 @@
-import { pinTextAsFormula } from "../ctikz/pinLabels"
+import { textAsFormula } from "../ctikz/latexText"
 import { type TypesetText, transformPath } from "../ctikz/texts"
 import { textToSVG } from "./textHelper"
 
@@ -11,7 +11,7 @@ export function typesetText(text: string, fontSize: number): TypesetText {
 		return { w: 0, h: 0, d: 0, path: "" }
 	}
 	try {
-		return typesetFormula(pinTextAsFormula(text), fontSize)
+		return typesetFormula(textAsFormula(text), fontSize)
 	} catch {
 		return plainText(text, fontSize)
 	}

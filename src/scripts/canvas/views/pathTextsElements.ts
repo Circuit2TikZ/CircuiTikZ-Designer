@@ -8,17 +8,17 @@ import type { WithVoltage } from "../../model/features/voltage"
 import type { TwoPoints } from "../../model/geometry/twoPoints"
 import type { PathTexts } from "../../model/kinds/pathTexts"
 import { moveLabel, movePole, renderAnnotation, renderPole, setColorVariable } from "../symbolDrawing"
-import { FormulaElement } from "./formulas"
+import { LabelText } from "./labelText"
 
 /** A voltage or a current on the canvas: its label and then its lines */
 class AnnotationElement {
-	private readonly label = new FormulaElement()
+	private readonly label = new LabelText()
 	private lines: SVG.G | null = null
 	public group: SVG.G | null = null
 
 	/** @returns whether there is another group now */
-	public show(tex: string): boolean {
-		if (!this.label.show(tex)) {
+	public show(text: string): boolean {
+		if (!this.label.show(text)) {
 			return false
 		}
 		this.group?.remove()
@@ -45,7 +45,7 @@ class AnnotationElement {
 
 /** The label, the voltage, the current and the poles of a path component on the canvas */
 export class PathTextsElements {
-	private readonly label = new FormulaElement()
+	private readonly label = new LabelText()
 	private readonly voltage = new AnnotationElement()
 	private readonly current = new AnnotationElement()
 	/** By the keys of the poles in the layout */

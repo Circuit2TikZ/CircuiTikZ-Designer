@@ -19,14 +19,14 @@ export class UnknownView extends ComponentView<Unknown> {
 				.rect(boxSize, boxSize)
 				.center(0, 0)
 				.fill("transparent")
-				.stroke({ color: "var(--bs-danger)", width: 1, dasharray: "3, 3" })
+				.stroke({ color: "var(--canvas-problem)", width: 1, dasharray: "3, 3" })
 		)
 		this.componentVisualization.add(
 			svg
 				.plain("?")
 				.font({ size: 24, anchor: "middle" })
 				.attr({ "x": 0, "y": 0, "dominant-baseline": "central" })
-				.fill("var(--bs-danger)")
+				.fill("var(--canvas-problem)")
 		)
 		this.visualization.add(this.componentVisualization)
 		this.redraw()

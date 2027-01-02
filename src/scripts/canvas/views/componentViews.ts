@@ -33,8 +33,9 @@ export class ComponentViews {
 
 	/** Marks what is selected. It can change before the document tells about a new component, which has no view then. */
 	public showSelection() {
-		for (const view of this.all) {
-			view?.viewSelected(view.isSelected)
+		// also the ones in groups
+		for (const view of this.views.values()) {
+			view.viewSelected(view.isSelected)
 		}
 	}
 

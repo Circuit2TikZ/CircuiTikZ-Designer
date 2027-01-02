@@ -6,11 +6,11 @@ import { compact, type Feature, readLength, readObject, readText } from "../feat
 import type { Surroundings } from "../surroundings.ts"
 import { header, MAX_FACTOR, type Row } from "../rows.ts"
 import { coloredTikz } from "../tikz.ts"
-import { formatLength, inUnit, isSameLength, type Length, length, roundTikz } from "../values.ts"
+import { formatLength, inUnit, isSameLength, type Length, length, roundTikz, valueLike } from "../values.ts"
 
 /** The label of a component between two points, beside its symbol */
 export interface PathLabel {
-	/** A formula without the $ signs. The component has no label if it is empty. */
+	/** LaTeX code, with formulas in $ signs. The component has no label if it is empty. */
 	readonly value: string
 	readonly otherSide: boolean
 	/** From the symbol, with the default distance of CircuiTikZ */
@@ -69,7 +69,7 @@ export function placePathLabel(
 					below: label.otherSide,
 					distance: extraDistance(label) * UNIT_PT.cm,
 				},
-				measure.formula(label.value),
+				measure.label(label.value),
 				font
 			)
 }
@@ -79,7 +79,7 @@ export function pathLabelTikz({ label }: WithPathLabel): string[] {
 		return []
 	}
 	const distance = extraDistance(label)
-	const text = coloredTikz(`$${label.value}$`, label.color)
+	const text = coloredTikz(label.value, label.color)
 	return [
 		`l${label.otherSide ? "_" : ""}={${text}}`,
 		...(Math.abs(distance) > 0.0001 ? [`label distance=${roundTikz(distance)}cm`] : []),
@@ -91,7 +91,7 @@ export function pathLabelRows({ label }: WithPathLabel): Row<WithPathLabel>[] {
 	return [
 		header("label", "Label", "label:header"),
 		{
-			type: "formula",
+			type: "labelText",
 			id: "label:label",
 			category: "label",
 			label: "Label",
@@ -104,6 +104,7 @@ export function pathLabelRows({ label }: WithPathLabel): Row<WithPathLabel>[] {
 			category: "label",
 			label: "Gap",
 			value: label.distance.value,
+			standard: valueLike(DEFAULT_DISTANCE, label.distance),
 			unit: label.distance.unit,
 			slider: { min: -0.5, max: 1, step: 0.01 },
 			typed: { min: -MAX_FACTOR, max: MAX_FACTOR },
@@ -123,6 +124,7 @@ export function pathLabelRows({ label }: WithPathLabel): Row<WithPathLabel>[] {
 			category: "label",
 			label: "Switch side",
 			value: label.otherSide,
+			standard: false,
 			set: (on) => change({ otherSide: on === true }),
 		},
 	]

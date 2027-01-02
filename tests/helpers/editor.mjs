@@ -15,10 +15,10 @@ function boundsOf({ members, points, position, size = { x: 10, y: 10 } }) {
 	}
 }
 
-/** An editor without a browser: every formula has the same size */
+/** An editor without a browser: every label has the same size */
 export function createEditor() {
 	const editor = new Editor({
-		formula: () => ({ width: 10, height: 7, depth: 0 }),
+		label: () => ({ width: 10, height: 7, depth: 0 }),
 		bounds: (id) => boundsOf(editor.document.get(id)),
 	})
 	return editor

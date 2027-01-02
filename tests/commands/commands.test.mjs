@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { Clipboard } from "../../src/scripts/commands/clipboard.ts"
 import { allCommands, commands, runCommand } from "../../src/scripts/commands/commands.ts"
+import { libraryEntry } from "../../src/scripts/commands/libraryEntries.ts"
 import { applyImportResult, loadCircuit } from "../../src/scripts/commands/load.ts"
 import { Toolbox } from "../../src/scripts/editor/toolbox.ts"
 import { DiagnosticsCollector } from "../../src/scripts/import/diagnostics.ts"
@@ -23,7 +24,7 @@ function createApp() {
 		eraseTool: { name: "erase" },
 		placeTool: { place: show("placing") },
 		clipboard: new Clipboard(show("sent")),
-		page: { showSaveFile: show("file"), showTikz: show("code"), warn: show("warning") },
+		page: { showUsed: show("used"), showSaveFile: show("file"), showTikz: show("code"), warn: show("warning") },
 	}
 	return { app, shown }
 }
@@ -65,6 +66,7 @@ test("every shortcut is for one command, apart from the one that deletes or eras
 		shown.placing = null
 		runCommand(app, command)
 		assert.ok(shown.placing().kind, command.name)
+		assert.equal(libraryEntry(shown.used).name, command.name)
 	}
 })
 

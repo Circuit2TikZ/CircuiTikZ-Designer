@@ -223,11 +223,13 @@ items.forEach((it, i) => {
 	})
 	const latexChanged = !!compare(base.ops, asDrawn(trace.ops), 0.005) || anchorsMoved
 	count[latexChanged ? "changed" : "unchanged"]++
+	// a constant, so that TypeScript still knows in the function below that it is no error text
+	const before = baseApp
 	const appChanged =
-		rounded(baseApp.ops) !== rounded(app.ops) ||
+		rounded(before.ops) !== rounded(app.ops) ||
 		[...trace.anchors.keys()].some((n) => {
 			try {
-				const [p, q] = [baseApp.anchor!(n), app.anchor!(n)]
+				const [p, q] = [before.anchor!(n), app.anchor!(n)]
 				return Math.hypot(p.x - q.x, p.y - q.y) > 0.005
 			} catch {
 				return false

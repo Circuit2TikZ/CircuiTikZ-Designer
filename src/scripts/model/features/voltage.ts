@@ -1,5 +1,5 @@
 import {
-	type Annotation,
+	type VoltageAnnotation,
 	drawVoltage,
 	type PlacedPath,
 	voltageDefaults,
@@ -18,11 +18,11 @@ import {
 } from "../feature.ts"
 import { type ChoiceEntry, header, MAX_FACTOR, type Row } from "../rows.ts"
 import type { Surroundings } from "../surroundings.ts"
-import { tikzMath } from "../tikz.ts"
+import { tikzValue } from "../tikz.ts"
 
 /** The voltage of a path component. A number that is null and an empty choice follow the global defaults. */
 export interface Voltage {
-	/** A formula without the $ signs. The component has no voltage if it is empty. */
+	/** LaTeX code, with formulas in $ signs. The component has no voltage if it is empty. */
 	readonly label: string
 	/** How far its arrow bumps away from the component */
 	readonly bump: number | null
@@ -123,13 +123,13 @@ export function drawPathVoltage(
 	symbol: string,
 	path: PlacedPath,
 	surroundings: Surroundings
-): Annotation | null {
+): VoltageAnnotation | null {
 	const { label } = data.voltage
 	return label === "" ? null : (
 			drawVoltage(
 				path,
 				optionsOf(data, symbol, surroundings),
-				surroundings.measure.formula(label),
+				surroundings.measure.label(label),
 				surroundings.font
 			)
 		)
@@ -153,7 +153,7 @@ export function voltageTikz({ voltage }: WithVoltage, symbol: string): string[] 
 		const value = voltage[name as "dist" | "bump" | "shift"]
 		return value === null ? [] : [`${key}=${value}`]
 	})
-	return [`v${pos}${dir}=${tikzMath(label)}`, ...numbers, ...(style ? [`voltage=${style}`] : [])]
+	return [`v${pos}${dir}=${tikzValue(label)}`, ...numbers, ...(style ? [`voltage=${style}`] : [])]
 }
 
 /** @param path for what the global defaults are, null if CircuiTikZ doesn't know the component */
@@ -167,6 +167,7 @@ export function voltageRows({ voltage }: WithVoltage, symbol: string, path: Plac
 			category: "voltage",
 			label,
 			value: voltage[name],
+			standard: "",
 			entries,
 			set: (key) => change({ [name]: key }),
 		}) satisfies Row<WithVoltage>
@@ -193,7 +194,7 @@ export function voltageRows({ voltage }: WithVoltage, symbol: string, path: Plac
 	return [
 		header("voltage", "Voltage label", "voltage:header"),
 		{
-			type: "formula",
+			type: "labelText",
 			id: "voltage:label",
 			category: "voltage",
 			label: "Voltage",

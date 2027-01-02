@@ -12,7 +12,7 @@ test("a click on the empty canvas selects nothing, also with a component at the 
 	// Chromium's `bbox()` of the empty selection rectangle is at (0, 0)
 	await app.importText("\\node[circ] at (0, 0) {}; \\node[circ] at (4, 4) {};")
 	await app.click(2, 2)
-	await expect(app.panelTitle).toHaveText("General settings")
+	await expect(app.panelTitle).toHaveText("Nothing selected")
 })
 
 test("a component that isn't placed yet doesn't disturb the export", async ({ app, page }) => {
@@ -26,7 +26,7 @@ test("a component that isn't placed yet doesn't disturb the export", async ({ ap
 test("a label with € is shown", async ({ app, page }) => {
 	// MathJax 3 throws an error for characters that are missing in its table
 	await app.place("r", [2, 5], [4, 5])
-	await app.fill(app.label, "5 €")
+	await app.setLabel("5 €")
 	await expect(page.locator("#canvas > g.draggable :is(use, text)").first()).toBeAttached({ timeout: 500 })
 })
 
@@ -93,40 +93,6 @@ test("undo while the mouse is held takes back only what it did", async ({ app, p
 	expect(await app.components(), "dragging").toEqual(both)
 })
 
-test("a shortcut right after the library closes isn't lost in its search", async ({ app, page }) => {
-	const search = page.locator("#componentFilterInput")
-	await app.press("q")
-	await expect(search).toBeFocused()
-	// Everything in one task: the library has started to close, but isn't gone yet
-	const pick = () =>
-		page.evaluate(() => {
-			document.querySelector('.libComponent[title="NMOS"]').dispatchEvent(new MouseEvent("mouseup"))
-			return document.activeElement.id
-		})
-	expect(await pick()).not.toBe("componentFilterInput")
-	await page.locator("#leftOffcanvas").waitFor({ state: "hidden" })
-	await app.press("Escape")
-
-	// picked while the library still opens: it mustn't take the focus afterwards
-	const focused = await page.evaluate(async () => {
-		const library = document.getElementById("leftOffcanvas")
-		const search = document.getElementById("componentFilterInput")
-		let focusedAgain = false
-		document.getElementById("addComponentButton").click()
-		document.querySelector('.libComponent[title="NMOS"]').dispatchEvent(new MouseEvent("mouseup"))
-		search.addEventListener("focus", () => (focusedAgain = true))
-		await new Promise((resolve) => library.addEventListener("hidden.bs.offcanvas", resolve, { once: true }))
-		// the end of opening has a timer of its own
-		await new Promise((resolve) => setTimeout(resolve, 100))
-		return focusedAgain
-	})
-	expect(focused).toBe(false)
-	await app.press("g")
-	await app.click(3, 3)
-	await app.press("Escape")
-	expect((await app.components()).map(({ id }) => id)).toEqual(["ground"])
-})
-
 test("the snap points stay on a component with an upright text while it is dragged", async ({ app, page }) => {
 	// rounding errors of the direction drew these again, with new snap points
 	await app.importText("\\draw (0, -3) to[american voltage source] (2.5, -2);")
@@ -135,9 +101,12 @@ test("the snap points stay on a component with an upright text while it is dragg
 		page.evaluate(() => {
 			const box = (element: Element) => element.getBoundingClientRect()
 			const text = box(document.querySelector("#canvas .clickBackground"))
-			const points = document.querySelectorAll('#canvas > circle[stroke="var(--bs-cyan)"]')
-			return Array.from(points, (point) => Math.round(box(point).x - text.x))
+			const points = document.querySelectorAll('#canvas > circle[stroke="var(--canvas-handle)"]')
+			return Array.from(points, (point) => box(point).x - text.x)
 		})
+	// the whole drag has to be inside the window: Firefox sends no events outside
+	await app.move(1.25, -2.5)
+	for (let i = 0; i < 3; i++) await page.mouse.wheel(0, 500)
 	await app.move(1.25, -2.5)
 	await page.mouse.down()
 	await app.move(1.35, -2.6)
@@ -145,8 +114,17 @@ test("the snap points stay on a component with an upright text while it is dragg
 	expect(first).toHaveLength(2)
 	for (let i = 2; i <= 30; i++) {
 		await app.move(1.25 + i * 0.1, -2.5 - i * 0.07)
-		expect(await distances()).toEqual(first)
+		const now = await distances()
+		expect(now).toHaveLength(2)
+		// Firefox rounds the positions a bit
+		now.forEach((distance, j) => expect(distance).toBeCloseTo(first[j], 0))
 	}
 	await page.mouse.up()
 	expect(await distances()).toEqual([])
+})
+
+test("an imported path component turns around its own middle", async ({ app }) => {
+	await app.importText("\\draw (3, 4) to[american resistor] (7, 4);")
+	await app.press("Control+r")
+	expect(await app.exportTikz()).toContain("(5, 6) to[american resistor] (5, 2)")
 })

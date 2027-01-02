@@ -8,13 +8,15 @@ export interface ViewValues {
 	readonly designName: string
 }
 
+export const DEFAULT_VIEW: ViewValues = {
+	gridVisible: true,
+	majorGridSizecm: 1,
+	majorGridSubdivisions: 4,
+	designName: "",
+}
+
 export class ViewSettings {
-	private current: ViewValues = {
-		gridVisible: true,
-		majorGridSizecm: 1,
-		majorGridSubdivisions: 4,
-		designName: "",
-	}
+	private current = DEFAULT_VIEW
 	private readonly listeners = new Set<(values: ViewValues) => void>()
 
 	public get values(): ViewValues {

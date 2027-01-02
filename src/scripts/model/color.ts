@@ -4,7 +4,7 @@ import { readNumber } from "./feature.ts"
 
 export type Color = string | null
 
-// The theme colors, see :root in styles.scss. The SVG export replaces these strings with the colors of the export mode.
+// The theme colors, see :root in canvas.css. The SVG export replaces these strings with the colors of the export mode.
 export const defaultStroke = "var(--default-stroke-color)"
 export const defaultFill = "var(--default-background-color)"
 

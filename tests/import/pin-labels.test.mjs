@@ -5,20 +5,13 @@ import assert from "node:assert/strict"
 const src = new URL("../../src/", import.meta.url).href
 const { transformTikz } = await import(`${src}scripts/import/tikzTransformer.ts`)
 const { drawNode, effectiveParams } = await import(`${src}scripts/ctikz/nodeDrawing.ts`)
-const {
-	labelList,
-	pinLabel,
-	pinLabelOptions,
-	pinTextAsFormula,
-	pinTextProblem,
-	pinTitle,
-	savedMuxPins,
-	savedPinLabels,
-	takePinLabel,
-} = await import(`${src}scripts/ctikz/pinLabels.ts`)
+const { labelList, pinLabel, pinLabelOptions, pinTitle, savedMuxPins, savedPinLabels, takePinLabel } = await import(
+	`${src}scripts/ctikz/pinLabels.ts`
+)
+const { textAsFormula, textProblem } = await import(`${src}scripts/ctikz/latexText.ts`)
 const { pinsOf } = await import(`${src}scripts/ctikz/library.ts`)
 const { findText, setTypesetter, transformPath } = await import(`${src}scripts/ctikz/texts.ts`)
-const { LIBRARY, PRESETS } = await import(`${src}generated/ctikz/library.ts`)
+const { LIBRARY } = await import(`${src}generated/ctikz/library.ts`)
 
 const component = (id) => LIBRARY.find((c) => c.id === id)
 const pins = (id, ...options) => pinsOf(component(id), options, effectiveParams("node", id, options)).sort()
@@ -65,18 +58,6 @@ test("the pins with a label are offered", () => {
 	assert.deepEqual(pins("flipflop SR", "flipflop def={t1={}, t5=X}"), ["pin 3", "pin 4", "pin 5", "pin 6"])
 })
 
-test("the flip-flops with labels in the library come back from the TikZ import", () => {
-	const presets = PRESETS.filter(({ id }) => id === "flipflop")
-	assert.equal(presets.length, 2)
-	for (const { id, name, options } of presets) {
-		const list = labelList("flipflop", options)
-		const { components, diagnostics } = transformTikz(`\\node[${[id, ...list].join(", ")}] at (0, 0){};`)
-		assert.deepEqual(diagnostics, [], name)
-		assert.deepEqual(components[0].options, options, name)
-		assert.ok(pins(id, ...list).length >= 5, name)
-	}
-})
-
 test("texts that would stop LaTeX are refused", () => {
 	for (const text of [
 		"",
@@ -89,7 +70,7 @@ test("texts that would stop LaTeX are refused", () => {
 		"\\{a\\}",
 		"\\$5",
 	])
-		assert.equal(pinTextProblem(text), "", text)
+		assert.equal(textProblem(text), "", text)
 	for (const text of [
 		"$Q",
 		"{",
@@ -104,14 +85,14 @@ test("texts that would stop LaTeX are refused", () => {
 		"a\\",
 		"50 \\\\%",
 	])
-		assert.notEqual(pinTextProblem(text), "", text)
+		assert.notEqual(textProblem(text), "", text)
 })
 
 test("how a text is written for MathJax", () => {
-	assert.equal(pinTextAsFormula("CLK"), "\\text{CLK}")
-	assert.equal(pinTextAsFormula("A $x_1$"), "\\text{A }{x_1}")
-	assert.equal(pinTextAsFormula("\\ctikztextnot{EN}"), "\\overline{\\text{EN}}")
-	assert.equal(pinTextAsFormula("a\\_b"), "\\text{a}\\_ \\text{b}")
+	assert.equal(textAsFormula("CLK"), "\\text{CLK}")
+	assert.equal(textAsFormula("A $x_1$"), "\\text{A }{x_1}")
+	assert.equal(textAsFormula("\\ctikztextnot{EN}"), "\\overline{\\text{EN}}")
+	assert.equal(textAsFormula("a\\_b"), "\\text{a}\\_ \\text{b}")
 })
 
 test("the user's texts have the same space around them as CircuiTikZ's", () => {

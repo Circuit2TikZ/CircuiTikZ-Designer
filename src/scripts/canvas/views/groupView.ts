@@ -16,6 +16,10 @@ export class GroupView extends ComponentView<Group> {
 		this.snappingPoints = []
 	}
 
+	public get corners() {
+		return this.groupedComponents.flatMap(({ corners }) => corners)
+	}
+
 	public isInsideSelectionRectangle(selectionRectangle: SVG.Box): boolean {
 		return rectRectIntersection(this._bbox, selectionRectangle)
 	}

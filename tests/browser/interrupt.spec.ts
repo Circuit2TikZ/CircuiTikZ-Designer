@@ -21,16 +21,11 @@ const circuit = saveFile(
 /** Clicks the component at a point, which selects it */
 const select = async (app: App, x: number, y: number) => {
 	await app.click(x, y)
-	await expect(app.panelTitle).not.toHaveText("General settings")
+	await expect(app.panelTitle).not.toHaveText("Nothing selected")
 }
 const hold = async (app: App, x: number, y: number) => {
 	await app.move(x, y)
 	await app.page.mouse.down()
-}
-const fromLibrary = async (app: App, title: string) => {
-	await app.page.locator("#addComponentButton").click()
-	await app.page.locator(`.libComponent[title="${title}"]`).click()
-	await expect(app.page.locator("#leftOffcanvas")).toBeHidden()
 }
 
 /** What the user is doing when the interruption comes */
@@ -54,12 +49,12 @@ const gestures: Record<string, (app: App) => Promise<void>> = {
 		await hold(app, 5, 3)
 	},
 	"drawing an ellipse, mouse held": async (app) => {
-		await fromLibrary(app, "Ellipse")
+		await app.pick("Ellipse")
 		await app.click(3, 2)
 		await hold(app, 5, 3)
 	},
 	"drawing a polygon": async (app) => {
-		await fromLibrary(app, "Polygon")
+		await app.pick("Polygon")
 		await app.click(3, 2)
 		await app.click(5, 2)
 		await app.move(4, 3)
@@ -89,6 +84,19 @@ const gestures: Record<string, (app: App) => Promise<void>> = {
 		await hold(app, 8, 5)
 		await app.move(8.5, 5.5, 3)
 	},
+	"turning a transistor": async (app) => {
+		await select(app, 5.7, 7)
+		await app.handle("turn").hover()
+		await app.page.mouse.down()
+		await app.move(8, 6, 3)
+	},
+	"dragging the label of a resistor": async (app) => {
+		await select(app, 3, 7)
+		await app.tab("Annotations")
+		await app.handle("label").hover()
+		await app.page.mouse.down()
+		await app.move(3, 8.5, 3)
+	},
 	"dragging a selection box": async (app) => {
 		await hold(app, 1.5, 8)
 		await app.move(8, 3, 3)
@@ -105,13 +113,14 @@ const gestures: Record<string, (app: App) => Promise<void>> = {
 	},
 	"typing a label": async (app) => {
 		await select(app, 3, 7)
-		const inputs = app.page.locator("#propertiesEntries input")
-		const index = await inputs.evaluateAll((all: HTMLInputElement[]) => all.findIndex((i) => i.value == "R_1"))
-		await inputs.nth(index).fill("R_{2")
+		await app.tab("Annotations")
+		await expect(app.label).toHaveValue("R_1")
+		await app.label.fill("R_{2")
 	},
 	"dragging a slider": async (app) => {
-		await select(app, 6, 7)
-		await app.page.locator('#propertiesEntries input[type="range"]').first().hover()
+		await select(app, 5.7, 7)
+		await app.tab("Component")
+		await app.panel.getByRole("slider").first().hover()
 		await app.page.mouse.down()
 	},
 	"holding an arrow key": async (app) => {
@@ -192,7 +201,7 @@ for (const [gesture, begin] of Object.entries(gestures)) {
 				await app.place("g", [12, 2])
 				// nothing is selected
 				await app.click(1.2, 2)
-				await expect(app.panelTitle).toHaveText("General settings")
+				await expect(app.panelTitle).toHaveText("Nothing selected")
 				await begin(app)
 				await interrupt(app)
 				// the user goes on, without noticing

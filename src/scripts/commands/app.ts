@@ -1,13 +1,15 @@
 import type { Editor } from "../editor/editor.ts"
 import type { Tool, Toolbox } from "../editor/toolbox.ts"
 import type { SvgPart } from "../export/svg.ts"
-import type { Component } from "../model/component.ts"
+import type { Component, ComponentId } from "../model/component.ts"
 import type { AnyComponent } from "../model/kinds/components.ts"
 import type { Clipboard } from "./clipboard.ts"
 
 /** What the commands need from the page */
 export interface Page {
 	openLibrary(): void
+	/** For the list of what was used last. @param entry its key in the library */
+	showUsed(entry: string): void
 	openImport(tab: "upload" | "paste"): void
 	showSaveFile(json: string): void
 	showTikz(code: string): void
@@ -29,6 +31,13 @@ export interface CanvasAccess {
 	/** Shows all components, or the origin if there are none */
 	fitView(): void
 	resetView(): void
+	/** Marks a pin of the selected components, by the name of its anchor. Null for none. */
+	showPin(pin: string | null): void
+}
+
+export interface SelectingTool extends Tool {
+	/** Marks a component as if the mouse was on it, also a single member of a group. Null for none. */
+	hoverComponent(id: ComponentId | null): void
 }
 
 export interface PlacingTool extends Tool {
@@ -47,7 +56,7 @@ export interface PlacingTool extends Tool {
 export interface App {
 	readonly editor: Editor
 	readonly toolbox: Toolbox
-	readonly selectTool: Tool
+	readonly selectTool: SelectingTool
 	readonly eraseTool: Tool
 	readonly placeTool: PlacingTool
 	readonly clipboard: Clipboard

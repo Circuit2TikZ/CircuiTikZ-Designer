@@ -47,6 +47,13 @@ export class Layouts {
 		return layout
 	}
 
+	/** For a component as it could be, e.g. with another distance of its label. This layout isn't kept. */
+	public try(component: NodeSymbol): NodeSymbolLayout
+	public try(component: PathSymbol | PathLine): PathSymbolLayout | PathTexts
+	public try(component: Drawn): Entry["layout"] {
+		return this.calculate(component, this.entries.get(component.id)?.layout)
+	}
+
 	/** To be called when the component isn't shown any more */
 	public forget(id: ComponentId) {
 		this.entries.delete(id)

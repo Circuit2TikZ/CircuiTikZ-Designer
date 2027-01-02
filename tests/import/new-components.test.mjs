@@ -51,3 +51,11 @@ test("the inversion marks have their default anchor on the left", () => {
 		assert.ok(Math.hypot(base.x - position.x, base.y - position.y) < 1e-6, id)
 	}
 })
+
+test("what is mirrored before it is turned turns the other way round, as in TikZ", () => {
+	const { scale, rotation } = imported("\\node[nmos, rotate=30, xscale=-1] at (0,0) {};")
+	assert.deepEqual([scale, rotation], [{ x: -1, y: 1 }, 30])
+	assert.equal(imported("\\node[nmos, xscale=-1, rotate=30] at (0,0) {};").rotation, -30)
+	assert.equal(imported("\\node[nmos, yscale=-1, rotate=30] at (0,0) {};").rotation, -30)
+	assert.equal(imported("\\node[nmos, xscale=-1, yscale=-1, rotate=30] at (0,0) {};").rotation, 210)
+})

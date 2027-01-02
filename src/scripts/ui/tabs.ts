@@ -21,6 +21,23 @@ type MessageData = {
 	payload?: any
 }
 
+/** What the dialog shows of a tab */
+export interface TabInfo {
+	id: number
+	name: string
+	state: "this" | "open" | "closed"
+	/** How many */
+	components: number
+	/** In bytes, about */
+	size: number
+}
+
+const finished = <T>(request: IDBRequest<T>) =>
+	new Promise<T>((resolve, reject) => {
+		request.onsuccess = () => resolve(request.result)
+		request.onerror = () => reject(request.error)
+	})
+
 /** The browser tabs: each one saves its circuit in the database, and they know about each other */
 export class Tabs {
 	private readonly broadcastChannel = new BroadcastChannel("circuitikz-designer")
@@ -29,6 +46,8 @@ export class Tabs {
 	/** Whether the entry of this browser tab in the database is marked as open */
 	private isTabOpen = true
 	private tabSaveTimer: number
+	/** Another tab was opened, closed or changed */
+	public onchange = () => {}
 
 	constructor(
 		private readonly app: App,
@@ -134,164 +153,6 @@ export class Tabs {
 			}
 		}
 
-		//settings modal
-		const settingsModalEl = document.getElementById("tabManagementModal") as HTMLDivElement
-		const settingsTableBody = document.getElementById("tabManagementTableBody") as HTMLTableSectionElement
-
-		settingsModalEl.addEventListener("show.bs.modal", (event) => {
-			this.saveCurrentState(false)
-			let tabsObjectStoreRead = this.db.transaction("tabs").objectStore("tabs")
-
-			tabsObjectStoreRead.getAll().onsuccess = (event) => {
-				settingsTableBody.innerHTML = ""
-
-				const currentData = (event.target as IDBRequest).result as TabState[]
-
-				let totalSize = 0
-
-				for (let i = 0; i < currentData.length; i++) {
-					const tabData = currentData[i]
-					let row = settingsTableBody.appendChild(document.createElement("tr"))
-					row.classList.add("text-end")
-					let cell1 = row.appendChild(document.createElement("td"))
-					cell1.innerText = tabData.designName || "" + i
-					let cell2 = row.appendChild(document.createElement("td"))
-					cell2.innerText = countComponents(tabData.data.components) + ""
-					let cell3 = row.appendChild(document.createElement("td"))
-					let size = memorySizeOf(tabData.data)
-					totalSize += size
-					cell3.innerText = sizeString(size)
-					let cell4 = row.appendChild(document.createElement("td"))
-					if (tabData.open == "false") {
-						let openButton = cell4.appendChild(document.createElement("button"))
-						openButton.classList.add("btn", "btn-primary", "me-2")
-						openButton.innerText = "Open"
-						openButton.addEventListener("click", () => {
-							// set the data in the object store to open
-							let allOpen = true
-							for (let index = 0; index < tabData.id; index++) {
-								// current data will not be stale since the tab management gets updated immediately when something changes
-								let current = currentData.find((tab) => tab.id == index)
-								if (current) {
-									allOpen = allOpen && current.open == "true"
-								} else {
-									allOpen = false
-								}
-							}
-							if (allOpen) {
-								// if possible, don't use the tabID parameter
-								window.open(".", "_blank")
-							} else {
-								window.open(".?tabID=" + tabData.id, "_blank")
-							}
-						})
-
-						let deleteButton = cell4.appendChild(document.createElement("button"))
-						deleteButton.classList.add("btn", "btn-danger", "material-symbols-outlined")
-						deleteButton.innerText = "delete"
-						deleteButton.addEventListener("click", () => {
-							let tabsObjectStore = this.db.transaction("tabs", "readwrite").objectStore("tabs")
-							tabsObjectStore.delete(tabData.id).onsuccess = () => {
-								settingsModalEl.dispatchEvent(new Event("show.bs.modal"))
-								this.send("update")
-							}
-						})
-					} else {
-						if (tabData.id == this.tabID) {
-							let infoButton = cell4.appendChild(document.createElement("button"))
-							infoButton.classList.add("btn")
-							infoButton.innerText = "This tab"
-							infoButton.disabled = true
-							let _ = [cell1, cell2, cell3, cell4].forEach((cell) => {
-								cell.classList.add("bg-primary")
-							})
-						} else {
-							let closeButton = cell4.appendChild(document.createElement("button"))
-							closeButton.classList.add("btn", "btn-primary")
-							closeButton.innerText = "Highlight tab"
-							closeButton.addEventListener("click", () => {
-								// send a message to the broadcast channel to show the tab
-								this.send("show", tabData.id)
-							})
-						}
-					}
-				}
-				let row = settingsTableBody.appendChild(document.createElement("tr"))
-				let cell1 = row.appendChild(document.createElement("td"))
-				cell1.colSpan = 4
-				cell1.classList.add("text-center")
-				let newTabButton = cell1.appendChild(document.createElement("button"))
-				newTabButton.classList.add("btn", "btn-primary")
-				newTabButton.innerText = "New tab"
-				newTabButton.addEventListener("click", () => {
-					// set the data in the object store to open
-					let requestedID = 0
-					let allOpen = true
-					while (true) {
-						// continue until no tab is found
-						let tab = currentData.find((tab) => tab.id == requestedID)
-
-						if (tab) {
-							requestedID++
-							allOpen = allOpen && tab.open == "true"
-						} else {
-							break
-						}
-					}
-					if (allOpen) {
-						// if possible, don't use the tabID parameter
-						window.open(".", "_blank")
-					} else {
-						window.open(".?tabID=" + requestedID, "_blank")
-					}
-				})
-
-				document.getElementById("storageUsed").innerHTML = sizeString(totalSize)
-			}
-		})
-
-		document.getElementById("probeRefresh").addEventListener("click", () => {
-			// set all open states in indexedDB to false, then send a probe message to all tabs
-			let tabsObjectStore = this.db.transaction("tabs", "readwrite").objectStore("tabs")
-			tabsObjectStore.getAll().onsuccess = (event) => {
-				let allTabs: TabState[] = (event.target as IDBRequest).result
-
-				let requests: IDBRequest[] = []
-				for (const tab of allTabs) {
-					if (tab.id == this.tabID) {
-						// skip this tab
-						continue
-					}
-					if (tab.open == "true") {
-						// set the tab to closed in the db, but keep the data (even if the tab is empty)
-						tab.open = "false"
-						requests.push(tabsObjectStore.put(tab))
-					} else {
-						// if the tab is already closed and has no data, delete the entry (keeps the db clean)
-						if (tab.data.components.length == 0) {
-							requests.push(tabsObjectStore.delete(tab.id))
-						}
-					}
-				}
-				Promise.all(
-					requests.map(
-						(r) =>
-							new Promise((res, rej) => {
-								r.onsuccess = () => res(true)
-								r.onerror = () => rej()
-							})
-					)
-				).then(() => {
-					// after all tabs are closed (in the db, not the tab in the browser), send a probe message to all tabs
-					// this will cause all open tabs to set their state to open=true again
-					settingsModalEl.dispatchEvent(new Event("show.bs.modal"))
-					setTimeout(() => {
-						this.send("probe")
-					}, 10)
-				})
-			}
-		})
-
 		const favicon = document.getElementById("favicon") as HTMLLinkElement
 		const faviconLink = favicon.href
 		const faviconAlternate = document.getElementById("faviconAlternate") as HTMLLinkElement
@@ -331,9 +192,7 @@ export class Tabs {
 					})
 				}
 			} else if (msg.type == "update") {
-				if (settingsModalEl.classList.contains("show")) {
-					settingsModalEl.dispatchEvent(new Event("show.bs.modal"))
-				}
+				this.onchange()
 			} else if (msg.type == "clipboard") {
 				this.app.clipboard.receive(msg.payload)
 			} else if (msg.type == "probe") {
@@ -352,17 +211,70 @@ export class Tabs {
 					if (data) {
 						data.open = "true"
 						tabsObjectStore.put(data).onsuccess = () => {
+							this.onchange()
 							this.send("update")
 						}
 					}
-				}
-				if (settingsModalEl.classList.contains("show")) {
-					settingsModalEl.dispatchEvent(new Event("show.bs.modal"))
 				}
 			}
 			return false
 		}
 	}
+
+	/** All circuits in the database, also the ones of closed tabs. The one of this tab as it was saved last. */
+	public async list(): Promise<TabInfo[]> {
+		const tabs = await this.readAll()
+		return tabs.map(({ id, open, data, designName }) => ({
+			id,
+			name: designName || `Tab ${id + 1}`,
+			state:
+				id === this.tabID ? "this"
+				: open === "true" ? "open"
+				: "closed",
+			components: countComponents(data.components),
+			size: memorySizeOf(data),
+		}))
+	}
+
+	/** Opens the circuit of a closed tab in a new one, or an empty one without an ID */
+	public async openTab(id?: number) {
+		const tabs = await this.readAll()
+		const byId = new Map(tabs.map((tab) => [tab.id, tab]))
+		let opened = id ?? 0
+		if (id === undefined) while (byId.has(opened)) opened++
+		// without an ID in its URL, a tab takes the first circuit that isn't open
+		const isFirst = Array.from({ length: opened }, (_, i) => byId.get(i)).every((tab) => tab?.open === "true")
+		window.open(isFirst ? "." : `.?tabID=${opened}`, "_blank")
+	}
+
+	/** Another tab can't be brought to the front, so it blinks */
+	public highlight(id: number) {
+		this.send("show", id)
+	}
+
+	public async remove(id: number) {
+		await finished(this.store("readwrite").delete(id))
+		this.send("update")
+	}
+
+	/** Finds the tabs that are really open: one that crashed is still marked. Also deletes empty circuits. */
+	public async checkOpen() {
+		const store = this.store("readwrite")
+		const others = (await finished<TabState[]>(store.getAll())).filter(({ id }) => id !== this.tabID)
+		await Promise.all(
+			others.map((tab) => {
+				if (tab.open === "true") return finished(store.put({ ...tab, open: "false" }))
+				if (tab.data.components.length === 0) return finished(store.delete(tab.id))
+			})
+		)
+		// the open ones answer and are marked again
+		this.send("probe")
+	}
+
+	private store(mode: IDBTransactionMode = "readonly") {
+		return this.db.transaction("tabs", mode).objectStore("tabs")
+	}
+	private readAll = () => finished<TabState[]>(this.store().getAll())
 
 	private showSettings(settings: CanvasSettings) {
 		const { values } = this.view
@@ -398,7 +310,7 @@ export class Tabs {
 		}, 500)
 	}
 
-	private saveCurrentState(closeTab = true) {
+	public saveCurrentState(closeTab = true) {
 		this.app.editor.history.commit()
 		if (closeTab) {
 			this.isTabOpen = false
@@ -438,18 +350,6 @@ export class Tabs {
 			tabsObjectStore.put(tab)
 		}
 		transaction.commit()
-	}
-}
-
-function sizeString(size: number) {
-	if (size < 1024) {
-		return size + " B"
-	} else if (size < 1024 * 1024) {
-		return (size / 1024).toFixed(2) + " KB"
-	} else if (size < 1024 * 1024 * 1024) {
-		return (size / (1024 * 1024)).toFixed(2) + " MB"
-	} else {
-		return (size / (1024 * 1024 * 1024)).toFixed(2) + " GB"
 	}
 }
 

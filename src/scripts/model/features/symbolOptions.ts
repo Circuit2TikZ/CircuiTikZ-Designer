@@ -1,14 +1,8 @@
 import { OPTIONS } from "../../../generated/ctikz/options.ts"
-import {
-	type BlockText,
-	blockText,
-	blockTextOptions,
-	blockTextProblem,
-	blockTextTitle,
-	takeBlockText,
-} from "../../ctikz/blockTexts.ts"
+import { type BlockText, blockText, blockTextOptions, blockTextTitle, takeBlockText } from "../../ctikz/blockTexts.ts"
 import { symbolThickness, thicknessKey } from "../../ctikz/classKeys.ts"
 import { toHex } from "../../ctikz/color.ts"
+import { textProblem } from "../../ctikz/latexText.ts"
 import { type LibraryComponent, type LibraryNumber, type LibraryOption, numberOf, pinsOf } from "../../ctikz/library.ts"
 import { circuitikzValue, effectiveParams, isDefaultOption } from "../../ctikz/nodeDrawing.ts"
 import {
@@ -431,7 +425,7 @@ export function symbolOptions(symbol: LibraryComponent) {
 					label: blockTextTitle(key),
 					value: options.texts[key] ?? null,
 					inherited: blockText(key, paramsWith(untitled(options))),
-					problem: blockTextProblem,
+					problem: textProblem,
 					set: (text) => change({ texts: withValue(options.texts as Record<string, string>, key, text) }),
 				})
 			}
@@ -476,6 +470,7 @@ export function symbolOptions(symbol: LibraryComponent) {
 							...common,
 							type: "switch",
 							value: options.switches[name] ?? false,
+							standard: false,
 							set: (on) => change({ switches: withValue(options.switches, name, on ? true : null) }),
 						}
 				)
@@ -491,6 +486,7 @@ export function symbolOptions(symbol: LibraryComponent) {
 					category: "options",
 					label: displayName,
 					value: options.choices[displayName] ?? DEFAULT_ENTRY,
+					standard: entries[0].key,
 					entries:
 						hasDefault ?
 							entries.map((entry) =>

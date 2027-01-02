@@ -3,8 +3,10 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { align, distribute, flip, moveBy, moveTo, rotate, rotateInPlace } from "../../src/scripts/commands/arrange.ts"
 import { group } from "../../src/scripts/commands/group.ts"
+import { startTurn } from "../../src/scripts/commands/turn.ts"
 import { ellipseKind } from "../../src/scripts/model/kinds/ellipse.ts"
 import { polygonKind } from "../../src/scripts/model/kinds/polygon.ts"
+import { wireKind } from "../../src/scripts/model/kinds/wire.ts"
 import { createEditor } from "../helpers/editor.mjs"
 
 const round = ({ x, y }) => [Math.round(x * 1000) / 1000 + 0, Math.round(y * 1000) / 1000 + 0]
@@ -126,4 +128,49 @@ test("components are aligned and distributed, also relative to the reference", (
 			what
 		)
 	}
+})
+
+test("a component is turned to an angle around a middle that stays, and back to where it was", () => {
+	const { editor, ids } = editorWith([0, 0], [100, 0])
+	const before = editor.document.components
+	const one = startTurn(editor, [ids[1]])
+	one.to(50, false)
+	assert.equal(editor.document.get(ids[1]).rotation, 45)
+	one.to(50.04, true)
+	assert.equal(editor.document.get(ids[1]).rotation, 50)
+	assert.deepEqual(round(editor.document.get(ids[1]).position), [100, 0])
+	one.to(0, false)
+	assert.deepEqual(editor.document.components, before)
+
+	const turn = startTurn(editor, [groupOf(editor, ids)])
+	assert.deepEqual(round(turn.middle), [50, 0])
+	for (const angle of [15, 30, 60, 90]) turn.to(angle, false)
+	const [first, second] = ids.map((id) => editor.document.get(id))
+	assert.deepEqual(
+		[round(first.position), round(second.position)],
+		[
+			[50, 50],
+			[50, -50],
+		]
+	)
+	assert.deepEqual([first.rotation, second.rotation], [90, 90])
+})
+
+test("a wire with corners is only turned by 90°", () => {
+	const editor = createEditor()
+	const wire = wireKind.read({
+		type: "wire",
+		points: [
+			{ x: 0, y: 0 },
+			{ x: 40, y: 20 },
+		],
+		directions: ["-|"],
+	})
+	editor.document.add(wire)
+	const turn = startTurn(editor, [wire.id])
+	turn.to(40, true)
+	assert.deepEqual(editor.document.get(wire.id).segments, wire.segments)
+	turn.to(50, true)
+	const { start, segments } = editor.document.get(wire.id)
+	assert.deepEqual([round(start), round(segments[0].to), segments[0].type], [[10, 30], [30, -10], "|-"])
 })

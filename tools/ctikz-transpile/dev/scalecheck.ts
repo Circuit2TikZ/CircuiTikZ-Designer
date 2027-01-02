@@ -7,7 +7,7 @@ import * as generated from "../../../src/generated/ctikz/components.ts"
 import { LIBRARY } from "../../../src/generated/ctikz/library.ts"
 import { numberCases } from "./numbercases.ts"
 import { pinsOf } from "../../../src/scripts/ctikz/library.ts"
-import { type LabeledShape, pinLabelOptions } from "../../../src/scripts/ctikz/pinLabels.ts"
+import { type LabeledShape, pinLabelOptions, type SetPinLabel } from "../../../src/scripts/ctikz/pinLabels.ts"
 import { thicknessKey } from "../../../src/scripts/ctikz/classKeys.ts"
 import { documentOptions, effectiveParams, prepareNode } from "../../../src/scripts/ctikz/nodeDrawing.ts"
 import { numberOptions, tikzOption } from "../../../src/scripts/ctikz/optionSwitches.ts"
@@ -26,12 +26,13 @@ const TURNS = [
 	{ rotation: 90, scaleX: 2, scaleY: 1, lineWidth: 0.4, thickness: 1 },
 ]
 /** Labels of flip-flop pins */
-const FLIPFLOP = [
+const FLIPFLOP_LABELS: Record<string, SetPinLabel>[] = [
 	{ "pin 1": { text: "A" }, "pin 2": { text: "$x_1$, y", clock: true }, "pin 5": { text: "\\ctikztextnot{EN}" } },
 	{ "pin 3": { negated: true, clock: true }, "pin 4": { text: "", negated: true }, "pin 6": { clock: true } },
 	{ "up": { text: "S", clock: true, negated: true }, "down": { text: "R", negated: true }, "pin 1": { text: "" } },
 	{ "up": { clock: true }, "down": { text: "$\\alpha$", clock: true }, "pin 5": { clock: true, negated: true } },
-].map((labels) => pinLabelOptions("flipflop", labels))
+]
+const FLIPFLOP = FLIPFLOP_LABELS.map((labels) => pinLabelOptions("flipflop", labels))
 const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
 /** Labels of multiplexer pins at all places, for the first `n` pins of each side */
 const muxLabels = (n: number, kinds: (side: string, i: number) => string[]) =>

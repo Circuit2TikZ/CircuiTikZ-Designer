@@ -219,7 +219,7 @@ export interface ShapeSchema {
  */
 export function schema(
 	components: ComponentCode[],
-	version: { version: string; date: string }
+	version: CtikzVersion
 ): { provenance: string[]; shapes: Record<string, ShapeSchema> } {
 	const out: Record<string, ShapeSchema> = {}
 	for (const c of components) {

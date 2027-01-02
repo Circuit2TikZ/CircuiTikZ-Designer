@@ -52,6 +52,7 @@ export function fillRows({ fill }: WithFill): Row<WithFill>[] {
 			category: "fill",
 			label: "Opacity",
 			value: percentOf(fill.opacity),
+			standard: 100,
 			unit: "%",
 			slider: { min: 0, max: 100, step: 1 },
 			typed: { min: 0, max: 100 },

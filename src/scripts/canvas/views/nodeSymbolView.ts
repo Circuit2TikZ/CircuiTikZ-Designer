@@ -3,6 +3,7 @@ import type { Canvas } from "../canvas"
 import { defaultStroke } from "../../model/color"
 import { type SnappingInfo, SnapPoint } from "../snapping/snapPoint"
 import { rotateBy } from "../../model/geometry/nodePlace"
+import type { Vector } from "../../model/values"
 import { symbolOf } from "../../model/kinds/components"
 import {
 	type NodeSymbol,
@@ -10,7 +11,7 @@ import {
 	type NodeSymbolKind,
 	type NodeSymbolLayout,
 } from "../../model/kinds/nodeSymbol"
-import { selectedBoxWidth } from "../selectionHelper"
+import { cornersOf, selectedBoxWidth } from "../selectionHelper"
 import { createDrawingIdPrefix, renderDrawing, setColorVariable } from "../symbolDrawing"
 import { ComponentView } from "./componentView"
 import { NodeLabelElement } from "./nodeLabelElement"
@@ -82,11 +83,27 @@ export class NodeSymbolView extends ComponentView<NodeSymbol> {
 		}
 	}
 
+	/** Where a pin of a flip-flop or a multiplexer starts and ends on the canvas. Null if it has no such pin. */
+	public pinEnds(pin: string): [SVG.Point, SVG.Point] | null {
+		const { drawing, geometry } = this.layout
+		const end = drawing.anchor(pin)
+		if (!end) return null
+		// CircuiTikZ's name of the anchor at the border, e.g. "bpin 1"
+		const start = drawing.anchor("b" + pin) ?? end
+		const place = (point: Vector) => new SVG.Point(point).add(new SVG.Point(geometry.mid)).transform(this.matrix)
+		return [place(start), place(end)]
+	}
+
 	public getSnappingInfo(): SnappingInfo {
 		return {
 			trackedSnappingPoints: this.snappingPoints,
 			additionalSnappingPoints: [new SnapPoint(this, "center", new SVG.Point(this.layout.geometry.mid))],
 		}
+	}
+
+	public get corners() {
+		const { x, y } = this.layout.geometry.size
+		return cornersOf(new SVG.Box(0, 0, x, y), this.matrix)
 	}
 
 	protected recalculateSelectionVisuals(): void {

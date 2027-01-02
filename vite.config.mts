@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { svelte } from "@sveltejs/vite-plugin-svelte"
+import tailwindcss from "@tailwindcss/vite"
 import { defineConfig, type Plugin } from "vite"
 
 const src = path.join(import.meta.dirname, "src")
@@ -36,18 +37,12 @@ export default defineConfig({
 	// relative, because the desktop app loads the page from file:// and the website is in a subfolder
 	base: "./",
 	publicDir: false,
-	plugins: [svelte({ configFile: false }), webManifest()],
+	plugins: [tailwindcss(), svelte({ configFile: false }), webManifest()],
 	resolve: {
 		// text-to-svg needs it while it is loaded, for the path of a font that the app doesn't use
 		alias: [{ find: /^path$/, replacement: path.join(src, "scripts/pathStub.ts") }],
 	},
 	define: { __dirname: '""' },
-	css: {
-		// Bootstrap 5 uses them, and needs Sass 1
-		preprocessorOptions: {
-			scss: { silenceDeprecations: ["import", "global-builtin", "color-functions", "if-function"] },
-		},
-	},
 	html: {
 		// the license texts linked in the About dialog
 		additionalAssetSources: {

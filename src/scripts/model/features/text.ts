@@ -18,6 +18,7 @@ import {
 	scaled,
 	stretched,
 	times,
+	valueLike,
 	type Vector,
 } from "../values.ts"
 
@@ -185,6 +186,7 @@ export function textRows({ text }: WithText): Row<WithText>[] {
 			category: "text",
 			label: "Hyphenation",
 			value: text.hyphenation,
+			standard: false,
 			set: (on) => change({ hyphenation: on === true }),
 		},
 		{
@@ -193,6 +195,7 @@ export function textRows({ text }: WithText): Row<WithText>[] {
 			category: "text",
 			label: "Align",
 			value: text.align,
+			standard: "left",
 			entries: [...ALIGN],
 			set: (key) => change({ align: key as Text["align"] }),
 		},
@@ -202,6 +205,7 @@ export function textRows({ text }: WithText): Row<WithText>[] {
 			category: "text",
 			label: "Justify",
 			value: text.justify,
+			standard: "start",
 			entries: [...JUSTIFY],
 			set: (key) => change({ justify: key as Text["justify"] }),
 		},
@@ -211,6 +215,7 @@ export function textRows({ text }: WithText): Row<WithText>[] {
 			category: "text",
 			label: "Fontsize",
 			value: text.fontSize,
+			standard: DEFAULT_FONT_SIZE,
 			entries: fontSizeEntries,
 			set: (fontSize) => change({ fontSize }),
 		},
@@ -220,6 +225,7 @@ export function textRows({ text }: WithText): Row<WithText>[] {
 			category: "text",
 			label: "Inner sep",
 			value: text.innerSep.value,
+			standard: valueLike(DEFAULT_INNER_SEP, text.innerSep),
 			unit: text.innerSep.unit,
 			slider: { min: 0, max: 10, step: 0.1 },
 			typed: { min: 0, max: MAX_LENGTH },
