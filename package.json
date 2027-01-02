@@ -40,10 +40,10 @@
 		"test:browser": "npm run build && playwright test"
 	},
 	"dependencies": {
-		"@fontsource/material-symbols-outlined": "^5.3.13",
+		"@fontsource/material-symbols-outlined": "^6.0.0",
 		"@prettier/plugin-xml": "^3.4.2",
-		"@svgdotjs/svg.draggable.js": "^3.0.6",
-		"@svgdotjs/svg.js": "^3.2.10",
+		"@svgdotjs/svg.draggable.js": "^3.0.8",
+		"@svgdotjs/svg.js": "^3.2.13",
 		"@svgdotjs/svg.panzoom.js": "^2.1.2",
 		"bootstrap": "^5.3.7",
 		"electron-squirrel-startup": "^1.0.1",
@@ -67,7 +67,7 @@
 		"@types/bootstrap": "^5.2.10",
 		"@types/file-saver": "^2.0.7",
 		"@types/text-to-svg": "^3.1.4",
-		"electron": "^45.8.1",
+		"electron": "^45.8.3",
 		"prettier-plugin-svelte": "^4.2.0",
 		"sass": "^1.109.0",
 		"svelte": "^5.64.0",
