@@ -240,7 +240,7 @@ function processRound(path: BuildOp[]): PathOp[] {
 	let save = { x: 0, y: 0 }
 	const flush = () => {
 		if (moveto) out.push(moveto)
-		out.push(...segment)
+		for (const op of segment) out.push(op)
 	}
 	// \pgfpointlineatdistance: from p towards q (direction (1, 0) when they coincide, like PGF)
 	const atDist = (d: number, p: { x: number; y: number }, q: { x: number; y: number }) => {
@@ -706,7 +706,8 @@ export class Runtime {
 		if ((start || end || shortenStart || shortenEnd) && modes.includes("stroke") && !modes.includes("clip"))
 			tips = this.prepareTips(start, end, shortenStart, shortenEnd)
 		if (modes.length && this.path.length) {
-			this.ops.push(...path)
+			// not push(...path): it fails if there are too many
+			for (const op of path) this.ops.push(op)
 			const { round: _r, lastStroke: _s, lastFill: _f, ...style } = this.gs
 			this.ops.push({ op: "use", mode: modes.sort().join(","), ...style })
 			// the state is shared with the ops and the saved states: replace the array, don't change it

@@ -3,7 +3,7 @@
 // default. No browser imports, so the tests can load this file.
 import { OPTIONS } from "../../generated/ctikz/options.ts"
 import type { LibraryNumber } from "./library.ts"
-import { isCount, OPEN_KEY } from "./optstore.ts"
+import { isCount, isTooLarge, OPEN_KEY } from "./optstore.ts"
 import { parseOption, type OptionKey, type OptionValue } from "../save/legacyOptions.ts"
 
 /**
@@ -102,14 +102,14 @@ export function numberOptions(numbers: LibraryNumber[], values: Record<string, n
 
 /**
  * Whether the drawing and the export know a global default: a choice needs one of its values, other keys a boolean, a
- * number or a string, a count a whole number that isn't too large. Keys are relative to /tikz/circuitikz.
+ * number or a string, a count a whole number. None of the numbers can be too large. Keys are relative to /tikz/circuitikz.
  */
 export function isKnownDefault(key: string, value: unknown): value is OptionValue {
 	const handler = OPTIONS.handlers[`/tikz/circuitikz/${key}`]
 	if (handler?.choice) {
 		return `/tikz/circuitikz/${key}/${value}` in OPTIONS.handlers
 	}
-	if (OPTIONS.params[key] === "count" && !isCount(value)) {
+	if ((OPTIONS.params[key] === "count" && !isCount(value)) || isTooLarge(OPTIONS.params[key], Number(value))) {
 		return false
 	}
 	return (

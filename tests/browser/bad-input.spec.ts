@@ -20,6 +20,11 @@ const broken: Record<string, string> = {
 	"a component without a type": '{"version": 2, "components": [{"id": "nmos"}]}',
 	"a node without a position": saveFile({ type: "node", id: "nmos" }),
 	"a position that isn't a number": saveFile({ type: "node", id: "nmos", position: { x: "a", y: null } }),
+	"a huge position": saveFile({ type: "node", id: "nmos", position: { x: 1e300, y: 0 } }),
+	"a huge size": saveFile({ type: "rect", position: { x: 0, y: 0 }, size: { x: 1e300, y: 1e300 } }),
+	// the shape draws as many lines
+	"a huge number of zigs": saveFile({ ...resistor, options: { "resistors/zigs": 1e9 } }),
+	"a huge oscilloscope": saveFile({ ...resistor, id: "oscope", options: { "bipoles/oscope/width": 16383 } }),
 	"a resistor without points": saveFile({ type: "path", id: "american resistor" }),
 	"a resistor with one point": saveFile({ ...resistor, points: [{ x: 0, y: 0 }] }),
 	"a resistor of length 0": saveFile({
@@ -37,6 +42,7 @@ const broken: Record<string, string> = {
 	"TikZ that ends too early": "\\begin{tikzpicture} \\draw (0,0) to[american resistor",
 	"TikZ with too many brackets": "\\draw (0,0)) to[R]] (2,0}; \\node[nmos] at (1,1) {;",
 	"TikZ with strange coordinates": "\\draw (a,b) to[R] (1e999,NaN); \\draw (0,0) to[R] (0,0);",
+	"TikZ with huge numbers": "\\node[nmos] at (1e300,0) {}; \\draw (0,0) to[R, resistors/zigs=1000000000] (2,0);",
 	"TikZ with a loop": "\\foreach \\x in {1,...,3} {\\draw (\\x,0) to[R] (\\x,2);}",
 	"a macro that calls itself": "\\def\\a{\\a} \\draw (0,0) to[R] (2,0); \\a",
 }

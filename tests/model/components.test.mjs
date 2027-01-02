@@ -4,6 +4,9 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { LIBRARY } from "../../src/generated/ctikz/library.ts"
+import { drawPathSymbol } from "../../src/scripts/ctikz/nodeDrawing.ts"
+import { isKnownDefault } from "../../src/scripts/ctikz/optionSwitches.ts"
+import { boxOf } from "../../src/scripts/model/geometry/points.ts"
 import { flip, movePoint, rotateBy } from "../../src/scripts/model/geometry/segmentPath.ts"
 import { readComponent, writeComponent } from "../../src/scripts/model/kinds/components.ts"
 import { groupKind } from "../../src/scripts/model/kinds/group.ts"
@@ -101,4 +104,40 @@ test("a wire is a list of segments", () => {
 	assert.deepEqual(types(rotateBy(component, 90)), ["|-", "--"])
 	assert.deepEqual(types(rotateBy(component, 180)), ["-|", "--"])
 	assert.deepEqual(types(flip(component, true)), ["-|", "--"])
+})
+
+test("huge numbers can't freeze the app", () => {
+	const huge = { type: "node", id: "nmos", position: { x: 1e300, y: 0 } }
+	for (const saved of [
+		huge,
+		{ ...ellipse, size: { x: 1e300, y: 1 } },
+		{ ...polygon, points: [...points, { x: 0, y: -1e300 }] },
+	]) {
+		const component = quietly(() => readComponent(saved))
+		assert.match(component.error, /is too large/)
+		assert.deepEqual(writeComponent(component), saved)
+	}
+	// its box is where it can be found, and moving it leaves the position alone
+	const component = quietly(() => readComponent(huge))
+	assert.deepEqual(unknownKind.positionOf(component), { x: 0, y: 0 })
+	assert.deepEqual(unknownKind.moveBy(component, { x: 1, y: 1 }).saved, huge)
+
+	// without a drawing, the app draws the component without its options
+	assert(!isKnownDefault("resistors/zigs", 1e9))
+	assert(isKnownDefault("resistors/zigs", 5))
+	const zigs = (count) =>
+		drawPathSymbol("american resistor", [`/tikz/circuitikz/resistors/zigs=${count}`], null, {
+			direction: 0,
+			mirror: false,
+			invert: false,
+			scale: 1,
+			voltageConvention: "",
+		})
+	assert.equal(zigs(1e9), null)
+	assert(zigs(5))
+})
+
+test("a polygon can have very many points", () => {
+	const many = Array.from({ length: 300_000 }, (_, i) => ({ x: i % 1000, y: i % 7 }))
+	assert.deepEqual(boxOf(many), { min: { x: 0, y: 0 }, max: { x: 999, y: 6 } })
 })
