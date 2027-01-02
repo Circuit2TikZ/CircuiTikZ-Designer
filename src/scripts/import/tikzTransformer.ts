@@ -37,11 +37,13 @@ import { PX } from "../ctikz/svg.ts"
 import { DIRECTIONS } from "../model/directions.ts"
 import { arrowTipChoices } from "../model/features/arrowTips.ts"
 import { strokeStyles } from "../model/features/stroke.ts"
-import { fontSizeEntries } from "../model/fontSizes.ts"
+import { DEFAULT_FONT_SIZE, fontSizeEntries, fontSizeOf } from "../model/fontSizes.ts"
+import { poleChoices } from "../model/features/poles.ts"
 import { LIBRARY } from "../../generated/ctikz/library.ts"
 import { OPTIONS } from "../../generated/ctikz/options.ts"
 import type { OptionValue } from "../save/legacyOptions.ts"
 import { SUSPICIOUS_NUMBER_HINT } from "./diagnostics.ts"
+import { calculate } from "./calculation.ts"
 import { expandMacros } from "./macroExpander.ts"
 import { annotationOfName, componentOfName, type StyleFamily } from "./symbolNames.ts"
 import {
@@ -304,14 +306,19 @@ class TransformContext {
 	private readonly warnedNumbers = new WeakSet<TikzOption>()
 
 	/**
-	 * The number that an option starts with, or undefined. LaTeX stops with an error if something else follows (`9x0`), or
-	 * calculates (`45+45`), so there is a warning that the number might be wrong.
+	 * The number of an option, or undefined. LaTeX stops with an error if something that isn't a calculation follows it (`9x0`),
+	 * so there is a warning that the number might be wrong.
 	 */
 	readNumber(e: TikzOption): number | undefined {
+		const text = stripBraces(e.value ?? "")
 		// pgf ignores the unit pt
-		const match = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(?:pt$)?/i.exec(stripBraces(e.value ?? ""))
-		if (!match) return undefined
-		if (match[0].length < stripBraces(e.value).length) this.warnAboutNumber(e, `used ${Number(match[1])}`)
+		const match = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(?:pt$)?/i.exec(text)
+		if (match?.[0].length !== text.length) {
+			const result = calculate(text)
+			if (result) return result.value
+			if (!match) return undefined
+			this.warnAboutNumber(e, `used ${Number(match[1])}`)
+		}
 		return Number(match[1])
 	}
 
@@ -941,7 +948,10 @@ function applyAffine(m: Affine, x: number, y: number): { x: number; y: number } 
 /** A TeX dimension such as `2mm`, `-1.5cm`, `3pt`, or a bare number in `defaultUnit`, as px. */
 function dimensionToPx(value: string, defaultUnit: string): number | undefined {
 	const m = /^\s*\{?\s*([+-]?(?:\d+\.?\d*|\.\d+))\s*(cm|mm|in|pt|em|ex|px)?\s*\}?\s*$/.exec(value)
-	if (!m) return undefined
+	if (!m) {
+		const result = calculate(stripBraces(value))
+		return result && toPixels(result.value, result.unit ?? defaultUnit)
+	}
 	return toPixels(parseFloat(m[1]), m[2] ?? defaultUnit)
 }
 
@@ -969,14 +979,31 @@ const POLE_KEY = /^(\*|o|d|od|s|os)?-(\*|o|d|od|s|os)?$/
 
 /** Find a pole option (`*-o`, `-*`, `o-`, ...) among a to[...] clause's options. */
 function polesFromOptions(
-	entries: TikzOption[] | undefined
+	entries: TikzOption[] | undefined,
+	ctx: TransformContext
 ): { start?: string; end?: string; key: string } | undefined {
 	for (const e of entries ?? []) {
 		// `bipole nodes={circ}{osquarepole}` - the long form for poles without a shorthand.
 		if (e.key.trim() === "bipole nodes" && e.value) {
-			const m = /^\s*\{([^}]*)\}\s*\{([^}]*)\}\s*$/.exec(e.value)
+			const group = String.raw`\s*\{((?:[^{}]|\{[^{}]*\})*)\}\s*`
+			const m = new RegExp(`^${group}${group}$`).exec(e.value)
 			if (!m) continue
-			const pole = (s: string) => (s.trim() && s.trim() !== "none" ? s.trim() : undefined)
+			const pole = (text: string) => {
+				const [name, ...options] = splitOptions(text).map(([key, value]) =>
+					value === undefined ? key : `${key}=${value}`
+				)
+				const isKnown = !name || poleChoices.some(({ key }) => key === name)
+				const unknown = isKnown ? options.join(", ") : name
+				if (unknown) {
+					ctx.collector.info(`'${unknown}' of a pole in "bipole nodes" was not imported.`, {
+						line: e.line,
+						column: e.column,
+						code: "unsupported-option",
+						suggestion: `The Designer has the poles ${poleChoices.map(({ key }) => key).join(", ")}, in black and white.`,
+					})
+				}
+				return isKnown && name && name !== "none" ? name : undefined
+			}
 			return { start: pole(m[1]), end: pole(m[2]), key: e.key }
 		}
 		if (e.value) continue
@@ -1299,7 +1326,7 @@ function transformDraw(
 			}
 
 			// End markers: `to[R, *-o]` puts a dot at the start and an open circle at the end.
-			const poles = polesFromOptions(c.toOptions?.entries)
+			const poles = polesFromOptions(c.toOptions?.entries, ctx)
 
 			if (symbolHit) {
 				flushWire(i)
@@ -1484,6 +1511,8 @@ function resolvePathElements(
 	/** TikZ's current point, and the one before it: nodes are placed between them */
 	let last: Point | undefined
 	let prev: Point | undefined
+	/** After `+(1,0)`: the point where relative coordinates still start */
+	let relativeStart: Point | undefined
 	let inPlot = false
 	const embeddedNodes: SavedComponent[] = []
 	const embeddedSources: ResolvedPath["embeddedSources"] = []
@@ -1543,6 +1572,7 @@ function resolvePathElements(
 		}
 		prev = last
 		last = p
+		relativeStart = undefined
 		pendingConn = null
 		if (conn && prev) finishSegment(conn)
 	}
@@ -1592,14 +1622,13 @@ function resolvePathElements(
 		if (el.kind === "connector" || el.kind === "to" || el.kind === "controls") inPlot = false
 		switch (el.kind) {
 			case "coord": {
+				const from = relativeStart ?? last
 				const isRelative =
-					el.relative && !!last && el.coord.kind !== "named" && el.coord.kind !== "intersection"
-				const abs = coordToAbsolute(el.coord, ctx, last, el.line, isRelative)
+					el.relative && !!from && el.coord.kind !== "named" && el.coord.kind !== "intersection"
+				const abs = coordToAbsolute(el.coord, ctx, from, el.line, isRelative)
 				if (!abs) break
-				// Apply ++ relative semantics.
-				let p = abs
-				if (isRelative) p = { x: last.x + abs.x, y: last.y + abs.y }
-				goTo(p)
+				goTo(isRelative ? { x: from.x + abs.x, y: from.y + abs.y } : abs)
+				if (el.isAside) relativeStart = from ?? ctx.toDesigner(0, 0)
 				break
 			}
 			case "named-point": {
@@ -1625,6 +1654,7 @@ function resolvePathElements(
 					lines.closing = closing
 					prev = last
 					last = lines.points[0]
+					relativeStart = undefined
 					finishLines()
 					finishSegment(closing)
 				}
@@ -2902,6 +2932,62 @@ function pathLabelColor(
 	return own ? cssToHex(tikzColorToCss(own.key.trim())) : textColorFromOptions(pathEntries, consumed, ctx, stmt)
 }
 
+/** The text of a rectangle as it is saved */
+interface NodeText {
+	text: string
+	align: string
+	justify: string
+	fontSize?: string
+	color?: string
+}
+
+/** The text in a node, with the size, the color and the alignment of its options and of the commands around it */
+function nodeText(
+	content: string,
+	entries: TikzOption[],
+	consumed: Set<string>,
+	ctx: TransformContext,
+	where: { line: number; column: number }
+): NodeText {
+	const option = (key: string) => entries.findLast((e) => e.key.trim() === key && e.value)
+	const isSize = (size: string) => fontSizeEntries.some(({ key }) => key === size)
+
+	const font = option("font")
+	let fontSize = font && stripBraces(font.value).replace(/^\\/, "")
+	if (font && isSize(fontSize)) consumed.add(font.key)
+	else fontSize = undefined
+	let color = content ? textColorFromOptions(entries, consumed, ctx, where) : undefined
+
+	// `\small a`, `{\small a}`, `\textcolor{red}{\small a}`: the inner one counts
+	let body = content
+	for (let before = ""; body !== before;) {
+		before = body
+		body = stripBraces(body)
+		const command = /^\\([A-Za-z]+)\s*/.exec(body)
+		if (command && isSize(command[1])) {
+			fontSize = command[1]
+			body = body.slice(command[0].length)
+		}
+		const colored = splitTextColor(body)
+		if (colored.color) color = cssToHex(colored.color)
+		body = colored.body
+	}
+	// the distance in `a\\[5pt]b`
+	const text = unescapeTikzText(body.replace(/\\\\\s*\[\s*-?[\d.]+\s*[a-z]{2}\s*\]/g, "\\\\"))
+
+	// TikZ fits the node to a single line, so its alignment makes no difference. Here the width is only estimated.
+	const align = option("align")
+	if (align) consumed.add(align.key)
+	const isAligned = text.includes("\n") && ["left", "right", "justify"].includes(align?.value.trim())
+	return {
+		text,
+		align: isAligned ? align.value.trim() : "center",
+		justify: "center",
+		...(fontSize && fontSize !== DEFAULT_FONT_SIZE && { fontSize }),
+		...(color && { color }),
+	}
+}
+
 interface NodeSpec {
 	options: TikzOptionList | undefined
 	name: string | undefined
@@ -3073,7 +3159,8 @@ function buildMainNodeSave(
 		)
 	}
 
-	const size = { x: estimateTextWidthPx(textContent), y: 24 }
+	const text = nodeText(textContent, entries, consumed, ctx, where)
+	const size = estimateTextSize(text)
 	const at = placeNode(pos, placementFromOptions(entries, ctx, where), boxAnchorOffsets(size), ctx, where)
 	const save: any = {
 		type: "rect",
@@ -3086,11 +3173,7 @@ function buildMainNodeSave(
 		ctx.rememberAnchors(spec.name, at, boxAnchorOffsets(save.size))
 	}
 	if (textContent.length > 0) {
-		// TikZ centres a node's text.
-		const { color, body } = splitTextColor(textContent)
-		save.text = { text: body, align: "center", justify: "center" }
-		const textColor = color ? cssToHex(color) : textColorFromOptions(entries, consumed, ctx, where)
-		if (textColor) save.text.color = textColor
+		save.text = text
 	}
 	// A TikZ node only gets a border with `draw`; a plain `\node {text}` is just text.
 	if (!drawsBorder(entries)) save.stroke = { opacity: 0 }
@@ -3201,12 +3284,14 @@ function buildShapeNodeSave(
 	const minH = dimension("minimum height") ?? minSize
 
 	const content = spec.label?.trim() ?? ""
+	const text = nodeText(content, entries, consumed, ctx, where)
+	const textSize = estimateTextSize(text)
 	let size: { x: number; y: number }
 	if (kind === "circle") {
-		const d = minW ?? minH ?? Math.max(estimateTextWidthPx(content), 24)
+		const d = minW ?? minH ?? Math.max(textSize.x, textSize.y)
 		size = { x: d + strokePx, y: d + strokePx }
 	} else {
-		size = { x: (minW ?? estimateTextWidthPx(content)) + strokePx, y: (minH ?? 24) + strokePx }
+		size = { x: (minW ?? textSize.x) + strokePx, y: (minH ?? textSize.y) + strokePx }
 	}
 	size = { x: roundTo(size.x, 3), y: roundTo(size.y, 3) }
 
@@ -3233,22 +3318,12 @@ function buildShapeNodeSave(
 	// Text written inside the node itself (hand-written TikZ; the Designer exports text as a chained node).
 	const extra: SavedComponent[] = []
 	if (content.length > 0) {
-		const { color, body } = splitTextColor(content)
-		const text: any = { text: unescapeTikzText(body), align: "center", justify: "center" }
-		const textColor = textColorFromOptions(entries, consumed, ctx, where)
-		if (color ?? textColor) text.color = color ? cssToHex(color) : textColor
-		const font = entries.find((e) => e.key.trim() === "font")
-		const fontKey = font?.value?.trim().replace(/^\\/, "")
-		if (font && fontKey && fontSizeEntries.some((f) => f.key === fontKey)) {
-			text.fontSize = fontKey
-			consumed.add(font.key)
-		}
 		if (kind === "rect") save.text = text
 		else
 			extra.push({
 				type: "rect",
 				position: at,
-				size: { x: estimateTextWidthPx(text.text), y: 24 },
+				size: textSize,
 				stroke: { opacity: 0 },
 				text,
 			} as unknown as SavedComponent)
@@ -3754,6 +3829,8 @@ function toPixels(value: number, unit: string): number {
 			return value * 96
 		case "pt":
 			return value * (4 / 3)
+		case "bp":
+			return value * (96 / 72)
 		case "em":
 			// Rough approximation: 1em ≈ 10pt at default document size.
 			return value * 10 * (4 / 3)
@@ -3780,12 +3857,13 @@ function numericOption(entries: TikzOption[], ctx: TransformContext, key: string
 	return undefined
 }
 
-/**
- * Rough text-width estimate for fallback rectangles. Designer's auto-sizing kicks in once the
- * text field is set, so this only affects the initial placeholder box - better to err a bit wide
- * than to have a tiny unreadable box. ~9px per character is a reasonable mean for 12pt sans.
- */
-function estimateTextWidthPx(text: string): number {
-	const len = text.length || 1
-	return Math.max(40, Math.min(500, len * 9))
+/** Roughly the size in px that a text needs */
+function estimateTextSize({ text, fontSize }: NodeText): { x: number; y: number } {
+	const lines = text.split("\n")
+	const length = Math.max(1, ...lines.map((line) => line.length))
+	const scale = fontSize ? Math.max(1, fontSizeOf(fontSize, 10) / 10) : 1
+	return {
+		x: Math.max(40, Math.min(500, length * 9 * scale)),
+		y: 24 * scale + (lines.length - 1) * 16 * scale,
+	}
 }

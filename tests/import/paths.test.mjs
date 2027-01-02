@@ -355,3 +355,88 @@ test("the label of a component has the color that it has in LaTeX", () => {
 	// the Designer has no color for these
 	assert.deepEqual(codes("\\draw (0,0) to[R, red, v=$u$] (2,0);"), ["unsupported-option"])
 })
+
+test("+(x,y) starts at the same point as the relative coordinate after it", () => {
+	const wires = (code) =>
+		importAll(code)
+			.filter((c) => c.points)
+			.map((c) => points(c).flat())
+	for (const [code, ...expected] of [
+		["\\draw (1,1) -- +(0,1) -- +(1,0);", [1, 1, 1, 2, 2, 1]],
+		["\\draw (1,1) -- +(0,1) -- ++(1,0) -- ++(1,0);", [1, 1, 1, 2, 2, 1, 3, 1]],
+		["\\draw (1,1) -- ++(0,1) -- +(1,0);", [1, 1, 1, 2, 2, 2]],
+		// the line goes on from the point that was reached
+		["\\draw (1,1) +(0,1) -- ++(2,0);", [1, 2, 3, 1]],
+		["\\draw (1,1) -- +(1,1) -- (3,1) -- ++(1,0);", [1, 1, 2, 2, 3, 1, 4, 1]],
+		["\\draw (1,1) to[R] +(2,0) -- ++(0,1);", [1, 1, 3, 1], [3, 1, 1, 2]],
+		["\\draw (1,1) edge +(1,1) -- ++(1,0);", [1, 1, 2, 1], [1, 1, 2, 2]],
+	]) {
+		assert.deepEqual(wires(code), expected, code)
+		assert.deepEqual(codes(code), [], code)
+	}
+	const [rectangle] = importAll("\\draw (1,1) rectangle +(2,2);")
+	assert.deepEqual([cm(rectangle.position.x), cm(-rectangle.position.y)], [2, 2])
+})
+
+test("the options, the name and the position of a node can be in any order", () => {
+	for (const parts of [
+		"[draw, red] (a) at (1,1)",
+		"[draw, red] at (1,1) (a)",
+		"(a) [draw, red] at (1,1)",
+		"at (1,1) [draw, red] (a)",
+		"[draw] (a) [red] at (1,1)",
+	]) {
+		for (const code of [`\\node ${parts} {b};`, `\\path (0,0) node ${parts} {b};`]) {
+			const [{ name, position, text, stroke }] = importAll(code)
+			assert.deepEqual([name, cm(position.x), text.text, stroke.color], ["a", 1, "b", red], code)
+			assert.deepEqual(codes(code), [], code)
+		}
+	}
+	// the next point of the path isn't a part of it
+	assert.deepEqual(points(importAll("\\draw (0,0) coordinate (a) (1,0) -- (2,0);")[0]), [
+		[1, 0],
+		[2, 0],
+	])
+})
+
+test("line breaks, sizes and special characters of the text in a node", () => {
+	const text = (code) => {
+		const [{ text }] = importAll(code)
+		return [text.text, text.align, text.fontSize ?? null, text.color ?? null]
+	}
+	for (const draw of ["", "draw, "]) {
+		for (const [options, content, ...expected] of [
+			["align=left", "a\\\\b", "a\nb", "left", null, null],
+			["align=right", "a\\\\[5pt]b", "a\nb", "right", null, null],
+			["align=center", "a\\\\b", "a\nb", "center", null, null],
+			// the node fits to a single line, so it stays in its middle
+			["align=left", "a", "a", "center", null, null],
+			["", "\\small a", "a", "center", "small", null],
+			["", "{\\small a}", "a", "center", "small", null],
+			["font=\\tiny", "a", "a", "center", "tiny", null],
+			["font=\\tiny", "\\Large a", "a", "center", "Large", null],
+			["", "\\textcolor{red}{\\small a}", "a", "center", "small", "#ff0000"],
+			["", "\\smallskip a\\_b $x_1$", "\\smallskip a_b $x_1$", "center", null, null],
+		]) {
+			const code = `\\node[${draw}${options}] at (0,0) {${content}};`
+			assert.deepEqual(text(code), expected, code)
+			assert.deepEqual(codes(code), [], code)
+		}
+	}
+	const [one, two] = ["a", "a\\\\b"].map((t) => importAll(`\\node at (0,0) {${t}};`)[0].size)
+	assert(two.y > one.y)
+	assert.equal(two.x, one.x)
+})
+
+test("only poles that the Designer has are saved", () => {
+	const poles = (value) => importAll(`\\draw (0,0) to[R, bipole nodes=${value}] (2,0);`)[0].poles
+	const report = (value) => codes(`\\draw (0,0) to[R, bipole nodes=${value}] (2,0);`)
+	assert.deepEqual(poles("{circ}{osquarepole}"), { start: "circ", end: "osquarepole" })
+	assert.deepEqual(report("{circ}{none}"), [])
+	for (const fill of ["red", "{rgb,255:red,1;green,2;blue,3}"]) {
+		assert.deepEqual(poles(`{circ}{ocirc, fill=${fill}}`), { start: "circ", end: "ocirc" })
+		assert.deepEqual(report(`{circ}{ocirc, fill=${fill}}`), ["unsupported-option"])
+	}
+	assert.deepEqual(poles("{circ}{foo}"), { start: "circ", end: undefined })
+	assert.deepEqual(report("{circ}{foo}"), ["unsupported-option"])
+})
