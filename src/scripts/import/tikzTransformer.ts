@@ -12,7 +12,6 @@ import {
 	type TikzDocument,
 	type TikzOption,
 	type TikzOptionList,
-	type TikzPathConnector,
 	type TikzPathElement,
 	type TikzPathEmbeddedNode,
 	type TikzPathUnknown,
@@ -3596,6 +3595,3 @@ function estimateTextWidthPx(text: string): number {
 	const len = text.length || 1
 	return Math.max(40, Math.min(500, len * 9))
 }
-
-/** Unused at runtime; kept so downstream modules can reference TikzPathConnector strictly. */
-export type __ConnectorAlias = TikzPathConnector

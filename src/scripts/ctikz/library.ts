@@ -1,8 +1,6 @@
 /** The types of the component list in src/generated/ctikz/library.ts */
-import type { SavedOptions } from "../save/legacyOptions.ts"
 import type { BlockText } from "./blockTexts.ts"
-import { numberOptions } from "./optionSwitches.ts"
-import { type LabeledShape, labeledPins, labelList } from "./pinLabels.ts"
+import { type LabeledShape, labeledPins } from "./pinLabels.ts"
 
 export interface LibraryOption {
 	/** the TikZ option, as it is exported */

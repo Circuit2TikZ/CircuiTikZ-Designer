@@ -49,10 +49,6 @@
 	cursor: move;
 }
 /* after .draggable, to win over it */
-.selectPoint,
-.selectPoint * {
-	cursor: crosshair;
-}
 .eraseCursor,
 .eraseCursor * {
 	cursor:
