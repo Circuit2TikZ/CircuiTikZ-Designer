@@ -31,8 +31,6 @@ export interface CanvasAccess {
 	/** Shows all components, or the origin if there are none */
 	fitView(): void
 	resetView(): void
-	/** Whether the label, the voltage and the current of what is selected can be dragged */
-	showAnnotationHandles(show: boolean): void
 }
 
 export interface PlacingTool extends Tool {

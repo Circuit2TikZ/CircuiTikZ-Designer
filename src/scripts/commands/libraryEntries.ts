@@ -56,7 +56,7 @@ const shapes: LibraryEntry[] = [
 	shape("Straight line", "horizontal_rule", "wire", () => wireKind.create("none"), true),
 	shape("Straight arrow", "trending_flat", "line", () => wireKind.create("latex"), true),
 	shape("Short", "remove", "wire", () => pathLineKinds.short.create([origin, origin])),
-	shape("Open", "more_horiz", "", () => pathLineKinds.open.create([origin, origin])),
+	shape("Open", "open_ends", "", () => pathLineKinds.open.create([origin, origin])),
 ]
 
 const symbols = LIBRARY.flatMap((symbol): LibraryEntry[] => {

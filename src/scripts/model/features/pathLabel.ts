@@ -6,7 +6,7 @@ import { compact, type Feature, readLength, readObject, readText } from "../feat
 import type { Surroundings } from "../surroundings.ts"
 import { header, MAX_FACTOR, type Row } from "../rows.ts"
 import { coloredTikz } from "../tikz.ts"
-import { formatLength, inUnit, isSameLength, type Length, length, roundTikz } from "../values.ts"
+import { formatLength, inUnit, isSameLength, type Length, length, roundTikz, valueLike } from "../values.ts"
 
 /** The label of a component between two points, beside its symbol */
 export interface PathLabel {
@@ -104,6 +104,7 @@ export function pathLabelRows({ label }: WithPathLabel): Row<WithPathLabel>[] {
 			category: "label",
 			label: "Gap",
 			value: label.distance.value,
+			standard: valueLike(DEFAULT_DISTANCE, label.distance),
 			unit: label.distance.unit,
 			slider: { min: -0.5, max: 1, step: 0.01 },
 			typed: { min: -MAX_FACTOR, max: MAX_FACTOR },
@@ -123,6 +124,7 @@ export function pathLabelRows({ label }: WithPathLabel): Row<WithPathLabel>[] {
 			category: "label",
 			label: "Switch side",
 			value: label.otherSide,
+			standard: false,
 			set: (on) => change({ otherSide: on === true }),
 		},
 	]

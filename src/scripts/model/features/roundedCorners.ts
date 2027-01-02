@@ -25,6 +25,7 @@ export const roundedCornersRow = ({ roundedCorners }: WithRoundedCorners): Row<W
 	category: "stroke",
 	label: "Rounded corners",
 	value: roundedCorners.value,
+	standard: 0,
 	unit: roundedCorners.unit,
 	slider: { min: 0, max: 50, step: 0.5 },
 	typed: { min: 0, max: MAX_LENGTH },

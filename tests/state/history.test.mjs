@@ -141,6 +141,22 @@ test("only what is there is selected, and the reference is one of it", () => {
 	assert.equal(selection.reference, null)
 })
 
+test("a plan tells what an action would select, without selecting it", () => {
+	const { editor, ids } = editorWith("abc")
+	const { selection } = editor
+	let calls = 0
+	selection.subscribePlan(() => calls++)
+	selection.set([ids.a, ids.b])
+	assert.deepEqual([...selection.plan("add", [ids.c])], [ids.a, ids.b, ids.c])
+	assert.deepEqual([...selection.plan("remove", [ids.b])], [ids.a])
+	assert.deepEqual([...selection.plan("replace", [ids.c])], [ids.c])
+	selection.plan("replace", [ids.c])
+	assert.equal(calls, 3, "only if it is another one")
+	assert.deepEqual(selection.ids, [ids.a, ids.b])
+	selection.endPlan()
+	assert.equal(selection.planned, null)
+})
+
 test("components in a group can be selected, moved in the order, grouped and deleted", () => {
 	const { editor, ids } = editorWith("abcd")
 	const { document, selection } = editor

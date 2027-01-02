@@ -3367,7 +3367,14 @@ function nodeShape(
 	let sy = inherited.scale
 	const own = numericOption(entries, ctx, "rotate") ?? numericOption(entries, ctx, "rotation")
 	if (own !== undefined) {
-		rotation += own
+		// TikZ applies them in this order: what is mirrored before it is turned turns the other way round
+		const before = entries.slice(
+			0,
+			entries.findIndex(({ key }) => key === "rotate" || key === "rotation")
+		)
+		const isMirrored =
+			(numericOption(before, ctx, "xscale") ?? 1) < 0 !== (numericOption(before, ctx, "yscale") ?? 1) < 0
+		rotation += isMirrored ? -own : own
 		consumed.add("rotate")
 		consumed.add("rotation")
 	}

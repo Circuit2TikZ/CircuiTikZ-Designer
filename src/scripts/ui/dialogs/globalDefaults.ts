@@ -3,6 +3,7 @@ import { LIBRARY } from "../../../generated/ctikz/library"
 import { ANNOTATION_SETTINGS } from "../../../generated/ctikz/options"
 import { type Affected, classKeyComponents } from "../../ctikz/classKeys"
 import { circuitikzValue, keysRead } from "../../ctikz/nodeDrawing"
+import type { LibraryComponent } from "../../ctikz/library"
 import { isKnownDefault, offValue, valueName } from "../../ctikz/optionSwitches"
 import { choiceTargets, choiceValues, circuitikzChoiceValue, STYLE_CHOICES } from "../../ctikz/styleChoices"
 import { PATH_SETTINGS } from "../../model/globalDefaults"
@@ -17,7 +18,13 @@ export type DefaultField = { key: string; label: string; hint?: string } &
 		| { type: "color"; circuitikz: string }
 		/** CircuiTikZ has it off */
 		| { type: "switch"; onValue: OptionValue }
-		| { type: "choice"; circuitikz?: OptionValue; values: ReadonlyMap<OptionValue, string> }
+		| {
+				type: "choice"
+				circuitikz?: OptionValue
+				values: ReadonlyMap<OptionValue, string>
+				/** A component that shows what the values look like */
+				sample?: LibraryComponent
+		  }
 	)
 export interface FieldGroup {
 	title: string
@@ -221,7 +228,7 @@ export function optionGroups(): FieldGroup[] {
 				const values = new Map<OptionValue, string>()
 				const circuitikz = circuitikzValue(component.type, component.id, key)
 				entry = {
-					field: { type: "choice", key, label: choice.displayName, circuitikz, values },
+					field: { type: "choice", key, label: choice.displayName, circuitikz, values, sample: component },
 					values,
 					components: [],
 				}
@@ -243,7 +250,14 @@ export function optionGroups(): FieldGroup[] {
 		const group = [...counts].sort(([, a], [, b]) => b.length - a.length)[0]?.[0]
 		if (!group) continue
 		const values = new Map(choiceValues(key).map((value) => [value, valueName(key, value)]))
-		const field: DefaultField = { type: "choice", key, label, circuitikz: circuitikzChoiceValue(key), values }
+		const field: DefaultField = {
+			type: "choice",
+			key,
+			label,
+			circuitikz: circuitikzChoiceValue(key),
+			values,
+			sample: affected.find(({ group: of }) => of === group),
+		}
 		add(group, { field, components: affected.map(({ name }) => name) })
 	}
 	const order = [...new Set(LIBRARY.map(({ group }) => group))]

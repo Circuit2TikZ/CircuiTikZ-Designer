@@ -12,9 +12,11 @@
 	import Layers from "./Layers.svelte"
 	import { LayersState } from "./layersState.svelte"
 	import Order from "./Order.svelte"
+	import Orientation from "./Orientation.svelte"
 	import type { PanelState } from "./panelState.svelte"
 	import Place from "./Place.svelte"
 	import Rows from "./Rows.svelte"
+	import Together from "./Together.svelte"
 	import { CATEGORIES, type Tab, TABS, type Topic } from "./tabs"
 
 	/** Shows the properties of what is selected, or the settings of the document if nothing is */
@@ -54,7 +56,6 @@
 		: `${panel.selected.length} components`
 	)
 	const { rotateLeft, rotateRight, flipHorizontally, flipVertically } = commands
-	$effect(() => app.canvas.showAnnotationHandles(active.topics.some((topic) => topic === "annotations")))
 	$effect(() => {
 		document.title = ($view.designName ? `${$view.designName} - ` : "") + "CircuiTikZ Designer"
 	})
@@ -65,8 +66,9 @@
 		<Annotations {panel} {hidden} />
 	{:else if topic === "place"}
 		<Place {app} {panel} />
-	{:else if topic === "order"}
-		<Order {app} {panel} />
+		<Together {app} {panel} />
+	{:else if topic === "orientation"}
+		<Orientation {panel} />
 	{:else}
 		<Rows {panel} rows={rowsOf(topic)} />
 	{/if}
@@ -124,7 +126,10 @@
 					<!-- not new for each selection, which is often made here -->
 					{#if active.topics.includes("layers")}
 						<section aria-label="Layers">
-							{#if !isNothing}<h3 class="pt-3 pb-1 font-semibold">Layers</h3>{/if}
+							{#if !isNothing}
+								<h3 class="pt-3 pb-1 font-semibold">Layers</h3>
+								<div class="pb-2"><Order {app} {panel} /></div>
+							{/if}
 							<Layers {app} {layers} />
 						</section>
 					{/if}

@@ -21,9 +21,12 @@
 	--background: #ffffff;
 	--foreground: #17232b;
 	--panel: #f5f8f9;
+	--dialog: #ffffff;
 	--popover: #ffffff;
 	--popover-foreground: #17232b;
 	--primary: #2f586e;
+	/* a layer that will be selected */
+	--planned: #b3c3cc;
 	--primary-foreground: #ffffff;
 	--secondary: #e6edf1;
 	--secondary-foreground: #17232b;
@@ -46,22 +49,24 @@
 }
 [data-theme="dark"] {
 	color-scheme: dark;
-	--background: #12191e;
+	--background: #212529;
 	--foreground: #e6edf1;
-	--panel: #192228;
-	--popover: #1f2a31;
+	--panel: #2b3035;
+	--dialog: var(--panel);
+	--popover: #343a40;
 	--popover-foreground: #e6edf1;
 	--primary: #7fb4cf;
+	--planned: #55707f;
 	--primary-foreground: #0d1a21;
-	--secondary: #27343c;
+	--secondary: #3d444b;
 	--secondary-foreground: #e6edf1;
-	--muted: #263239;
-	--muted-foreground: #9aabb5;
-	--accent: #30414b;
+	--muted: #3a4147;
+	--muted-foreground: #adb5bd;
+	--accent: #495057;
 	--accent-foreground: #e6edf1;
 	--destructive: #f0647f;
-	--border: #2c3a43;
-	--input: #3c4d57;
+	--border: #495057;
+	--input: #5f676f;
 	--ring: #7fb4cf;
 
 	--canvas-grid: #9aabb5;
@@ -74,9 +79,11 @@
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
 	--color-panel: var(--panel);
+	--color-dialog: var(--dialog);
 	--color-popover: var(--popover);
 	--color-popover-foreground: var(--popover-foreground);
 	--color-primary: var(--primary);
+	--color-planned: var(--planned);
 	--color-primary-foreground: var(--primary-foreground);
 	--color-secondary: var(--secondary);
 	--color-secondary-foreground: var(--secondary-foreground);
@@ -226,7 +233,7 @@ body {
 	position: absolute;
 	inset: 0.5rem auto 0.5rem 0.5rem;
 	z-index: 20;
-	width: min(20rem, 100% - 1rem);
+	width: min(21rem, 100% - 1rem);
 }
 #library.closed {
 	display: none;
@@ -235,7 +242,7 @@ body {
 	#library {
 		position: static;
 		flex: none;
-		width: 18rem;
+		width: 21rem;
 		height: 100%;
 	}
 }

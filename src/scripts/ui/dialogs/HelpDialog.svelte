@@ -3,6 +3,7 @@
 	import Dialog from "../components/dialog/Dialog.svelte"
 	import { shortcutText } from "../components/shortcutText"
 	import * as Tabs from "../components/tabs"
+	import Section from "./Section.svelte"
 
 	let isOpen = $state(false)
 	export const open = () => void (isOpen = true)
@@ -19,6 +20,25 @@
 					touch: "Drag with two fingers",
 				},
 				{ what: "Zoom", mouse: "Mouse wheel", touch: "Spread two fingers" },
+			],
+		],
+		[
+			"Draw",
+			[
+				{
+					what: "Place a component",
+					mouse: "Choose it in the library, then click. Path components need two clicks: start and end.",
+					touch: "Choose it in the library, then tap. Path components need two taps: start and end.",
+				},
+				{ what: "Wire, polygon", mouse: "Click each corner", touch: "Tap each corner" },
+				{
+					what: "Finish a wire or polygon",
+					mouse: "Click the last point again, or Enter",
+					touch: "Tap the last point again",
+				},
+				{ what: "Straight wire, diagonal edge of a polygon", mouse: "Hold Ctrl", touch: "" },
+				{ what: "Square, circle", mouse: "Hold Ctrl", touch: "" },
+				{ what: "Stop", mouse: "Esc", touch: "Tap “Select”" },
 			],
 		],
 		[
@@ -39,32 +59,142 @@
 			"Change",
 			[
 				{ what: "Move", mouse: "Drag, or arrow keys for small steps", touch: "Drag" },
-				{ what: "Turn or change the shape", mouse: "Drag the blue handles", touch: "Drag the blue handles" },
+				{
+					what: "Turn",
+					mouse: "Drag the round handle. It has steps of 15°, hold Shift for any angle.",
+					touch: "Drag the round handle. It has steps of 15°.",
+				},
+				{
+					what: "Change the size, or move an end or a corner",
+					mouse: "Drag a square handle",
+					touch: "Drag a square handle",
+				},
 				{
 					what: "Move a label, voltage or current",
-					mouse: "Drag it while the tab “Annotations” is open",
-					touch: "Drag it while the tab “Annotations” is open",
+					mouse: "Select the component, then drag the text or its square handles",
+					touch: "Select the component, then drag the text or its square handles",
 				},
-				{ what: "Without snapping", mouse: "Hold Shift", touch: "" },
+				{ what: "Don't snap to the grid and to other components", mouse: "Hold Shift", touch: "" },
+				{
+					what: "Erase",
+					mouse: "Choose “Erase”, then click the components or drag over them",
+					touch: "Choose “Erase”, then tap the components or drag over them",
+				},
+			],
+		],
+	]
+
+	type Topic = { what: string; text: string }
+	const PROPERTIES: [title: string, topics: Topic[]][] = [
+		[
+			"Panel",
+			[
+				{
+					what: "Nothing selected",
+					text: "It shows the name of the design, the grid and all layers.",
+				},
+				{
+					what: "Several selected",
+					text: "It shows what all of them have in common. A change applies to each one.",
+				},
+				{
+					what: "Reset button",
+					text: "It appears beside a value that was changed and returns to the default: the global default if there is one, otherwise the usual value.",
+				},
 			],
 		],
 		[
-			"Draw",
+			"Component",
 			[
 				{
-					what: "Place a component",
-					mouse: "Choose it in the library, then click. Esc ends it.",
-					touch: "Choose it in the library, then tap",
+					what: "Options",
+					text: "What the symbol looks like, e.g. the poles at its ends or the number of inputs.",
 				},
-				{ what: "Wire, polygon", mouse: "Click each corner", touch: "Tap each corner" },
 				{
-					what: "Finish a wire or polygon",
-					mouse: "Click the last point again, or Enter",
-					touch: "Tap the last point again",
+					what: "Mirror, invert",
+					text: "Only for path components. Mirror swaps the two sides of the path, invert swaps start and end of the symbol. The ends of the path stay where they are.",
 				},
-				{ what: "Cancel", mouse: "Esc", touch: "Tap “Select”" },
-				{ what: "Straight wire, diagonal edge of a polygon", mouse: "Hold Ctrl", touch: "" },
-				{ what: "Square, circle", mouse: "Hold Ctrl", touch: "" },
+			],
+		],
+		[
+			"Annotations",
+			[
+				{ what: "Label, voltage, current", text: "The buttons at the top show or hide them." },
+				{
+					what: "Text",
+					text: "LaTeX code. With the $ button it is a formula, e.g. R_1. Without it, formulas need $ signs, e.g. Load $R_1$.",
+				},
+			],
+		],
+		[
+			"Arrange",
+			[
+				{ what: "Position", text: "In cm with y upwards, like in TikZ." },
+				{
+					what: "Align, distribute",
+					text: "For several components. They are aligned to the one that you click again, or to each other.",
+				},
+				{ what: "Group", text: "Its members are selected, moved and turned together." },
+				{
+					what: "Layers",
+					text: "What is higher in the list covers what is below. Drag an entry or use the buttons above the list.",
+				},
+			],
+		],
+		[
+			"Global defaults",
+			[
+				{
+					what: "What they are",
+					text: "Values for all components that don't set their own, e.g. the voltage style or the thickness of all resistors. They are part of the circuit and of the exported code.",
+				},
+				{
+					what: "Document font size",
+					text: "Set it to the one of your LaTeX document, so that texts have the right size here.",
+				},
+			],
+		],
+	]
+
+	const FILES: [title: string, topics: Topic[]][] = [
+		[
+			"Save",
+			[
+				{
+					what: "Save file",
+					text: "Save your circuit in a file from time to time. The app is still in an early state, and the browser can lose what it keeps, e.g. if you clear its data.",
+				},
+				{
+					what: "Browser tabs",
+					text: "Each browser tab has its own circuit. It is still there after you reload or close the tab. “Browser tabs” in the header lists all of them.",
+				},
+				{
+					what: "Undo and redo",
+					text: "Reloading forgets the steps. If something seems stuck, reloading can help.",
+				},
+			],
+		],
+		[
+			"Open",
+			[
+				{
+					what: "Save files",
+					text: "“Open” adds the components to the circuit, or replaces it if you tick “Replace the circuit”.",
+				},
+				{
+					what: "CircuiTikZ code",
+					text: "“Open” also reads code, from a file or pasted. Its own help shows what it understands.",
+				},
+			],
+		],
+		[
+			"Export",
+			[
+				{
+					what: "CircuiTikZ code",
+					text: "For your LaTeX document, which needs the package circuitikz. You can open the code here again.",
+				},
+				{ what: "SVG", text: "A picture for everything else, in light or dark colors." },
 			],
 		],
 	]
@@ -92,44 +222,60 @@
 	]
 </script>
 
+{#snippet topics(sections: [title: string, topics: Topic[]][])}
+	{#each sections as [title, list] (title)}
+		<Section {title}>
+			<dl class="divide-y">
+				{#each list as { what, text } (what)}
+					<div class="grid gap-x-4 px-3 py-1.5 sm:grid-cols-[1fr_3fr]">
+						<dt class="text-muted-foreground">{what}</dt>
+						<dd>{text}</dd>
+					</div>
+				{/each}
+			</dl>
+		</Section>
+	{/each}
+{/snippet}
+
 <Dialog id="helpModal" title="Help" bind:isOpen class="h-full max-w-6xl">
 	<Tabs.Root class="min-h-0 flex-1 gap-3" value="start">
 		<Tabs.List class="w-full shrink-0">
 			<Tabs.Trigger value="start">Mouse and touch</Tabs.Trigger>
-			<Tabs.Trigger value="shortcuts">Keyboard shortcuts</Tabs.Trigger>
-			<Tabs.Trigger value="files">Saving</Tabs.Trigger>
+			<Tabs.Trigger value="shortcuts">Shortcuts</Tabs.Trigger>
+			<Tabs.Trigger value="properties">Properties</Tabs.Trigger>
+			<Tabs.Trigger value="files">Files</Tabs.Trigger>
 		</Tabs.List>
 		<Tabs.Content value="start" class="min-h-0 overflow-y-auto pr-1">
-			<table class="w-full">
-				<thead>
-					<tr class="bg-popover sticky top-0 text-left *:py-1.5 *:pr-3 *:font-semibold">
-						<th class="w-1/4"></th>
-						<th>Mouse and keyboard</th>
-						<th class="w-1/3">Touch</th>
-					</tr>
-				</thead>
-				{#each ACTIONS as [title, actions] (title)}
-					<tbody>
-						<tr><th class="pt-4 pb-1 text-left font-semibold" colspan="3">{title}</th></tr>
-						{#each actions as { what, mouse, touch } (what)}
-							<tr class="border-t align-top *:py-1.5 *:pr-3">
-								<td class="text-muted-foreground">{what}</td>
-								<td>{mouse}</td>
-								<td>{touch || "–"}</td>
+			{#each ACTIONS as [title, actions] (title)}
+				<Section {title}>
+					<table class="w-full table-fixed">
+						<thead>
+							<tr class="border-b text-left text-xs *:px-3 *:py-1 *:font-medium">
+								<th class="w-1/4"><span class="sr-only">What</span></th>
+								<th>Mouse and keyboard</th>
+								<th class="w-1/3">Touch</th>
 							</tr>
-						{/each}
-					</tbody>
-				{/each}
-			</table>
+						</thead>
+						<tbody class="divide-y">
+							{#each actions as { what, mouse, touch } (what)}
+								<tr class="align-top *:px-3 *:py-1.5">
+									<td class="text-muted-foreground">{what}</td>
+									<td>{mouse}</td>
+									<td>{touch || "–"}</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</Section>
+			{/each}
 		</Tabs.Content>
 		<Tabs.Content value="shortcuts" class="min-h-0 overflow-y-auto pr-1">
-			<div class="gap-8 md:columns-2">
+			<div class="gap-4 md:columns-2">
 				{#each SHORTCUTS as [title, list] (title)}
-					<section class="break-inside-avoid pb-5" aria-label={title}>
-						<h3 class="pb-1 font-semibold">{title}</h3>
-						<dl class="divide-y border-y">
+					<Section {title}>
+						<dl class="divide-y">
 							{#each list as { name, shortcuts } (name)}
-								<div class="flex items-center justify-between gap-3 py-1.5">
+								<div class="flex items-center justify-between gap-3 px-3 py-1.5">
 									<dt>{name}</dt>
 									<dd class="flex shrink-0 gap-1">
 										{#each shortcuts as shortcut (shortcut)}
@@ -141,25 +287,15 @@
 								</div>
 							{/each}
 						</dl>
-					</section>
+					</Section>
 				{/each}
 			</div>
 		</Tabs.Content>
+		<Tabs.Content value="properties" class="min-h-0 overflow-y-auto pr-1">
+			{@render topics(PROPERTIES)}
+		</Tabs.Content>
 		<Tabs.Content value="files" class="min-h-0 overflow-y-auto pr-1">
-			<ul class="max-w-3xl list-disc space-y-2 pl-5">
-				<li>
-					Save your circuit in a file from time to time. The app is still in an early state, and the browser
-					can lose what it keeps, e.g. if you clear its data.
-				</li>
-				<li>
-					Each browser tab has its own circuit. It is still there after you reload or close the tab. “Browser
-					tabs” in the header lists all of them.
-				</li>
-				<li>Reloading forgets the steps for undo and redo. If something seems stuck, it can help.</li>
-				<li>
-					“Open” also reads CircuiTi<i class="font-serif">k</i>Z code. Its own help shows what it understands.
-				</li>
-			</ul>
+			{@render topics(FILES)}
 		</Tabs.Content>
 	</Tabs.Root>
 </Dialog>

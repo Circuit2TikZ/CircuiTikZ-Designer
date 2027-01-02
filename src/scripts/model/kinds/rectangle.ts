@@ -119,7 +119,8 @@ export const rectangleKind = {
 		...nameRows(component, isTaken),
 		...nodeLabelRows(component),
 		...fillRows(component),
-		...strokeRows(component),
+		// the text component has no visible outline at first
+		...strokeRows(component, { opacity: component.text.placeholder ? 0 : 1 }),
 		roundedCornersRow(component),
 		...textRows(component),
 	],

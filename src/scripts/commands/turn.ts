@@ -5,6 +5,7 @@ import type { Component, ComponentId } from "../model/component.ts"
 import { middleOfBox } from "../model/geometry/points.ts"
 import type { AnyComponent } from "../model/kinds/components.ts"
 import { movedBy, positionOf, rotatedBy, type SingleComponent } from "../model/kinds/moving.ts"
+import { boundsOf } from "./arrange.ts"
 import { normalizedAngle, rotated, sub, type Vector } from "../model/values.ts"
 
 /** In degrees. Without the steps, the angle is still rounded: it is shown in the panel and in the TikZ code. */
@@ -20,13 +21,18 @@ export interface Turn {
 	to(angle: number, isFree: boolean): void
 }
 
-/** Null if the component can't be turned. What it is at the beginning is turned each time, so no errors add up. */
-export function startTurn({ document, measure }: Editor, id: ComponentId): Turn | null {
-	const component = document.get(id) as AnyComponent
-	const parts = partsOf(component)
+/**
+ * Null if the components can't be turned. Several ones turn around their common middle. What they are at the beginning
+ * is turned each time, so no errors add up.
+ */
+export function startTurn(editor: Editor, ids: readonly ComponentId[]): Turn | null {
+	const { document } = editor
+	const components = ids.map((id) => document.get(id) as AnyComponent)
+	const parts = components.flatMap(partsOf)
 	if (parts.every(({ kind }) => kind === "unknown")) return null
-	const middle = component.kind === "group" ? middleOfBox(measure.bounds(id)) : positionOf(component)
-	const angle = angleOf(component)
+	const only = components.length === 1 ? components[0] : null
+	const middle = only && only.kind !== "group" ? positionOf(only) : middleOfBox(boundsOf(editor, ids))
+	const angle = only ? angleOf(only) : 0
 	// a wire with corners is always horizontal and vertical
 	const hasCorners = parts.some(
 		(part) => part.kind === "wire" && part.segments.some(({ type }: { type: string }) => type !== "--")

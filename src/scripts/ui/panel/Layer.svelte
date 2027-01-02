@@ -32,6 +32,11 @@
 	const id = $derived(component.id)
 	const members = $derived(component.kind === "group" ? component.members : null)
 	const isSelected = $derived(layers.selected.has(id))
+	/** What the selection box would change: whether it is selected afterwards, otherwise null */
+	const change = $derived.by(() => {
+		const isPlanned = layers.planned?.has(id) ?? isSelected
+		return isPlanned === isSelected ? null : isPlanned
+	})
 	const isOpen = $derived(layers.openGroups.has(id))
 	// the entry of the library: the thumbnail is only drawn again if it is another one
 	const symbol = $derived(
@@ -72,7 +77,10 @@
 		}}
 		class={[
 			"group/layer flex h-8 items-center rounded-md pr-1",
-			isSelected ? "bg-primary text-primary-foreground" : "hover:bg-accent",
+			change === true ? "bg-planned"
+			: change === false ? "inset-ring-planned inset-ring-2"
+			: isSelected ? "bg-primary text-primary-foreground"
+			: "hover:bg-accent",
 			layers.dragged === id && "opacity-40",
 			layers.target?.id === id &&
 				(layers.target.side === 1 ? "shadow-[0_-2px_0_var(--ring)]" : "shadow-[0_2px_0_var(--ring)]"),
@@ -95,7 +103,7 @@
 			onclick={(event) => layers.select(id, event.ctrlKey || event.metaKey || event.shiftKey)}>
 			<span
 				class="flex h-5 w-7 shrink-0 items-center justify-center"
-				style:--default-stroke-color={isSelected ? "var(--primary-foreground)" : undefined}>
+				style:--default-stroke-color={isSelected && change === null ? "var(--primary-foreground)" : undefined}>
 				{#if symbol}
 					<Thumbnail {symbol} isSmall />
 				{:else}

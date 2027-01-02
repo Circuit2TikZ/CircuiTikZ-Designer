@@ -11,7 +11,7 @@ import { type NodePlace, rotateBy } from "../../model/geometry/nodePlace"
 import type { WithSize } from "../../model/geometry/size"
 import type { Matrix, Vector } from "../../model/values"
 import type { Handle } from "../tools/dragTargets"
-import { resizeHandle, selectedBoxWidth } from "../selectionHelper"
+import { cornersOf, resizeHandle, selectedBoxWidth } from "../selectionHelper"
 import { ComponentView } from "./componentView"
 import { NodeLabelElement } from "./nodeLabelElement"
 
@@ -106,6 +106,11 @@ export abstract class BoxView<C extends Shape, Layout extends ShapeLayout> exten
 
 	public getTransformMatrix(): SVG.Matrix {
 		return new SVG.Matrix(this.layout.matrix)
+	}
+
+	public get corners() {
+		const { x, y } = this.data.size
+		return cornersOf(new SVG.Box(0, 0, x, y), this.getTransformMatrix())
 	}
 
 	/** Shows the component after it got its first size */

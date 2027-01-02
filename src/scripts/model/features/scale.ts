@@ -23,6 +23,7 @@ const scaleRow = <Data>(value: number, set: (value: number) => Partial<Data>): R
 	category: "place",
 	label: "Scale",
 	value,
+	standard: 1,
 	unit: "",
 	slider: { min: 0.1, max: 10, step: 0.01 },
 	typed: { min: 0.1, max: MAX_FACTOR },

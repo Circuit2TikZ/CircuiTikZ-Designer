@@ -1,7 +1,15 @@
 import * as SVG from "@svgdotjs/svg.js"
 import type { Component } from "../../model/component"
 import type { Canvas } from "../canvas"
-import { hoverColor, rectRectIntersection, referenceColor, selectedBoxWidth, selectionColor } from "../selectionHelper"
+import type { Vector } from "../../model/values"
+import {
+	cornersOf,
+	hoverColor,
+	rectRectIntersection,
+	referenceColor,
+	selectedBoxWidth,
+	selectionColor,
+} from "../selectionHelper"
 import type { SnapPoint, SnappingInfo } from "../snapping/snapPoint"
 
 /**
@@ -38,6 +46,11 @@ export abstract class ComponentView<C extends Component = Component> {
 	 */
 	public get bbox(): SVG.Box {
 		return (this._bbox ??= this.visualization.bbox())
+	}
+
+	/** The corners of the component itself, turned like it: without labels and the leads of a path */
+	public get corners(): Vector[] {
+		return cornersOf(this.bbox)
 	}
 
 	/**

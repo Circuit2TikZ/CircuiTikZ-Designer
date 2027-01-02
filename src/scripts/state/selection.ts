@@ -1,11 +1,17 @@
 import type { Component, ComponentId } from "../model/component.ts"
 import type { CircuitDocument } from "./circuitDocument.ts"
 
+/** What a click or a box does with the selection */
+export type SelectionMode = "replace" | "add" | "remove"
+
 /** Which components are selected, also in groups. Never a group together with something in it: that is selected with it. */
 export class Selection {
 	private selected: ReadonlySet<ComponentId> = new Set()
 	private referenceId: ComponentId | null = null
+	/** What will be selected when the action ends that is going on, e.g. a box. Null if there is none. */
+	private plannedIds: ReadonlySet<ComponentId> | null = null
 	private readonly listeners = new Set<() => void>()
+	private readonly planListeners = new Set<() => void>()
 	private readonly document: CircuitDocument
 
 	constructor(document: CircuitDocument) {
@@ -58,17 +64,50 @@ export class Selection {
 
 	/** Something in a selected group is selected instead of the group */
 	public add(ids: Iterable<ComponentId>) {
-		const added = [...ids]
-		const groups = new Set(added.flatMap((id) => this.groupsAround(id)))
-		this.set([...[...this.selected].filter((id) => !groups.has(id)), ...added], true)
+		this.set(this.after("add", ids), true)
 	}
 
 	public remove(ids: Iterable<ComponentId>) {
-		const removed = new Set(ids)
-		this.set(
-			[...this.selected].filter((id) => !removed.has(id)),
-			true
-		)
+		this.set(this.after("remove", ids), true)
+	}
+
+	/** What is selected after an action with these components */
+	private after(mode: SelectionMode, ids: Iterable<ComponentId>): ComponentId[] {
+		const changed = new Set(ids)
+		if (mode === "replace") return [...changed]
+		if (mode === "remove") return [...this.selected].filter((id) => !changed.has(id))
+		const groups = new Set([...changed].flatMap((id) => this.groupsAround(id)))
+		return [...[...this.selected].filter((id) => !groups.has(id)), ...changed]
+	}
+
+	public get planned(): ReadonlySet<ComponentId> | null {
+		return this.plannedIds
+	}
+
+	/** Shows what an action would select, without doing it */
+	public plan(mode: SelectionMode, ids: Iterable<ComponentId>): ReadonlySet<ComponentId> {
+		const planned = new Set(this.withoutNested(this.after(mode, ids)))
+		const before = this.plannedIds
+		this.plannedIds = planned
+		// not for each step of the mouse
+		if (before?.size !== planned.size || [...planned].some((id) => !before.has(id))) this.notifyPlan()
+		return planned
+	}
+
+	public endPlan() {
+		if (!this.plannedIds) return
+		this.plannedIds = null
+		this.notifyPlan()
+	}
+
+	/** @returns a function that ends it */
+	public subscribePlan(listener: () => void): () => void {
+		this.planListeners.add(listener)
+		return () => this.planListeners.delete(listener)
+	}
+
+	private notifyPlan() {
+		this.planListeners.forEach((listener) => listener())
 	}
 
 	public clear() {

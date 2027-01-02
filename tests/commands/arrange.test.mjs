@@ -133,7 +133,7 @@ test("components are aligned and distributed, also relative to the reference", (
 test("a component is turned to an angle around a middle that stays, and back to where it was", () => {
 	const { editor, ids } = editorWith([0, 0], [100, 0])
 	const before = editor.document.components
-	const one = startTurn(editor, ids[1])
+	const one = startTurn(editor, [ids[1]])
 	one.to(50, false)
 	assert.equal(editor.document.get(ids[1]).rotation, 45)
 	one.to(50.04, true)
@@ -142,7 +142,7 @@ test("a component is turned to an angle around a middle that stays, and back to 
 	one.to(0, false)
 	assert.deepEqual(editor.document.components, before)
 
-	const turn = startTurn(editor, groupOf(editor, ids))
+	const turn = startTurn(editor, [groupOf(editor, ids)])
 	assert.deepEqual(round(turn.middle), [50, 0])
 	for (const angle of [15, 30, 60, 90]) turn.to(angle, false)
 	const [first, second] = ids.map((id) => editor.document.get(id))
@@ -167,7 +167,7 @@ test("a wire with corners is only turned by 90°", () => {
 		directions: ["-|"],
 	})
 	editor.document.add(wire)
-	const turn = startTurn(editor, wire.id)
+	const turn = startTurn(editor, [wire.id])
 	turn.to(40, true)
 	assert.deepEqual(editor.document.get(wire.id).segments, wire.segments)
 	turn.to(50, true)

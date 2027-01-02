@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { App } from "../../commands/app"
 	import { moveTo, rotate, rotateInPlace } from "../../commands/arrange"
+	import type { Component } from "../../model/component"
 	import type { PathSymbol } from "../../model/kinds/pathSymbol"
 	import { isSamePoint, type Vector } from "../../model/values"
 	import IconRow from "./inputs/IconRow.svelte"
@@ -29,13 +30,21 @@
 	const rotateTo = (degrees: number) => rotateInPlace(editor, [only.id], degrees - rotation)
 	const finish = () => editor.history.commit()
 
-	const turns = [90, 45, -45, -90].map((degrees) => ({
-		label: `Rotate ${Math.abs(degrees)}° ${degrees > 0 ? "counterclockwise" : "clockwise"}`,
-		icon: degrees > 0 ? "rotate_left" : "rotate_right",
-		text: `${Math.abs(degrees)}°`,
-		// several ones around their common middle
-		run: () => editor.step(() => (ids.length === 1 ? rotateInPlace : rotate)(editor, ids, degrees)),
-	}))
+	/** The parts of a wire are horizontal and vertical */
+	const hasWire = (component: Component): boolean =>
+		component.kind === "wire" || (component.members?.some(hasWire) ?? false)
+	const turnsOnlyBy90 = $derived(panel.selected.some(hasWire))
+
+	const turns = $derived(
+		[90, 45, -45, -90].map((degrees) => ({
+			label: `Rotate ${Math.abs(degrees)}° ${degrees > 0 ? "counterclockwise" : "clockwise"}`,
+			icon: degrees > 0 ? "rotate_left" : "rotate_right",
+			text: `${Math.abs(degrees)}°`,
+			disabled: turnsOnlyBy90 && Math.abs(degrees) === 45,
+			// several ones around their common middle
+			run: () => editor.step(() => (ids.length === 1 ? rotateInPlace : rotate)(editor, ids, degrees)),
+		}))
+	)
 </script>
 
 <!-- In cm with y upwards, like in TikZ -->
@@ -64,7 +73,13 @@
 	{@render point("End", ends[1], (to) => moveEnds([ends[0], to]))}
 {/if}
 {#if rotation !== undefined}
-	<Row label="Rotation">
+	<Row
+		label="Rotation"
+		isSet={rotation !== 0}
+		reset={() => {
+			rotateTo(0)
+			finish()
+		}}>
 		<Slide
 			label="Rotation"
 			value={rotation}

@@ -9,10 +9,12 @@ import * as path from "../geometry/segmentPath.ts"
 import type { Box } from "../measure.ts"
 import type { Row } from "../rows.ts"
 import { buildTikzStringFromPathCommand } from "../tikz.ts"
-import { inUnit, isSamePoint, type Vector } from "../values.ts"
+import { formatLength, inUnit, isSamePoint, length, type Vector } from "../values.ts"
 
 // in the order of the save file
 const features = [path.segmentPath, stroke, roundedCorners, path.segmentDirections, arrowTips] as const
+
+const TIKZ_LINE_WIDTH = length(0.4, "pt")
 
 /** A line, with or without arrow tips */
 export interface Wire extends Component, DataOf<typeof features> {
@@ -45,7 +47,7 @@ export const wireKind = {
 				{ x: 0, y: 0 },
 				{ x: 0, y: 0 },
 			],
-			stroke: { width: "0.4pt" },
+			stroke: { width: formatLength(TIKZ_LINE_WIDTH) },
 			endArrow,
 		}),
 		segments: [],
@@ -111,7 +113,7 @@ export const wireKind = {
 		}),
 
 	rows: (component: Wire): Row<Wire>[] => [
-		...strokeRows(component),
+		...strokeRows(component, { width: TIKZ_LINE_WIDTH }),
 		roundedCornersRow(component),
 		...arrowTipsRows(component),
 	],

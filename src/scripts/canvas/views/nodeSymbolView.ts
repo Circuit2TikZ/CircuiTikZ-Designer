@@ -10,7 +10,7 @@ import {
 	type NodeSymbolKind,
 	type NodeSymbolLayout,
 } from "../../model/kinds/nodeSymbol"
-import { selectedBoxWidth } from "../selectionHelper"
+import { cornersOf, selectedBoxWidth } from "../selectionHelper"
 import { createDrawingIdPrefix, renderDrawing, setColorVariable } from "../symbolDrawing"
 import { ComponentView } from "./componentView"
 import { NodeLabelElement } from "./nodeLabelElement"
@@ -87,6 +87,11 @@ export class NodeSymbolView extends ComponentView<NodeSymbol> {
 			trackedSnappingPoints: this.snappingPoints,
 			additionalSnappingPoints: [new SnapPoint(this, "center", new SVG.Point(this.layout.geometry.mid))],
 		}
+	}
+
+	public get corners() {
+		const { x, y } = this.layout.geometry.size
+		return cornersOf(new SVG.Box(0, 0, x, y), this.matrix)
 	}
 
 	protected recalculateSelectionVisuals(): void {

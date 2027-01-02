@@ -125,10 +125,6 @@ export class Canvas implements CanvasAccess {
 		this.handles = new SelectionHandles(this)
 	}
 
-	public showAnnotationHandles(show: boolean) {
-		this.handles.showAnnotations(show)
-	}
-
 	public get position(): CanvasPosition {
 		const { x, y, width, height } = this.svg.viewbox()
 		return { viewBox: { x, y, width, height }, viewZoom: this.zoomCurrent }

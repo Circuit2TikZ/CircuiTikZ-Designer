@@ -31,6 +31,9 @@
 	let list = $state<HTMLElement | null>(null)
 	$effect(() => list?.children[active]?.scrollIntoView({ block: "nearest" }))
 
+	/** Around a section */
+	const box = "mb-2 overflow-hidden rounded-lg border"
+
 	const place = ({ entry, option }: Hit) => library.place(entry, option?.name)
 
 	function onkeydown(event: KeyboardEvent) {
@@ -48,31 +51,34 @@
 
 {#snippet tile(entry: LibraryEntry)}
 	<button
-		class="hover:bg-accent focus-visible:ring-ring flex h-19 flex-col items-center gap-1 rounded-md p-1.5 outline-none focus-visible:ring-2"
+		class="bg-background hover:bg-accent focus-visible:ring-ring flex flex-col items-center gap-1.5 rounded-md border px-0.5 pt-2 pb-1.5 outline-none focus-visible:ring-2"
 		title={entry.name}
 		data-entry={entry.key}
 		onclick={() => library.place(entry)}>
-		<span class="flex h-9 w-full shrink-0 items-center justify-center">
+		<span class="flex min-h-11 w-full flex-1 items-center justify-center px-2 [--symbol-height:5.5rem]">
 			{#if entry.symbol}
 				<Thumbnail symbol={entry.symbol} preset={entry.preset} />
 			{:else}
-				<Icon name={entry.icon} size={24} />
+				<Icon name={entry.icon} size={32} />
 			{/if}
 		</span>
-		<span class="text-muted-foreground line-clamp-2 w-full text-center text-[10.5px] leading-tight">
+		<span class="text-muted-foreground w-full truncate px-1 text-center text-[10.5px] leading-snug">
 			{entry.name}
 		</span>
 	</button>
 {/snippet}
 
 {#snippet tiles(entries: readonly LibraryEntry[])}
-	<div class="grid grid-cols-3 gap-1">
+	<div class="grid grid-cols-3 gap-1.5 border-t p-1.5">
 		{#each entries as entry (entry.key)}{@render tile(entry)}{/each}
 	</div>
 {/snippet}
 
-{#snippet heading(text: string)}
-	<h3 class="text-muted-foreground px-1 pt-2 pb-1 text-xs font-medium">{text}</h3>
+{#snippet openSection(name: string, entries: readonly LibraryEntry[])}
+	<section class={box} aria-label={name}>
+		<h3 class="bg-muted px-2.5 py-1.5 font-medium">{name}</h3>
+		{@render tiles(entries)}
+	</section>
 {/snippet}
 
 <BitsConfig defaultPortalTo="#overlays">
@@ -124,11 +130,12 @@
 								title={hit.entry.name}
 								data-entry={hit.entry.key}
 								class={[
-									"flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left",
+									"bg-background mb-1 flex w-full items-center gap-3 rounded-md border px-2 py-1.5 text-left",
 									i === active ? "bg-accent" : "hover:bg-accent/60",
 								]}
 								onclick={() => place(hit)}>
-								<span class="flex h-8 w-12 shrink-0 items-center justify-center">
+								<span
+									class="flex h-9 w-14 shrink-0 items-center justify-center [--symbol-height:2.25rem]">
 									{#if hit.entry.symbol}
 										<Thumbnail
 											symbol={hit.entry.symbol}
@@ -154,23 +161,21 @@
 					{/if}
 				{:else}
 					{#if library.recent.length > 0}
-						<section aria-label="Recently used">
-							{@render heading("Recently used")}
-							{@render tiles(library.recent)}
-						</section>
+						{@render openSection("Recently used", library.recent)}
 					{/if}
-					{@render heading(shapesName)}
-					{@render tiles(shapes)}
+					{@render openSection(shapesName, shapes)}
 					{#each groups as [name, entries] (name)}
-						<button
-							class="hover:bg-accent mt-1 flex w-full items-center gap-1 rounded-md px-1 py-1.5 text-left font-medium"
-							aria-expanded={openGroups.has(name)}
-							onclick={() => (openGroups.has(name) ? openGroups.delete(name) : openGroups.add(name))}>
-							<Icon name={openGroups.has(name) ? "expand_more" : "chevron_right"} size={18} />
-							<span class="flex-1">{name}</span>
-							<span class="text-muted-foreground text-xs font-normal">{entries.length}</span>
-						</button>
-						{#if openGroups.has(name)}{@render tiles(entries)}{/if}
+						<div class={box}>
+							<button
+								class="bg-muted hover:bg-accent flex w-full items-center gap-1 px-1.5 py-1.5 text-left font-medium"
+								aria-expanded={openGroups.has(name)}
+								onclick={() => (openGroups.has(name) ? openGroups.delete(name) : openGroups.add(name))}>
+								<Icon name={openGroups.has(name) ? "expand_more" : "chevron_right"} size={18} />
+								<span class="flex-1">{name}</span>
+								<span class="text-muted-foreground text-xs font-normal">{entries.length}</span>
+							</button>
+							{#if openGroups.has(name)}{@render tiles(entries)}{/if}
+						</div>
 					{/each}
 				{/if}
 			</div>

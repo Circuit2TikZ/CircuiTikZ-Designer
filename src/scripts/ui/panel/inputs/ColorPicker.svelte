@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { onDestroy } from "svelte"
+	import { recentColors } from "../../recentColors.svelte"
 	import { fieldClass } from "./input"
 	import * as Popover from "../../components/popover"
 	import Icon from "../../components/Icon.svelte"
@@ -36,9 +38,56 @@
 		"#bf8040",
 	]
 	const shown = $derived(color ?? fallback)
+
+	/** Not each step of a drag is remembered, only the last one */
+	let picked: string | null = null
+	/** Added when it closes: nothing moves while the user chooses */
+	let used: string[] = []
+	function remember() {
+		if (picked) used.push(picked)
+		picked = null
+	}
+	function pick(color: string) {
+		picked = color
+		change(color)
+	}
+	function save() {
+		remember()
+		used.forEach((color) => recentColors.add(color))
+		used = []
+	}
+	function close() {
+		save()
+		finish()
+	}
+	// e.g. if something else is selected while it is open
+	onDestroy(save)
 </script>
 
-<Popover.Root onOpenChange={(isOpen) => !isOpen && finish()}>
+{#snippet swatches(colors: readonly string[])}
+	<div class="grid grid-cols-8 gap-1">
+		{#each colors as each (each)}
+			<button
+				class={[
+					"focus-visible:ring-ring size-5 rounded-sm border outline-none focus-visible:ring-2",
+					each === color && "ring-primary ring-2",
+				]}
+				style:background={each}
+				aria-label={each}
+				onclick={() => {
+					pick(each)
+					remember()
+					finish()
+				}}></button>
+		{/each}
+	</div>
+{/snippet}
+
+<Popover.Root
+	onOpenChange={(isOpen) => {
+		if (isOpen) recentColors.update()
+		else close()
+	}}>
 	<Popover.Trigger
 		class="border-input bg-background hover:bg-accent focus-visible:ring-ring/50 flex h-7 w-full items-center gap-2 rounded-md border px-1.5 outline-none focus-visible:ring-3"
 		aria-label="{label}: {color ?? text}">
@@ -50,28 +99,20 @@
 	</Popover.Trigger>
 	<!-- Not modal -->
 	<Popover.Content class="w-56 gap-3 p-3" align="start" trapFocus={false}>
-		<div class="grid grid-cols-8 gap-1">
-			{#each COLORS as each (each)}
-				<button
-					class={[
-						"focus-visible:ring-ring size-5 rounded-sm border outline-none focus-visible:ring-2",
-						each === color && "ring-primary ring-2",
-					]}
-					style:background={each}
-					aria-label={each}
-					onclick={() => {
-						change(each)
-						finish()
-					}}></button>
-			{/each}
-		</div>
+		{@render swatches(COLORS)}
+		{#if recentColors.list.length > 0}
+			<div role="group" aria-label="Recently used">
+				<div class="text-muted-foreground pb-1 text-xs">Recently used</div>
+				{@render swatches(recentColors.list)}
+			</div>
+		{/if}
 		<div class="flex items-center gap-2">
 			<input
 				class="border-input h-7 w-10 shrink-0 rounded-md border bg-transparent p-0.5"
 				type="color"
 				aria-label="Any color"
 				value={shown ?? "#000000"}
-				oninput={({ currentTarget }) => change(currentTarget.value)} />
+				oninput={({ currentTarget }) => pick(currentTarget.value)} />
 			<input
 				class={[fieldClass, "font-mono text-xs"]}
 				aria-label="Color code"
@@ -81,7 +122,7 @@
 					const digits = currentTarget.value.trim().replace(/^#/, "").toLowerCase()
 					// "123" is short for "112233"
 					if (/^([0-9a-f]{3}){1,2}$/.test(digits)) {
-						change("#" + (digits.length === 3 ? digits.replace(/./g, "$&$&") : digits))
+						pick("#" + (digits.length === 3 ? digits.replace(/./g, "$&$&") : digits))
 					}
 					currentTarget.value = color ?? ""
 				}} />

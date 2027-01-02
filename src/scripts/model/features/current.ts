@@ -124,6 +124,7 @@ export function currentRows({ current }: WithCurrent, path: PlacedPath | null): 
 			category: "current",
 			label: "Backwards",
 			value: current.backwards,
+			standard: null,
 			set: (backwards) => change({ backwards }),
 		},
 		{
@@ -132,6 +133,7 @@ export function currentRows({ current }: WithCurrent, path: PlacedPath | null): 
 			category: "current",
 			label: "Label below",
 			value: current.below,
+			standard: false,
 			set: (on) => change({ below: on === true }),
 		},
 		{
@@ -140,6 +142,7 @@ export function currentRows({ current }: WithCurrent, path: PlacedPath | null): 
 			category: "current",
 			label: "At start",
 			value: current.start,
+			standard: null,
 			set: (start) => change({ start }),
 		},
 		{

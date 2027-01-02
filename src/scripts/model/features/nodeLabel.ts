@@ -27,6 +27,7 @@ import {
 	sub,
 	tikzCoordinate,
 	transformed,
+	valueLike,
 	type Vector,
 } from "../values.ts"
 import type { NodePlace } from "../geometry/nodePlace.ts"
@@ -202,6 +203,7 @@ export function nodeLabelRows({ label }: WithNodeLabel): Row<WithNodeLabel>[] {
 			category: "label",
 			label: "Relative to",
 			value: label.relativeToComponent ? "component" : "canvas",
+			standard: "canvas",
 			entries: [
 				{ key: "canvas", name: "Canvas" },
 				{ key: "component", name: "Component" },
@@ -214,6 +216,7 @@ export function nodeLabelRows({ label }: WithNodeLabel): Row<WithNodeLabel>[] {
 			category: "label",
 			label: "Anchor",
 			value: label.anchor,
+			standard: DEFAULT_DIRECTION,
 			entries: directionEntries,
 			set: (anchor) => change({ anchor }),
 		},
@@ -223,6 +226,7 @@ export function nodeLabelRows({ label }: WithNodeLabel): Row<WithNodeLabel>[] {
 			category: "label",
 			label: "Position",
 			value: label.position,
+			standard: DEFAULT_DIRECTION,
 			entries: directionEntries,
 			set: (position) => change({ position }),
 		},
@@ -232,6 +236,7 @@ export function nodeLabelRows({ label }: WithNodeLabel): Row<WithNodeLabel>[] {
 			category: "label",
 			label: "Gap",
 			value: label.distance.value,
+			standard: valueLike(DEFAULT_DISTANCE, label.distance),
 			unit: label.distance.unit,
 			slider: { min: -0.5, max: 1, step: 0.01 },
 			typed: { min: -MAX_FACTOR, max: MAX_FACTOR },

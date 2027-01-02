@@ -6,7 +6,7 @@ import { PX } from "../../ctikz/svg"
 import { lineWidthOf } from "../../model/features/lineWidth"
 import { middleOf } from "../../model/geometry/twoPoints"
 import type { PathSymbol, PathSymbolLayout } from "../../model/kinds/pathSymbol"
-import { lineRectIntersection, pointInsideRect, selectedBoxWidth, selectionSize } from "../selectionHelper"
+import { cornersOf, lineRectIntersection, pointInsideRect, selectedBoxWidth, selectionSize } from "../selectionHelper"
 import { createDrawingIdPrefix, pathPalette, renderDrawing, setColorVariable } from "../symbolDrawing"
 import { PathTextsElements } from "./pathTextsElements"
 import { TwoPointView } from "./twoPointView"
@@ -109,6 +109,11 @@ export class PathSymbolView extends TwoPointView<PathSymbol> {
 		}
 	}
 
+	public get corners() {
+		const { x, y } = this.layout.geometry.size
+		return cornersOf(new SVG.Box(0, 0, x, y), this.matrix)
+	}
+
 	protected recalculateSelectionVisuals(): void {
 		// not the bounding box of the element, which is wrong in Safari
 		const { x, y } = this.layout.geometry.size
@@ -129,13 +134,7 @@ export class PathSymbolView extends TwoPointView<PathSymbol> {
 		if (this.leads.some((lead) => lineRectIntersection(lead, selectionRectangle))) {
 			return true
 		}
-		const { x, y } = this.layout.geometry.size
-		const corners = [
-			[0, 0],
-			[x, 0],
-			[x, y],
-			[0, y],
-		].map(([x, y]) => new SVG.Point(x, y).transform(this.matrix))
+		const { corners } = this
 		if (corners.every((corner) => pointInsideRect(corner, selectionRectangle))) {
 			return true
 		}

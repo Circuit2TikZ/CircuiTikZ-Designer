@@ -7,6 +7,8 @@ import type { Component, ComponentId } from "../../model/component"
 export class LayersState {
 	public components = $state.raw<readonly Component[]>([])
 	public selected = $state.raw<ReadonlySet<ComponentId>>(new Set())
+	/** What will be selected after the selection box that is drawn at the moment, otherwise null */
+	public planned = $state.raw<ReadonlySet<ComponentId> | null>(null)
 	public readonly openGroups = new SvelteSet<ComponentId>()
 	/** The layer that is dragged, and where it would go */
 	public dragged = $state<ComponentId | null>(null)
@@ -24,8 +26,14 @@ export class LayersState {
 		const showComponents = () => (this.components = [...document.components])
 		const showSelection = () => (this.selected = new Set(selection.ids))
 		showComponents()
+		const showPlan = () => (this.planned = selection.planned)
 		showSelection()
-		const ends = [document.subscribe(showComponents), selection.subscribe(showSelection)]
+		showPlan()
+		const ends = [
+			document.subscribe(showComponents),
+			selection.subscribe(showSelection),
+			selection.subscribePlan(showPlan),
+		]
 		return () => ends.forEach((end) => end())
 	}
 

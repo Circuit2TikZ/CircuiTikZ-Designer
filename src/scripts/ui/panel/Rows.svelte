@@ -30,7 +30,12 @@
 	<section class="not-first:pt-3" aria-label={title || undefined}>
 		{#if title}<h3 class="pb-1 font-semibold">{title}</h3>{/if}
 		{#each rows.map((row) => ({ row, Input: inputOf(row) })) as { row, Input }}
-			<Input rows={row.rows} change={(valuesOf) => panel.change(row, valuesOf)} finish={() => panel.finish()} />
+			<Input
+				rows={row.rows}
+				preview={panel.previewOf(row)}
+				sizeOf={panel.fontSizesOf(row)}
+				change={(valuesOf) => panel.change(row, valuesOf)}
+				finish={() => panel.finish()} />
 		{/each}
 	</section>
 {/each}

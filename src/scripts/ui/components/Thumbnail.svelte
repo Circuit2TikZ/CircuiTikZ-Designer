@@ -7,7 +7,7 @@
 		preset?: LibraryPreset
 		/** Is switched on */
 		option?: string
-		/** Keeps the lines visible if the symbol is shown much smaller */
+		/** Fills the space around it, with thin lines. Otherwise it is scaled as a whole to its width, up to a height. */
 		isSmall?: boolean
 	}
 	let { symbol, preset, option, isSmall = false }: Props = $props()
@@ -15,11 +15,11 @@
 
 <span
 	class={[
-		"flex h-full w-full items-center justify-center overflow-hidden *:max-h-full *:max-w-full",
-		isSmall && "[&_*]:[stroke-width:1px] [&_*]:[vector-effect:non-scaling-stroke]",
+		"block w-full *:w-full *:overflow-visible",
+		isSmall ? "h-full *:h-full [&_*]:[stroke-width:1px]" : "*:h-auto *:max-h-(--symbol-height)",
 	]}
 	{@attach (element) => {
-		const { node } = createThumbnail(symbol, preset, option)
+		const { node } = createThumbnail(symbol, preset, option, isSmall)
 		element.append(node)
 		return () => node.remove()
 	}}></span>

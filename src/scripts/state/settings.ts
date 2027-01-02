@@ -2,7 +2,9 @@ const THEME_KEY = "circuitikz-designer-theme"
 const LIBRARY_KEY = "circuitikz-designer-library"
 const RECENT_KEY = "circuitikz-designer-recent"
 const PHONE_MESSAGE_KEY = "circuitikz-designer-phone-message"
+const COLORS_KEY = "circuitikz-designer-recent-colors"
 const MAX_RECENT = 6
+const MAX_COLORS = 8
 
 /** The settings of the app, the same for all circuits. Saved in the browser. */
 export class Settings {
@@ -48,6 +50,16 @@ export class Settings {
 	public addRecent(key: string) {
 		const keys = [key, ...this.recent.filter((each) => each !== key)]
 		localStorage.setItem(RECENT_KEY, keys.slice(0, MAX_RECENT).join("\n"))
+	}
+
+	/** The colors that were picked last as #rrggbb, the newest first */
+	public get recentColors(): readonly string[] {
+		const saved = localStorage.getItem(COLORS_KEY)?.split("\n") ?? []
+		return saved.filter((color) => /^#[0-9a-f]{6}$/.test(color))
+	}
+	public addRecentColor(color: string) {
+		const colors = [color, ...this.recentColors.filter((each) => each !== color)]
+		localStorage.setItem(COLORS_KEY, colors.slice(0, MAX_COLORS).join("\n"))
 	}
 
 	/**

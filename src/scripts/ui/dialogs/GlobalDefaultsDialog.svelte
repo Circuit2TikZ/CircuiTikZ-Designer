@@ -3,12 +3,14 @@
 	import type { App } from "../../commands/app"
 	import { defaultOf, resetDefaults, setDefault } from "../../commands/settings"
 	import { DOCUMENT_FONT_SIZES } from "../../model/fontSizes"
+	import { DEFAULT_SETTINGS } from "../../save/writeCircuit"
 	import { Button } from "../components/button"
 	import Dialog from "../components/dialog/Dialog.svelte"
 	import IconButton from "../components/IconButton.svelte"
 	import * as Tabs from "../components/tabs"
 	import Segments from "../panel/inputs/Segments.svelte"
 	import DefaultInput from "./DefaultInput.svelte"
+	import Section from "./Section.svelte"
 	import {
 		type ComponentClass,
 		componentClasses,
@@ -56,7 +58,12 @@
 </script>
 
 {#snippet input(field: DefaultField)}
-	<DefaultInput {field} value={valueOf(field.key)} set={(value) => setDefault(document, field.key, value)} {finish} />
+	<DefaultInput
+		editor={app.editor}
+		{field}
+		value={valueOf(field.key)}
+		set={(value) => setDefault(document, field.key, value)}
+		{finish} />
 	<span class="size-6 shrink-0">
 		{#if valueOf(field.key) !== undefined}
 			<IconButton
@@ -73,11 +80,12 @@
 {/snippet}
 
 {#snippet group({ title, note, fields }: FieldGroup)}
-	<section class="pt-4 first:pt-0" aria-label={title}>
-		<h3 class="pb-1 font-semibold">{title}</h3>
-		{#if note}<p class="text-muted-foreground pb-1 text-xs">{note}</p>{/if}
+	<Section {title}>
+		{#if note}<p class="text-muted-foreground border-b px-3 py-1.5 text-xs">{note}</p>{/if}
 		{#each fields as field (field.key)}
-			<div class="hover:bg-accent/40 flex min-h-9 items-center gap-2 rounded-md px-1" title={field.hint}>
+			<div
+				class="hover:bg-accent/40 flex min-h-9 items-center gap-2 border-b pr-1.5 pl-3 last:border-0"
+				title={field.hint}>
 				<div class="min-w-0 flex-1 leading-tight">
 					{field.label}
 					<code class="text-muted-foreground ml-1 font-mono text-[11px] break-all max-sm:hidden">
@@ -87,7 +95,7 @@
 				{@render input(field)}
 			</div>
 		{/each}
-	</section>
+	</Section>
 {/snippet}
 
 <Dialog id="globalDefaultsModal" title="Global defaults" bind:isOpen class="h-full max-w-6xl">
@@ -103,9 +111,8 @@
 		</Tabs.List>
 		<Tabs.Content value="document" class="min-h-0 overflow-y-auto pr-1">
 			{#if tab === "document"}
-				<section class="pb-4" aria-label="Document font size">
-					<h3 class="pb-1 font-semibold">Document font size</h3>
-					<div class="flex items-center gap-2 px-1 max-sm:flex-col max-sm:items-start">
+				<Section title="Document font size">
+					<div class="flex items-center gap-2 py-1.5 pr-1.5 pl-3 max-sm:flex-col max-sm:items-start">
 						<p class="text-muted-foreground min-w-0 flex-1 text-xs">
 							The font size of the LaTeX document that will contain the circuit, so that texts have the
 							right size here. It isn't exported.
@@ -122,9 +129,21 @@
 									finish()
 								}} />
 						</div>
-						<span class="size-6 shrink-0"></span>
+						<span class="size-6 shrink-0">
+							{#if baseFontSize !== DEFAULT_SETTINGS.baseFontSize}
+								<IconButton
+									label="Document font size: use the default"
+									icon="restart_alt"
+									size="icon-xs"
+									side="left"
+									onclick={() => {
+										document.updateSettings({ baseFontSize: DEFAULT_SETTINGS.baseFontSize })
+										finish()
+									}} />
+							{/if}
+						</span>
 					</div>
-				</section>
+				</Section>
 				{#each DOCUMENT_GROUPS as each (each.title)}{@render group(each)}{/each}
 			{/if}
 		</Tabs.Content>
@@ -137,7 +156,7 @@
 				</p>
 				<table class="w-full">
 					<thead>
-						<tr class="bg-popover sticky top-0 z-10 text-left *:py-1.5 *:pr-3 *:font-semibold">
+						<tr class="bg-dialog sticky top-0 z-10 text-left *:py-1.5 *:pr-3 *:font-semibold">
 							<th>Class</th>
 							<th>Scale</th>
 							<th>Thickness</th>

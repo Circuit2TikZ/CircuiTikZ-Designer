@@ -4,6 +4,7 @@ import { defaultStroke } from "../../model/color"
 import type { Canvas } from "../canvas"
 import { isControl } from "../keys"
 import type { ComponentView } from "../views/componentView"
+import type { SelectionMode } from "../../state/selection"
 import type { Tool } from "../../editor/toolbox"
 import { plain } from "../views/boxView"
 import type { DragTarget } from "./dragTargets"
@@ -16,9 +17,6 @@ interface Drag {
 	last: SVG.Point
 	hasMoved: boolean
 }
-
-/** What a click or a box does with the selection */
-type SelectionMode = "replace" | "add" | "remove"
 
 interface SelectionBox {
 	readonly start: SVG.Point
@@ -228,7 +226,8 @@ export class SelectTool implements Tool {
 		// first, a click can remove the handle
 		this.drag = null
 
-		if (!hasMoved && event) {
+		// the handle of several components belongs to none of them
+		if (!hasMoved && event && !(handle && this.canvas.editor.selection.size > 1)) {
 			this.click(component, modeOf(event))
 		}
 		element.node.classList.remove("dragging")
@@ -282,20 +281,20 @@ export class SelectTool implements Tool {
 			.move(Math.min(x, start.x), Math.min(y, start.y))
 			.attr({ width: Math.abs(x - start.x), height: Math.abs(y - start.y) })
 
-		const inside = new Set(this.componentsInBox())
-		const { all, selected } = this.canvas.views
-		for (const component of new Set([...all, ...selected])) {
-			component.viewSelected(
-				mode === "replace" ? inside.has(component)
-				: mode === "add" ? component.isSelected || inside.has(component)
-				: component.isSelected && !inside.has(component)
-			)
+		const { editor, views } = this.canvas
+		const planned = editor.selection.plan(
+			mode,
+			this.componentsInBox().map(({ data }) => data.id)
+		)
+		for (const component of new Set([...views.all, ...views.selected])) {
+			component.viewSelected(planned.has(component.data.id))
 		}
 	}
 
 	private endBox() {
 		this.box = null
 		this.rectangle.size(0, 0)
+		this.canvas.editor.selection.endPlan()
 	}
 
 	/** Nothing after a click without moving. Doesn't use `bbox()`: for an empty rectangle, Chromium's is at (0, 0). */

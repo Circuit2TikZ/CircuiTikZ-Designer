@@ -34,6 +34,9 @@ export function inUnit({ value, unit }: Length, target: Unit): number {
 	return value * UNIT_FACTORS[unit || "px"][target]
 }
 
+/** The value of a length in the unit of another one */
+export const valueLike = (from: Length, { unit }: Length): number => inUnit(from, unit || "px")
+
 export const formatLength = ({ value, unit }: Length): string => value + unit
 
 export const times = ({ value, unit }: Length, factor: number): Length => ({ value: value * factor, unit })

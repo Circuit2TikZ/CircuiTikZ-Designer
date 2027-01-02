@@ -48,6 +48,8 @@ interface RowBase {
 interface Editable<Type extends string, Value, Data> extends RowBase {
 	type: Type
 	value: Value
+	/** What the reset button sets. Without one, there is no button. The value null of a `Defaultable` always has it. */
+	standard?: Value
 	set: (value: Value) => Partial<Data>
 }
 

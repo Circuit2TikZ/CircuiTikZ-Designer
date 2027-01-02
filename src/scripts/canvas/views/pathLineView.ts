@@ -71,6 +71,10 @@ export class PathLineView extends TwoPointView<PathLine> {
 		super.load(data)
 	}
 
+	public get corners() {
+		return [...this.data.points]
+	}
+
 	public isInsideSelectionRectangle(selectionRectangle: SVG.Box): boolean {
 		return lineRectIntersection(this.componentVisualization, selectionRectangle)
 	}

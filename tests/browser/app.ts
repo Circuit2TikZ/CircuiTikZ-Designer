@@ -201,6 +201,9 @@ export class App {
 	number = (label: string) => this.property(label, "input[type=number]")
 	toggle = (label: string) => this.property(label, "button[role=switch]")
 
+	/** The toggle button for "Mirror" or "Invert" */
+	orientation = (name: string) => this.panel.getByRole("group", { name: "Orientation" }).getByText(name)
+
 	/** Chooses an entry, which is in a list or one of a few buttons */
 	async choose(label: string, entry: string, parent = this.panel) {
 		const control = parent.locator(
@@ -256,7 +259,7 @@ export class App {
 
 	/** A button in the open tab, but not one in the list of layers, which are named like their components */
 	button(name: string) {
-		const outside = this.page.locator(":not(section[aria-label=Layers] *)")
+		const outside = this.page.locator(":not(section[aria-label=Layers] li *)")
 		return this.panel.getByRole("tabpanel").getByRole("button", { name, exact: true }).and(outside)
 	}
 

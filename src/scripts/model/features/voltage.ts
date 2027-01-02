@@ -167,6 +167,7 @@ export function voltageRows({ voltage }: WithVoltage, symbol: string, path: Plac
 			category: "voltage",
 			label,
 			value: voltage[name],
+			standard: "",
 			entries,
 			set: (key) => change({ [name]: key }),
 		}) satisfies Row<WithVoltage>

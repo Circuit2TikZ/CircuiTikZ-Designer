@@ -27,10 +27,12 @@ import Panel from "./ui/panel/Panel.svelte"
 import { PanelState } from "./ui/panel/panelState.svelte"
 import { listenToShortcuts } from "./ui/shortcuts"
 import { Tabs } from "./ui/tabs"
+import { recentColors } from "./ui/recentColors.svelte"
 import Warning from "./ui/dialogs/Warning.svelte"
 import { mount } from "svelte"
 
 const settings = new Settings(window.matchMedia("(prefers-color-scheme: dark)").matches)
+recentColors.connect(settings)
 const view = new ViewSettings()
 const editor: Editor = new Editor({ label: sizeOfLabel, bounds: (id) => canvas.boundsOf(id) })
 const canvas = new Canvas(document.querySelector<SVGSVGElement>("#canvas"), editor, view)

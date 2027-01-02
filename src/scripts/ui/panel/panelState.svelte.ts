@@ -1,8 +1,11 @@
 import type { App } from "../../commands/app"
 import type { ComponentId } from "../../model/component"
+import { fontSizeOf } from "../../model/fontSizes"
 import type { AnyComponent } from "../../model/kinds/components"
 import type { Row } from "../../model/rows"
 import type { Change } from "../../state/changes"
+import { type Preview, previewOfRow } from "../choicePreviews"
+import type { RowOf } from "./inputs/input"
 import { isOnlyMoved, rowsOf, type SharedRow, shareRows } from "./rows"
 
 /** What the panel shows: makes the selection and its rows visible to Svelte */
@@ -30,6 +33,20 @@ export class PanelState {
 		const ids = [...this.components.keys()]
 		toolbox.switchTo(selectTool)
 		editor.document.batch(() => rows.forEach((row, i) => editor.document.update(ids[i], valuesOf(row))))
+	}
+
+	/** What the entries of a choice look like on the first component that has it */
+	public previewOf({ type, rows }: SharedRow): Preview | null {
+		if (type !== "choice") return null
+		const [{ component }] = this.components.values()
+		return previewOfRow(this.app.editor, component, rows[0] as RowOf<"choice">)
+	}
+
+	/** For the list of font sizes: how large each one is on the canvas without a zoom */
+	public fontSizesOf({ rows }: SharedRow): ((key: string) => number) | null {
+		if (rows[0].id !== "text:fontsize") return null
+		const { baseFontSize } = this.app.editor.document.settings
+		return (key) => (fontSizeOf(key, baseFontSize) * 96) / 72.27
 	}
 
 	/** What was changed is an undo step now */

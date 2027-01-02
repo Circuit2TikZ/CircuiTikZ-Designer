@@ -2,6 +2,9 @@
 	import { toHex, toXcolor } from "../../ctikz/color"
 	import { valueName } from "../../ctikz/optionSwitches"
 	import type { OptionValue } from "../../save/legacyOptions"
+	import type { Editor } from "../../editor/editor"
+	import { previewOfDefault } from "../choicePreviews"
+	import ChoicePreview from "../components/ChoicePreview.svelte"
 	import * as Select from "../components/select"
 	import { Switch } from "../components/switch"
 	import ColorPicker from "../panel/inputs/ColorPicker.svelte"
@@ -9,6 +12,7 @@
 	import type { DefaultField } from "./globalDefaults"
 
 	interface Props {
+		editor: Editor
 		field: DefaultField
 		/** Undefined for CircuiTikZ's */
 		value: OptionValue | undefined
@@ -17,7 +21,7 @@
 		finish: () => void
 	}
 	/** The input for one global default */
-	let { field, value, set, finish }: Props = $props()
+	let { editor, field, value, set, finish }: Props = $props()
 
 	const entries = $derived.by(() => {
 		if (field.type !== "choice") return []
@@ -29,6 +33,8 @@
 			...others.map(([value, name]) => ({ value, name })),
 		]
 	})
+	const own = $derived(field.type === "choice" ? field.circuitikz : undefined)
+	const preview = $derived(previewOfDefault(editor, field))
 	/** The values can be numbers, the list only has texts */
 	const chosen = $derived(
 		Math.max(
@@ -85,10 +91,16 @@
 			size="sm"
 			class="bg-background w-52 rounded-md max-sm:w-36 text-[13px]"
 			aria-label={field.label}>
-			<span class="truncate">{entries[chosen].name}</span>
+			{#if preview}<ChoicePreview {preview} key={entries[chosen].value ?? own} isSmall />{/if}
+			<span class="flex-1 truncate text-left">{entries[chosen].name}</span>
 		</Select.Trigger>
 		<Select.Content>
-			{#each entries as { name }, i (i)}<Select.Item class="text-[13px]" value={String(i)} label={name} />{/each}
+			{#each entries as { name, value = own }, i (i)}<Select.Item
+					class="text-[13px]"
+					value={String(i)}
+					label={name}>
+					{#if preview}<ChoicePreview {preview} key={value} />{/if}{name}
+				</Select.Item>{/each}
 		</Select.Content>
 	</Select.Root>
 {/if}

@@ -246,7 +246,7 @@ test("one component is turned with its handle, in steps or freely", async ({ app
 	await app.place("n", [4, 4])
 	await app.tab("Arrange")
 	// to the left of the component
-	await app.dragHandle("turn", -3, -1.1)
+	await app.dragHandle("turn", -3, -1.4)
 	expect(await rotation()).toBe(90)
 	await expect(app.number("Rotation")).toHaveValue("90")
 	await page.keyboard.down("Shift")
@@ -259,20 +259,42 @@ test("one component is turned with its handle, in steps or freely", async ({ app
 	await app.press("Control+z")
 	expect(await rotation()).toBe(0)
 
-	// a path component turns around its middle, several components have no handle
+	// a path component turns around its middle
 	await app.place("r", [2, 2], [4, 2])
-	await app.dragHandle("turn", 3, -0.7)
+	await app.dragHandle("turn", 3, -0.85)
 	expect(await app.exportTikz()).toContain("(3, 3) to[american resistor] (3, 1)")
+
+	// several components turn around their common middle, grouped or not
+	await app.clear()
+	await app.place("n", [2, 4])
+	await app.place("n", [6, 4])
 	await app.press("Control+a")
-	await expect(app.handle("turn")).toHaveCount(0)
+	const places = async () => {
+		const components = (await app.exportTikz()).matchAll(/\\node\[(.*?)\].*?at \((.*?)\)/g)
+		return Array.from(components, ([, options, at]) => `${options} at ${at}`).sort()
+	}
+	const before = await places()
+	// from above the middle to the left. The middle is the one of their box, which also has the gates.
+	await app.dragHandle("turn", -3, -1.4)
+	const turned = ["nmos, rotate=90 at 3.506, 2.494", "nmos, rotate=90 at 3.506, 6.494"]
+	expect(await places()).toEqual(turned)
+	await app.press("Control+z")
+	expect(await places()).toEqual(before)
+	await app.press("Control+a")
 	await app.button("Group").click()
-	await expect(app.handle("turn")).toHaveCount(1)
+	await app.dragHandle("turn", -3, -1.4)
+	expect(JSON.stringify(await app.components())).toContain('"rotation":90')
+
+	// a wire can't be turned by 45°
+	await app.clear()
+	await app.importText("\\draw (2, 4) -| (5, 6);")
+	await expect(app.button("Rotate 45° clockwise")).toBeDisabled()
+	await expect(app.button("Rotate 90° clockwise")).toBeEnabled()
 })
 
-test("labels, voltages and currents are dragged while their tab is open", async ({ app }) => {
+test("labels, voltages and currents are dragged", async ({ app }) => {
 	await app.importText("\\draw (2, 4) to[european resistor, l=$R$, v=$U$, i=$I$] (6, 4);")
 	await app.resetView()
-	await expect(app.handle("label")).toHaveCount(0)
 	await app.tab("Annotations")
 	const start = await app.save()
 
@@ -293,14 +315,11 @@ test("labels, voltages and currents are dragged while their tab is open", async 
 
 	for (let i = 0; i < 5; i++) await app.press("Control+z")
 	expect(await app.save()).toBe(start)
-	await app.tab("Arrange")
-	await expect(app.handle("label")).toHaveCount(0)
 	await app.clear()
 
 	// beside a node, the label also changes its direction
 	await app.importText("\\node[npn] (Q) at (4, 4) {} node[anchor=south] at (Q.north) {$Q$};")
 	await app.resetView()
-	await app.tab("Annotations")
 	await app.dragHandle("label", 1.5, -1)
 	expect((await app.components())[0].label).not.toMatchObject({ position: "north" })
 })
@@ -466,6 +485,18 @@ test("the layers select, order and open groups", async ({ app, page }) => {
 	expect(await typesInFile()).toEqual(["ellipse", "rect", "group npn ground"])
 	await app.press("Control+z")
 	expect(await typesInFile()).toEqual(["rect", "group npn ground", "ellipse"])
+
+	// the list shows what a selection box would change
+	await layer("Rectangle").locator("button[aria-pressed]").click()
+	await app.move(0.5, 6.5)
+	await page.mouse.down()
+	await app.move(3.5, 3.5, 4)
+	await expect(layer("Ellipse")).toHaveClass(/bg-planned/)
+	await expect(layer("Rectangle")).toHaveClass(/inset-ring-planned/)
+	await expect(layer("Group")).not.toHaveClass(/planned/)
+	await page.mouse.up()
+	await expect(layer("Ellipse")).toHaveClass(/bg-primary/)
+	await expect(layers.locator(".bg-planned, .inset-ring-planned")).toHaveCount(0)
 
 	// a member is selected on its own, the list stays open
 	await layers.getByRole("button", { name: "Members of the group" }).click()

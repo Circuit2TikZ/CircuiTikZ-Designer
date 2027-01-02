@@ -1,7 +1,7 @@
 import { type Color, percentOf, readColor, readOpacity, rgbColor, tikzColor } from "../color.ts"
 import { type Feature, readChoice, readLength, readObject } from "../feature.ts"
 import { type ChoiceEntry, header, MAX_LENGTH, type Row } from "../rows.ts"
-import { formatLength, inUnit, isSameLength, type Length, length, times } from "../values.ts"
+import { formatLength, inUnit, isSameLength, type Length, length, valueLike, times } from "../values.ts"
 
 export interface StrokeStyle extends ChoiceEntry {
 	/** The lengths of the lines and the gaps, relative to the line width */
@@ -92,8 +92,10 @@ export function strokeTikz(data: WithStroke): string[] {
 	]
 }
 
-export function strokeRows({ stroke }: WithStroke): Row<WithStroke>[] {
+/** @param own what a new component has instead of the usual values */
+export function strokeRows({ stroke }: WithStroke, own: Partial<Stroke> = {}): Row<WithStroke>[] {
 	const change = (values: Partial<Stroke>) => ({ stroke: { ...stroke, ...values } })
+	const standard = { ...DEFAULT, ...own }
 	return [
 		header("stroke", "Stroke", "stroke:header"),
 		{
@@ -110,6 +112,7 @@ export function strokeRows({ stroke }: WithStroke): Row<WithStroke>[] {
 			category: "stroke",
 			label: "Opacity",
 			value: percentOf(stroke.opacity),
+			standard: percentOf(standard.opacity),
 			unit: "%",
 			slider: { min: 0, max: 100, step: 1 },
 			typed: { min: 0, max: 100 },
@@ -121,6 +124,7 @@ export function strokeRows({ stroke }: WithStroke): Row<WithStroke>[] {
 			category: "stroke",
 			label: "Width",
 			value: stroke.width.value,
+			standard: valueLike(standard.width, stroke.width),
 			unit: stroke.width.unit,
 			slider: { min: 0, max: 10, step: 0.1 },
 			typed: { min: 0, max: MAX_LENGTH },
@@ -132,6 +136,7 @@ export function strokeRows({ stroke }: WithStroke): Row<WithStroke>[] {
 			category: "stroke",
 			label: "Style",
 			value: stroke.style,
+			standard: standard.style,
 			entries: strokeStyles,
 			set: (style) => change({ style }),
 		},

@@ -22,6 +22,7 @@ export const bodyDiodeRow = ({ solidBodyDiode }: WithBodyDiode, hasDiode: boolea
 	category: "stroke",
 	label: "solid body diode",
 	value: solidBodyDiode,
+	standard: false,
 	disabled: !hasDiode,
 	set: (on) => ({ solidBodyDiode: on === true }),
 })

@@ -1,3 +1,4 @@
+import type { Locator } from "@playwright/test"
 import { expect, test } from "./app"
 
 test("the theme and the grid are kept after a reload", async ({ app, page }) => {
@@ -166,4 +167,33 @@ test("shortcuts don't change the circuit behind an open dialog", async ({ app, p
 	await page.locator("#helpModal [aria-label=Close]").first().click()
 	await expect(page.locator("#helpModal")).toBeHidden()
 	expect(await app.save()).toBe(before)
+})
+
+test("dropdowns show what their entries look like", async ({ app, page }) => {
+	const pictures = async (list: Locator) => {
+		await list.click()
+		const entries = page.getByRole("option")
+		await expect(entries.first()).toBeVisible()
+		const found = await entries.evaluateAll((all) =>
+			// without the ids of the clipping paths
+			all.map((entry) => entry.querySelector("svg")?.innerHTML.replace(/thumbnail-\d+/g, "") ?? "")
+		)
+		await page.keyboard.press("Escape")
+		await expect(entries).toHaveCount(0)
+		return found
+	}
+	await app.importText("\\draw (2, 4) to[european resistor, v=$U$] (6, 4);")
+	const [none, ...poles] = await pictures(app.list("Start"))
+	expect(none).toBe("")
+	expect(new Set(poles).size).toBe(6)
+	await app.tab("Annotations")
+	const [byDefault, ...styles] = await pictures(app.list("Style"))
+	expect(new Set(styles).size).toBe(4)
+	expect(styles).toContain(byDefault)
+	await app.press("Escape")
+
+	// an option of a component, here for all
+	const dialog = await app.openDefaults()
+	await dialog.getByRole("tab", { name: "Options" }).click()
+	expect(new Set(await pictures(dialog.getByLabel("Not symbol"))).size).toBe(3)
 })

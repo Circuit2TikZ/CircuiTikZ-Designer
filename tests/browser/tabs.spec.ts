@@ -41,6 +41,7 @@ test("the tab management lists, opens and deletes circuits", async ({ app, conte
 	const opening = context.waitForEvent("page")
 	await rows.nth(1).getByRole("button", { name: "Open", exact: true }).click()
 	const reopened = new App(await opening)
+	await expect(reopened.page.locator("#canvas")).toBeVisible()
 	await expect(reopened.page.locator("#loading")).toBeHidden()
 	await expect.poll(async () => (await reopened.components()).length).toBe(2)
 	await expect(rows.nth(1)).toContainText("Highlight")
