@@ -85,8 +85,11 @@ test("exported code is copied, and saved with the design name, which is also the
 	await page.locator("#exportModalSave").click()
 	expect((await downloading).suggestedFilename()).toBe("My_filter_2.tex")
 	await page.locator("#exportModal [aria-label=Close]").click()
+	// until then, shortcuts do nothing
+	await expect(page.locator("#exportModal")).toHaveCount(0)
 	// an empty circuit is forgotten with its name
 	await app.place("r", [2, 5], [4, 5])
+	expect(await app.components()).toHaveLength(1)
 	await app.open()
 	await expect(page).toHaveTitle("My filter 2 - CircuiTikZ Designer")
 })
