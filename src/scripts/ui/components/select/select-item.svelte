@@ -27,7 +27,7 @@
 	{#snippet children({ selected, highlighted })}
 		<span class="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
 			{#if selected}
-				<Icon name="check" size={16} />
+				<Icon name="check" size={20} />
 			{/if}
 		</span>
 		<span class="flex flex-1 gap-2 shrink-0 whitespace-nowrap">

@@ -49,7 +49,7 @@
 	<Row label="Group">
 		{#each grouping as { label, icon, run } (label)}
 			<Button variant="outline" size="sm" class="bg-background min-w-0 flex-1 shrink px-1" onclick={run}>
-				<Icon name={icon} size={18} />{label}
+				<Icon name={icon} size={22} />{label}
 			</Button>
 		{/each}
 	</Row>

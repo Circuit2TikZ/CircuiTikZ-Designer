@@ -33,7 +33,7 @@
 	const text = $derived(value === null ? "" : String(Number(value.toFixed(4))))
 </script>
 
-<span class={["relative flex", grows ? "min-w-0 flex-1" : "w-[4.75rem] shrink-0"]}>
+<span class={["relative flex", grows ? "min-w-0 flex-1" : "w-[5.75rem] shrink-0"]}>
 	<input
 		class={[
 			fieldClass,
@@ -56,7 +56,8 @@
 			currentTarget.value = text
 			finish()
 		}} />
-	{#if unit}<span class="text-muted-foreground pointer-events-none absolute top-1.5 right-2 text-xs">
+	{#if unit}<span
+			class="text-muted-foreground pointer-events-none absolute inset-y-0 right-2 flex items-center text-xs">
 			{unit}
 		</span>{/if}
 </span>

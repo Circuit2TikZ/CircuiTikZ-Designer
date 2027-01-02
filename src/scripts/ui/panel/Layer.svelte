@@ -99,7 +99,7 @@
 				aria-label="Members of the group"
 				aria-expanded={isOpen}
 				onclick={() => (isOpen ? layers.openGroups.delete(id) : layers.openGroups.add(id))}>
-				<Icon name={isOpen ? "expand_more" : "chevron_right"} size={18} />
+				<Icon name={isOpen ? "expand_more" : "chevron_right"} size={22} />
 			</button>
 		{:else}
 			<span class="w-6"></span>
@@ -114,7 +114,7 @@
 				{#if symbol}
 					<Thumbnail {symbol} isSmall />
 				{:else}
-					<Icon name={ICONS[component.kind]} size={18} />
+					<Icon name={ICONS[component.kind]} size={22} />
 				{/if}
 			</span>
 			<span class="truncate">{titleOf(component)}</span>

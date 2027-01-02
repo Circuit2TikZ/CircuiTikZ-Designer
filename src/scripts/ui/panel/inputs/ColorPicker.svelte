@@ -95,7 +95,7 @@
 			class="size-4 shrink-0 rounded-sm border bg-[repeating-conic-gradient(#aaa_0_25%,#fff_0_50%)] bg-size-[8px_8px]"
 			style:background={shown}></span>
 		<span class={["flex-1 truncate text-left", color === null && "text-muted-foreground"]}>{color ?? text}</span>
-		<Icon name="expand_more" size={16} />
+		<Icon name="expand_more" size={20} />
 	</Popover.Trigger>
 	<!-- Not modal -->
 	<Popover.Content class="w-56 gap-3 p-3" align="start" trapFocus={false}>

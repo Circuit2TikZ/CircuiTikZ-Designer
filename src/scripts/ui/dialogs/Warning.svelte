@@ -14,7 +14,7 @@
 			<span class="text-amber-600 dark:text-amber-400"><Icon name="warning" /></span>
 			<p class="flex-1">{message}</p>
 			<Button variant="ghost" size="icon-xs" aria-label="Close" onclick={() => (message = "")}>
-				<Icon name="close" size={16} />
+				<Icon name="close" size={20} />
 			</Button>
 		</div>
 	{/if}

@@ -56,9 +56,9 @@
 			icon={command.icon}
 			shortcut={command.shortcuts?.[0]}
 			size="sm"
-			class="text-[13px]"
+			class="text-[1rem]"
 			onclick={() => runCommand(app, command)}>
-			<span class="max-[900px]:hidden">{text}</span>
+			<span class="max-[1040px]:hidden">{text}</span>
 		</IconButton>
 	{/each}
 {/snippet}
@@ -68,22 +68,22 @@
 		<div class="bg-panel flex h-full items-center gap-1 border-b px-3">
 			<a href="." class="text-foreground mr-2 flex items-center gap-2 whitespace-nowrap no-underline">
 				<img src={logo} alt="" class="size-6" />
-				<span class="text-[15px] font-semibold max-[640px]:hidden">
+				<span class="text-[1.1875rem] font-semibold max-[720px]:hidden">
 					CircuiTi<i class="font-serif">k</i>Z Designer
 				</span>
-				<span class="text-muted-foreground text-xs max-[900px]:hidden">v{version}</span>
+				<span class="text-muted-foreground text-xs max-[1040px]:hidden">v{version}</span>
 			</a>
 			{@render commandButtons(files)}
 			<div class="bg-border mx-1 h-5 w-px"></div>
-			<span class="text-muted-foreground pl-1 max-[900px]:hidden">Export</span>
+			<span class="text-muted-foreground pl-1 max-[1040px]:hidden">Export</span>
 			{@render commandButtons(exports)}
 			<div class="flex-1"></div>
-			<div class="flex items-center gap-1 max-[640px]:hidden">
+			<div class="flex items-center gap-1 max-[720px]:hidden">
 				{#each others as { id, name, icon, run } (id)}
 					<IconButton {id} label={name} {icon} onclick={run} />
 				{/each}
 			</div>
-			<div class="min-[641px]:hidden">
+			<div class="min-[720px]:hidden">
 				<DropdownMenu.Root>
 					<DropdownMenu.Trigger>
 						{#snippet child({ props })}

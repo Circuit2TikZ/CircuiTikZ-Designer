@@ -94,12 +94,12 @@
 					{#each tabs as { id, name } (id)}
 						<Tabs.Trigger
 							value={id}
-							class="hover:bg-accent data-active:text-primary after:bg-primary! h-full rounded-b-none px-2 text-[13px] after:bottom-[-1px]!">
+							class="hover:bg-accent data-active:text-primary after:bg-primary! h-full rounded-b-none px-2 text-[1rem] after:bottom-[-1px]!">
 							{name}
 						</Tabs.Trigger>
 					{/each}
 				</Tabs.List>
-				<Tabs.Content value={active.id} class="min-h-0 flex-1 overflow-y-auto p-3 text-[13px]">
+				<Tabs.Content value={active.id} class="min-h-0 flex-1 overflow-y-auto p-3 text-[1rem]">
 					<!--
 						New elements for each selection: nothing that was typed, or a problem with it, is left from the last
 						one

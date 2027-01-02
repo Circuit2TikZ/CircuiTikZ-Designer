@@ -106,7 +106,7 @@
 				ondragenter={() => (isDraggedOver = true)}
 				ondragleave={() => (isDraggedOver = false)}
 				ondrop={() => (isDraggedOver = false)}>
-				<span class="text-muted-foreground"><Icon name={file ? "draft" : "upload_file"} size={40} /></span>
+				<span class="text-muted-foreground"><Icon name={file ? "draft" : "upload_file"} size={48} /></span>
 				<span class="text-sm font-medium" id="load-message">
 					{file?.name ?? "Drop a file here, or click to choose one"}
 				</span>
@@ -171,7 +171,7 @@
 		</label>
 		<div class="flex-1"></div>
 		<Button id="loadJSONButton" onclick={run} disabled={tab === "help"}>
-			<Icon name="file_open" size={18} />Open
+			<Icon name="file_open" size={22} />Open
 		</Button>
 	{/snippet}
 </Dialog>

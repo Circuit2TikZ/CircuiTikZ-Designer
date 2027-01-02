@@ -25,7 +25,7 @@
 				value === key ? "bg-primary text-primary-foreground hover:bg-primary/85" : "hover:bg-accent",
 			]}
 			onclick={() => choose(key)}>
-			{#if areIcons}<Icon {name} size={18} />{:else}<span class="truncate">{name}</span>{/if}
+			{#if areIcons}<Icon {name} size={22} />{:else}<span class="truncate">{name}</span>{/if}
 		</button>
 	{/each}
 </div>

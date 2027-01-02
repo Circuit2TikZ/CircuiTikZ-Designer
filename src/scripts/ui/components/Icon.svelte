@@ -1,5 +1,5 @@
 <script lang="ts">
-	let { name, size = 20, isTurned = false }: { name: string; size?: number; isTurned?: boolean } = $props()
+	let { name, size = 24, isTurned = false }: { name: string; size?: number; isTurned?: boolean } = $props()
 </script>
 
 {#if name === "open_ends"}

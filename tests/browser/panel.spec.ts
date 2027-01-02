@@ -660,3 +660,25 @@ test("values return to their defaults, and picked colors are offered again", asy
 	await recent.click()
 	expect((await app.components()).filter((each) => each.drawColor)).toHaveLength(2)
 })
+
+test("the header, the toolbars and the fields fit into a window of any width", async ({ app, page }) => {
+	await app.importText("\\draw (2.1234, 4.1234) to[R] (16.1234, 4.1234);")
+	await app.press("Control+a")
+	// around the widths where the layout changes
+	for (const width of [360, 719, 720, 743, 744, 1039, 1040, 1199, 1200, 1440]) {
+		await page.setViewportSize({ width, height: 800 })
+		const tooWide = () =>
+			page.evaluate(() => {
+				const canvas = document.querySelector("#canvasContainer").getBoundingClientRect()
+				const toolbars = [...document.querySelectorAll("#toolbar [role=toolbar]")].filter((toolbar) => {
+					const { left, right } = toolbar.getBoundingClientRect()
+					return left < canvas.left || right > canvas.right
+				})
+				const others = [...document.querySelectorAll("#header > *, #properties input")].filter(
+					({ scrollWidth, clientWidth }) => scrollWidth > clientWidth
+				)
+				return [...toolbars, ...others].map((e) => e.getAttribute("aria-label") ?? e.className)
+			})
+		await expect.poll(tooWide, `${width} px`).toEqual([])
+	}
+})

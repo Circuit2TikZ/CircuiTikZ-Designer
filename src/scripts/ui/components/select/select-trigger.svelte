@@ -24,5 +24,5 @@
 	)}
 	{...restProps}>
 	{@render children?.()}
-	<Icon name="expand_more" size={16} />
+	<Icon name="expand_more" size={20} />
 </SelectPrimitive.Trigger>

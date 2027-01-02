@@ -76,8 +76,8 @@
 				await tabs.checkOpen()
 				await update()
 			}}>
-			<Icon name="refresh" size={18} />Check
+			<Icon name="refresh" size={22} />Check
 		</Button>
-		<Button onclick={() => tabs.openTab()}><Icon name="add" size={18} />New tab</Button>
+		<Button onclick={() => tabs.openTab()}><Icon name="add" size={22} />New tab</Button>
 	{/snippet}
 </Dialog>
