@@ -152,3 +152,39 @@ test("nothing else can be changed while components are carried", async ({ app, p
 	for (const area of areas) await expect(area).toHaveJSProperty("inert", false)
 	expect(await app.save()).toBe(before)
 })
+
+test("nothing is left of components that can't be pasted", async ({ app, page, errors }) => {
+	await app.place("c", [2, 3], [4, 3])
+	await app.press("Control+c")
+	const before = await app.save()
+	// Like values that are too large to draw: with real ones, it depends on the browser whether they fail or take forever.
+	// It fails when the components are drawn and snap the first time.
+	await page.evaluate(() => {
+		const { prototype } = SVGGraphicsElement
+		const { getScreenCTM } = prototype
+		prototype.getScreenCTM = function () {
+			if (document.querySelectorAll("#components > *").length > 1) {
+				prototype.getScreenCTM = getScreenCTM
+				throw new Error("too large")
+			}
+			return getScreenCTM.call(this)
+		}
+	})
+	await app.press("Control+v")
+	const warning = page.getByRole("alert")
+	await expect(warning).toContainText("can't be pasted")
+	await expect(page.locator("#header")).toHaveJSProperty("inert", false)
+	await expect(page.locator("#canvas")).not.toHaveClass(/dragging|placing/)
+	await expect(page.locator("#components > *")).toHaveCount(1)
+	expect(await app.save()).toBe(before)
+	expect(errors).toHaveLength(1)
+	expect(errors[0]).toContain("Pasting failed")
+	errors.length = 0
+
+	// it goes on as usual
+	await app.press("Control+v")
+	await app.press("Enter")
+	expect(await app.components()).toHaveLength(2)
+	await app.press("Control+z")
+	expect(await app.save()).toBe(before)
+})

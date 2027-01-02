@@ -59,17 +59,15 @@ export function listenToClipboard(app: App, report: (result: ImportResult) => vo
 		})
 	}
 
-	document.addEventListener("paste", (event) => {
-		if (!isForCanvas()) return
-		event.preventDefault()
-		const json = fromHtml(event.clipboardData.getData("text/html"))
+	const paste = (data: DataTransfer) => {
+		const json = fromHtml(data.getData("text/html"))
 		if (json !== null) {
 			const problem = app.clipboard.receive(json)
 			if (problem) app.page.warn(`The copied components can't be pasted. ${problem}`)
 			else runCommand(app, commands.paste)
 			return
 		}
-		const text = event.clipboardData.getData("text/plain")
+		const text = data.getData("text/plain")
 		const format = detectFormat(text)
 		if (!format) {
 			app.page.warn("There are no components and no CircuiTikZ code in the clipboard.")
@@ -77,5 +75,18 @@ export function listenToClipboard(app: App, report: (result: ImportResult) => vo
 		}
 		const result = importText(app, text, format, { isPasted: true })
 		if (result.diagnostics.length > 0 || result.components.length === 0) report(result)
+	}
+	document.addEventListener("paste", (event) => {
+		if (!isForCanvas()) return
+		event.preventDefault()
+		try {
+			paste(event.clipboardData)
+		} catch (error) {
+			// any program can write to the clipboard, e.g. values that are far too large to draw
+			console.error("Pasting failed", error)
+			app.page.warn(
+				"This can't be pasted: something in it can't be read or drawn. The circuit is as it was before."
+			)
+		}
 	})
 }

@@ -41,15 +41,28 @@ export class CarryTool implements CarryingTool {
 		})
 	}
 
-	/** @param add adds the components to the document, but makes no undo step */
+	/**
+	 * @param add adds the components to the document, but makes no undo step
+	 * @throws if they can't be added or drawn. Then nothing of them is left.
+	 */
 	public carry(add: () => readonly ComponentId[]) {
-		const { editor, snapping, svg } = this.canvas
 		// first, what is going on ends, also other components that are carried
 		this.tools.switchTo(this.afterwards)
 		this.afterwards.cancel?.()
-		const ids = add()
-		if (ids.length === 0) return
+		try {
+			const ids = add()
+			if (ids.length > 0) this.begin(ids)
+		} catch (error) {
+			this.letGo()
+			this.tools.switchTo(this.afterwards)
+			this.canvas.editor.selection.clear()
+			this.canvas.editor.history.revert()
+			throw error
+		}
+	}
 
+	private begin(ids: readonly ComponentId[]) {
+		const { editor, snapping, svg } = this.canvas
 		this.tools.switchTo(this)
 		editor.selection.set(ids)
 		this.ids = ids
