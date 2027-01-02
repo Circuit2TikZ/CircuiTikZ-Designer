@@ -1,3 +1,4 @@
+import { cleanFormula } from "./cleanFormula"
 import * as SVG from "@svgdotjs/svg.js"
 import TextToSVG from "text-to-svg"
 import type { Text } from "../model/features/text"
@@ -367,14 +368,7 @@ export function renderMathJax(text: string, fontSize = 10): MathJaxRenderInfo {
 	// mathjax renders the text via an svg container. That container also contains definitions and SVG.Use elements. get that container
 	let svgElement = new SVG.Svg(node.querySelector("svg"))
 
-	// \href can also run code: only links to other pages stay
-	for (const link of svgElement.node.querySelectorAll("a")) {
-		for (const attribute of [...link.attributes]) {
-			if (/(^|:)href$/i.test(attribute.name) && !/^(https?:|mailto:)/i.test(attribute.value)) {
-				link.removeAttributeNode(attribute)
-			}
-		}
-	}
+	cleanFormula(svgElement.node)
 
 	// the glyphs stay with the formula, so they are removed with it. ComponentView.toSVG collects them for the export
 	const glyphs = svgElement.findOne("defs") as SVG.Defs

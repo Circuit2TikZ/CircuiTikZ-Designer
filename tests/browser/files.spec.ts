@@ -112,3 +112,56 @@ test("texts from a file never run code", async ({ app, page }) => {
 	expect(await page.locator("img[onerror]").count()).toBe(0)
 	expect(await page.evaluate(() => "attacked" in window)).toBe(false)
 })
+
+test("formulas from a file load nothing, don't leave the app and take no IDs of the page", async ({ app, page }) => {
+	const requests: string[] = []
+	await page.route(/example\.com/, (route) => {
+		requests.push(route.request().url())
+		return route.fulfill({ body: "" })
+	})
+	const url = "https://example.com/"
+	const formulas = [
+		`\\style{background:url(${url}a);fill:url(${url}b#a)}{x}`,
+		`\\style{background:u\\72l(${url}c)}{x}`,
+		`\\style{background:image-set("${url}d" 1x)}{x}`,
+		`\\color{url(${url}e)}x`,
+		`\\bbox[background:url(${url}f)]{x}`,
+		"\\cssId{overlays}{x}",
+		"\\class{turnAngle}{x}",
+		`\\href{${url}link}{xxxxxx}`,
+		// harmless ones stay
+		"\\style{fill:rgb(1, 2, 3)}{x}",
+		"\\bbox[#abcdef]{x}",
+	]
+	const components = formulas.map((value, i) => ({
+		type: "node",
+		id: "nmos",
+		position: { x: 80 + 100 * (i % 4), y: -80 - 100 * Math.floor(i / 4) },
+		label: { value },
+	}))
+	await app.importText(saveFile(...components))
+	expect(await app.components()).toHaveLength(formulas.length)
+
+	const canvas = page.locator("#components")
+	await expect(canvas.locator("#overlays, .turnAngle")).toHaveCount(0)
+	const markup = await canvas.evaluate((element) => element.innerHTML)
+	expect(markup).not.toMatch(/url\(|image-set/)
+	expect(markup).toContain("rgb(1, 2, 3)")
+	expect(markup).toContain("#abcdef")
+
+	// the link only works in the exported SVG
+	const address = page.url()
+	const pages = page.context().pages().length
+	await app.press("Escape")
+	const link = await canvas.locator("a").boundingBox()
+	for (const button of ["left", "middle"] as const) {
+		await page.mouse.click(link.x + link.width / 2, link.y + link.height / 2, { button })
+	}
+	await page.waitForTimeout(200)
+	expect(page.url()).toBe(address)
+	expect(page.context().pages()).toHaveLength(pages)
+	const svg = await app.exportSvg()
+	expect(svg).toContain(`${url}link`)
+	expect(svg).not.toMatch(/url\(https?:/)
+	expect(requests).toEqual([])
+})
