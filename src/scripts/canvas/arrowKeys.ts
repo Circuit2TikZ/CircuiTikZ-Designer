@@ -10,8 +10,8 @@ const DIRECTIONS: Record<string, { x: number; y: number }> = {
 /** How far the canvas moves, on the screen. Components only move by one pixel. */
 const CANVAS_STEP = 20
 
-/** The arrow keys move the selection, or the canvas if nothing is selected */
-export function listenToArrowKeys(canvas: Canvas) {
+/** The arrow keys move the selection, or the canvas if nothing is selected. @param isBlocked whether they do nothing */
+export function listenToArrowKeys(canvas: Canvas, isBlocked: () => boolean) {
 	const { editor } = canvas
 	// A held key repeats keydown, so the undo step is only finished on release: one step per key press
 	let hasMoved = false
@@ -31,7 +31,7 @@ export function listenToArrowKeys(canvas: Canvas) {
 		// a button keeps the focus after a click, but doesn't use the arrow keys itself, except in menus and open
 		// dialogs (also for a moment the close button of a closed one). Lists and tabs prevent the default if they do.
 		const isOnButton = target instanceof HTMLButtonElement && !target.matches("#overlays *")
-		if (!(key in DIRECTIONS) || defaultPrevented || (target !== document.body && !isOnButton)) return
+		if (!(key in DIRECTIONS) || isBlocked() || defaultPrevented || (target !== document.body && !isOnButton)) return
 
 		const { x, y } = DIRECTIONS[key]
 		if (editor.selection.size > 0) {

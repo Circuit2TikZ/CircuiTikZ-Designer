@@ -163,5 +163,6 @@ test("the marks for snapping, the cursor and the handles are drawn above filled 
 	await isNothingCovered(1)
 	await app.press("Control+c")
 	await app.press("Control+v")
+	await app.press("Enter")
 	await isNothingCovered(1)
 })

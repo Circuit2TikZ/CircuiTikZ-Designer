@@ -26,6 +26,7 @@ import { LibraryState } from "./ui/library/libraryState.svelte"
 import Panel from "./ui/panel/Panel.svelte"
 import { PanelState } from "./ui/panel/panelState.svelte"
 import { listenToShortcuts } from "./ui/shortcuts"
+import { SystemClipboard } from "./ui/systemClipboard"
 import { Tabs } from "./ui/tabs"
 import { recentColors } from "./ui/recentColors.svelte"
 import Warning from "./ui/dialogs/Warning.svelte"
@@ -41,7 +42,7 @@ const app: App = {
 	editor,
 	canvas,
 	...createTools(canvas),
-	clipboard: new Clipboard((content) => tabs.send("clipboard", content)),
+	clipboard: new Clipboard(),
 	page: {
 		openLibrary: () => library.open(),
 		showUsed: (entry) => library.addRecent(entry),
@@ -54,10 +55,18 @@ const app: App = {
 }
 
 const library = new LibraryState(app, settings)
+const systemClipboard = new SystemClipboard(app, (result) => importReport.show(result))
 settings.subscribe(() => {
 	document.documentElement.setAttribute("data-theme", settings.darkMode ? "dark" : "light")
 })
 document.getElementById("canvas").addEventListener("pointerdown", () => library.closeIfNarrow())
+// While new components hang on the mouse, nothing else can be changed
+const isCarrying = () => app.toolbox.active === app.carryTool
+app.toolbox.subscribe(() => {
+	// over the canvas, the mouse would go through it
+	if (isCarrying()) library.closeIfNarrow()
+	for (const id of ["header", "library", "properties"]) document.getElementById(id).inert = isCarrying()
+})
 mount(Header, {
 	target: document.getElementById("header"),
 	props: {
@@ -71,7 +80,7 @@ mount(Header, {
 		},
 	},
 })
-mount(Toolbar, { target: document.getElementById("toolbar"), props: { app, library } })
+mount(Toolbar, { target: document.getElementById("toolbar"), props: { app, library, clipboard: systemClipboard } })
 mount(Panel, {
 	target: document.getElementById("properties"),
 	props: { app, view, panel: new PanelState(app) },
@@ -100,6 +109,7 @@ await Promise.all([loadMathJax(), document.fonts.load("1em Computer Modern Serif
 document.getElementById("loading").hidden = true
 mount(Library, { target: document.getElementById("library"), props: { library } })
 listenToShortcuts(app)
-listenToArrowKeys(canvas)
+systemClipboard.listen()
+listenToArrowKeys(canvas, isCarrying)
 tabs.open()
 phoneMessage.showOnPhone()

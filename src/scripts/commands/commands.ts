@@ -95,11 +95,12 @@ const general = {
 		icon: "content_paste",
 		shortcuts: ["mod+v"],
 		run(app) {
-			const { editor, clipboard, selectTool, page } = app
-			selectTool.cancel?.()
-			let warning: string | null = null
-			editor.step(() => (warning = clipboard.paste(editor)))
-			if (warning) page.warn(warning)
+			const { editor, clipboard, carryTool, page } = app
+			carryTool.carry(() => {
+				const { ids, warning } = clipboard.paste(editor)
+				if (warning) page.warn(warning)
+				return ids
+			})
 		},
 	},
 	cut: {
@@ -231,9 +232,23 @@ export const commands: Record<keyof typeof general, Command> = general
 /** Each thing that has a name or a shortcut. If two have the same shortcut, the first one that is allowed gets it. */
 export const allCommands: readonly Command[] = [...Object.values<Command>(general), ...placing]
 
+/** Not while new components hang on the mouse: they would be saved or copied, or others would be selected */
+const NOT_WHILE_CARRYING: ReadonlySet<Command> = new Set([
+	commands.copy,
+	commands.cut,
+	commands.selectAll,
+	commands.save,
+	commands.open,
+	commands.importCode,
+	commands.exportTikz,
+	commands.exportSvg,
+	commands.openLibrary,
+])
+
 /** @returns whether it was allowed */
 export function runCommand(app: App, command: Command): boolean {
-	const isAllowed = command.isAllowed?.(app) ?? true
+	const isBlocked = app.toolbox.active === app.carryTool && NOT_WHILE_CARRYING.has(command)
+	const isAllowed = !isBlocked && (command.isAllowed?.(app) ?? true)
 	if (isAllowed) {
 		command.run(app)
 	}

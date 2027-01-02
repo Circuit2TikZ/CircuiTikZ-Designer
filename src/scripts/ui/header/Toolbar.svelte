@@ -5,10 +5,11 @@
 	import { type Command, commands, runCommand } from "../../commands/commands"
 	import IconButton from "../components/IconButton.svelte"
 	import type { LibraryState } from "../library/libraryState.svelte"
+	import type { SystemClipboard } from "../systemClipboard"
 	import SelectionToolbar from "./SelectionToolbar.svelte"
 
 	/** The tools and the view, over the canvas */
-	let { app, library }: { app: App; library: LibraryState } = $props()
+	let { app, library, clipboard }: { app: App; library: LibraryState; clipboard: SystemClipboard } = $props()
 
 	const subscribe = createSubscriber((update) => app.toolbox.subscribe(update))
 	const active = $derived.by(() => {
@@ -32,10 +33,10 @@
 
 <BitsConfig defaultPortalTo="#overlays">
 	<Tooltip.Provider delayDuration={600}>
-		<!-- the one for the selection is in the middle, or below the others if the canvas is too narrow -->
+		<!-- the one for the selection is in the middle, or below the others if the canvas is too narrow. On a phone, it has two rows. -->
 		<div class="@container">
 			<div
-				class="grid grid-cols-[auto_auto] items-start gap-2 p-2 @min-[32.5rem]:grid-cols-[1fr_auto_1fr] pointer-coarse:@max-[41rem]:grid-cols-[auto_auto]">
+				class="grid grid-cols-[auto_auto] items-start gap-2 p-2 @min-[40rem]:grid-cols-[1fr_auto_1fr] pointer-coarse:@max-[49rem]:grid-cols-[auto_auto]">
 				<div class={[bar, "justify-self-start"]} role="toolbar" aria-label="Tools">
 					<IconButton
 						id="addComponentButton"
@@ -54,7 +55,8 @@
 				</div>
 				<SelectionToolbar
 					{app}
-					class="{bar} order-last col-span-2 justify-self-center @min-[32.5rem]:order-none @min-[32.5rem]:col-span-1 pointer-coarse:@max-[41rem]:order-last pointer-coarse:@max-[41rem]:col-span-2" />
+					{clipboard}
+					class="{bar} order-last col-span-2 max-w-[calc(100cqw-1rem)] justify-self-center @max-[27rem]:justify-self-start @min-[40rem]:order-none @min-[40rem]:col-span-1 pointer-coarse:@max-[49rem]:order-last pointer-coarse:@max-[49rem]:col-span-2" />
 				<div class={[bar, "justify-self-end"]} role="toolbar" aria-label="Undo and view">
 					{@render button("undoButton", commands.undo)}
 					{@render button("redoButton", commands.redo)}

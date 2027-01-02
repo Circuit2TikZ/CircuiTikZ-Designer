@@ -46,8 +46,3 @@ export function makeNamesUnique<T>(
 	})
 	return { components: copies, renamed }
 }
-
-/** Removes the names of the component and the ones in its group: a copy can't have the same name */
-export function removeNames(component: object) {
-	forEachComponent([component as Saved], (saved) => delete saved.name)
-}

@@ -55,6 +55,8 @@ test("undo and redo work after placing and deleting, and update the selection", 
 	// undo also updates
 	{
 		await app.place("c", [2, 3], [4, 3])
+		// the clipboard can have something of another test, and copying nothing doesn't change it
+		await app.press("Control+c")
 		await app.place("r", [2, 5], [4, 5])
 		await expect(app.panelTitle).toHaveText("Resistor (american)")
 		await app.press("Control+z")
@@ -62,6 +64,7 @@ test("undo and redo work after placing and deleting, and update the selection", 
 		// the component that is gone must not be selected anymore
 		await app.press("Control+c")
 		await app.press("Control+v")
+		await app.press("Enter")
 		expect((await app.components()).filter(({ id }) => id == "american resistor")).toEqual([])
 	}
 	await app.clear()
@@ -81,16 +84,18 @@ test("copy, paste and cut", async ({ app }) => {
 	await app.place("r", [2, 5], [4, 5])
 	await app.press("Control+c")
 	await app.press("Control+v")
+	await app.press("Enter")
 	const [original, copy, ...others] = await app.components()
 	expect(others).toEqual([])
 	expect(copy.id).toBe(original.id)
-	// next to the original, not on it
+	// where the mouse is, not on the original
 	expect(copy.points).not.toEqual(original.points)
 
 	await app.press("Control+a")
 	await app.press("Control+x")
 	expect(await app.components()).toEqual([])
 	await app.press("Control+v")
+	await app.press("Enter")
 	expect(await app.components()).toHaveLength(2)
 })
 
@@ -103,6 +108,7 @@ test("components are pasted into another tab", async ({ app, context }) => {
 	await other.page.bringToFront()
 	await expect(async () => {
 		await other.press("Control+v")
+		await other.press("Enter")
 		expect(await other.components()).toMatchObject([{ type: "node", id: "nmos" }])
 	}).toPass({ timeout: 5000 })
 })
@@ -193,6 +199,7 @@ test("a warning about what was pasted stays until it is closed", async ({ app, p
 	await dialog.locator("[aria-label=Close]").click()
 	await app.dialogClosed("#globalDefaultsModal")
 	await app.press("Control+v")
+	await app.press("Enter")
 	const warning = page.locator("#overlays > [role=alert]")
 	await expect(warning).toContainText("convention")
 	await app.click(5, 2)

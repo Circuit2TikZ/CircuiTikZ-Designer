@@ -209,9 +209,16 @@ for (const seed of seeds) {
 					await app.dialogClosed("#globalDefaultsModal")
 				},
 			],
-			...["Control+a", "Control+v", "Control+x", "Control+r", "Shift+X", "Delete", "ArrowUp"].map(
+			...["Control+a", "Control+x", "Control+r", "Shift+X", "Delete", "ArrowUp"].map(
 				(key): [string, () => Promise<void>] => [key, () => app.press(key)]
 			),
+			[
+				"paste",
+				async () => {
+					await app.press("Control+v")
+					await app.press("Enter")
+				},
+			],
 		]
 
 		await app.importText(circuit)

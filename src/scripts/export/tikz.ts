@@ -18,29 +18,54 @@ import type { Circuit } from "../save/writeCircuit.ts"
 const indented = (code: string) => "\t" + code.replaceAll("\n", "\n\t")
 
 /** The CircuiTikZ code of a circuit */
-export function exportTikz({ components, settings }: Circuit, measure: Pick<Measure, "label">): string {
+export function exportTikz(circuit: Circuit, measure: Pick<Measure, "label">): string {
+	const { fontSizeNote, libraries, defaults, components } = partsOf(circuit, measure)
+	return [
+		...fontSizeNote,
+		...(libraries ? [libraries] : []),
+		"\\begin{tikzpicture}[transform shape]",
+		...(defaults ? [`\t${defaults}`] : []),
+		"\t% Paths, nodes and wires:",
+		...components.map(indented),
+		"\\end{tikzpicture}",
+	].join("\n")
+}
+
+/** The CircuiTikZ code of some components, for a picture that is already there */
+export function exportTikzSnippet(circuit: Circuit, measure: Pick<Measure, "label">): string {
+	const { fontSizeNote, libraries, defaults, components } = partsOf(circuit, measure)
+	return [
+		...fontSizeNote,
+		// it has to be in front of the picture
+		...(libraries ? [`% This code needs ${libraries}`] : []),
+		// without the scope, they would change the rest of the picture, too
+		...(defaults ?
+			["\\begin{scope}", indented(defaults), ...components.map(indented), "\\end{scope}"]
+		:	components),
+	].join("\n")
+}
+
+function partsOf({ components, settings }: Circuit, measure: Pick<Measure, "label">) {
 	const surroundings = surroundingsOf(settings, measure)
 	const context: TikzContext = { createName: nameCreator(components) }
 	const all = components as readonly AnyComponent[]
 	const libraries = [...new Set(all.flatMap(librariesOf))]
 	const defaults = ctikzsetOf(settings.defaults)
 	const { baseFontSize } = settings
-	return [
+	return {
 		// \tiny … \Huge depend on the font size of the document. So if this diagram wasn't designed for LaTeX's default,
 		// note which size it needs.
-		...(baseFontSize === 10 ?
-			[]
-		:	[
-				`% This diagram was designed for a ${baseFontSize}pt base document font size.`,
-				`% Text sizes (including \\tiny .. \\Huge below) will only match the design if this code is included in a document using \\documentclass[${baseFontSize}pt]{...} (or an equivalent \\normalsize).`,
-			]),
-		...(libraries.length > 0 ? [`\\usetikzlibrary{${libraries.join(", ")}}`] : []),
-		"\\begin{tikzpicture}[transform shape]",
-		...(defaults.length > 0 ? [`\t\\ctikzset{${defaults.join(", ")}}`] : []),
-		"\t% Paths, nodes and wires:",
-		...all.map((component) => indented(tikzOf(component, surroundings, context))),
-		"\\end{tikzpicture}",
-	].join("\n")
+		fontSizeNote:
+			baseFontSize === 10 ?
+				[]
+			:	[
+					`% This diagram was designed for a ${baseFontSize}pt base document font size.`,
+					`% Text sizes (including \\tiny .. \\Huge below) will only match the design if this code is included in a document using \\documentclass[${baseFontSize}pt]{...} (or an equivalent \\normalsize).`,
+				],
+		libraries: libraries.length > 0 ? `\\usetikzlibrary{${libraries.join(", ")}}` : null,
+		defaults: defaults.length > 0 ? `\\ctikzset{${defaults.join(", ")}}` : null,
+		components: all.map((component) => tikzOf(component, surroundings, context)),
+	}
 }
 
 function tikzOf(component: AnyComponent, surroundings: Surroundings, context: TikzContext): string {

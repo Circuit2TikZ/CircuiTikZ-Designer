@@ -23,17 +23,22 @@ export class App {
 		await this.page.locator("#loading").waitFor({ state: "hidden" })
 	}
 
-	/** Moves the mouse to a point of the drawing, in cm like in TikZ (y upwards) */
-	async move(x: number, y: number, steps = 1) {
-		const [screenX, screenY] = await this.page.locator("#canvas").evaluate(
+	/** The position of a point of the drawing on the screen, in cm like in TikZ (y upwards) */
+	toScreen(x: number, y: number) {
+		return this.page.locator("#canvas").evaluate(
 			(canvas: SVGSVGElement, [x, y]) => {
 				const pxPerCm = 96 / 2.54
 				const point = new DOMPoint(x * pxPerCm, -y * pxPerCm).matrixTransform(canvas.getScreenCTM())
-				return [point.x, point.y]
+				return { x: point.x, y: point.y }
 			},
 			[x, y]
 		)
-		await this.page.mouse.move(screenX, screenY, { steps })
+	}
+
+	/** Moves the mouse to a point of the drawing, in cm */
+	async move(x: number, y: number, steps = 1) {
+		const point = await this.toScreen(x, y)
+		await this.page.mouse.move(point.x, point.y, { steps })
 	}
 
 	/** Clicks at a point of the drawing, in cm */

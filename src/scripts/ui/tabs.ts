@@ -193,8 +193,6 @@ export class Tabs {
 				}
 			} else if (msg.type == "update") {
 				this.onchange()
-			} else if (msg.type == "clipboard") {
-				this.app.clipboard.receive(msg.payload)
 			} else if (msg.type == "probe") {
 				// also respond with the orginal sender as the payload
 				this.send("probe-response", msg.from)

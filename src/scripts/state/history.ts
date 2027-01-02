@@ -90,6 +90,11 @@ export class History {
 		return true
 	}
 
+	/** Takes back what changed since the last step */
+	public revert() {
+		this.document.replay(reverseAll(this.document.takeChanges()))
+	}
+
 	/** @returns whether there was something to undo */
 	public undo(): boolean {
 		if (this.position === 0) {
@@ -126,7 +131,7 @@ export class History {
 		// together, so that nothing is drawn in between
 		this.document.batch(() => {
 			// what didn't become a step
-			this.document.replay(reverseAll(this.document.takeChanges()))
+			this.revert()
 			this.document.replay(changes)
 		})
 		this.selection.set(this.steps[this.position - 1]?.selection ?? this.firstSelection)

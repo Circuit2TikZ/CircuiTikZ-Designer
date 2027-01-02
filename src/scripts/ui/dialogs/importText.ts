@@ -33,14 +33,26 @@ export function detectFormat(text: string): ImportFormat | null {
 /**
  * Adds the components of a text to the circuit and shows them. Never fails.
  *
+ * @param options.isPasted whether the mouse carries them, instead of showing them where the text says
  * @returns with everything that the user should know
  */
-export function importText(app: App, text: string, format: ImportFormat, removeExisting: boolean): ImportResult {
+export function importText(
+	app: App,
+	text: string,
+	format: ImportFormat,
+	{ removeExisting = false, isPasted = false }: { removeExisting?: boolean; isPasted?: boolean }
+): ImportResult {
 	const result = format === "json" ? importFromJSON(text) : readTikz(text)
 	if (result.components.length === 0) return result
 
 	const collector = new DiagnosticsCollector(text)
 	result.diagnostics.forEach((diagnostic) => collector.add(diagnostic))
+	if (isPasted) {
+		app.carryTool.carry(() =>
+			applyImportResult(app, result, { removeExisting: false, collector, isUnfinished: true })
+		)
+		return { ...result, diagnostics: collector.all() }
+	}
 	applyImportResult(app, result, { removeExisting, collector })
 	try {
 		// the coordinates often are far from the origin

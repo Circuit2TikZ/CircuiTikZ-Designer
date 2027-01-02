@@ -36,6 +36,11 @@
 					mouse: "Click the last point again, or Enter",
 					touch: "Tap the last point again",
 				},
+				{
+					what: "Place what you pasted",
+					mouse: "Click. Esc removes it again.",
+					touch: "It is placed in the middle at once",
+				},
 				{ what: "Straight wire, diagonal edge of a polygon", mouse: "Hold Ctrl", touch: "" },
 				{ what: "Square, circle", mouse: "Hold Ctrl", touch: "" },
 				{ what: "Stop", mouse: "Esc", touch: "Tap “Select”" },
@@ -184,6 +189,23 @@
 				{
 					what: "CircuiTikZ code",
 					text: "“Open” also reads code, from a file or pasted. Its own help shows what it understands.",
+				},
+			],
+		],
+		[
+			"Copy and paste",
+			[
+				{
+					what: "To other programs",
+					text: `The button “Copy” or ${shortcutText("mod+c")} copies the selected components as CircuiTikZ code to the normal clipboard. Paste it into a tikzpicture in any editor, e.g. in Overleaf.`,
+				},
+				{
+					what: "From other programs",
+					text: `Copy CircuiTikZ code anywhere, then use the button “Paste” or ${shortcutText("mod+v")} on the canvas. Some browsers ask for a permission if you use the button.`,
+				},
+				{
+					what: "Between circuits",
+					text: "It also works between tabs, windows, browsers and the desktop app. A component gets a new name if its name is already taken, e.g. R1_2.",
 				},
 			],
 		],

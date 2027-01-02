@@ -1,6 +1,6 @@
 /** What the mouse or a finger does on the canvas. Only one tool is active. */
 export interface Tool {
-	readonly name: "select" | "place" | "erase"
+	readonly name: "select" | "place" | "erase" | "carry"
 	/** Whether it gets the moves outside of the canvas, too */
 	readonly followsOutside?: boolean
 

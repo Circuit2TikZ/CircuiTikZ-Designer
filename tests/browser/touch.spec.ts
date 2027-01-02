@@ -155,3 +155,39 @@ test("a handle is caught with a finger beside it", async ({ app, page }) => {
 	expect(rotation).toBeTruthy()
 	expect(position).toMatchObject({ x: expect.closeTo((3 * 96) / 2.54, 0) })
 })
+
+test("without a mouse, pasted components are in the middle of the view", async ({ app, page }) => {
+	await app.pick("NMOS")
+	await tap(app, 1, 1)
+	await app.press("Control+a")
+	await app.press("Control+c")
+	await app.press("Control+v")
+	await app.press("Control+v")
+	const [, first, second, ...others] = await components(app)
+	expect(others).toEqual([])
+	const middle = await page.locator("#canvas").evaluate((canvas: SVGSVGElement) => {
+		const { x, y, width, height } = canvas.viewBox.baseVal
+		return { x: x + width / 2, y: y + height / 2 }
+	})
+	// snapped to the grid, and the second one doesn't hide the first
+	expect(Math.hypot(first.position.x - middle.x, first.position.y - middle.y)).toBeLessThan(30)
+	expect(second.position.x).toBeGreaterThan(first.position.x + 10)
+	// a tap places nothing more
+	await tap(app, 3, 3)
+	expect(await components(app)).toHaveLength(3)
+})
+
+test("components are copied and pasted with the buttons", async ({ app, context }) => {
+	await context.grantPermissions(["clipboard-read", "clipboard-write"])
+	await app.pick("NMOS")
+	await tap(app, 1, 1)
+	// a new component isn't selected after a tap
+	await tap(app, 1, 1)
+	await app.selectionBar.getByRole("button", { name: "Copy", exact: true }).tap()
+	await app.selectionBar.getByRole("button", { name: "Paste", exact: true }).tap()
+	await expect(app.page.locator("#components > *")).toHaveCount(2)
+	// placed at once, so the next tap does nothing with it
+	await expect(app.page.locator("#header")).toHaveJSProperty("inert", false)
+	const [first, second] = await components(app)
+	expect(Math.hypot(second.position.x - first.position.x, second.position.y - first.position.y)).toBeGreaterThan(50)
+})

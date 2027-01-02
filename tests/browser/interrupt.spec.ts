@@ -153,6 +153,7 @@ const interruptions: Record<string, (app: App) => Promise<unknown>> = {
 		await app.press("Control+a")
 		await app.press("Control+c")
 		await app.press("Control+v")
+		await app.press("Enter")
 	},
 	"select all and cut": async (app) => {
 		await app.press("Control+a")
