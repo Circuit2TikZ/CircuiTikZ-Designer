@@ -12,6 +12,7 @@ import {
 	type TikzDocument,
 	type TikzOption,
 	type TikzOptionList,
+	type TikzPathEdge,
 	type TikzPathElement,
 	type TikzPathEmbeddedNode,
 	type TikzPathUnknown,
@@ -36,11 +37,13 @@ import { PX } from "../ctikz/svg.ts"
 import { DIRECTIONS } from "../model/directions.ts"
 import { arrowTipChoices } from "../model/features/arrowTips.ts"
 import { strokeStyles } from "../model/features/stroke.ts"
-import { fontSizeEntries } from "../model/fontSizes.ts"
+import { DEFAULT_FONT_SIZE, fontSizeEntries, fontSizeOf } from "../model/fontSizes.ts"
+import { poleChoices } from "../model/features/poles.ts"
 import { LIBRARY } from "../../generated/ctikz/library.ts"
 import { OPTIONS } from "../../generated/ctikz/options.ts"
 import type { OptionValue } from "../save/legacyOptions.ts"
 import { SUSPICIOUS_NUMBER_HINT } from "./diagnostics.ts"
+import { calculate } from "./calculation.ts"
 import { expandMacros } from "./macroExpander.ts"
 import { annotationOfName, componentOfName, type StyleFamily } from "./symbolNames.ts"
 import {
@@ -303,14 +306,19 @@ class TransformContext {
 	private readonly warnedNumbers = new WeakSet<TikzOption>()
 
 	/**
-	 * The number that an option starts with, or undefined. LaTeX stops with an error if something else follows (`9x0`), or
-	 * calculates (`45+45`), so there is a warning that the number might be wrong.
+	 * The number of an option, or undefined. LaTeX stops with an error if something that isn't a calculation follows it (`9x0`),
+	 * so there is a warning that the number might be wrong.
 	 */
 	readNumber(e: TikzOption): number | undefined {
+		const text = stripBraces(e.value ?? "")
 		// pgf ignores the unit pt
-		const match = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(?:pt$)?/i.exec(stripBraces(e.value ?? ""))
-		if (!match) return undefined
-		if (match[0].length < stripBraces(e.value).length) this.warnAboutNumber(e, `used ${Number(match[1])}`)
+		const match = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(?:pt$)?/i.exec(text)
+		if (match?.[0].length !== text.length) {
+			const result = calculate(text)
+			if (result) return result.value
+			if (!match) return undefined
+			this.warnAboutNumber(e, `used ${Number(match[1])}`)
+		}
 		return Number(match[1])
 	}
 
@@ -561,8 +569,14 @@ class TransformContext {
 		this.rememberPoint(name, middle)
 		this.namedAnchors.delete(name)
 
+		const anchors = this.pathAnchors(entries, start, end)
+		if (anchors) this.rememberAnchors(name, start, anchors)
+	}
+
+	/** The anchors of the symbol in `to[…]` between two points, relative to the first one */
+	private pathAnchors(entries: TikzOption[], start: Point, end: Point): Anchors | undefined {
 		const hit = findSymbolInOptions(entries, this, false)
-		if (!hit) return
+		if (!hit) return undefined
 		const { drawn } = symbolOptionsFromEntries(hit.symbol, entries, new Set(), hit.matchedKey)
 		const { size, mirror, invert } = pathPlacementFromOptions(entries, new Set())
 		const placed = this.withDefaults(() =>
@@ -573,8 +587,8 @@ class TransformContext {
 				{ mirror, invert, scale: size, voltageConvention: String(this.defaults["voltage dir"] ?? "noold") }
 			)
 		)
-		if (!placed) return
-		this.rememberAnchors(name, start, {
+		if (!placed) return undefined
+		return {
 			get(anchor) {
 				try {
 					const { x, y } = placed.laterAnchor(anchor)
@@ -584,7 +598,23 @@ class TransformContext {
 				}
 			},
 			keys: () => [...pinsOf(hit.symbol, namesOf(drawn)), "left", "right", ...COMPASS_ANCHORS, "center"],
-		})
+		}
+	}
+
+	/** Where the line behind the symbol in `to[…]` starts: CircuiTikZ puts the nodes before the end point on it */
+	lastLeadStart(entries: TikzOption[], start: Point, end: Point): Point {
+		if (entries.some((e) => e.key.trim() === "short")) {
+			return pointBetween(start, end, 0.5)
+		}
+		const anchors = this.pathAnchors(entries, start, end)
+		const distanceToEnd = (p: Point) => Math.hypot(end.x - p.x, end.y - p.y)
+		// `invert` swaps them
+		const edges = ["left", "right"]
+			.map((name) => anchors?.get(name))
+			.filter((p) => p)
+			.map((p) => ({ x: start.x + p.x, y: start.y + p.y }))
+			.sort((a, b) => distanceToEnd(a) - distanceToEnd(b))
+		return edges[0] ?? start
 	}
 
 	/** The thickness of a symbol which sets none itself, with the `\ctikzset` keys so far */
@@ -918,7 +948,10 @@ function applyAffine(m: Affine, x: number, y: number): { x: number; y: number } 
 /** A TeX dimension such as `2mm`, `-1.5cm`, `3pt`, or a bare number in `defaultUnit`, as px. */
 function dimensionToPx(value: string, defaultUnit: string): number | undefined {
 	const m = /^\s*\{?\s*([+-]?(?:\d+\.?\d*|\.\d+))\s*(cm|mm|in|pt|em|ex|px)?\s*\}?\s*$/.exec(value)
-	if (!m) return undefined
+	if (!m) {
+		const result = calculate(stripBraces(value))
+		return result && toPixels(result.value, result.unit ?? defaultUnit)
+	}
 	return toPixels(parseFloat(m[1]), m[2] ?? defaultUnit)
 }
 
@@ -946,14 +979,31 @@ const POLE_KEY = /^(\*|o|d|od|s|os)?-(\*|o|d|od|s|os)?$/
 
 /** Find a pole option (`*-o`, `-*`, `o-`, ...) among a to[...] clause's options. */
 function polesFromOptions(
-	entries: TikzOption[] | undefined
+	entries: TikzOption[] | undefined,
+	ctx: TransformContext
 ): { start?: string; end?: string; key: string } | undefined {
 	for (const e of entries ?? []) {
 		// `bipole nodes={circ}{osquarepole}` - the long form for poles without a shorthand.
 		if (e.key.trim() === "bipole nodes" && e.value) {
-			const m = /^\s*\{([^}]*)\}\s*\{([^}]*)\}\s*$/.exec(e.value)
+			const group = String.raw`\s*\{((?:[^{}]|\{[^{}]*\})*)\}\s*`
+			const m = new RegExp(`^${group}${group}$`).exec(e.value)
 			if (!m) continue
-			const pole = (s: string) => (s.trim() && s.trim() !== "none" ? s.trim() : undefined)
+			const pole = (text: string) => {
+				const [name, ...options] = splitOptions(text).map(([key, value]) =>
+					value === undefined ? key : `${key}=${value}`
+				)
+				const isKnown = !name || poleChoices.some(({ key }) => key === name)
+				const unknown = isKnown ? options.join(", ") : name
+				if (unknown) {
+					ctx.collector.info(`'${unknown}' of a pole in "bipole nodes" was not imported.`, {
+						line: e.line,
+						column: e.column,
+						code: "unsupported-option",
+						suggestion: `The Designer has the poles ${poleChoices.map(({ key }) => key).join(", ")}, in black and white.`,
+					})
+				}
+				return isKnown && name && name !== "none" ? name : undefined
+			}
 			return { start: pole(m[1]), end: pole(m[2]), key: e.key }
 		}
 		if (e.value) continue
@@ -1088,12 +1138,22 @@ function transformStatement(stmt: TikzStatement, ctx: TransformContext): SavedCo
  *  • one or more wire segments joined at corner points,
  *  • embedded node components for any inline `node[...]{...}` in the path.
  */
-function transformDraw(stmt: DrawStatement, ctx: TransformContext, transformKeys: Set<string>): SavedComponent[] {
+/** @param start the current point at the beginning, for an `edge` */
+function transformDraw(
+	stmt: DrawStatement,
+	ctx: TransformContext,
+	transformKeys: Set<string>,
+	start?: Point
+): SavedComponent[] {
 	const produced: SavedComponent[] = []
 
 	// 1. Resolve all coordinates in order and note which connector separates each pair.
-	const resolved = resolvePathElements(stmt.elements, ctx, stmt.line)
 	const pathEntries = stmt.options?.entries ?? []
+	// the nodes on the path inherit its colours
+	const textStyle = pathEntries.filter((e) => ["color", "draw", "text"].includes(styleGroup(e)))
+	ctx.pushStyle(textStyle)
+	const resolved = resolvePathElements(stmt.elements, pathEntries, ctx, stmt.line, start)
+	ctx.popStyle()
 	const filledByCommand = /^fill/.test(stmt.command)
 	const styleEntries = ctx.withInheritedStyle(
 		pathEntries,
@@ -1105,7 +1165,7 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext, transformKeys
 		if (lineWidthFromOptions(el.options?.entries ?? []) !== undefined) continue
 		for (const save of saves) if (save.type === "node") saveLineWidth(save, pathLineWidth)
 	}
-	if (resolved.parts.length === 0) {
+	if (resolved.parts.length === 0 && resolved.edges.length === 0) {
 		// Nothing drawable. If there's an embedded node, emit that; otherwise warn.
 		if (resolved.embeddedNodes.length > 0) {
 			for (const en of resolved.embeddedNodes) produced.push(en)
@@ -1152,8 +1212,13 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext, transformKeys
 	// the options of `\draw[R] (a) -- (b)` are already reported with the component; wires have no fill
 	if (!topLevelApplied) {
 		if (!pathFill) fillKeys.forEach((key) => styleKeys.add(key))
+		const hasTexts = resolved.embeddedNodes.length > 0 || resolved.edges.length > 0
+		if (hasTexts || produced.some((save) => "label" in save)) {
+			for (const e of pathEntries) if (styleGroup(e) === "text") styleKeys.add(e.key)
+		}
 		reportPathOptions()
 	}
+	produced.push(...resolved.edges)
 	for (const en of resolved.embeddedNodes) produced.push(en)
 	return produced
 
@@ -1177,9 +1242,12 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext, transformKeys
 					near(centre.y + half.y * d.direction.y, p.y)
 			)?.key
 		}
-		const labelSource = resolved.embeddedSources.find((src) => labelFromNode(src.el, { positionOf }, ctx))
+		ctx.pushStyle(textStyle)
+		const labels = resolved.embeddedSources.map((src) => labelFromNode(src.el, { positionOf }, ctx))
+		ctx.popStyle()
+		const labelSource = resolved.embeddedSources.find((_, i) => labels[i])
 		if (labelSource) {
-			save.label = labelFromNode(labelSource.el, { positionOf }, ctx)
+			save.label = labels.find((label) => label)
 			for (const s of labelSource.saves) {
 				const i = resolved.embeddedNodes.indexOf(s)
 				if (i >= 0) resolved.embeddedNodes.splice(i, 1)
@@ -1258,7 +1326,7 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext, transformKeys
 			}
 
 			// End markers: `to[R, *-o]` puts a dot at the start and an open circle at the end.
-			const poles = polesFromOptions(c.toOptions?.entries)
+			const poles = polesFromOptions(c.toOptions?.entries, ctx)
 
 			if (symbolHit) {
 				flushWire(i)
@@ -1350,6 +1418,46 @@ function transformDraw(stmt: DrawStatement, ctx: TransformContext, transformKeys
 	}
 }
 
+/**
+ * An `edge` is a path of its own with the style of the path it is on, and always drawn: `every edge/.style={draw}`
+ *
+ * @param elements the nodes on it, and its end
+ */
+function transformEdge(
+	{ options, line, column }: TikzPathEdge,
+	from: Point,
+	elements: TikzPathElement[],
+	pathEntries: TikzOption[],
+	ctx: TransformContext
+): SavedComponent[] {
+	const isHidden = options?.entries.some((e) => e.key.trim() === "draw" && e.value?.trim() === "none")
+	const command = isHidden ? "path" : "draw"
+	const connector: TikzPathElement = { kind: "connector", operator: "--", line, column }
+	ctx.pushStyle(pathEntries)
+	const path: DrawStatement = {
+		kind: "draw",
+		command,
+		options,
+		elements: [connector, ...elements],
+		line,
+		column,
+	}
+	const saves = transformDraw(path, ctx, new Set(), from)
+	ctx.popStyle()
+	return saves.filter((save) => {
+		const [start, end] = save.type === "wire" ? ((save as { points?: Point[] }).points ?? []) : []
+		const isLoop = start && Math.hypot(end.x - start.x, end.y - start.y) < 1e-6
+		if (isLoop) {
+			ctx.collector.warning("Skipped an edge that ends where it starts - the Designer has no curves.", {
+				line,
+				column,
+				code: "transform-edge",
+			})
+		}
+		return !isLoop
+	})
+}
+
 // ------------- Resolve a path's elements into a coord / connector sequence --------------- //
 
 /** Lines and components from point to point, without a gap */
@@ -1376,6 +1484,8 @@ interface ResolvedPath {
 	embeddedNodes: SavedComponent[]
 	/** The embedded nodes as written, with their positions (same order as their save objects). */
 	embeddedSources: { el: TikzPathEmbeddedNode; pos: { x: number; y: number }; saves: SavedComponent[] }[]
+	/** What the edges draw */
+	edges: SavedComponent[]
 }
 
 interface ResolvedConnector {
@@ -1389,18 +1499,32 @@ interface ResolvedConnector {
 	column: number
 }
 
-function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext, stmtLine: number): ResolvedPath {
+function resolvePathElements(
+	elements: TikzPathElement[],
+	pathEntries: TikzOption[],
+	ctx: TransformContext,
+	stmtLine: number,
+	start?: Point
+): ResolvedPath {
 	const parts: PathPart[] = []
 	let lines: PathLines = { kind: "lines", points: [], connectors: [] }
 	/** TikZ's current point, and the one before it: nodes are placed between them */
 	let last: Point | undefined
 	let prev: Point | undefined
+	/** After `+(1,0)`: the point where relative coordinates still start */
+	let relativeStart: Point | undefined
 	let inPlot = false
 	const embeddedNodes: SavedComponent[] = []
 	const embeddedSources: ResolvedPath["embeddedSources"] = []
+	const edges: SavedComponent[] = []
 	// Nodes written between a connector and its end point (`-- node[midway]{a} (1,0)`) wait for that point.
 	let waitingNodes: TikzPathEmbeddedNode[] = []
+	/** The last line, where `midway` and `pos` put the nodes after it. A move doesn't change it. */
+	let segment: ((t: number) => Point) | undefined
 	const placeEmbedded = (el: TikzPathEmbeddedNode, pos: { x: number; y: number }) => {
+		if (el.name) ctx.rememberPoint(el.name, pos)
+		// `coordinate (a)` only names the point - it must not place a box.
+		if (el.command === "coordinate") return
 		const saves = buildNodeSaves(
 			{ options: el.options, name: el.name, label: el.label, line: el.line, column: el.column },
 			pos,
@@ -1410,12 +1534,14 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 		embeddedNodes.push(...saves)
 		embeddedSources.push({ el, pos, saves })
 	}
-	const flushWaiting = () => {
+	/** The path went on from `prev` to `last`. Nodes before the end point are in the middle, unless they say where. */
+	const finishSegment = (conn: ResolvedConnector) => {
+		const [from, to] = [prev, last]
+		segment = (t) => pointBetween(from, to, t, conn.operator)
+		const leadStart = conn.toOptions ? ctx.lastLeadStart(conn.toOptions.entries, from, to) : undefined
 		for (const el of waitingNodes) {
-			const t = nodePathPosition(el, ctx) ?? 1
-			const a = prev ?? last
-			const b = last
-			placeEmbedded(el, { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
+			const t = nodePathPosition(el, ctx) ?? 0.5
+			placeEmbedded(el, leadStart ? pointBetween(leadStart, to, t) : segment(t))
 		}
 		waitingNodes = []
 	}
@@ -1446,8 +1572,9 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 		}
 		prev = last
 		last = p
+		relativeStart = undefined
 		pendingConn = null
-		flushWaiting()
+		if (conn && prev) finishSegment(conn)
 	}
 	const addArcOrEllipse = (el: TikzPathUnknown, keyword: string) => {
 		if (!last) return
@@ -1489,19 +1616,19 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 		pendingConn = null
 	}
 
+	if (start) goTo(start)
 	for (let i = 0; i < elements.length; i++) {
 		const el = elements[i]
 		if (el.kind === "connector" || el.kind === "to" || el.kind === "controls") inPlot = false
 		switch (el.kind) {
 			case "coord": {
+				const from = relativeStart ?? last
 				const isRelative =
-					el.relative && !!last && el.coord.kind !== "named" && el.coord.kind !== "intersection"
-				const abs = coordToAbsolute(el.coord, ctx, last, el.line, isRelative)
+					el.relative && !!from && el.coord.kind !== "named" && el.coord.kind !== "intersection"
+				const abs = coordToAbsolute(el.coord, ctx, from, el.line, isRelative)
 				if (!abs) break
-				// Apply ++ relative semantics.
-				let p = abs
-				if (isRelative) p = { x: last.x + abs.x, y: last.y + abs.y }
-				goTo(p)
+				goTo(isRelative ? { x: from.x + abs.x, y: from.y + abs.y } : abs)
+				if (el.isAside) relativeStart = from ?? ctx.toDesigner(0, 0)
 				break
 			}
 			case "named-point": {
@@ -1523,13 +1650,15 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 			}
 			case "cycle": {
 				if (lines.connectors.length > 0) {
-					lines.closing = pendingConn ?? { operator: "--", line: el.line, column: el.column }
+					const closing = pendingConn ?? { operator: "--", line: el.line, column: el.column }
+					lines.closing = closing
 					prev = last
 					last = lines.points[0]
+					relativeStart = undefined
 					finishLines()
+					finishSegment(closing)
 				}
 				pendingConn = null
-				flushWaiting()
 				break
 			}
 			case "connector": {
@@ -1546,6 +1675,21 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 					toOptions: el.options,
 					line: el.line,
 					column: el.column,
+				}
+				break
+			}
+			case "edge": {
+				const end = elements.findIndex((each, j) => j > i && each.kind !== "embedded-node")
+				if (last && ["coord", "named-point"].includes(elements[end]?.kind)) {
+					// here, since the rest of the path can already use its names
+					edges.push(...transformEdge(el, last, elements.slice(i + 1, end + 1), pathEntries, ctx))
+					i = end
+				} else {
+					ctx.collector.warning("Skipped an edge without a start or an end.", {
+						line: el.line,
+						column: el.column,
+						code: "transform-edge",
+					})
 				}
 				break
 			}
@@ -1581,23 +1725,14 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 					break
 				}
 				// `-- node[midway]{a} (1,0)`: the node belongs to the segment that is still being written.
-				if (pendingConn && last && el.command === "node") {
+				if (pendingConn && last) {
 					waitingNodes.push(el)
 					break
 				}
 				// `(1,0) node[near end]{a}` sits on the segment that just ended; without `pos` it sits on the point.
-				const t = el.command === "node" ? nodePathPosition(el, ctx) : undefined
-				const pos =
-					t !== undefined && prev && last ?
-						{ x: prev.x + (last.x - prev.x) * t, y: prev.y + (last.y - prev.y) * t }
-					:	last
+				const t = nodePathPosition(el, ctx)
+				const pos = t !== undefined && segment ? segment(t) : last
 				if (pos) {
-					// Register the node's name (if any) so later `(drain)` or `(M1)` references
-					// can resolve. Covers both `coordinate (drain)` (pure bookkeeping, no body)
-					// and `node[nmos] (M1) {}` (named symbol placement).
-					if (el.name) ctx.rememberPoint(el.name, pos)
-					// `coordinate (a)` only names the point - it must not place a box.
-					if (el.command === "coordinate") break
 					placeEmbedded(el, pos)
 				} else {
 					ctx.collector.info("An inline node appeared before any coordinate - skipping it.", {
@@ -1658,7 +1793,7 @@ function resolvePathElements(elements: TikzPathElement[], ctx: TransformContext,
 		for (const el of waitingNodes) placeEmbedded(el, last)
 	}
 	void stmtLine // reserved for future "path didn't start with a coordinate" diagnostics
-	return { parts, embeddedNodes, embeddedSources }
+	return { parts, embeddedNodes, embeddedSources, edges }
 }
 
 /**
@@ -1703,6 +1838,20 @@ function roundShape(
 		else end ??= start + delta
 	}
 	return [rx, ry, start, end].every(Number.isFinite) ? { rx, ry, start, end } : undefined
+}
+
+/** The point at `t` (0 = start, 1 = end) of a line. As in TikZ, the corner of `-|` and `|-` is at 0.5. */
+function pointBetween(from: Point, to: Point, t: number, operator = "--"): Point {
+	const along = (a: Point, b: Point, part: number) => ({
+		x: a.x + (b.x - a.x) * part,
+		y: a.y + (b.y - a.y) * part,
+	})
+	const corner =
+		operator === "-|" ? { x: to.x, y: from.y }
+		: operator === "|-" ? { x: from.x, y: to.y }
+		: undefined
+	if (!corner) return along(from, to, t)
+	return t < 0.5 ? along(from, corner, 2 * t) : along(corner, to, 2 * t - 1)
 }
 
 /** Where along its segment `midway`, `near end`, `pos=0.3`, ... put a node (0 = start, 1 = end). */
@@ -2168,7 +2317,7 @@ function extractStrokeFromOptions(
 		if (k === "draw") {
 			if (v && v !== "none") stroke.color = colorOption(v, k, ctx, where) ?? stroke.color
 		} else if (k === "color" && v) {
-			stroke.color = stroke.color ?? colorOption(v, k, ctx, where)
+			stroke.color = colorOption(v, k, ctx, where) ?? stroke.color
 		} else if ((k === "draw opacity" || k === "opacity") && v) {
 			const o = ctx.readNumber(e)
 			if (o === undefined) continue
@@ -2181,7 +2330,7 @@ function extractStrokeFromOptions(
 			dashPattern = v
 		} else if (!v && tikzColorToCss(k)) {
 			// `\draw[red]`: a bare colour colours the line.
-			stroke.color = stroke.color ?? tikzColorToCss(k)
+			stroke.color = tikzColorToCss(k)
 		} else {
 			continue
 		}
@@ -2234,6 +2383,10 @@ function extractFillFromOptions(
 		} else if (k === "fill opacity" && e.value) {
 			opacity = ctx.readNumber(e)
 			if (opacity !== undefined) consumed.add(e.key)
+		} else if (color && styleGroup(e) === "color") {
+			// `fill=yellow, red`: the last one counts
+			color = tikzColorToCss(e.value ?? k) ?? color
+			consumed.add(e.key)
 		}
 	}
 	// `fill` without a colour uses the current colour: a bare colour option, else black.
@@ -2242,7 +2395,7 @@ function extractFillFromOptions(
 			e.key.trim() === "color" ? tikzColorToCss(e.value)
 			: e.value ? undefined
 			: tikzColorToCss(e.key.trim())
-		const bare = entries.find(cssOf)
+		const bare = entries.findLast(cssOf)
 		color = bare ? cssOf(bare) : "rgb(0,0,0)"
 		if (bare) consumed.add(bare.key)
 	}
@@ -2254,17 +2407,22 @@ function extractFillFromOptions(
 	return result
 }
 
-/** A symbol's own colours (`draw=` / `color=` and `fill=`), as the Designer saves them. */
+/**
+ * A symbol's own colours, as the Designer saves them.
+ *
+ * @param inTo whether these are the options of `to[…]`. There, only `color=` and `fill=` color the symbol.
+ */
 function symbolColorsFromOptions(
 	entries: TikzOption[],
 	consumed: Set<string>,
 	ctx: TransformContext,
-	where: { line: number; column: number }
+	where: { line: number; column: number },
+	inTo = false
 ): { drawColor?: string; fillColor?: string } {
 	const out: { drawColor?: string; fillColor?: string } = {}
 	for (const e of entries) {
 		const k = e.key.trim()
-		if ((k === "draw" || k === "color") && e.value) {
+		if (((k === "draw" && !inTo) || k === "color") && e.value) {
 			const c = colorOption(e.value, k, ctx, where)
 			if (c) out.drawColor = c
 			consumed.add(e.key)
@@ -2272,9 +2430,8 @@ function symbolColorsFromOptions(
 			const c = colorOption(e.value, k, ctx, where)
 			if (c) out.fillColor = c
 			consumed.add(e.key)
-		} else if (!e.value && tikzColorToCss(k)) {
-			// `to[R, red]`: a bare colour colours the symbol.
-			out.drawColor = out.drawColor ?? tikzColorToCss(k)
+		} else if (!inTo && !e.value && tikzColorToCss(k)) {
+			out.drawColor = tikzColorToCss(k)
 			consumed.add(e.key)
 		}
 	}
@@ -2291,15 +2448,16 @@ function styleGroup(e: TikzOption): string | undefined {
 	// only the colours: `draw` and `fill` of a scope don't draw or fill its paths
 	if (k === "color" || k === "draw" || k === "fill") return v && v !== "none" ? k : undefined
 	if (k === "opacity" || k === "draw opacity" || k === "fill opacity") return v ? k : undefined
+	if (k === "text") return v && tikzColorToCss(v) ? k : undefined
 	if (v) return undefined
 	if (k === "-" || arrowsFromOptions([e], new Set())) return "arrows"
 	return tikzColorToCss(k) ? "color" : undefined
 }
 
-/** The inherited options that the own ones don't replace. As in TikZ, `red` also replaces `draw=…` and `fill=…`. */
+/** The inherited options that the own ones don't replace. As in TikZ, `red` also replaces `draw=…`, `fill=…` and `text=…`. */
 function notOverridden(inherited: TikzOption[], own: TikzOption[]): TikzOption[] {
 	const groups = new Set(own.map(styleGroup))
-	if (groups.has("color")) groups.add("draw").add("fill")
+	if (groups.has("color")) groups.add("draw").add("fill").add("text")
 	return inherited.filter((e) => !groups.has(styleGroup(e)))
 }
 
@@ -2429,6 +2587,18 @@ function reportUnconsumedOptions(
 			})
 			continue
 		}
+		// in `to[…]`, a bare color is only for the texts
+		const isTextColor = !e.value && styleGroup(e) === "color"
+		const hasOtherTexts = entries.some(({ key }) => /^[vi][_^<>]*$/.test(key))
+		if (pathStyle && (["draw", "text"].includes(e.key.trim()) || (isTextColor && !hasOtherTexts))) {
+			ctx.collector.info(`Option "${e.key}${val}" has no effect on '${pathStyle}', in CircuiTikZ either.`, {
+				line,
+				column,
+				code: "option-without-effect",
+				suggestion: "`color=red` colors the symbol, and `\\draw[red]` the whole path with its texts.",
+			})
+			continue
+		}
 		ctx.collector.info(
 			`Option "${e.key}${val}" was not imported - this property is not yet supported by the importer.`,
 			{
@@ -2540,7 +2710,8 @@ function buildPathSymbolSave(
 	const voltage = extractVoltageFromOptions(hit.symbol.id, hit.options, consumed, ctx)
 	const current = extractCurrentFromOptions(hit.options, consumed, ctx)
 	const pathLabel = extractPathLabelFromOptions(hit.options, consumed)
-	const colors = symbolColorsFromOptions(hit.options, consumed, ctx, stmt)
+	const inTo = hit.source !== stmt.options?.entries
+	const colors = symbolColorsFromOptions(hit.options, consumed, ctx, stmt, inTo)
 
 	// `line width` on the path is the one of the component. In `to[…]` it changes only the symbol, which the Designer
 	// (like the manual of CircuiTikZ) sets with the thickness of its class, relative to the line width of the path.
@@ -2576,6 +2747,10 @@ function buildPathSymbolSave(
 		save.label = pathLabel
 	} else if (primaryLabel) {
 		save.label = { value: primaryLabel }
+	}
+	if (save.label) {
+		const labelColor = save.label.color ?? pathLabelColor(hit.source, stmt, consumed, ctx)
+		if (labelColor) save.label.color = labelColor
 	}
 
 	// Voltage, current, colours, scale - attach if extracted.
@@ -2628,7 +2803,10 @@ function buildShortOpenSave(
 		save.poles = { start: poles.start, end: poles.end }
 	}
 	const label = extractPathLabelFromOptions(entries, consumed)
-	if (label) save.label = label
+	if (label) {
+		const labelColor = label.color ?? pathLabelColor(entries, stmt, consumed, ctx)
+		save.label = labelColor ? { ...label, color: labelColor } : label
+	}
 	if (kind === "short") {
 		const current = extractCurrentFromOptions(entries, consumed, ctx)
 		if (current) save.current = current
@@ -2717,6 +2895,99 @@ function transformNode(stmt: NodeStatement, ctx: TransformContext): SavedCompone
 	)
 }
 
+/** The colour of the text of a node as a hex colour. As in TikZ, the last one of `text=red`, `color=red` and `red` counts. */
+function textColorFromOptions(
+	entries: TikzOption[],
+	consumed: Set<string>,
+	ctx: TransformContext,
+	where: { line: number; column: number }
+): string | undefined {
+	let css: string | undefined
+	for (const e of ctx.withInheritedStyle(entries)) {
+		const k = e.key.trim()
+		if (k === "text" && e.value) {
+			css = colorOption(e.value, k, ctx, where) ?? css
+			consumed.add(e.key)
+		} else if (styleGroup(e) === "color") {
+			css = tikzColorToCss(e.value ?? k) ?? css
+		}
+	}
+	return css && cssToHex(css)
+}
+
+/**
+ * The colour of the label of a path component: a bare colour in `to[…]` (`to[R, red, l=$a$]`), or else the one of the
+ * texts on the path. `color=red` in `to[…]` is only for the symbol.
+ */
+function pathLabelColor(
+	entries: TikzOption[],
+	stmt: DrawStatement,
+	consumed: Set<string>,
+	ctx: TransformContext
+): string | undefined {
+	const pathEntries = stmt.options?.entries ?? []
+	const colors = entries === pathEntries ? [] : entries.filter((e) => !e.value && styleGroup(e) === "color")
+	for (const e of colors) consumed.add(e.key)
+	const own = colors.at(-1)
+	return own ? cssToHex(tikzColorToCss(own.key.trim())) : textColorFromOptions(pathEntries, consumed, ctx, stmt)
+}
+
+/** The text of a rectangle as it is saved */
+interface NodeText {
+	text: string
+	align: string
+	justify: string
+	fontSize?: string
+	color?: string
+}
+
+/** The text in a node, with the size, the color and the alignment of its options and of the commands around it */
+function nodeText(
+	content: string,
+	entries: TikzOption[],
+	consumed: Set<string>,
+	ctx: TransformContext,
+	where: { line: number; column: number }
+): NodeText {
+	const option = (key: string) => entries.findLast((e) => e.key.trim() === key && e.value)
+	const isSize = (size: string) => fontSizeEntries.some(({ key }) => key === size)
+
+	const font = option("font")
+	let fontSize = font && stripBraces(font.value).replace(/^\\/, "")
+	if (font && isSize(fontSize)) consumed.add(font.key)
+	else fontSize = undefined
+	let color = content ? textColorFromOptions(entries, consumed, ctx, where) : undefined
+
+	// `\small a`, `{\small a}`, `\textcolor{red}{\small a}`: the inner one counts
+	let body = content
+	for (let before = ""; body !== before;) {
+		before = body
+		body = stripBraces(body)
+		const command = /^\\([A-Za-z]+)\s*/.exec(body)
+		if (command && isSize(command[1])) {
+			fontSize = command[1]
+			body = body.slice(command[0].length)
+		}
+		const colored = splitTextColor(body)
+		if (colored.color) color = cssToHex(colored.color)
+		body = colored.body
+	}
+	// the distance in `a\\[5pt]b`
+	const text = unescapeTikzText(body.replace(/\\\\\s*\[\s*-?[\d.]+\s*[a-z]{2}\s*\]/g, "\\\\"))
+
+	// TikZ fits the node to a single line, so its alignment makes no difference. Here the width is only estimated.
+	const align = option("align")
+	if (align) consumed.add(align.key)
+	const isAligned = text.includes("\n") && ["left", "right", "justify"].includes(align?.value.trim())
+	return {
+		text,
+		align: isAligned ? align.value.trim() : "center",
+		justify: "center",
+		...(fontSize && fontSize !== DEFAULT_FONT_SIZE && { fontSize }),
+		...(color && { color }),
+	}
+}
+
 interface NodeSpec {
 	options: TikzOptionList | undefined
 	name: string | undefined
@@ -2765,6 +3036,8 @@ function buildNodeSaves(
 		if (main.textBox && !textTaken) {
 			const text = textFromNode(el, main.strokeWidthPt)
 			if (text) {
+				text.color ??= textColorFromOptions([], new Set(), ctx, el)
+				if (!text.color) delete text.color
 				main.save.text = text
 				textTaken = true
 				if (main.minCm) refineTextBoxSize(main.save, el, main.strokeWidthPt, main.minCm)
@@ -2846,6 +3119,8 @@ function buildMainNodeSave(
 			ctx.rememberAnchors(spec.name, at, anchors)
 		}
 		if (labelText(spec.label ?? "")) save.label = { value: labelText(spec.label) }
+		const textColor = save.label && textColorFromOptions(entries, consumed, ctx, where)
+		if (textColor) save.label.color = textColor
 		saveOtherOptions(save, entries, consumed, ctx, hit.symbol)
 		reportUnconsumedOptions(entries, consumed, ctx, spec.line, spec.column)
 		return { save, extra: [], textBox: false, strokeWidthPt: 0 }
@@ -2884,7 +3159,8 @@ function buildMainNodeSave(
 		)
 	}
 
-	const size = { x: estimateTextWidthPx(textContent), y: 24 }
+	const text = nodeText(textContent, entries, consumed, ctx, where)
+	const size = estimateTextSize(text)
 	const at = placeNode(pos, placementFromOptions(entries, ctx, where), boxAnchorOffsets(size), ctx, where)
 	const save: any = {
 		type: "rect",
@@ -2897,8 +3173,7 @@ function buildMainNodeSave(
 		ctx.rememberAnchors(spec.name, at, boxAnchorOffsets(save.size))
 	}
 	if (textContent.length > 0) {
-		// TikZ centres a node's text.
-		save.text = { text: textContent, align: "center", justify: "center" }
+		save.text = text
 	}
 	// A TikZ node only gets a border with `draw`; a plain `\node {text}` is just text.
 	if (!drawsBorder(entries)) save.stroke = { opacity: 0 }
@@ -3009,12 +3284,14 @@ function buildShapeNodeSave(
 	const minH = dimension("minimum height") ?? minSize
 
 	const content = spec.label?.trim() ?? ""
+	const text = nodeText(content, entries, consumed, ctx, where)
+	const textSize = estimateTextSize(text)
 	let size: { x: number; y: number }
 	if (kind === "circle") {
-		const d = minW ?? minH ?? Math.max(estimateTextWidthPx(content), 24)
+		const d = minW ?? minH ?? Math.max(textSize.x, textSize.y)
 		size = { x: d + strokePx, y: d + strokePx }
 	} else {
-		size = { x: (minW ?? estimateTextWidthPx(content)) + strokePx, y: (minH ?? 24) + strokePx }
+		size = { x: (minW ?? textSize.x) + strokePx, y: (minH ?? textSize.y) + strokePx }
 	}
 	size = { x: roundTo(size.x, 3), y: roundTo(size.y, 3) }
 
@@ -3041,21 +3318,12 @@ function buildShapeNodeSave(
 	// Text written inside the node itself (hand-written TikZ; the Designer exports text as a chained node).
 	const extra: SavedComponent[] = []
 	if (content.length > 0) {
-		const { color, body } = splitTextColor(content)
-		const text: any = { text: unescapeTikzText(body), align: "center", justify: "center" }
-		if (color) text.color = cssToHex(color)
-		const font = entries.find((e) => e.key.trim() === "font")
-		const fontKey = font?.value?.trim().replace(/^\\/, "")
-		if (font && fontKey && fontSizeEntries.some((f) => f.key === fontKey)) {
-			text.fontSize = fontKey
-			consumed.add(font.key)
-		}
 		if (kind === "rect") save.text = text
 		else
 			extra.push({
 				type: "rect",
 				position: at,
-				size: { x: estimateTextWidthPx(text.text), y: 24 },
+				size: textSize,
 				stroke: { opacity: 0 },
 				text,
 			} as unknown as SavedComponent)
@@ -3179,7 +3447,8 @@ function labelFromNode(
 	if (position) label.position = position
 	const distance = roundTo(dist + 0.12, 6)
 	if (Math.abs(distance - 0.12) > 1e-9) label.distance = distance + "cm"
-	if (color) label.color = cssToHex(color)
+	const labelColor = color ? cssToHex(color) : textColorFromOptions([], new Set(), ctx, el)
+	if (labelColor) label.color = labelColor
 	return label
 }
 
@@ -3560,6 +3829,8 @@ function toPixels(value: number, unit: string): number {
 			return value * 96
 		case "pt":
 			return value * (4 / 3)
+		case "bp":
+			return value * (96 / 72)
 		case "em":
 			// Rough approximation: 1em ≈ 10pt at default document size.
 			return value * 10 * (4 / 3)
@@ -3586,12 +3857,13 @@ function numericOption(entries: TikzOption[], ctx: TransformContext, key: string
 	return undefined
 }
 
-/**
- * Rough text-width estimate for fallback rectangles. Designer's auto-sizing kicks in once the
- * text field is set, so this only affects the initial placeholder box - better to err a bit wide
- * than to have a tiny unreadable box. ~9px per character is a reasonable mean for 12pt sans.
- */
-function estimateTextWidthPx(text: string): number {
-	const len = text.length || 1
-	return Math.max(40, Math.min(500, len * 9))
+/** Roughly the size in px that a text needs */
+function estimateTextSize({ text, fontSize }: NodeText): { x: number; y: number } {
+	const lines = text.split("\n")
+	const length = Math.max(1, ...lines.map((line) => line.length))
+	const scale = fontSize ? Math.max(1, fontSizeOf(fontSize, 10) / 10) : 1
+	return {
+		x: Math.max(40, Math.min(500, length * 9 * scale)),
+		y: 24 * scale + (lines.length - 1) * 16 * scale,
+	}
 }

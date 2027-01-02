@@ -4,6 +4,7 @@
  * turn that export back into save objects.
  */
 import { findMathEnd } from "../ctikz/latexText.ts"
+import { calculate } from "./calculation.ts"
 
 /** The xcolor base colours, as `rgb(r,g,b)`. */
 const XCOLOR_BASE: Record<string, [number, number, number]> = {
@@ -160,7 +161,10 @@ export function unescapeTikzText(s: string): string {
 export function parseDimension(value: string | undefined): { value: number; unit: string } | undefined {
 	if (!value) return undefined
 	const m = /^\s*(-?\d*\.?\d+(?:e[+-]?\d+)?)\s*(pt|cm|mm|in|px|bp|em|ex)?\s*$/i.exec(stripBraces(value))
-	if (!m) return undefined
+	if (!m) {
+		const result = calculate(stripBraces(value))
+		return result && { value: result.value, unit: result.unit ?? "pt" }
+	}
 	return { value: parseFloat(m[1]), unit: (m[2] ?? "pt").toLowerCase() }
 }
 

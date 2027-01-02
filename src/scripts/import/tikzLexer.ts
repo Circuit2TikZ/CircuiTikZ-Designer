@@ -326,8 +326,8 @@ export function tokenizeTikz(source: string, collector: DiagnosticsCollector): T
 		// character. In CircuiTikZ these appear as anchor names (`anchor=-`, `(oa.-)`, `(oa.+)`)
 		// and occasionally inside math labels (`{$+V_{CC}$}`). Emitting them as IDENTIFIER lets
 		// the paren-coordinate rule match `IDENT . IDENT` naturally and keeps label bodies clean.
-		// A lone '/' (a key path that starts with "/", or "1/2" in a label) is harmless too.
-		if (ch === "-" || ch === "+" || ch === "/") {
+		// A lone '/' (a key path that starts with "/", or "1/2" in a label) is harmless too, and '^' is for calculations.
+		if (ch === "-" || ch === "+" || ch === "/" || ch === "^") {
 			advance()
 			push("IDENTIFIER", start, startLine, startCol)
 			continue

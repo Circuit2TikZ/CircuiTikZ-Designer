@@ -37,8 +37,7 @@ export interface ImportDiagnostic {
 }
 
 /** For a number that something else follows: `9x0`, `45+45` */
-export const SUSPICIOUS_NUMBER_HINT =
-	"Check it for a typo. If it is a calculation, write its result: the importer doesn't calculate."
+export const SUSPICIOUS_NUMBER_HINT = "Check it for a typo. If it is a calculation, write its result."
 
 /**
  * Final envelope returned by every importer. `components` is what `applyImportResult` adds to the

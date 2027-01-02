@@ -14,8 +14,6 @@ test("one warning for each number that is cut off, with the value that was used"
 	for (const [code, text, consequence] of [
 		["\\node[nmos, rotate=9x0] at (1,1) {};", "rotate=9x0", "used 9"],
 		["\\node[nmos, rotate=9§0] at (1,1) {};", "rotate=9§0", "used 9"],
-		["\\node[nmos, rotate=45+45] at (1,1) {};", "rotate=45+45", "used 45"],
-		["\\node[nmos, rotate={2*30}] at (1,1) {};", "rotate={2*30}", "used 2"],
 		["\\node[nmos, scale=2x] at (1,1) {};", "scale=2x", "used 2"],
 		["\\node[nmos, xscale=-1.5x] at (1,1) {};", "xscale=-1.5x", "used -1.5"],
 		["\\node[nmos, yscale=2x] at (1,1) {};", "yscale=2x", "used 2"],
@@ -52,7 +50,6 @@ test("the numbers of coordinates", () => {
 		["\\draw (9x0,1) -- (2,0);", "9x0", "9"],
 		["\\draw (9§0,1) -- (2,0);", "9§0", "9"],
 		["\\draw (0,0) -- (1cm3,1);", "1cm3", "1"],
-		["\\draw (0,0) -- ++(1,1+1);", "1+1", "1"],
 		["\\draw (0,0) -- (3x0:1);", "3x0", "3"],
 		["\\node[nmos] at (1.5.2,1) {};", "1.5.2", "1.5"],
 	]) {
@@ -104,4 +101,42 @@ test("options without a readable number are reported, not dropped or replaced", 
 	assert.equal(components[0].roundedCorners, undefined)
 	assert.match(diagnostics[0].message, /rounded corners=2xpt/)
 	assert.match(transformTikz("\\draw[red!0x10] (0,0) -- (2,0);").diagnostics[0].message, /red!0x10/)
+})
+
+test("calculations", () => {
+	const at = (coordinate) => {
+		const { components, diagnostics } = transformTikz(`\\node[nmos] at (${coordinate}) {};`)
+		assert.deepEqual(diagnostics, [], coordinate)
+		const { x, y } = components[0].position
+		return [x, -y].map((px) => Math.round((px * 127) / 48) / 100 + 0)
+	}
+	// with the results of LaTeX
+	for (const [coordinate, ...expected] of [
+		["1+1,0.5*2", 2, 1],
+		["{2*1},{sin(90)}", 2, 1],
+		["1,-2^2", 1, -4],
+		["1,{2+3*4/6-1}", 1, 3],
+		["{2^3^2/100},{5/-2}", 0.64, -2.5],
+		["{3-2-1},{8/4/2}", 0, 1],
+		["{max(1,2)},{min(1,2)}", 2, 1],
+		["{pi},{mod(7,4)}", 3.14, 3],
+		["30+60:1+1", 0, 2],
+		// without a unit, it is pt as soon as another number has one
+		["2*1cm,1.5mm*2", 2, 0.3],
+		["1cm+1,1", 1.04, 1],
+		["[xshift=2*1cm]0,0", 2, 0],
+	]) {
+		assert.deepEqual(at(coordinate), expected, coordinate)
+	}
+	const options = (code) => {
+		const { components, diagnostics } = transformTikz(code)
+		assert.deepEqual(diagnostics, [], code)
+		return components[0]
+	}
+	assert.equal(options("\\node[nmos, rotate=45+45] at (1,1) {};").rotation, 90)
+	assert.equal(options("\\node[nmos, rotate={2*30}] at (1,1) {};").rotation, 60)
+	assert.equal(options("\\draw[line width=2*0.4pt] (0,0) -- (1,0);").stroke.width, "0.8pt")
+	for (const broken of ["1+,0", "sin(,0", "1++x,0", "1/0,0"]) {
+		assert.notDeepEqual(transformTikz(`\\draw (${broken}) -- (2,0);`).diagnostics, [], broken)
+	}
 })
