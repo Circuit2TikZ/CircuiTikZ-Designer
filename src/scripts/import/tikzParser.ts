@@ -1064,9 +1064,10 @@ class TikzParser {
 
 	private parseEmbeddedNode(): TikzPathEmbeddedNode {
 		const cmdTok = this.advance()
-		const command =
-			(cmdTok.parsed?.name ?? cmdTok.value.replace(/^\\/, "")) === "coordinate" ? "coordinate" : "node"
 		const { options, name, at } = this.parseNodeParts()
+		const isCoordinate =
+			(cmdTok.parsed?.name ?? cmdTok.value.replace(/^\\/, "")) === "coordinate" || hasCoordinateShape(options)
+		const command = isCoordinate ? "coordinate" : "node"
 
 		let label: string | undefined
 		if (this.check("LBRACE")) label = this.parseBracedText()
@@ -1117,7 +1118,7 @@ class TikzParser {
 
 		return {
 			kind: "node",
-			command: cmdName,
+			command: hasCoordinateShape(options) ? "coordinate" : cmdName,
 			line: cmdTok.line,
 			column: cmdTok.column,
 			options,
@@ -1331,6 +1332,12 @@ class TikzParser {
 // ===================================================================================== //
 // Standalone helpers
 // ===================================================================================== //
+
+/** `node[coordinate] (a) {}` is the same as `coordinate (a)` */
+const hasCoordinateShape = (options: TikzOptionList | undefined): boolean =>
+	!!options?.entries.some(
+		({ key, value }) => (key === "coordinate" && !value) || (key === "shape" && value === "coordinate")
+	)
 
 /** The index of the first token of a type that isn't in braces or parentheses, or -1 */
 function findOutside(tokens: TikzToken[], type: TikzTokenType): number {

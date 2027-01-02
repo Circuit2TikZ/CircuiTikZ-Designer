@@ -208,6 +208,8 @@ class TransformContext {
 
 	rememberPoint(name: string, point: { x: number; y: number }): void {
 		this.namedPoints.set(name, point)
+		// the ones of an earlier node with this name
+		this.namedAnchors.delete(name)
 	}
 
 	lookupPoint(name: string): { x: number; y: number } | undefined {
@@ -217,6 +219,19 @@ class TransformContext {
 	/** Remember the anchors of a named node at `position`. */
 	rememberAnchors(name: string, position: Point, anchors: Anchors): void {
 		this.namedAnchors.set(name, { position, anchors })
+	}
+
+	/** Where lines from or to a named node end, as a function of the point on their other side. Undefined for a point. */
+	borderOf(name: string): Border | undefined {
+		const node = this.namedAnchors.get(name)
+		const center = this.namedPoints.get(name)
+		if (!node || !center) return undefined
+		return (toward) => {
+			const direction = { x: toward.x - center.x, y: toward.y - center.y }
+			if (Math.hypot(direction.x, direction.y) < 1e-6) return center
+			const offset = node.anchors.border(direction)
+			return { x: node.position.x + offset.x, y: node.position.y + offset.y }
+		}
 	}
 
 	// ------------- Transformations (scale, shift, rotate, x/y units) ---------------------- //
@@ -567,7 +582,6 @@ class TransformContext {
 		// the only point of `short` and `open`
 		const middle = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 }
 		this.rememberPoint(name, middle)
-		this.namedAnchors.delete(name)
 
 		const anchors = this.pathAnchors(entries, start, end)
 		if (anchors) this.rememberAnchors(name, start, anchors)
@@ -588,16 +602,18 @@ class TransformContext {
 			)
 		)
 		if (!placed) return undefined
+		const get = (anchor: string): Point | undefined => {
+			try {
+				const { x, y } = placed.laterAnchor(anchor)
+				return Number.isFinite(x + y) ? { x: x * PX, y: -y * PX } : undefined
+			} catch {
+				return undefined
+			}
+		}
 		return {
-			get(anchor) {
-				try {
-					const { x, y } = placed.laterAnchor(anchor)
-					return Number.isFinite(x + y) ? { x: x * PX, y: -y * PX } : undefined
-				} catch {
-					return undefined
-				}
-			},
+			get,
 			keys: () => [...pinsOf(hit.symbol, namesOf(drawn)), "left", "right", ...COMPASS_ANCHORS, "center"],
+			border: symbolBorder(get, angleOf({ x: end.x - start.x, y: end.y - start.y })),
 		}
 	}
 
@@ -694,6 +710,8 @@ interface Point {
 	y: number
 }
 
+type Border = (toward: Point) => Point
+
 /** Rotate an offset by a TikZ angle (counter-clockwise) in the Designer's y-down pixel frame. */
 function rotateYDown(dx: number, dy: number, rotationDeg: number): [number, number] {
 	if (!rotationDeg) return [dx, dy]
@@ -724,6 +742,29 @@ interface Anchors {
 	get(name: string): Point | undefined
 	/** The usual ones, for messages and to find another spelling. There can be more. */
 	keys(): Iterable<string>
+	/** Where a line in this direction leaves the node. Shapes without a border have it in the center. */
+	border(direction: Point): Point
+}
+
+/** A direction (y down) as an angle of TikZ */
+const angleOf = ({ x, y }: Point): number => (Math.atan2(-y, x) * 180) / Math.PI
+
+/** The border of a symbol from its anchors with an angle, which are turned (and mirrored) with it */
+function symbolBorder(get: Anchors["get"], rotation: number): Anchors["border"] {
+	return (direction) => {
+		const center = get("center") ?? { x: 0, y: 0 }
+		const angle = angleOf(direction) - rotation
+		for (const candidate of [angle, -angle, 180 - angle, 180 + angle]) {
+			const point = get(candidate.toFixed(6))
+			if (!point) continue
+			const [x, y] = [point.x - center.x, point.y - center.y]
+			const distance = Math.hypot(x, y)
+			if (distance < 1e-6) return center
+			const length = Math.hypot(direction.x, direction.y)
+			if ((x * direction.x + y * direction.y) / (distance * length) > 0.999) return point
+		}
+		return center
+	}
 }
 
 /** Exact name first, then ignoring case and spacing ("pin 15" / "pin15"). */
@@ -757,27 +798,54 @@ function symbolAnchors(
 	const orientation = { rotation, scaleX: scale.x, scaleY: scale.y }
 	const names = options.map((option) => option.name)
 	const drawing = drawNode(symbol.id, names, null, orientation) ?? drawNode(symbol.id, [], null, orientation)
+	const get = (name: string): Point | undefined => {
+		const point = drawing?.anchor(name)
+		// shapes without a border, e.g. transistors, have all angles in the center
+		if (!point) return drawing && /^[-+]?[\d.]+$/.test(name) ? { x: 0, y: 0 } : undefined
+		// already scaled, but not yet mirrored and rotated
+		const [x, y] = rotateYDown(point.x * Math.sign(scale.x), point.y * Math.sign(scale.y), rotation)
+		return { x, y }
+	}
 	return {
-		get(name) {
-			const point = drawing?.anchor(name)
-			// shapes without a border, e.g. transistors, have all angles in the center
-			if (!point) return drawing && /^[-+]?[\d.]+$/.test(name) ? { x: 0, y: 0 } : undefined
-			// already scaled, but not yet mirrored and rotated
-			const [x, y] = rotateYDown(point.x * Math.sign(scale.x), point.y * Math.sign(scale.y), rotation)
-			return { x, y }
-		},
+		get,
 		keys: () => [...pinsOf(symbol, namesOf(options), drawing?.params), ...COMPASS_ANCHORS, "center"],
+		border: symbolBorder(get, rotation),
 	}
 }
 
-/** Compass anchor offsets of a box of `size` centred on the origin (y down). */
-function boxAnchorOffsets(size: Point): Anchors {
-	const offsets = new Map<string, Point>()
-	for (const [key, [dx, dy]] of Object.entries(compassOffsets(-size.x / 2, size.x / 2, -size.y / 2, size.y / 2))) {
-		offsets.set(key, { x: dx, y: dy })
+/**
+ * The anchors of a rectangle or an ellipse around the origin (y down), turned by `rotation`.
+ *
+ * @param borderSize where lines end, if it isn't the size of the box
+ */
+function shapeAnchors(size: Point, rotation = 0, isRound = false, borderSize = size): Anchors {
+	const [a, b] = [size.x / 2, size.y / 2]
+	const compass = compassOffsets(-a, a, -b, b)
+	const turned = (x: number, y: number): Point => {
+		const [turnedX, turnedY] = rotateYDown(x, y, rotation)
+		return { x: turnedX, y: turnedY }
 	}
-	offsets.set("center", { x: 0, y: 0 })
-	return offsets
+	const borderAt = (x: number, y: number, size: Point): Point => {
+		const [u, v] = [(2 * x) / size.x, (2 * y) / size.y]
+		const distance = isRound ? Math.hypot(u, v) : Math.max(Math.abs(u), Math.abs(v))
+		return distance > 0 ? turned(x / distance, y / distance) : { x: 0, y: 0 }
+	}
+	return {
+		get(name) {
+			if (name === "center") return { x: 0, y: 0 }
+			if (/^[-+]?[\d.]+$/.test(name)) {
+				const angle = (Number(name) * Math.PI) / 180
+				return borderAt(Math.cos(angle), -Math.sin(angle), size)
+			}
+			if (!Object.hasOwn(compass, name)) return undefined
+			const [x, y] = compass[name]
+			// the corners of an ellipse are on it
+			const factor = isRound && x !== 0 && y !== 0 ? Math.SQRT1_2 : 1
+			return turned(x * factor, y * factor)
+		},
+		keys: () => [...COMPASS_ANCHORS, "center"],
+		border: ({ x, y }) => borderAt(...rotateYDown(x, y, -rotation), borderSize),
+	}
 }
 
 // ------------- Node placement (`right`, `above left=2mm`, `anchor=west`) ----------------- //
@@ -1143,7 +1211,7 @@ function transformDraw(
 	stmt: DrawStatement,
 	ctx: TransformContext,
 	transformKeys: Set<string>,
-	start?: Point
+	start?: PathStart
 ): SavedComponent[] {
 	const produced: SavedComponent[] = []
 
@@ -1425,7 +1493,7 @@ function transformDraw(
  */
 function transformEdge(
 	{ options, line, column }: TikzPathEdge,
-	from: Point,
+	from: PathStart,
 	elements: TikzPathElement[],
 	pathEntries: TikzOption[],
 	ctx: TransformContext
@@ -1478,6 +1546,12 @@ type PathPart =
 	/** `rx` and `ry` go from the centre to the outline, along the ellipse's own axes */
 	| { kind: "ellipse"; center: Point; rx: Point; ry: Point }
 
+interface PathStart {
+	point: Point
+	/** if it is a node */
+	border: Border | undefined
+}
+
 interface ResolvedPath {
 	parts: PathPart[]
 	/** Embedded `node[...]{...}` save-objects picked up along the path. */
@@ -1504,13 +1578,15 @@ function resolvePathElements(
 	pathEntries: TikzOption[],
 	ctx: TransformContext,
 	stmtLine: number,
-	start?: Point
+	start?: PathStart
 ): ResolvedPath {
 	const parts: PathPart[] = []
 	let lines: PathLines = { kind: "lines", points: [], connectors: [] }
 	/** TikZ's current point, and the one before it: nodes are placed between them */
 	let last: Point | undefined
 	let prev: Point | undefined
+	/** If the current point is a node: lines stop at its border */
+	let lastBorder: Border | undefined
 	/** After `+(1,0)`: the point where relative coordinates still start */
 	let relativeStart: Point | undefined
 	let inPlot = false
@@ -1534,9 +1610,8 @@ function resolvePathElements(
 		embeddedNodes.push(...saves)
 		embeddedSources.push({ el, pos, saves })
 	}
-	/** The path went on from `prev` to `last`. Nodes before the end point are in the middle, unless they say where. */
-	const finishSegment = (conn: ResolvedConnector) => {
-		const [from, to] = [prev, last]
+	/** The path went on with a line between two points. Nodes before the end point are in the middle, unless they say where. */
+	const finishSegment = (conn: ResolvedConnector, from: Point, to: Point) => {
 		segment = (t) => pointBetween(from, to, t, conn.operator)
 		const leadStart = conn.toOptions ? ctx.lastLeadStart(conn.toOptions.entries, from, to) : undefined
 		for (const el of waitingNodes) {
@@ -1554,27 +1629,38 @@ function resolvePathElements(
 		lines = { kind: "lines", points: [], connectors: [] }
 	}
 	/** The path goes on to `p`, joined by the pending connector. Without one, the pen is lifted. */
-	const goTo = (p: Point) => {
+	const goTo = (p: Point, border?: Border) => {
 		const conn = pendingConn ?? (inPlot && lines.points.length > 0 ? { operator: "--", line: 0, column: 0 } : null)
+		let drawn = last && conn ? [last, p] : undefined
 		if (conn?.keyword === "rectangle" && last) {
 			finishLines()
 			parts.push({ kind: "rectangle", from: last, to: p })
 		} else if (conn && conn.keyword !== "grid" && last) {
 			// after a shape or `cycle`, the lines go on from the current point
 			if (lines.points.length === 0) lines.points.push(last)
-			lines.points.push(p)
+			const corner = cornerOf(last, p, conn.operator)
+			if (lastBorder) {
+				// the lines before it have ended on the other side of the node
+				finishLines()
+				lines.points.push(lastBorder(corner ?? p))
+			}
+			const from = lines.points.at(-1)
+			const to = border ? border(corner ?? last) : p
+			lines.points.push(to)
 			lines.connectors.push(conn)
 			// here, since the rest of the path can already use the name
-			if (conn.toOptions) ctx.rememberPathComponent(conn.toOptions.entries, last, p)
+			if (conn.toOptions) ctx.rememberPathComponent(conn.toOptions.entries, from, to)
+			drawn = [from, to]
 		} else {
 			finishLines()
 			lines.points.push(p)
 		}
 		prev = last
 		last = p
+		lastBorder = border
 		relativeStart = undefined
 		pendingConn = null
-		if (conn && prev) finishSegment(conn)
+		if (drawn) finishSegment(conn, drawn[0], drawn[1])
 	}
 	const addArcOrEllipse = (el: TikzPathUnknown, keyword: string) => {
 		if (!last) return
@@ -1616,7 +1702,7 @@ function resolvePathElements(
 		pendingConn = null
 	}
 
-	if (start) goTo(start)
+	if (start) goTo(start.point, start.border)
 	for (let i = 0; i < elements.length; i++) {
 		const el = elements[i]
 		if (el.kind === "connector" || el.kind === "to" || el.kind === "controls") inPlot = false
@@ -1645,18 +1731,21 @@ function resolvePathElements(
 					flushPendingIfCoordinatePresent()
 					break
 				}
-				goTo(pt)
+				goTo(pt, el.anchor || el.shift ? undefined : ctx.borderOf(el.name))
 				break
 			}
 			case "cycle": {
-				if (lines.connectors.length > 0) {
+				if (lastBorder) {
+					// LaTeX closes the part of the path that starts at this node, which has no lines yet
+					finishLines()
+				} else if (lines.connectors.length > 0) {
 					const closing = pendingConn ?? { operator: "--", line: el.line, column: el.column }
 					lines.closing = closing
 					prev = last
 					last = lines.points[0]
 					relativeStart = undefined
 					finishLines()
-					finishSegment(closing)
+					finishSegment(closing, prev, last)
 				}
 				pendingConn = null
 				break
@@ -1682,7 +1771,15 @@ function resolvePathElements(
 				const end = elements.findIndex((each, j) => j > i && each.kind !== "embedded-node")
 				if (last && ["coord", "named-point"].includes(elements[end]?.kind)) {
 					// here, since the rest of the path can already use its names
-					edges.push(...transformEdge(el, last, elements.slice(i + 1, end + 1), pathEntries, ctx))
+					edges.push(
+						...transformEdge(
+							el,
+							{ point: last, border: lastBorder },
+							elements.slice(i + 1, end + 1),
+							pathEntries,
+							ctx
+						)
+					)
 					i = end
 				} else {
 					ctx.collector.warning("Skipped an edge without a start or an end.", {
@@ -1840,16 +1937,19 @@ function roundShape(
 	return [rx, ry, start, end].every(Number.isFinite) ? { rx, ry, start, end } : undefined
 }
 
+function cornerOf(from: Point, to: Point, operator: string): Point | undefined {
+	if (operator === "-|") return { x: to.x, y: from.y }
+	if (operator === "|-") return { x: from.x, y: to.y }
+	return undefined
+}
+
 /** The point at `t` (0 = start, 1 = end) of a line. As in TikZ, the corner of `-|` and `|-` is at 0.5. */
 function pointBetween(from: Point, to: Point, t: number, operator = "--"): Point {
 	const along = (a: Point, b: Point, part: number) => ({
 		x: a.x + (b.x - a.x) * part,
 		y: a.y + (b.y - a.y) * part,
 	})
-	const corner =
-		operator === "-|" ? { x: to.x, y: from.y }
-		: operator === "|-" ? { x: from.x, y: to.y }
-		: undefined
+	const corner = cornerOf(from, to, operator)
 	if (!corner) return along(from, to, t)
 	return t < 0.5 ? along(from, corner, 2 * t) : along(corner, to, 2 * t - 1)
 }
@@ -3159,24 +3259,36 @@ function buildMainNodeSave(
 		)
 	}
 
-	const text = nodeText(textContent, entries, consumed, ctx, where)
+	const shape = nodeShape(entries, ctx, consumed)
+	const text = scaledText(nodeText(textContent, entries, consumed, ctx, where), Math.abs(shape.scale.y))
 	const size = estimateTextSize(text)
-	const at = placeNode(pos, placementFromOptions(entries, ctx, where), boxAnchorOffsets(size), ctx, where)
+	const isDrawn = drawsBorder(entries)
+	const anchors = shapeAnchors(size, shape.rotation, false, isDrawn ? size : textBorderSize(text))
+	const at = placeNode(pos, placementFromOptions(entries, ctx, where), anchors, ctx, where)
 	const save: any = {
 		type: "rect",
 		position: at,
 		size,
 	}
+	if (shape.rotation) save.rotation = shape.rotation
 	if (spec.name) {
 		save.name = spec.name
 		ctx.rememberPoint(spec.name, at)
-		ctx.rememberAnchors(spec.name, at, boxAnchorOffsets(save.size))
+		ctx.rememberAnchors(spec.name, at, anchors)
 	}
 	if (textContent.length > 0) {
 		save.text = text
 	}
 	// A TikZ node only gets a border with `draw`; a plain `\node {text}` is just text.
-	if (!drawsBorder(entries)) save.stroke = { opacity: 0 }
+	if (!isDrawn) save.stroke = { opacity: 0 }
+	if (hasText) {
+		const withoutEffect = (e: TikzOption) =>
+			NODE_STYLE_FLAGS.has(e.key.trim()) ||
+			/^((inner|outer) [xy]?sep|minimum (size|width|height))$/.test(e.key.trim()) ||
+			["width", "dash", "corners", "arrows", "color", "draw", "fill"].includes(styleGroup(e))
+		const rest = others.filter((e) => !withoutEffect(e) && (e.value?.trim() ?? e.key.trim()) !== unknown)
+		reportUnconsumedOptions(rest, consumed, ctx, spec.line, spec.column)
+	}
 	return { save, extra: [], textBox: false, strokeWidthPt: 0 }
 }
 
@@ -3279,31 +3391,34 @@ function buildShapeNodeSave(
 		consumed.add(e.key)
 		return convertDimension(d, "px")
 	}
+	const shape = nodeShape(entries, ctx, consumed)
+	// the Designer's boxes have no scale of their own
+	const [scaleX, scaleY] = [Math.abs(shape.scale.x), Math.abs(shape.scale.y)]
 	const minSize = dimension("minimum size")
 	const minW = dimension("minimum width") ?? minSize
 	const minH = dimension("minimum height") ?? minSize
 
 	const content = spec.label?.trim() ?? ""
-	const text = nodeText(content, entries, consumed, ctx, where)
+	const text = scaledText(nodeText(content, entries, consumed, ctx, where), scaleY)
 	const textSize = estimateTextSize(text)
 	let size: { x: number; y: number }
 	if (kind === "circle") {
-		const d = minW ?? minH ?? Math.max(textSize.x, textSize.y)
-		size = { x: d + strokePx, y: d + strokePx }
+		const d = minW ?? minH
+		const textD = Math.max(textSize.x, textSize.y)
+		size = { x: (d * scaleX || textD) + strokePx, y: (d * scaleY || textD) + strokePx }
 	} else {
-		size = { x: (minW ?? textSize.x) + strokePx, y: (minH ?? textSize.y) + strokePx }
+		size = { x: (minW * scaleX || textSize.x) + strokePx, y: (minH * scaleY || textSize.y) + strokePx }
 	}
 	size = { x: roundTo(size.x, 3), y: roundTo(size.y, 3) }
 
-	const shape = nodeShape(entries, ctx, consumed)
+	const anchors = shapeAnchors(size, shape.rotation, kind !== "rect")
 	const placement = placementFromOptions(entries, ctx, where)
 	for (const k of placement.keys) consumed.add(k)
-	const at = placeNode(pos, placement, boxAnchorOffsets(size), ctx, where)
+	const at = placeNode(pos, placement, anchors, ctx, where)
 
 	const save: any = { type: kind === "rect" ? "rect" : "ellipse", position: at, size }
 	if (spec.name) save.name = spec.name
 	if (shape.rotation) save.rotation = shape.rotation
-	if (shape.scale.x !== 1 || shape.scale.y !== 1) save.scale = shape.scale
 	save.stroke = stroke
 	if (fill) save.fill = fill
 	if (kind === "rect") {
@@ -3312,7 +3427,7 @@ function buildShapeNodeSave(
 	}
 	if (spec.name) {
 		ctx.rememberPoint(spec.name, at)
-		ctx.rememberAnchors(spec.name, at, boxAnchorOffsets(size))
+		ctx.rememberAnchors(spec.name, at, anchors)
 	}
 
 	// Text written inside the node itself (hand-written TikZ; the Designer exports text as a chained node).
@@ -3855,6 +3970,33 @@ function numericOption(entries: TikzOption[], ctx: TransformContext, key: string
 		}
 	}
 	return undefined
+}
+
+/** `scale=0.8` of a text as the nearest font size, which is all that the Designer has */
+function scaledText(text: NodeText, scale: number): NodeText {
+	if (scale === 1) return text
+	const wanted = scale * fontSizeOf(text.fontSize ?? DEFAULT_FONT_SIZE, 10)
+	const difference = (key: string) => Math.abs(Math.log(fontSizeOf(key, 10) / wanted))
+	const fontSize = fontSizeEntries.map(({ key }) => key).sort((a, b) => difference(a) - difference(b))[0]
+	return { ...text, fontSize }
+}
+
+/**
+ * Roughly the size in px of a node around a text in LaTeX, where lines end. The box of the Designer is wider, so that the text
+ * surely fits, which isn't visible without an outline.
+ */
+function textBorderSize({ text, fontSize }: NodeText): Point {
+	const lines = text
+		.replace(/\\[A-Za-z]+/g, "x")
+		.replace(/[${}_^\\]/g, "")
+		.split("\n")
+	const length = Math.max(...lines.map((line) => line.trim().length))
+	const scale = fontSizeOf(fontSize ?? DEFAULT_FONT_SIZE, 10) / 10
+	const innerSep = 2 * 3.333
+	return {
+		x: toPixels(length * 4.8 * scale + innerSep, "pt"),
+		y: toPixels((length && 7 + (lines.length - 1) * 12) * scale + innerSep, "pt"),
+	}
 }
 
 /** Roughly the size in px that a text needs */
