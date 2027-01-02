@@ -161,7 +161,7 @@ test("a label is a formula, a text, or a text with formulas", async ({ app }) =>
 
 test("a tooltip is shown for a property", async ({ app, page }) => {
 	await app.place("n", [4, 4])
-	await app.panel.getByRole("button", { name: "Delete" }).hover()
+	await app.selectionBar.getByRole("button", { name: "Delete" }).hover()
 	await expect(page.locator("[data-slot=tooltip-content]")).toContainText("Del")
 	await app.move(2, 2)
 	await expect(page.locator("[data-slot=tooltip-content]")).toHaveCount(0)
@@ -265,6 +265,29 @@ test("the pins of a flip-flop get labels", async ({ app, page }) => {
 	expect((await app.components())[0].options).toEqual(options)
 	expect(await app.exportTikz()).toBe(tikz)
 	expect((await app.exportSvg()).toLowerCase()).not.toContain("<text")
+})
+
+test("the pin whose row is used is marked on the canvas", async ({ app, page }) => {
+	await app.importText("\\node[flipflop D] at (4, 5) {};")
+	await app.press("Control+a")
+	await expect(page.locator("#propertiesId")).toHaveText("flipflop D")
+	const marks = page.locator("#canvas .pinHighlight")
+	const row = (name: string) =>
+		app.panel.getByRole("table", { name: "Pins" }).getByRole("row").filter({ hasText: name })
+	await expect(marks).toHaveCount(0)
+	await row("1").hover()
+	await expect(marks).toHaveCount(1)
+	const left = (await marks.boundingBox()).x
+	await row("6").hover()
+	await expect(marks).toHaveCount(1)
+	expect((await marks.boundingBox()).x).toBeGreaterThan(left + 50)
+	// without the mouse, the field with the focus counts
+	await row("1").getByRole("textbox").focus()
+	await app.move(2, 2)
+	await expect.poll(async () => (await marks.boundingBox())?.x).toBeCloseTo(left, 0)
+	await app.press("Escape")
+	await app.click(2, 2)
+	await expect(marks).toHaveCount(0)
 })
 
 test("labels of several flip-flops at once, and back to those of the symbol", async ({ app, page }) => {
@@ -400,29 +423,18 @@ test("the texts of blocks are typed in the panel", async ({ app, page }) => {
 	expect((await app.components()).map((c) => c.options)).toEqual([{ t: "R" }, { t: "R" }])
 })
 
-test("transistors with several emitters, flip-flops with labels, multiplexers and displays are placed from the library", async ({
+test("transistors with several emitters, multiplexers and displays are placed from the library", async ({
 	app,
 	page,
 }) => {
-	await app.pick("NPN with two emitters")
+	await app.pick("NPN (multi-terminal)")
 	await app.click(4, 5)
 	await app.press("Escape")
 	await app.number("Collectors").fill("3")
 	await app.number("Collectors").press("Enter")
+	await app.number("Emitters").fill("2")
+	await app.number("Emitters").press("Enter")
 	expect(await app.exportTikz()).toContain("\\node[bjtnpn, collectors=3, emitters=2]")
-	await app.clear()
-
-	// the next one that is placed has the labels, too
-	await app.pick("Flip-flop JK with the clock at the bottom")
-	await app.click(2, 5)
-	await app.click(6, 5)
-	await app.press("Escape")
-	const flipflops = await app.components()
-	expect(flipflops).toHaveLength(2)
-	for (const { id, options } of flipflops) {
-		expect(id).toBe("flipflop")
-		expect(options).toMatchObject({ "multipoles/flipflop/t2": "K", "multipoles/flipflop/c3": 1 })
-	}
 	await app.clear()
 
 	await app.pick("Arithmetic logic unit (ALU)")

@@ -1,4 +1,4 @@
-import type { LibraryComponent, LibraryPreset } from "../ctikz/library.ts"
+import type { LibraryComponent } from "../ctikz/library.ts"
 import { type AnyComponent, readComponent } from "../model/kinds/components.ts"
 import { nodeSymbolKind } from "../model/kinds/nodeSymbol.ts"
 import { pathSymbolKind } from "../model/kinds/pathSymbol.ts"
@@ -11,10 +11,10 @@ const origin = { x: 0, y: 0 }
  *
  * @param option is switched on, as the library has it
  */
-export function createSymbol(symbol: LibraryComponent, preset?: LibraryPreset, option?: string): AnyComponent {
+export function createSymbol(symbol: LibraryComponent, option?: string): AnyComponent {
 	if (option === undefined) {
 		return symbol.type === "node" ?
-				nodeSymbolKind(symbol).create(preset?.options)
+				nodeSymbolKind(symbol).create()
 			:	pathSymbolKind(symbol).create([origin, origin])
 	}
 	const [key, value] = parseOption(option)

@@ -8,7 +8,7 @@ import type { OptionHandler, OptionTable } from "../../../src/scripts/ctikz/opts
 import { generate, header, type ComponentCode } from "./codegen.ts"
 import { ctikzVersion, load } from "./load.ts"
 import { CTIKZ_DIR } from "./source.ts"
-import { buildLibrary, libraryCode, listComponents, listPresets } from "./library.ts"
+import { buildLibrary, libraryCode, listComponents } from "./library.ts"
 import { analyzeOptions } from "./options.ts"
 import { toksToString } from "./tex/tokens.ts"
 import { transpile } from "./transpile.ts"
@@ -198,11 +198,6 @@ for (const { type, id, options, choices } of library) {
 		} catch (err) {
 			console.log(`${id} [${list}]: ${(err as Error).message.slice(0, 100)}`)
 		}
-}
-const { presetOptions } = await import("../../../src/scripts/ctikz/library.ts")
-for (const { id, options } of listPresets()) {
-	const component = library.find((component) => component.id === id)!
-	for (const text of textsOf(component.type, id, presetOptions(component, options))) texts.add(text)
 }
 // The numbers of the pins: the app composes the larger ones from the digits. It gets the width of a digit from the "10".
 for (const text of [...texts]) {

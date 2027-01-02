@@ -4,7 +4,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { libraryEntries } from "../../src/scripts/commands/libraryEntries.ts"
 import { searchLibrary } from "../../src/scripts/commands/librarySearch.ts"
-import { writeComponent } from "../../src/scripts/model/kinds/components.ts"
+import { readComponent, writeComponent } from "../../src/scripts/model/kinds/components.ts"
 
 const savedOptions = (component) => writeComponent(component).options ?? {}
 const names = (text) => searchLibrary(text).map(({ entry }) => entry.name)
@@ -15,10 +15,18 @@ test("every entry is found with its name and its ID", () => {
 		const [first] = searchLibrary(entry.name)
 		// some have the same name
 		assert.equal(first?.entry.name, entry.name)
-		if (entry.symbol && !entry.preset) {
+		if (entry.symbol) {
 			const found = searchLibrary(entry.symbol.id).map((hit) => hit.entry)
 			assert.ok(found.includes(entry), entry.symbol.id)
 		}
+	}
+})
+
+test("hidden components aren't offered, but can be loaded", () => {
+	for (const id of ["double bipole", "one bit adder"]) {
+		assert.ok(!libraryEntries.some(({ symbol }) => symbol?.id === id), id)
+		const component = readComponent({ type: "node", id, position: { x: 0, y: 0 } })
+		assert.equal(component.kind, "node", id)
 	}
 })
 
@@ -58,8 +66,8 @@ test("an option that is found is switched on in the new component", () => {
 	assert.deepEqual(savedOptions(hit.entry.create(hit.option.name)), { bodydiode: true })
 	assert.deepEqual(savedOptions(hit.entry.create()), {})
 	// every option of every component. One that is the default already isn't saved.
-	for (const { symbol, preset, create } of libraryEntries) {
-		if (!symbol || preset) continue
+	for (const { symbol, create } of libraryEntries) {
+		if (!symbol) continue
 		for (const { name } of [...symbol.options, ...symbol.choices.flatMap(({ options }) => options)]) {
 			const component = create(name)
 			assert.equal(component.symbol, symbol.id)

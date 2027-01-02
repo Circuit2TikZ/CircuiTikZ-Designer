@@ -1,5 +1,5 @@
 import * as SVG from "@svgdotjs/svg.js"
-import { type LibraryComponent, type LibraryPreset, presetOptions } from "../ctikz/library"
+import type { LibraryComponent } from "../ctikz/library"
 import { drawNode, drawPathSymbol } from "../ctikz/nodeDrawing"
 import type { PathOp } from "../ctikz/runtime"
 import { measure, toSvg } from "../ctikz/svg"
@@ -13,24 +13,21 @@ let count = 0
 /**
  * The drawing of a new component in the default colors, for the library
  *
- * @param option is switched on
+ * @param options are switched on
  */
 export const createThumbnail = (
 	symbol: LibraryComponent,
-	preset?: LibraryPreset,
-	option?: string,
+	options?: readonly string[],
 	keepsLineWidth?: boolean
-): SVG.Svg => svgOf([{ ops: drawThumbnail(symbol, preset, option) }], keepsLineWidth)
+): SVG.Svg => svgOf([{ ops: drawThumbnail(symbol, options) }], keepsLineWidth)
 
-export function drawThumbnail(symbol: LibraryComponent, preset?: LibraryPreset, option?: string): PathOp[] {
+export function drawThumbnail(symbol: LibraryComponent, options: readonly string[] = []): PathOp[] {
 	const placement = { direction: 0, mirror: false, invert: false, scale: 1, voltageConvention: "noold" }
 	// the first one of each choice that can't be empty
 	const defaults = symbol.choices.filter((choice) => !choice.selectNone).map((choice) => choice.options[0].name)
-	const names = preset ? presetOptions(symbol, preset.options) : [...defaults, ...(option ? [option] : [])]
-	const drawing = drawSafely(symbol.id, names, defaults, { x: 1, y: 1 }, (options) =>
-		symbol.type === "node" ?
-			drawNode(symbol.id, options, null)
-		:	drawPathSymbol(symbol.id, options, null, placement)
+	const names = [...defaults, ...options]
+	const drawing = drawSafely(symbol.id, names, defaults, { x: 1, y: 1 }, (names) =>
+		symbol.type === "node" ? drawNode(symbol.id, names, null) : drawPathSymbol(symbol.id, names, null, placement)
 	)
 	return drawing.ops
 }

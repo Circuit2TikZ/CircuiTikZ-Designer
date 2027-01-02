@@ -31,6 +31,8 @@ export interface CanvasAccess {
 	/** Shows all components, or the origin if there are none */
 	fitView(): void
 	resetView(): void
+	/** Marks a pin of the selected components, by the name of its anchor. Null for none. */
+	showPin(pin: string | null): void
 }
 
 export interface PlacingTool extends Tool {

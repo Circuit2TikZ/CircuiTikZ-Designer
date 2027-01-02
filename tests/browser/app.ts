@@ -270,6 +270,11 @@ export class App {
 	}
 
 	/** The heading of the properties panel: the name of the selected component, or what is selected */
+	/** The buttons over the canvas that turn, flip and delete */
+	get selectionBar() {
+		return this.page.getByRole("toolbar", { name: "Selection" })
+	}
+
 	get panelTitle() {
 		return this.page.locator("#propertiesTitle")
 	}

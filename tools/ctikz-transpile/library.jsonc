@@ -1196,41 +1196,8 @@
 		"current source": "isource",
 	},
 
-	// Buttons of the library for a component with options, which aren't styles of CircuiTikZ: examples of the manual
-	"presets": [
-		{ "id": "bjtnpn", "name": "NPN with two emitters", "options": { "tripoles/bjt/emitters": 2 } },
-		{
-			"id": "bjtpnp",
-			"name": "PNP with three collectors and two emitters",
-			"options": { "tripoles/bjt/collectors": 3, "tripoles/bjt/emitters": 2 },
-		},
-		{
-			"id": "flipflop",
-			"name": "Flip-flop with negated clock and reset",
-			"options": {
-				"multipoles/flipflop/t1": "A",
-				"multipoles/flipflop/t3": "B",
-				"multipoles/flipflop/t6": "Q",
-				"multipoles/flipflop/t4": "\\ctikztextnot{Q}",
-				"multipoles/flipflop/t2": "\\texttt{CLK}",
-				"multipoles/flipflop/c2": 1,
-				"multipoles/flipflop/n2": 1,
-				"multipoles/flipflop/td": "rst",
-				"multipoles/flipflop/nd": 1,
-			},
-		},
-		{
-			"id": "flipflop",
-			"name": "Flip-flop JK with the clock at the bottom",
-			"options": {
-				"multipoles/flipflop/t1": "J",
-				"multipoles/flipflop/t2": "K",
-				"multipoles/flipflop/t6": "Q",
-				"multipoles/flipflop/t4": "\\ctikztextnot{Q}",
-				"multipoles/flipflop/c3": 1,
-			},
-		},
-	],
+	// Not in the library of the app, but in files and the TikZ import
+	"hidden": ["double bipole", "one bit adder"],
 
 	// Components of the manual that the app doesn't have (yet)
 	"skip": [
@@ -1245,7 +1212,7 @@
 		"igct",
 		"crossing",
 		"rectjoinfill",
-		// examples of the manual, see "presets"
+		// examples of the manual
 		"flipflop AB",
 		"flipflop myJK",
 	],

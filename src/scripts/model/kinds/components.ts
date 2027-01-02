@@ -115,6 +115,19 @@ export function titleOf(component: AnyComponent): string {
 	}
 }
 
+/** The name of its symbol in CircuiTikZ, e.g. "nmos". Null for shapes, wires and groups. */
+export function symbolIdOf(component: AnyComponent): string | null {
+	switch (component.kind) {
+		case "path":
+		case "node":
+			return component.symbol
+		case "unknown":
+			return unknownKind.nameOf(component)
+		default:
+			return null
+	}
+}
+
 /**
  * The component, or an unknown one if it can't be drawn: that one is saved as it was, and the others can still be used.
  * The same for the members of a group.

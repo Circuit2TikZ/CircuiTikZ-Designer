@@ -31,7 +31,7 @@ const SCORES = { exactName: -20, exactId: -15, exactAlias: -12, startOfName: -10
 const wordsOf = (text: string): string[] => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []
 
 const candidates = libraryEntries.map((entry): Candidate => {
-	const { name, aliases, group, symbol, preset } = entry
+	const { name, aliases, group, symbol } = entry
 	const id = symbol?.id ?? ""
 	const toFound = ({ name, displayName }: LibraryOption): FoundOption => ({
 		name,
@@ -47,11 +47,7 @@ const candidates = libraryEntries.map((entry): Candidate => {
 		idWords: wordsOf(id),
 		// "Grounds and supply voltages" has nothing to do with AND gates
 		groupWords: wordsOf(group).filter((word) => word !== "and"),
-		// a preset has its own ones
-		options:
-			!symbol || preset ?
-				[]
-			:	[...symbol.options, ...symbol.choices.flatMap(({ options }) => options)].map(toFound),
+		options: !symbol ? [] : [...symbol.options, ...symbol.choices.flatMap(({ options }) => options)].map(toFound),
 	}
 })
 

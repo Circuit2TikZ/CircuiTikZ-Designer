@@ -49,6 +49,11 @@ export class PanelState {
 		return (key) => (fontSizeOf(key, baseFontSize) * 96) / 72.27
 	}
 
+	/** Marks a pin of the selected components on the canvas */
+	public showPin(pin: string | null) {
+		this.app.canvas.showPin(pin)
+	}
+
 	/** What was changed is an undo step now */
 	public finish() {
 		this.app.editor.history.commit()

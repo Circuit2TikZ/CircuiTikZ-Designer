@@ -10,7 +10,7 @@ import type { ComponentView } from "../views/componentView"
 import type { Handle } from "./dragTargets"
 
 /** How far the handle that turns is from the edge of the component, in px at a zoom of 100 % */
-const TURN_OFFSET = 25
+const TURN_OFFSET = 35
 const isForFingers = window.matchMedia("(pointer: coarse)").matches
 /** At least this far from the middle and from the handles at the edge of a shape, if the offset is smaller */
 const TURN_GAP = isForFingers ? 22 : 12

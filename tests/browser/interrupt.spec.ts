@@ -118,7 +118,7 @@ const gestures: Record<string, (app: App) => Promise<void>> = {
 		await app.label.fill("R_{2")
 	},
 	"dragging a slider": async (app) => {
-		await select(app, 6, 7)
+		await select(app, 5.7, 7)
 		await app.tab("Component")
 		await app.panel.getByRole("slider").first().hover()
 		await app.page.mouse.down()

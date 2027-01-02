@@ -2,10 +2,8 @@
 	import { BitsConfig, Tooltip } from "bits-ui"
 	import { SvelteMap } from "svelte/reactivity"
 	import type { App } from "../../commands/app"
-	import { commands, runCommand } from "../../commands/commands"
-	import { titleOf } from "../../model/kinds/components"
+	import { symbolIdOf, titleOf } from "../../model/kinds/components"
 	import type { ViewSettings } from "../../state/viewSettings"
-	import IconButton from "../components/IconButton.svelte"
 	import * as Tabs from "../components/tabs"
 	import Annotations, { type Annotation } from "./Annotations.svelte"
 	import Document from "./Document.svelte"
@@ -55,7 +53,8 @@
 		: panel.selected.length === 1 ? titleOf(panel.selected[0])
 		: `${panel.selected.length} components`
 	)
-	const { rotateLeft, rotateRight, flipHorizontally, flipVertically } = commands
+	/** The name of its symbol in CircuiTikZ */
+	const id = $derived(panel.selected.length === 1 ? symbolIdOf(panel.selected[0]) : null)
 	$effect(() => {
 		document.title = ($view.designName ? `${$view.designName} - ` : "") + "CircuiTikZ Designer"
 	})
@@ -78,23 +77,17 @@
 <BitsConfig defaultPortalTo="#overlays">
 	<Tooltip.Provider delayDuration={600}>
 		<div class="bg-panel flex h-full flex-col overflow-hidden rounded-lg border">
-			<div class="flex h-11 shrink-0 items-center gap-0.5 pr-2 pl-3">
-				<h2
-					class="line-clamp-2 min-w-0 flex-1 text-sm leading-tight font-semibold"
-					id="propertiesTitle"
-					{title}>
+			<div class="flex h-11 shrink-0 items-center gap-2 px-3">
+				<h2 class="line-clamp-2 min-w-0 text-sm leading-tight font-semibold" id="propertiesTitle" {title}>
 					{title}
 				</h2>
-				{#if !isNothing}
-					{#each [rotateLeft, rotateRight, flipHorizontally, flipVertically, commands.delete] as command (command.name)}
-						<IconButton
-							label={command.name}
-							icon={command.icon}
-							shortcut={command.shortcuts?.[0]}
-							isTurned={command === flipVertically}
-							size="icon-sm"
-							onclick={() => runCommand(app, command)} />
-					{/each}
+				{#if id}
+					<span
+						class="bg-muted text-muted-foreground max-w-1/2 shrink-0 cursor-text truncate rounded-md border px-1.5 py-0.5 font-mono text-xs select-text"
+						id="propertiesId"
+						title="Name in CircuiTikZ: {id}">
+						{id}
+					</span>
 				{/if}
 			</div>
 			<Tabs.Root

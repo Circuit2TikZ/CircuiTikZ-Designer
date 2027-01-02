@@ -57,7 +57,7 @@
 		onclick={() => library.place(entry)}>
 		<span class="flex min-h-11 w-full flex-1 items-center justify-center px-2 [--symbol-height:5.5rem]">
 			{#if entry.symbol}
-				<Thumbnail symbol={entry.symbol} preset={entry.preset} />
+				<Thumbnail symbol={entry.symbol} />
 			{:else}
 				<Icon name={entry.icon} size={32} />
 			{/if}
@@ -137,10 +137,7 @@
 								<span
 									class="flex h-9 w-14 shrink-0 items-center justify-center [--symbol-height:2.25rem]">
 									{#if hit.entry.symbol}
-										<Thumbnail
-											symbol={hit.entry.symbol}
-											preset={hit.entry.preset}
-											option={hit.option?.name} />
+										<Thumbnail symbol={hit.entry.symbol} option={hit.option?.name} />
 									{:else}
 										<Icon name={hit.entry.icon} size={24} />
 									{/if}

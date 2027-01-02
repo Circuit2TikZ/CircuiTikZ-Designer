@@ -1,6 +1,6 @@
 import { type Component, createId } from "../component.ts"
 import type { SavedFields } from "../feature.ts"
-import { header, type Row } from "../rows.ts"
+import type { Row } from "../rows.ts"
 import { add, scaled, type Vector } from "../values.ts"
 
 /**
@@ -52,11 +52,6 @@ export const unknownKind = {
 	tikz: (component: Unknown): string =>
 		`% ${component.error ? "component with an error" : "unknown component"}: ${nameOf(component).replace(/\s+/g, " ")}`,
 
-	rows: (component: Unknown): Row<Unknown>[] => [
-		header("info", "Info"),
-		{ type: "info", id: "", category: "info", label: "ID", value: nameOf(component) },
-		...(component.error ?
-			([{ type: "info", id: "", category: "info", label: "Error", value: component.error }] as const)
-		:	[]),
-	],
+	rows: ({ error }: Unknown): Row<Unknown>[] =>
+		error ? [{ type: "info", id: "", category: "info", label: "Error", value: error }] : [],
 }

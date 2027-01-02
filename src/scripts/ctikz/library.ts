@@ -57,6 +57,8 @@ export interface LibraryComponent {
 	/** other words for it that the search finds */
 	aliases?: string[]
 	group: string
+	/** not in the library, only in files and the TikZ import */
+	hidden?: boolean
 	fillable: boolean
 	/**
 	 * The names of the anchors that are offered as pins. The ends of a path component are not in the list. A name with a
@@ -71,25 +73,6 @@ export interface LibraryComponent {
 	pinLabels?: LabeledShape
 	/** the texts inside of it that can be set, see blockTexts.ts */
 	texts?: BlockText[]
-}
-
-/** A button of the library for a component with labels of its pins or with numbers. It is saved and exported like the component. */
-export interface LibraryPreset {
-	/** the component */
-	id: string
-	name: string
-	/** like in save files */
-	options: SavedOptions
-}
-
-/** The options of a preset as TikZ options */
-export function presetOptions(
-	{ pinLabels, numbers }: { pinLabels?: LabeledShape; numbers?: LibraryNumber[] },
-	options: SavedOptions
-): string[] {
-	return pinLabels ?
-			labelList(pinLabels, options)
-		:	numberOptions(numbers ?? [], options as Record<string, number>, true)
 }
 
 /** The parameters of a drawing by their keys, see PreparedShape */

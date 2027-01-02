@@ -15,6 +15,8 @@ export interface InputProps<T extends Type> {
 	preview?: Preview | null
 	/** The font size of an entry of a choice in px, if the choice is about font sizes */
 	sizeOf?: ((key: string) => number) | null
+	/** Marks a pin on the canvas, null for none */
+	showPin?: (pin: string | null) => void
 	/** The user is finished with the change: it is an undo step */
 	finish: () => void
 }

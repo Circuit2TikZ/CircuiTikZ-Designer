@@ -255,7 +255,7 @@ body {
 @media (min-width: 744px) {
 	#properties {
 		flex: none;
-		width: 21.5rem;
+		width: clamp(21.5rem, 30vw, 25rem);
 	}
 }
 

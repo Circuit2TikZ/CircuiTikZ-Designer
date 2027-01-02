@@ -12,7 +12,7 @@ import { nodeScaleRow } from "../features/scale.ts"
 import { symbolColors, symbolColorsRows, symbolColorsTikz } from "../features/symbolColors.ts"
 import { symbolOptions, type WithSymbolOptions } from "../features/symbolOptions.ts"
 import { flip, matrixOf, nodePlace, nodePlaceTikz } from "../geometry/nodePlace.ts"
-import { header, type Row } from "../rows.ts"
+import type { Row } from "../rows.ts"
 import { buildTikzStringFromNodeCommand, type TikzContext } from "../tikz.ts"
 import { add, type Matrix, type Vector } from "../values.ts"
 
@@ -90,8 +90,7 @@ function createNodeSymbolKind(symbol: LibraryComponent) {
 		symbol,
 		read,
 
-		/** @param preset the options of a new component, see LibraryPreset */
-		create: (preset?: SavedOptions): NodeSymbol => read({ position: { x: 0, y: 0 }, options: preset }),
+		create: (): NodeSymbol => read({ position: { x: 0, y: 0 } }),
 
 		write: (component: NodeSymbol): Record<string, unknown> => ({
 			...structuredClone(component.unknown),
@@ -197,8 +196,6 @@ function createNodeSymbolKind(symbol: LibraryComponent) {
 				...options.rows(component, otherDrawn),
 				...(hasBodyDiode ? [bodyDiodeRow(component, showsBodyDiode(component))] : []),
 				...colors.filter((row) => !isStroke(row)),
-				header("info", "Info"),
-				{ type: "info", id: "", category: "info", label: "ID", value: shape },
 			]
 		},
 	}

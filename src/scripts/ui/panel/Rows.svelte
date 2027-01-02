@@ -34,6 +34,7 @@
 				rows={row.rows}
 				preview={panel.previewOf(row)}
 				sizeOf={panel.fontSizesOf(row)}
+				showPin={(pin) => panel.showPin(pin)}
 				change={(valuesOf) => panel.change(row, valuesOf)}
 				finish={() => panel.finish()} />
 		{/each}

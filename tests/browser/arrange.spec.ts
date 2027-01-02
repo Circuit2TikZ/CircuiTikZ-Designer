@@ -224,8 +224,8 @@ test("groups are moved, rotated, nested, exported and taken apart", async ({ app
 		await app.press("Control+a")
 		await app.button("Group").click()
 		await app.place("g", [9, 2])
-		await app.place("g", [11, 2])
-		await app.drag([8.5, 3], [11.5, 1])
+		await app.place("g", [10, 2])
+		await app.drag([8.5, 3], [10.5, 1])
 		await app.button("Group").click()
 		await app.press("Control+a")
 		await app.button("Ungroup").click()
@@ -384,6 +384,32 @@ test("the eraser removes what it touches, as one undo step", async ({ app, page 
 	expect(await app.save()).toBe(before)
 })
 
+test("the buttons over the canvas are only enabled if they do something", async ({ app, page }) => {
+	const button = (name: string) => app.selectionBar.getByRole("button", { name })
+	await expect(button("Delete")).toBeDisabled()
+	await expect(button("Flip vertically")).toBeDisabled()
+	// something that is being placed can be turned, but not deleted
+	await app.press("g")
+	await expect(button("Flip vertically")).toBeEnabled()
+	await expect(button("Delete")).toBeDisabled()
+	await app.click(4, 4)
+	await app.press("Escape")
+	await button("Delete").click()
+	expect(await app.components()).toEqual([])
+	await expect(button("Delete")).toBeDisabled()
+
+	// the whole drawing is below the toolbar
+	await app.importText("\\node[ground] at (4, 4) {}; \\node[ground] at (4, 14) {};")
+	await page.locator("#fitViewButton").click()
+	const { y, height } = await app.selectionBar.boundingBox()
+	const top = await page
+		.locator("#canvas")
+		.evaluate(
+			(canvas: SVGSVGElement) => new DOMPoint(0, (-14 * 96) / 2.54).matrixTransform(canvas.getScreenCTM()).y
+		)
+	expect(top).toBeGreaterThan(y + height)
+})
+
 test("components are rotated and flipped, also while they are placed", async ({ app }) => {
 	// components are rotated and flipped, also
 	{
@@ -395,10 +421,10 @@ test("components are rotated and flipped, also while they are placed", async ({ 
 			expect((await app.components())[0].rotation).toBe(45)
 			await app.button("Rotate 45° clockwise").click()
 			expect((await app.components())[0].rotation).toBeUndefined()
-			await app.panel.getByRole("button", { name: "Flip horizontally" }).click()
+			await app.selectionBar.getByRole("button", { name: "Flip horizontally" }).click()
 			const flipped = await app.exportTikz()
 			expect(flipped).toMatch(/xscale=-1|yscale=-1/)
-			await app.panel.getByRole("button", { name: "Flip horizontally" }).click()
+			await app.selectionBar.getByRole("button", { name: "Flip horizontally" }).click()
 			expect(await app.exportTikz()).not.toMatch(/scale=-1/)
 		}
 		await app.clear()

@@ -7,6 +7,7 @@ import type { Box } from "../model/measure"
 import type { ComponentId } from "../model/component"
 import type { ViewSettings, ViewValues } from "../state/viewSettings"
 import { isTouch } from "./keys"
+import { PinHighlight } from "./pinHighlight"
 import { SnapCursor } from "./snapping/snapCursor"
 import { Snapping } from "./snapping/snapping"
 import { DragTargets } from "./tools/dragTargets"
@@ -44,6 +45,7 @@ export class Canvas implements CanvasAccess {
 	public readonly snapping: Snapping
 	public readonly cursor: SnapCursor
 	private readonly handles: SelectionHandles
+	private readonly pinHighlight: PinHighlight
 
 	/**
 	 * Needed for window size changes to reconstruct the old zoom level.
@@ -123,6 +125,11 @@ export class Canvas implements CanvasAccess {
 			if (event !== "step") this.views.showSelection()
 		})
 		this.handles = new SelectionHandles(this)
+		this.pinHighlight = new PinHighlight(this)
+	}
+
+	public showPin(pin: string | null) {
+		this.pinHighlight.show(pin)
 	}
 
 	public get position(): CanvasPosition {
@@ -181,7 +188,10 @@ export class Canvas implements CanvasAccess {
 
 		if (bbox) {
 			let canvasBox = this.svg.viewbox()
-			let zoomFactor = Math.min(canvasBox.w / bbox.w, canvasBox.h / bbox.h) * 0.98 // sligtly more zoomed out
+			// the toolbar covers the upper edge
+			const { clientHeight } = this.svg.node
+			const covered = document.getElementById("toolbar").offsetHeight / clientHeight
+			let zoomFactor = Math.min(canvasBox.w / bbox.w, (canvasBox.h * (1 - covered)) / bbox.h) * 0.98 // sligtly more zoomed out
 			if (zoomFactor * this.zoomCurrent > ZOOM_MAX) {
 				zoomFactor = ZOOM_MAX / this.zoomCurrent
 			} else if (zoomFactor * this.zoomCurrent < ZOOM_MIN) {
@@ -192,6 +202,8 @@ export class Canvas implements CanvasAccess {
 			this.svg.viewbox(canvasBox)
 			this.zoomCurrent *= zoomFactor
 			this.svg.zoom(this.zoomCurrent, new SVG.Point(bbox.cx, bbox.cy))
+			const { x, y, w, h } = this.svg.viewbox()
+			this.svg.viewbox(x, y - (h * covered) / 2, w, h)
 			this.onResizeCanvas()
 		} else {
 			this.resetView()

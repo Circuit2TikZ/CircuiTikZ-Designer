@@ -21,6 +21,9 @@ import type { DefaultField } from "./dialogs/globalDefaults"
 import type { OptionValue } from "../save/legacyOptions"
 import { createThumbnail, drawThumbnail, svgOf } from "./thumbnail"
 
+/** Options that only have an effect together with another one, by their key. The pictures are drawn with both. */
+const NEEDED_OPTIONS: Record<string, string> = { upper: "oo upper winding=0.7" }
+
 /** Null for an entry that has no look of its own, e.g. "none" */
 export type Preview<Key = string> = (key: Key) => SVG.Svg | null
 
@@ -32,7 +35,14 @@ export type Preview<Key = string> = (key: Key) => SVG.Svg | null
  */
 export function previewOfRow(editor: Editor, component: AnyComponent, row: RowOf<"choice">): Preview | null {
 	const { id } = row
-	const changed = (key: string) => ({ ...component, ...row.set(key) }) as AnyComponent
+	const changed = (key: string) => {
+		const other = { ...component, ...row.set(key) } as AnyComponent
+		if (other.kind !== "path" || !("options" in other)) return other
+		const { options } = other
+		const needed = Object.values(options.choices).flatMap((name) => NEEDED_OPTIONS[name.split("=")[0]] ?? [])
+		const switches = { ...options.switches, ...Object.fromEntries(needed.map((name) => [name, true])) }
+		return { ...other, options: { ...options, switches } }
+	}
 	if (id === "options:poles_start") return (key) => poleAt(key, 1)
 	if (id === "options:poles_end") return (key) => poleAt(key, -1)
 	if (id === "arrows:start") return (key) => arrowTip(key, -1)
@@ -67,13 +77,23 @@ export function previewOfDefault(editor: Editor, field: DefaultField): Preview<O
 	if (sample) {
 		// as in `to[…]`, or as an option of a node
 		const prefix = sample.type === "node" ? "circuitikz/" : ""
-		const optionOf = (value: OptionValue) => `${prefix}${key}=${value}`
+		const optionsOf = (value: OptionValue) => [
+			...(key in NEEDED_OPTIONS ? [NEEDED_OPTIONS[key]] : []),
+			`${prefix}${key}=${value}`,
+		]
+		const pictureOf = (value: OptionValue) => {
+			const picture = createThumbnail(sample, optionsOf(value))
+			return key === "logic ports origin" ? withOrigin(picture) : picture
+		}
 		// some values can only be seen together with other options
-		const looks = [...field.values.keys()].map((value) =>
-			JSON.stringify(drawThumbnail(sample, undefined, optionOf(value)))
-		)
+		const looks = [...field.values.keys()].map((value) => JSON.stringify(drawThumbnail(sample, optionsOf(value))))
 		if (new Set(looks).size === 1) return null
-		return (value) => createThumbnail(sample, undefined, optionOf(value))
+		// with the same part of the canvas in all pictures: some values only change the size or the place
+		let frame: SVG.Box | null = null
+		return (value) => {
+			frame ??= [...field.values.keys()].map((each) => pictureOf(each).viewbox()).reduce((a, b) => a.merge(b))
+			return pictureOf(value).viewbox(frame)
+		}
 	}
 	if (key !== "voltage") return null
 	return (value) => {
@@ -83,6 +103,12 @@ export function previewOfDefault(editor: Editor, field: DefaultField): Preview<O
 		const layout = pathSymbolKind(symbolOf(component)).layout(component, editor.surroundings)
 		return voltageOf(component, layout)
 	}
+}
+
+/** Marks the point at which a node is placed */
+function withOrigin(svg: SVG.Svg): SVG.Svg {
+	svg.circle(9).center(0, 0).fill("var(--primary)")
+	return svg
 }
 
 /** The points of a path component in a picture, 2 cm apart */

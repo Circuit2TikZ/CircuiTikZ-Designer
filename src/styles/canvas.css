@@ -67,6 +67,14 @@
 		auto;
 }
 
+/* The pin whose row in the panel is used */
+.pinHighlight {
+	stroke: var(--canvas-handle);
+	stroke-width: 8px;
+	stroke-linecap: round;
+	opacity: 0.55;
+}
+
 /* Handles can also be caught beside them with a finger: 10 px more on each side, whatever the zoom is */
 @media (pointer: coarse) {
 	.handleArea {

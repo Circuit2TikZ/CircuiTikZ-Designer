@@ -1,5 +1,5 @@
-import { LIBRARY, PRESETS } from "../../generated/ctikz/library.ts"
-import type { LibraryComponent, LibraryPreset } from "../ctikz/library.ts"
+import { LIBRARY } from "../../generated/ctikz/library.ts"
+import type { LibraryComponent } from "../ctikz/library.ts"
 import type { AnyComponent } from "../model/kinds/components.ts"
 import { ellipseKind } from "../model/kinds/ellipse.ts"
 import { pathLineKinds } from "../model/kinds/pathLine.ts"
@@ -19,7 +19,6 @@ export interface LibraryEntry {
 	readonly aliases: readonly string[]
 	/** What the thumbnail shows, missing for lines and shapes: they have an icon */
 	readonly symbol?: LibraryComponent
-	readonly preset?: LibraryPreset
 	readonly icon?: string
 	/** For a wire: whether all its segments are straight */
 	readonly onlyStraight?: boolean
@@ -59,24 +58,14 @@ const shapes: LibraryEntry[] = [
 	shape("Open", "open_ends", "", () => pathLineKinds.open.create([origin, origin])),
 ]
 
-const symbols = LIBRARY.flatMap((symbol): LibraryEntry[] => {
-	const shared = { group: symbol.group, aliases: symbol.aliases ?? [], symbol }
-	return [
-		{
-			...shared,
-			key: `${symbol.type}:${symbol.id}`,
-			name: symbol.name,
-			create: (option) => createSymbol(symbol, undefined, option),
-		},
-		...PRESETS.filter(({ id }) => id === symbol.id).map((preset) => ({
-			...shared,
-			key: `preset:${preset.name}`,
-			name: preset.name,
-			preset,
-			create: () => createSymbol(symbol, preset),
-		})),
-	]
-})
+const symbols = LIBRARY.filter(({ hidden }) => !hidden).map((symbol): LibraryEntry => ({
+	key: `${symbol.type}:${symbol.id}`,
+	name: symbol.name,
+	group: symbol.group,
+	aliases: symbol.aliases ?? [],
+	symbol,
+	create: (option) => createSymbol(symbol, option),
+}))
 
 /** In the order of the library */
 export const libraryEntries: readonly LibraryEntry[] = [...shapes, ...symbols]

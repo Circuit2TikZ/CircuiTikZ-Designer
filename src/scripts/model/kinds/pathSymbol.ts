@@ -14,7 +14,7 @@ import { symbolColors, symbolColorsRows, symbolColorsTikz } from "../features/sy
 import { symbolOptions, type WithSymbolOptions } from "../features/symbolOptions.ts"
 import * as twoPoints from "../geometry/twoPoints.ts"
 import { voltage, voltageRows, voltageTikz } from "../features/voltage.ts"
-import { header, type Row } from "../rows.ts"
+import type { Row } from "../rows.ts"
 import type { Surroundings } from "../surroundings.ts"
 import { buildTikzStringFromPathCommand } from "../tikz.ts"
 import { type Matrix, placementMatrix, rounded, transformed, type Vector } from "../values.ts"
@@ -229,8 +229,6 @@ function createPathSymbolKind(symbol: LibraryComponent) {
 				...voltageRows(component, style, path),
 				...currentRows(component, path),
 				...options.rows(component, otherDrawn),
-				header("info", "Info"),
-				{ type: "info", id: "", category: "info", label: "ID", value: style },
 			]
 		},
 	}
