@@ -1,8 +1,9 @@
 import * as SVG from "@svgdotjs/svg.js"
 import { type AnnotationHandle, annotationHandles } from "../../commands/annotationHandles"
-import { startTurn, type Turn } from "../../commands/turn"
+import { movementOf, startTurn, type Turn } from "../../commands/turn"
+import type { Component } from "../../model/component"
 import type { AnyComponent } from "../../model/kinds/components"
-import { rotated, sub, type Vector } from "../../model/values"
+import { add, rotated, sub, type Vector } from "../../model/values"
 import { boxOf } from "../../model/geometry/points"
 import type { Canvas } from "../canvas"
 import { resizeHandle } from "../selectionHelper"
@@ -19,6 +20,9 @@ const TURN_CLEARANCE = isForFingers ? 16 : 9
 
 /** Of its dot */
 const TURN_RADIUS = 3
+/** From its middle to the text with the angle. A finger covers more of it. */
+const ANGLE_DISTANCE = isForFingers ? 30 : 13
+const ANGLE_FONT_SIZE = 8
 
 /** Counterclockwise, in degrees */
 const angleTo = (from: Vector, to: Vector) => (Math.atan2(from.y - to.y, to.x - from.x) * 180) / Math.PI
@@ -35,8 +39,14 @@ export class SelectionHandles {
 	private readonly elements = new Map<string, SVG.Element>()
 	/** From the middle that it is turned around to the handle */
 	private turnLine: SVG.Line | null = null
-	/** Where the handle that turns is while it is dragged, otherwise null */
-	private turnedTo: Vector | null = null
+	/** While the handle that turns is dragged: where it is, and the angle to show */
+	private turning: { at: Vector; middle: Vector; angle: number } | null = null
+	private angleText: SVG.Text | null = null
+	/**
+	 * What the components were turned around last, and what they were then. The middle of their box is somewhere else
+	 * after that: with a new one for each turn, they would wander and not come back.
+	 */
+	private pivot: { middle: Vector; components: readonly Component[] } | null = null
 
 	constructor(private readonly canvas: Canvas) {
 		const { document, selection, history } = canvas.editor
@@ -77,7 +87,8 @@ export class SelectionHandles {
 		this.turnHandle = null
 		this.turnLine?.remove()
 		this.turnLine = null
-		this.turnedTo = null
+		this.endTurning()
+		this.pivot = null
 		elements.forEach((element) => this.remove(element))
 	}
 
@@ -110,8 +121,10 @@ export class SelectionHandles {
 				},
 				dragMove: (mouse, event) => move(mouse, event),
 				dragEnd: () => {
-					this.turnedTo = null
+					const middle = this.turning?.middle
+					this.endTurning()
 					if (!ids.every((id) => document.has(id))) return false
+					if (middle) this.pivot = { middle, components: ids.map((id) => document.get(id)) }
 					this.update()
 					return state() !== before
 				},
@@ -122,7 +135,11 @@ export class SelectionHandles {
 	//---------------------------------------------------- turning -----------------------------------------------------
 
 	private updateTurnHandle() {
-		const turn = startTurn(this.canvas.editor, this.ids)
+		if (this.turning) {
+			this.placeTurnHandle(this.turning.at, this.turning.middle)
+			return
+		}
+		const turn = startTurn(this.canvas.editor, this.ids, this.middleOfLastTurn())
 		if (!turn) return
 		if (!this.turnHandle) {
 			this.turnLine = this.canvas.marks.line(0, 0, 0, 0).stroke({ color: "var(--canvas-handle)", width: 0.5 })
@@ -130,7 +147,17 @@ export class SelectionHandles {
 			this.turnHandle = createTurnHandle(this.canvas.marks)
 			this.add(this.turnHandle, "turn", (mouse) => this.startTurning(mouse))
 		}
-		this.placeTurnHandle(this.turnedTo ?? this.placeOfTurnHandle(turn), turn.middle)
+		this.placeTurnHandle(this.placeOfTurnHandle(turn), turn.middle)
+	}
+
+	/** It moves with the components. Null if they weren't turned, or were changed after that. */
+	private middleOfLastTurn(): Vector | null {
+		if (!this.pivot) return null
+		const { document } = this.canvas.editor
+		const components = this.ids.map((id) => document.get(id))
+		const movement = movementOf(this.pivot.components, components)
+		this.pivot = movement && { middle: add(this.pivot.middle, movement), components }
+		return this.pivot?.middle ?? null
 	}
 
 	private placeOfTurnHandle(turn: Turn): Vector {
@@ -149,16 +176,41 @@ export class SelectionHandles {
 		this.turnLine?.plot(middle.x, middle.y, end.x, end.y)
 	}
 
+	/** Beside the handle, on the side that is away from the components */
+	private showAngle({ at, middle, angle }: { at: Vector; middle: Vector; angle: number }) {
+		if (!this.angleText) {
+			this.angleText = this.canvas.marks.text("").addClass("turnAngle").addClass("pointerNone")
+			this.angleText.attr({ "font-size": ANGLE_FONT_SIZE, "text-anchor": "middle" })
+		}
+		// -180° is shown like 180°, and never as -0
+		const degrees = Number(angle.toFixed(1)) || 0
+		const text = `${degrees === -180 ? 180 : degrees}°`
+		const direction = (angleTo(middle, at) * Math.PI) / 180
+		const [x, y] = [Math.cos(direction), -Math.sin(direction)]
+		// the text is wider than high
+		const distance = ANGLE_DISTANCE + Math.abs(x) * text.length * ANGLE_FONT_SIZE * 0.25
+		this.angleText.node.textContent = text
+		this.angleText.attr({ x: at.x + x * distance, y: at.y + y * distance + ANGLE_FONT_SIZE * 0.35 })
+	}
+
+	private endTurning() {
+		this.turning = null
+		this.angleText?.remove()
+		this.angleText = null
+	}
+
 	private startTurning(start: Vector): Handle["dragMove"] {
-		const turn = startTurn(this.canvas.editor, this.ids)
+		const turn = startTurn(this.canvas.editor, this.ids, this.middleOfLastTurn())
 		const { middle } = turn
 		const radius = new SVG.Point(sub(start, middle)).abs()
 		return (mouse, event) => {
 			const angle = angleTo(middle, mouse)
-			this.turnedTo = rotated({ x: middle.x + radius, y: middle.y }, angle, middle)
-			turn.to(turn.angle + angle - angleTo(middle, start), event.shiftKey)
+			const at = rotated({ x: middle.x + radius, y: middle.y }, angle, middle)
+			this.turning = { at, middle, angle: turn.angle }
+			this.turning.angle = turn.to(turn.angle + angle - angleTo(middle, start), event.shiftKey)
 			// also if the angle is still the same step
-			this.placeTurnHandle(this.turnedTo, middle)
+			this.placeTurnHandle(at, middle)
+			this.showAngle(this.turning)
 		}
 	}
 

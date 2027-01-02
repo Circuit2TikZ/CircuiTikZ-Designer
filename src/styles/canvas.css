@@ -80,3 +80,14 @@
 		vector-effect: non-scaling-stroke;
 	}
 }
+
+/* The angle while something is turned. The outline keeps it readable on top of components. */
+.turnAngle {
+	fill: var(--canvas-handle);
+	stroke: var(--background-color);
+	stroke-width: 2px;
+	stroke-linejoin: round;
+	paint-order: stroke;
+	font-family: var(--font-sans, sans-serif);
+	font-weight: 600;
+}
