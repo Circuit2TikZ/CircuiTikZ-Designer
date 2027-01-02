@@ -9,11 +9,9 @@ updates:
           npm-dependencies:
               patterns: ["*"]
       ignore:
-          # TypeScript 7 was held back for Parcel. Check svelte-check and the type errors, then bump it manually.
+          # TypeScript 7 works, but svelte-check calls its support experimental and needs another package for it. Without
+          # a benefit except faster checks, wait until that is stable, then bump it manually.
           - dependency-name: typescript
-            update-types: ["version-update:semver-major"]
-          # hotkeys-js 4.x was held back because it didn't work with Parcel. Check all shortcuts, then bump it manually.
-          - dependency-name: hotkeys-js
             update-types: ["version-update:semver-major"]
           # The svgo version changes the generated tools/symbol-convert/symbols.svg. Update it manually together with
           # the symbols, see tools/symbol-convert/README.md.

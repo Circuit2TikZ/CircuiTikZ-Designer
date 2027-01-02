@@ -6,11 +6,11 @@ test("a circuit is drawn with the mouse", async ({ app, page }) => {
 	expect(await app.exportTikz()).toContain("\\draw (2, 5) to[american resistor] (4, 5);")
 	await app.place("c", [6, 3], [6, 1])
 
-	// a wire that snaps to both, ended with Enter
+	// a wire that snaps to both, ended with Enter on the number pad, which hotkeys-js sees as another key
 	await app.press("w")
 	await app.click(4, 5)
 	await app.click(6, 3)
-	await app.press("Enter")
+	await app.press("NumpadEnter")
 	const [resistor, capacitor, wire] = await app.components()
 	expect(wire.type).toBe("wire")
 	expect(wire.points[0]).toEqual(resistor.points[1])

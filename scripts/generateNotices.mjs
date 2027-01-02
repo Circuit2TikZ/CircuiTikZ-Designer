@@ -31,7 +31,7 @@ const OVERRIDES = {
 	[ICON_FONT_PACKAGE]: {
 		license: "Apache-2.0",
 		textFile: "src/fonts/LICENSE-material-symbols.txt",
-		note: "Material Symbols by Google. The metadata of the npm package says OFL-1.1, which doesn't match the license Google publishes for the font.",
+		note: "Material Symbols by Google.",
 	},
 }
 

@@ -15,4 +15,3 @@ Both fonts are bundled with the app and redistributed under their own licenses, 
 The toolbar and menu icons are the font _Material Symbols Outlined_ (weight 400), used as ligatures (`<span class="icon">save</span>`). It comes from the npm package `@fontsource/material-symbols-outlined` and is declared at the end of `src/styles/app.css`, so new versions arrive with the dependency updates. If an icon name that is new in the font doesn't render, update that package.
 
 - License: **Apache License 2.0**, see `LICENSE-material-symbols.txt` (copied from https://github.com/google/material-design-icons at commit `10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7`). Copyright Google LLC. Apache 2.0 is compatible with the GPL-3.0 of this project.
-- The fontsource package labels the font "OFL-1.1" in its metadata, which doesn't match the license Google publishes for Material Symbols. Google's license is the one that applies here.
