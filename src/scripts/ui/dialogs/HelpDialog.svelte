@@ -106,6 +106,12 @@
 		[
 			"Component",
 			[
+				{ what: "Position", text: "In cm with y upwards, like in TikZ." },
+				{
+					what: "Align, distribute",
+					text: "For several components. They are aligned to the one that you click again, or to each other.",
+				},
+				{ what: "Group", text: "Its members are selected, moved and turned together." },
 				{
 					what: "Options",
 					text: "What the symbol looks like, e.g. the poles at its ends or the number of inputs.",
@@ -127,16 +133,10 @@
 			],
 		],
 		[
-			"Arrange",
+			"Layers",
 			[
-				{ what: "Position", text: "In cm with y upwards, like in TikZ." },
 				{
-					what: "Align, distribute",
-					text: "For several components. They are aligned to the one that you click again, or to each other.",
-				},
-				{ what: "Group", text: "Its members are selected, moved and turned together." },
-				{
-					what: "Layers",
+					what: "Order",
 					text: "What is higher in the list covers what is below. Drag an entry or use the buttons above the list.",
 				},
 			],

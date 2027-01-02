@@ -185,7 +185,7 @@ export class App {
 	}
 
 	/** Opens a tab of the panel. It stays open as long as the selected components have it. */
-	async tab(name: "Component" | "Annotations" | "Arrange") {
+	async tab(name: "Component" | "Annotations" | "Layers") {
 		await this.panel.getByRole("tab", { name }).click()
 	}
 

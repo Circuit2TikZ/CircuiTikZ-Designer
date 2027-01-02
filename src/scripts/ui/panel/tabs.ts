@@ -20,12 +20,15 @@ export interface Tab {
 	readonly topics: readonly Topic[]
 }
 
+/** Also without a selection */
+export const LAYERS: Tab = { id: "layers", name: "Layers", topics: ["layers"] }
+
 /**
- * Component: what it is and how it looks, also the text of a rectangle. Annotations: what is added to it. Arrange: where
- * it is (x, y) and what it is in front of (z).
+ * Component: where it is, what it is and how it looks, also the text of a rectangle. Annotations: what is added to it.
+ * Layers: what it is in front of. Nothing there depends on the selection, so the list stays still when it is clicked.
  */
 export const TABS: readonly Tab[] = [
-	{ id: "component", name: "Component", topics: ["what", "orientation", "style", "info"] },
+	{ id: "component", name: "Component", topics: ["place", "what", "orientation", "style", "info"] },
 	{ id: "annotations", name: "Annotations", topics: ["annotations"] },
-	{ id: "arrange", name: "Arrange", topics: ["place", "layers"] },
+	LAYERS,
 ]

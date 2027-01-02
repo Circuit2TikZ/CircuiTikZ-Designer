@@ -15,7 +15,7 @@
 	import Place from "./Place.svelte"
 	import Rows from "./Rows.svelte"
 	import Together from "./Together.svelte"
-	import { CATEGORIES, type Tab, TABS, type Topic } from "./tabs"
+	import { CATEGORIES, LAYERS, type Tab, TABS, type Topic } from "./tabs"
 
 	/** Shows the properties of what is selected, or the settings of the document if nothing is */
 	let { app, view, panel }: { app: App; view: ViewSettings; panel: PanelState } = $props()
@@ -27,11 +27,7 @@
 		CATEGORIES[topic].length === 0 || rowsOf(topic).some(({ type }) => type !== "header")
 	const tabs = $derived<readonly Tab[]>(
 		isNothing ?
-			[
-				{ id: "document", name: "Document", topics: [] },
-				// the same as with a selection: the list stays open
-				{ id: "arrange", name: "Layers", topics: ["layers"] },
-			]
+			[{ id: "document", name: "Document", topics: [] }, LAYERS]
 		:	TABS.map((tab) => ({ ...tab, topics: tab.topics.filter(hasContent) })).filter(
 				({ topics }) => topics.length > 0
 			)
@@ -41,7 +37,7 @@
 	const active = $derived(tabs.find(({ id }) => id === wanted) ?? tabs[0])
 
 	// not of the list itself: the groups stay open while another tab is shown
-	const layers = $derived(new LayersState(app, () => (wanted = "arrange")))
+	const layers = $derived(new LayersState(app, () => (wanted = LAYERS.id)))
 
 	/** The texts of the annotations that were switched off, until something else is selected */
 	const hidden = $derived.by(() => {
@@ -119,10 +115,7 @@
 					<!-- not new for each selection, which is often made here -->
 					{#if active.topics.includes("layers")}
 						<section aria-label="Layers">
-							{#if !isNothing}
-								<h3 class="pt-3 pb-1 font-semibold">Layers</h3>
-								<div class="pb-2"><Order {app} {panel} /></div>
-							{/if}
+							<div class="mb-3 border-b pb-3"><Order {app} {panel} /></div>
 							<Layers {app} {layers} />
 						</section>
 					{/if}

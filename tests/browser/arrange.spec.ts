@@ -106,7 +106,6 @@ test("components are aligned and distributed", async ({ app, page }) => {
 	// components are aligned, also
 	{
 		await load(app, node("circ", 2, 2), node("ocirc", 4, 3), node("diamondpole", 6, 5))
-		await app.tab("Arrange")
 		await app.button("Align centers vertically").click()
 		const heights = (await positions(app)).map(([, y]) => y)
 		expect(new Set(heights).size).toBe(1)
@@ -139,7 +138,7 @@ test("the drawing order of one and of several components is changed", async ({ a
 		await load(app, node("circ", 2, 2), node("ocirc", 4, 2), node("diamondpole", 6, 2))
 		await app.click(8, 6)
 		await app.click(2, 2)
-		await app.tab("Arrange")
+		await app.tab("Layers")
 		await app.button("One step forward").click()
 		expect(await ids(app)).toEqual(["ocirc", "circ", "diamondpole"])
 		await app.button("To the front").click()
@@ -180,7 +179,6 @@ test("groups are moved, rotated, nested, exported and taken apart", async ({ app
 	// a group is moved
 	{
 		await load(app, node("circ", 2, 2), node("ocirc", 4, 2))
-		await app.tab("Arrange")
 		await app.button("Group").click()
 		await expect(app.panelTitle).toHaveText("Group")
 		let [group, ...others] = await app.components()
@@ -244,7 +242,6 @@ test("groups are moved, rotated, nested, exported and taken apart", async ({ app
 test("one component is turned with its handle, in steps or freely", async ({ app, page }) => {
 	const rotation = async () => (await app.components())[0].rotation ?? 0
 	await app.place("n", [4, 4])
-	await app.tab("Arrange")
 	// to the left of the component
 	await app.dragHandle("turn", -3, -1.4)
 	expect(await rotation()).toBe(90)
@@ -416,7 +413,6 @@ test("components are rotated and flipped, also while they are placed", async ({ 
 		// components are rotated by 45
 		{
 			await app.place("n", [4, 4])
-			await app.tab("Arrange")
 			await app.button("Rotate 45° counterclockwise").click()
 			expect((await app.components())[0].rotation).toBe(45)
 			await app.button("Rotate 45° clockwise").click()
@@ -504,6 +500,7 @@ test("the layers select, order and open groups", async ({ app, page }) => {
 		)
 	)
 	await app.resetView()
+	await app.tab("Layers")
 	await expect(layers.locator("button[aria-pressed]")).toHaveCount(3)
 
 	// dragged to the back, and back with one step
@@ -573,7 +570,7 @@ test("the component of the layer with the mouse is marked on the canvas", async 
 	)
 	await app.resetView()
 	await app.click(2, 7)
-	await page.getByRole("tab", { name: "Layers" }).click()
+	await app.tab("Layers")
 	await expect(marks).toHaveCount(0)
 	await layer("Rectangle").hover()
 	await expect(marks).toHaveCount(1)
@@ -591,8 +588,7 @@ test("the component of the layer with the mouse is marked on the canvas", async 
 
 	// also gone if the layer disappears under the mouse, and hovering changes neither the selection nor the circuit
 	await layer("Rectangle").locator("button[aria-pressed]").click()
-	// what the panel shows for the selection has moved the list
-	await layer("Rectangle").hover()
+	// nothing in this tab moves with a selection, so the mouse is still on the layer
 	await expect(marks).toHaveCount(1)
 	await app.press("Delete")
 	await expect(layer("Rectangle")).toHaveCount(0)
@@ -600,4 +596,30 @@ test("the component of the layer with the mouse is marked on the canvas", async 
 	await expect(marks).toHaveCount(0)
 	await app.press("Control+z")
 	expect(await app.components()).toHaveLength(2)
+})
+
+test("the list of layers doesn't move when something is selected", async ({ app, page }) => {
+	const layers = page.getByRole("region", { name: "Layers" })
+	const heights = () =>
+		layers.locator("button").evaluateAll((all) => all.map((button) => Math.round(button.getBoundingClientRect().y)))
+	const toFront = app.button("To the front")
+	await load(app, node("circ", 2, 2), node("npn", 4, 2))
+	await app.click(8, 6)
+	await app.tab("Layers")
+	const before = await heights()
+	await expect(toFront).toBeDisabled()
+
+	await layers.locator("button[aria-pressed]").last().click()
+	await expect(app.panelTitle).not.toHaveText("Nothing selected")
+	await expect(toFront).toBeEnabled()
+	expect(await heights()).toEqual(before)
+	await toFront.click()
+	expect(await ids(app)).toEqual(["npn", "circ"])
+
+	await app.press("Control+a")
+	await expect(app.panelTitle).toHaveText("2 components")
+	expect(await heights()).toEqual(before)
+	await app.click(8, 6)
+	await expect(toFront).toBeDisabled()
+	expect(await heights()).toEqual(before)
 })

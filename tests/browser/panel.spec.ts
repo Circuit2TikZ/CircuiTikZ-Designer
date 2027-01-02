@@ -5,9 +5,7 @@ test("style, color and options are changed, also of several components at once",
 	{
 		await app.place("r", [2, 5], [4, 5])
 		await app.fill(app.number("Line width"), "1.5")
-		await app.tab("Arrange")
 		await app.fill(app.number("Scale"), "2")
-		await app.tab("Component")
 		await app.orientation("Mirror").click()
 		const [resistor] = await app.components()
 		expect(resistor.mirror).toBe(true)
@@ -271,6 +269,8 @@ test("the pin whose row is used is marked on the canvas", async ({ app, page }) 
 	await app.importText("\\node[flipflop D] at (4, 5) {};")
 	await app.press("Control+a")
 	await expect(page.locator("#propertiesId")).toHaveText("flipflop D")
+	// the import leaves the mouse over the panel
+	await app.move(2.4, 4)
 	const marks = page.locator("#canvas .pinHighlight")
 	const row = (name: string) =>
 		app.panel.getByRole("table", { name: "Pins" }).getByRole("row").filter({ hasText: name })
@@ -497,7 +497,6 @@ test("the sizes and colors of a seven segment display", async ({ app }) => {
 
 test("larger numbers than the ones of the slider can be typed, up to the limits of the component", async ({ app }) => {
 	const type = async (label: string, value: string, shown = value) => {
-		await app.tab(label == "Scale" ? "Arrange" : "Component")
 		const input = app.number(label)
 		await app.fill(input, value)
 		await expect(input).toHaveValue(shown)
@@ -596,7 +595,6 @@ test("annotations are switched on and off, and come back with their texts", asyn
 test("places and angles are typed, and follow what is done on the canvas", async ({ app }) => {
 	await app.place("n", [4, 4])
 	await app.place("r", [2, 2], [4, 2])
-	await app.tab("Arrange")
 	await app.fill(app.number("End x"), "5.5")
 	await app.fill(app.number("Start y"), "1")
 	expect(await app.exportTikz()).toContain("(2, 1) to[american resistor] (5.5, 2)")
