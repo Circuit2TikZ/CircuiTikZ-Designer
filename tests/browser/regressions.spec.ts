@@ -102,8 +102,11 @@ test("the snap points stay on a component with an upright text while it is dragg
 			const box = (element: Element) => element.getBoundingClientRect()
 			const text = box(document.querySelector("#canvas .clickBackground"))
 			const points = document.querySelectorAll('#canvas > circle[stroke="var(--canvas-handle)"]')
-			return Array.from(points, (point) => Math.round(box(point).x - text.x))
+			return Array.from(points, (point) => box(point).x - text.x)
 		})
+	// the whole drag has to be inside the window: Firefox sends no events outside
+	await app.move(1.25, -2.5)
+	for (let i = 0; i < 3; i++) await page.mouse.wheel(0, 500)
 	await app.move(1.25, -2.5)
 	await page.mouse.down()
 	await app.move(1.35, -2.6)
@@ -111,7 +114,10 @@ test("the snap points stay on a component with an upright text while it is dragg
 	expect(first).toHaveLength(2)
 	for (let i = 2; i <= 30; i++) {
 		await app.move(1.25 + i * 0.1, -2.5 - i * 0.07)
-		expect(await distances()).toEqual(first)
+		const now = await distances()
+		expect(now).toHaveLength(2)
+		// Firefox rounds the positions a bit
+		now.forEach((distance, j) => expect(distance).toBeCloseTo(first[j], 0))
 	}
 	await page.mouse.up()
 	expect(await distances()).toEqual([])

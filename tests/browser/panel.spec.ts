@@ -283,10 +283,10 @@ test("the pin whose row is used is marked on the canvas", async ({ app, page }) 
 	expect((await marks.boundingBox()).x).toBeGreaterThan(left + 50)
 	// without the mouse, the field with the focus counts
 	await row("1").getByRole("textbox").focus()
-	await app.move(2, 2)
+	await app.move(2.4, 4)
 	await expect.poll(async () => (await marks.boundingBox())?.x).toBeCloseTo(left, 0)
 	await app.press("Escape")
-	await app.click(2, 2)
+	await app.click(2.4, 4)
 	await expect(marks).toHaveCount(0)
 })
 

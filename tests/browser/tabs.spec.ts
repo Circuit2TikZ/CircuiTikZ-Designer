@@ -56,7 +56,8 @@ test("a circuit of a newer version is not touched", async ({ app, context, error
 	await app.page.goto("about:blank")
 	const other = await context.newPage()
 	// before the app starts
-	await other.goto("/manifest.webmanifest")
+	await other.route("/empty", (route) => route.fulfill({ contentType: "text/html", body: "" }))
+	await other.goto("/empty")
 	const change = (version?: number) =>
 		other.evaluate(
 			(version) =>
