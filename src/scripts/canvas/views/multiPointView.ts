@@ -54,7 +54,7 @@ export abstract class MultiPointView<C extends Component> extends ComponentView<
 		if (enable) {
 			this.prepareHandles()
 			this.handles = this.points.map((_, index) => {
-				const handle = resizeHandle(this.canvas.svg)
+				const handle = resizeHandle(this.canvas.marks)
 				handle.node.style.cursor = "move"
 				let before: Vector
 				this.canvas.targets.add({

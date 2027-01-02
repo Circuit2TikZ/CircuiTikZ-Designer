@@ -33,7 +33,7 @@ export class PathLineView extends TwoPointView<PathLine> {
 
 		this.selectionElement.remove()
 		this.selectionLine = svg.line().fill("none")
-		this.selectionElement = svg.group().add(this.selectionLine).hide()
+		this.selectionElement = canvas.marks.group().add(this.selectionLine).hide()
 
 		this.snappingPoints = this.createEndSnapPoints()
 		this.redraw()

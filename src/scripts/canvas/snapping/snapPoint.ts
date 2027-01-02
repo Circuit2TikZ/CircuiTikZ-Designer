@@ -52,8 +52,8 @@ export class SnapPoint extends SVG.Point {
 					.fill("none")
 					.stroke({ color: moving ? "var(--canvas-handle)" : selectionColor, width: 1 })
 				this.element.node.style.pointerEvents = "none"
-				// not before() of svg.js: it copies the list of all elements of the canvas for each point
-				this.componentReference.visualization.node.before(this.element.node)
+				// not add() of svg.js: it is slow with many points
+				this.componentReference.marks.node.append(this.element.node)
 				this.element.center(this.x, this.y)
 			}
 		} else {

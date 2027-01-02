@@ -150,7 +150,7 @@ test("a component that isn't placed yet isn't saved with the browser tab", async
 	await app.click(2, 5)
 	await app.move(3, 2)
 	await app.open()
-	await expect(page.locator("#canvas > g.draggable").first()).toBeVisible()
+	await expect(page.locator("#components > g.draggable").first()).toBeVisible()
 	expect((await app.components()).map(({ id }) => id)).toEqual(["capacitor"])
 })
 
@@ -169,7 +169,7 @@ test("a component that was cut doesn't come back as a ghost", async ({ app, page
 	await app.press("Control+x")
 	await expect(app.panelTitle).toHaveText("Nothing selected")
 	await expect(app.panel.getByRole("button")).toHaveCount(0)
-	const drawn = await page.locator("#canvas > g:has(path)").count()
+	const drawn = await page.locator("#components > g:has(path)").count()
 	expect(drawn).toBe((await app.components()).length)
 })
 

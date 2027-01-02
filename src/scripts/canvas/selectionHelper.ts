@@ -15,8 +15,8 @@ export const cornersOf = ({ x, y, x2, y2 }: SVG.Box, matrix = new SVG.Matrix()):
 	].map(([x, y]) => new SVG.Point(x, y).transform(matrix))
 
 /** The square at a point that can be dragged, in front of everything. Hollow, so that the point stays visible. */
-export function resizeHandle(svg: SVG.Svg): SVG.Element {
-	const handle = svg.group()
+export function resizeHandle(layer: SVG.G): SVG.Element {
+	const handle = layer.group()
 	// larger for fingers, see canvas.css
 	handle.rect(10, 10).fill("transparent").stroke("none").addClass("handleArea")
 	handle.rect(5, 5).fill("none").stroke({ color: "var(--canvas-handle)", width: 1 }).move(2.5, 2.5)

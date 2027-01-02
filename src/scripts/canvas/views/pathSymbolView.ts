@@ -38,7 +38,7 @@ export class PathSymbolView extends TwoPointView<PathSymbol> {
 		this.visualization.hide()
 
 		this.selectionElement.remove()
-		this.selectionElement = svg.group()
+		this.selectionElement = canvas.marks.group()
 		this.selectionRect = svg.rect(0, 0).fill("none")
 		this.selectionLeads = [0, 1].map(() => svg.line().fill("none"))
 		for (const element of [this.selectionRect, ...this.selectionLeads]) {

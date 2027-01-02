@@ -66,7 +66,6 @@ export abstract class BoxView<C extends Shape, Layout extends ShapeLayout> exten
 		this.label = new NodeLabelElement(this.visualization)
 		this.snappingPoints = []
 		const { svg } = canvas
-		svg.add(this.visualization)
 		this.componentVisualization = createShape(svg)
 		this.componentVisualization.hide()
 		this.dragElement = createShape(svg)
@@ -202,7 +201,7 @@ export abstract class BoxView<C extends Shape, Layout extends ShapeLayout> exten
 
 	private createHandle(edge: Direction): SVG.Element {
 		const direction = new SVG.Point(edge.direction)
-		const handle = resizeHandle(this.canvas.svg)
+		const handle = resizeHandle(this.canvas.marks)
 		// Calculated in the coordinates of the box at the start of the drag: there, it isn't turned
 		let before: NodePlace & WithSize
 		let toLocal: SVG.Matrix

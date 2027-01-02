@@ -4,10 +4,10 @@ import * as SVG from "@svgdotjs/svg.js"
 export class SnapCursor {
 	private readonly cursor: SVG.Use
 
-	constructor(svg: SVG.Svg) {
+	constructor(layer: SVG.G) {
 		const symbol = new SVG.Symbol(document.getElementById("snapCursor"))
 		const { width, height } = symbol.viewbox()
-		this.cursor = svg.use(symbol).id("snapCursorUse").size(width, height).hide()
+		this.cursor = layer.use(symbol).id("snapCursorUse").addClass("pointerNone").size(width, height).hide()
 	}
 
 	public moveTo({ x, y }: SVG.Point) {

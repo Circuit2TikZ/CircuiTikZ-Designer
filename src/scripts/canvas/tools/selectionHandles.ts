@@ -125,9 +125,9 @@ export class SelectionHandles {
 		const turn = startTurn(this.canvas.editor, this.ids)
 		if (!turn) return
 		if (!this.turnHandle) {
-			this.turnLine = this.canvas.svg.line(0, 0, 0, 0).stroke({ color: "var(--canvas-handle)", width: 0.5 })
+			this.turnLine = this.canvas.marks.line(0, 0, 0, 0).stroke({ color: "var(--canvas-handle)", width: 0.5 })
 			this.turnLine.addClass("pointerNone")
-			this.turnHandle = createTurnHandle(this.canvas.svg)
+			this.turnHandle = createTurnHandle(this.canvas.marks)
 			this.add(this.turnHandle, "turn", (mouse) => this.startTurning(mouse))
 		}
 		this.placeTurnHandle(this.turnedTo ?? this.placeOfTurnHandle(turn), turn.middle)
@@ -174,7 +174,7 @@ export class SelectionHandles {
 		}
 		for (const { id, points } of handles) {
 			if (!this.elements.has(id)) {
-				const element = points.length > 1 ? createFrame(this.canvas.svg) : resizeHandle(this.canvas.svg)
+				const element = points.length > 1 ? createFrame(this.canvas.marks) : resizeHandle(this.canvas.marks)
 				element.node.style.cursor = "move"
 				this.elements.set(id, element)
 				this.add(element, id, (mouse) => this.startMoving(view, id, mouse))
@@ -234,8 +234,8 @@ function placeOfTurnHandle(
 }
 
 /** Around 0, with the middle that it turns around below: a dot with an arrow to each side */
-function createTurnHandle(svg: SVG.Svg): SVG.Element {
-	const handle = svg.group()
+function createTurnHandle(layer: SVG.G): SVG.Element {
+	const handle = layer.group()
 	handle.circle(14).center(0, 0).fill("transparent").stroke("none").addClass("handleArea")
 	handle
 		.circle(2 * TURN_RADIUS)
@@ -253,5 +253,5 @@ function createTurnHandle(svg: SVG.Svg): SVG.Element {
 }
 
 /** Around a text */
-const createFrame = (svg: SVG.Svg): SVG.Polygon =>
-	svg.polygon().fill("transparent").stroke({ color: "var(--canvas-handle)", width: 0.5, dasharray: "2, 1.5" })
+const createFrame = (layer: SVG.G): SVG.Polygon =>
+	layer.polygon().fill("transparent").stroke({ color: "var(--canvas-handle)", width: 0.5, dasharray: "2, 1.5" })

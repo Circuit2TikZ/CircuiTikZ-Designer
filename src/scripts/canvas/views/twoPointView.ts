@@ -32,7 +32,7 @@ export abstract class TwoPointView<C extends Component & twoPoints.TwoPoints> ex
 		}
 		if (enable) {
 			this.handles = [0, 1].map((index) => {
-				const handle = resizeHandle(this.canvas.svg)
+				const handle = resizeHandle(this.canvas.marks)
 				handle.node.style.cursor = "move"
 				let before: Vector
 				this.canvas.targets.add({

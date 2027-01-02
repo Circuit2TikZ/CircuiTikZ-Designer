@@ -23,7 +23,6 @@ export class PolygonView extends MultiPointView<Polygon> {
 		super(canvas, data)
 
 		const { svg } = canvas
-		svg.add(this.visualization)
 		this.componentVisualization = svg.path()
 		this.dragElement = svg.path()
 		this.dragElement.attr({ fill: "transparent", stroke: "none" })

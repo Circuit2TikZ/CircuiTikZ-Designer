@@ -138,7 +138,7 @@ test("a handle is caught with a finger beside it", async ({ app, page }) => {
 	await app.pick("NMOS")
 	await tap(app, 3, 3)
 	await tap(app, 3, 3)
-	const handle = page.locator('#canvas > [data-handle="turn"]')
+	const handle = page.locator('#marks > [data-handle="turn"]')
 	const { x, y, width, height } = await handle.boundingBox()
 	const [[left, top], [right]] = [await toScreen(app, 0, 0), await toScreen(app, 1, 0)]
 	const toDrawing = (x: number, y: number): [number, number] => [
