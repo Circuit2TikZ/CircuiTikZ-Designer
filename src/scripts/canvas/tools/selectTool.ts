@@ -4,6 +4,7 @@ import { defaultStroke } from "../../model/color"
 import type { Canvas } from "../canvas"
 import { isControl } from "../keys"
 import type { ComponentView } from "../views/componentView"
+import type { ComponentId } from "../../model/component"
 import type { SelectionMode } from "../../state/selection"
 import type { Tool } from "../../editor/toolbox"
 import { plain } from "../views/boxView"
@@ -150,6 +151,11 @@ export class SelectTool implements Tool {
 		if (this.drag) return
 		const component = this.canvas.targets.at(element)?.component
 		this.setHovered(component ? movedWith(component) : null)
+	}
+
+	/** Marks a component as if the mouse was on it, also a single member of a group. Null for none. */
+	public hoverComponent(id: ComponentId | null) {
+		this.setHovered(this.canvas.views.get(id))
 	}
 
 	private setHovered(component: ComponentView | null) {

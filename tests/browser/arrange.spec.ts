@@ -546,3 +546,58 @@ test("the layers select, order and open groups", async ({ app, page }) => {
 	}
 	expect(await typesInFile()).toEqual(["rect", "ellipse"])
 })
+
+test("the component of the layer with the mouse is marked on the canvas", async ({ app, page }) => {
+	const layers = page.getByRole("region", { name: "Layers" })
+	const layer = (name: string) => layers.locator("li > div", { hasText: name })
+	const marks = page.locator('#canvas .selectionElement[stroke="#ff00ff" i]:visible')
+	/** The middle of the mark, in cm */
+	const markedAt = () =>
+		marks.evaluate((mark: SVGGraphicsElement) => {
+			const { x, y, width, height } = mark.getBoundingClientRect()
+			const middle = new DOMPoint(x + width / 2, y + height / 2)
+			const point = middle.matrixTransform(mark.ownerSVGElement.getScreenCTM().inverse())
+			return [point.x, -point.y].map((value) => Math.round((value * 2.54) / 96))
+		})
+	await app.importText(
+		saveFile(
+			{ type: "rect", position: { x: 2 * cm, y: -2 * cm }, size: { x: cm, y: cm }, stroke: { width: "0.4pt" } },
+			{
+				type: "group",
+				components: [
+					{ type: "node", id: "npn", position: { x: 5 * cm, y: -5 * cm } },
+					{ type: "node", id: "ground", position: { x: 9 * cm, y: -5 * cm } },
+				],
+			}
+		)
+	)
+	await app.resetView()
+	await app.click(2, 7)
+	await page.getByRole("tab", { name: "Layers" }).click()
+	await expect(marks).toHaveCount(0)
+	await layer("Rectangle").hover()
+	await expect(marks).toHaveCount(1)
+	expect(await markedAt()).toEqual([2, 2])
+	await layer("Group").hover()
+	await expect(marks).toHaveCount(1)
+	expect((await markedAt())[0]).toBe(7)
+	// only the member, not its group
+	await layers.getByRole("button", { name: "Members of the group" }).click()
+	await layer("NPN").hover()
+	await expect(marks).toHaveCount(1)
+	expect((await markedAt())[0]).toBe(5)
+	await page.locator("#propertiesTitle").hover()
+	await expect(marks).toHaveCount(0)
+
+	// also gone if the layer disappears under the mouse, and hovering changes neither the selection nor the circuit
+	await layer("Rectangle").locator("button[aria-pressed]").click()
+	// what the panel shows for the selection has moved the list
+	await layer("Rectangle").hover()
+	await expect(marks).toHaveCount(1)
+	await app.press("Delete")
+	await expect(layer("Rectangle")).toHaveCount(0)
+	await page.locator("#propertiesTitle").hover()
+	await expect(marks).toHaveCount(0)
+	await app.press("Control+z")
+	expect(await app.components()).toHaveLength(2)
+})

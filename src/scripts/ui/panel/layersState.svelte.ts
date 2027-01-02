@@ -47,6 +47,21 @@ export class LayersState {
 		else selection.add([id])
 	}
 
+	private hovered: ComponentId | null = null
+
+	/** Marks the component of the layer with the mouse on the canvas */
+	public enter(id: ComponentId) {
+		this.hovered = id
+		this.app.selectTool.hoverComponent(id)
+	}
+
+	/** Does nothing if the mouse is on another layer already */
+	public leave(id: ComponentId) {
+		if (this.hovered !== id) return
+		this.hovered = null
+		this.app.selectTool.hoverComponent(null)
+	}
+
 	/** @returns whether the dragged layer can be dropped beside this one: only in the same group */
 	public dragOver(id: ComponentId, side: 1 | -1): boolean {
 		const { document } = this.app.editor

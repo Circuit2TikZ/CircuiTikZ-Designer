@@ -1,7 +1,7 @@
 import type { Editor } from "../editor/editor.ts"
 import type { Tool, Toolbox } from "../editor/toolbox.ts"
 import type { SvgPart } from "../export/svg.ts"
-import type { Component } from "../model/component.ts"
+import type { Component, ComponentId } from "../model/component.ts"
 import type { AnyComponent } from "../model/kinds/components.ts"
 import type { Clipboard } from "./clipboard.ts"
 
@@ -35,6 +35,11 @@ export interface CanvasAccess {
 	showPin(pin: string | null): void
 }
 
+export interface SelectingTool extends Tool {
+	/** Marks a component as if the mouse was on it, also a single member of a group. Null for none. */
+	hoverComponent(id: ComponentId | null): void
+}
+
 export interface PlacingTool extends Tool {
 	/** What is being placed */
 	readonly component: Component | null
@@ -51,7 +56,7 @@ export interface PlacingTool extends Tool {
 export interface App {
 	readonly editor: Editor
 	readonly toolbox: Toolbox
-	readonly selectTool: Tool
+	readonly selectTool: SelectingTool
 	readonly eraseTool: Tool
 	readonly placeTool: PlacingTool
 	readonly clipboard: Clipboard

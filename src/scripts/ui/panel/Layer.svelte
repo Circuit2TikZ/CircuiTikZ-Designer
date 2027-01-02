@@ -51,6 +51,11 @@
 		}
 		return name || label?.value.replace(/\\(mathrm|text)|[{}$\\]/g, "") || text?.text || ""
 	})
+	// a layer that disappears under the mouse gets no pointerleave, e.g. if its component is deleted
+	$effect(() => {
+		const own = id
+		return () => layers.leave(own)
+	})
 	const step = (direction: 1 | -1) =>
 		app.editor.step(() => moveOneStep(app.editor.document, [component.id], direction))
 
@@ -65,6 +70,8 @@
 	<div
 		role="presentation"
 		draggable="true"
+		onpointerenter={() => layers.enter(id)}
+		onpointerleave={() => layers.leave(id)}
 		ondragstart={({ dataTransfer }) => {
 			layers.dragged = id
 			dataTransfer.effectAllowed = "move"
