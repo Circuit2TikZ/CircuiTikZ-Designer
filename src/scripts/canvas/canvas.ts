@@ -1,3 +1,4 @@
+import { keepLinksInApp } from "./cleanFormula"
 import * as SVG from "@svgdotjs/svg.js"
 import "@svgdotjs/svg.panzoom.js"
 import "./svgExtensions"
@@ -92,6 +93,8 @@ export class Canvas implements CanvasAccess {
 			},
 			{ capture: true }
 		)
+
+		keepLinksInApp(this.svg.node)
 
 		this.onResizeCanvas()
 		this.resetView()
