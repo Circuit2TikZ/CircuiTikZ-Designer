@@ -492,7 +492,7 @@ check(load({ components: [wire] }).components.length === 1, "a file without vers
 check(!isNewerSaveVersion(undefined) && !isNewerSaveVersion(currentSaveVersion), "only newer versions are newer")
 
 // --- Names that are already taken
-const { makeNamesUnique, removeNames } = await import(`${src}scripts/save/uniqueNames.ts`)
+const { makeNamesUnique } = await import(`${src}scripts/save/uniqueNames.ts`)
 const named = (...names) => names.map((name) => (Array.isArray(name) ? { components: named(...name) } : { name }))
 for (const [names, taken, expected, count] of [
 	[["A", "B"], [], ["A", "B"], 0],
@@ -513,9 +513,6 @@ for (const [names, taken, expected, count] of [
 	check(result.renamed.length === count, `${label}: ${JSON.stringify(result.renamed)} renamed`)
 	check(JSON.stringify(components) === before, `${label}: the source is not changed`)
 }
-const copied = { name: "G", components: [{ name: "A", id: "x" }, { components: [{ name: "B" }] }] }
-removeNames(copied)
-check(same(copied, { components: [{ id: "x" }, { components: [{}] }] }), "a copy has no names, also in groups")
 
 for (const failure of failures) console.log(`  ✗ ${failure}`)
 console.log(`${passes} passed, ${failures.length} failed`)

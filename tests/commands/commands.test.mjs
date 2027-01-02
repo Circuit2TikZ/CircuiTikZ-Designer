@@ -104,7 +104,7 @@ test("an import next to other components keeps their names, and what it can't re
 	assert.deepEqual(third, unknown)
 })
 
-test("copies have no names, cutting and pasting are one step each", () => {
+test("copies get new names if theirs are taken, cutting and pasting are one step each", () => {
 	const { app } = createApp()
 	const { editor } = app
 	loadCircuit(editor, circuit(resistor, transistor))
@@ -116,7 +116,7 @@ test("copies have no names, cutting and pasting are one step each", () => {
 
 	runCommand(app, commands.paste)
 	const [path, node] = saved(app).components
-	assert.deepEqual([path.name, node.name], [undefined, undefined])
+	assert.deepEqual([path.name, node.name], ["R1", "T1"], "after cutting, the names are free")
 	assert.deepEqual(path.points[0], resistor.points[0])
 	assert.deepEqual(node.position, transistor.position)
 	assert.equal(editor.selection.size, 2)
@@ -124,10 +124,19 @@ test("copies have no names, cutting and pasting are one step each", () => {
 	runCommand(app, commands.undo)
 	assert.equal(saved(app).components[0].name, "R1")
 
+	// both are still there, and the second paste also knows the names of the first
+	runCommand(app, commands.paste)
+	runCommand(app, commands.paste)
+	const names = saved(app).components.map(({ name }) => name)
+	assert.deepEqual(names, ["R1", "T1", "R1_2", "T1_2", "R1_3", "T1_3"])
+
 	const { app: otherTab } = createApp()
 	assert.equal(otherTab.clipboard.receive(app.clipboard.json), null)
 	runCommand(otherTab, commands.paste)
-	assert.equal(saved(otherTab).components.length, 2)
+	assert.deepEqual(
+		saved(otherTab).components.map(({ name }) => name),
+		["R1", "T1"]
+	)
 
 	// any program can write to the clipboard
 	for (const json of ["", "null", "{}", '{"version": 99, "components": []}']) {

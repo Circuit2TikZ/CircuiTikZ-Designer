@@ -5,9 +5,10 @@ import { importFromJSON } from "../import/jsonImporter.ts"
 import type { ComponentId } from "../model/component.ts"
 import { type Defaults, readDefaults } from "../model/globalDefaults.ts"
 import { type AnyComponent, writeComponent } from "../model/kinds/components.ts"
+import { namesOf } from "../model/names.ts"
 import type { SavedComponent } from "../save/saveFile.ts"
 import { currentSaveVersion } from "../save/saveVersion.ts"
-import { removeNames } from "../save/uniqueNames.ts"
+import { makeNamesUnique } from "../save/uniqueNames.ts"
 import { addSaved } from "./load.ts"
 
 /** What was copied. It can also come from another version of the app, through the clipboard of the system. */
@@ -48,16 +49,14 @@ export class Clipboard {
 		if (selection.size === 0) return
 		this.content = {
 			version: currentSaveVersion,
-			components: selection.ids.map((id) => {
-				const saved = writeComponent(document.get(id) as AnyComponent)
-				removeNames(saved)
-				return saved as unknown as SavedComponent
-			}),
+			components: selection.ids.map(
+				(id) => writeComponent(document.get(id) as AnyComponent) as unknown as SavedComponent
+			),
 			defaults: structuredClone(document.settings.defaults),
 		}
 	}
 
-	/** Adds what was copied where it was. @returns the new components, and a warning for the user if there is one */
+	/** Adds what was copied where it was. Names that are taken get a number. @returns the new components, and a warning for the user if there is one */
 	public paste(editor: Editor): { ids: ComponentId[]; warning: string | null } {
 		if (!this.content) return { ids: [], warning: null }
 		// From another circuit with other global defaults: the components keep their look. What they can't keep
@@ -65,8 +64,9 @@ export class Clipboard {
 		const source = this.content.defaults ?? {}
 		const target = editor.document.settings.defaults
 		const { components, notKept } = keepLook(this.content.components, source, target)
+		const unique = makeNamesUnique(components, namesOf(editor.document.components))
 		return {
-			ids: addSaved(editor, components).map(({ id }) => id),
+			ids: addSaved(editor, unique.components).map(({ id }) => id),
 			warning: notKept.includes("voltage dir") ? warningAboutConvention(components, source, target) : null,
 		}
 	}
