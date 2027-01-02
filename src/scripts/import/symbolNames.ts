@@ -1,5 +1,5 @@
-import { LIBRARY } from "../../generated/ctikz/library"
-import { OPTIONS } from "../../generated/ctikz/options"
+import { LIBRARY } from "../../generated/ctikz/library.ts"
+import { OPTIONS } from "../../generated/ctikz/options.ts"
 
 /** The components that have a symbol for each style */
 export type StyleFamily =

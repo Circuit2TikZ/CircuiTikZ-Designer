@@ -1,4 +1,4 @@
-// usage: SUITE=matrix|all|own|current|settings|labels [PART=i/n] [ONLY=regex] [KEYS=regex, for settings] [TOP=n] [OUT_DIR=dir] node --experimental-transform-types --import ../../tests/import/register.mjs dev/voltagecheck.ts
+// usage: SUITE=matrix|all|own|current|settings|labels [PART=i/n] [ONLY=regex] [KEYS=regex, for settings] [TOP=n] [OUT_DIR=dir] node dev/voltagecheck.ts
 // Parts that run side by side (PART=0/20 …) need a folder of their own for LaTeX: OUT_DIR.
 // Voltages, currents and labels of path components against LaTeX, as complete crosses instead of random samples
 // (annotationcheck.ts), with the style and the convention as global defaults, like the app sets them. The whole drawing

@@ -14,7 +14,6 @@ const { convertSaveFile } = await import(`${src}scripts/save/convertSaveFile.ts`
 const { isNewerSaveVersion, currentSaveVersion } = await import(`${src}scripts/save/saveVersion.ts`)
 const { importFromJSON } = await import(`${src}scripts/import/jsonImporter.ts`)
 const { OPTIONS } = await import(`${src}generated/ctikz/options.ts`)
-const { MainController } = await import("../import/internal-stub.mjs")
 
 let passes = 0
 const failures = []
@@ -26,13 +25,14 @@ const isKnown = (key) =>
 
 // --- Components and options of the releases
 const saved = JSON.parse(readFileSync(new URL("./saved-options-0.1.json", import.meta.url), "utf8"))
-const symbols = new Map(MainController.instance.symbols.map((symbol) => [symbol.tikzName, symbol]))
+const { LIBRARY } = await import(`${src}generated/ctikz/library.ts`)
+const symbols = new Map(LIBRARY.map((symbol) => [symbol.id, symbol]))
 // CircuiTikZ draws these like without the option, so the app doesn't offer them anymore and drops them
 const NO_EFFECT = new Set(["pigfetebulk: solderdot"])
 for (const [id, options] of Object.entries(saved)) {
 	const symbol = symbols.get(id)
 	check(symbol, `component ${id} exists`)
-	const offered = [symbol?.possibleOptions, symbol?.possibleEnumOptions.map((choice) => choice.options)].flat(2)
+	const offered = [symbol?.options, symbol?.choices.map((choice) => choice.options)].flat(2)
 	for (const [name, meaning] of Object.entries(options)) {
 		// for the mixer, the app now has "box", which does the same in CircuiTikZ
 		const expected = parseOption(id === "mixer" && meaning === "boxed" ? "box" : meaning)
@@ -52,14 +52,14 @@ for (const [id, options] of Object.entries(saved)) {
 
 // --- The options in files of the current version: each one has its own key and value
 for (const [id, symbol] of symbols) {
-	const choices = symbol.possibleEnumOptions.map((c) => c.options)
-	const options = [symbol.possibleOptions, choices].flat(2).map((option) => parseOption(option.name))
+	const choices = symbol.choices.map((c) => c.options)
+	const options = [symbol.options, choices].flat(2).map((option) => parseOption(option.name))
 	for (const option of options) {
 		check(isKnown(option[0]), `${id}: CircuiTikZ has no key "${option[0]}"`)
 	}
 	check(new Set(options.map((o) => JSON.stringify(o))).size === options.length, `${id}: two options are the same`)
 	// options which can be selected together must not overwrite each other
-	const groups = [...symbol.possibleOptions.map((o) => [o]), ...choices]
+	const groups = [...symbol.options.map((o) => [o]), ...choices]
 	const keys = groups.flatMap((group) => [...new Set(group.map((o) => parseOption(o.name)[0]))])
 	check(new Set(keys).size === keys.length, `${id}: options share a key`)
 }
@@ -98,7 +98,7 @@ for (const [id, symbol] of symbols) {
 	}
 	const flags = new Set()
 	for (const symbol of symbols.values())
-		for (const option of symbol.possibleOptions)
+		for (const option of symbol.options)
 			if (typeof parseOption(option.name)[1] === "boolean") flags.add(option.name)
 	const used = new Set()
 	for (const name of flags) {
@@ -483,7 +483,7 @@ check(load({ components: [wire] }).components.length === 1, "a file without vers
 check(!isNewerSaveVersion(undefined) && !isNewerSaveVersion(currentSaveVersion), "only newer versions are newer")
 
 // --- Names that are already taken
-const { makeNamesUnique, removeNames } = await import(`${src}scripts/utils/uniqueNames.ts`)
+const { makeNamesUnique, removeNames } = await import(`${src}scripts/save/uniqueNames.ts`)
 const named = (...names) => names.map((name) => (Array.isArray(name) ? { components: named(...name) } : { name }))
 for (const [names, taken, expected, count] of [
 	[["A", "B"], [], ["A", "B"], 0],

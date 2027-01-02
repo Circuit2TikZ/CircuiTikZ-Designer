@@ -30,6 +30,8 @@ jobs:
             - run: npm ci
             - name: Type check
               run: npx tsc --noEmit
+            - name: Type check with strict rules
+              run: npx tsc --noEmit -p tsconfig.strict.json
             - name: Check the Svelte components
               run: npx svelte-check --tsconfig ./tsconfig.json
             - name: Check formatting

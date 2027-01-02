@@ -36,13 +36,12 @@
 		"electron": "npm run build && electron .",
 		"package": "npm run build && electron-forge package",
 		"make": "npm run build && electron-forge make",
-		"test": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/import/register.mjs --test \"tests/**/*.test.{mjs,ts}\"",
+		"test": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/**/*.test.{mjs,ts}\"",
 		"test:browser": "npm run build && playwright test"
 	},
 	"dependencies": {
 		"@fontsource/material-symbols-outlined": "^5.3.13",
 		"@prettier/plugin-xml": "^3.4.2",
-		"@svgdotjs/svg.draggable.js": "^3.0.6",
 		"@svgdotjs/svg.js": "^3.2.10",
 		"@svgdotjs/svg.panzoom.js": "^2.1.2",
 		"bootstrap": "^5.3.7",

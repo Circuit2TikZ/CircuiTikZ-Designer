@@ -1,8 +1,9 @@
-// usage (Node 24): [ONLY=regex] [TOP=n] node --experimental-transform-types --import ../../tests/import/register.mjs dev/importanchors.ts
+// usage (Node 24): [ONLY=regex] [TOP=n] node dev/importanchors.ts
 // Compares the positions which the app's TikZ import (src/scripts/import/tikzTransformer.ts) finds for `(N.anchor)`
 // with LaTeX: all nodes, with each option and some numbers on their own, upright and turned; the pins of the app, the compass points and
-// `center`. The components come from tests/import/internal-stub.mjs.
-import type { LibraryNumber } from "../../../src/scripts/ctikz/library.ts"
+// `center`.
+import { LIBRARY } from "../../../src/generated/ctikz/library.ts"
+import { pinsOf, type LibraryComponent } from "../../../src/scripts/ctikz/library.ts"
 import { documentOptions, effectiveParams } from "../../../src/scripts/ctikz/nodeDrawing.ts"
 import { numberOptions } from "../../../src/scripts/ctikz/optionSwitches.ts"
 import { PX } from "../../../src/scripts/ctikz/svg.ts"
@@ -10,44 +11,30 @@ import { runOracle, type Case } from "../src/oracle.ts"
 import { numberCases } from "./numbercases.ts"
 
 // not literals: tsc would check the app's code with the settings of this tool
-const [transformer, stub] = ["src/scripts/import/tikzTransformer.ts", "tests/import/internal-stub.mjs"]
+const transformer = "src/scripts/import/tikzTransformer.ts"
 const { transformTikz } = (await import(`../../../${transformer}`)) as { transformTikz(source: string): Result }
-const { MainController } = (await import(`../../../${stub}`)) as {
-	MainController: { instance: { symbols: ImportSymbol[] } }
-}
 interface Result {
 	components: { type: string; id?: string; position?: Point; options?: string[]; points?: Point[] }[]
 	diagnostics: { message: string; code?: string }[]
 }
 type Point = { x: number; y: number }
-interface Option {
-	name: string
-}
-interface ImportSymbol {
-	tikzName: string
-	isNodeSymbol: boolean
-	possibleOptions: Option[]
-	possibleEnumOptions: { options: Option[] }[]
-	possibleNumbers: LibraryNumber[]
-	pinNames(options: Option[], params: Record<string, unknown>): string[]
-}
 
 const COMPASS = ["north", "south", "east", "west", "north east", "north west", "south east", "south west"]
 const TURNS = ["", "rotate=90", "rotate=30, xscale=-1.5, yscale=1.5"]
 const only = process.env.ONLY ? new RegExp(process.env.ONLY) : undefined
 
 const cases: (Case & { label: string; pins: string[]; hasOption: boolean; turned: boolean })[] = []
-for (const symbol of MainController.instance.symbols) {
-	if (!symbol.isNodeSymbol || (only && !only.test(symbol.tikzName))) continue
-	const single = [...symbol.possibleOptions, ...symbol.possibleEnumOptions.flatMap((e) => e.options)]
-	const numbers = numberCases(symbol.possibleNumbers).map((values) =>
-		numberOptions(symbol.possibleNumbers, values, true).map((name) => ({ name }))
+for (const symbol of LIBRARY as LibraryComponent[]) {
+	if (symbol.type !== "node" || (only && !only.test(symbol.id))) continue
+	const single = [...symbol.options, ...symbol.choices.flatMap((choice) => choice.options)]
+	const numbers = numberCases(symbol.numbers ?? []).map((values) =>
+		numberOptions(symbol.numbers ?? [], values, true).map((name) => ({ name }))
 	)
 	for (const options of [[], ...numbers, ...single.map((o) => [o])]) {
 		const written = options.map((o) => o.name)
-		const pins = symbol.pinNames(options, effectiveParams("node", symbol.tikzName, written))
+		const pins = pinsOf(symbol, written, effectiveParams("node", symbol.id, written))
 		for (const turn of TURNS) {
-			const keys = [symbol.tikzName, ...options.map((o) => o.name), turn]
+			const keys = [symbol.id, ...options.map((o) => o.name), turn]
 			const label = keys.filter(Boolean).join(", ")
 			cases.push({
 				shape: "",

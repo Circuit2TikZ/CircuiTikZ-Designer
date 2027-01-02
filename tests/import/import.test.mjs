@@ -2,19 +2,12 @@
 /**
  * Minimal fixture harness for the TikZ import pipeline.
  *
- * Runs on Node's native TypeScript support, with `npm test` (Node 24 or newer). We deliberately
- * bypass the `internal.ts` barrel because it re-exports DOM-only modules (SVG.js controllers)
- * that break under Node. Instead we import tikzLexer.ts / tikzParser.ts / diagnostics.ts
- * directly and provide hand-written fixtures.
+ * Runs on Node's native TypeScript support, with `npm test` (Node 24 or newer). The fixtures
+ * are written by hand.
  *
  * The harness returns a non-zero exit code on any assertion failure, which is
  * what Node's test runner checks. No external test framework required.
  */
-
-// --- Local import paths (bypass barrel) ------------------------------------------------ //
-// The internal.ts barrel pulls in SVG.js and controllers which aren't safe to import under
-// Node. `tikzLexer` has no runtime deps; `tikzParser` only imports from `internal` - but only
-// the *type* of DiagnosticsCollector + tikzLexer output. We stub-import from a narrow shim.
 
 import { fileURLToPath, pathToFileURL } from "node:url"
 import path from "node:path"

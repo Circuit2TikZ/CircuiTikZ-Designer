@@ -1,5 +1,5 @@
-import { legacyOption, type OptionValue } from "./legacyOptions"
-import { currentSaveVersion } from "./saveVersion"
+import { legacyOption, type OptionKey, type OptionValue } from "./legacyOptions.ts"
+import { currentSaveVersion } from "./saveVersion.ts"
 
 type Json = Record<string, any>
 
@@ -99,7 +99,9 @@ function convertOptions(old: Json): Json {
 		return { ...old }
 	}
 	const options: Record<string, OptionValue> = Object.fromEntries(
-		old.options.map((name: string) => legacyOption(old.id, name)).filter((option: unknown) => option)
+		old.options
+			.map((name: string) => legacyOption(old.id, name))
+			.filter((option: OptionKey | null): option is OptionKey => option !== null)
 	)
 	return { ...old, options }
 }

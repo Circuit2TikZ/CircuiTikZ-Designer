@@ -119,7 +119,7 @@ node dev/scalecheck.ts       # nodes and their pins
 node dev/pathcheck.ts        # path components
 node dev/annotationcheck.ts  # voltages, currents and labels
 # the anchors in the TikZ import
-node --experimental-transform-types --import ../../tests/import/register.mjs dev/importanchors.ts
+node dev/importanchors.ts
 ```
 
 They only use each option on its own. After a change of the transpiler, `FREE=all VARIANTS=3 node src/survey.ts` also compares all shapes with random combinations of options (up to 10 minutes).

@@ -1,4 +1,6 @@
-import { convertSaveFile, DiagnosticsCollector, ImportResult, isNewerSaveVersion } from "../internal"
+import { convertSaveFile } from "../save/convertSaveFile.ts"
+import { isNewerSaveVersion } from "../save/saveVersion.ts"
+import { DiagnosticsCollector, type ImportResult } from "./diagnostics.ts"
 
 /**
  * Parse a JSON save file into an {@link ImportResult} without applying it to the canvas.

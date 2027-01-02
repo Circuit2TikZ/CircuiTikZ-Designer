@@ -1,4 +1,4 @@
-import { expect, test } from "./app"
+import { expect, saveFile, test } from "./app"
 
 test("style, color and options are changed, also of several components at once", async ({ app }) => {
 	// the style of a component
@@ -504,4 +504,23 @@ test("larger numbers than the ones of the slider can be typed, up to the limits 
 		{ "number inputs": 16 },
 		{ "number inputs": 40 },
 	])
+})
+
+test("the label and the stroke of a rectangle and an ellipse are changed together", async ({ app }) => {
+	const shape = { size: { x: 100, y: 60 }, label: { value: "A" } }
+	await app.importText(
+		saveFile(
+			{ type: "rect", position: { x: 0, y: 0 }, ...shape },
+			{ type: "ellipse", position: { x: 0, y: 100 }, ...shape }
+		)
+	)
+	await app.press("Control+a")
+	const choice = (label: string) =>
+		app.page.locator("#propertiesEntries .input-group").filter({ hasText: label }).locator("select")
+	await choice("Position").selectOption("northeast")
+	await choice("Style").selectOption("dashed")
+	const components = await app.components()
+	expect(components.map(({ label }) => (label as { position: string }).position)).toEqual(["northeast", "northeast"])
+	expect(components.map(({ stroke }) => stroke)).toEqual([{ style: "dashed" }, { style: "dashed" }])
+	expect(await app.exportTikz()).toContain("dash pattern")
 })
