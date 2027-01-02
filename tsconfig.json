@@ -7,7 +7,7 @@
 		"target": "ESNext",
 		"noEmit": true,
 		"allowImportingTsExtensions": true,
-		"strictNullChecks": false,
+		"strict": false,
 		"resolveJsonModule": true,
 		"skipLibCheck": true
 	},

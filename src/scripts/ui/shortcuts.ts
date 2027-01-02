@@ -2,10 +2,10 @@ import hotkeys from "hotkeys-js"
 import type { App } from "../commands/app.ts"
 import { allCommands, type Command, commands, runCommand } from "../commands/commands.ts"
 
-/** How hotkeys-js writes a shortcut: for all systems, a key that doesn't exist on one is never pressed there */
+/** How hotkeys-js writes a shortcut: for all systems, a key that doesn't exist on one is never pressed there. Alt is also Option. */
 const keysOf = (shortcut: string): string =>
 	shortcut.includes("mod") ? `${shortcut.replace("mod", "ctrl")},${shortcut.replace("mod", "command")}`
-	: shortcut.includes("alt") ? `${shortcut},${shortcut.replace("alt", "option")}`
+	: shortcut === "enter" ? "enter,num_enter"
 	: shortcut
 
 /** The commands by their shortcuts. The first one that is allowed gets it. */

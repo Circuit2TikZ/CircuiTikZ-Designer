@@ -265,7 +265,7 @@ body {
 	font-style: normal;
 	font-weight: 400;
 	font-display: block;
-	src: url("../../node_modules/@fontsource/material-symbols-outlined/files/material-symbols-outlined-latin-400-normal.woff2")
+	src: url("../../node_modules/@fontsource/material-symbols-outlined/files/material-symbols-outlined-icons-400-normal.woff2")
 		format("woff2");
 }
 .icon {

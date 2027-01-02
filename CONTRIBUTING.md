@@ -75,6 +75,7 @@ Before pushing, you can run the checks that every pull request has to pass (you 
 ```sh
 npm ci
 npx tsc --noEmit        # type check
+npx svelte-check --tsconfig ./tsconfig.json  # type check of the Svelte files
 npx prettier --check .  # formatting, fix with: npx prettier --write .
 npm test                # tests, need Node.js 24 or newer
 npm run test:browser    # builds the app and tests it in Chromium, once before: npx playwright install --only-shell chromium

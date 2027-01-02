@@ -152,7 +152,7 @@ Every build ships `src/licenses/THIRD-PARTY-NOTICES.txt` (linked from the About 
 
 - **Default branch** is `dev`, so new pull requests target it by default.
 - **Merge settings:** allow squash merging (default message: the PR title) and merge commits. Rebase merging can stay disabled.
-- **Dependabot** (`.github/dependabot.yml`) opens monthly updates against `dev`, for npm packages (grouped) and GitHub Actions. All updates of `svgo` and major updates of `typescript`, `hotkeys-js`, `electron` and `mathjax` are ignored and have to be done manually; the reasons are in the file. The Python packages of the symbol converter are not covered. CircuiTikZ is not covered either, `circuitikz-update.yml` reports new releases, see [Updating CircuiTikZ](#updating-circuitikz).
+- **Dependabot** (`.github/dependabot.yml`) opens monthly updates against `dev`, for npm packages (grouped) and GitHub Actions. All updates of `svgo` and major updates of `typescript`, `electron` and `mathjax` are ignored and have to be done manually; the reasons are in the file. The Python packages of the symbol converter are not covered. CircuiTikZ is not covered either, `circuitikz-update.yml` reports new releases, see [Updating CircuiTikZ](#updating-circuitikz).
 
 ## Workflows
 
