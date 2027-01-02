@@ -51,7 +51,10 @@ test("the ends and the middle", () => {
 	for (const kind of ["R", "short", "open"]) {
 		assertNear(startOf(`${draw(kind)}\\draw (Astart) -- (5,5);`), [1, 0], kind)
 		assertNear(startOf(`${draw(kind)}\\draw (Aend) -- (5,5);`), [3, 2], kind)
-		assertNear(startOf(`${draw(kind)}\\draw (A) -- (5,5);`), [2, 1], kind)
+		// a line from the symbol itself starts at its border
+		const fromName = startOf(`${draw(kind)}\\draw (A) -- (5,5);`)
+		if (kind === "R") assert(Math.hypot(fromName[0] - 2, fromName[1] - 1) > 0.2)
+		else assertNear(fromName, [2, 1], kind)
 		assertNear(startOf(`${draw(kind)}\\draw (A.center) -- (5,5);`), [2, 1], kind)
 	}
 })

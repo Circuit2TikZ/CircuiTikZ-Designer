@@ -254,7 +254,11 @@ test("an edge is a line of its own", () => {
 		["\\begin{scope}[red]\\path (0,0) edge (1,0);\\end{scope}", [0, 0, 1, 0, red, null]],
 		["\\draw[shift={(1,0)}] (0,0) edge (1,0);", [1, 0, 2, 0, null, null]],
 		// the rest of the path knows its names
-		["\\draw (0,0) edge node (m) {x} (2,0) (m) -- (1,1);", [1, 0, 1, 1, null, null], [0, 0, 2, 0, null, null]],
+		[
+			"\\draw (0,0) edge node[coordinate] (m) {} (2,0) (m) -- (1,1);",
+			[1, 0, 1, 1, null, null],
+			[0, 0, 2, 0, null, null],
+		],
 	]) {
 		assert.deepEqual(wires(code), expected, code)
 		assert.deepEqual(codes(code), [], code)
@@ -439,4 +443,91 @@ test("only poles that the Designer has are saved", () => {
 	}
 	assert.deepEqual(poles("{circ}{foo}"), { start: "circ", end: undefined })
 	assert.deepEqual(report("{circ}{foo}"), ["unsupported-option"])
+})
+
+test("lines stop at the border of a node", () => {
+	// the positions are measured in LaTeX
+	const nodes = `
+		\\node[draw, minimum width=2cm, minimum height=1cm] (a) at (0,0) {};
+		\\node[draw, circle, minimum size=1cm] (b) at (4,0) {};
+		\\node[draw, ellipse, minimum width=2cm, minimum height=1cm] (e) at (4,3) {};
+		\\node[draw, rotate=30, minimum width=2cm, minimum height=1cm] (r) at (0,3) {};
+		\\node[draw, rotate=30, anchor=west, minimum width=2cm, minimum height=1cm] (w) at (0,-11) {};
+		\\node[draw, scale=2, minimum width=1cm, minimum height=.5cm] (s) at (4,-11) {};
+		\\node[npn] (q) at (8,0) {};
+		\\node[mixer, rotate=30] (m) at (12,-6) {};
+		\\node[circ] (c) at (8,-3) {};
+		\\coordinate (k) at (3,3);
+		\\draw (0,-8) to[R, name=R] (2,-6);`
+	const before = importAll(nodes).length
+	const lines = (code) =>
+		importAll(`${nodes}\n${code}`)
+			.slice(before)
+			.map((c) => points(c).flat())
+	for (const [code, ...expected] of [
+		["\\draw (a) -- (b);", [1.007, 0, 3.493, 0]],
+		["\\draw (a) to (b);", [1.007, 0, 3.493, 0]],
+		["\\path (a) edge (b);", [1.007, 0, 3.493, 0]],
+		["\\draw (a) to[R] (b);", [1.007, 0, 3.493, 0]],
+		["\\draw (e) -- (0,0);", [3.439, 2.579, 0, 0]],
+		["\\draw (r) -- (b);", [0.441, 2.669, 3.594, 0.304]],
+		["\\draw (w) -- (0,-5);", [0.787, -9.96, 0, -5]],
+		["\\draw (w.east) -- (0,-5);", [1.744, -9.993, 0, -5]],
+		["\\draw (s) -- (8,-11);", [5.007, -11, 8, -11]],
+		// only some symbols have a border
+		["\\draw (q) -- (b);", [8, 0, 4.507, 0]],
+		["\\draw (m) -- (b);", [11.608, -5.706, 4.406, -0.304]],
+		["\\draw (c) -- (b);", [7.955, -2.966, 4.406, -0.304]],
+		["\\draw (R) -- (0,0);", [0.959, -6.714, 0, 0]],
+		// the corner is in the middle of the node
+		["\\draw (a) -| (e);", [1.007, 0, 4, 2.493]],
+		["\\draw (a) |- (e);", [0, 0.507, 2.993, 3]],
+		// relative points start in the middle
+		["\\draw (a) -- ++(3,0) -- ++(0,1);", [1.007, 0, 3, 0, 3, 1]],
+		// it leaves the node on the other side
+		["\\draw (0,2) -- (a) -- ++(2,0);", [0, 2, 0, 0.507], [1.007, 0, 2, 0]],
+		["\\draw (a) -- (b) -- (e) -- cycle;", [1.007, 0, 3.493, 0], [4, 0.507, 4, 2.493]],
+		["\\draw (a) -- (3,0) -- (3,3) -- cycle;", [1.007, 0, 3, 0, 3, 3]],
+		// points
+		["\\draw (a.center) -- (b);", [0, 0, 3.493, 0]],
+		["\\draw (k) -- (a.east);", [3, 3, 1.007, 0]],
+		["\\draw ([xshift=2cm]a) -- (b);", [2, 0, 3.493, 0]],
+	]) {
+		const actual = lines(code)
+		const isNear =
+			actual.length === expected.length &&
+			actual.every(
+				(line, i) =>
+					line.length === expected[i].length && line.every((v, k) => Math.abs(v - expected[i][k]) < 0.005)
+			)
+		assert(isNear, `${code} ${JSON.stringify(actual)}`)
+		assert.deepEqual(codes(`${nodes}\n${code}`), [], code)
+	}
+	// rectangles and circles use the middle
+	const [rectangle] = importAll(`${nodes}\n\\draw (a) rectangle (k);`).slice(before)
+	assert.deepEqual([cm(rectangle.position.x), cm(-rectangle.position.y)], [1.5, 1.5])
+	// the text of a node without an outline is free, its size is estimated
+	const [, line] = importAll("\\node (t) at (0,0) {abcdef}; \\draw (t) -- (5,0);")
+	assert(Math.abs(points(line)[0][0] - 0.622) < 0.1)
+})
+
+test("a name that is used again", () => {
+	const wire = importAll("\\node[draw] (a) at (0,0) {x}; \\coordinate (a) at (1,1); \\draw (a) -- (2,1);").at(-1)
+	assert.deepEqual(points(wire)[0], [1, 1])
+	assert.equal(importAll("\\node[coordinate] (a) at (1,1) {}; \\draw (a) -- (2,1);").length, 1)
+})
+
+test("a text without an outline keeps its rotation and scale, and reports the rest", () => {
+	const text = (options) => importAll(`\\node[${options}] at (0,0) {a};`)[0]
+	assert.equal(text("rotate=90").rotation, 90)
+	assert.equal(text("scale=0.8").text.fontSize, "footnotesize")
+	assert.equal(text("draw, scale=2, minimum size=1cm").size.x > 75, true)
+	// turned around its anchor: the text goes up from there
+	const { position } = text("rotate=90, anchor=west")
+	assert(Math.abs(position.x) < 1e-9 && position.y < 0)
+	assert.deepEqual(codes("\\node[rotate=90, scale=2, inner sep=2pt, thick, dashed, red, above] at (0,0) {a};"), [])
+	assert.deepEqual(codes("\\node[opacity=.5, label=above:x] at (0,0) {a};"), [
+		"unsupported-option",
+		"unsupported-option",
+	])
 })
