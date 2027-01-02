@@ -188,3 +188,56 @@ test("nothing is left of components that can't be pasted", async ({ app, page, e
 	await app.press("Control+z")
 	expect(await app.save()).toBe(before)
 })
+
+test("the buttons cut, copy and paste", async ({ app, page, context, browserName }) => {
+	// the others have no such permission
+	if (browserName === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"])
+	const button = (name: string) => app.selectionBar.getByRole("button", { name, exact: true })
+	await expect(button("Cut")).toBeDisabled()
+	await expect(button("Copy")).toBeDisabled()
+	await app.place("r", [2, 5], [4, 5])
+	const before = await app.save()
+
+	// what the button has copied works with the shortcut, too
+	await button("Copy").click()
+	await app.move(6, 3)
+	await app.press("Control+v")
+	await expect(button("Copy")).toBeDisabled()
+	await app.press("Enter")
+	expect(await app.components()).toHaveLength(2)
+	await app.press("Control+z")
+
+	await app.press("Control+a")
+	await button("Cut").click()
+	await expect(page.locator("#components > *")).toHaveCount(0)
+	// in WebKit, a click on a button of the browser would have to follow
+	if (browserName !== "webkit") {
+		await button("Paste").click()
+		await expect(page.locator("#header")).toHaveJSProperty("inert", true)
+		await app.click(3, 5)
+		expect((await app.components())[0]).toMatchObject({ id: "american resistor" })
+		await app.press("Control+z")
+	}
+	await app.press("Control+z")
+	expect(await app.save()).toBe(before)
+})
+
+test("the buttons say so if the browser doesn't allow it, and nothing is lost", async ({ app, page }) => {
+	await app.place("r", [2, 5], [4, 5])
+	await page.evaluate(() => {
+		const refuse = () => Promise.reject(new DOMException("", "NotAllowedError"))
+		Object.defineProperty(navigator, "clipboard", { value: { read: refuse, write: refuse } })
+	})
+	const warning = page.getByRole("alert")
+	for (const [name, shortcut] of [
+		["Cut", "+X"],
+		["Copy", "+C"],
+		["Paste", "+V"],
+	]) {
+		await app.selectionBar.getByRole("button", { name, exact: true }).click()
+		await expect(warning).toContainText("didn't allow")
+		await expect(warning).toContainText(shortcut)
+		await warning.getByRole("button", { name: "Close" }).click()
+	}
+	expect(await app.components()).toHaveLength(1)
+})

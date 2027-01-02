@@ -1,14 +1,15 @@
 <script lang="ts">
 	import { createSubscriber } from "svelte/reactivity"
 	import type { App } from "../../commands/app"
-	import { commands, runCommand } from "../../commands/commands"
+	import { type Command, commands, runCommand } from "../../commands/commands"
 	import IconButton from "../components/IconButton.svelte"
+	import type { SystemClipboard } from "../systemClipboard"
 
 	/**
-	 * Turns, flips and deletes what is selected, or what is being placed. Always there, without a selection its buttons are
+	 * Turns, flips, copies and deletes what is selected, and pastes. Some also for what is being placed. Always there, without a selection its buttons are
 	 * disabled: if it appeared with the first click on a component below it, the second one of a double click would hit it.
 	 */
-	let { app, class: classes }: { app: App; class: string } = $props()
+	let { app, clipboard, class: classes }: { app: App; clipboard: SystemClipboard; class: string } = $props()
 
 	const { rotateLeft, rotateRight, flipHorizontally, flipVertically } = commands
 	const subscribe = createSubscriber((update) => {
@@ -25,16 +26,29 @@
 		subscribe()
 		return app.toolbox.active === app.placeTool
 	})
+	const isCarrying = $derived.by(() => {
+		subscribe()
+		return app.toolbox.active === app.carryTool
+	})
 </script>
 
-<div class={classes} role="toolbar" aria-label="Selection">
-	{#each [rotateLeft, rotateRight, flipHorizontally, flipVertically, commands.delete] as command (command.name)}
-		<IconButton
-			label={command.name}
-			icon={command.icon}
-			shortcut={command.shortcuts?.[0]}
-			isTurned={command === flipVertically}
-			disabled={!hasSelection && !(isPlacing && command !== commands.delete)}
-			onclick={() => runCommand(app, command)} />
+{#snippet button(command: Command, isDisabled: boolean, run = () => void runCommand(app, command))}
+	<IconButton
+		label={command.name}
+		icon={command.icon}
+		shortcut={command.shortcuts?.[0]}
+		isTurned={command === flipVertically}
+		disabled={isDisabled}
+		onclick={run} />
+{/snippet}
+
+<div class={[classes, "flex-wrap justify-center"]} role="toolbar" aria-label="Selection">
+	{#each [rotateLeft, rotateRight, flipHorizontally, flipVertically] as command (command.name)}
+		{@render button(command, !hasSelection && !isPlacing)}
 	{/each}
+	<div class="bg-border mx-1 h-5 w-px"></div>
+	{@render button(commands.cut, !hasSelection || isCarrying, clipboard.cut)}
+	{@render button(commands.copy, !hasSelection || isCarrying, clipboard.copy)}
+	{@render button(commands.paste, false, clipboard.paste)}
+	{@render button(commands.delete, !hasSelection)}
 </div>

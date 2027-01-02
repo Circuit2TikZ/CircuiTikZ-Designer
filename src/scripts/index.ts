@@ -26,7 +26,7 @@ import { LibraryState } from "./ui/library/libraryState.svelte"
 import Panel from "./ui/panel/Panel.svelte"
 import { PanelState } from "./ui/panel/panelState.svelte"
 import { listenToShortcuts } from "./ui/shortcuts"
-import { listenToClipboard } from "./ui/systemClipboard"
+import { SystemClipboard } from "./ui/systemClipboard"
 import { Tabs } from "./ui/tabs"
 import { recentColors } from "./ui/recentColors.svelte"
 import Warning from "./ui/dialogs/Warning.svelte"
@@ -55,6 +55,7 @@ const app: App = {
 }
 
 const library = new LibraryState(app, settings)
+const systemClipboard = new SystemClipboard(app, (result) => importReport.show(result))
 settings.subscribe(() => {
 	document.documentElement.setAttribute("data-theme", settings.darkMode ? "dark" : "light")
 })
@@ -79,7 +80,7 @@ mount(Header, {
 		},
 	},
 })
-mount(Toolbar, { target: document.getElementById("toolbar"), props: { app, library } })
+mount(Toolbar, { target: document.getElementById("toolbar"), props: { app, library, clipboard: systemClipboard } })
 mount(Panel, {
 	target: document.getElementById("properties"),
 	props: { app, view, panel: new PanelState(app) },
@@ -108,7 +109,7 @@ await Promise.all([loadMathJax(), document.fonts.load("1em Computer Modern Serif
 document.getElementById("loading").hidden = true
 mount(Library, { target: document.getElementById("library"), props: { library } })
 listenToShortcuts(app)
-listenToClipboard(app, (result) => importReport.show(result))
+systemClipboard.listen()
 listenToArrowKeys(canvas, isCarrying)
 tabs.open()
 phoneMessage.showOnPhone()

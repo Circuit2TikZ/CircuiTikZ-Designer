@@ -197,11 +197,11 @@
 			[
 				{
 					what: "To other programs",
-					text: `${shortcutText("mod+c")} copies the selected components as CircuiTikZ code to the normal clipboard. Paste it into a tikzpicture in any editor, e.g. in Overleaf.`,
+					text: `The button “Copy” or ${shortcutText("mod+c")} copies the selected components as CircuiTikZ code to the normal clipboard. Paste it into a tikzpicture in any editor, e.g. in Overleaf.`,
 				},
 				{
 					what: "From other programs",
-					text: `Copy CircuiTikZ code anywhere and press ${shortcutText("mod+v")} on the canvas.`,
+					text: `Copy CircuiTikZ code anywhere, then use the button “Paste” or ${shortcutText("mod+v")} on the canvas. Some browsers ask for a permission if you use the button.`,
 				},
 				{
 					what: "Between circuits",
