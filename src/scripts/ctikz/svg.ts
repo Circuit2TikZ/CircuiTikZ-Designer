@@ -119,17 +119,22 @@ export function measure(ops: PathOp[]): { bounds: Bounds; maxStroke: number } {
 	let outline: Point[] | undefined = []
 	let maxStroke = 0
 	const extend = (b: Bounds, xs: number[], ys: number[]) => {
-		b.x1 = Math.min(b.x1, ...xs)
-		b.x2 = Math.max(b.x2, ...xs)
-		b.y1 = Math.min(b.y1, ...ys)
-		b.y2 = Math.max(b.y2, ...ys)
+		for (const x of xs) {
+			b.x1 = Math.min(b.x1, x)
+			b.x2 = Math.max(b.x2, x)
+		}
+		for (const y of ys) {
+			b.y1 = Math.min(b.y1, y)
+			b.y2 = Math.max(b.y2, y)
+		}
 	}
 	walk(ops, (o, i, cmd, p, cur) => {
 		if (cmd === "L" || cmd === "C") {
 			const points = [cur]
 			for (let j = 0; j < p.length; j += 2) points.push({ x: p[j], y: p[j + 1] })
 			lines.push(points)
-			outline = cmd === "L" ? outline?.concat(points[1]) : undefined
+			if (cmd === "L") outline?.push(points[1])
+			else outline = undefined
 		} else if (cmd === "M") {
 			// a polygon has one part
 			outline = outline?.length === 0 ? [{ x: p[0], y: p[1] }] : undefined
@@ -156,7 +161,7 @@ export function measure(ops: PathOp[]): { bounds: Bounds; maxStroke: number } {
 			}
 			if (o.mode.includes("clip")) {
 				clips.set(i, path)
-				polygons.set(i, outline?.length > 2 ? [...around, outline] : around)
+				polygons.set(i, outline && outline.length > 2 ? [...around, outline] : around)
 			}
 			if (o.mode !== "clip" && path.x1 <= path.x2 && path.y1 <= path.y2) {
 				extend(all, [path.x1, path.x2], [path.y1, path.y2])

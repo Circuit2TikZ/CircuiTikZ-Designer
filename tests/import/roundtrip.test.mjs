@@ -128,9 +128,20 @@ test("the arrow of a current has the arrow scale of the component", () => {
 
 test("labels with commas and brackets", () => {
 	const { component, messages } = importOne("\\draw (0,0) to[american resistor, v={$a=b, c[1]$}, i={$x, y$}] (2,0);")
-	assert.equal(component.voltage.label, "a=b, c[1]")
-	assert.equal(component.current.label, "x, y")
+	assert.equal(component.voltage.label, "$a=b, c[1]$")
+	assert.equal(component.current.label, "$x, y$")
 	assert.deepEqual(messages, [])
+})
+
+test("the text of a label stays as it is, with and without formulas", () => {
+	for (const text of ["Load", "Load $R_1$", "$a$ and $b$", "$\\text{a $x$}$", "R_1"]) {
+		const path = importOne(`\\draw (0,0) to[american resistor, l={${text}}, v=${text}, i=${text}] (2,0);`).component
+		assert.deepEqual([path.label.value, path.voltage.label, path.current.label], [text, text, text])
+		const label = `node[anchor=north] at (N1.south){\\textcolor{red}{${text}}}`
+		const { component } = importOne(`\\node[npn] (N1) at (0, 0){} ${label};`)
+		assert.deepEqual([component.label.value, component.label.color], [text, "#ff0000"])
+	}
+	assert.equal(importOne("\\draw (0,0) to[R, l=$$, v=$ $] (2,0);").component.label, undefined)
 })
 
 test("characters of texts and arrow tips are no mistakes, others are", () => {
@@ -138,6 +149,27 @@ test("characters of texts and arrow tips are no mistakes, others are", () => {
 	assert.equal(unrecognised('\\node at (0,0) {ü € <a> "q" it\'s};'), 0)
 	assert.equal(unrecognised("\\draw (0,0) to[R, l={$u'(t)$}, v=$u'$] (2,0);"), 0)
 	assert.equal(unrecognised("\\draw[|-|] (0,0) -- (2,0);"), 0)
+	assert.equal(unrecognised("\\node[twoport, t=5 €] at (0,0) {};"), 0)
+	const { component, messages } = importOne("\\draw (0,0) to[R, l=5 €, v=ü'] (2,0);")
+	assert.equal(component.label.value, "5 €")
+	assert.equal(component.voltage.label, "ü'")
+	assert.deepEqual(messages, [])
+	// an option that isn't known because of the character is still reported, once
+	assert.match(
+		importOne("\\draw (0,0) to[R, §x=1] (2,0);").messages.join("\n"),
+		/^[^\n]*"§x=1" was not imported[^\n]*$/
+	)
 	assert.equal(unrecognised("\\draw (0,0) § (2,0);"), 1)
 	assert.equal(unrecognised("\\resizebox{1cm}{!}{\\begin{circuitikz}\\draw (0,0) § (2,0);\\end{circuitikz}}"), 1)
+})
+
+test("scopes without options come back as groups", () => {
+	const line = "\\draw (0,0) -- (1,0);"
+	const scope = (body, options = "") => `\\begin{scope}${options}${body}\\end{scope}`
+	const shape = (list) => list.map((c) => (c.type === "group" ? shape(c.components) : c.type))
+	const tree = (code) => shape(transformTikz(code).components)
+	assert.deepEqual(tree(scope(line + scope(line + line)) + line), [["wire", ["wire", "wire"]], "wire"])
+	assert.deepEqual(tree(scope(line)), ["wire"])
+	assert.deepEqual(tree(scope(line + line, "[red]")), ["wire", "wire"])
+	assert.deepEqual(tree(`\\begin{scope}${line}${line}`), [["wire", "wire"]])
 })

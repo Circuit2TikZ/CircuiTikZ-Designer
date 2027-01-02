@@ -1,6 +1,6 @@
 {
 	"endOfLine": "lf",
-	"plugins": ["@prettier/plugin-xml"],
+	"plugins": ["@prettier/plugin-xml", "prettier-plugin-svelte"],
 	"bracketSameLine": true,
 	"singleAttributePerLine": false,
 	"printWidth": 120,

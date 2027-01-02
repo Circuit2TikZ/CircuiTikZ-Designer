@@ -8,8 +8,8 @@
 //
 // Which packages are included:
 //  - every npm package whose code is in the bundles of the build: read from the source maps in dist/
-//    (this also finds the Node polyfills and Parcel's runtime that are no regular dependencies)
-//  - the packages only the desktop app adds (DESKTOP_EXTRAS) and the icon font package
+//  - the packages whose files the build only copies (COPIED), so they are in no source map
+//  - the packages only the desktop app adds (DESKTOP_EXTRAS)
 // Fonts, icons, data and translated code that are no npm packages are described in the header of the file.
 // The file is shown from the About dialog and shipped with every build.
 
@@ -20,24 +20,26 @@ import { fileURLToPath } from "node:url"
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const OUTPUT = path.join(root, "src/licenses/THIRD-PARTY-NOTICES.txt")
 
-// packages the desktop app contains that are not in the bundles in dist/ (main.js requires the first one)
-// and the icon font package (its font file is copied into dist/, no code)
+// packages the desktop app contains that are not in the bundles in dist/, main.js requires them
 const DESKTOP_EXTRAS = ["electron-squirrel-startup"]
 const ICON_FONT_PACKAGE = "@fontsource/material-symbols-outlined"
+// MathJax is loaded as a file of its own, see canvas/mathJax.ts. Of the last two, only styles are in the build.
+const COPIED = [ICON_FONT_PACKAGE, "mathjax", "tailwindcss", "tw-animate-css"]
 
 // The license of these packages is wrong or missing in their metadata.
 const OVERRIDES = {
 	[ICON_FONT_PACKAGE]: {
 		license: "Apache-2.0",
 		textFile: "src/fonts/LICENSE-material-symbols.txt",
-		note: "Material Symbols by Google. The metadata of the npm package says OFL-1.1, which doesn't match the license Google publishes for the font.",
+		note: "Material Symbols by Google.",
 	},
 }
 
-// Code that was compiled into another package and doesn't exist as a package of its own (found through the
-// source map of the package that contains it).
+// Code that was compiled into another package (`inside`) and doesn't exist as a package of its own. The source maps
+// of the build only name the package that contains it.
 const INLINED = {
 	"core-js-pure": {
+		inside: "@svgdotjs/svg.js",
 		version: "3.49.0",
 		license: "MIT",
 		homepage: "https://core-js.io",
@@ -94,7 +96,8 @@ function bundledPackageDirs() {
 			if (marker === -1) continue
 			const parts = source.slice(marker + "node_modules/".length).split("/")
 			const name = parts[0].startsWith("@") ? parts.slice(0, 2).join("/") : parts[0]
-			const dir = path.join(root, source.slice(0, marker), "node_modules", name)
+			// the sources are relative to the map
+			const dir = path.join(dist, source.slice(0, marker), "node_modules", name)
 			if (existsSync(path.join(dir, "package.json"))) dirs.set(dir, name)
 			else inlined.add(name)
 		}
@@ -104,11 +107,16 @@ function bundledPackageDirs() {
 
 function collectPackages() {
 	const { dirs, inlined } = bundledPackageDirs()
-	for (const extra of [...DESKTOP_EXTRAS, ICON_FONT_PACKAGE]) closure(extra, root, dirs)
+	for (const extra of DESKTOP_EXTRAS) closure(extra, root, dirs)
+	// without their dependencies, those aren't copied
+	for (const name of COPIED) dirs.set(findPackageDir(name, root), name)
 	const packages = []
 	for (const [dir, name] of dirs) {
 		const pkg = readJSON(path.join(dir, "package.json"))
 		packages.push({ name, version: pkg.version, dir, pkg })
+	}
+	for (const [name, { inside }] of Object.entries(INLINED)) {
+		if (packages.some((p) => p.name === inside)) inlined.add(name)
 	}
 	for (const name of [...inlined].filter((n) => !packages.some((p) => p.name === n))) {
 		const entry = INLINED[name]
@@ -204,7 +212,7 @@ ${CIRCUITIKZ.copyright.map((line) => `  Copyright ${line}`).join("\n")}
   Copyright 2006, 2018, 2019 by Till Tantau
   Original: https://github.com/pgf-tikz/pgf, https://ctan.org/pkg/pgf
   Used in: parts of src/scripts/ctikz/runtime.ts (arcs, rounded corners, arrow tips) and
-  src/scripts/utils/roundedPath.ts
+  src/scripts/model/geometry/roundedPath.ts
 
 Both may be distributed and/or modified under the LaTeX Project Public License (LPPL) and/or the GNU General Public
 License. The translated code is distributed under the GNU General Public License v3.0 as a part of
@@ -218,8 +226,8 @@ ${THIN}
   copyright Andrey V. Panov and the authors of the original fonts, see the license text below.
 - Material Symbols Outlined: the icon font, Apache License 2.0, copyright Google LLC. It is the npm package
   ${ICON_FONT_PACKAGE} further down.
-- Bootstrap Icons 1.11.3 (https://icons.getbootstrap.com/): the icons of src/icons/bootstrap-icons.svg are a
-  shortened copy, MIT license, copyright The Bootstrap Authors, see the license text below.
+- shadcn-svelte (https://shadcn-svelte.com): src/scripts/ui/components/ has changed copies of its components, MIT
+  license, see the license text below.
 - Computer Modern fonts: the texts in the circuit symbols are drawn with outlines of these fonts, SIL Open Font
   License 1.1, copyright (c) 1997, 2009 American Mathematical Society (http://www.ams.org). Their license text is
   the same as the one of CMU Serif below, except for the copyright lines.
@@ -237,8 +245,8 @@ const FILES = [
 		file: "src/fonts/LICENSE-cmu-serif.txt",
 	},
 	{
-		title: "Bootstrap Icons 1.11.3 - MIT License",
-		file: "src/icons/LICENSE-bootstrap-icons.txt",
+		title: "shadcn-svelte - MIT License",
+		file: "src/licenses/LICENSE-shadcn-svelte.txt",
 	},
 	{
 		title: "CircuiTikZ and PGF/TikZ - LaTeX Project Public License 1.3c",

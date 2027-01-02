@@ -1,5 +1,5 @@
-import { DEFAULTS } from "../../generated/ctikz/components"
-import { OPTIONS } from "../../generated/ctikz/options"
+import { DEFAULTS } from "../../generated/ctikz/components.ts"
+import { OPTIONS } from "../../generated/ctikz/options.ts"
 
 /**
  * CircuiTikZ's choices of a style which change the shapes of the library, as global defaults. The panel shows them as a

@@ -5,8 +5,10 @@
  * alone needs no new version: an older app keeps it, saves it again and names it in the import report. Then it refuses
  * the file (isNewerSaveVersion) instead of failing silently. If existing fields change, also convert older files in
  * convertSaveFile.ts.
+ *
+ * 3: labels, voltages and currents are texts with formulas in $ signs. Before, they were formulas without the signs.
  */
-export const currentSaveVersion = 2
+export const currentSaveVersion = 3
 
 /** Whether a save file comes from a newer app, which this one can't read reliably. */
 export function isNewerSaveVersion(version: unknown): boolean {

@@ -30,11 +30,47 @@ jobs:
             - run: npm ci
             - name: Type check
               run: npx tsc --noEmit
+            - name: Type check with strict rules
+              run: npx tsc --noEmit -p tsconfig.strict.json
+            - name: Type check the browser tests
+              run: npx tsc --noEmit -p tests
+            - name: Type check the transpiler
+              run: npx tsc --noEmit -p tools/ctikz-transpile
+            - name: Check the Svelte components
+              run: npx svelte-check --tsconfig ./tsconfig.json
             - name: Check formatting
               run: npx prettier --check .
             # finds all test files itself, see CONTRIBUTING.md
             - name: Test
               run: npm test
+
+    browser-tests:
+        name: browser-tests
+        # like build
+        if: github.base_ref == 'dev' || (github.base_ref == 'main' && !github.event.pull_request.draft)
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+            - run: npm ci
+            - name: Install Chromium
+              run: npx playwright install --with-deps --only-shell chromium
+            - name: Test the app in the browser
+              run: npm run test:browser
+            # recording every step takes much longer, so only the failed tests are recorded, by running them again
+            - name: Record the failed tests
+              if: failure()
+              run: npx playwright test --last-failed --trace on
+            # shows every step of a failed test: npx playwright show-report <unpacked folder>
+            - uses: actions/upload-artifact@v7
+              if: failure()
+              with:
+                  name: playwright-report
+                  path: playwright-report/
+                  retention-days: 7
 
     build:
         name: build

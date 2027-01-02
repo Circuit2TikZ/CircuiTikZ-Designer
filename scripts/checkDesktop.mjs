@@ -17,8 +17,8 @@ import { fileURLToPath } from "node:url"
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 // it takes a few seconds, the rest is for slow CI machines
 const TIMEOUT = 60_000
-// far below the real number, but more than the few entries that don't come from the generated symbols
-const MIN_LIBRARY_ENTRIES = 50
+// Only the symbols of the group that is open at the start count. They are in the page if the library is closed, too.
+const MIN_LIBRARY_ENTRIES = 10
 
 const EXECUTABLE = {
 	linux: "circuitikz-designer",
@@ -112,8 +112,8 @@ async function checkStart(executable, profile) {
 				const { loading, entries } = await evaluate(
 					page.webSocketDebuggerUrl,
 					`({
-						loading: !document.getElementById("loadingSpinner")?.classList.contains("d-none"),
-						entries: document.querySelectorAll("#leftOffcanvasAccordion .libComponent").length,
+						loading: !document.getElementById("loading")?.hidden,
+						entries: document.querySelectorAll('#library [data-entry^="path:"]').length,
 					})`
 				)
 				state = `${page.url}, ${loading ? "still loading" : "loaded"}, ${entries} library entries`

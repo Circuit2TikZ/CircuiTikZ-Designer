@@ -1,3 +1,4 @@
+import { OPEN_KEY } from "../../../../src/scripts/ctikz/optstore.ts"
 import { CowMap } from "./cowmap.ts"
 import { exprToString, input, isNum, isText, numeric, op, str, variable, type Expr, type Stmt, type V } from "../ir.ts"
 import { defaultCatcodes, FileSource } from "./lexer.ts"
@@ -15,6 +16,8 @@ import {
 	type MarkTok,
 	type Tok,
 } from "./tokens.ts"
+
+const KEY_PREFIX = "pgfk@/tikz/circuitikz/"
 
 // A TeX interpreter for the subset of TeX that CircuiTikZ uses. It runs the package definitions
 // concretely and the drawing code of shapes symbolically: option values travel as `sym` tokens,
@@ -180,6 +183,7 @@ interface Prefix {
 }
 
 const IF_PRIMS = new Set([
+	"ctz@ifvalue", // a condition as a symbolic value
 	"ctz@ifsym", // a \newif flag that is a boolean option
 	"if",
 	"ifcat",
@@ -906,6 +910,12 @@ export class Engine {
 
 	/** Truth of a condition; symbolic conditions fork the current exploration. */
 	decide(c: V): boolean {
+		const value = this.decideNew(c)
+		const v = value && comparedToZero(c, ">")
+		if (v) this.positive.add(v)
+		return value
+	}
+	private decideNew(c: V): boolean {
 		if (isNum(c)) return c !== 0
 		const ctx = this.ctxStack[this.ctxStack.length - 1]
 		if (!ctx) throw new TexError(`symbolic condition ${exprToString(c)} outside of symbolic execution`)
@@ -935,6 +945,9 @@ export class Engine {
 
 	// ---------------------------------------------------------------- conditionals with values
 
+	/** Variables that this iteration of a loop has found to be > 0 (see summarize), e.g. the number of a pin */
+	positive = new Set<string>()
+
 	/** set by \\unless for the next conditional */
 	unlessNext = false
 
@@ -952,6 +965,10 @@ export class Engine {
 		this.endEval()
 		const neg = this.unlessNext
 		this.unlessNext = false
+		// what is known to be > 0 isn't 0
+		const v = comparedToZero(c, "==")
+		if (v && this.positive.has(v)) c = 0
+		if (!isNum(c) && c.k === "op" && c.op === "==" && c.a[1] === 0 && this.knownCond(op(">", c.a[0], 0))) c = 0
 		if (!isNum(c) && this.knownCond(c) === undefined && this.condPos === undefined) {
 			this.checkUnroll()
 			if (this.scanDepth > 0 ? this.tryValueJoin(c, neg) : this.tryJoin(c, neg)) return
@@ -1010,7 +1027,7 @@ export class Engine {
 	/** when set, counts why joins failed (diagnostics) */
 	joinAborts: Map<string, number> | undefined
 	/** end marks of the active execToks frames */
-	private ownMarks = new Set<MarkTok>()
+	ownMarks = new Set<MarkTok>()
 	/** > 0 while a join attempt runs a catch-up step after the \fi */
 	private catchUp = 0
 	/** per active join attempt: the frames that were active when it started */
@@ -1057,6 +1074,9 @@ export class Engine {
 			const conds = ctx.conds
 			ctx.conds = new Map(conds)
 			if (key) ctx.conds.set(key, br.value)
+			const { positive } = this
+			const v = br.value && comparedToZero(c, ">")
+			if (v) this.positive = new Set([...positive, v])
 			ctx.stmts = br.stmts
 			ctx.joinDepth++
 			this.joinGuards.push(new Set(this.ownMarks))
@@ -1067,6 +1087,7 @@ export class Engine {
 				ctx.joinDepth--
 				ctx.stmts = outer
 				ctx.conds = conds
+				this.positive = positive
 				high = Math.max(high, this.st.varCounter)
 			}
 			br.states.push({ snap: this.snapshot(), n: br.stmts.length, after: this.afterAssignment })
@@ -1108,9 +1129,7 @@ export class Engine {
 		try {
 			const t = branch(true)
 			const f = branch(false)
-			let found:
-				| { i: number; j: number; regs: RegKey[]; macros: MacroJoin[]; save: SaveFrame[]; ext: unknown[] }
-				| undefined
+			let found: (Exclude<ReturnType<typeof joinDiff>, string> & { i: number; j: number }) | undefined
 			let reason = ""
 			for (let n = 0; n <= JOIN_STEPS && !found; n++) {
 				if (n > 0) {
@@ -1144,6 +1163,7 @@ export class Engine {
 				const v = neg ? op("?:", c, m.no, m.yes) : op("?:", c, m.yes, m.no)
 				this.st.meanings.set(m.name, { ...m.meaning, body: [{ k: "sym", v }] })
 			}
+			for (const name of found.scratch) this.st.meanings.delete(name)
 			const val = (snap: Snapshot, r: RegKey) =>
 				(snap.state[r.kind === "count" ? "counts" : "dimens"].get(r.idx) ?? 0) as V
 			// branches that only change registers: each register becomes `c ? x : y` (max/min for the
@@ -1228,12 +1248,6 @@ export class Engine {
 		return val
 	}
 
-	csnameText(): string {
-		return this.csnameParts()
-			.map((x) => (typeof x === "string" ? x : this.concretize(x)))
-			.join("")
-	}
-
 	/** The text up to \endcsname, symbolic values kept as such. */
 	csnameParts(): (string | V)[] {
 		const parts: (string | V)[] = []
@@ -1248,12 +1262,22 @@ export class Engine {
 		}
 	}
 
+	/** The name of an option without a default (see OPEN_KEY), and the number at its end if that is symbolic */
+	openKey(parts: (string | V)[]): V[] | undefined {
+		const [name, n, ...rest] = parts
+		if (typeof name !== "string" || typeof n === "string" || rest.length) return undefined
+		const key = name.startsWith(KEY_PREFIX) ? name.slice(KEY_PREFIX.length) : ""
+		return OPEN_KEY.test(key) ? [str(key), ...(n === undefined ? [] : [n])] : undefined
+	}
+
 	/**
 	 * \ifcsname: a name with a symbolic part (`…/label/L\the\count` in a loop over an option) is
 	 * undefined for every value if no defined name fits its known parts; else it must be known.
 	 */
 	ifcsname(): V {
 		const parts = this.csnameParts()
+		const label = this.openKey(parts)
+		if (label) return op("haskey", ...label)
 		if (parts.some((x) => typeof x !== "string")) {
 			const re = new RegExp(
 				`^${parts.map((x) => (typeof x === "string" ? x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : ".*")).join("")}$`
@@ -1516,11 +1540,9 @@ export class Engine {
 		let t = this.needX()
 		while (isSpace(t) && seen.length === 0) t = this.needX()
 		for (let i = 0; ; i++) {
-			if (i === word.length) {
-				this.backToks([t])
-				return true
-			}
 			if (t.k === "ch" && (t.cat === CAT.letter || t.cat === CAT.other) && t.c.toLowerCase() === word[i]) {
+				// what follows the keyword stays unexpanded, see skipOneSpace
+				if (i === word.length - 1) return true
 				seen.push(t)
 				t = this.needX()
 				continue
@@ -1624,6 +1646,12 @@ export class Engine {
 	}
 
 	private skipOneSpace(): void {
+		// `0pt\ifpgfcirc@draw@input@leads`: a boolean option is no space. Expanded here, inside the number, its branches
+		// could not be joined.
+		const next = this.needTok()
+		this.backToks([next])
+		const m = next.k === "cs" ? this.meaningOf(next) : undefined
+		if (m?.t === "prim" && m.name === "ctz@ifsym") return
 		const t = this.needX()
 		if (!isSpace(t)) this.backToks([t])
 	}
@@ -1877,6 +1905,13 @@ function pathOptions(conds: Map<string, boolean>): string[] {
 	return names
 }
 
+/** The name of the variable in the condition `<variable> <o> 0` */
+function comparedToZero(c: V, o: "==" | ">"): string | undefined {
+	if (isNum(c) || c.k !== "op" || c.op !== o || c.a[1] !== 0) return undefined
+	const [v] = c.a
+	return !isNum(v) && v.k === "var" ? v.name : undefined
+}
+
 function condKey(c: V): string {
 	const pure = (v: V): boolean => isNum(v) || v.k === "in" || v.k === "str" || (v.k === "op" && v.a.every(pure))
 	return pure(c) ? JSON.stringify(c) : ""
@@ -1928,6 +1963,22 @@ function mergeSave(a: State, b: State): SaveFrame[] | undefined {
 	return out
 }
 
+/**
+ * Macros that code sets each time before it reads them (the label and pin code of muxdemux, the counter of a loop, the
+ * entries of a transformation). If they differ after the branches of a join, they are undefined: reading one would be an
+ * error, not a wrong drawing.
+ */
+const SCRATCH_MACROS = new Set(["@@thislabel", "value", "pgfmathcounter", "a", "b", "temp"])
+/** Macros with the name of a shape, which can depend on an option: the negation circle of muxdemux pins */
+const SHAPE_MACROS = new Set(["@@notcirc"])
+
+/** The name that a macro of SHAPE_MACROS holds, or the choice between names of an earlier join */
+function macroShape(m: Meaning): V | undefined {
+	if (m.t !== "macro" || m.params.length) return undefined
+	if (m.body.length === 1 && m.body[0].k === "sym") return m.body[0].v
+	return m.body.every((t) => t.k === "ch") ? str(toksToString(m.body)) : undefined
+}
+
 /** a macro whose number differs between the branches of a join */
 interface MacroJoin {
 	name: string
@@ -1955,15 +2006,21 @@ const usesVariables = (v: V): boolean => !isNum(v) && (v.k === "var" || (v.k ===
 function joinDiff(
 	a: Snapshot,
 	b: Snapshot
-): { regs: RegKey[]; macros: MacroJoin[]; save: SaveFrame[]; ext: unknown[] } | string {
+): { regs: RegKey[]; macros: MacroJoin[]; scratch: string[]; save: SaveFrame[]; ext: unknown[] } | string {
 	const regs: RegKey[] = []
 	const macros: MacroJoin[] = []
+	const scratch: string[] = []
 	for (const k of a.state.meanings.changedKeys(b.state.meanings)) {
 		const m = a.state.meanings.get(k),
 			n = b.state.meanings.get(k)
+		if (m !== n && SCRATCH_MACROS.has(k)) {
+			scratch.push(k)
+			continue
+		}
 		if (m === n || m?.t !== "macro" || n?.t !== "macro" || !!m.long !== !!n.long || !!m.prot !== !!n.prot) continue
-		const x = macroNumber(m),
-			y = macroNumber(n)
+		const get = SHAPE_MACROS.has(k) ? macroShape : macroNumber
+		const x = get(m),
+			y = get(n)
 		if (x === undefined || y === undefined || JSON.stringify(x) === JSON.stringify(y)) continue
 		macros.push({ name: k, meaning: m, yes: x, no: y })
 	}
@@ -1994,8 +2051,8 @@ function joinDiff(
 		...b,
 		state: { ...b.state, counts: a.state.counts, dimens: a.state.dimens, varCounter: a.state.varCounter, save },
 	}
-	const d = stateDiff(aa, bb, new Set(macros.map((m) => m.name)))
-	return d ? d : { regs, macros, save, ext }
+	const d = stateDiff(aa, bb, new Set([...macros.map((m) => m.name), ...scratch]))
+	return d ? d : { regs, macros, scratch, save, ext }
 }
 
 /** Where two snapshots differ in TeX state (statements and variable counter aside), or "". */
@@ -2224,7 +2281,10 @@ function installPrimitives(e: Engine): void {
 		e.backToks([e.isExpandable(t) ? { ...(t as CsTok), noexp: true } : t])
 	})
 	P("csname", (e) => {
-		const name = e.csnameText()
+		const parts = e.csnameParts()
+		const label = e.openKey(parts)
+		if (label) return e.backToks([{ k: "sym", v: op("key", ...label) }])
+		const name = parts.map((x) => (typeof x === "string" ? x : e.concretize(x))).join("")
 		if (e.reads && name.startsWith("pgfk@")) e.reads.add(`key ${name.slice(5)}`)
 		if (!e.isDefined(name)) e.st.meanings.set(name, { t: "prim", name: "relax" })
 		e.backToks([cs(name)])
@@ -2283,6 +2343,11 @@ function installPrimitives(e: Engine): void {
 		if (!name) throw new TexError(`\\${self.name} is not a boolean option`)
 		if (e.reads) e.reads.add(`flag ${self.name}`)
 		e.conditionalV(input(name))
+	})
+	P("ctz@ifvalue", (e) => {
+		const t = e.needTok()
+		if (t.k !== "sym") throw new TexError("\\ctz@ifvalue needs a symbolic value")
+		e.conditionalV(t.v)
 	})
 	P("iftrue", (e, self) => {
 		if (e.reads && self.name !== "iftrue") e.reads.add(`flag ${self.name}`)

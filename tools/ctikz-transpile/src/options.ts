@@ -2,10 +2,10 @@ import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { header } from "./codegen.ts"
-import { DIRECTION, input, type V, OUTER } from "./ir.ts"
+import { DIRECTION, input, MACRO_PARAMS, type V, OUTER } from "./ir.ts"
 import { ctikzVersion, load } from "./load.ts"
 import type { OptionTable, ParamKind, ValueExpr } from "../../../src/scripts/ctikz/optstore.ts"
-import { freeParams, TEXT_KEYS } from "./transpile.ts"
+import { freeParams, TEXT_KEYS, TIKZ_NUMBERS } from "./transpile.ts"
 import type { Engine, Snapshot } from "./tex/engine.ts"
 import { ch, cs, strToks, toksToString, type Tok } from "./tex/tokens.ts"
 
@@ -39,6 +39,8 @@ export interface Handler {
 	tikz?: string[]
 	/** a path style: the shape on the path */
 	path?: string
+	/** the value is a list of keys below this path (`muxdemux def={NL=2}`) */
+	list?: string
 }
 
 export interface OptionsResult {
@@ -51,6 +53,9 @@ export interface OptionsResult {
 
 const sym = (name: string): Tok => ({ k: "sym", v: input(name) })
 const PARAM = "pgfk@/tikz/circuitikz/"
+/** Parameters that have to be whole numbers, most of them because the shapes draw something so many times, see ParamKind */
+const COUNTS =
+	/^(number|inner) inputs$|^multipoles\/(dipchip|qfpchip)\/num pins$|^multipoles\/muxdemux\/N[LRBT]$|^multipoles\/external pad fraction$|^blocks\/gridnode\/gridlines$|^multipoles\/rotary\/channels$|^tripoles\/bjt\/(emitters|collectors)$|^tubes\/anodes$/
 /** scratch macros of pgfkeys, pgfmath and CircuiTikZ's own temporaries */
 const SCRATCH = /^(pgfkeys|pgfmath|pgf@temp|pgfutil|pgf@x|pgf@y|tikz@temp)|@@|^@|tmp/
 
@@ -155,6 +160,9 @@ export function analyzeOptions(): OptionsResult {
 			const name = flags.get(`if${isIf[1]}`)
 			return name ? { h: { flag: name } } : { fail: `flag \\if${isIf[1]} is not a parameter` }
 		}
+		// a list of other keys: \pgfqkeys{\circuitikzbasekey/multipoles/muxdemux}{#1}
+		const list = /^\\pgfqkeys \{\\circuitikzbasekey ?(\/[^{}\\]+)\}\{#1\}$/.exec(body)
+		if (list) return { h: { list: `/tikz/circuitikz${list[1]}` } }
 		// a key that uses its value gets the placeholder; else it runs with its default or none
 		const takesValue = body.includes("#1")
 		// like TikZ (\pgfqkeys{/tikz}{…}) and \ctikzset: styles continue relative to the parent path
@@ -199,6 +207,11 @@ export function analyzeOptions(): OptionsResult {
 							throw new Error(`${k} gets a value that is not text: ${toksToString(m.body)}`)
 						set[k] = t
 					}
+					for (const [macro, { name }] of Object.entries(MACRO_PARAMS)) {
+						const m = e.meaning(macro)
+						if (m?.t === "macro" && JSON.stringify(m) !== JSON.stringify(start.state.meanings.get(macro)))
+							set[name] = toksToString(m.body).trim()
+					}
 					// the bipole length is a register (\pgf@circ@Rlen), not a key value
 					const rlen = e.getReg("dimen", rlenReg)
 					if (JSON.stringify(rlen) !== rlenBefore) {
@@ -207,7 +220,13 @@ export function analyzeOptions(): OptionsResult {
 						else throw new Error(`bipoles/length gets ${JSON.stringify(rlen).slice(0, 80)}`)
 					}
 					const other = [...e.st.meanings.changedKeys(start.state.meanings)].filter((n) => {
-						if (SCRATCH.test(n) || flags.has(n) || valueBody.has(n.slice(PARAM.length))) return false
+						if (
+							SCRATCH.test(n) ||
+							flags.has(n) ||
+							n in MACRO_PARAMS ||
+							valueBody.has(n.slice(PARAM.length))
+						)
+							return false
 						const [a, b] = [e.st.meanings.get(n), start.state.meanings.get(n)]
 						return JSON.stringify(a) !== JSON.stringify(b)
 					})
@@ -244,6 +263,19 @@ export function analyzeOptions(): OptionsResult {
 		if (path) r.h!.path = path
 		if (r.h) handlers[key] = r.h
 		else if (r.fail) failed[key] = r.fail
+	}
+	// these keys only store their value, but the options of a node are searched in /tikz
+	for (const key of TIKZ_NUMBERS) if (key in params) handlers[`/tikz/${key}`] ??= { set: { [key]: "#1" } }
+	// The base state has the american ports: only after another style it shows which keys `american ports` redefines
+	e.restore(base)
+	e.execToks([cs("ctikzset"), ch("{", 1), ...strToks("logic ports=ieee"), ch("}", 2)])
+	const ieee = e.snapshot()
+	for (const key of Object.keys(handlers).filter((k) =>
+		/^\/tikz\/(circuitikz\/logic ports\/|(\w+ ports|american|european)$)/.test(k)
+	)) {
+		const redefined = analyze(key, ieee).h?.other?.filter((n) => /^pgfk@.+ port\/\.@cmd$/.test(n)) ?? []
+		const other = [...new Set([...(handlers[key].other ?? []), ...redefined])]
+		if (other.length) handlers[key].other = other.sort()
 	}
 	// keys that redefine others (`logic ports=european` and `and port`): those as they are after it
 	for (const [key, h] of Object.entries(handlers)) {
@@ -289,6 +321,7 @@ export function analyzeOptions(): OptionsResult {
 				e.domains.has(k) ?
 					"choice"
 				:	"string"
+			: COUNTS.test(k) ? "count"
 			: lengthKeys.includes(k) || k === "bipoles/length" || k === "lineWidth" ? "length"
 			: "number"
 	// not an option, the app sets it

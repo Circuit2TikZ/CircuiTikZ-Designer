@@ -1,1 +1,4 @@
+# CircuiTikZ (npm run ctikz:setup)
+.circuitikz/
+# output of the transpiler and its checks
 out*/

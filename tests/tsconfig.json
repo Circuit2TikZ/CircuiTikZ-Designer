@@ -1,0 +1,5 @@
+// The browser tests. The node tests are JavaScript.
+{
+	"extends": "../tsconfig.json",
+	"include": ["**/*.ts"]
+}

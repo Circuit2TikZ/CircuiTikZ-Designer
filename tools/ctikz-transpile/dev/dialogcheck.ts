@@ -1,4 +1,4 @@
-// usage: [PART=i/n] [ONLY=regex] [KEYS=regex] [OPTS=1] [TOP=n] [OUT_DIR=dir] node --experimental-transform-types --import ../../tests/import/register.mjs dev/dialogcheck.ts
+// usage: [PART=i/n] [ONLY=regex] [KEYS=regex] [OPTS=1] [TOP=n] [OUT_DIR=dir] node dev/dialogcheck.ts
 // Parts that run side by side (PART=0/20 …) need a folder of their own for LaTeX: OUT_DIR.
 // Every value of every key of the Global defaults dialog (dialogsettings.json, read
 // from the real dialog once: add new ones by hand; numbers up to the dialog's limits) on every component of the library, without sampling, against LaTeX.
@@ -223,11 +223,13 @@ items.forEach((it, i) => {
 	})
 	const latexChanged = !!compare(base.ops, asDrawn(trace.ops), 0.005) || anchorsMoved
 	count[latexChanged ? "changed" : "unchanged"]++
+	// a constant, so that TypeScript still knows in the function below that it is no error text
+	const before = baseApp
 	const appChanged =
-		rounded(baseApp.ops) !== rounded(app.ops) ||
+		rounded(before.ops) !== rounded(app.ops) ||
 		[...trace.anchors.keys()].some((n) => {
 			try {
-				const [p, q] = [baseApp.anchor!(n), app.anchor!(n)]
+				const [p, q] = [before.anchor!(n), app.anchor!(n)]
 				return Math.hypot(p.x - q.x, p.y - q.y) > 0.005
 			} catch {
 				return false

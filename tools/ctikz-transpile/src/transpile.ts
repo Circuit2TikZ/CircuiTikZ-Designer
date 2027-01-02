@@ -1,13 +1,13 @@
 import { writeFileSync, mkdirSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { DIRECTION, input, op, OUTER, type Stmt } from "./ir.ts"
+import { DIRECTION, input, MACRO_PARAMS, op, OUTER, type Stmt } from "./ir.ts"
 import { ctikzVersion, load } from "./load.ts"
 import { UNIT_PT } from "../../../src/scripts/ctikz/optstore.ts"
 import { ANGLE, generate, schema, type ComponentCode } from "./codegen.ts"
 import type { Pgf } from "./pgf/pgf.ts"
 import { TexError, type Engine } from "./tex/engine.ts"
-import { strToks, toksToString, type Tok } from "./tex/tokens.ts"
+import { cs, strToks, toksToString, type Tok } from "./tex/tokens.ts"
 
 // The transpiler: loads CircuiTikZ, then executes each shape with its numeric options as
 // symbolic inputs and generates TypeScript for the drawing and the anchors.
@@ -27,6 +27,17 @@ const LINE_WIDTH = "lineWidth"
 /** Options with LaTeX code that is typeset */
 export const TEXT_KEYS =
 	/(^amplifiers\/(plus|minus)|\/inner (plus|minus)|\/(border |inner |outer )?(label )?font(2|ud)?|^european ports font|\/text( in| out)?|\/flipflop\/t[1-6ud])$/
+
+/** Values with a number that are keys of TikZ itself, not below /tikz/circuitikz: the inputs of the logic gates */
+export const TIKZ_NUMBERS = ["number inputs", "inner inputs"]
+
+const TWO_BJT_PINS = "tripoles/bjt/emitters=2, tripoles/bjt/collectors=2"
+/** Options for shapes that have none or only one of their numbered pins at the defaults: two show how the anchors differ */
+const ALL_PINS: Record<string, string> = {
+	muxdemux: "multipoles/muxdemux/NR=2, multipoles/muxdemux/NT=2",
+	bjtnpn: TWO_BJT_PINS,
+	bjtpnp: TWO_BJT_PINS,
+}
 
 export const SPIKE: ComponentSpec[] = [
 	{
@@ -287,6 +298,20 @@ export function freeParams(e: Engine, pgf: Pgf, keys: ComponentSpec["keys"], fix
 				if (dom) e.domains.set(key, dom)
 			}
 		}
+		for (const [macro, { name, values }] of Object.entries(MACRO_PARAMS)) {
+			const m = e.meaning(macro)
+			if (fixed.has(name) || m?.t !== "macro") continue
+			params[name] = toksToString(m.body).trim()
+			e.defMacro(macro, [{ k: "sym", v: input(name) }], true)
+			e.domains.set(name, values)
+		}
+		for (const key of TIKZ_NUMBERS) {
+			const name = `pgfk@/tikz/${key}`
+			const m = e.meaning(name)
+			if (fixed.has(key) || m?.t !== "macro") continue
+			params[key] = Number(toksToString(m.body).trim())
+			e.defMacro(name, [{ k: "sym", v: input(key) }], true)
+		}
 	} else
 		for (const key of keys) {
 			const m = e.meaning(`pgfk@/tikz/circuitikz/${key}`)
@@ -363,16 +388,15 @@ export function transpile(specs: ComponentSpec[]): { code: string; components: C
 	return { code: generate(components, ctikzVersion()), components, stats }
 
 	function one(spec: ComponentSpec, fixed: Set<string>, why: Map<string, string>, t0: number): ComponentCode {
+		const set = (options: string) =>
+			e.execToks([cs("ctikzset"), { k: "ch", c: "{", cat: 1 }, ...strToks(options), { k: "ch", c: "}", cat: 2 }])
 		// the anchors a node defines when it is created (chip pins, gate inputs), at the defaults
+		const defaults = e.snapshot()
+		if (ALL_PINS[spec.shape]) set(ALL_PINS[spec.shape])
 		const nodeAnchors = shapes.anchorFamilies(shapes.get(spec.shape))
+		e.restore(defaults)
 		const { params, lengthKeys, flagKeys } = freeParams(e, pgf, spec.keys, fixed)
-		if (spec.setup)
-			e.execToks([
-				{ k: "cs", name: "ctikzset" },
-				{ k: "ch", c: "{", cat: 1 },
-				...strToks(spec.setup),
-				{ k: "ch", c: "}", cat: 2 },
-			])
+		if (spec.setup) set(spec.setup)
 		const shape = shapes.get(spec.shape)
 		const logStart = e.log.length
 		const after = e.snapshot()

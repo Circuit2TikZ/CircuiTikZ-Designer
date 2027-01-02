@@ -1,4 +1,4 @@
-// usage: [ONLY=regex] [KEYS=regex] [TOP=n] node --experimental-transform-types --import ../../tests/import/register.mjs dev/defaultscheck.ts
+// usage: [ONLY=regex] [KEYS=regex] [TOP=n] node dev/defaultscheck.ts
 // Compares the app's drawing under global defaults (the Global defaults dialog: class scale/thickness/fill, document
 // numbers, on/off options, style choices) with LaTeX's `\ctikzset{…}`, for every component that one of them affects.
 // Each pair is checked in two forms:

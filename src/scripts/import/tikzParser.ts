@@ -1,6 +1,8 @@
-import type { DiagnosticsCollector } from "./diagnostics"
-import { tokenizeTikz } from "./tikzLexer"
-import type { TikzToken, TikzTokenType } from "./tikzLexer"
+import { SUSPICIOUS_NUMBER_HINT, type DiagnosticsCollector } from "./diagnostics.ts"
+import { calculate } from "./calculation.ts"
+import { stripBraces } from "./tikzStyle.ts"
+import { tokenizeTikz } from "./tikzLexer.ts"
+import type { TikzToken, TikzTokenType } from "./tikzLexer.ts"
 
 // ===================================================================================== //
 // AST node types
@@ -132,6 +134,7 @@ export type TikzPathElement =
 	| TikzPathConnector
 	| TikzPathControlsSegment
 	| TikzPathToClause
+	| TikzPathEdge
 	| TikzPathEmbeddedNode
 	| TikzPathCycle
 	| TikzPathUnknown
@@ -140,6 +143,8 @@ export interface TikzPathCoordinate extends BaseNode {
 	kind: "coord"
 	/** Present when the source wrote "++" before the coordinate - relative displacement. */
 	relative: boolean
+	/** `+(1,0)`: relative, and the next relative coordinate starts at the same point */
+	isAside?: boolean
 	coord: TikzCoordinate
 }
 
@@ -165,6 +170,12 @@ export interface TikzPathConnector extends BaseNode {
 
 export interface TikzPathToClause extends BaseNode {
 	kind: "to"
+	options: TikzOptionList | undefined
+}
+
+/** `edge[->] (b)` - a path of its own from the current point, which stays where it is */
+export interface TikzPathEdge extends BaseNode {
+	kind: "edge"
 	options: TikzOptionList | undefined
 }
 
@@ -603,6 +614,11 @@ class TikzParser {
 		}
 	}
 
+	/** Whether `+(` is next */
+	private isSinglePlus(): boolean {
+		return this.check("IDENTIFIER") && this.peek().value === "+" && this.peek(1).type === "LPAREN"
+	}
+
 	private parsePathElement(): TikzPathElement | null {
 		const tok = this.peek()
 
@@ -611,8 +627,8 @@ class TikzParser {
 			return this.parseParenElement()
 		}
 
-		// ++(x,y) - relative coordinate
-		if (tok.type === "OPERATOR" && tok.value === "++") {
+		// ++(x,y) and +(x,y) - relative coordinates
+		if ((tok.type === "OPERATOR" && tok.value === "++") || this.isSinglePlus()) {
 			this.advance()
 			if (!this.check("LPAREN")) {
 				this.collector.warning("Expected '(' after '++'.", {
@@ -625,6 +641,7 @@ class TikzParser {
 			const inner = this.parseParenElement()
 			if (inner && inner.kind === "coord") {
 				inner.relative = true
+				if (tok.value === "+") inner.isAside = true
 				return inner
 			}
 			if (inner && inner.kind === "named-point") {
@@ -653,12 +670,12 @@ class TikzParser {
 			return this.parseControlsSegment(tok)
 		}
 
-		// `to [options]` - the TikZ "to" path-element with optional options.
-		if (tok.type === "IDENTIFIER" && tok.value === "to") {
+		// `to [options]` - the TikZ "to" path-element with optional options. `edge [options]` is written the same way.
+		if (tok.type === "IDENTIFIER" && (tok.value === "to" || tok.value === "edge")) {
 			this.advance()
 			let opts: TikzOptionList | undefined
 			if (this.check("LBRACKET")) opts = this.parseOptionList()
-			return { kind: "to", options: opts, line: tok.line, column: tok.column }
+			return { kind: tok.value, options: opts, line: tok.line, column: tok.column }
 		}
 
 		// Embedded node inside a path: `node [options] (name) {label}`.
@@ -690,6 +707,8 @@ class TikzParser {
 				!this.check("LPAREN") &&
 				!this.check("LBRACKET") &&
 				!(this.peek().type === "OPERATOR") &&
+				!this.isSinglePlus() &&
+				!(this.check("IDENTIFIER") && ["node", "coordinate"].includes(this.peek().value)) &&
 				!(this.peek().type === "COMMAND" && this.looksLikeStatementStart())
 			) {
 				this.advance()
@@ -764,6 +783,34 @@ class TikzParser {
 		return element
 	}
 
+	/**
+	 * The two numbers of a coordinate, or undefined. LaTeX stops with an error if something that isn't a calculation follows
+	 * one (`9x0`), so there is a warning that the number might be wrong.
+	 */
+	private coordinateNumbers(...parts: [TikzToken[], TikzToken[]]): { value: number; unit?: string }[] | undefined {
+		const numbers = parts.map((tokens) => {
+			const number = numberFromTokens(tokens)
+			if (number?.length === tokens.length) return number
+			const result = calculate(stripBraces(this.sourceOfTokens(tokens)))
+			return result ? { ...result, length: tokens.length } : number
+		})
+		if (numbers.includes(undefined)) return undefined
+		numbers.forEach(({ value, unit, length }, i) => {
+			const tokens = parts[i]
+			if (length === tokens.length) return
+			this.collector.warning(
+				`The number "${this.sourceOfTokens(tokens)}" might not be correct - used ${value}${unit ?? ""}.`,
+				{
+					line: tokens[0].line,
+					column: tokens[0].column,
+					code: "suspicious-number",
+					suggestion: SUSPICIOUS_NUMBER_HINT,
+				}
+			)
+		})
+		return numbers
+	}
+
 	private classifyParenBody(bodyTokens: TikzToken[], open: TikzToken): TikzPathCoordinate | TikzPathNamedPoint {
 		if (bodyTokens.length === 0) {
 			return {
@@ -781,16 +828,16 @@ class TikzParser {
 		// 3. `name` or `name.anchor` → named-point
 		// 4. anything else → raw coord passthrough
 
-		const commaIdx = bodyTokens.findIndex((t) => t.type === "COMMA")
-		const colonIdx = bodyTokens.findIndex((t) => t.type === "COLON")
+		const commaIdx = findOutside(bodyTokens, "COMMA")
+		const colonIdx = findOutside(bodyTokens, "COLON")
 
 		if (commaIdx !== -1 && (colonIdx === -1 || commaIdx < colonIdx)) {
 			// Numeric xy.
 			const left = bodyTokens.slice(0, commaIdx)
 			const right = bodyTokens.slice(commaIdx + 1)
-			const x = numberFromTokens(left)
-			const y = numberFromTokens(right)
-			if (x && y) {
+			const numbers = this.coordinateNumbers(left, right)
+			if (numbers) {
+				const [x, y] = numbers
 				return {
 					kind: "coord",
 					relative: false,
@@ -813,9 +860,9 @@ class TikzParser {
 		if (colonIdx !== -1) {
 			const left = bodyTokens.slice(0, colonIdx)
 			const right = bodyTokens.slice(colonIdx + 1)
-			const angle = numberFromTokens(left)
-			const radius = numberFromTokens(right)
-			if (angle && radius) {
+			const numbers = this.coordinateNumbers(left, right)
+			if (numbers) {
+				const [angle, radius] = numbers
 				return {
 					kind: "coord",
 					relative: false,
@@ -873,41 +920,10 @@ class TikzParser {
 			}
 		}
 
-		// Named point: single IDENTIFIER, optionally followed by DOT + anchor.
-		// The anchor is usually a single IDENTIFIER (e.g. `R1.north`, `oa.-`) but CircuiTikZ's
-		// DIP-chip / multi-pin components expose compound anchor names like `pin 15`, `pin 1`,
-		// `pin edge`. We accept anchors that are a run of IDENTIFIER / NUMBER tokens and
-		// preserve their original spacing via source slice so the transformer can match the
-		// CircuiTikZ pin-name convention directly (`pin 15`, not `pin15` or `pin.15`).
-		if (bodyTokens[0].type === "IDENTIFIER") {
-			const name = bodyTokens[0].value
-			let anchor: string | undefined
-			let anchorEnd = 0
-			if (bodyTokens.length >= 3 && bodyTokens[1].type === "DOT" && bodyTokens[2].type === "IDENTIFIER") {
-				// Greedy: absorb trailing IDENTIFIER / NUMBER tokens into the anchor.
-				let lastAnchorIdx = 2
-				for (let k = 3; k < bodyTokens.length; k++) {
-					const t = bodyTokens[k]
-					if (t.type === "IDENTIFIER" || t.type === "NUMBER") {
-						lastAnchorIdx = k
-					} else {
-						break
-					}
-				}
-				// Preserve original spacing so `pin 15` stays as `pin 15`.
-				anchor = this.collector.sourceText.slice(bodyTokens[2].offset, bodyTokens[lastAnchorIdx].end).trim()
-				anchorEnd = lastAnchorIdx
-			}
-			const expectedLen = anchor ? anchorEnd + 1 : 1
-			if (bodyTokens.length === expectedLen) {
-				return {
-					kind: "named-point",
-					name,
-					anchor,
-					line: open.line,
-					column: open.column,
-				}
-			}
+		// Named point: `R1`, `R1.north`, `ic.pin 15`, `R1.30`
+		const named = this.referenceFromTokens(bodyTokens)
+		if (named) {
+			return { kind: "named-point", ...named, line: open.line, column: open.column }
 		}
 
 		// Raw fallback - include the literal text so the transformer can retry or flag.
@@ -991,52 +1007,67 @@ class TikzParser {
 	}
 
 	/**
-	 * Read `name` or `name.anchor` from the tokens of one side of an intersection. The anchor
-	 * may be several IDENTIFIER / NUMBER tokens (`pin 15`); its original spacing is kept.
+	 * Read `name` or `name.anchor`, on its own or as one side of an intersection. The anchor may be several
+	 * IDENTIFIER / NUMBER tokens (`pin 15`); its original spacing is kept. It can also be an angle (`R1.30`, `R1.-90`).
 	 */
 	private referenceFromTokens(toks: TikzToken[]): { name: string; anchor?: string } | null {
 		if (toks.length === 0 || toks[0].type !== "IDENTIFIER") return null
 		if (toks.length === 1) return { name: toks[0].value }
+		const text = (from: number) => this.collector.sourceText.slice(from, toks[toks.length - 1].end).trim()
+		// the lexer reads `.30` as a number
+		if (toks.length === 2 && toks[1].type === "NUMBER" && text(toks[1].offset).startsWith(".")) {
+			return { name: toks[0].value, anchor: text(toks[1].offset + 1) }
+		}
 		if (toks.length < 3 || toks[1].type !== "DOT") return null
 		for (let k = 2; k < toks.length; k++) {
 			if (toks[k].type !== "IDENTIFIER" && toks[k].type !== "NUMBER") return null
 		}
-		const anchor = this.collector.sourceText.slice(toks[2].offset, toks[toks.length - 1].end).trim()
-		return { name: toks[0].value, anchor }
+		return { name: toks[0].value, anchor: text(toks[2].offset) }
+	}
+
+	/** The options, the name and the position of a node, which can be in any order: `[draw] (a) at (1,1)`, `at (1,1) [draw] (a)` */
+	private parseNodeParts(): { options?: TikzOptionList; name?: string; at?: TikzCoordinate } {
+		let options: TikzOptionList | undefined
+		let name: string | undefined
+		let at: TikzCoordinate | undefined
+		for (;;) {
+			if (this.check("LBRACKET")) {
+				const more = this.parseOptionList()
+				options =
+					options ?
+						{
+							...options,
+							entries: [...options.entries, ...more.entries],
+							raw: `${options.raw}, ${more.raw}`,
+						}
+					:	more
+			} else if (this.check("LPAREN") && name === undefined) {
+				const paren = this.parseParenElement()
+				if (paren?.kind === "named-point") name = paren.name
+				else if (paren?.kind === "coord" && paren.coord.kind === "raw") name = paren.coord.raw
+				// a second one is the next point of the path: `coordinate (a) (1,0)`
+				name ??= ""
+			} else if (!at && this.check("IDENTIFIER") && this.peek().value === "at") {
+				this.advance()
+				if (!this.check("LPAREN")) continue
+				const paren = this.parseParenElement()
+				if (paren?.kind === "coord") at = paren.coord
+				else if (paren?.kind === "named-point") {
+					const { name, anchor, shift, line, column } = paren
+					at = { kind: "named", name, anchor, shift, line, column }
+				}
+			} else {
+				return { options, name: name || undefined, at }
+			}
+		}
 	}
 
 	private parseEmbeddedNode(): TikzPathEmbeddedNode {
 		const cmdTok = this.advance()
-		const command =
-			(cmdTok.parsed?.name ?? cmdTok.value.replace(/^\\/, "")) === "coordinate" ? "coordinate" : "node"
-		let options: TikzOptionList | undefined
-		if (this.check("LBRACKET")) options = this.parseOptionList()
-
-		let name: string | undefined
-		if (this.check("LPAREN")) {
-			const paren = this.parseParenElement()
-			if (paren && paren.kind === "named-point") name = paren.name
-			else if (paren && paren.kind === "coord" && paren.coord.kind === "raw") name = paren.coord.raw
-		}
-
-		let at: TikzCoordinate | undefined
-		if (this.check("IDENTIFIER") && this.peek().value === "at") {
-			this.advance()
-			if (this.check("LPAREN")) {
-				const paren = this.parseParenElement()
-				if (paren && paren.kind === "coord") at = paren.coord
-				else if (paren && paren.kind === "named-point") {
-					at = {
-						kind: "named",
-						name: paren.name,
-						anchor: paren.anchor,
-						shift: paren.shift,
-						line: paren.line,
-						column: paren.column,
-					}
-				}
-			}
-		}
+		const { options, name, at } = this.parseNodeParts()
+		const isCoordinate =
+			(cmdTok.parsed?.name ?? cmdTok.value.replace(/^\\/, "")) === "coordinate" || hasCoordinateShape(options)
+		const command = isCoordinate ? "coordinate" : "node"
 
 		let label: string | undefined
 		if (this.check("LBRACE")) label = this.parseBracedText()
@@ -1059,35 +1090,7 @@ class TikzParser {
 		const cmdTok = this.advance()
 		const cmdName = cmdTok.parsed?.name ?? cmdTok.value.replace(/^\\/, "")
 
-		let options: TikzOptionList | undefined
-		if (this.check("LBRACKET")) options = this.parseOptionList()
-
-		let name: string | undefined
-		if (this.check("LPAREN")) {
-			const paren = this.parseParenElement()
-			if (paren && paren.kind === "named-point") name = paren.name
-		}
-
-		// Optional `at (coord)` - either a numeric coord, a polar coord, or a reference to
-		// a previously defined node / coordinate (e.g. `at (ant.north)`).
-		let at: TikzCoordinate | undefined
-		if (this.check("IDENTIFIER") && this.peek().value === "at") {
-			this.advance()
-			if (this.check("LPAREN")) {
-				const paren = this.parseParenElement()
-				if (paren && paren.kind === "coord") at = paren.coord
-				else if (paren && paren.kind === "named-point") {
-					at = {
-						kind: "named",
-						name: paren.name,
-						anchor: paren.anchor,
-						shift: paren.shift,
-						line: paren.line,
-						column: paren.column,
-					}
-				}
-			}
-		}
+		const { options, name, at } = this.parseNodeParts()
 
 		// Label body (for \node), absent for \coordinate.
 		let label: string | undefined
@@ -1115,7 +1118,7 @@ class TikzParser {
 
 		return {
 			kind: "node",
-			command: cmdName,
+			command: hasCoordinateShape(options) ? "coordinate" : cmdName,
 			line: cmdTok.line,
 			column: cmdTok.column,
 			options,
@@ -1330,6 +1333,22 @@ class TikzParser {
 // Standalone helpers
 // ===================================================================================== //
 
+/** `node[coordinate] (a) {}` is the same as `coordinate (a)` */
+const hasCoordinateShape = (options: TikzOptionList | undefined): boolean =>
+	!!options?.entries.some(
+		({ key, value }) => (key === "coordinate" && !value) || (key === "shape" && value === "coordinate")
+	)
+
+/** The index of the first token of a type that isn't in braces or parentheses, or -1 */
+function findOutside(tokens: TikzToken[], type: TikzTokenType): number {
+	let depth = 0
+	return tokens.findIndex((token) => {
+		if (token.type === "LBRACE" || token.type === "LPAREN") depth++
+		else if (token.type === "RBRACE" || token.type === "RPAREN") depth--
+		return depth === 0 && token.type === type
+	})
+}
+
 /**
  * Reduce a token sequence like `-2.5 cm` into a single numeric value. Returns undefined when the
  * sequence doesn't look like a number (e.g. an identifier slipped in). Whitespace tokens are
@@ -1337,19 +1356,24 @@ class TikzParser {
  *   NUMBER                    → {value, unit}
  *   NUMBER IDENTIFIER(unit)   → {value, unit}
  *   IDENTIFIER(unit-less name) → undefined
+ * `length` is how many tokens it used.
  */
-function numberFromTokens(tokens: TikzToken[]): { value: number; unit?: string } | undefined {
+function numberFromTokens(tokens: TikzToken[]): { value: number; unit?: string; length: number } | undefined {
 	if (tokens.length === 0) return undefined
 	const first = tokens[0]
 	if (first.type !== "NUMBER") return undefined
 	const value = first.parsed?.numeric
 	if (value === undefined || Number.isNaN(value)) return undefined
 	let unit = first.parsed?.unit
+	let length = 1
 	if (unit === undefined && tokens.length >= 2 && tokens[1].type === "IDENTIFIER") {
 		const candidate = tokens[1].value
-		if (/^(cm|mm|pt|in|em|ex)$/.test(candidate)) unit = candidate
+		if (/^(cm|mm|pt|in|em|ex)$/.test(candidate)) {
+			unit = candidate
+			length = 2
+		}
 	}
-	return { value, unit }
+	return { value, unit, length }
 }
 
 /**

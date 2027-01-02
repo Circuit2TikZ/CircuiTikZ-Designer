@@ -63,6 +63,10 @@ export type Op =
 	// linescale(determinant of the inner transformation), CircuiTikZ's factor for line widths
 	| "adjust"
 	| "linescale"
+	// an option without a default whose name ends with a number, e.g. the label of a pin in a loop over the pins:
+	// key(name, n) is its text, haskey(name, n) whether it is set
+	| "key"
+	| "haskey"
 
 /** The inputs with the linear part a, b, c, d of the node's transformation (its rotation and mirroring). */
 export const OUTER = ["outer a", "outer b", "outer c", "outer d"]
@@ -154,6 +158,8 @@ export function evalOp(op: Op, a: number[]): number {
 		case "textheight":
 		case "adjust":
 		case "linescale":
+		case "key":
+		case "haskey":
 			throw new Error(`internal: ${op} on numbers is not a constant (see op)`)
 		case "inlist":
 			return +inList(String(x), y)
@@ -170,7 +176,7 @@ function asOp(v: V, o: Op): OpExpr | undefined {
 /** Build an operation; folds constants and drops neutral elements. */
 export function op(o: Op, ...a: V[]): V {
 	if (o === "char" || o === "substr" || o === "num") return textOp(o, a[0], a[1])
-	if (o === "textheight" || o === "adjust" || o === "linescale") return { k: "op", op: o, a }
+	if (["textheight", "adjust", "linescale", "key", "haskey"].includes(o)) return { k: "op", op: o, a }
 	if (o === "inlist")
 		return isConst(a[0]) && isNum(a[1]) ? +inList(String(constValue(a[0])), a[1]) : { k: "op", op: o, a }
 	if (a.every(isNum)) return evalOp(o, a as number[])
@@ -247,7 +253,7 @@ function textOp(o: "char" | "substr" | "num", x: V, i: V = 0): V {
 }
 
 /** v is the text of a string operation (char, substr), not a number */
-export const isText = (v: V): boolean => !isNum(v) && v.k === "op" && (v.op === "char" || v.op === "substr")
+export const isText = (v: V): boolean => !isNum(v) && v.k === "op" && ["char", "substr", "key"].includes(v.op)
 /** v as a number where TeX scans one: the text of a string operation is converted */
 export const numeric = (v: V): V => (isText(v) ? op("num", v) : v)
 
@@ -277,4 +283,10 @@ export function exprToString(v: V): string {
 	if (v.k === "str") return JSON.stringify(v.v)
 	if (v.k === "var") return v.name
 	return `${v.op}(${v.a.map(exprToString).join(", ")})`
+}
+
+/** State that keys set in a macro of CircuiTikZ instead of a value of their own, with the name of the parameter and its values */
+export const MACRO_PARAMS: Record<string, { name: string; values: string[] }> = {
+	// `seven seg/dot=none` only switches the space for the dot off
+	"pgf@circ@sevenseg@dotstate": { name: "seven seg/dot state", values: ["empty", "off", "on"] },
 }

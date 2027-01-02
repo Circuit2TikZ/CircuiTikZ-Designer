@@ -2,19 +2,12 @@
 /**
  * Minimal fixture harness for the TikZ import pipeline.
  *
- * Runs on Node's native TypeScript support, with `npm test` (Node 24 or newer). We deliberately
- * bypass the `internal.ts` barrel because it re-exports DOM-only modules (SVG.js controllers)
- * that break under Node. Instead we import tikzLexer.ts / tikzParser.ts / diagnostics.ts
- * directly and provide hand-written fixtures.
+ * Runs on Node's native TypeScript support, with `npm test` (Node 24 or newer). The fixtures
+ * are written by hand.
  *
  * The harness returns a non-zero exit code on any assertion failure, which is
  * what Node's test runner checks. No external test framework required.
  */
-
-// --- Local import paths (bypass barrel) ------------------------------------------------ //
-// The internal.ts barrel pulls in SVG.js and controllers which aren't safe to import under
-// Node. `tikzLexer` has no runtime deps; `tikzParser` only imports from `internal` - but only
-// the *type* of DiagnosticsCollector + tikzLexer output. We stub-import from a narrow shim.
 
 import { fileURLToPath, pathToFileURL } from "node:url"
 import path from "node:path"
@@ -649,6 +642,15 @@ summary("Macros: multi-line bodies keep later lines in place; comments and recur
 	const loop = expandMacros("\\def\\loop{\\loop}\n\\loop")
 	assert(loop.problems.length === 1, "a macro that uses itself stops with one problem", JSON.stringify(loop.problems))
 
+	for (const body of ["\\a\\a", "x \\a\\a\\a"]) {
+		const grows = expandMacros(`\\def\\a{${body}}\n\\a`)
+		assert(
+			grows.problems.length === 1 && grows.text.length <= 200_100,
+			"a macro that doubles itself stops early",
+			`${grows.text.length} characters, ${JSON.stringify(grows.problems)}`
+		)
+	}
+
 	const none = "\\draw (0,0) to[R] (2,0);"
 	assert(expandMacros(none).text === none, "source without macros is returned unchanged")
 
@@ -746,9 +748,6 @@ summary("Styles: colours, text colour, math, escapes, dash patterns")
 	)
 	assert(style.splitTextColor("plain").body === "plain", "text without a colour is unchanged")
 
-	assert(style.mathContent("$V_{CC}$") === "V_{CC}", "a single math run")
-	assert(style.mathContent("$a$ and $b$") === undefined, "two math runs are not one label")
-
 	const text = style.unescapeTikzText(
 		"Line $x_0$\\\\second \\# \\% \\& \\_ \\{\\} \\textasciitilde \\textasciicircum \\textbackslash"
 	)
@@ -770,10 +769,10 @@ summary("Transformer: voltage settings of components with a value of their own")
 		\\draw (0,0) to[american resistor, v=$c$, voltage/bump b=3, voltage/distance from node=0.2] (3,0);
 		\\draw (0,0) to[open, v=$d$, bipoles/open/voltage/distance from node=0.5] (3,0);`)
 	const expected = [
-		["the keys of the component", { label: "a", dist: 0, bump: 1.5 }],
-		["CircuiTikZ ignores the general keys", { label: "b" }],
-		["the general keys of other components", { label: "c", dist: 0.2, bump: 3 }],
-		["open", { label: "d", dist: 0.5 }],
+		["the keys of the component", { label: "$a$", dist: 0, bump: 1.5 }],
+		["CircuiTikZ ignores the general keys", { label: "$b$" }],
+		["the general keys of other components", { label: "$c$", dist: 0.2, bump: 3 }],
+		["open", { label: "$d$", dist: 0.5 }],
 	]
 	expected.forEach(([label, voltage], i) => {
 		assert(eqDeep(components[i]?.voltage, voltage), label, `got ${JSON.stringify(components[i]?.voltage)}`)
@@ -930,8 +929,8 @@ summary("Transformer: line width and thickness of symbols")
 summary("Transformer: name and color of short and open")
 {
 	const { transformTikz } = await import(`${rootSrc}/import/tikzTransformer.ts`)
-	const u = { voltage: { label: "u" } }
-	const i = { current: { label: "i" } }
+	const u = { voltage: { label: "$u$" } }
+	const i = { current: { label: "$i$" } }
 	const red = "rgb(255,0,0)"
 	for (const [source, expected, reported = 0] of [
 		["\\draw (0,0) to[short, i=$i$, name=S] (2,0);", { id: "short", name: "S", ...i }],
@@ -1011,11 +1010,11 @@ summary("Transformer: unknown symbols are reported")
 {
 	const { transformTikz } = await import(`${rootSrc}/import/tikzTransformer.ts`)
 	for (const [code, unknown] of [
-		["\\node[dipchip, num pins=12] at (0,0) {IC1};", "dipchip"],
-		["\\node[num pins=12, dipchip, anchor=west] at (0,0) {IC1};", "dipchip"],
-		["\\node[shape=dipchip] at (0,0) {IC1};", "dipchip"],
-		["\\draw (0,0) node[dipchip]{IC1} to[R] (2,0);", "dipchip"],
-		["\\node[muxdemux] at (0,0) {};", "muxdemux"],
+		["\\node[oscopeshape, num pins=12] at (0,0) {IC1};", "oscopeshape"],
+		["\\node[num pins=12, oscopeshape, anchor=west] at (0,0) {IC1};", "oscopeshape"],
+		["\\node[shape=oscopeshape] at (0,0) {IC1};", "oscopeshape"],
+		["\\draw (0,0) node[oscopeshape]{IC1} to[R] (2,0);", "oscopeshape"],
+		["\\node[oscopeshape] at (0,0) {};", "oscopeshape"],
 		// a text with placement and style only
 		["\\node at (0,0) {A};"],
 		["\\node[above left, xshift=2mm, red, thick, dashed, sloped, font=\\small] at (0,0) {A};"],

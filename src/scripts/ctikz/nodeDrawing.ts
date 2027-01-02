@@ -1,10 +1,11 @@
+import { toRgb } from "./color.ts"
 import * as generated from "../../generated/ctikz/components.ts"
 import { OPTIONS, SHAPE_CLASSES } from "../../generated/ctikz/options.ts"
 import { TEXTS } from "../../generated/ctikz/texts.ts"
-import { applyOptions, setComponentFill } from "./optstore.ts"
+import { applyOptions, setComponentFill, styledShape } from "./optstore.ts"
 import { Runtime, type Op, type PathOp, type Point, type TextMetrics } from "./runtime.ts"
 import { PX } from "./svg.ts"
-import { outlineTexts } from "./texts.ts"
+import { findText, outlineTexts } from "./texts.ts"
 
 type Params = Record<string, unknown>
 type DrawFunction = (rt: Runtime, p: Params) => void
@@ -36,6 +37,8 @@ export interface NodeDrawing {
 	ops: PathOp[]
 	/** Whether the drawing depends on the orientation of the node, e.g. because its text is always upright */
 	oriented: boolean
+	/** The parameters it was drawn with: the options of the component and of the document by their keys */
+	params: Params
 	/** The anchors where the leads of a path component end */
 	start: string
 	end: string
@@ -139,24 +142,41 @@ export function prepareArrow(scale: number, lineWidth = DEFAULT_LINE_WIDTH, arro
 const UPRIGHT: Orientation = { rotation: 0, scaleX: 1, scaleY: 1 }
 const poleParameters = (scale: number): Params => ({ "bipoles/length": BIPOLE_LENGTH * scale })
 
+/** Throws an error for a color that only the LaTeX document knows, e.g. `seven seg/color on=mycolor` */
+function checkColors(op: PathOp) {
+	if (op.op !== "use") {
+		return
+	}
+	for (const color of [op.fill, op.stroke]) {
+		if (!color.startsWith("var(")) {
+			toRgb(color, [0, 0, 0])
+		}
+	}
+}
+
 function drawPrepared(node: PreparedShape | null): NodeDrawing | null {
 	if (!node) {
 		return null
 	}
 
-	const metrics = (text: string): TextMetrics | undefined => TEXTS[text]
+	const metrics = (text: string): TextMetrics | undefined => findText(TEXTS, text)
 	let ops: PathOp[] | string
 	try {
 		ops = outlineTexts(node.draw(metrics), TEXTS)
+		if (typeof ops !== "string") {
+			ops.forEach(checkColors)
+		}
 	} catch {
-		// an invalid combination of options, or a drawing which depends on the size of an unknown text
+		// an invalid combination of options, a drawing which depends on the size of an unknown text, or an unknown color
 		return null
 	}
-	if (typeof ops === "string") {
+	// numbers that make no sense together, e.g. a division by 0
+	if (typeof ops === "string" || ops.some((op) => "p" in op && !op.p.every(Number.isFinite))) {
 		return null
 	}
 	return {
 		ops,
+		params: node.params,
 		oriented: node.oriented,
 		start: node.pathAnchors[0],
 		end: node.pathAnchors[1],
@@ -213,7 +233,8 @@ function changesNothing(type: "node" | "path", prepared: PreparedShape, option: 
 	if (applied.unknown.length > 0 || applied.ignored.length > 0) {
 		return false
 	}
-	if (Object.entries(applied.shapes).some(([shape, drawn]) => shape === prepared.shape && drawn !== shape)) {
+	const isOwn = (shape: string) => shape === prepared.shape || shape === prepared.kind
+	if (Object.entries(applied.shapes).some(([shape, drawn]) => isOwn(shape) && drawn !== prepared.shape)) {
 		return false
 	}
 	return Object.keys(params).every((key) => params[key] === prepared.params[key])
@@ -270,6 +291,23 @@ export function circuitikzValue(type: "node" | "path", name: string, key: string
 		documentOptions.preset = preset
 		documentOptions.defaults = defaults
 	}
+}
+
+const effectiveCache = new Map<string, Params>()
+
+/** The parameters of a component with the given options and the options of the document, by their keys */
+export function effectiveParams(type: "node" | "path", name: string, options: string[]): Params {
+	// the panel asks for each number at each redraw
+	const key = JSON.stringify([type, name, options, documentOptions])
+	let params = effectiveCache.get(key)
+	if (!params) {
+		params = (prepareUpright(type, name, options) ?? prepareUpright(type, name))?.params ?? {}
+		if (effectiveCache.size > 50) {
+			effectiveCache.clear()
+		}
+		effectiveCache.set(key, params)
+	}
+	return params
 }
 
 /** The texts (LaTeX code) in the drawing of a node or a path component, also those which are not in the text table */
@@ -331,8 +369,8 @@ export function preparePathSymbol(
 	if (!style?.path) {
 		return null
 	}
-	return prepareShape(
-		style.path,
+	const prepared = prepareShape(
+		portShape(style.path, options),
 		name,
 		// the style changes the path, so the options after it are relative to /tikz/circuitikz (they are also searched in /tikz)
 		[`/tikz/${name}`, ...options],
@@ -348,6 +386,20 @@ export function preparePathSymbol(
 		},
 		`voltage dir=${voltageConvention}`
 	)
+	return prepared && { ...prepared, kind: style.path }
+}
+
+/** The shape of an inline gate, e.g. `not port`, in the port style of the document or its own. Other shapes stay. */
+function portShape(name: string, options: string[]): string {
+	const standard = styledShape(OPTIONS.handlers[`/tikz/${name}`])
+	if (!standard) {
+		return name
+	}
+	const params = { ...generated.DEFAULTS }
+	return [documentOptions.package, documentOptions.preset, documentOptions.defaults, options.join(", ")].reduce(
+		(shape, list) => applyOptions(params, list, OPTIONS, "/tikz/circuitikz").shapes[name] ?? shape,
+		standard
+	)
 }
 
 /** A shape with its parameters, ready to be drawn */
@@ -356,6 +408,8 @@ export interface PreparedShape {
 	id: string
 	/** CircuiTikZ's name of the shape */
 	shape: string
+	/** `bipole/kind`: the shape as the path style names it, e.g. `not port`, which is a shape of the port style */
+	kind: string
 	params: Params
 	oriented: boolean
 	pathAnchors: [string, string]
@@ -441,6 +495,7 @@ function prepareShape(
 	return {
 		id: functionName(shape, "").slice(0, -1),
 		shape,
+		kind: shape,
 		params,
 		oriented,
 		// as in \pgf@circ@bipole@path@base

@@ -37,6 +37,8 @@ export interface MacroExpansionResult {
 }
 
 const MAX_PASSES = 32
+/** How much longer the macros can make the source. Without this limit, \def\a{\a\a} freezes the app. */
+const MAX_ADDED_LENGTH = 200_000
 
 export function expandMacros(source: string): MacroExpansionResult {
 	const problems: MacroProblem[] = []
@@ -49,8 +51,16 @@ export function expandMacros(source: string): MacroExpansionResult {
 	const used = new Set<string>()
 	let text = withoutDefs
 	for (let pass = 0; pass < MAX_PASSES; pass++) {
-		const { text: next, count } = expandOnce(text, byName, used, problems)
-		text = next
+		const expanded = expandOnce(text, byName, used, problems, source.length + MAX_ADDED_LENGTH)
+		if (!expanded) {
+			problems.push({
+				...lineCol(source, 0),
+				message: "The macros expand to too much code - a macro probably uses itself. The rest was left as is.",
+			})
+			return { text, definitions, used: [...used], problems }
+		}
+		const count = expanded.count
+		text = expanded.text
 		if (count === 0) return { text, definitions, used: [...used], problems }
 	}
 	const pos = lineCol(source, 0)
@@ -164,16 +174,19 @@ function parseDef(src: string, i: number): ParsedDef | null {
 	return { def: { name: cs.name.slice(1), params, body: body.content }, end: body.end }
 }
 
+/** One round. Undefined if the result is longer than `maxLength`. */
 function expandOnce(
 	text: string,
 	macros: Map<string, MacroDefinition>,
 	used: Set<string>,
-	problems: MacroProblem[]
-): { text: string; count: number } {
+	problems: MacroProblem[],
+	maxLength: number
+): { text: string; count: number } | undefined {
 	let out = ""
 	let count = 0
 	let i = 0
 	while (i < text.length) {
+		if (out.length > maxLength) return undefined
 		if (text[i] === "%" && text[i - 1] !== "\\") {
 			const end = text.indexOf("\n", i)
 			const stop = end === -1 ? text.length : end

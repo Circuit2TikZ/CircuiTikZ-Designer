@@ -4,7 +4,13 @@
 // src/app.ts runs it, too. On its own after a change of library.jsonc: if only names, groups, pins or labels change.
 import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import type { LibraryChoice, LibraryComponent, LibraryOption } from "../../../src/scripts/ctikz/library.ts"
+import type {
+	LibraryChoice,
+	LibraryColor,
+	LibraryComponent,
+	LibraryNumber,
+	LibraryOption,
+} from "../../../src/scripts/ctikz/library.ts"
 import { header } from "./codegen.ts"
 import { ctikzVersion } from "./load.ts"
 import { readManual } from "./manual.ts"
@@ -21,14 +27,25 @@ interface ChoiceRule {
 	choice: string
 	selectNone?: boolean
 	only?: string[]
+	/** components that get it, too: it has an effect there only together with other options */
+	also?: string[]
 	options: LibraryOption[]
+}
+interface NumberRule extends Omit<LibraryNumber, "default"> {
+	only?: string[]
+	/** components that get it, too: it has an effect there only together with other numbers */
+	also?: string[]
 }
 interface Settings {
 	groups: Record<string, string[]>
 	names: Record<string, string>
 	pins: Record<string, string[]>
 	options: (OptionRule | ChoiceRule)[]
+	numbers: NumberRule[]
+	colors: LibraryColor[]
 	add: { type: "node" | "path"; id: string; after: string; fillable: boolean }[]
+	aliases: Record<string, string>
+	hidden: string[]
 	skip: string[]
 }
 
@@ -46,6 +63,8 @@ function readSettings(): Settings {
 	// comments (the file has no "//" inside strings) and trailing commas
 	return JSON.parse(text.replace(/\/\/.*$/gm, "").replace(/,(\s*[}\]])/g, "$1"))
 }
+
+const wordsOf = (text: string): string[] => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []
 
 /** The components, without what needs the generated drawing code */
 export function listComponents(settings = readSettings()): Listed[] {
@@ -78,7 +97,7 @@ export function listComponents(settings = readSettings()): Listed[] {
 			anchors: [],
 		})
 	}
-	for (const id of [...Object.keys(settings.names), ...Object.values(settings.pins).flat()])
+	for (const id of [...Object.keys(settings.names), ...Object.values(settings.pins).flat(), ...settings.hidden])
 		if (!listed.has(id)) throw new Error(`library.jsonc: the manual has no component ${id}`)
 
 	// the order of the groups, then nodes before paths, then the order of the manual
@@ -100,7 +119,9 @@ export function listComponents(settings = readSettings()): Listed[] {
 
 /** The whole list. The generated drawing code has to exist: it tells which options and pins a component has. */
 export async function buildLibrary(): Promise<LibraryComponent[]> {
-	const { prepareNode, preparePathSymbol } = await import("../../../src/scripts/ctikz/nodeDrawing.ts")
+	const { keysRead, prepareNode, preparePathSymbol } = await import("../../../src/scripts/ctikz/nodeDrawing.ts")
+	const { pinsOf } = await import("../../../src/scripts/ctikz/library.ts")
+	const { blockTextsOf } = await import("../../../src/scripts/ctikz/blockTexts.ts")
 	const { OPTIONS } = await import("../../../src/generated/ctikz/options.ts")
 	const settings = readSettings()
 	const pinLists = new Map(
@@ -110,6 +131,16 @@ export async function buildLibrary(): Promise<LibraryComponent[]> {
 	)
 	// only for comparisons, so the size of the texts doesn't matter
 	const metrics = () => ({ w: 5, h: 5, d: 1 })
+
+	const aliases = Object.entries(settings.aliases).flatMap(([names, words]) =>
+		names.split(",").map((name) => ({ name, parts: wordsOf(name), words: wordsOf(words), isUsed: false }))
+	)
+	const aliasesOf = (name: string): string[] => {
+		const own = wordsOf(name)
+		const found = aliases.filter(({ parts }) => parts.every((part) => own.some((word) => word.startsWith(part))))
+		found.forEach((alias) => (alias.isUsed = true))
+		return [...new Set(found.flatMap(({ words }) => words))]
+	}
 
 	const library: LibraryComponent[] = []
 	for (const { type, id, name, group, fillable, anchors } of listComponents(settings)) {
@@ -166,9 +197,6 @@ export async function buildLibrary(): Promise<LibraryComponent[]> {
 
 		// The app always offers the ends of a path component, other anchors of it only if library.jsonc has them
 		const pins = pinLists.get(id) ?? (type === "node" ? anchors : [])
-		const missing = pins.filter((pin) => !hasPin([])(pin))
-		if (missing.length > 0) throw new Error(`${id} has no anchor ${missing.join(", ")}`)
-
 		const options: LibraryOption[] = []
 		const choices: LibraryChoice[] = []
 		for (const rule of settings.options) {
@@ -176,7 +204,7 @@ export async function buildLibrary(): Promise<LibraryComponent[]> {
 			if ("choice" in rule) {
 				const all = rule.options.map(create)
 				// one of them can be the default
-				if (!all.some((option) => changes([option.name]))) continue
+				if (!rule.also?.includes(id) && !all.some((option) => changes([option.name]))) continue
 				choices.push({ displayName: rule.choice, selectNone: rule.selectNone ?? true, options: all })
 			} else {
 				const option = create(rule)
@@ -184,8 +212,44 @@ export async function buildLibrary(): Promise<LibraryComponent[]> {
 				else if (rule.only) throw new Error(`${id}: the option ${option.name} has no effect`)
 			}
 		}
-		library.push({ type, id, name, group, fillable: fillable && changes([], "red"), pins, options, choices })
+
+		const numbers: LibraryNumber[] = []
+		for (const { only, also, ...rule } of settings.numbers) {
+			if (only ? !only.includes(id) : numbers.some(({ key }) => key === rule.key)) continue
+			// the first value of the panel can be CircuiTikZ's
+			const written = [rule.min, rule.max].map((value) => `/tikz/circuitikz/${rule.key}=${value}`)
+			if (also?.includes(id) || written.some((option) => changes([option])))
+				numbers.push({ ...rule, default: Number(prepare([], 0)!.params[rule.key]) })
+			else if (only) throw new Error(`${id}: the number ${rule.key} has no effect`)
+		}
+
+		const { shape } = prepare([], 0)!
+		const read = keysRead(type, id, [])
+		const texts = blockTextsOf(read)
+		const colors = settings.colors.filter(({ key }) => read.includes(key))
+		const otherNames = aliasesOf(name)
+		const component: LibraryComponent = {
+			type,
+			id,
+			name,
+			...(otherNames.length ? { aliases: otherNames } : {}),
+			group,
+			...(settings.hidden.includes(id) ? { hidden: true } : {}),
+			fillable: fillable && changes([], "red"),
+			pins,
+			options,
+			choices,
+			...(numbers.length ? { numbers } : {}),
+			...(colors.length ? { colors } : {}),
+			...(shape === "flipflop" || shape === "muxdemux" ? { pinLabels: shape } : {}),
+			...(texts.length ? { texts } : {}),
+		}
+		const missing = pinsOf(component, []).filter((pin) => !hasPin([])(pin))
+		if (missing.length > 0) throw new Error(`${id} has no anchor ${missing.join(", ")}`)
+		library.push(component)
 	}
+	const unused = aliases.find(({ isUsed }) => !isUsed)
+	if (unused) throw new Error(`library.jsonc: no component has the name "${unused.name.trim()}" of the aliases`)
 	return library
 }
 

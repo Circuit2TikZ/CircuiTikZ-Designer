@@ -1,0 +1,291 @@
+/* Everything around the drawing, with Tailwind. The drawing itself has canvas.css. */
+@layer theme, base, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "tw-animate-css";
+
+@custom-variant dark (&:is([data-theme="dark"] *));
+/* the states as bits-ui writes them */
+@custom-variant data-open (&:where([data-state="open"], [data-state="delayed-open"]));
+@custom-variant data-closed (&:where([data-state="closed"]));
+@custom-variant data-checked (&:where([data-state="checked"]));
+@custom-variant data-unchecked (&:where([data-state="unchecked"]));
+@custom-variant data-active (&:where([data-state="active"]));
+@custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
+@custom-variant data-vertical (&:where([data-orientation="vertical"]));
+
+/* The greys have a little of the primary color */
+:root {
+	color-scheme: light;
+	--radius: 0.5rem;
+	--background: #ffffff;
+	--foreground: #17232b;
+	--panel: #f5f8f9;
+	--dialog: #ffffff;
+	--popover: #ffffff;
+	--popover-foreground: #17232b;
+	--primary: #2f586e;
+	/* a layer that will be selected */
+	--planned: #b3c3cc;
+	--primary-foreground: #ffffff;
+	--secondary: #e6edf1;
+	--secondary-foreground: #17232b;
+	--muted: #e9eff2;
+	--muted-foreground: #56666f;
+	--accent: #dbe6ec;
+	--accent-foreground: #17232b;
+	--destructive: #c50f3c;
+	--border: #d5dee3;
+	--input: #c0ccd3;
+	--ring: #5b8ba4;
+
+	/* on the canvas, for what isn't a part of the drawing */
+	--canvas-selection: var(--destructive);
+	--canvas-problem: var(--destructive);
+	--canvas-handle: #0a9fc2;
+	--canvas-snapping: #d99a00;
+	--canvas-grid: #5c6a72;
+	--canvas-axis: #2f586e;
+}
+[data-theme="dark"] {
+	color-scheme: dark;
+	--background: #212529;
+	--foreground: #e6edf1;
+	--panel: #2b3035;
+	--dialog: var(--panel);
+	--popover: #343a40;
+	--popover-foreground: #e6edf1;
+	--primary: #7fb4cf;
+	--planned: #55707f;
+	--primary-foreground: #0d1a21;
+	--secondary: #3d444b;
+	--secondary-foreground: #e6edf1;
+	--muted: #3a4147;
+	--muted-foreground: #adb5bd;
+	--accent: #495057;
+	--accent-foreground: #e6edf1;
+	--destructive: #f0647f;
+	--border: #495057;
+	--input: #5f676f;
+	--ring: #7fb4cf;
+
+	--canvas-grid: #9aabb5;
+	--canvas-axis: #7fb4cf;
+}
+@theme inline {
+	--radius-sm: calc(var(--radius) * 0.6);
+	--radius-md: calc(var(--radius) * 0.8);
+	--radius-lg: var(--radius);
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-panel: var(--panel);
+	--color-dialog: var(--dialog);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-planned: var(--planned);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+}
+
+/* Larger than the ones of Tailwind. The normal size is the one of the body. */
+@theme {
+	--text-xs: 0.9375rem;
+	--text-sm: 1.0625rem;
+	--text-base: 1.25rem;
+	--spacing: 0.28125rem;
+}
+/* All sizes and gaps are multiples of --spacing: larger for fingers, so a normal button has 40 px instead of 36 */
+@media (pointer: coarse) {
+	:root {
+		--spacing: 0.3125rem;
+	}
+}
+
+/* Instead of Tailwind's preflight, which would also change the drawing, e.g. the position of its texts */
+@layer base {
+	body {
+		font-family: system-ui, "Segoe UI", Roboto, "Noto Sans", "Liberation Sans", Arial, sans-serif;
+		font-size: 1rem;
+		line-height: 1.5;
+		color: var(--foreground);
+		background: var(--background);
+		-webkit-text-size-adjust: 100%;
+		-webkit-tap-highlight-color: transparent;
+	}
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0;
+		border: 0 solid var(--border);
+		outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+	}
+	h1,
+	h2,
+	h3 {
+		font-size: inherit;
+		font-weight: inherit;
+	}
+	button,
+	input,
+	textarea {
+		font: inherit;
+		color: inherit;
+		letter-spacing: inherit;
+		background-color: transparent;
+	}
+	a {
+		color: inherit;
+		text-decoration: none;
+	}
+	button:not(:disabled) {
+		cursor: pointer;
+	}
+	textarea {
+		resize: vertical;
+	}
+	table {
+		border-collapse: collapse;
+	}
+	::placeholder {
+		color: var(--muted-foreground);
+		opacity: 1;
+	}
+	[hidden] {
+		display: none !important;
+	}
+}
+
+@source "../scripts/ui/{panel,components,library,header,dialogs}/**/*.{svelte,ts}";
+
+@layer base {
+	@media (prefers-reduced-motion: reduce) {
+		* {
+			animation-duration: 0s !important;
+			transition-duration: 0s !important;
+		}
+	}
+}
+
+html,
+body {
+	height: 100%;
+	overflow: hidden;
+}
+body {
+	display: flex;
+	flex-direction: column;
+	min-width: 300px;
+}
+
+/* Its height is there before its content: the first view of the canvas depends on it */
+#header {
+	flex: none;
+	height: 3rem;
+}
+/* While pasted components hang on the mouse */
+:is(#header, #library, #properties)[inert] {
+	opacity: 0.5;
+}
+/* Library, canvas and panel */
+#content {
+	position: relative;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 0.5rem;
+	min-height: 0;
+	padding: 0.5rem;
+}
+#canvasContainer {
+	position: relative;
+	flex: none;
+	height: 65%;
+}
+@media (min-width: 744px) {
+	#content {
+		flex-direction: row;
+	}
+	#canvasContainer {
+		flex: 1;
+		min-width: 0;
+		height: 100%;
+	}
+}
+#loading {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	color: var(--muted-foreground);
+}
+
+/* Over the canvas. Between its buttons, the mouse reaches the canvas. */
+#toolbar {
+	position: absolute;
+	inset: 0 0 auto 0;
+	z-index: 10;
+	pointer-events: none;
+}
+
+/* Over the canvas, or beside it if there is room, see NARROW in libraryState.svelte.ts */
+#library {
+	position: absolute;
+	inset: 0.5rem auto 0.5rem 0.5rem;
+	z-index: 20;
+	width: min(24rem, 100% - 1rem);
+}
+#library.closed {
+	display: none;
+}
+@media (min-width: 1200px) {
+	#library {
+		position: static;
+		flex: none;
+		width: 24rem;
+		height: 100%;
+	}
+}
+
+/* Below the canvas on a small screen, otherwise beside it */
+#properties {
+	flex: 1 1 0;
+	min-height: 0;
+}
+@media (min-width: 744px) {
+	#properties {
+		flex: none;
+		width: clamp(23.5rem, 30vw, 29rem);
+	}
+}
+
+/* The icon font (see src/fonts/README.md). The names of the icons are its ligatures. */
+@font-face {
+	font-family: "Material Symbols Outlined";
+	font-style: normal;
+	font-weight: 400;
+	font-display: block;
+	src: url("../../node_modules/@fontsource/material-symbols-outlined/files/material-symbols-outlined-icons-400-normal.woff2")
+		format("woff2");
+}
+.icon {
+	font-family: "Material Symbols Outlined";
+	font-weight: normal;
+	line-height: 1;
+	letter-spacing: normal;
+	text-transform: none;
+	white-space: nowrap;
+	font-feature-settings: "liga";
+	user-select: none;
+}

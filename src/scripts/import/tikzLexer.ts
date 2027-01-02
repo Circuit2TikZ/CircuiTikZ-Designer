@@ -1,4 +1,4 @@
-import type { DiagnosticsCollector } from "./diagnostics"
+import type { DiagnosticsCollector } from "./diagnostics.ts"
 
 /**
  * The tokens recognised by the CircuiTikZ lexer. Chosen to stay close to the surface syntax of
@@ -62,7 +62,7 @@ export function tokenizeTikz(source: string, collector: DiagnosticsCollector): T
 	let i = 0
 	let line = 1
 	let col = 1
-	// where a character may be part of a text or of an arrow tip: `{Größe}`, `$u'(t)$`, `[|-|]`
+	// where a character may be part of a text, an option or an arrow tip: `{Größe}`, `$u'(t)$`, `[l=5 €]`, `[|-|]`
 	let braces = 0
 	let brackets = 0
 	let math = false
@@ -103,7 +103,6 @@ export function tokenizeTikz(source: string, collector: DiagnosticsCollector): T
 		const startCol = col
 		const start = i
 		const ch = source[i]
-		const cc = source.charCodeAt(i)
 
 		// ---------- Whitespace ------------------------------------------- //
 		if (ch === " " || ch === "\t" || ch === "\n" || ch === "\r") {
@@ -327,8 +326,8 @@ export function tokenizeTikz(source: string, collector: DiagnosticsCollector): T
 		// character. In CircuiTikZ these appear as anchor names (`anchor=-`, `(oa.-)`, `(oa.+)`)
 		// and occasionally inside math labels (`{$+V_{CC}$}`). Emitting them as IDENTIFIER lets
 		// the paren-coordinate rule match `IDENT . IDENT` naturally and keeps label bodies clean.
-		// A lone '/' (a key path that starts with "/", or "1/2" in a label) is harmless too.
-		if (ch === "-" || ch === "+" || ch === "/") {
+		// A lone '/' (a key path that starts with "/", or "1/2" in a label) is harmless too, and '^' is for calculations.
+		if (ch === "-" || ch === "+" || ch === "/" || ch === "^") {
 			advance()
 			push("IDENTIFIER", start, startLine, startCol)
 			continue
@@ -337,7 +336,9 @@ export function tokenizeTikz(source: string, collector: DiagnosticsCollector): T
 		// ---------- Unrecognised character ------------------------------- //
 		advance()
 		push("ILLEGAL", start, startLine, startCol)
-		if (braces > 0 || math || (ch === "|" && brackets > 0)) continue
+		// Texts and options are cut out of the source with all their characters: `[R, l=5 €]`. If an option isn't known because
+		// of one, the transformer reports the whole option.
+		if (braces > 0 || math || brackets > 0) continue
 		collector.warning(`Unrecognised character '${ch}' - ignored.`, {
 			line: startLine,
 			column: startCol,
@@ -396,16 +397,4 @@ function readNumber(src: string, i: number): { value: number; length: number } {
 	const lit = src.slice(start, i)
 	const value = parseFloat(lit)
 	return { value, length: i - start }
-}
-
-/**
- * Join consecutive tokens back into source text. Useful for the parser when it needs to capture
- * the original source range of a construct (e.g. an option list's raw body, a label's verbatim
- * text).
- */
-export function sliceSource(source: string, tokens: TikzToken[]): string {
-	if (tokens.length === 0) return ""
-	const first = tokens[0]
-	const last = tokens[tokens.length - 1]
-	return source.slice(first.offset, last.end)
 }

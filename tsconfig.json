@@ -2,14 +2,15 @@
 	"compileOnSave": false,
 	"compilerOptions": {
 		"allowJs": true,
-		"module": "NodeNext",
+		"module": "ESNext",
+		"moduleResolution": "bundler",
 		"target": "ESNext",
 		"noEmit": true,
 		"allowImportingTsExtensions": true,
-		"strictNullChecks": false,
+		"strict": false,
 		"resolveJsonModule": true,
 		"skipLibCheck": true
 	},
 	"exclude": [],
-	"include": ["src/**/*"]
+	"include": ["src/**/*", "vite.config.mts", "playwright.config.ts"]
 }
