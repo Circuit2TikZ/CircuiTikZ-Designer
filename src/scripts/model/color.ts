@@ -28,8 +28,6 @@ function parts(color: string): number[] {
 
 const limited = (color: string) => parts(color).map((part) => Math.max(0, Math.min(Math.round(part), 255)))
 
-export const isColor = (color: string): boolean => HEX.test(color) || RGB.test(color)
-
 export const hexColor = (color: string): string =>
 	"#" +
 	limited(color)

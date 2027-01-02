@@ -44,15 +44,6 @@ function rotateOne(editor: Editor, id: ComponentId, degrees: number, middle: Vec
 	}
 }
 
-/**
- * Mirrors each component where it is
- *
- * @param horizontal whether at a horizontal line, otherwise at a vertical one
- */
-export function flipInPlace(editor: Editor, ids: Ids, horizontal: boolean) {
-	editor.document.batch(() => ids.forEach((id) => flipOne(editor, id, horizontal, placeOf(editor, id))))
-}
-
 function flipOne(editor: Editor, id: ComponentId, horizontal: boolean, middle: Vector) {
 	const { members } = editor.document.get(id)
 	if (!members) {

@@ -29,10 +29,9 @@ type ElementInfo = {
 	descent: number
 }
 
+/** The font size of the LaTeX document: the sizes of all texts depend on it */
 let baseFontSize: DocumentFontSize = 10
 
-/** The font size of the LaTeX document: the sizes of all texts depend on it */
-export const getBaseFontSize = (): DocumentFontSize => baseFontSize
 export function setBaseFontSize(size: DocumentFontSize) {
 	baseFontSize = size
 }

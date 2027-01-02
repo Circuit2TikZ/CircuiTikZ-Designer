@@ -103,7 +103,6 @@ export function tokenizeTikz(source: string, collector: DiagnosticsCollector): T
 		const startCol = col
 		const start = i
 		const ch = source[i]
-		const cc = source.charCodeAt(i)
 
 		// ---------- Whitespace ------------------------------------------- //
 		if (ch === " " || ch === "\t" || ch === "\n" || ch === "\r") {
@@ -398,16 +397,4 @@ function readNumber(src: string, i: number): { value: number; length: number } {
 	const lit = src.slice(start, i)
 	const value = parseFloat(lit)
 	return { value, length: i - start }
-}
-
-/**
- * Join consecutive tokens back into source text. Useful for the parser when it needs to capture
- * the original source range of a construct (e.g. an option list's raw body, a label's verbatim
- * text).
- */
-export function sliceSource(source: string, tokens: TikzToken[]): string {
-	if (tokens.length === 0) return ""
-	const first = tokens[0]
-	const last = tokens[tokens.length - 1]
-	return source.slice(first.offset, last.end)
 }
