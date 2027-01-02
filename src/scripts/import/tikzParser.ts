@@ -697,6 +697,7 @@ class TikzParser {
 				!this.check("LPAREN") &&
 				!this.check("LBRACKET") &&
 				!(this.peek().type === "OPERATOR") &&
+				!(this.check("IDENTIFIER") && ["node", "coordinate"].includes(this.peek().value)) &&
 				!(this.peek().type === "COMMAND" && this.looksLikeStatementStart())
 			) {
 				this.advance()

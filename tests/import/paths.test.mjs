@@ -271,3 +271,87 @@ test("an edge is a line of its own", () => {
 	assert(codes("\\draw (0,0) edge[loop] (0,0);").includes("transform-edge"))
 	assert(codes("\\path (0,0) edge cycle;").includes("transform-edge"))
 })
+
+test("a node on a line is where LaTeX puts it", () => {
+	const texts = (code) =>
+		importAll(code)
+			.filter((c) => c.text)
+			.map((c) => [cm(c.position.x), cm(-c.position.y)])
+	for (const [code, ...expected] of [
+		["\\draw (0,0) -- node{x} (2,0);", [1, 0]],
+		["\\draw (0,0) to node{x} (2,0);", [1, 0]],
+		["\\draw (0,0) -- node[near end]{x} ++(2,0) -- node{y} ++(0,1);", [1.5, 0], [2, 0.5]],
+		["\\draw (0,0) -- node[at end]{x} (2,0);", [2, 0]],
+		["\\draw (0,0) -- (2,0) node{x};", [2, 0]],
+		["\\draw (0,0) -- (2,0) -- (2,1) -- node{x} cycle;", [1, 0.5]],
+		["\\draw (0,0) rectangle node{x} (2,1);", [1, 0.5]],
+		// the corner is in the middle
+		["\\draw (0,0) -| node{x} (2,1);", [2, 0]],
+		["\\draw (0,0) |- node{x} (2,1);", [0, 1]],
+		["\\draw (0,0) -| (2,1) node[near start]{x} node[near end]{y};", [1, 0], [2, 0.5]],
+		// on the line behind the symbol, and on the second half of `short`
+		["\\draw (1,1) to[R] node{x} (4,1);", [3.53, 1]],
+		["\\draw (1,1) to[battery1, invert] node{x} (4,1);", [3.355, 1]],
+		["\\draw (1,1) to[R, bipoles/length=2cm] node{x} (4,1);", [3.65, 1]],
+		["\\draw (1,1) to[short, *-*] node{x} (4,1);", [3.25, 1]],
+		// a move keeps the last line
+		["\\draw (0,0) -- (1,0) (2,0) node[midway]{x};", [0.5, 0]],
+	]) {
+		const rounded = (points) => points.map((p) => p.map((v) => Math.round(v * 100) / 100 + 0))
+		assert.deepEqual(rounded(texts(code)), rounded(expected), code)
+		assert.deepEqual(codes(code), [], code)
+	}
+	const start = (code) => points(importAll(code).at(-1))[0]
+	assert.deepEqual(start("\\draw (0,0) -- coordinate (m) (2,0) (m) -- (1,1);"), [1, 0])
+	assert.deepEqual(start("\\draw (0,0) -- (2,0) coordinate[pos=.25] (m) (m) -- (1,1);"), [0.5, 0])
+})
+
+test("the last color counts", () => {
+	const shape = (code) => importAll(code).map((c) => [c.stroke.color ?? null, c.fill?.color ?? null])[0]
+	const yellow = "rgb(255,255,0)"
+	for (const [code, ...expected] of [
+		["\\node[fill=yellow, red] at (0,0) {a};", null, red],
+		["\\node[red, fill=yellow] at (0,0) {a};", null, yellow],
+		["\\node[draw=blue, red] at (0,0) {a};", red, null],
+		["\\draw[draw=blue, fill=yellow, color=red] (0,0) rectangle (1,1);", red, red],
+		["\\draw[red, draw=blue, fill=yellow] (0,0) rectangle (1,1);", blue, yellow],
+		["\\begin{scope}[fill=yellow, red]\\filldraw (0,0) rectangle (1,1);\\end{scope}", red, red],
+	]) {
+		assert.deepEqual(shape(code), expected, code)
+	}
+	assert.equal(importAll("\\node[npn, draw=blue, red] at (0,0) {};")[0].drawColor, red)
+})
+
+test("the label of a component has the color that it has in LaTeX", () => {
+	const colors = (code) => {
+		const [{ drawColor, label }] = importAll(code)
+		return [drawColor ?? null, label.color ?? null]
+	}
+	for (const [code, ...expected] of [
+		// in `to[...]`, `red` is for the texts, and `color=red` for the symbol
+		["\\draw (0,0) to[R=$a$, red] (2,0);", null, "#ff0000"],
+		["\\draw (0,0) to[R, red, l=$a$] (2,0);", null, "#ff0000"],
+		["\\draw (0,0) to[R=$a$, color=red] (2,0);", red, null],
+		["\\draw (0,0) to[short, *-*, red, l=$a$] (2,0);", null, "#ff0000"],
+		["\\draw[red] (0,0) to[R=$a$] (2,0);", red, "#ff0000"],
+		["\\draw[red] (0,0) to[R=$a$, blue] (2,0);", red, "#0000ff"],
+		["\\draw[red] (0,0) to[R, l={\\textcolor{blue}{$a$}}] (2,0);", red, "#0000ff"],
+		["\\draw[draw=red] (0,0) to[R=$a$] (2,0);", red, null],
+		["\\draw[text=blue] (0,0) to[R=$a$] (2,0);", null, "#0000ff"],
+		["\\draw[R=$a$, red] (0,0) -- (2,0);", red, "#ff0000"],
+		["\\begin{scope}[red]\\draw (0,0) to[R=$a$] (2,0);\\end{scope}", red, "#ff0000"],
+		["\\node[npn, red] at (0,0) {a};", red, "#ff0000"],
+		["\\node[npn, draw=red] at (0,0) {a};", red, null],
+		["\\node[npn, text=blue] at (0,0) {a};", null, "#0000ff"],
+		["\\node[npn, red] (Q) at (0,0) {} node[anchor=west] at (Q.east) {a};", red, null],
+		["\\draw[red] (0,0) -- (2,0) -- (2,1) -- cycle node[anchor=center] at (1,.5) {a};", null, "#ff0000"],
+	]) {
+		assert.deepEqual(colors(code), expected, code)
+		assert.deepEqual(codes(code), [], code)
+	}
+	for (const option of ["red", "draw=red", "text=red"]) {
+		assert.deepEqual(codes(`\\draw (0,0) to[R, ${option}] (2,0);`), ["option-without-effect"])
+	}
+	// the Designer has no color for these
+	assert.deepEqual(codes("\\draw (0,0) to[R, red, v=$u$] (2,0);"), ["unsupported-option"])
+})
