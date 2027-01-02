@@ -1,0 +1,274 @@
+{
+	"version": 3,
+	"settings": {},
+	"components": [
+		{
+			"type": "rect",
+			"position": {
+				"x": 188.976,
+				"y": -155.906
+			},
+			"stroke": {
+				"color": "rgb(255,128,0)",
+				"style": "dashed"
+			},
+			"size": {
+				"x": 141.176,
+				"y": 105.27
+			},
+			"text": {
+				"text": "RF"
+			}
+		},
+		{
+			"type": "rect",
+			"position": {
+				"x": 415.748,
+				"y": -155.906
+			},
+			"stroke": {
+				"color": "rgb(0,255,255)",
+				"style": "dashed"
+			},
+			"size": {
+				"x": 141.176,
+				"y": 105.27
+			},
+			"text": {
+				"text": "IF"
+			}
+		},
+		{
+			"type": "rect",
+			"position": {
+				"x": 566.929,
+				"y": -155.906
+			},
+			"stroke": {
+				"color": "rgb(255,51,255)",
+				"style": "dashed"
+			},
+			"size": {
+				"x": 141.176,
+				"y": 105.27
+			},
+			"text": {
+				"text": "Digital"
+			}
+		},
+		{
+			"type": "node",
+			"position": {
+				"x": 75.591,
+				"y": -188.976
+			},
+			"id": "bareRXantenna"
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 75.591,
+					"y": -188.976
+				},
+				{
+					"x": 113.386,
+					"y": -151.181
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["|-"]
+		},
+		{
+			"type": "path",
+			"points": [
+				{
+					"x": 113.386,
+					"y": -151.181
+				},
+				{
+					"x": 188.976,
+					"y": -151.181
+				}
+			],
+			"label": {
+				"value": "$f_\\mathrm{RF}$"
+			},
+			"id": "bandpass"
+		},
+		{
+			"type": "path",
+			"points": [
+				{
+					"x": 188.976,
+					"y": -151.181
+				},
+				{
+					"x": 264.567,
+					"y": -151.181
+				}
+			],
+			"label": {
+				"value": "LNA"
+			},
+			"id": "amp"
+		},
+		{
+			"type": "node",
+			"name": "X",
+			"position": {
+				"x": 302.362,
+				"y": -151.181
+			},
+			"id": "mixer"
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 264.567,
+					"y": -151.181
+				},
+				{
+					"x": 283.843,
+					"y": -151.181
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["--"]
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 320.882,
+					"y": -151.181
+				},
+				{
+					"x": 340.157,
+					"y": -151.181
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["--"]
+		},
+		{
+			"type": "path",
+			"points": [
+				{
+					"x": 340.157,
+					"y": -151.181
+				},
+				{
+					"x": 415.748,
+					"y": -151.181
+				}
+			],
+			"label": {
+				"value": "$f_\\mathrm{IF}$"
+			},
+			"id": "bandpass"
+		},
+		{
+			"type": "path",
+			"points": [
+				{
+					"x": 415.748,
+					"y": -151.181
+				},
+				{
+					"x": 491.339,
+					"y": -151.181
+				}
+			],
+			"label": {
+				"value": "VGA"
+			},
+			"id": "vamp"
+		},
+		{
+			"type": "path",
+			"points": [
+				{
+					"x": 491.339,
+					"y": -151.181
+				},
+				{
+					"x": 566.929,
+					"y": -151.181
+				}
+			],
+			"id": "adc"
+		},
+		{
+			"type": "path",
+			"points": [
+				{
+					"x": 566.929,
+					"y": -151.181
+				},
+				{
+					"x": 642.52,
+					"y": -151.181
+				}
+			],
+			"id": "dsp"
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 642.52,
+					"y": -151.181
+				},
+				{
+					"x": 680.315,
+					"y": -151.181
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["--"],
+			"endArrow": "latex"
+		},
+		{
+			"type": "node",
+			"name": "O",
+			"label": {
+				"value": "$f_\\mathrm{LO}$",
+				"anchor": "west",
+				"position": "east",
+				"relativeToComponent": true
+			},
+			"position": {
+				"x": 320.882,
+				"y": -66.142
+			},
+			"id": "oscillator"
+		},
+		{
+			"type": "wire",
+			"points": [
+				{
+					"x": 302.362,
+					"y": -84.661
+				},
+				{
+					"x": 302.362,
+					"y": -132.661
+				}
+			],
+			"stroke": {
+				"width": "0.4pt"
+			},
+			"directions": ["--"]
+		}
+	]
+}
