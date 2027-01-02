@@ -1,5 +1,6 @@
 import { type Component, createId } from "../component.ts"
 import type { SavedFields } from "../feature.ts"
+import { readPoint } from "../geometry/points.ts"
 import type { Row } from "../rows.ts"
 import { add, scaled, type Vector } from "../values.ts"
 
@@ -14,8 +15,15 @@ export interface Unknown extends Component {
 	readonly error: string | null
 }
 
-const isPoint = (value: unknown): value is Vector =>
-	typeof value === "object" && value !== null && "x" in value && "y" in value
+/** Whether it is a point that can be drawn */
+function isPoint(value: unknown): value is Vector {
+	try {
+		readPoint(value)
+		return true
+	} catch {
+		return false
+	}
+}
 
 const pointsOf = (list: unknown) => (Array.isArray(list) ? list.filter(isPoint) : [])
 

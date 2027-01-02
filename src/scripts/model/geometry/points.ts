@@ -1,3 +1,4 @@
+import { readNumber } from "../feature.ts"
 import type { Box } from "../measure.ts"
 import { rotated, type Vector } from "../values.ts"
 
@@ -8,7 +9,7 @@ export function readPoint(value: unknown): Vector {
 	if (typeof x !== "number" || typeof y !== "number" || !Number.isFinite(x) || !Number.isFinite(y)) {
 		throw new Error("It has a point without coordinates")
 	}
-	return { x, y }
+	return { x: readNumber(x, "x"), y: readNumber(y, "y") }
 }
 
 /** @param least how many points it has to have */
@@ -20,8 +21,16 @@ export function readPoints(value: unknown, least: number): Vector[] {
 }
 
 export function boxOf(points: readonly Vector[]): Box {
-	const [xs, ys] = [points.map(({ x }) => x), points.map(({ y }) => y)]
-	return { min: { x: Math.min(...xs), y: Math.min(...ys) }, max: { x: Math.max(...xs), y: Math.max(...ys) } }
+	// not Math.min(...xs): it fails if there are too many
+	const min = { x: Infinity, y: Infinity }
+	const max = { x: -Infinity, y: -Infinity }
+	for (const { x, y } of points) {
+		min.x = Math.min(min.x, x)
+		min.y = Math.min(min.y, y)
+		max.x = Math.max(max.x, x)
+		max.y = Math.max(max.y, y)
+	}
+	return { min, max }
 }
 
 export const sizeOfBox = ({ min, max }: Box): Vector => ({ x: max.x - min.x, y: max.y - min.y })

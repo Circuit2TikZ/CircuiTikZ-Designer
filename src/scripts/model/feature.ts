@@ -81,10 +81,16 @@ export function readText(value: unknown, name: string): string {
 	return String(value)
 }
 
+/** In px: 264 m, LaTeX gives up at 5.75 m. The browser can't draw much larger numbers, or only inexactly. */
+const MAX_NUMBER = 1e6
+
 export function readNumber(value: unknown, name: string): number {
 	const number = typeof value === "string" && value.trim() !== "" ? Number(value) : value
 	if (typeof number !== "number" || !Number.isFinite(number)) {
 		throw new Error(`"${name}" isn't a number`)
+	}
+	if (Math.abs(number) > MAX_NUMBER) {
+		throw new Error(`"${name}" is too large`)
 	}
 	return number
 }

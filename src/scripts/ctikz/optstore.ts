@@ -49,6 +49,16 @@ export function isCount(value: unknown): boolean {
 	return /^\+?\d+$/.test(text) && Number(text) <= MAX_COUNT
 }
 
+/**
+ * The largest number in LaTeX: 16384 pt are too large for a length. Larger ones, e.g. from a broken file, would only
+ * freeze the app: some shapes draw as many parts, like `resistors/zigs`, or parts of a fixed size up to a width.
+ */
+const MAX_NUMBER = 16383
+
+/** Whether a parameter with a number, or with a length in pt, is too large to be drawn */
+export const isTooLarge = (kind: ParamKind | undefined, value: number): boolean =>
+	(kind === "number" || kind === "length") && Math.abs(value) > MAX_NUMBER
+
 /** The shape that a style like `not port/.style={shape=european not port}` stands for */
 export function styledShape(handler?: OptionHandler): string | undefined {
 	return handler?.tikz?.find((key) => key.startsWith("/tikz/shape="))?.slice("/tikz/shape=".length)
@@ -164,17 +174,21 @@ export function applyOptions(
 	const res: ApplyResult = { unknown: [], ignored: [], shapes: {} }
 	// handlers redefined by keys earlier in the list (restyle)
 	const over = new Map<string, OptionHandler>()
+	const inLimits = (param: string, number: number): number => {
+		if (isTooLarge(table.params[param], number)) throw new Error(`${param}: too large: ${number}`)
+		return number
+	}
 	const convert = (param: string, v: string | boolean): unknown => {
 		if (typeof v === "boolean") return v
 		switch (table.params[param]) {
 			case "number":
 				if (!/^\s*[-+]?(\d+\.?\d*|\.\d+)\s*$/.test(v)) throw new Error(`${param}: not a number: ${v}`)
-				return Number(v)
+				return inLimits(param, Number(v))
 			case "count":
 				if (!isCount(v)) throw new Error(`${param}: not a count: ${v}`)
 				return Number(v)
 			case "length":
-				return /^\s*[-+]?(\d+\.?\d*|\.\d+)\s*$/.test(v) ? Number(v) : toPt(v)
+				return inLimits(param, /^\s*[-+]?(\d+\.?\d*|\.\d+)\s*$/.test(v) ? Number(v) : toPt(v))
 			case "flag":
 				return v !== "false"
 			default:
