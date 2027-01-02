@@ -191,3 +191,23 @@ test("components are copied and pasted with the buttons", async ({ app, context 
 	const [first, second] = await components(app)
 	expect(Math.hypot(second.position.x - first.position.x, second.position.y - first.position.y)).toBeGreaterThan(50)
 })
+
+test("taps at about the same place select the components below each other", async ({ app }) => {
+	for (const [x, y] of [
+		[3, 3],
+		[3, 3.5],
+	]) {
+		await app.pick("NMOS")
+		await tap(app, x, y)
+	}
+	await app.press("Escape")
+	const selected = async () => Number(await app.number("Position y").inputValue())
+	const found: number[] = []
+	// a finger is never exactly where it was
+	for (const offset of [0, 0.05, -0.05, 0.05]) {
+		await tap(app, 2.6 + offset, 3.25 + offset)
+		found.push(await selected())
+	}
+	expect(found[1]).not.toBe(found[0])
+	expect([found[2], found[3]]).toEqual([found[0], found[1]])
+})

@@ -207,3 +207,89 @@ test("a warning about what was pasted stays until it is closed", async ({ app, p
 	await warning.getByRole("button", { name: "Close" }).click()
 	await expect(warning).toBeHidden()
 })
+
+test("clicks at the same place select the components below each other", async ({ app, page }) => {
+	const cm = 96 / 2.54
+	const rect = (name: string, x: number, y: number, width: number) => ({
+		type: "rect",
+		name,
+		position: { x: x * cm, y: -y * cm },
+		size: { x: width * cm, y: 2 * cm },
+		fill: { color: "#ffffff", opacity: 1 },
+	})
+	// the last one is on top. Only "other" isn't above the middle of the stack.
+	await app.importText(
+		saveFile(
+			rect("bottom", 5, 4, 6),
+			{ type: "group", name: "group", components: [rect("a", 5, 4, 3), rect("b", 5, 4, 2.5)] },
+			rect("top", 5, 4, 2),
+			rect("other", 7.5, 4, 0.5)
+		)
+	)
+	await app.resetView()
+	const deselect = () => app.click(1, 1)
+	await deselect()
+	const selected = async () => {
+		const title = await app.panelTitle.textContent()
+		if (title === "Nothing selected") return null
+		return (await app.property("Name").count()) ? app.property("Name").inputValue() : title
+	}
+	const places = async () =>
+		Object.fromEntries((await app.components()).map(({ name, position }) => [name, position])) as Record<
+			string,
+			{ x: number; y: number }
+		>
+
+	// from the top to the bottom, and again
+	const names: string[] = []
+	for (let i = 0; i < 4; i++) {
+		await app.click(5, 4.1)
+		names.push(await selected())
+	}
+	expect(names).toEqual(["top", "Group", "bottom", "top"])
+	// somewhere else, it starts at the top
+	await app.click(5, 4.1)
+	expect(await selected()).toBe("Group")
+	await app.click(5.3, 4.3)
+	expect(await selected()).toBe("top")
+	// also after something else was selected
+	await deselect()
+	await app.click(5.3, 4.3)
+	expect(await selected()).toBe("top")
+
+	// a buried one is dragged without the ones above it
+	await app.click(5.3, 4.3)
+	await app.click(5.3, 4.3)
+	expect(await selected()).toBe("bottom")
+	const before = await places()
+	await app.drag([5.3, 4.3], [5.3, 5.3])
+	const after = await places()
+	expect(after.bottom.y).toBeCloseTo(before.bottom.y - cm, 0)
+	expect({ ...after, bottom: null }).toEqual({ ...before, bottom: null })
+	await app.press("Control+z")
+	expect(await places()).toEqual(before)
+
+	// but one that wasn't there is dragged as always
+	await deselect()
+	await app.click(5, 4.1)
+	await app.click(5, 4.1)
+	await app.click(5, 4.1)
+	expect(await selected()).toBe("bottom")
+	await app.drag([7.5, 4.1], [7.5, 5.1])
+	const moved = await places()
+	expect(moved.other.y).toBeLessThan(before.other.y)
+	expect({ ...moved, other: null }).toEqual({ ...before, other: null })
+
+	// with several selected, a click still chooses what the others are aligned to
+	await app.press("Control+a")
+	for (let i = 0; i < 2; i++) {
+		await app.click(5, 4.1)
+		await expect(app.panelTitle).toHaveText("4 components")
+	}
+	await deselect()
+	await page.keyboard.down("Shift")
+	await app.click(5, 4.1)
+	await app.click(5, 4.1)
+	await page.keyboard.up("Shift")
+	expect(await selected()).toBe("top")
+})

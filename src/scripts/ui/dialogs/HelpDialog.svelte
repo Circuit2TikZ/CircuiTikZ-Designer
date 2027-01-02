@@ -50,6 +50,11 @@
 			"Select",
 			[
 				{ what: "One component", mouse: "Click it", touch: "Tap it" },
+				{
+					what: "One below another",
+					mouse: "Click again at the same place. Then it can be dragged, too.",
+					touch: "Tap again at the same place. Then it can be dragged, too.",
+				},
 				{ what: "Several", mouse: "Drag a box around them", touch: "Drag a box around them" },
 				{ what: "Add to the selection", mouse: "Shift + click or box", touch: "" },
 				{ what: "Remove from the selection", mouse: "Ctrl/⌘ + click or box", touch: "" },
