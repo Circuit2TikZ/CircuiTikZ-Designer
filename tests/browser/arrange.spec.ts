@@ -290,6 +290,59 @@ test("one component is turned with its handle, in steps or freely", async ({ app
 	await expect(app.button("Rotate 90° clockwise")).toBeEnabled()
 })
 
+test("the middle stays while components are turned, and the angle is shown", async ({ app, page }) => {
+	// the middle of the box of a triangle moves when it is turned
+	const triangle = {
+		type: "polygon",
+		points: [
+			{ x: 80, y: -200 },
+			{ x: 240, y: -200 },
+			{ x: 80, y: -120 },
+		],
+	}
+	const circuits = [
+		[triangle],
+		[triangle, { type: "node", id: "nmos", position: { x: 300, y: -160 } }],
+		[{ type: "group", components: [triangle, { type: "node", id: "nmos", position: { x: 300, y: -160 } }] }],
+	]
+	const line = page.locator("#marks > line.pointerNone")
+	const middle = async () => {
+		// several components are measured for the next picture
+		await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+		return Promise.all(["x1", "y1"].map(async (name) => Number(await line.getAttribute(name))))
+	}
+	const isAt = ([x, y]: number[]) => [expect.closeTo(x, 1), expect.closeTo(y, 1)]
+	const text = page.locator("#marks > .turnAngle")
+	for (const components of circuits) {
+		await app.importText(saveFile(...components))
+		await app.dialogClosed("#loadModal")
+		await app.resetView()
+		const before = await app.components()
+		const start = await middle()
+		const { x, y, width, height } = await app.handle("turn").boundingBox()
+		const [fromX, fromY] = [x + width / 2, y + height / 2]
+		await expect(text).toHaveCount(0)
+		await page.mouse.move(fromX, fromY)
+		await page.mouse.down()
+		for (const distance of [40, 90, 160]) {
+			await page.mouse.move(fromX + distance, fromY + distance / 3)
+			expect(await middle()).toEqual(isAt(start))
+			await expect(text).toHaveText(/^-\d+°$/)
+		}
+		await page.mouse.up()
+		await expect(text).toHaveCount(0)
+		expect(await app.components()).not.toEqual(before)
+		// also afterwards, and when they are moved
+		expect(await middle()).toEqual(isAt(start))
+		await app.press("ArrowRight")
+		const [movedX, movedY] = await middle()
+		expect(movedX).toBeGreaterThan(start[0])
+		expect(movedX).toBeLessThan(start[0] + 2)
+		expect(movedY).toBeCloseTo(start[1], 1)
+		await app.clear()
+	}
+})
+
 test("labels, voltages and currents are dragged", async ({ app }) => {
 	await app.importText("\\draw (2, 4) to[european resistor, l=$R$, v=$U$, i=$I$] (6, 4);")
 	await app.resetView()

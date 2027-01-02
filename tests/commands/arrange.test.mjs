@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { align, distribute, flip, moveBy, moveTo, rotate, rotateInPlace } from "../../src/scripts/commands/arrange.ts"
 import { group } from "../../src/scripts/commands/group.ts"
-import { startTurn } from "../../src/scripts/commands/turn.ts"
+import { movementOf, startTurn } from "../../src/scripts/commands/turn.ts"
 import { ellipseKind } from "../../src/scripts/model/kinds/ellipse.ts"
 import { polygonKind } from "../../src/scripts/model/kinds/polygon.ts"
 import { wireKind } from "../../src/scripts/model/kinds/wire.ts"
@@ -173,4 +173,24 @@ test("a wire with corners is only turned by 90°", () => {
 	turn.to(50, true)
 	const { start, segments } = editor.document.get(wire.id)
 	assert.deepEqual([round(start), round(segments[0].to), segments[0].type], [[10, 30], [30, -10], "|-"])
+})
+
+test("turning tells the angle, and how far components were moved since then is known", () => {
+	const { editor, ids } = editorWith([0, 0], [100, 0])
+	const components = () => ids.map((id) => editor.document.get(id))
+	assert.equal(startTurn(editor, [ids[0]]).to(50, false), 45)
+	// it has an angle of its own, several ones don't
+	assert.equal(startTurn(editor, [ids[0]]).to(75, false), 75)
+	assert.equal(startTurn(editor, ids).to(-31, false), -30)
+
+	const before = components()
+	assert.deepEqual(movementOf(before, before), { x: 0, y: 0 })
+	moveBy(editor, ids, { x: 5, y: -7 })
+	assert.deepEqual(round(movementOf(before, components())), [5, -7])
+	moveBy(editor, [ids[0]], { x: 1, y: 0 })
+	assert.equal(movementOf(before, components()), null, "only one was moved")
+
+	// around another point than the middle
+	const turn = startTurn(editor, ids, { x: 0, y: 0 })
+	assert.deepEqual(turn.middle, { x: 0, y: 0 })
 })
