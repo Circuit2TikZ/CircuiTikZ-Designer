@@ -97,7 +97,14 @@
 	--color-ring: var(--ring);
 }
 
-/* All sizes and gaps are multiples of --spacing: larger for fingers, so a normal button has 40 px instead of 32 */
+/* Larger than the ones of Tailwind. The normal size is the one of the body. */
+@theme {
+	--text-xs: 0.9375rem;
+	--text-sm: 1.0625rem;
+	--text-base: 1.25rem;
+	--spacing: 0.28125rem;
+}
+/* All sizes and gaps are multiples of --spacing: larger for fingers, so a normal button has 40 px instead of 36 */
 @media (pointer: coarse) {
 	:root {
 		--spacing: 0.3125rem;
@@ -108,7 +115,7 @@
 @layer base {
 	body {
 		font-family: system-ui, "Segoe UI", Roboto, "Noto Sans", "Liberation Sans", Arial, sans-serif;
-		font-size: 13px;
+		font-size: 1rem;
 		line-height: 1.5;
 		color: var(--foreground);
 		background: var(--background);
@@ -185,7 +192,7 @@ body {
 /* Its height is there before its content: the first view of the canvas depends on it */
 #header {
 	flex: none;
-	height: 2.75rem;
+	height: 3rem;
 }
 /* While pasted components hang on the mouse */
 :is(#header, #library, #properties)[inert] {
@@ -237,16 +244,16 @@ body {
 	position: absolute;
 	inset: 0.5rem auto 0.5rem 0.5rem;
 	z-index: 20;
-	width: min(21rem, 100% - 1rem);
+	width: min(24rem, 100% - 1rem);
 }
 #library.closed {
 	display: none;
 }
-@media (min-width: 1100px) {
+@media (min-width: 1200px) {
 	#library {
 		position: static;
 		flex: none;
-		width: 21rem;
+		width: 24rem;
 		height: 100%;
 	}
 }
@@ -259,7 +266,7 @@ body {
 @media (min-width: 744px) {
 	#properties {
 		flex: none;
-		width: clamp(21.5rem, 30vw, 25rem);
+		width: clamp(23.5rem, 30vw, 29rem);
 	}
 }
 

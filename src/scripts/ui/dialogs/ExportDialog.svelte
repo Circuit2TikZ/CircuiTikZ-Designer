@@ -152,7 +152,7 @@
 		bind:value={text}></textarea>
 	{#snippet footer()}
 		<Button id="copyExportedContent" variant="outline" onclick={copy}>
-			<Icon name={wasCopied ? "check" : "content_copy"} size={18} />{wasCopied ? "Copied" : "Copy"}
+			<Icon name={wasCopied ? "check" : "content_copy"} size={22} />{wasCopied ? "Copied" : "Copy"}
 		</Button>
 		<div class="flex-1"></div>
 		<input
@@ -167,6 +167,6 @@
 				entries={EXTENSIONS[format].map((name) => ({ key: name, name }))}
 				choose={(key) => (extension = key)} />
 		</div>
-		<Button id="exportModalSave" onclick={save}><Icon name="save" size={18} />Save</Button>
+		<Button id="exportModalSave" onclick={save}><Icon name="save" size={22} />Save</Button>
 	{/snippet}
 </Dialog>

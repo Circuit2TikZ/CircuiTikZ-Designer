@@ -33,10 +33,10 @@
 
 <BitsConfig defaultPortalTo="#overlays">
 	<Tooltip.Provider delayDuration={600}>
-		<!-- the one for the selection is in the middle, or below the others if the canvas is too narrow. On a phone, it has two rows. -->
+		<!-- the one for the selection is in the middle, or below the others if the canvas is too narrow. Smaller buttons on a phone. -->
 		<div class="@container">
 			<div
-				class="grid grid-cols-[auto_auto] items-start gap-2 p-2 @min-[40rem]:grid-cols-[1fr_auto_1fr] pointer-coarse:@max-[49rem]:grid-cols-[auto_auto]">
+				class="grid grid-cols-[auto_auto] items-start gap-2 p-2 @max-[26rem]:[--spacing:0.25rem] @min-[45rem]:grid-cols-[1fr_auto_1fr] pointer-coarse:@max-[49rem]:grid-cols-[auto_auto]">
 				<div class={[bar, "justify-self-start"]} role="toolbar" aria-label="Tools">
 					<IconButton
 						id="addComponentButton"
@@ -56,7 +56,7 @@
 				<SelectionToolbar
 					{app}
 					{clipboard}
-					class="{bar} order-last col-span-2 max-w-[calc(100cqw-1rem)] justify-self-center @max-[27rem]:justify-self-start @min-[40rem]:order-none @min-[40rem]:col-span-1 pointer-coarse:@max-[49rem]:order-last pointer-coarse:@max-[49rem]:col-span-2" />
+					class="{bar} order-last col-span-2 max-w-[calc(100cqw-1rem)] justify-self-center @max-[27rem]:justify-self-start @min-[45rem]:order-none @min-[45rem]:col-span-1 pointer-coarse:@max-[49rem]:order-last pointer-coarse:@max-[49rem]:col-span-2" />
 				<div class={[bar, "justify-self-end"]} role="toolbar" aria-label="Undo and view">
 					{@render button("undoButton", commands.undo)}
 					{@render button("redoButton", commands.redo)}

@@ -98,7 +98,7 @@
 	</div>
 	{#snippet footer()}
 		<Button variant="outline" onclick={() => navigator.clipboard.writeText(formatImportLog(result))}>
-			<Icon name="content_copy" size={18} />Copy log
+			<Icon name="content_copy" size={22} />Copy log
 		</Button>
 		<Button
 			variant="outline"
@@ -106,7 +106,7 @@
 				const log = new Blob([formatImportLog(result)], { type: "text/plain;charset=utf-8" })
 				FileSaver.saveAs(log, "circuitikz-import-report.log")
 			}}>
-			<Icon name="download" size={18} />Download log
+			<Icon name="download" size={22} />Download log
 		</Button>
 		<div class="flex-1"></div>
 		<Button
@@ -116,7 +116,7 @@
 				isRetrying = true
 				isOpen = false
 			}}>
-			<Icon name="edit" size={18} />Fix and retry
+			<Icon name="edit" size={22} />Fix and retry
 		</Button>
 		<Button onclick={() => (isOpen = false)}>Done</Button>
 	{/snippet}
@@ -127,7 +127,7 @@
 		class="hover:bg-accent focus-visible:bg-accent flex w-full gap-2 px-3 py-2 text-left outline-none"
 		onclick={() => showInSource(diagnostic)}>
 		<span class={SEVERITIES[diagnostic.severity].color}>
-			<Icon name={SEVERITIES[diagnostic.severity].icon} size={18} />
+			<Icon name={SEVERITIES[diagnostic.severity].icon} size={22} />
 		</span>
 		<span class="min-w-0 flex-1">
 			<span class="sr-only">{SEVERITIES[diagnostic.severity].noun}:</span>

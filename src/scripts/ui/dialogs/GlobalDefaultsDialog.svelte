@@ -88,7 +88,7 @@
 				title={field.hint}>
 				<div class="min-w-0 flex-1 leading-tight">
 					{field.label}
-					<code class="text-muted-foreground ml-1 font-mono text-[11px] break-all max-sm:hidden">
+					<code class="text-muted-foreground ml-1 font-mono text-[0.875rem] break-all max-sm:hidden">
 						{field.key}
 					</code>
 				</div>

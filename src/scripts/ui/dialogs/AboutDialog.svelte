@@ -60,10 +60,10 @@
 	</div>
 	{#snippet footer()}
 		<Button variant="outline" href="https://www.circuit2tikz.tf.fau.de/" target="_blank">
-			<Icon name="home" size={18} />Circuit2TikZ
+			<Icon name="home" size={22} />Circuit2TikZ
 		</Button>
 		<Button variant="outline" href="https://github.com/Circuit2TikZ/CircuiTikZ-Designer" target="_blank">
-			<Icon name="code" size={18} />CircuiTikZ Designer on GitHub
+			<Icon name="code" size={22} />CircuiTikZ Designer on GitHub
 		</Button>
 	{/snippet}
 </Dialog>

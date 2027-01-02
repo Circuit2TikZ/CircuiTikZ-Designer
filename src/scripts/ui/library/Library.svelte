@@ -59,10 +59,10 @@
 			{#if entry.symbol}
 				<Thumbnail symbol={entry.symbol} />
 			{:else}
-				<Icon name={entry.icon} size={32} />
+				<Icon name={entry.icon} size={40} />
 			{/if}
 		</span>
-		<span class="text-muted-foreground w-full truncate px-1 text-center text-[10.5px] leading-snug">
+		<span class="text-muted-foreground w-full truncate px-1 text-center text-[0.8125rem] leading-snug">
 			{entry.name}
 		</span>
 	</button>
@@ -83,11 +83,11 @@
 
 <BitsConfig defaultPortalTo="#overlays">
 	<Tooltip.Provider delayDuration={600}>
-		<div class="bg-panel flex h-full flex-col overflow-hidden rounded-lg border max-[1099px]:shadow-xl">
+		<div class="bg-panel flex h-full flex-col overflow-hidden rounded-lg border max-[1199px]:shadow-xl">
 			<div class="flex shrink-0 items-center gap-1 border-b p-2">
 				<div class="relative flex-1">
 					<span class="text-muted-foreground pointer-events-none absolute top-1.5 left-2">
-						<Icon name="search" size={18} />
+						<Icon name="search" size={22} />
 					</span>
 					<input
 						bind:this={library.input}
@@ -139,7 +139,7 @@
 									{#if hit.entry.symbol}
 										<Thumbnail symbol={hit.entry.symbol} option={hit.option?.name} />
 									{:else}
-										<Icon name={hit.entry.icon} size={24} />
+										<Icon name={hit.entry.icon} size={30} />
 									{/if}
 								</span>
 								<span class="min-w-0">
@@ -167,7 +167,7 @@
 								class="bg-muted hover:bg-accent flex w-full items-center gap-1 px-1.5 py-1.5 text-left font-medium"
 								aria-expanded={openGroups.has(name)}
 								onclick={() => (openGroups.has(name) ? openGroups.delete(name) : openGroups.add(name))}>
-								<Icon name={openGroups.has(name) ? "expand_more" : "chevron_right"} size={18} />
+								<Icon name={openGroups.has(name) ? "expand_more" : "chevron_right"} size={22} />
 								<span class="flex-1">{name}</span>
 								<span class="text-muted-foreground text-xs font-normal">{entries.length}</span>
 							</button>

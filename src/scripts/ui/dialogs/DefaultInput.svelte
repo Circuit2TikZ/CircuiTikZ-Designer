@@ -89,14 +89,14 @@
 		}}>
 		<Select.Trigger
 			size="sm"
-			class="bg-background w-52 rounded-md max-sm:w-36 text-[13px]"
+			class="bg-background w-60 rounded-md max-sm:w-36 text-[1rem]"
 			aria-label={field.label}>
 			{#if preview}<ChoicePreview {preview} key={entries[chosen].value ?? own} isSmall />{/if}
 			<span class="flex-1 truncate text-left">{entries[chosen].name}</span>
 		</Select.Trigger>
 		<Select.Content>
 			{#each entries as { name, value = own }, i (i)}<Select.Item
-					class="text-[13px]"
+					class="text-[1rem]"
 					value={String(i)}
 					label={name}>
 					{#if preview}<ChoicePreview {preview} key={value} />{/if}{name}

@@ -18,5 +18,5 @@
 		className
 	)}
 	{...restProps}>
-	<Icon name="expand_less" size={16} />
+	<Icon name="expand_less" size={20} />
 </SelectPrimitive.ScrollUpButton>

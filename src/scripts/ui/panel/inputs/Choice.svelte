@@ -23,14 +23,14 @@
 		<Segments {label} {value} {entries} {choose} />
 	{:else}
 		<Select.Root type="single" value={value ?? undefined} onValueChange={choose}>
-			<Select.Trigger size="sm" class="bg-background w-full rounded-md text-[13px]" aria-label={label}>
+			<Select.Trigger size="sm" class="bg-background w-full rounded-md text-[1rem]" aria-label={label}>
 				{#if preview && value !== null}<ChoicePreview {preview} key={value} isSmall />{/if}
 				<span class="flex-1 truncate text-left">
 					{value === null ? "mixed" : entries.find(({ key }) => key === value)?.name}
 				</span>
 			</Select.Trigger>
 			<Select.Content>
-				{#each entries as { key, name } (key)}<Select.Item class="text-[13px]" value={key} label={name}>
+				{#each entries as { key, name } (key)}<Select.Item class="text-[1rem]" value={key} label={name}>
 						{#if preview}<ChoicePreview {preview} {key} />{/if}<span
 							class={[sizeOf && "leading-tight"]}
 							style:font-size={sizeOf ? `${sizeOf(key)}px` : undefined}>

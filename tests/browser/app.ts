@@ -29,7 +29,8 @@ export class App {
 			(canvas: SVGSVGElement, [x, y]) => {
 				const pxPerCm = 96 / 2.54
 				const point = new DOMPoint(x * pxPerCm, -y * pxPerCm).matrixTransform(canvas.getScreenCTM())
-				return { x: point.x, y: point.y }
+				// the browser cuts off the fraction of a mouse position: almost 1 px can be enough to snap elsewhere
+				return { x: Math.round(point.x), y: Math.round(point.y) }
 			},
 			[x, y]
 		)

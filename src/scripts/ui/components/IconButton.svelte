@@ -52,9 +52,9 @@
 				{#if icon}<Icon
 						name={icon}
 						{isTurned}
-						size={size === "icon-xs" ? 16
-						: size === "icon" ? 20
-						: 18} />{/if}
+						size={size === "icon-xs" ? 20
+						: size === "icon" ? 24
+						: 22} />{/if}
 				{@render children?.()}
 			</Button>
 		{/snippet}

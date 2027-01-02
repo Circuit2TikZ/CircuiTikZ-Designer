@@ -49,7 +49,7 @@
 
 <!-- In cm with y upwards, like in TikZ -->
 {#snippet point(label: string, { x, y }: Vector, moveTo: (to: Vector) => void)}
-	<Row {label}>
+	<Row label="{label} (cm)" isWide isStacked>
 		{#each [{ axis: "x", value: x / CM, to: (x: number) => ({ x: x * CM, y }) }, { axis: "y", value: -y / CM || 0, to: (y: number) => ({ x, y: -y * CM }) }] as { axis, value, to } (axis)}
 			<span class="text-muted-foreground text-xs">{axis}</span>
 			<NumberField
@@ -58,7 +58,6 @@
 				min={-500}
 				max={500}
 				step={0.25}
-				unit="cm"
 				grows
 				change={(value) => moveTo(to(value))}
 				{finish} />

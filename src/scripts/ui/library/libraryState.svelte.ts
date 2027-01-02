@@ -3,7 +3,7 @@ import { type LibraryEntry, libraryEntries, placeEntry } from "../../commands/li
 import type { Settings } from "../../state/settings"
 
 /** Without room for the library beside the canvas. It covers a part of it then. The same width is in app.css. */
-const NARROW = "(max-width: 1099px)"
+const NARROW = "(max-width: 1199px)"
 
 /** Whether the library is open, and what is done with it */
 export class LibraryState {
