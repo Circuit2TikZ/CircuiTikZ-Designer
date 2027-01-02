@@ -1,11 +1,7 @@
 {
 	"editor.defaultFormatter": "esbenp.prettier-vscode",
 	"editor.formatOnSave": true,
-	"files.associations": {
-		".parcelrc": "json",
-		".posthtmlrc": "json"
-	},
-	"prettier.documentSelectors": ["**/*.{svg,xsd,xml}", ".parcelrc", ".posthtmlrc"],
+	"prettier.documentSelectors": ["**/*.{svg,xsd,xml,svelte}"],
 	"prettier.prettierPath": "./node_modules/prettier/index.cjs",
 	"prettier.requireConfig": true,
 	"prettier.configPath": ".prettierrc",

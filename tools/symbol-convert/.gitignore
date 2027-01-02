@@ -1,0 +1,6 @@
+.circuitikz/
+.venv/
+build/
+__pycache__/
+# temporary svgo configs, left over if a conversion fails
+*.config.js

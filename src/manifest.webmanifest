@@ -8,17 +8,17 @@
 	"icons": [
 		{
 			"sizes": "192x192",
-			"src": "../icons/android-icon-192x192.png",
+			"src": "./icons/android-icon-192x192.png",
 			"type": "image/png"
 		},
 		{
 			"sizes": "512x512",
-			"src": "../icons/android-icon-192x192.png",
+			"src": "./icons/android-icon-192x192.png",
 			"type": "image/png"
 		},
 		{
 			"sizes": "any",
-			"src": "../icons/favicon.svg",
+			"src": "./icons/favicon.svg",
 			"type": "image/svg+xml"
 		}
 	]

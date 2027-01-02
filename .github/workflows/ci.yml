@@ -30,6 +30,8 @@ jobs:
             - run: npm ci
             - name: Type check
               run: npx tsc --noEmit
+            - name: Check the Svelte components
+              run: npx svelte-check --tsconfig ./tsconfig.json
             - name: Check formatting
               run: npx prettier --check .
             # finds all test files itself, see CONTRIBUTING.md

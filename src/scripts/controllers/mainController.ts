@@ -11,7 +11,7 @@ import { createThumbnail } from "../utils/symbolDrawing"
 import { version } from "../../../package.json"
 // MathJax is bundled with the app. This is the variant with all TeX extensions included: the synchronous
 // tex2svg() used for the labels can't wait for the lazily loaded extensions of the plain tex-svg.js.
-import mathJaxUrl from "url:mathjax/es5/tex-svg-full.js"
+import mathJaxUrl from "mathjax/es5/tex-svg-full.js?url"
 
 import {
 	CanvasController,

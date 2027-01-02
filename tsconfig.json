@@ -2,7 +2,8 @@
 	"compileOnSave": false,
 	"compilerOptions": {
 		"allowJs": true,
-		"module": "NodeNext",
+		"module": "ESNext",
+		"moduleResolution": "bundler",
 		"target": "ESNext",
 		"noEmit": true,
 		"allowImportingTsExtensions": true,
@@ -11,5 +12,5 @@
 		"skipLibCheck": true
 	},
 	"exclude": [],
-	"include": ["src/**/*"]
+	"include": ["src/**/*", "vite.config.mts"]
 }

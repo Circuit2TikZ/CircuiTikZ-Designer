@@ -10,9 +10,9 @@ import {
 	resolveSymbolColors,
 } from "../internal"
 import FileSaver from "file-saver"
+import parserXML from "@prettier/plugin-xml"
 import * as prettier from "prettier"
 import * as SVG from "@svgdotjs/svg.js"
-const parserXML = require("@prettier/plugin-xml").default
 
 type SVGExportMode = "light" | "dark"
 
